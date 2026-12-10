@@ -46,6 +46,7 @@ export function createDebug(game) {
   toggle(PL.debug.act2, () => game.clowns.act2, (on) => { game.clowns.act2 = on; });
   button(PL.debug.hunt, () => game.clowns.setState('bombel', 'hunter'));
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
+  button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
   for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
   button(PL.debug.close, () => setVisible(false));
 
@@ -106,8 +107,20 @@ export function createDebug(game) {
     zone: (x, z) => game.events.zoneOf(x, z),
     resetClowns: () => game.clowns.reset(),
     pause: (on) => { game.paused = on; },
+    save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
+    load: (slot) => { game.slot = slot; game.rewind(); },
+    snapshot: () => game.snapshot(),
+    restoreSnapshot: (d) => game.restore(d),
+    get shots() { return { ...game.shots.done }; },
+    shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
+    get shotList() { return game.shots.list.map((s) => s.id); },
+    get radio() { return { current: game.radio.current, queue: game.radio.queue, silent: game.radio.silent }; },
+    say: (beat, force) => game.radio.say(beat, force),
+    replay: () => game.radio.replay(),
+    setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
+    get ended() { return !document.getElementById('ending').hidden; },
     clownVisible: (name) => { const c = game.clowns.get(name); game.clowns.beginFrame(); return game.clowns.visible(c.x, c.z, c.seated); },
-    action: (name) => ({ camera: game.camcorder.toggleRaise, rec: game.camcorder.toggleRec, nv: game.camcorder.toggleNv })[name](),
+    action: (name) => game.actions[name](),
     // Full game step (player, camcorder, events, sound) with a fixed input, 60 steps/s
     tick(seconds, input = {}) {
       const inp = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, ...input };

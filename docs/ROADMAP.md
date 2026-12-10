@@ -62,11 +62,12 @@ Cel: pierwszy raz się boisz. Rdzeń gry jest sprawdzony.
 
 ## v0.4: Reportaż (zadania, radio, zapis)
 Cel: gra ma cel i postęp.
-- [ ] Notes z listą ujęć; wykrywanie ujęcia (cel w kadrze + REC przez X s)
-- [ ] Krótkofalówka: wiadomości z napisami, kolejka wiadomości, przycisk powtórzenia
-- [ ] Teksty w `src/content/pl.js`
-- [ ] Zapis i wczytanie (sloty „kaset”), zapis automatyczny w bezpiecznych punktach
-- [ ] Akt I parteru grywalny od wejścia do sali balowej
+- [x] Notes z listą ujęć; wykrywanie ujęcia (cel w kadrze + REC przez X s)
+- [x] Krótkofalówka: wiadomości z napisami, kolejka wiadomości, przycisk powtórzenia
+- [x] Teksty w `src/content/pl.js`
+- [x] Zapis i wczytanie (sloty „kaset”), zapis automatyczny w bezpiecznych punktach
+- [x] Akt I parteru grywalny od wejścia do sali balowej, zakończenie „Ciąg dalszy nastąpi…”
+- [x] Ekipa przez radio (postacie 1, 3, 6), zdarzenie 23:40, menu pauzy i ustawienia, `docs/GLOSY.md`
 
 ## v0.5: Kamery statyczne i monitor („mała pełna gra”)
 Cel: pełna pętla rozgrywki w jednym budynku, około 10 minut grania.

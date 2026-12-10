@@ -88,6 +88,18 @@ export const T = {
     bellAfter: 60,        // ...and at least this many seconds into the game
     awayFor: 25,          // seconds away from a room before "it has changed" scares
     countSeconds: 3,      // seconds of recording the audience to count it
+    radioSilence: 10,     // 23:40: the radio goes dead for this many seconds
+    idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
+  },
+
+  // Reportage (v0.4)
+  shots: {
+    seconds: 3,           // seconds of recording a target to get the shot
+    centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
+  },
+  radio: {
+    minLength: 2.5,       // seconds every message stays on screen at least…
+    perChar: 0.065,       // …plus this per character (when there is no voice recording)
   },
 
   // First entrance scene (seconds after the door slams)

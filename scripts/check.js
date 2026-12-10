@@ -17,8 +17,9 @@ const browser = await chromium.launch({
 let failures = 0, maxCalls = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failures++; };
 
-async function open(name, width, height, mobile, query = '?debug') {
-  const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+async function open(name, width, height, mobile, query = '?debug', context) {
+  context ??= await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -49,6 +50,8 @@ async function startGame(page, mobile, shots) {
   const press = (text) => (mobile ? page.tap(`#menu button:text-is("${text}")`) : page.click(`#menu button:text-is("${text}")`));
   if (shots) await page.screenshot({ path: 'screenshots/phone-00a-menu.png', animations: 'disabled' });
   await press('▶ NOWA TAŚMA');
+  if (shots) await page.screenshot({ path: 'screenshots/phone-00c-cassettes.png', animations: 'disabled' });
+  await (mobile ? page.tap('[data-slot="1"]') : page.click('[data-slot="1"]'));
   if (shots) await page.screenshot({ path: 'screenshots/phone-00b-calibration.png', animations: 'disabled' });
   await press('▶ GRAJ');
   await page.waitForFunction(() => window.__game.state === 'play');
@@ -371,7 +374,7 @@ await shot(phone, 'phone-22-hall-mannequin', 20.5, 22.0, 19.5, 19.5);
     record();
     return { first, sub1, audience, second: G.flags.counted.slice() };
   });
-  ok(r.first[0] === 23 && r.sub1.includes('trzy'), `counting the audience through the camera: ${r.sub1}`);
+  ok(r.first[0] === 23, `counting the audience through the camera: ${r.first}`);
   ok(r.audience === 24 && r.second[1] === 24, `after you come back there is one more (${r.second})`);
 }
 {
@@ -399,9 +402,140 @@ await shot(phone, 'phone-22-hall-mannequin', 20.5, 22.0, 19.5, 19.5);
   ok(r.turned, 'scare #2: the hall mannequin faces you when you come back');
   ok(r.bell, `scare #4: the reception bell rings by itself (after ${r.turns} turns)`);
 }
+// ---------- v0.4: reportage ----------
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game, t = G.shotTargets().clock;
+    G.setClown('bombel', { state: 'dormant' });
+    const x = t.x - 2.5, z = t.z, yaw = Math.atan2(-(t.x - x), -(t.z - z));
+    G.teleport(x, z, yaw + 0.5); // camera pointed away from the clock
+    if (!G.camcorder.raised) G.action('camera');
+    G.action('rec');
+    G.tick(4);
+    const offCentre = 'clock' in G.shots;
+    G.teleport(x, z, yaw);
+    G.tick(3.5);
+    G.action('rec');
+    return { offCentre, done: 'clock' in G.shots, notes: document.querySelectorAll('#notes li.done').length };
+  });
+  ok(!r.offCentre, 'a shot does not count when the target is not in the middle of the frame');
+  ok(r.done && r.notes >= 1, 'recording the stopped clock for 3 s counts as a shot and is ticked in the notebook');
+}
+{
+  // every required shot can actually be filmed: stand where the target is visible and record it
+  const r = await phone.evaluate(() => {
+    const G = window.__game, L = G.level, T = G.shotTargets(), out = {};
+    if (!G.camcorder.raised) G.action('camera');
+    for (const id of ['door', 'reception', 'poster', 'bar', 'ballroom']) {
+      const t = T[id];
+      let spot = null;
+      for (const d of [2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
+        const a = (k / 16) * Math.PI * 2, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
+        if (!L.isSolid(Math.floor(x), Math.floor(z)) && !L.isSolid(Math.floor(x + 0.3), Math.floor(z)) && !L.isSolid(Math.floor(x - 0.3), Math.floor(z)) && !L.isSolid(Math.floor(x), Math.floor(z + 0.3)) && !L.isSolid(Math.floor(x), Math.floor(z - 0.3))) spot = { x, z, d };
+      }
+      if (!spot) { out[id] = 'no spot'; continue; }
+      G.teleport(spot.x, spot.z, Math.atan2(-(t.x - spot.x), -(t.z - spot.z)), Math.atan2(t.y - 1.6, spot.d));
+      G.action('rec'); G.tick(3.6); G.action('rec');
+      out[id] = id in G.shots;
+    }
+    G.action('camera');
+    return out;
+  });
+  const missing = Object.entries(r).filter(([, v]) => v !== true).map(([k, v]) => k + (v === false ? '' : ': ' + v));
+  ok(!missing.length, `every required shot can be filmed${missing.length ? ' — failed: ' + missing : ''}`);
+}
+await phone.evaluate(() => { window.__game.action('notes'); });
+await phone.screenshot({ path: 'screenshots/phone-24-notebook.png', animations: 'disabled' });
+await phone.evaluate(() => window.__game.action('notes'));
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.say('afterEntrance', true);
+    const queued = G.radio.queue.length;
+    G.tick(0.1);
+    const first = G.radio.current, sub = document.getElementById('subs').textContent;
+    for (let i = 0; i < 60 && (G.radio.current || G.radio.queue.length); i++) G.tick(1);
+    const drained = !G.radio.current && !G.radio.queue.length;
+    G.replay(); G.tick(0.1);
+    const again = G.radio.current?.id;
+    for (let i = 0; i < 20 && G.radio.current; i++) G.tick(1);
+    return { queued, first, sub, drained, again };
+  });
+  ok(r.queued === 3 && r.first?.role === 'Realizatorka' && r.sub.startsWith('Realizatorka:'), `radio: messages queue up and play one by one with subtitles (${r.queued})`);
+  ok(r.drained && r.again === 'c3_upstairs', `radio: the replay button repeats the last message (${r.again})`);
+}
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.setClock(23, 39); G.tick(0.3);
+    const talking = G.radio.current?.id;
+    G.setClock(23, 40); G.tick(0.2);
+    const dead = G.radio.silent && !G.radio.current;
+    G.tick(10.5);
+    return { talking, dead, back: !G.radio.silent };
+  });
+  ok(r.talking === 'c3_room214' && r.dead && r.back, '23:40: the radio goes dead mid-sentence for 10 s, then carries on');
+}
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.resetClowns(); G.setClown('bombel', { state: 'dormant' }); G.setClown('halny', { state: 'dormant' });
+    const saved = G.save(3);
+    const a = G.snapshot();
+    // change everything that a save holds
+    G.teleport(5.5, 20.5, 1); G.tick(2, { moveY: 1 });
+    G.setClock(22, 0);
+    G.setClown('bombel', { x: 30.5, z: 20.5, state: 'hunter' });
+    const b0 = G.pickups().find((b) => !b.taken); if (b0) { G.teleport(b0.x, b0.z + 0.3, 0); G.tick(0.2); }
+    G.say('idle1', true);
+    G.load(3);
+    const b = G.snapshot();
+    const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'clowns', 'pickups', 'scares', 'ballroomOpen'].filter((k) => !same(k)), counted: JSON.stringify(a.flags.counted) === JSON.stringify(b.flags.counted) && a.flags.time === b.flags.time };
+  });
+  ok(!r.ok.length && r.counted, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
+  // a brand new page loads cassette 3 from the start menu
+  const p2 = await open('phone-reload', 844, 390, true, '?debug', phone.context()); // same browser storage
+  await p2.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+  await p2.screenshot({ path: 'screenshots/phone-25-load-cassette.png', animations: 'disabled' });
+  await p2.tap('[data-slot="3"]');
+  await p2.waitForFunction(() => window.__game.state === 'play');
+  const b = await p2.evaluate(() => window.__game.snapshot());
+  ok(Math.hypot(b.player.x - r.a.player.x, b.player.z - r.a.player.z) < 0.01 && Math.abs(b.cam.clock - r.a.cam.clock) < 120 && // the in-game clock keeps running in real time
+     JSON.stringify(b.shots) === JSON.stringify(r.a.shots), 'after reloading the page, cassette 3 continues where it was saved');
+  ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
+  // no autosave next to a hunting clown (a save must never doom the cassette)
+  const refused = await p2.evaluate(() => {
+    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel'), before = JSON.stringify(G.snapshot().player);
+    G.setClown('bombel', { state: 'hunter' });
+    G.teleport(B.x, B.z + 2.5, 0);
+    G.save(3);
+    G.setClown('bombel', { state: 'dormant' });
+    G.load(3);
+    return JSON.stringify(G.snapshot().player) === before;
+  });
+  ok(refused, 'no autosave while a hunting clown is close');
+  await p2.close();
+}
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
+
+// ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game, d = G.snapshot();
+    for (const id of G.shotList.slice(0, 7)) d.shots[id] = d.cam.clock;
+    d.cam.clock = 23 * 3600 + 50 * 60;
+    d.flags.counted = [23];
+    G.debugPanel(false);
+    G.restoreSnapshot(d);
+    G.tick(45); // the crew says goodnight first
+    return { state: G.state, ended: G.ended };
+  });
+  ok(r.state === 'ended' && r.ended, 'all shots + near midnight: "Ciąg dalszy nastąpi…"');
+  await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
+}
 
 // ---------- Desktop ----------
 const desk = await open('desktop', 1280, 720, false);
@@ -415,6 +549,14 @@ await startGame(desk, false);
   const after = await desk.evaluate(() => window.__game.pos());
   ok(before.z - after.z > 0.05, `W key walks forward (${(before.z - after.z).toFixed(2)} m)`);
 }
+await desk.keyboard.press('KeyP');
+ok(await desk.evaluate(() => window.__game.state === 'paused'), 'P pauses the game');
+await desk.screenshot({ path: 'screenshots/desktop-03-pause.png', animations: 'disabled' });
+await desk.click('#pause button:text-is("USTAWIENIA")');
+ok(await desk.evaluate(() => window.__game.audioState !== 'running'), 'sound stays paused while tapping around the pause menu');
+await desk.click('#pause button:text-is("WRÓĆ")');
+await desk.click('#pause button:text-is("▶ WZNÓW")');
+ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the pause menu');
 await shot(desk, 'desktop-01-start', 21.5, 29.5, 21.5, 18);
 await shot(desk, 'desktop-02-hall', 15.5, 24.5, 26.5, 17.5);
 

@@ -89,7 +89,7 @@ export function createAudio(camera, scene) {
     sources.push(wind, lfo, lfo2, sea, wave, d1, d2, dn);
   }
 
-  let unlocked = false, started = false, ambLevel = 1, dread = 0, silentUntil = 0, nextCreak = 8;
+  let paused = false, unlocked = false, started = false, ambLevel = 1, dread = 0, silentUntil = 0, nextCreak = 8;
   const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
   const setDrone = (v, seconds) => { drone.gain.cancelScheduledValues(now()); drone.gain.setTargetAtTime(v, now(), seconds / 3); };
 
@@ -285,6 +285,33 @@ export function createAudio(camera, scene) {
     w.stop(t + 2);
   }
 
+  // Walkie-talkie: squelch crackle, and (until real voice files exist) a muffled, syllable-like murmur
+  const radioBus = gain(0.5);
+  radioBus.connect(out);
+  let radioNodes = [];
+  function radioCrackle(seconds = 0.3) {
+    const t = now(), n = noise(false), g = gain(0);
+    env(g, t, 0.005, 0.25, seconds);
+    chain(n, filter('bandpass', 1800, 0.7), g, radioBus);
+    n.start(t, rnd(0, 1.5), seconds + 0.1);
+  }
+  function radioVoice(seconds) {
+    radioStop();
+    const t = now(), n = noise(), bp = filter('bandpass', 900, 1.5), g = gain(0), hiss = noise(), hg = gain(0.03);
+    for (let k = t; k < t + seconds; k += rnd(0.12, 0.26)) { // syllables: bursts with pauses between words
+      const v = Math.random() < 0.18 ? 0.0001 : rnd(0.08, 0.2);
+      g.gain.setTargetAtTime(v, k, 0.03);
+      bp.frequency.setTargetAtTime(rnd(500, 1500), k, 0.05);
+    }
+    g.gain.setTargetAtTime(0.0001, t + seconds, 0.05);
+    chain(n, bp, filter('highpass', 400), g, radioBus);
+    chain(hiss, filter('highpass', 2500), hg, radioBus);
+    n.start(t); hiss.start(t);
+    n.stop(t + seconds + 0.3); hiss.stop(t + seconds + 0.3);
+    radioNodes = [n, hiss];
+  }
+  function radioStop() { radioNodes.forEach((x) => { try { x.stop(); } catch {} }); radioNodes = []; }
+
   // Camcorder sounds
   function motor(up) {
     const t = now(), o = osc('sawtooth', up ? 140 : 220), g = gain(0);
@@ -319,10 +346,10 @@ export function createAudio(camera, scene) {
   // Tab in background: stop all sound
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.suspend().catch(() => {});
-    else if (unlocked) ctx.resume().catch(() => {});
+    else if (unlocked && !paused) ctx.resume().catch(() => {});
   });
   // iOS: after a call or the lock screen the context can stay "interrupted" until the next touch
-  addEventListener('pointerdown', () => { if (unlocked && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); });
+  addEventListener('pointerdown', () => { if (unlocked && !paused && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); });
 
   const worldPos = new THREE.Vector3();
   return {
@@ -356,7 +383,22 @@ export function createAudio(camera, scene) {
       setTimeout(() => { setAmb(ambLevel * T.audio.ambience, 8); setDrone(dread * 0.25, 8); }, seconds * 1000);
     },
     get silent() { return now() < silentUntil; },
-    creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click, bell, doorCreak, fall,
+    creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click, bell, doorCreak, fall, radioCrackle, radioVoice, radioStop,
+    setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
+    pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
+    // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.
+    async playVoice(url) {
+      try {
+        const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+        radioStop();
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        chain(src, filter('highpass', 300), filter('lowpass', 3400), radioBus);
+        src.start();
+        radioNodes = [src];
+        return buf.duration;
+      } catch { return 0; }
+    },
     spots: () => pool.map((p) => ({ x: p.position.x, z: p.position.z })), // for tests (panner params follow on the audio thread)
     update(dt) {
       // moving sound sources

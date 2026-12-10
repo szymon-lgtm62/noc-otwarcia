@@ -2,7 +2,8 @@ import { T } from './tuning.js';
 
 // Touch: left half = joystick that appears under the thumb, right half = look around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
-export function createInput(canvas, onSecretTap, onAction = () => {}) {
+export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }) {
+  let hadLock = false;
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];
   const keys = new Set();
   const base = document.getElementById('joy'), knob = base.firstElementChild;
@@ -39,8 +40,8 @@ export function createInput(canvas, onSecretTap, onAction = () => {}) {
       knob.style.transform = `translate(${joy.dx * k}px,${joy.dy * k}px)`;
       base.className = d > T.joyRadius * T.joyRunAt ? 'run' : '';
     } else if (look && e.pointerId === look.id) {
-      lookX += (e.clientX - look.x) * T.touchLook;
-      lookY += (e.clientY - look.y) * T.touchLook;
+      lookX += (e.clientX - look.x) * T.touchLook * settings.sensitivity;
+      lookY += (e.clientY - look.y) * T.touchLook * settings.sensitivity;
       look.x = e.clientX;
       look.y = e.clientY;
     }
@@ -60,8 +61,9 @@ export function createInput(canvas, onSecretTap, onAction = () => {}) {
 
   document.addEventListener('mousemove', (e) => {
     if (document.pointerLockElement !== canvas) return;
-    lookX += e.movementX * T.mouseLook;
-    lookY += e.movementY * T.mouseLook;
+    hadLock = true;
+    lookX += e.movementX * T.mouseLook * settings.sensitivity;
+    lookY += e.movementY * T.mouseLook * settings.sensitivity;
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
@@ -71,14 +73,18 @@ export function createInput(canvas, onSecretTap, onAction = () => {}) {
     if (e.code === 'Backquote') onSecretTap();
     if (e.code === 'KeyC') onAction('camera');
     if (e.code === 'KeyN') onAction('nv');
+    if (e.code === 'KeyR') onAction('radio');
+    if (e.code === 'KeyJ' || e.code === 'Tab') { if (onAction('notes') !== false && e.code === 'Tab') e.preventDefault(); }
+    if (e.code === 'KeyP' || e.code === 'Escape') onAction('pause');
   });
   // On-screen camera buttons (react on touch-down, not on click, so they feel instant)
-  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv']])
+  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv'], ['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']])
     document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   return {
     get used() { return used; },
+    get hadLock() { return hadLock; },
     // Called once per frame: movement (-1..1), run flag, and look delta (radians) since last frame
     read() {
       let mx = 0, my = 0, run = false;

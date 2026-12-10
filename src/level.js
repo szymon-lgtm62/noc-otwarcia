@@ -253,6 +253,7 @@ function buildGrandDoor(map, W, wallMat, group) {
     door.open = true;
     return true;
   };
+  door.close = () => { door.open = false; door.angle = 0; leaves.forEach((l) => (l.pivot.rotation.y = 0)); map.opened.delete(tile.x + ',' + tile.z); };
   door.update = (dt) => {
     if (!door.open || door.angle >= 1.6) return;
     door.angle = Math.min(1.6, door.angle + dt * 0.9); // slow, heavy swing
