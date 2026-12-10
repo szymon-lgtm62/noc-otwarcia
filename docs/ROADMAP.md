@@ -1,0 +1,108 @@
+# Roadmapa: etapy i kryteria ukończenia
+
+Zasady:
+- Jeden etap = jedna sesja Claude Code (czasem 2) = jedna gałąź = jeden PR = jedna wersja (tag `v0.x`).
+- Po każdym etapie gra działa i jest wdrożona na GitHub Pages. Szymon testuje na telefonie i wpisuje uwagi do `PLAYTEST.md`.
+- Gotowe polecenia do wklejenia są w `PROMPTY.md`.
+- Szacunek: 1–3 godziny pracy na etap, czyli całość to około 2–3 tygodni pracy po godzinie lub dwie dziennie.
+
+Legenda: [ ] do zrobienia, [x] zrobione.
+
+---
+
+## Etap 0: Fundament (repo, build, wdrożenie)
+Cel: link na telefonie otwiera stronę z obracającym się sześcianem w stylu VHS.
+- [ ] Vite + Three.js, `npm run dev` i `npm run build`
+- [ ] GitHub Actions: wdrożenie na GitHub Pages po każdym pushu na `main`
+- [ ] Render w niskiej rozdzielczości skalowany do ekranu (pixelated)
+- [ ] Ekran „Obróć telefon” w pionie
+- [ ] Skrypt testowy: zrzuty ekranu (telefon w poziomie i desktop) + błędy z konsoli
+- [ ] `CHANGELOG.md`
+
+**Gotowe, gdy:** Szymon otwiera link na telefonie i widzi scenę bez błędów.
+
+## v0.1: Spacer po holu
+Cel: chodzisz po ciemnym holu hotelu z latarką. Już jest klimatycznie.
+- [ ] Mapa tekstowa parteru (`src/levels/ground.txt`) zamieniana na ściany, podłogę i sufit (scalona geometria)
+- [ ] Sterowanie dotykowe (lewy kciuk ruch, prawy rozglądanie, wielodotyk) + WASD/mysz
+- [ ] Kolizje ze ścianami (siatka mapy, bez silnika fizyki)
+- [ ] Latarka (SpotLight), mgła, słabe światło otoczenia
+- [ ] Kilka rekwizytów z prostych brył (lada recepcji, kanapy, kolumny)
+- [ ] Licznik FPS i wywołań rysowania (ukryty, włączany np. potrójnym dotknięciem)
+
+**Gotowe, gdy:** 30+ FPS na telefonie Szymona, płynne sterowanie, nie da się przejść przez ścianę.
+
+## v0.2: Kamera i dźwięk
+Cel: podnosisz kamerę, nagrywasz, słyszysz hotel.
+- [ ] Ekran startowy „Włóż kasetę” (odblokowanie dźwięku, pełny ekran)
+- [ ] Kamera w ręku: wizjer, REC, licznik czasu, bateria, data i godzina
+- [ ] Efekt VHS (szum, linie, lekka aberracja) mocniejszy przy niskiej baterii
+- [ ] Noktowizja (zielony obraz, szybsze zużycie baterii)
+- [ ] Dźwięki: wiatr i morze (pętla), kroki, skrzypienia, dźwięk kamery (CC0, wpisane do `ASSETS.md`)
+- [ ] Baterie do podniesienia
+
+**Gotowe, gdy:** na iPhonie i Androidzie działa dźwięk, a bateria realnie się kończy.
+
+## v0.3: Klauny (test rdzenia strachu)
+Cel: pierwszy raz się boisz. Rdzeń gry jest sprawdzony.
+- [ ] Model manekina-klauna z prostych brył (2–3 warianty kolorów/póz), bez nawiązań do znanych postaci
+- [ ] Logika „widziany/niewidziany” (stożek widzenia + raycast + kadr nagrywającej kamery)
+- [ ] Stany: uśpiony → czujny → łowca → atak; ruch tylko poza wzrokiem
+- [ ] Koniec gry (ekran „KONIEC TAŚMY”) i restart
+- [ ] System zdarzeń: strefa/czas → dźwięk lub zmiana świata; 3 pierwsze straszaki z `FABULA.md`
+- [ ] Zakłócenia obrazu, gdy klaun jest blisko
+
+**Gotowe, gdy:** Szymon (albo ktoś inny) przechodzi hol z jednym klaunem i mówi, że było straszne. Jeśli nie, poprawiamy ten etap, zanim pójdziemy dalej.
+
+## v0.4: Reportaż (zadania, radio, zapis)
+Cel: gra ma cel i postęp.
+- [ ] Notes z listą ujęć; wykrywanie ujęcia (cel w kadrze + REC przez X s)
+- [ ] Krótkofalówka: wiadomości z napisami, kolejka wiadomości, przycisk powtórzenia
+- [ ] Teksty w `src/content/pl.js`
+- [ ] Zapis i wczytanie (sloty „kaset”), zapis automatyczny w bezpiecznych punktach
+- [ ] Akt I parteru grywalny od wejścia do sali balowej
+
+## v0.5: Kamery statyczne i monitor („mała pełna gra”)
+Cel: pełna pętla rozgrywki w jednym budynku, około 10 minut grania.
+- [ ] Stawianie i zbieranie kamer (limit 3)
+- [ ] Kamera statyczna zatrzymuje klauny w kadrze, ma baterię
+- [ ] Monitor (podgląd 1 kl./s, małe tekstury) w busie lub przenośny
+- [ ] Mini zakończenie: nagraj 5 ujęć i wróć do busa
+- [ ] Pierwsze wdrożenie „dla znajomych” i zbieranie opinii
+
+## v0.6: Cały hotel i Noc Otwarcia
+- [ ] Piętra 1 i 2, apartament 214, sala balowa, piwnica (osobne mapy, ładowanie przez schody/windę)
+- [ ] Drzwi, klucze, zamknięte przejścia
+- [ ] Przejście Akt I → Akt II o północy: zmiana świateł, muzyka z sali, aktywne klauny
+- [ ] Liczenie manekinów w sali balowej (straszak nr 10)
+
+## v0.7: Ekipa i wybory
+- [ ] 7 postaci (kwestie z głosem AI i napisami); w grze 3 wybrane, bez statystyk
+- [ ] Sceny znikania zależne od składu, naśladowanie głosów zaginionych przez hotel
+- [ ] Skryptowane zniknięcia i 2 wybory z `FABULA.md`
+- [ ] Fałszywe wiadomości radiowe w Akcie II
+
+## v0.8: Prolog (biuro TV.pl i ulica)
+- [ ] Scenka w biurze: widok na biurko i ręce (papieros, kawa, CRT), szef zza kadru, napisy + opcjonalnie głos
+- [ ] System dialogów z wyborami (3–4 decyzje), zapisywane flagi wpływające na dalszą grę
+- [ ] Komputer w biurze: teczki 5 kandydatów, wybór 3 do ekipy
+- [ ] Przejście przez czarny ekran z dźwiękami
+- [ ] Ulica: bloki, garaże, kiosk, latarnie, mgła; jedna droga do hotelu; zablokowane wejścia
+- [ ] Papierowa mapa (wyjmowana; zasłania widok)
+- [ ] Modele z assetów CC0 (np. Kenney Retro Urban Kit), budżet wydajności zachowany
+
+## v0.9: Zakończenia i dopracowanie
+- [ ] 4 zakończenia + napisy końcowe
+- [ ] Balans (bateria, agresja, czasy) na podstawie `PLAYTEST.md`
+- [ ] Ustawienia: jakość (niska/średnia/wysoka), czułość, napisy, głośność
+- [ ] Ikona i manifest (dodanie do ekranu początkowego)
+
+## v1.0: Premiera
+- [ ] Testy na 3+ telefonach (iPhone, Android tani i średni)
+- [ ] Strona gry na itch.io (ZIP z `dist/`, opcja „Mobile friendly” dopiero po testach dotyku i skalowania), zrzuty ekranu, opis
+- [ ] Tag `v1.0`, wpis w `CHANGELOG.md`
+
+## Po 1.0 (pomysły, bez obietnic)
+- Tryb „Druga noc” z losowym rozmieszczeniem klaunów
+- Kooperacja 2 osób (jedna gra, druga patrzy na monitor przez drugi telefon)
+- Nagrywanie prawdziwego klipu z rozgrywki do udostępnienia
