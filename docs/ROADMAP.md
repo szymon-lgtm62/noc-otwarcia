@@ -12,12 +12,12 @@ Legenda: [ ] do zrobienia, [x] zrobione.
 
 ## Etap 0: Fundament (repo, build, wdrożenie)
 Cel: link na telefonie otwiera stronę z obracającym się sześcianem w stylu VHS.
-- [ ] Vite + Three.js, `npm run dev` i `npm run build`
-- [ ] GitHub Actions: wdrożenie na GitHub Pages po każdym pushu na `main`
-- [ ] Render w niskiej rozdzielczości skalowany do ekranu (pixelated)
-- [ ] Ekran „Obróć telefon” w pionie
-- [ ] Skrypt testowy: zrzuty ekranu (telefon w poziomie i desktop) + błędy z konsoli
-- [ ] `CHANGELOG.md`
+- [x] Vite + Three.js, `npm run dev` i `npm run build`
+- [x] GitHub Actions: wdrożenie na GitHub Pages po każdym pushu na `main`
+- [x] Render w niskiej rozdzielczości skalowany do ekranu (pixelated)
+- [x] Ekran „Obróć telefon” w pionie
+- [x] Skrypt testowy: zrzuty ekranu (telefon w poziomie i desktop) + błędy z konsoli
+- [x] `CHANGELOG.md`
 
 **Gotowe, gdy:** Szymon otwiera link na telefonie i widzi scenę bez błędów.
 

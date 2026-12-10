@@ -74,7 +74,7 @@ docs/
 ## Testowanie (Definition of Done każdego etapu)
 
 1. `npm run build` przechodzi bez błędów.
-2. Uruchom grę i zrób zrzuty ekranu w emulacji telefonu (poziomo 844×390) oraz desktopu. W sesji w chmurze Chrome jest już zainstalowany (zmienna `CHROME_PATH`): użyj pluginu Playwright albo skryptu `playwright-core` z `executablePath: process.env.CHROME_PATH`. Jeśli WebGL nie startuje w trybie headless, dodaj flagi `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+2. Uruchom grę i zrób zrzuty ekranu w emulacji telefonu (poziomo 844×390) oraz desktopu. W sesji w chmurze Chrome jest już zainstalowany (zmienna `CHROME_PATH`): użyj pluginu Playwright albo skryptu `playwright-core` z `executablePath: process.env.CHROME_PATH`. Jeśli WebGL nie startuje w trybie headless, dodaj flagi `--use-angle=swiftshader --enable-unsafe-swiftshader`. Lokalnie (bez `CHROME_PATH`) `npm run check` używa Chromium z `npx playwright-core install chromium`. FPS z testu headless (renderowanie programowe) nie jest miarodajny.
 3. Konsola bez błędów. Podaj liczbę wywołań rysowania i orientacyjny FPS.
 4. W opisie PR: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
 5. Ostateczny test robi Szymon na swoim telefonie po wdrożeniu na GitHub Pages. Jego uwagi trafiają do `docs/PLAYTEST.md`.
