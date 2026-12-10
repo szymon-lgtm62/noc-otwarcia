@@ -65,3 +65,19 @@ export function createMenu({ onFirstTap, onBrightness, onPlay }) {
     counter.textContent = `0:00:${String(Math.floor((Date.now() - t0) / 1000) % 60).padStart(2, '0')}`;
   }, 1000);
 }
+
+// Subtitles and the "KONIEC TAŚMY" (end of tape) screen
+export function createHud({ onRewind }) {
+  const subs = document.getElementById('subs'), end = document.getElementById('end');
+  end.innerHTML = `<div class="osd top"><span>${PL.end.stop}</span><span>0:00:00</span></div><h1>${PL.end.title}</h1><button>${PL.end.rewind}</button>`;
+  end.querySelector('button').addEventListener('click', () => { end.hidden = true; onRewind(); });
+  let timer = 0;
+  return {
+    subtitle(text, seconds = 3) {
+      subs.textContent = text;
+      clearTimeout(timer);
+      timer = setTimeout(() => (subs.textContent = ''), seconds * 1000);
+    },
+    showEnd() { end.hidden = false; },
+  };
+}

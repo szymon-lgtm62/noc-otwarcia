@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAtlases, mulberry32 } from './textures.js';
 import { buildProps } from './props.js';
 import { T } from './tuning.js';
-import { WALL_H, DOOR_H, WALLS, BLOCKING, FLOOR_STYLE, WALL_STYLE, KNOWN } from './legend.js';
+import { WALL_H, DOOR_H, WALLS, BLOCKING, FLOOR_STYLE, WALL_STYLE, KNOWN, ceilingOf } from './legend.js';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];  // N, E, S, W
 
@@ -55,8 +55,10 @@ export function parseMap(text) {
       }
   const styleAt = (x, z) => style[z]?.[x] || 'corridor';
 
-  const isSolid = (x, z) => BLOCKING.includes(at(x, z));
-  return { w, h, rows, at, rooms, start, styleAt, isSolid };
+  const opened = new Set(); // doors that have been opened (keys "x,z")
+  const isSolid = (x, z) => BLOCKING.includes(at(x, z)) && !opened.has(x + ',' + z);
+  const find = (c) => { const out = []; for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) if (at(x, z) === c) out.push({ x, z }); return out; };
+  return { w, h, rows, at, rooms, start, styleAt, isSolid, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
 }
 
 // Geometry buffer for quads with atlas UVs and per-vertex grey tint
@@ -116,8 +118,10 @@ export function loadLevel(text, scene) {
           else if (c === 'Z') cell = W.door;
           else if (c === 'E') cell = W.elevator;
           else cell = at(x - dz, z - dx) === 'B' && at(x + dz, z + dx) === 'B' ? W.ballroom : W.ballroomSide;
-          const k = 0.8 + r() * 0.2;
+          const k = 0.8 + r() * 0.2, top = map.ceilingAt(nx, nz);
           wallFace(walls, x, z, dx, dz, 0, WALL_H, cell, k * 0.6, k);
+          // tall rooms (ballroom): more wallpaper above, without the wainscot
+          if (top > WALL_H) wallFace(walls, x, z, dx, dz, WALL_H, top, slice(W[s + '0'], 0.4, 1), k, k * 0.7);
         });
         continue;
       }
@@ -128,16 +132,18 @@ export function loadLevel(text, scene) {
         const fc = F[s + (moon ? 'Moon' : r() < 0.35 ? '1' : '0')];
         floors.quad([x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, 0, z], [x, 0, z], [0, 1, 0], fc, k, k, moon ? 0 : (r() * 4) | 0);
       }
-      if (c === 'D' || c === 'W') { // doorway: lintel above 2.2 m
+      if (c === 'D' || c === 'W' || c === 'G') { // doorway: lintel above 2.2 m
         floors.quad([x, DOOR_H, z], [x + 1, DOOR_H, z], [x + 1, DOOR_H, z + 1], [x, DOOR_H, z + 1], [0, -1, 0], F.darkWood, 0.7);
         DIRS.forEach(([dx, dz]) => {
           const n = at(x + dx, z + dz);
-          if (WALLS.includes(n) || n === 'D') return;
-          wallFace(walls, x, z, dx, dz, DOOR_H, WALL_H, slice(W[(WALL_STYLE[styleAt(x + dx, z + dz)] || styleAt(x + dx, z + dz)) + '0'], DOOR_H / WALL_H, 1), 0.7, 0.8);
+          if (WALLS.includes(n) || 'DWG'.includes(n)) return;
+          const ws = W[(WALL_STYLE[styleAt(x + dx, z + dz)] || styleAt(x + dx, z + dz)) + '0'], top = map.ceilingAt(x + dx, z + dz);
+          wallFace(walls, x, z, dx, dz, DOOR_H, WALL_H, slice(ws, DOOR_H / WALL_H, 1), 0.7, 0.8);
+          if (top > WALL_H) wallFace(walls, x, z, dx, dz, WALL_H, top, slice(ws, 0.4, 1), 0.8, 0.6);
         });
       } else if (c !== '=') {
-        const cc = F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)];
-        floors.quad([x, WALL_H, z], [x + 1, WALL_H, z], [x + 1, WALL_H, z + 1], [x, WALL_H, z + 1], [0, -1, 0], cc, 0.75, 0.75, (r() * 4) | 0);
+        const cc = F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], y = map.ceilingAt(x, z), kc = y > WALL_H ? 0.5 : 0.75;
+        floors.quad([x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1], [0, -1, 0], cc, kc, kc, (r() * 4) | 0);
       }
     }
 
@@ -159,10 +165,13 @@ export function loadLevel(text, scene) {
   }
   map.pickups = props.pickups;
   map.entrance = buildEntrance(map, W, wallMat, group);
-  // where the ballroom is heard from: the middle of the ballroom doors
-  const bd = [];
-  for (let z = 0; z < map.h; z++) for (let x = 0; x < map.w; x++) if (map.at(x, z) === 'B') bd.push([x, z]);
-  map.ballroomDoor = bd.length ? { x: bd.reduce((a, b) => a + b[0], 0) / bd.length + 0.5, z: bd.reduce((a, b) => a + b[1], 0) / bd.length + 0.5 } : { x: 0, z: 0 };
+  map.grandDoor = buildGrandDoor(map, W, wallMat, group);
+  // where the ballroom is heard from: its doors
+  const g0 = map.find('G')[0] || map.find('B')[0] || { x: 0, z: 0 };
+  map.ballroomDoor = { x: g0.x + 0.5, z: g0.z + 0.5 };
+  map.bell = props.bell;
+  const seats = [...map.find('m'), ...map.find('n'), ...map.find('Y')];
+  map.audience = seats.length ? { x: seats.reduce((a, b) => a + b.x, 0) / seats.length + 0.5, z: seats.reduce((a, b) => a + b.z, 0) / seats.length + 0.5 } : { x: 0, z: 0 };
   scene.add(group);
 
   map.dispose = () => {
@@ -215,5 +224,40 @@ function buildEntrance(map, W, wallMat, group) {
     if (door.angle === 0) outside.visible = false;
   };
   pivot.rotation.y = OPEN;
+  return door;
+}
+
+// Ballroom door ('G'): two ornate leaves; they swing open into the ballroom the first time
+// you come close (after the entrance scene). The tile blocks movement until then.
+function buildGrandDoor(map, W, wallMat, group) {
+  const tile = map.find('G')[0];
+  if (!tile) return null;
+  const into = map.isSolid(tile.x, tile.z - 1) ? 1 : -1; // the ballroom side (north on our map)
+  const leaves = [-1, 1].map((side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(tile.x + 0.5 + side * 0.5, 0, tile.z + 0.5);
+    const geo = new THREE.BoxGeometry(0.5, DOOR_H, 0.06);
+    const c = W.ballroom, uv = geo.attributes.uv;
+    const u0 = side < 0 ? c.u0 + (c.u1 - c.u0) * 0.03 : c.u0 + (c.u1 - c.u0) * 0.5, u1 = side < 0 ? c.u0 + (c.u1 - c.u0) * 0.5 : c.u1 - (c.u1 - c.u0) * 0.03;
+    const v1 = c.v0 + (c.v1 - c.v0) * (DOOR_H / WALL_H);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), c.v0 + uv.getY(i) * (v1 - c.v0));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0.85), 3));
+    geo.translate(-side * 0.25, DOOR_H / 2, 0);
+    pivot.add(new THREE.Mesh(geo, wallMat));
+    group.add(pivot);
+    return { pivot, side };
+  });
+  const door = { x: tile.x + 0.5, z: tile.z + 0.5, open: false, angle: 0 };
+  door.openUp = () => {
+    if (door.open) return false;
+    door.open = true;
+    return true;
+  };
+  door.update = (dt) => {
+    if (!door.open || door.angle >= 1.6) return;
+    door.angle = Math.min(1.6, door.angle + dt * 0.9); // slow, heavy swing
+    for (const l of leaves) l.pivot.rotation.y = l.side * door.angle * into;
+    if (door.angle > 1.2) map.opened.add(tile.x + ',' + tile.z); // passable once the leaves are out of the way
+  };
   return door;
 }

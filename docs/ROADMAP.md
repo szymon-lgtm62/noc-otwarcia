@@ -48,12 +48,15 @@ Cel: podnosisz kamerę, nagrywasz, słyszysz hotel.
 
 ## v0.3: Klauny (test rdzenia strachu)
 Cel: pierwszy raz się boisz. Rdzeń gry jest sprawdzony.
-- [ ] Model manekina-klauna z prostych brył (2–3 warianty kolorów/póz), bez nawiązań do znanych postaci
-- [ ] Logika „widziany/niewidziany” (stożek widzenia + raycast + kadr nagrywającej kamery)
-- [ ] Stany: uśpiony → czujny → łowca → atak; ruch tylko poza wzrokiem
-- [ ] Koniec gry (ekran „KONIEC TAŚMY”) i restart
-- [ ] System zdarzeń: strefa/czas → dźwięk lub zmiana świata; 3 pierwsze straszaki z `FABULA.md`
-- [ ] Zakłócenia obrazu, gdy klaun jest blisko
+- [x] Model manekina-klauna z prostych brył (2–3 warianty kolorów/póz), bez nawiązań do znanych postaci
+- [x] Logika „widziany/niewidziany” (stożek widzenia + raycast + kadr nagrywającej kamery)
+- [x] Stany: uśpiony → czujny → łowca → atak; ruch tylko poza wzrokiem
+- [x] Koniec gry (ekran „KONIEC TAŚMY”) i restart
+- [x] System zdarzeń: strefa/czas → dźwięk lub zmiana świata; 3 pierwsze straszaki z `FABULA.md`
+- [x] Zakłócenia obrazu, gdy klaun jest blisko
+
+- [x] Sala balowa (scena, kurtyna, galeria, 23 widzów), klauny kluczowe: Bombel i „Bez tabliczki”, manekin w holu
+- [x] Straszaki nr 2, 4, 10, 12; cooldown 60–90 s; punkt kontrolny i „Przewiń taśmę”
 
 **Gotowe, gdy:** Szymon (albo ktoś inny) przechodzi hol z jednym klaunem i mówi, że było straszne. Jeśli nie, poprawiamy ten etap, zanim pójdziemy dalej.
 
