@@ -11,6 +11,9 @@ import { createCamcorder } from './camera-rec.js';
 import { createEvents } from './events.js';
 import { createMenu, createHud } from './ui.js';
 import { createClowns } from './clowns.js';
+import { createRadio } from './radio.js';
+import { createShots } from './shots.js';
+import { readSlot, writeSlot, loadSettings } from './save.js';
 import { createDebug } from './debug.js';
 import groundMap from './levels/ground.txt?raw';
 
@@ -32,45 +35,138 @@ const camcorder = createCamcorder({ audio, vhs });
 const fx = { shake: 0, flicker: 0, bright: false, dying: 0 };
 const clowns = createClowns({ scene, level, camera, player, camcorder });
 player.setExtraSolid(clowns.occupies);
-
-// Checkpoint ("last safe point"): where a rewound tape starts again
-let checkpoint = null;
-const saveCheckpoint = () => {
-  const p = player.state, c = camcorder.state;
-  checkpoint = { x: p.x, z: p.z, yaw: p.yaw, battery: c.battery, spares: c.spares, dead: c.dead, taken: level.pickups.map((b) => b.taken) };
+const settings = loadSettings();
+const applySettings = (st) => {
+  vhs.gamma.value = st.brightness;
+  audio.setVolume(st.volume);
+  document.documentElement.style.setProperty('--subs', ['14px', '17px', '21px'][st.subs] || '17px');
 };
-const hud = createHud({ onRewind: () => rewind() });
-const events = createEvents({ level, player, audio, camcorder, clowns, fx, ui: { subtitle: hud.subtitle, checkpoint: saveCheckpoint } });
 
-const game = { state: 'menu', level, player, audio, camcorder, events, clowns, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind() };
+const hud = createHud({
+  settings, onSettings: applySettings,
+  onResume: () => resume(), onQuit: () => quit(), onRewind: () => rewind(), onEndingMenu: () => location.reload(),
+});
+const radio = createRadio({ audio, hud, settings });
+let shots = null;
+const events = createEvents({
+  level, player, audio, camcorder, clowns, fx, radio,
+  ui: { subtitle: hud.subtitle, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+});
+shots = createShots({ level, camera, camcorder, clowns, events, audio, hud });
+shots.onShot = () => { radio.say('firstShot'); autosave(); };
+
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, clowns, radio, shots, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+
+// ---------- saving: the whole state of the night on a "cassette" ----------
+const two = (n) => String(Math.floor(n)).padStart(2, '0');
+function snapshot() {
+  const p = player.state, c = camcorder.state;
+  return {
+    player: { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch },
+    cam: { battery: c.battery, spares: c.spares, tape: c.tape, clock: c.clock, dead: c.dead },
+    shots: { ...shots.done },
+    flags: JSON.parse(JSON.stringify(events.flags)),
+    scares: events.scaresDone,
+    radio: [...radio.played],
+    clowns: clowns.snapshot(),
+    pickups: level.pickups.map((b) => b.taken),
+    ballroomOpen: !!level.grandDoor?.open,
+  };
+}
+function restore(d) {
+  const door = level.entrance, gd = level.grandDoor;
+  player.teleport(d.player.x, d.player.z, d.player.yaw, d.player.pitch);
+  Object.assign(camcorder.state, d.cam, { raised: false, rec: false, nv: false, glitch: 0.6 });
+  camcorder.refresh();
+  shots.restore(d.shots);
+  events.restore(d.flags, d.scares);
+  radio.restore(d.radio);
+  clowns.restore(d.clowns);
+  level.pickups.forEach((b, i) => {
+    b.taken = d.pickups[i];
+    level.meshes.batteries.setMatrixAt(b.index, b.taken ? hidden : b.matrix);
+  });
+  if (level.meshes.batteries) level.meshes.batteries.instanceMatrix.needsUpdate = true;
+  if (door && d.flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
+  if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
+  if (gd && !d.ballroomOpen) gd.close();
+  clowns.graceAll(); // a moment to look around after loading
+  vhs.blackout.value = 0;
+  camera.fov = T.fov;
+  camera.updateProjectionMatrix();
+  Object.assign(fx, { silenced: false, dying: 0, flicker: 0, shake: 0 });
+}
+let lastSave = null;
+// Saves only when it is safe: playing, and no hunting clown nearby (a save must never doom the cassette)
+function autosave() {
+  if (game.state !== 'play') return false;
+  const p = player.state;
+  if (clowns.keys.some((c) => c.state === 'hunter' && Math.hypot(c.x - p.x, c.z - p.z) < T.clowns.senseDistance)) return false;
+  lastSave = snapshot();
+  const clock = lastSave.cam.clock % 86400;
+  writeSlot(game.slot, lastSave, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
+  return true;
+}
 
 let debug = null;
 const showDebug = () => {
   debug ??= createDebug(game);
   debug.setVisible(true);
 };
-const actions = { camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv() };
-const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => game.state === 'play' && actions[a]?.());
+const actions = {
+  camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
+  radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
+};
+game.actions = actions;
+const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
+for (const [id, k] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();
+// close the notebook with a tap (ignore the click that iOS sends right after the tap that opened it)
+document.getElementById('notes').addEventListener('click', () => { if (performance.now() - shots.openedAt > 350) shots.toggleNotes(false); });
+// desktop: losing the mouse (Esc) pauses the game
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
 
 const hint = document.getElementById('hint');
+function begin() {
+  audio.musicBox(false);
+  audio.startAmbience();
+  game.state = 'play';
+  for (const id of ['buttons', 'top']) document.getElementById(id).hidden = false;
+  hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
+  setTimeout(() => hint.classList.add('hide'), 8000);
+}
 createMenu({
+  settings, onSettings: applySettings,
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
-  onBrightness: (v) => { vhs.gamma.value = v; },
-  onPlay: () => {
-    audio.musicBox(false);
-    audio.startAmbience();
-    game.state = 'play';
-    saveCheckpoint();
-    document.getElementById('buttons').hidden = false;
-    hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
-    setTimeout(() => hint.classList.add('hide'), 8000);
+  onNew: (slot) => { game.slot = slot; begin(); autosave(); },
+  onLoad: (slot) => {
+    game.slot = slot;
+    const d = readSlot(slot);
+    begin();
+    if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
+    else lastSave = d;
   },
 });
+function pauseGame() {
+  if (game.state !== 'play') return;
+  game.state = 'paused';
+  audio.pause(true);
+  try { document.exitPointerLock?.(); } catch {}
+  hud.showPause();
+}
+function resume() { game.state = 'play'; audio.pause(false); }
+function quit() { game.state = 'play'; autosave(); location.reload(); } // autosave refuses if a clown is close: the last safe save stays
+function ending() {
+  radio.silence(9999);
+  hud.subtitle('');
+  game.state = 'ended';
+  try { document.exitPointerLock?.(); } catch {}
+  hud.showEnding(PL.ending.stats(shots.counts.main, shots.counts.extra));
+}
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause, #notes')) e.preventDefault(); }, { passive: false });
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
@@ -92,6 +188,9 @@ function update(dt, inp) {
   clowns.beginFrame();
   camcorder.update(dt);
   events.update(dt);
+  if (game.state !== 'play') return; // the night may have just ended
+  radio.update(dt);
+  shots.update(dt);
   audio.update(dt);
   // clowns: the closer an awake one is, the worse the picture, the louder the drone, the more the light flickers
   const near = clowns.update(dt, attack);
@@ -140,24 +239,15 @@ function dying(dt) {
   if (fx.dying > D.silenceAt && !fx.silenced) { fx.silenced = true; audio.silence(6); }
   if (fx.dying > D.end && game.state === 'dying') { game.state = 'over'; try { document.exitPointerLock?.(); } catch {} hud.showEnd(); }
 }
+// Rewind = load the last save of this cassette
 function rewind() {
-  const c = checkpoint;
-  player.teleport(c.x, c.z, c.yaw);
-  Object.assign(camcorder.state, { battery: c.battery, spares: c.spares, dead: c.dead, rec: false, nv: false, glitch: 0.6 });
-  if (camcorder.state.raised) camcorder.toggleRaise();
-  // batteries picked up after the checkpoint lie where they were again
-  level.pickups.forEach((b, i) => {
-    if (b.taken === c.taken[i]) return;
-    b.taken = c.taken[i];
-    level.meshes.batteries.setMatrixAt(b.index, b.taken ? hidden : new THREE.Matrix4().makeTranslation(b.x, 0, b.z));
-    level.meshes.batteries.instanceMatrix.needsUpdate = true;
-  });
-  clowns.reset();
-  vhs.blackout.value = 0;
-  camera.fov = T.fov;
-  camera.updateProjectionMatrix();
-  Object.assign(fx, { silenced: false, dying: 0, flicker: 0, shake: 0 });
+  const d = readSlot(game.slot) || lastSave;
   game.state = 'play';
+  if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu
+}
+// A cassette from an older version or a damaged one must not break the game halfway through
+function safeRestore(d) {
+  try { restore(d); return true; } catch (e) { console.warn('Save could not be loaded', e); return false; }
 }
 
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html

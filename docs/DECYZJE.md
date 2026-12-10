@@ -2,6 +2,36 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 10.12.2026 (v0.4)
+
+**Gdzie jest ekipa (domyślny skład: postacie nr 1, 3, 6).**
+- **Realizatorka (nr 1)** i **Kierowca (nr 6)** zostają przy busie przed hotelem. Drzwi zatrzasnęły się za reporterem; na zewnątrz próbują je otworzyć. Kierowca i tak nie chciał wchodzić (przesądny). Realizatorka prowadzi reportaż przez radio.
+- **Dźwiękowiec (nr 3)** wszedł wcześniej tylnym wejściem od kuchni i rozkłada mikrofony na pierwszym piętrze. Słyszy rzeczy pierwszy (zgodnie z charakterem).
+Dlaczego: na parterze nikogo nie widać (modele ekipy dopiero w v0.7), a fabularnie jest jasne, czemu. Rozdzielenie daje napięcie: dwoje „bezpiecznych” na zewnątrz, jeden w środku, którego słychać coraz ciszej.
+Jak cofnąć: kwestie w `src/content/pl.js` (`radio.lines`) i `radio.squad`.
+
+**Kwestie zapisane per postać (`lines[klucz][idPostaci]`), a sceny per rola w historii (`lead`, `inside`, `bus`).** Po prologu z wyborem ekipy wystarczy zmienić `squad` i dopisać kwestie pozostałych postaci.
+
+**Głosy: lista `public/assets/voice/index.json` zamiast sprawdzania, czy plik istnieje.** Dlaczego: próba wczytania brakującego pliku daje błąd 404 w konsoli (i test go łapie). Dopóki nie ma nagrań, gra puszcza stłumiony, „sylabowy” szum radia + napisy.
+
+**Zapis: 3 kasety; „Przewiń taśmę” po śmierci wczytuje ostatni autozapis tej kasety** (zastępuje dawny punkt kontrolny w pamięci). Autozapis: start, koniec sceny wejścia, każde ujęcie, pierwsze wyjście z sali balowej, 23:40, przy recepcji (najwyżej raz na minutę i tylko bez łowcy w pobliżu), wyjście do menu i zakończenie.
+Zapis obejmuje: pozycję, kamerę (bateria, zapasy, licznik taśmy, zegar gry), ujęcia, flagi zdarzeń, odegrane wiadomości radia, klauny (pozycje, stany, pozy, głowy), manekin w holu, 24. widza, podniesione baterie, otwarte drzwi sali, Akt II.
+
+**Autozapis nigdy przy łowcy w pobliżu** (w promieniu `clowns.senseDistance`) i nigdy poza zwykłą grą: zapis nie może „skazać” kasety. Po wczytaniu klauny stoją przez 10 s. Uszkodzona albo stara kaseta zaczyna się od nowa zamiast psuć grę; przy zmianie kształtu zapisu podbijamy `VERSION` w `src/save.js`.
+
+**Nagrania głosów są dekodowane do Web Audio** (nie `<audio>`): działają na iPhonie po pierwszym dotknięciu, słuchają suwaka głośności i pauzy, przechodzą przez filtr radia.
+
+**„Menu główne” w pauzie zapisuje (jeśli bezpiecznie) i przeładowuje stronę.** Dlaczego: najprostszy pewny sposób, żeby nowa gra lub inna kaseta zaczynały od czystego stanu.
+
+**Ujęcie = cel w promieniu 12° od środka kadru, w zasięgu (3,5–12 m zależnie od celu), nic nie zasłania, REC przez 3 s.** W wizjerze pojawia się ramka, a pod nią czerwony pasek postępu. Strojenie: `shots` w `src/tuning.js`.
+
+**Lista ujęć Aktu I:** drzwi wejściowe (po trzaśnięciu), recepcja i księga gości, plakat Wielkiego Otwarcia (ten przy sali balowej), zegar, bar, sala balowa, policzenie widowni. Ukryte: klaun w innym miejscu (Bombel poza swoim miejscem), odwrócony manekin w holu, „spojrzenie z widowni” (Bez tabliczki z głową obróconą do ciebie).
+
+**Koniec Aktu I (na razie):** wszystkie 7 ujęć i zegar ≥ 23:50 → ostatnie wiadomości ekipy → „Ciąg dalszy nastąpi…”. O 23:59 koniec następuje zawsze. Zegar gry biegnie 10× szybciej niż realny, czyli od 21:30 do 23:50 mija ok. 14 minut.
+
+**23:40:** Dźwiękowiec zaczyna mówić o świetle pod drzwiami 214, radio urywa się w pół słowa, 10 s ciszy, potem Realizatorka pyta zwyczajnie „Ile masz ujęć?”. Bez wyjaśnienia (FABULA pkt 9, STRACH.md: niedopowiedzenie).
+
+
 ## 10.12.2026 (v0.3)
 
 **Bombel tymczasowo stoi na zapleczu przy kuchni (obok drzwi do piwnicy), nie w piwnicy.**

@@ -103,7 +103,7 @@ export function buildProps(map, F) {
         case 'c': columns.push(m4(cx, 0, cz, 0)); break;
         case 'h': stools.push(m4(cx, 0, cz, r() * 6)); break;
         case 'm': case 'n': case 'Y': chairs.push(m4(cx, 0, cz + 0.05, (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break; // audience chairs face the stage (north)
-        case '+': pickups.push({ x: cx, z: cz, index: batteries.length, taken: false }); batteries.push(m4(cx, 0, cz, r() * 6)); break;
+        case '+': { const m = m4(cx, 0, cz, r() * 6); pickups.push({ x: cx, z: cz, index: batteries.length, taken: false, matrix: m }); batteries.push(m); break; }
         case 't': {
           tables.push(m4(cx, 0, cz, (r() - 0.5) * 0.2));
           for (const [ox, oz] of [[0, -0.6], [0.6, 0], [0, 0.6], [-0.6, 0]]) {

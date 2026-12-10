@@ -278,9 +278,30 @@ export function createClowns({ scene, level, camera, player, camcorder }) {
       audience++;
       return true;
     },
+    removeExtra() {
+      if (!extra || audience <= seats.length) return;
+      extra.im.setMatrixAt(extra.i, extra.m.clone().scale(V(0, 0, 0)));
+      extra.im.instanceMatrix.needsUpdate = true;
+      for (const e of extra.eyes) eyesIM.setMatrixAt(e.index, e.m.clone().scale(V(0, 0, 0)));
+      eyesIM.instanceMatrix.needsUpdate = true;
+      audience--;
+    },
     get(name) { return keys.find((k) => k.name === name); },
     setState(name, state) { const c = game.get(name); if (c) c.state = state; },
     reset() { keys.forEach((c) => c.reset()); },
+    graceAll() { keys.forEach((c) => { c.grace = T.clowns.restartGrace; c.unseen = 0; }); },
+    // for saving
+    snapshot() {
+      const one = (c) => ({ x: c.x, z: c.z, yaw: c.yaw, state: c.state, arms: c.arms, seated: c.seated, head: c.head.rotation.toArray().slice(0, 3) });
+      return { keys: Object.fromEntries(keys.map((c) => [c.name, one(c)])), hall: hallM && one(hallM), extra: audience > seats.length, act2: game.act2 };
+    },
+    restore(d) {
+      const put = (c, v) => { if (!c || !v) return; Object.assign(c, { x: v.x, z: v.z, yaw: v.yaw, state: v.state, unseen: 0 }); c.setPose(v.arms, v.seated); c.head.rotation.set(...v.head); c.place(); };
+      keys.forEach((c) => put(c, d.keys[c.name]));
+      put(hallM, d.hall);
+      if (d.extra) game.addExtra(); else game.removeExtra();
+      game.act2 = d.act2;
+    },
     seenAt,
     visible,
     beginFrame,

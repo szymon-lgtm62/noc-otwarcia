@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.4] 2026-12-10: Reportaż
+- Notes (📓 / J): papierowy zeszyt z odręcznym pismem, lista 7 ujęć Aktu I i 3 ukrytych. Ujęcie zalicza się, gdy cel jest w środku kadru, w zasięgu i niezasłonięty, a ty nagrywasz go 3 s (ramka i pasek w wizjerze, sygnał, wpis z godziną i notatką).
+- Krótkofalówka (📻 / R powtarza ostatnią wiadomość): kolejka wiadomości, trzaski, napisy. Ekipa: Realizatorka i Kierowca przy busie, Dźwiękowiec na piętrze; kwestie zgodne z charakterami z SWIAT.md, przypisane do id postaci.
+- Głosy: jeśli plik `public/assets/voice/<id>.mp3` jest na liście `index.json`, gra go odtwarza. `docs/GLOSY.md`: wszystkie kwestie z id i wskazówkami do nagrania.
+- 23:40: radio milknie w pół zdania na 10 s, potem rozmowa toczy się dalej bez wyjaśnienia.
+- Zapis: 3 kasety w menu magnetowidu („Nowa taśma” / „Wczytaj kasetę”), autozapis w bezpiecznych punktach i przy ważnych zdarzeniach; „Przewiń taśmę” po śmierci wczytuje ostatni zapis.
+- Pauza (❚❚ / P / Esc / utrata myszy): Wznów, Ustawienia (czułość, jasność, głośność, rozmiar napisów), Menu główne (zapisuje).
+- Akt I od wejścia do sali balowej; po zebraniu ujęć i przed północą: „Ciąg dalszy nastąpi…”.
+- Testy: wykrywanie ujęć (w środku kadru tak, obok nie), kolejka i powtórka radia, 23:40, zapis → zmiany → wczytanie, wczytanie kasety po przeładowaniu strony, pauza, zakończenie.
+
 ## [v0.3] 2026-12-10: Klauny
 - Sala balowa (dobudówka na północ od holu, 6 m wysokości): scena z czerwoną kurtyną, galeria widowni, żyrandole, 4 rzędy krzeseł, 22 manekiny-klauny + „Bez tabliczki”. Drzwi z holu otwierają się ze skrzypieniem, gdy podejdziesz.
 - Manekiny budowane w kodzie: porcelanowe twarze z pęknięciami i wyblakłym makijażem, szklane oczy łapiące światło latarki, kryzy, rękawiczki, kostiumy w romby i grochy, czapki, meloniki, cylinder; tabliczki z imionami; teatralne pozy. 6 wariantów dekoracyjnych (instancje) + Bombel (gruby, czerwony nos) + „Bez tabliczki” (frak, cylinder, bez uśmiechu) + stojący manekin w holu.

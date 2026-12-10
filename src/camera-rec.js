@@ -30,6 +30,7 @@ export function createCamcorder({ audio, vhs }) {
 
   const api = {
     state: s,
+    refresh: () => sync(),
     toggleRaise() {
       if (s.dead && !s.raised) { say(PL.cam.empty); audio.click(); return; }
       s.raised = !s.raised;
