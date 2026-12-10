@@ -23,12 +23,13 @@ Cel: link na telefonie otwiera stronę z obracającym się sześcianem w stylu V
 
 ## v0.1: Spacer po holu
 Cel: chodzisz po ciemnym holu hotelu z latarką. Już jest klimatycznie.
-- [ ] Mapa tekstowa parteru (`src/levels/ground.txt`) zamieniana na ściany, podłogę i sufit (scalona geometria)
-- [ ] Sterowanie dotykowe (lewy kciuk ruch, prawy rozglądanie, wielodotyk) + WASD/mysz
-- [ ] Kolizje ze ścianami (siatka mapy, bez silnika fizyki)
-- [ ] Latarka (SpotLight), mgła, słabe światło otoczenia
-- [ ] Kilka rekwizytów z prostych brył (lada recepcji, kanapy, kolumny)
-- [ ] Licznik FPS i wywołań rysowania (ukryty, włączany np. potrójnym dotknięciem)
+- [x] Mapa tekstowa parteru (`src/levels/ground.txt`) zamieniana na ściany, podłogę i sufit (scalona geometria)
+- [x] Sterowanie dotykowe (lewy kciuk ruch, prawy rozglądanie, wielodotyk) + WASD/mysz
+- [x] Kolizje ze ścianami (siatka mapy, bez silnika fizyki)
+- [x] Latarka (SpotLight), mgła, słabe światło otoczenia
+- [x] Kilka rekwizytów z prostych brył (lada recepcji, kanapy, kolumny)
+- [x] Licznik FPS i wywołań rysowania (ukryty, włączany np. potrójnym dotknięciem)
+- [x] Tryb debug: mapa z góry, teleport, przełączniki mgły i latarki; `npm run check` z testami rozgrywki
 
 **Gotowe, gdy:** 30+ FPS na telefonie Szymona, płynne sterowanie, nie da się przejść przez ścianę.
 

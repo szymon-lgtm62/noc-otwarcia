@@ -93,7 +93,7 @@ Noc dzieli się na trzy akty (patrz `FABULA.md`):
 
 - **Sztormowo** (fikcyjne miasteczko nad Bałtykiem, grudzień 1999): mała redakcja TV.pl, jedna ulica przy deptaku, mgła od morza, wydmy, bus ekipy. Prolog i dojazd, bez otwartego świata.
 - **Grand Hotel Mewa**: mały przedwojenny hotel na wydmie: parter, piętro 1 z galerią nad salą balową, piętro 2 z apartamentem 214, sala balowa i piwnica. Szczegółowy plan w `SWIAT.md` rozdz. 5.
-- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), gdzie każdy znak to kafel: `#` ściana, `.` podłoga, `D` drzwi, `C` klaun, `S` start, `K` klucz itd. Legenda w `level.js`.
+- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), gdzie każdy znak to kafel: `#` ściana, `.` podłoga, `D` drzwi, `C` klaun, `S` start, `K` klucz itd. Legenda w `docs/MAPY.md`.
 
 ## 8. Oprawa
 

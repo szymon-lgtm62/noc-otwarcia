@@ -1,0 +1,100 @@
+import { PL } from './content/pl.js';
+import { T } from './tuning.js';
+import { WALLS } from './legend.js';
+
+// Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
+// FPS, draw calls, map from above (tap = teleport), room teleports, fog/flashlight/light toggles.
+// Also exposes window.__game for automated tests (scripts/check.js).
+export function createDebug({ level, player, renderer, scene, ambient }) {
+  const panel = document.createElement('div');
+  panel.id = 'debug';
+  panel.innerHTML = `<div class="stats"></div><canvas></canvas><small>${PL.debug.tapMap}</small><div class="btns"></div>`;
+  document.body.append(panel);
+  const stats = panel.querySelector('.stats'), cv = panel.querySelector('canvas'), btns = panel.querySelector('.btns');
+
+  const S = 4; // minimap pixels per tile
+  cv.width = level.w * S;
+  cv.height = level.h * S;
+  const g = cv.getContext('2d');
+  const bg = document.createElement('canvas');
+  bg.width = cv.width;
+  bg.height = cv.height;
+  const gb = bg.getContext('2d');
+  for (let z = 0; z < level.h; z++)
+    for (let x = 0; x < level.w; x++) {
+      const c = level.at(x, z);
+      gb.fillStyle = WALLS.includes(c) ? (c === '#' ? '#333' : '#866') : level.isSolid(x, z) ? '#575' : c === 'D' ? '#aa8' : '#9a9a9a';
+      gb.fillRect(x * S, z * S, S, S);
+    }
+
+  const button = (label, fn) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => fn(b);
+    btns.append(b);
+    return b;
+  };
+  const toggle = (label, get, set) => {
+    const b = button(label, () => { set(!get()); b.classList.toggle('off', !get()); });
+    b.classList.toggle('off', !get());
+  };
+  const fog = scene.fog;
+  toggle(PL.debug.fog, () => !!scene.fog, (on) => { scene.fog = on ? fog : null; });
+  toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
+  toggle(PL.debug.bright, () => ambient.intensity > T.ambient.intensity, (on) => { ambient.intensity = on ? 3 : T.ambient.intensity; });
+  for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
+  button(PL.debug.close, () => setVisible(false));
+
+  cv.addEventListener('pointerdown', (e) => {
+    const rect = cv.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - rect.left) / rect.width) * level.w), z = Math.floor(((e.clientY - rect.top) / rect.height) * level.h);
+    if (!level.isSolid(x, z)) player.teleport(x + 0.5, z + 0.5);
+  });
+
+  let frames = 0, acc = 0, visible = false;
+  function setVisible(on) {
+    visible = on;
+    frames = acc = 0;
+    panel.style.display = on ? 'block' : 'none';
+  }
+
+  function frame(dt) {
+    frames++;
+    acc += dt;
+    if (!visible || acc < 0.5) return;
+    const p = player.state, info = renderer.info.render;
+    stats.textContent = `FPS ${Math.round(frames / acc)} · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
+      `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
+    frames = acc = 0;
+    g.drawImage(bg, 0, 0);
+    g.fillStyle = '#f33';
+    g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
+    g.strokeStyle = '#f33';
+    g.beginPath();
+    g.moveTo(p.x * S, p.z * S);
+    g.lineTo((p.x - Math.sin(p.yaw) * 2.5) * S, (p.z - Math.cos(p.yaw) * 2.5) * S);
+    g.stroke();
+  }
+
+  // Test hooks
+  window.__game = {
+    ready: true,
+    state: 'play',
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid },
+    pos: () => ({ ...player.state }),
+    teleport: (x, z, yaw, pitch) => player.teleport(x, z, yaw, pitch),
+    // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step
+    simulate(input, seconds, onStep) {
+      const inp = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, ...input };
+      for (let i = 0; i < Math.round(seconds * 60); i++) {
+        player.update(1 / 60, inp);
+        onStep?.(player.state);
+      }
+      return { ...player.state };
+    },
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height }),
+    debugPanel: setVisible,
+  };
+
+  return { frame, setVisible, toggle: () => setVisible(!visible) };
+}
