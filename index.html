@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000">
+  <link rel="icon" href="data:,">
+  <title>Noc Otwarcia</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      image-rendering: pixelated; touch-action: none; display: block;
+    }
+    /* VHS: scanlines + animated noise tile (pure CSS, no per-frame JS cost) */
+    #vhs {
+      position: fixed; inset: 0; pointer-events: none; opacity: .14;
+      image-rendering: pixelated; mix-blend-mode: screen;
+      animation: noise .25s steps(4) infinite;
+    }
+    #vhs::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(#0000 0 2px, #0008 2px 3px);
+    }
+    @keyframes noise { to { background-position: 128px 77px; } }
+    #rotate {
+      display: none; position: fixed; inset: 0; z-index: 10; background: #000; color: #ddd;
+      font: 20px/1.4 monospace; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    }
+    @media (orientation: portrait) { #rotate { display: flex; } }
+  </style>
+</head>
+<body>
+  <div id="vhs"></div>
+  <div id="rotate">↻<br>Obróć telefon</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
