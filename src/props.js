@@ -51,7 +51,7 @@ export function buildProps(map, F) {
   const { w, h, at } = map;
   const r = mulberry32(31);
   const out = [];
-  const columns = [], tables = [], chairs = [], stools = [];
+  const columns = [], tables = [], chairs = [], stools = [], batteries = [], pickups = [];
   const m4 = (x, y, z, ry, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1));
 
   const wallDir = (x, z) => DIRS.find(([dx, dz]) => WALLS.includes(at(x + dx, z + dz)));
@@ -89,6 +89,7 @@ export function buildProps(map, F) {
     box(0.42, 0.5, 0.04, F.darkWood, { y: 0.72, z: 0.19 }),
     ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => box(0.04, 0.45, 0.04, F.darkWood, { x: a * 0.18, y: 0.225, z: b * 0.18 })),
   ]);
+  const batteryGeo = merge([box(0.13, 0.06, 0.08, F.battery, { y: 0.03 }), box(0.03, 0.02, 0.05, F.metal, { x: 0.075, y: 0.03 })]);
   const stoolGeo = merge([cyl(0.18, 0.18, 0.07, 8, F.leather, { y: 0.74 }), cyl(0.03, 0.03, 0.72, 5, F.metal, { y: 0.36 }), cyl(0.2, 0.2, 0.03, 8, F.metal, { y: 0.015 })]);
 
   const done = new Set();
@@ -100,6 +101,7 @@ export function buildProps(map, F) {
       switch (c) {
         case 'c': columns.push(m4(cx, 0, cz, 0)); break;
         case 'h': stools.push(m4(cx, 0, cz, r() * 6)); break;
+        case '+': pickups.push({ x: cx, z: cz, index: batteries.length, taken: false }); batteries.push(m4(cx, 0, cz, r() * 6)); break;
         case 't': {
           tables.push(m4(cx, 0, cz, (r() - 0.5) * 0.2));
           for (const [ox, oz] of [[0, -0.6], [0.6, 0], [0, 0.6], [-0.6, 0]]) {
@@ -183,11 +185,13 @@ export function buildProps(map, F) {
 
   return {
     static: out,
+    pickups,
     instanced: [
-      { geometry: columnGeo, matrices: columns },
-      { geometry: tableGeo, matrices: tables },
-      { geometry: chairGeo, matrices: chairs },
-      { geometry: stoolGeo, matrices: stools },
+      { name: 'columns', geometry: columnGeo, matrices: columns },
+      { name: 'tables', geometry: tableGeo, matrices: tables },
+      { name: 'chairs', geometry: chairGeo, matrices: chairs },
+      { name: 'stools', geometry: stoolGeo, matrices: stools },
+      { name: 'batteries', geometry: batteryGeo, matrices: batteries },
     ],
   };
 }

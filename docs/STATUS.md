@@ -1,36 +1,39 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 10.12.2026, po v0.1.
+Ostatnia aktualizacja: 10.12.2026, po v0.2.
 
 ## Gdzie jesteśmy
-- **Wersja:** v0.1 „Spacer po holu”. Gra: https://szymon-lgtm62.github.io/noc-otwarcia/
-- **Następny etap:** v0.2 „Kamera i dźwięk”.
+- **Wersja:** v0.2 „Kamera i dźwięk”. Gra: https://szymon-lgtm62.github.io/noc-otwarcia/
+- **Następny etap:** v0.3 „Klauny”.
 
 ## Co działa
-- Parter hotelu (44×24 m) z mapy tekstowej `src/levels/ground.txt` (legenda: `docs/MAPY.md`).
-- Chodzenie: lewy kciuk = joystick (mocne wychylenie = bieg), prawy kciuk = rozglądanie, oba naraz. Komputer: WASD + mysz (kliknij w grę) + Shift.
-- Kolizje ze ścianami i meblami, ślizganie wzdłuż ścian.
-- Latarka z opóźnieniem, mgła, zimne światło otoczenia, księżyc w oknach.
-- Tryb debug: `?debug` w adresie, potrójne stuknięcie w lewy górny róg albo klawisz `. Pokazuje FPS, draw calls, mapę (stuknij = teleport), przyciski pomieszczeń, przełączniki mgły, latarki i „Jasno”.
-- `npm run check` przechodzi: kolizje (ok. 43 tys. kroków symulacji), dotyk, klawiatura, osiągalność pomieszczeń, rozdzielczość, draw calls (4–6), brak błędów konsoli, 15 zrzutów ekranu.
+- Ekran startowy jak menu magnetowidu („Włóż kasetę”), kalibracja jasności (zapisywana w telefonie), pozytywka w tle.
+- Parter hotelu (44×24 m) z mapy `src/levels/ground.txt` (legenda: `docs/MAPY.md`).
+- Chodzenie: lewy kciuk = joystick (daleko = bieg), prawy = rozglądanie. Komputer: WASD + mysz + Shift.
+- Kamera: 🎥 podnosi/opuszcza (C, prawy przycisk myszy), REC (lewy przycisk), NV = noktowizja (N). Wizjer z REC, licznikiem taśmy, baterią, datą GRU 17 1999 i zegarem od 21:30.
+- Bateria: REC zużywa 1×, NV 3×. Dwie baterie leżą w hotelu (za recepcją i w kuchni, zielona dioda). Rozładowana kamera gaśnie z szumem.
+- Dźwięk (synteza, bez plików): wiatr i morze, skrzypienia, kroki zależne od podłogi, dźwięki kamery.
+- Scena pierwszego wejścia: drzwi trzaskają, z sali balowej gra walc, za ścianą coś drapie, potem kompletna cisza.
+- Efekt VHS w shaderze (zależny od baterii i od „zakłóceń”, gotowy dla klaunów).
+- Tryb debug: `?debug`, potrójne stuknięcie w lewy górny róg albo klawisz `.
+- `npm run check`: ponad 30 asercji (kolizje, dotyk, menu i dźwięk, dźwięk przestrzenny, bateria i zapasowe baterie, scena wejścia, draw calls 9, konsola) + 20 zrzutów.
 
-## Jak przetestować na telefonie
-1. Otwórz grę na telefonie, obróć poziomo.
-2. Lewym kciukiem idź do przodu przez drzwi do holu, prawym rozglądaj się. Spróbuj obu naraz.
-3. Przeciągnij lewy kciuk daleko (obręcz robi się pomarańczowa): bieg.
-4. Wejdź w ścianę, kolumnę, ladę: nie da się przejść.
-5. Stuknij 3 razy w lewy górny róg: odczytaj FPS (cel 30+). Wypróbuj teleporty.
+## Jak przetestować na telefonie (w słuchawkach!)
+1. Otwórz grę poziomo, „Nowa taśma”: powinna zagrać pozytywka. Ustaw suwak tak, by znak był ledwo widoczny, „Graj”.
+2. Idź 2–3 kroki do przodu: drzwi za tobą trzasną (Android zawibruje). Stój i słuchaj: walc z głębi hotelu, drapanie z lewej, potem cisza.
+3. Stuknij 🎥, potem REC: wizjer, czerwona kropka, licznik. NV: zielony obraz.
+4. Znajdź baterię za ladą recepcji (zielona dioda na podłodze).
+5. Jeśli nie ma dźwięku na iPhonie: sprawdź przełącznik wyciszenia z boku telefonu (wycisza dźwięk stron WWW).
 
 ## Znane problemy
-- FPS sprawdzony tylko w emulacji (bez karty graficznej), prawdziwy wynik da dopiero telefon.
-- Pasek adresu Safari może zasłaniać część obrazu (pełny ekran dojdzie w v0.2).
-- Brak dźwięku (v0.2).
+- FPS i dźwięk sprawdzone tylko w emulacji; prawdziwy test robisz na telefonie.
+- iPhone nie wspiera pełnego ekranu ani blokady orientacji w przeglądarce, więc pasek Safari zostaje. Pomoże „Dodaj do ekranu początkowego” (manifest w v0.9).
 - Kolizje są „kafelkowe”: kolumna blokuje cały metr kwadratowy, a przez krzesła wokół stołów da się przejść.
-- Winda jest widoczna z obu stron (z holu i z zaplecza), to celowe: winda towarowa.
 
 ## Do decyzji Szymona
-- **Układ parteru** (`docs/MAPY.md`, sekcja „Parter”): zrobiłem go sam według SWIAT.md. Domyślnie zostaje.
-- **Jasność:** ciemno, ale czytelnie. Jeśli na telefonie za ciemno albo za jasno, napisz w PLAYTEST.md (strojenie w `src/tuning.js`: `ambient`, `flashlight`, `fog`).
+- **Dźwięki z syntezy czy nagrania?** Teraz wszystko jest syntezowane (zero licencji). Jeśli któryś dźwięk brzmi sztucznie, napisz który, a podmienię go na nagranie CC0.
+- **Układ parteru** (`docs/MAPY.md`): domyślnie zostaje.
+- **Jasność i tempo baterii:** strojenie w `src/tuning.js` (`ambient`, `flashlight`, `fog`, `camera.batterySeconds`).
 
 ## Co dalej
-- v0.2: ekran startowy, kamera w ręku, dźwięk, scena pierwszego wejścia.
+- v0.3: sala balowa, manekiny-klauny, logika „widziany/niewidziany”, atak i KONIEC TAŚMY.
