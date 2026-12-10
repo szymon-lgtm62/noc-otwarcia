@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from './textures.js';
-import { WALLS, WALL_H, DOOR_H } from './legend.js';
+import { WALLS, WALL_H, DOOR_H, SEATS } from './legend.js';
 
 // Furniture built from simple shapes. Local space: origin = tile centre on the floor,
 // +z = the back of the prop (towards the wall it stands against), -z = its front.
@@ -9,20 +9,20 @@ import { WALLS, WALL_H, DOOR_H } from './legend.js';
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 // Map the geometry's 0..1 UVs onto an atlas cell, add a grey vertex colour, drop the index
-function skin(geo, cell, tint = 1) {
+export function skin(geo, cell, tint = 1) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   const uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, cell.u0 + uv.getX(i) * (cell.u1 - cell.u0), cell.v0 + uv.getY(i) * (cell.v1 - cell.v0));
   g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(tint), 3));
   return g;
 }
-function place(geo, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
+export function place(geo, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
   geo.rotateZ(rz); geo.rotateX(rx); geo.rotateY(ry); geo.translate(x, y, z);
   return geo;
 }
-const box = (w, h, d, cell, at, tint) => place(skin(new THREE.BoxGeometry(w, h, d), cell, tint), at);
-const cyl = (r0, r1, h, seg, cell, at, tint) => place(skin(new THREE.CylinderGeometry(r0, r1, h, seg), cell, tint), at);
-const plane = (w, h, cell, at, tint) => place(skin(new THREE.PlaneGeometry(w, h), cell, tint), at);
+export const box = (w, h, d, cell, at, tint) => place(skin(new THREE.BoxGeometry(w, h, d), cell, tint), at);
+export const cyl = (r0, r1, h, seg, cell, at, tint) => place(skin(new THREE.CylinderGeometry(r0, r1, h, seg), cell, tint), at);
+export const plane = (w, h, cell, at, tint) => place(skin(new THREE.PlaneGeometry(w, h), cell, tint), at);
 
 // Dust sheet look: deterministic lumps so shared corners stay welded, flat-shaded facets
 function lumpy(geo, amount, seed) {
@@ -48,6 +48,7 @@ const sheetBox = (w, h, d, cell, at, seed) => {
 const merge = (parts) => mergeGeometries(parts);
 
 export function buildProps(map, F) {
+  const stageDone = new Set();
   const { w, h, at } = map;
   const r = mulberry32(31);
   const out = [];
@@ -101,6 +102,7 @@ export function buildProps(map, F) {
       switch (c) {
         case 'c': columns.push(m4(cx, 0, cz, 0)); break;
         case 'h': stools.push(m4(cx, 0, cz, r() * 6)); break;
+        case 'm': case 'n': case 'Y': chairs.push(m4(cx, 0, cz + 0.05, (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break; // audience chairs face the stage (north)
         case '+': pickups.push({ x: cx, z: cz, index: batteries.length, taken: false }); batteries.push(m4(cx, 0, cz, r() * 6)); break;
         case 't': {
           tables.push(m4(cx, 0, cz, (r() - 0.5) * 0.2));
@@ -159,7 +161,8 @@ export function buildProps(map, F) {
           break;
         case 'P': onWall(x, z, 0.66, 1.0, 1.62, F.poster, 0.03); break;
         case 'T': onWall(x, z, 0.85, 0.6, 1.62, F.keys); break;
-        case '*': out.push(chandelier(cx, cz, F)); break;
+        case '*': out.push(chandelier(cx, cz, F, map.ceilingAt(x, z))); break;
+        case '^': if (!stageDone.has(x + ',' + z)) out.push(stage(x, z, at, stageDone, F)); break;
         case 'D': out.push(doorFrame(x, z, at, F)); break;
         case '=':
           if (!done.has(x + ',' + z)) out.push(stairs(x, z, at, done, F));
@@ -183,9 +186,12 @@ export function buildProps(map, F) {
     out.push(g);
   }
 
+  out.push(...gallery(map, F));
+  const bellTile = counters.R[counters.R.length >> 1];
   return {
     static: out,
     pickups,
+    bell: bellTile && { x: bellTile[0] + 0.5, z: bellTile[1] + 0.5, y: 1.1 },
     instanced: [
       { name: 'columns', geometry: columnGeo, matrices: columns },
       { name: 'tables', geometry: tableGeo, matrices: tables },
@@ -196,17 +202,62 @@ export function buildProps(map, F) {
   };
 }
 
-function chandelier(x, z, F) {
-  const parts = [cyl(0.015, 0.015, 0.6, 4, F.brass, { y: WALL_H - 0.3 }), place(skin(new THREE.TorusGeometry(0.45, 0.025, 4, 12), F.brass), { rx: Math.PI / 2, y: 2.35 })];
+function chandelier(x, z, F, top = WALL_H) {
+  // tall rooms (ballroom): bigger, on a long rod, hanging ~1.8 m below the ceiling
+  const k = top > WALL_H ? 1.6 : 1, ring = top > WALL_H ? top - 1.8 : 2.35;
+  const parts = [place(skin(new THREE.TorusGeometry(0.45, 0.025, 4, 12), F.brass), { rx: Math.PI / 2 })];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2, px = Math.cos(a) * 0.45, pz = Math.sin(a) * 0.45;
-    parts.push(box(0.45, 0.02, 0.02, F.brass, { x: px / 2, y: 2.35, z: pz / 2, ry: -a }));
-    parts.push(cyl(0.02, 0.02, 0.12, 4, F.wax, { x: px, y: 2.43, z: pz }));
-    parts.push(box(0.02, 0.07, 0.02, F.brass, { x: px * 0.8, y: 2.27, z: pz * 0.8 }));
+    parts.push(box(0.45, 0.02, 0.02, F.brass, { x: px / 2, z: pz / 2, ry: -a }));
+    parts.push(cyl(0.02, 0.02, 0.12, 4, F.wax, { x: px, y: 0.08, z: pz }));
+    parts.push(box(0.02, 0.07, 0.02, F.brass, { x: px * 0.8, y: -0.08, z: pz * 0.8 }));
   }
   const g = merge(parts);
-  g.translate(x, 0, z);
-  return g;
+  g.scale(k, k, k);
+  g.translate(x, ring, z);
+  return merge([g, cyl(0.015, 0.015, top - ring, 4, F.brass, { x, y: (top + ring) / 2, z })]);
+}
+
+// Stage: a raised platform over the block of '^' tiles, closed red curtain along its back wall
+function stage(x0, z0, at, done, F) {
+  const stack = [[x0, z0]];
+  let minX = x0, maxX = x0, minZ = z0, maxZ = z0;
+  while (stack.length) {
+    const [x, z] = stack.pop();
+    if (done.has(x + ',' + z) || at(x, z) !== '^') continue;
+    done.add(x + ',' + z);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    stack.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+  }
+  const w = maxX - minX + 1, d = maxZ - minZ + 1, cx = minX + w / 2, H = 0.8;
+  const parts = [box(w, H, d, F.stage, { x: cx, y: H / 2, z: minZ + d / 2 }), box(w, H - 0.1, 0.04, F.curtain, { x: cx, y: (H - 0.1) / 2, z: maxZ + 1.02 })];
+  // curtain: wavy folds, hanging from 5.6 m to the stage floor
+  const cur = new THREE.PlaneGeometry(w, 5.6 - H, w * 8, 1);
+  const p = cur.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.08 + (p.getY(i) < 0 ? Math.sin(p.getX(i) * 5) * 0.05 : 0));
+  cur.computeVertexNormals();
+  parts.push(place(skin(cur, F.curtain), { x: cx, y: H + (5.6 - H) / 2, z: minZ + 0.6 }));
+  parts.push(box(w, 0.6, 0.1, F.curtain, { x: cx, y: 5.4, z: minZ + 0.75 })); // valance
+  return merge(parts);
+}
+
+// Audience gallery: a balcony along the side walls of tall rooms, out of reach (no stairs to it yet)
+function gallery(map, F) {
+  const parts = [], Y = 3.0;
+  for (let z = 0; z < map.h; z++)
+    for (let x = 0; x < map.w; x++) {
+      if (map.ceilingAt(x, z) <= WALL_H || map.isSolid(x, z) && map.at(x, z) !== 'm' && map.at(x, z) !== 'n') continue;
+      if (map.at(x, z - 1) === '^' || map.at(x, z) === '^') continue;
+      for (const s of [-1, 1]) {
+        if (!WALLS.includes(map.at(x + s, z))) continue;
+        const wall = x + 0.5 + s * 0.5, edge = wall - s * 1.5; // balcony sticks out 1.5 m from the wall
+        parts.push(box(1.5, 0.22, 1, F.darkWood, { x: wall - s * 0.75, y: Y + 0.11, z: z + 0.5 }));
+        parts.push(box(0.06, 0.08, 1, F.brass, { x: edge, y: Y + 1.0, z: z + 0.5 }));
+        for (let k = 0; k < 4; k++) parts.push(box(0.04, 0.78, 0.04, F.darkWood, { x: edge, y: Y + 0.6, z: z + 0.125 + k * 0.25 }));
+        parts.push(box(0.05, 0.3, 1, F.curtain, { x: edge, y: Y - 0.1, z: z + 0.5 })); // red drape under the edge
+      }
+    }
+  return parts;
 }
 
 function doorFrame(x, z, at, F) {

@@ -25,7 +25,7 @@ const rgba = (hex, a = 1) => {
 };
 const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
-class Atlas {
+export class Atlas {
   constructor(cw, ch, seed) {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
     this.r = mulberry32(seed);
@@ -418,6 +418,18 @@ function buildWallAtlas() {
 
 // ---------- floors, ceilings, props ----------
 const FLOORS = {
+  ballroom(g, w, h, r) { // polished herringbone with an inlaid border, gone dull
+    g.fillStyle = '#2a1a10';
+    g.fillRect(0, 0, w, h);
+    for (let y = -16; y < h + 16; y += 8)
+      for (let x = 0; x < w; x += 16) {
+        g.fillStyle = pick(r, ['#5e3c22', '#553620', '#684428']);
+        g.save(); g.translate(x + ((y / 8) % 2 ? 8 : 0), y); g.rotate(0.785); g.fillRect(0, 0, 14, 5); g.restore();
+      }
+    g.strokeStyle = rgba('#8a6a3a', 0.5);
+    g.strokeRect(2.5, 2.5, w - 5, h - 5);
+    blotches(g, w, h, r, 2, '#c0a070', 0.1, 20); // old polish sheen
+  },
   corridor(g, w, h, r) { // parquet
     for (let y = 0; y < h; y += 8) {
       let x = -((r() * 24) | 0);
@@ -642,6 +654,22 @@ const PROPS = {
     g.fillStyle = '#b8ad8a';
     g.fillRect(0, h * 0.45, w, h * 0.25);
   },
+  curtain(g, w, h, r) { // heavy red velvet, folds and a gold fringe
+    for (let x = 0; x < w; x++) {
+      const k = 0.55 + 0.45 * Math.sin((x / w) * Math.PI * 6);
+      g.fillStyle = `rgb(${(70 * k + 20) | 0},${(12 * k + 6) | 0},${(14 * k + 8) | 0})`;
+      g.fillRect(x, 0, 1, h);
+    }
+    g.fillStyle = '#7a6232';
+    g.fillRect(0, h - 5, w, 5);
+    for (let x = 0; x < w; x += 3) g.fillRect(x, h - 5, 1, 5 + (x % 2) * 2);
+    blotches(g, w, h, r, 5, '#000000', 0.35, 12);
+    blotches(g, w, h, r, 3, '#6a5a4a', 0.2, 10); // dust
+  },
+  stage(g, w, h, r) { // worn stage boards
+    for (let y = 0; y < h; y += 8) { g.fillStyle = pick(r, ['#4a3420', '#3f2c1a', '#523a24']); g.fillRect(0, y, w, 8); g.fillStyle = rgba('#000000', 0.5); g.fillRect(0, y + 7, w, 1); }
+    blotches(g, w, h, r, 4, '#0a0705', 0.5, 12);
+  },
   wax(g, w, h, r) {
     g.fillStyle = '#a59c80';
     g.fillRect(0, 0, w, h);
@@ -762,4 +790,116 @@ function buildFloorAtlas() {
 export function buildAtlases() {
   const wall = buildWallAtlas(), floor = buildFloorAtlas();
   return { wall: { cells: wall.cells, maps: wall.textures() }, floor: { cells: floor.cells, maps: floor.textures() } };
+}
+
+// ---------- clowns ----------
+// Faces are painted for a SphereGeometry: u = 0.75 is the front (-z), so the face is centred at x = 0.75·w.
+function face(kind) {
+  return (g, w, h, r) => {
+    const cx = w * 0.75, cy = h * 0.54, ey = cy - 6;
+    g.fillStyle = kind === 'halny' ? '#bdb8ab' : '#bfb6a0'; // aged porcelain, not paper-white
+    g.fillRect(0, 0, w, h);
+    vgrad(g, w, 0, h * 0.4, '#4a3c26', 0.5, 0);   // dust settled on the head
+    vgrad(g, w, h * 0.8, h, '#3a3020', 0, 0.4);
+    blotches(g, w, h, r, 10, '#6a5a3a', 0.35, 10);
+    if (kind === 'august' || kind === 'bombel') for (const hx of [cx - 30, cx + 30]) { // faded hair tufts at the sides
+      g.fillStyle = kind === 'bombel' ? '#8a3a1a' : '#9a5a2a';
+      for (let i = 0; i < 14; i++) g.fillRect(hx + (r() - 0.5) * 14, cy - 18 + r() * 16, 2, 4 + r() * 6);
+    }
+    if (kind === 'pierrot') { g.fillStyle = '#121212'; g.fillRect(0, 0, w, 15); }
+    for (const sx of [-9, 9]) { // sockets around the glass eyes
+      const grd = g.createRadialGradient(cx + sx, ey, 1, cx + sx, ey, 7);
+      grd.addColorStop(0, rgba('#2a241c', kind === 'halny' ? 0.95 : 0.85));
+      grd.addColorStop(1, rgba('#3a3226', 0));
+      g.fillStyle = grd;
+      g.fillRect(cx + sx - 8, ey - 8, 16, 16);
+    }
+    g.strokeStyle = rgba('#1a1410', 0.8);
+    g.lineWidth = 1;
+    if (kind !== 'halny') for (const sx of [-9, 9]) { g.beginPath(); g.arc(cx + sx, ey - 2, 6, Math.PI * 1.25, Math.PI * 1.75); g.stroke(); } // thin painted brows
+    if (kind === 'august') {
+      g.fillStyle = rgba('#121212', 0.8);
+      for (const sx of [-9, 9]) { g.fillRect(cx + sx - 0.5, ey - 9, 1, 18); }
+      g.fillStyle = rgba('#8a1e1e', 0.85); // wide grin, corners curling up
+      g.beginPath(); g.moveTo(cx - 15, cy + 2); g.quadraticCurveTo(cx, cy + 17, cx + 15, cy + 2); g.quadraticCurveTo(cx, cy + 10, cx - 15, cy + 2); g.fill();
+    }
+    if (kind === 'pierrot') {
+      g.fillStyle = '#101010';
+      g.beginPath(); g.moveTo(cx + 9, ey + 4); g.quadraticCurveTo(cx + 12, ey + 11, cx + 9, ey + 13); g.quadraticCurveTo(cx + 6, ey + 11, cx + 9, ey + 4); g.fill();
+      g.fillRect(cx - 3, cy + 9, 6, 2);
+    }
+    if (kind === 'maly') {
+      g.fillStyle = rgba('#a04040', 0.45);
+      for (const sx of [-12, 12]) { g.beginPath(); g.arc(cx + sx, cy + 5, 4, 0, 7); g.fill(); }
+      g.fillStyle = rgba('#2a4a8a', 0.8);
+      for (const sx of [-9, 9]) { g.beginPath(); g.moveTo(cx + sx - 4, ey - 6); g.lineTo(cx + sx + 4, ey - 6); g.lineTo(cx + sx, ey - 13); g.fill(); }
+      g.fillStyle = '#8a1e1e';
+      g.fillRect(cx - 3, cy + 9, 6, 3);
+    }
+    if (kind === 'bombel') {
+      g.fillStyle = rgba('#2a4a8a', 0.8);
+      for (const sx of [-9, 9]) { g.beginPath(); g.moveTo(cx + sx - 5, ey + 5); g.lineTo(cx + sx + 5, ey + 5); g.lineTo(cx + sx, ey + 13); g.fill(); }
+      g.fillStyle = rgba('#9a1a1a', 0.9);
+      g.beginPath(); g.ellipse(cx, cy + 10, 18, 6, 0, 0, Math.PI); g.fill();
+      g.fillRect(cx - 18, cy + 8, 36, 3);
+    }
+    if (kind === 'halny') { // no smile at all
+      g.strokeStyle = rgba('#5a5048', 0.9);
+      g.beginPath(); g.moveTo(cx - 8, cy + 10); g.quadraticCurveTo(cx, cy + 8, cx + 8, cy + 11); g.stroke();
+      g.strokeStyle = rgba('#2a2420', 0.8);
+      g.beginPath(); g.moveTo(cx - 14, 6); g.lineTo(cx - 6, ey - 4); g.lineTo(cx - 9, cy + 4); g.lineTo(cx - 4, h - 6); g.stroke(); // long crack
+    }
+    cracks(g, w, h, r, 3, '#3a3228', 0.7);
+    for (let i = 0; i < 4; i++) { g.fillStyle = '#8f8878'; blob(g, cx + (r() - 0.5) * 40, cy + (r() - 0.5) * 30, 1.5 + r() * 2, r, 6); g.fill(); } // chipped glaze
+  };
+}
+function fabric(base, draw) {
+  return (g, w, h, r) => {
+    g.fillStyle = base;
+    g.fillRect(0, 0, w, h);
+    draw?.(g, w, h, r);
+    for (let i = 0; i < 5; i++) { // folds
+      const x = r() * w, grd = g.createLinearGradient(x - 4, 0, x + 4, 0);
+      grd.addColorStop(0, rgba('#000000', 0)); grd.addColorStop(0.5, rgba('#000000', 0.25)); grd.addColorStop(1, rgba('#000000', 0));
+      g.fillStyle = grd; g.fillRect(x - 4, 0, 8, h);
+    }
+    blotches(g, w, h, r, 4, '#4a3c28', 0.35, 10); // dust and stains
+    vgrad(g, w, 0, h * 0.3, '#5a4c36', 0.3, 0);
+  };
+}
+function plaque(name) {
+  return (g, w, h) => {
+    g.fillStyle = '#6a5230'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#2a1e10'; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+    g.fillStyle = '#140e08'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let size = 14;
+    do g.font = `bold ${size--}px serif`; while (g.measureText(name).width > w - 6 && size > 6);
+    g.fillText(name, w / 2, h / 2 + 1);
+  };
+}
+
+export function buildClownAtlas(names) {
+  const A = new Atlas(64, 64, 303);
+  for (const k of ['august', 'pierrot', 'maly', 'bombel', 'halny']) A.add('face_' + k, face(k), null, 2, 1);
+  A.add('cost_august', fabric('#5a2a26', (g, w, h) => {
+    for (let y = 0; y < h + 16; y += 16) for (let x = 0; x < w + 16; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? '#2e4632' : '#6e2a26'; diamond(g, x + ((y / 16) % 2) * 8, y, 9); }
+  }));
+  A.add('cost_pierrot', fabric('#bdb6a2'));
+  A.add('cost_maly', fabric('#a68e48', (g, w, h) => { g.fillStyle = '#2e4a7a'; for (let y = 4; y < h; y += 12) for (let x = (y / 12) % 2 ? 10 : 4; x < w; x += 12) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }));
+  A.add('cost_bombel', fabric('#7e2220', (g, w, h) => { g.fillStyle = '#c8bea6'; for (let y = 5; y < h; y += 14) for (let x = (y / 14) % 2 ? 12 : 4; x < w; x += 16) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } }));
+  A.add('cost_frak', fabric('#151517', (g, w) => { // tailcoat: shirt front + bow tie at u = 0.5 (cylinder front)
+    g.fillStyle = '#bfb8a6'; g.beginPath(); g.moveTo(w / 2 - 9, 0); g.lineTo(w / 2 + 9, 0); g.lineTo(w / 2, 40); g.fill();
+    g.fillStyle = '#0a0a0a'; g.fillRect(w / 2 - 6, 2, 12, 4);
+    g.fillStyle = '#2a2a2a'; for (const y of [14, 22, 30]) g.fillRect(w / 2 - 1, y, 2, 2);
+  }));
+  A.add('ruff', fabric('#d0c9b6', (g, w, h) => { g.strokeStyle = rgba('#6a6050', 0.6); for (let x = 0; x < w; x += 6) { g.beginPath(); g.arc(x, h / 2, 3, 0, Math.PI); g.stroke(); } }));
+  A.add('glove', fabric('#cdc6b2'));
+  A.add('felt', fabric('#19181b'));
+  A.add('cone', fabric('#c2b490', (g, w, h) => { g.fillStyle = '#7a1c1a'; for (let i = -h; i < w; i += 16) { g.save(); g.translate(i, 0); g.rotate(0.5); g.fillRect(0, -10, 8, h * 2); g.restore(); } }));
+  A.add('shoe', (g, w, h) => { g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, h); g.fillStyle = rgba('#ffffff', 0.12); g.fillRect(0, h * 0.3, w, 3); });
+  A.add('porcelain', fabric('#d2cbb7', (g, w, h, r) => cracks(g, w, h, r, 3, '#3a3228', 0.6)));
+  A.add('red', (g, w, h, r) => { g.fillStyle = '#8a1414'; g.fillRect(0, 0, w, h); blotches(g, w, h, r, 3, '#c04040', 0.4, 12); });
+  A.add('black', fabric('#101010'));
+  for (const n of names) A.add('plaque_' + n, plaque(n));
+  return { cells: A.cells, maps: A.textures() };
 }

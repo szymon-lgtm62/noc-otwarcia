@@ -5,6 +5,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Player = circle on the tile grid. Moves, slides along walls, carries the flashlight.
 export function createPlayer(camera, level, scene) {
+  let extraSolid = () => false;
   const p = { x: level.start.x, z: level.start.z, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0 };
 
   // Push the circle out of every solid tile it overlaps (2 passes handle corners)
@@ -13,7 +14,7 @@ export function createPlayer(camera, level, scene) {
     for (let pass = 0; pass < 2; pass++)
       for (let tz = Math.floor(p.z - r); tz <= Math.floor(p.z + r); tz++)
         for (let tx = Math.floor(p.x - r); tx <= Math.floor(p.x + r); tx++) {
-          if (!level.isSolid(tx, tz)) continue;
+          if (!level.isSolid(tx, tz) && !extraSolid(tx, tz)) continue;
           const dx = p.x - clamp(p.x, tx, tx + 1), dz = p.z - clamp(p.z, tz, tz + 1);
           const d2 = dx * dx + dz * dz;
           if (d2 >= r * r) continue;
@@ -83,5 +84,5 @@ export function createPlayer(camera, level, scene) {
   }
   teleport(p.x, p.z, p.yaw);
 
-  return { state: p, light, update, teleport };
+  return { state: p, light, update, teleport, setExtraSolid: (fn) => { extraSolid = fn; } };
 }

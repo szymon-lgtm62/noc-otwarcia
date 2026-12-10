@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.3] 2026-12-10: Klauny
+- Sala balowa (dobudówka na północ od holu, 6 m wysokości): scena z czerwoną kurtyną, galeria widowni, żyrandole, 4 rzędy krzeseł, 22 manekiny-klauny + „Bez tabliczki”. Drzwi z holu otwierają się ze skrzypieniem, gdy podejdziesz.
+- Manekiny budowane w kodzie: porcelanowe twarze z pęknięciami i wyblakłym makijażem, szklane oczy łapiące światło latarki, kryzy, rękawiczki, kostiumy w romby i grochy, czapki, meloniki, cylinder; tabliczki z imionami; teatralne pozy. 6 wariantów dekoracyjnych (instancje) + Bombel (gruby, czerwony nos) + „Bez tabliczki” (frak, cylinder, bez uśmiechu) + stojący manekin w holu.
+- Zasada widzenia: w Akcie I zatrzymuje je wzrok gracza i kadr nagrywającej kamery; w Akcie II (flaga) tylko nagrywająca kamera. Ruch skokowy po siatce tylko poza wzrokiem, zmiana pozy i obrót głowy w twoją stronę, gdy nie patrzysz.
+- Bombel: czujny na zapleczu przy kuchni, poluje po twoim pierwszym wyjściu z sali balowej. Bliskość: zakłócenia obrazu, pomruk, migotanie latarki.
+- Atak: kamera upada, obraz się sypie, cisza, ekran „KONIEC TAŚMY”, przewinięcie do ostatniego punktu kontrolnego.
+- Zdarzenia: strefy pomieszczeń, licznik odwróceń, globalny cooldown. Straszaki: dzwonek recepcji dzwoni sam, manekin w holu odwrócony po powrocie, liczenie widowni przez kamerę 23 → 24, zakłócenia przy klaunie.
+- Debug: przełącznik Aktu II, „Bombel: łowca”, „Straszak teraz”, stany klaunów, klauny na mapie.
+- Testy: klaun stoi w kadrze, rusza się poza wzrokiem, Akt II, atak → KONIEC TAŚMY → przewinięcie, drzwi sali, widownia 23/24, dzwonek, manekin w holu; draw calls ≤ 25.
+
 ## [v0.2] 2026-12-10: Kamera i dźwięk
 - Ekran startowy jak menu magnetowidu: „Włóż kasetę” → Nowa taśma / Ustawienia, prośba o ciemny pokój i słuchawki, kalibracja jasności (zapisywana). Pierwsze dotknięcie odblokowuje dźwięk, „Graj” próbuje włączyć pełny ekran i orientację poziomą.
 - Kamera w ręku: przycisk 🎥 / C / prawy przycisk myszy; wizjer z narożnikami, REC z licznikiem taśmy, bateria, data „GRU 17 1999” i zegar gry od 21:30; REC (przycisk / lewy przycisk myszy); noktowizja (NV / N).

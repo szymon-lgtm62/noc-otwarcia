@@ -22,6 +22,13 @@ export const PL = {
     rec: 'REC',
     nv: 'NV',
   },
+  clowns: {
+    names: { august: 'WESOŁY AUGUST', rudy: 'RUDY', pierrot: 'PAN PIERROT', luna: 'LUNA', maly: 'MAŁY', groszek: 'GROSZEK', bombel: 'BOMBEL' },
+  },
+  subs: {
+    count: (n) => ({ 23: '…dwadzieścia trzy.', 24: '…dwadzieścia cztery?' })[n] || `…${n}.`,
+  },
+  end: { stop: '■ STOP', title: 'KONIEC TAŚMY', rewind: '◀◀ PRZEWIŃ TAŚMĘ' },
   hintTouch: 'Lewy kciuk: chodzenie · Prawy kciuk: rozglądanie',
   hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja',
   debug: {
@@ -30,5 +37,8 @@ export const PL = {
     bright: 'Jasno',
     close: 'Zamknij',
     tapMap: 'stuknij mapę = teleport',
+    act2: 'Akt II',
+    hunt: 'Bombel: łowca',
+    cooldown: 'Straszak teraz',
   },
 };

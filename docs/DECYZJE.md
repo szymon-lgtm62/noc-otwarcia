@@ -2,6 +2,38 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 10.12.2026 (v0.3)
+
+**Bombel tymczasowo stoi na zapleczu przy kuchni (obok drzwi do piwnicy), nie w piwnicy.**
+Dlaczego: polecenie Szymona. Piwnica to osobna mapa (v0.6), a rdzeń „patrz/nie patrz” trzeba sprawdzić już teraz. Zaplecze to korytarz przy kuchni, z drzwiami do piwnicy, więc fabularnie pasuje: „wyszedł z dołu”.
+Jak cofnąć: przenieść znak `C` w `src/levels/ground.txt` (w v0.6 do mapy piwnicy).
+
+**Bombel poluje dopiero po wyjściu z sali balowej** (pierwsze wyjście = wyzwalacz fabularny, zapisuje też punkt kontrolny). Wcześniej jest „czujny”: tylko zmienia pozę i obraca głowę, gdy nie patrzysz. Śmierć ma być rzadka (STRACH.md zasada 11).
+Jak cofnąć: `bombelAwake` w `src/events.js`.
+
+**„Bez tabliczki” w Akcie I tylko się odwraca** (czujny w sali). Poluje dopiero w Akcie II (flaga `clowns.act2` w `src/tuning.js` albo przycisk „Akt II” w trybie debug).
+
+**Sala balowa to dobudówka na północ od holu: mapa urosła o 8 wierszy (44×32).** Wysokość 6 m (dwa piętra), galeria widowni na 3 m bez wejścia, scena z kurtyną. Ściany sali pożyczają tapetę holu (atlas ścian pełny), nad 3 m bez boazerii.
+
+**Drzwi sali (`G`) otwierają się same, gdy podejdziesz** (po scenie wejścia), z długim skrzypieniem. Bez przycisku „ręka”; ten przyjdzie z interakcjami (v0.4+).
+
+**Widownia: 22 manekiny + „Bez tabliczki” = 23. Dwudziesty czwarty siada na wolnym krześle**, gdy policzysz widownię kamerą, wyjdziesz i nie będzie cię przez 25 s. Liczenie: REC na widownię przez 3 s, wynik jako napis (szept reportera).
+
+**Tabliczki na manekinach dekoracyjnych: 6 imion na 6 wariantów** (WESOŁY AUGUST, RUDY, PAN PIERROT, LUNA, MAŁY, GROSZEK), więc imiona się powtarzają. Dlaczego: manekiny dekoracyjne rysujemy instancjami (mało wywołań rysowania), a instancja nie może mieć własnego napisu. Kluczowe klauny mają unikalne tabliczki, „Bez tabliczki” nie ma żadnej.
+
+**Klaun „widziany” = w kadrze kamery gracza (stożek widzenia = frustum kamery) i nic nie zasłania linii do głowy, piersi albo stóp** (ściany i zamknięte drzwi; meble i kolumny nie zasłaniają, ostrożnie na korzyść gracza). Ciemność nie ukrywa klauna: jeśli jest w kadrze, stoi.
+
+**Atak: klaun-łowca na sąsiednim polu (≤ 1,3 m) i niewidziany.** Kamera upada, obraz się sypie, cisza, „KONIEC TAŚMY”, „Przewiń taśmę” wraca do punktu kontrolnego (start, koniec sceny wejścia, pierwsze wyjście z sali). Po przewinięciu klauny wracają na miejsca i przez 10 s stoją.
+
+**Akt II świadomie łamie zasadę „nigdy nie widać ruchu”:** gdy nie nagrywasz, klaun może przeskoczyć na twoich oczach (GDD 6.1/6.4, STRACH.md zasada 4: „zasady, które się uczysz, a potem pękają”). W Akcie I nie rusza się nigdy, gdy widać choćby jego kawałek (kula 0,6 m wokół głowy, piersi i stóp, z marginesem na ramiona i czapki).
+
+**Po skoku klaun czeka 0,7 s, zanim zaatakuje** (`clowns.attackDelay`), żeby gracz miał szansę się odwrócić. Gracz nie przechodzi przez klauny.
+
+**Bliskość klauna** (do 7 m): zakłócenia obrazu (maks. 45%, żeby dało się go jeszcze zobaczyć), narastający pomruk, mruganie latarki.
+
+**Straszaki z cooldownem 60–90 s:** dzwonek recepcji (po 2 odwróceniach w holu, po minucie gry, gdy nie patrzysz na ladę), manekin w holu zwrócony do ciebie po powrocie (stoi w holu od początku, plecami), liczenie widowni (23 → 24). Nr 12 (zakłócenia przy klaunie) działa cały czas.
+
+
 ## 10.12.2026 (v0.2)
 
 **Wszystkie dźwięki z syntezy Web Audio, bez plików.**

@@ -57,12 +57,24 @@ Podłoga decyduje też o dźwięku kroków: parkiet i deski stukają, marmur i k
 Meble stojące przy ścianie same się do niej obracają plecami. Meble na środku pokoju (fotele, kanapy) dostają losowy obrót, jakby ktoś je przesunął.
 Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, południe, zachód.
 
+### Sala balowa i klauny
+| Znak | Co to | Przejście |
+|---|---|---|
+| `:` | podłoga sali balowej (parkiet w jodełkę; pomieszczenie ma 6 m wysokości i galerię wzdłuż bocznych ścian) | tak |
+| `^` | scena (podest 0,8 m, z tyłu czerwona kurtyna) | nie |
+| `G` | drzwi sali balowej: otwierają się, gdy podejdziesz | po otwarciu |
+| `m` | krzesło widowni z manekinem-klaunem (dekoracja, patrzy na scenę) | nie |
+| `n` | puste krzesło widowni (na jednym z nich później ktoś usiądzie) | nie |
+| `Y` | klaun „Bez tabliczki” na krześle widowni | nie |
+| `C` | miejsce startowe Bombla | tak |
+| `M` | stojący manekin-klaun (dekoracja; w holu bierze udział w straszaku) | nie |
+
 ### Punkty specjalne
 | Znak | Co to |
 |---|---|
 | `S` | start gracza (jeden na mapę) |
 | `+` | bateria do kamery (leży na podłodze, ma zieloną diodę; podnosi się sama, gdy przejdziesz obok) |
-| `1`–`9` | punkt pomieszczenia: teleport w trybie debug; nazwa z listy pod mapą |
+| `0`–`9` | punkt pomieszczenia: teleport w trybie debug, strefa dla straszaków; nazwa z listy pod mapą. Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi. |
 
 Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.
 
@@ -78,4 +90,5 @@ Cyfra, spacja, nazwa. Nazwy pojawiają się jako przyciski teleportu w trybie de
 - Z holu: **jadalnia** (zachód) → **kuchnia** → **zaplecze** z drzwiami do piwnicy → z powrotem do holu (pętla).
 - Z jadalni: **bar** → **toalety** → hol (druga pętla).
 - Za recepcją: drzwi do **korytarza służbowego** (długi, wąski, ciemny), z którego wchodzi się do biura, portierni i magazynu, a na końcu do **przechowalni bagażu** i z powrotem do holu.
-- Zamknięte: drzwi wejściowe, drzwi do piwnicy, sala balowa (północ holu), winda, schody.
+- **Sala balowa** (północ holu, drzwi `G`): scena z kurtyną, 4 rzędy krzeseł, 23 „widzów”, galeria.
+- Zamknięte: drzwi wejściowe, drzwi do piwnicy, winda, schody.

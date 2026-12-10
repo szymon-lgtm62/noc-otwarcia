@@ -235,6 +235,56 @@ export function createAudio(camera, scene) {
     movers.push({ spot, from, to, t0, seconds, nodes: [muffle] });
   }
 
+  // Reception bell: bright inharmonic partials, long ring
+  function bell(pos) {
+    const t = now(), bus = gain(0.5), spot = place(pool[poolIndex++ % pool.length], pos);
+    play(bus, pos, 0.6, spot);
+    for (const [m, v, d] of [[1, 0.5, 2.6], [2.76, 0.25, 1.4], [5.4, 0.12, 0.7], [8.9, 0.05, 0.3]]) {
+      const o = osc('sine', 2100 * m), g = gain(0);
+      env(g, t, 0.002, v, d);
+      chain(o, g, bus);
+      o.start(t);
+      o.stop(t + d + 0.1);
+    }
+  }
+  // Heavy door swinging open: a long, low creak
+  function doorCreak(pos) {
+    const t = now(), dur = 2.6, o = osc('sawtooth', 30), bp = filter('bandpass', 380, 9), g = gain(0);
+    o.frequency.setValueAtTime(30, t);
+    o.frequency.linearRampToValueAtTime(14, t + dur);
+    bp.frequency.setValueAtTime(380, t);
+    bp.frequency.linearRampToValueAtTime(260, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.6, t + 0.3);
+    g.gain.setValueAtTime(0.6, t + dur - 0.6);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    play(chain(o, bp, g), { x: pos.x, y: 1.5, z: pos.z }, 0.6);
+    o.start(t);
+    o.stop(t + dur + 0.1);
+  }
+  // The camera hits the floor: thud + plastic crack + tape whine
+  function fall() {
+    const t = now();
+    const o = osc('sine', 70), og = gain(0);
+    o.frequency.setValueAtTime(70, t + 0.35);
+    o.frequency.exponentialRampToValueAtTime(30, t + 0.7);
+    env(og, t + 0.35, 0.004, 1, 0.5);
+    play(chain(o, og), null, 0.5);
+    o.start(t + 0.35);
+    o.stop(t + 1);
+    const n = noise(false), ng = gain(0);
+    env(ng, t + 0.36, 0.002, 0.5, 0.2);
+    play(chain(n, filter('highpass', 1800), ng), null, 0.3);
+    n.start(t + 0.36, 0, 0.4);
+    const w = osc('sawtooth', 900), wg = gain(0);
+    w.frequency.setValueAtTime(900, t + 0.4);
+    w.frequency.exponentialRampToValueAtTime(60, t + 1.8);
+    env(wg, t + 0.4, 0.05, 0.05, 1.4);
+    play(chain(w, filter('lowpass', 1500), wg), null, 0);
+    w.start(t + 0.4);
+    w.stop(t + 2);
+  }
+
   // Camcorder sounds
   function motor(up) {
     const t = now(), o = osc('sawtooth', up ? 140 : 220), g = gain(0);
@@ -306,8 +356,8 @@ export function createAudio(camera, scene) {
       setTimeout(() => { setAmb(ambLevel * T.audio.ambience, 8); setDrone(dread * 0.25, 8); }, seconds * 1000);
     },
     get silent() { return now() < silentUntil; },
-    creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click,
-    spots: () => pool.map((p) => ({ x: p.panner.positionX.value, z: p.panner.positionZ.value })), // for tests
+    creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click, bell, doorCreak, fall,
+    spots: () => pool.map((p) => ({ x: p.position.x, z: p.position.z })), // for tests (panner params follow on the audio thread)
     update(dt) {
       // moving sound sources
       for (let i = movers.length - 1; i >= 0; i--) {

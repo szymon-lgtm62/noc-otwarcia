@@ -43,6 +43,9 @@ export function createDebug(game) {
   toggle(PL.debug.fog, () => !!scene.fog, (on) => { scene.fog = on ? fog : null; });
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
+  toggle(PL.debug.act2, () => game.clowns.act2, (on) => { game.clowns.act2 = on; });
+  button(PL.debug.hunt, () => game.clowns.setState('bombel', 'hunter'));
+  button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
   button(PL.debug.close, () => setVisible(false));
 
@@ -65,11 +68,17 @@ export function createDebug(game) {
     if (!visible || acc < 0.5) return;
     const p = player.state, info = renderer.info.render;
     stats.textContent = `FPS ${Math.round(frames / acc)} · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
-      `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}`;
+      `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}
+` +
+      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s
+` +
+      game.clowns.keys.map((c) => `${c.name}: ${c.state}${c.seen ? ' 👁' : ''}`).join(' · ');
     frames = acc = 0;
     g.drawImage(bg, 0, 0);
     g.fillStyle = '#f33';
     g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
+    g.fillStyle = '#ff0';
+    for (const c of game.clowns.keys) g.fillRect(c.x * S - 2, c.z * S - 2, 4, 4);
     g.strokeStyle = '#f33';
     g.beginPath();
     g.moveTo(p.x * S, p.z * S);
@@ -85,6 +94,19 @@ export function createDebug(game) {
     get flags() { return { ...game.events.flags }; },
     get door() { return level.entrance && { open: level.entrance.open, angle: level.entrance.angle, x: level.entrance.x, z: level.entrance.z }; },
     get audioState() { return game.audio.ctx.state; },
+    get clowns() { return game.clowns.keys.map((c) => ({ name: c.name, state: c.state, x: c.x, z: c.z, seen: c.seen, arms: c.arms, seated: c.seated, headYaw: c.head.rotation.y })); },
+    get audience() { return game.clowns.audience; },
+    get hallMannequin() { const m = game.clowns.hallM; return m && { x: m.x, z: m.z, yaw: m.yaw }; },
+    setClown(name, props) { const c = game.clowns.get(name); Object.assign(c, props); c.place(); },
+    set act2(v) { game.clowns.act2 = v; },
+    set cooldown(v) { game.events.cooldown = v; },
+    get ballroomDoor() { return level.grandDoor && { open: level.grandDoor.open, x: level.grandDoor.x, z: level.grandDoor.z }; },
+    get subtitle() { return document.getElementById('subs').textContent; },
+    get endScreen() { return !document.getElementById('end').hidden; },
+    zone: (x, z) => game.events.zoneOf(x, z),
+    resetClowns: () => game.clowns.reset(),
+    pause: (on) => { game.paused = on; },
+    clownVisible: (name) => { const c = game.clowns.get(name); game.clowns.beginFrame(); return game.clowns.visible(c.x, c.z, c.seated); },
     action: (name) => ({ camera: game.camcorder.toggleRaise, rec: game.camcorder.toggleRec, nv: game.camcorder.toggleNv })[name](),
     // Full game step (player, camcorder, events, sound) with a fixed input, 60 steps/s
     tick(seconds, input = {}) {
@@ -92,7 +114,7 @@ export function createDebug(game) {
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
-    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid },
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, openable: (x, z) => level.at(x, z) === 'G' },
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch) => player.teleport(x, z, yaw, pitch),
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step
