@@ -44,9 +44,24 @@ async function shot(page, file, x, z, tx, tz, pitch = 0) {
   console.log(`     shot ${file}: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles`);
 }
 
+// Start screen: tap "Nowa taśma", then "Graj" (real taps/clicks, so audio unlock is tested too)
+async function startGame(page, mobile, shots) {
+  const press = (text) => (mobile ? page.tap(`#menu button:text-is("${text}")`) : page.click(`#menu button:text-is("${text}")`));
+  if (shots) await page.screenshot({ path: 'screenshots/phone-00a-menu.png', animations: 'disabled' });
+  await press('▶ NOWA TAŚMA');
+  if (shots) await page.screenshot({ path: 'screenshots/phone-00b-calibration.png', animations: 'disabled' });
+  await press('▶ GRAJ');
+  await page.waitForFunction(() => window.__game.state === 'play');
+  await frames(page);
+}
+
 // ---------- Phone, landscape ----------
 const phone = await open('phone', 844, 390, true);
 await phone.evaluate(() => window.__game.debugPanel(false));
+ok(await phone.evaluate(() => window.__game.state === 'menu' && window.__game.audioState !== 'running'), 'starts on the "Włóż kasetę" screen with sound still locked');
+await startGame(phone, true, true);
+const unlocked = await phone.waitForFunction(() => window.__game.audioState === 'running', null, { timeout: 5000 }).then(() => true, () => false); // resume() is async
+ok(unlocked, 'tapping the start screen unlocks the AudioContext');
 
 {
   const s = await phone.evaluate(() => window.__game.stats());
@@ -120,7 +135,7 @@ await phone.evaluate(() => window.__game.debugPanel(false));
 {
   const res = await phone.evaluate(async () => {
     const G = window.__game, c = document.querySelector('canvas');
-    G.teleport(21.5, 21.5, 0);
+    G.teleport(25.5, 14.5, 0); // hall, away from the entrance scene trigger
     const before = G.pos();
     const ev = (type, id, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: id === 1 }));
     ev('pointerdown', 1, 150, 300);
@@ -160,6 +175,102 @@ const SPOTS = [
   ['12-reception-close', 25.5, 12.5, 27.5, 12.5],
 ];
 for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, z, tx, tz);
+
+// ---------- v0.2: camcorder ----------
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.teleport(25.5, 14.5, 0);
+    G.action('camera');
+    const raised = G.camcorder.raised;
+    G.action('rec');
+    const b0 = G.camcorder.battery;
+    G.tick(10);
+    const recDrop = b0 - G.camcorder.battery, tape = G.camcorder.tape;
+    G.action('rec');
+    G.action('nv');
+    const b1 = G.camcorder.battery;
+    G.tick(10);
+    const nvDrop = b1 - G.camcorder.battery;
+    G.action('nv');
+    return { raised, recDrop, nvDrop, tape };
+  });
+  ok(r.raised, 'camera raises');
+  ok(r.recDrop > 0 && Math.abs(r.recDrop - 10 / T.camera.batterySeconds) < 0.002, `battery drains while recording (-${(r.recDrop * 100).toFixed(1)}% in 10 s)`);
+  ok(r.tape > 9.9, `tape counter runs while recording (${r.tape.toFixed(1)} s)`);
+  ok(r.nvDrop > r.recDrop * 2.5, `night vision drains faster (-${(r.nvDrop * 100).toFixed(1)}% in 10 s)`);
+  const low = await phone.evaluate(() => {
+    const G = window.__game;
+    G.action('rec'); G.action('nv');
+    G.action('camera'); // lower while recording with NV on
+    const after = G.camcorder;
+    G.action('camera'); // raise again for the screenshots below
+    return after;
+  });
+  ok(!low.raised && !low.rec && !low.nv, 'lowering the camera stops REC and night vision');
+}
+await phone.evaluate(() => { window.__game.teleport(19.5, 16.5, Math.atan2(-2, 9)); window.__game.action('rec'); });
+await frames(phone, 4);
+await shot(phone, 'phone-14-viewfinder-rec', 19.5, 16.5, 27.5, 11.5);
+await phone.evaluate(() => window.__game.action('nv'));
+await shot(phone, 'phone-15-night-vision', 13.5, 16.5, 13.5, 8);
+{
+  const r = await phone.evaluate((secs) => {
+    const G = window.__game;
+    G.tick(secs);
+    const dead = G.camcorder.dead, rec = G.camcorder.rec;
+    const b = G.pickups()[0];
+    G.teleport(b.x, b.z + 0.5, 0);
+    G.tick(0.2);
+    return { dead, rec, taken: G.pickups()[0].taken, alive: !G.camcorder.dead, battery: G.camcorder.battery };
+  }, T.camera.batterySeconds / T.camera.nvDrain + 5);
+  ok(r.dead && !r.rec, 'an empty battery switches the camera off');
+  ok(r.taken && r.alive && r.battery === 1, 'picking up a battery brings the camera back');
+  const sw = await phone.evaluate((secs) => {
+    const G = window.__game, b = G.pickups()[1];
+    G.teleport(b.x, b.z + 0.5, 0);
+    G.tick(0.2); // second battery becomes a spare
+    const spares = G.camcorder.spares;
+    if (!G.camcorder.raised) G.action('camera');
+    G.action('rec');
+    G.tick(secs); // drain the first one completely
+    const c = G.camcorder;
+    G.action('rec');
+    return { spares, after: c.spares, dead: c.dead, battery: c.battery };
+  }, T.camera.batterySeconds + 2);
+  ok(sw.spares === 1 && sw.after === 0 && !sw.dead && sw.battery > 0.9, 'a spare battery swaps in by itself when the first runs out');
+}
+await phone.evaluate(() => { const G = window.__game; if (G.camcorder.raised) G.action('camera'); });
+
+// ---------- v0.2: first entrance ----------
+await phone.evaluate(() => window.__game.teleport(21.5, 21.2, Math.PI));
+ok(await phone.evaluate(() => window.__game.flags.entrance === 'waiting' && window.__game.door.open), 'entrance door is open before the scene');
+await shot(phone, 'phone-16-entrance-open', 21.5, 21.2, 21.5, 24);
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.teleport(G.level.start.x, G.level.start.z, 0);
+    G.tick(3); // standing still at the start: nothing happens
+    const idle = G.flags.entrance;
+    G.tick(1.2, { moveY: 1 }); // a few steps into the vestibule
+    const started = G.flags.entrance;
+    G.tick(0.6);
+    const d = G.door, spots = G.audioSpots();
+    const slamAtDoor = spots.some((s) => Math.hypot(s.x - d.x, s.z - d.z) < 0.6);
+    const closedSoon = G.door.angle === 0;
+    G.tick(40);
+    const after = G.flags.entrance;
+    G.teleport(21.5, 22.0, Math.PI);
+    const p = G.tick(3, { moveY: 1, run: true });
+    return { idle, started, closedSoon, after, open: G.door.open, z: p.z, slamAtDoor };
+  });
+  ok(r.idle === 'waiting', 'standing still at the start does not start the scene');
+  ok(r.started === 'running', 'walking into the vestibule starts the entrance scene');
+  ok(r.slamAtDoor, 'the slam is heard from the door (positional audio placed)');
+  ok(r.closedSoon && !r.open, 'the entrance door slams shut');
+  ok(r.after === 'done' && r.z <= 23 - T.playerRadius + 0.01, `after the scene the door stays shut (z ${r.z.toFixed(2)})`);
+}
+await shot(phone, 'phone-17-entrance-closed', 21.5, 21.2, 21.5, 24);
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 15.5, 21.5, 8);
@@ -167,6 +278,7 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 15.5, 21.5, 8);
 // ---------- Desktop ----------
 const desk = await open('desktop', 1280, 720, false);
 await desk.evaluate(() => window.__game.debugPanel(false));
+await startGame(desk, false);
 {
   const before = await desk.evaluate(() => window.__game.pos());
   await desk.keyboard.down('KeyW');

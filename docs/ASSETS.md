@@ -4,7 +4,7 @@ Zasada: tylko CC0 (domena publiczna) albo nasze własne. Każdy plik dopisujemy 
 
 | Plik | Źródło (link) | Autor | Licencja | Etap |
 |---|---|---|---|---|
-| (brak) | | | | |
+| (brak plików) | Grafika: tekstury rysowane w kodzie (`src/textures.js`). Dźwięk: synteza Web Audio (`src/audio.js`). | własne | — | v0.1–v0.2 |
 
 Sprawdzone źródła CC0:
 - Quaternius: https://quaternius.com (modele low-poly)

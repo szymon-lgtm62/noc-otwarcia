@@ -470,6 +470,17 @@ const FLOORS = {
       g.fillRect(x + 4, (j + 3) % h, 1, 1);
     }
   },
+  carpet(g, w, h, r) { // worn hotel carpet runner
+    g.fillStyle = '#3e1517';
+    g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16)
+      for (let x = (y / 16) % 2 ? 8 : 0; x < w; x += 16) { g.fillStyle = '#4e2220'; diamond(g, x, y, 5); }
+    g.fillStyle = '#6a5228';
+    g.fillRect(3, 0, 2, h);
+    g.fillRect(w - 5, 0, 2, h);
+    blotches(g, w, h, r, 3, '#7a5a48', 0.25, 14); // worn path
+    blotches(g, w, h, r, 3, '#0a0605', 0.5, 10);
+  },
   plaster(g, w, h, r) { // cracked concrete
     g.fillStyle = '#4d4b45';
     g.fillRect(0, 0, w, h);
@@ -738,6 +749,13 @@ function buildFloorAtlas() {
   for (let v = 0; v < 3; v++) A.add('ceiling' + v, (g, w, h, r) => ceiling(g, w, h, r, v));
   for (const [name, paint] of Object.entries(PROPS)) if (name !== 'poster') A.add(name, paint);
   A.add('poster', PROPS.poster, null, 2, 3);
+  // Camcorder battery: black block with a tiny green LED that glows in the dark
+  A.add('battery', (g, w, h) => {
+    g.fillStyle = '#18191a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#8a7a3a'; g.fillRect(6, h / 2 - 6, w - 12, 12);
+    g.fillStyle = '#101010'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText('VHS-C', w / 2, h / 2 + 3);
+    g.fillStyle = '#2a8a3a'; g.fillRect(w - 10, 4, 5, 5);
+  }, (g, w) => { g.fillStyle = '#3aff5a'; g.fillRect(w - 10, 4, 5, 5); });
   return A;
 }
 

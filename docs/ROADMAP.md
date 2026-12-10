@@ -35,12 +35,14 @@ Cel: chodzisz po ciemnym holu hotelu z latarką. Już jest klimatycznie.
 
 ## v0.2: Kamera i dźwięk
 Cel: podnosisz kamerę, nagrywasz, słyszysz hotel.
-- [ ] Ekran startowy „Włóż kasetę” (odblokowanie dźwięku, pełny ekran)
-- [ ] Kamera w ręku: wizjer, REC, licznik czasu, bateria, data i godzina
-- [ ] Efekt VHS (szum, linie, lekka aberracja) mocniejszy przy niskiej baterii
-- [ ] Noktowizja (zielony obraz, szybsze zużycie baterii)
-- [ ] Dźwięki: wiatr i morze (pętla), kroki, skrzypienia, dźwięk kamery (CC0, wpisane do `ASSETS.md`)
-- [ ] Baterie do podniesienia
+- [x] Ekran startowy „Włóż kasetę” (odblokowanie dźwięku, pełny ekran)
+- [x] Kamera w ręku: wizjer, REC, licznik czasu, bateria, data i godzina
+- [x] Efekt VHS (szum, linie, lekka aberracja) mocniejszy przy niskiej baterii
+- [x] Noktowizja (zielony obraz, szybsze zużycie baterii)
+- [x] Dźwięki: wiatr i morze (pętla), kroki, skrzypienia, dźwięk kamery (CC0, wpisane do `ASSETS.md`)
+- [x] Baterie do podniesienia
+- [x] Scena pierwszego wejścia (trzask drzwi, walc z sali balowej, drapanie, cisza)
+- [x] Kalibracja jasności, `npm run check` z testami kamery, baterii i sceny
 
 **Gotowe, gdy:** na iPhonie i Androidzie działa dźwięk, a bateria realnie się kończy.
 

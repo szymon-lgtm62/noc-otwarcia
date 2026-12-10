@@ -2,7 +2,7 @@ import { T } from './tuning.js';
 
 // Touch: left half = joystick that appears under the thumb, right half = look around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
-export function createInput(canvas, onSecretTap) {
+export function createInput(canvas, onSecretTap, onAction = () => {}) {
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];
   const keys = new Set();
   const base = document.getElementById('joy'), knob = base.firstElementChild;
@@ -12,7 +12,8 @@ export function createInput(canvas, onSecretTap) {
   canvas.addEventListener('pointerdown', (e) => {
     used = true;
     if (e.pointerType === 'mouse') {
-      try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
+      if (document.pointerLockElement === canvas) onAction(e.button === 2 ? 'camera' : e.button === 0 ? 'rec' : '');
+      else try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
       return;
     }
     if (e.clientX < 90 && e.clientY < 90) { // triple tap in the top-left corner = debug
@@ -62,7 +63,18 @@ export function createInput(canvas, onSecretTap) {
     lookX += e.movementX * T.mouseLook;
     lookY += e.movementY * T.mouseLook;
   });
-  addEventListener('keydown', (e) => { keys.add(e.code); used = true; if (e.code === 'Backquote' && !e.repeat) onSecretTap(); });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    used = true;
+    if (e.repeat) return;
+    if (e.code === 'Backquote') onSecretTap();
+    if (e.code === 'KeyC') onAction('camera');
+    if (e.code === 'KeyN') onAction('nv');
+  });
+  // On-screen camera buttons (react on touch-down, not on click, so they feel instant)
+  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv']])
+    document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   return {

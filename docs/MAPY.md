@@ -21,6 +21,9 @@ Każde piętro to zwykły plik tekstowy w `src/levels/` (parter: `src/levels/gro
 | `;` | ciemne deski | drewniana boazeria do sufitu (bar) |
 | `_` | terakota | białe kafle do 2 m (kuchnia, toalety) |
 | `-` | beton | lamperia olejna, wybielone ściany (zaplecze, magazyny) |
+| `~` | wytarty czerwony dywan | jak przy parkiecie (korytarz służbowy, biuro) |
+
+Podłoga decyduje też o dźwięku kroków: parkiet i deski stukają, marmur i kafle klikają, beton chrzęści, dywan tłumi.
 
 ### Ściany i drzwi
 | Znak | Co to | Przejście |
@@ -28,7 +31,8 @@ Każde piętro to zwykły plik tekstowy w `src/levels/` (parter: `src/levels/gro
 | `#` | ściana | nie |
 | `O` | okno (świeci księżycem; część jest zabita deskami, losowo) | nie |
 | `D` | otwarte przejście z framugą | **tak** |
-| `Z` | drzwi zamknięte (wejście, piwnica) | nie |
+| `Z` | drzwi zamknięte (piwnica) | nie |
+| `W` | drzwi wejściowe: na starcie otwarte (widać noc), zatrzaskują się w scenie pierwszego wejścia; jedne na mapę | nie |
 | `B` | drzwi sali balowej (3 pola obok siebie: środek = drzwi z łańcuchem, boki = pilastry) | nie |
 | `E` | winda (nieczynna) | nie |
 | `=` | schody główne (wchodzą w górę mapy, zabite deskami od dołu) | nie |
@@ -57,6 +61,7 @@ Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, po
 | Znak | Co to |
 |---|---|
 | `S` | start gracza (jeden na mapę) |
+| `+` | bateria do kamery (leży na podłodze, ma zieloną diodę; podnosi się sama, gdy przejdziesz obok) |
 | `1`–`9` | punkt pomieszczenia: teleport w trybie debug; nazwa z listy pod mapą |
 
 Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.

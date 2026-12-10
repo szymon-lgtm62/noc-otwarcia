@@ -16,17 +16,41 @@
       position: fixed; inset: 0; width: 100%; height: 100%;
       image-rendering: pixelated; touch-action: none; display: block;
     }
-    /* VHS noise: oversized tile moved with transform (compositor-only, no repaint, no blend mode) */
-    #vhs {
-      position: fixed; inset: -128px; pointer-events: none; opacity: .07;
-      image-rendering: pixelated; animation: noise .25s steps(4) infinite;
-    }
-    @keyframes noise { to { transform: translate(128px, 77px); } }
-    /* Scanlines + vignette in one static layer */
-    #vignette {
-      position: fixed; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, #0000 45%, #000a 100%), repeating-linear-gradient(#0000 0 2px, #0004 2px 3px);
-    }
+    /* Camcorder viewfinder (VHS look itself is a shader in render.js) */
+    #cam { position: fixed; inset: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; color: #e8e8e0; font: bold 15px/1.2 monospace; text-shadow: 1px 1px 0 #000a; }
+    #cam .c { position: absolute; width: 26px; height: 20px; border: 2px solid #e8e8e0aa; }
+    #cam .tl { left: 0; top: 0; border-right: 0; border-bottom: 0; } #cam .tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+    #cam .bl { left: 0; bottom: 0; border-right: 0; border-top: 0; } #cam .br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+    #cam-rec { position: absolute; left: 34px; top: 4px; opacity: .35; }
+    #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
+    #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
+    #cam-tc { position: absolute; right: 34px; top: 4px; }
+    #cam-bat { position: absolute; right: 34px; bottom: 4px; letter-spacing: -2px; }
+    #cam-bat.low { color: #f44; animation: blink .6s steps(2) infinite; }
+    #cam-date { position: absolute; left: 34px; bottom: 4px; }
+    #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
+    #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    @keyframes blink { 50% { opacity: 0; } }
+    /* Touch buttons: right side, clear of the edge and the notch */
+    #buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(54px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }
+    #buttons button { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff5; background: #0006; color: #ddd; font: bold 13px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    #buttons #btn-cam { font-size: 26px; }
+    #buttons button.on { border-color: #e44c; color: #f66; }
+    #buttons #btn-nv.on { border-color: #6f6c; color: #8f8; }
+    #buttons[hidden], #buttons button[hidden] { display: none; }
+    @media (pointer: fine) { #buttons { display: none; } }
+    /* Start screen: VCR on-screen display */
+    #menu { position: fixed; inset: 0; z-index: 8; background: #000; color: #e6e6e6; font: bold 18px/1.4 monospace; display: flex; align-items: center; justify-content: center; text-align: center; text-shadow: 2px 2px 0 #222; }
+    #menu[hidden] { display: none; }
+    #menu .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
+    #menu h1 { font-size: 26px; letter-spacing: 6px; margin: 0 0 6px; color: #b33; }
+    #menu .blink { animation: blink 1.2s steps(2) infinite; margin: 0 0 18px; }
+    #menu button { display: block; margin: 8px auto; min-width: 220px; min-height: 48px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 2px; }
+    #menu .note { margin: 0 0 6px; }
+    #menu .small { font-size: 13px; margin: 6px 0; color: #999; }
+    #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
+    #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
+    #menu .page[hidden] { display: none; }
     #joy {
       position: fixed; display: none; pointer-events: none; box-sizing: border-box;
       border: 2px solid #fff4; border-radius: 50%;
@@ -63,8 +87,11 @@
   </style>
 </head>
 <body>
-  <div id="vignette"></div>
-  <div id="vhs"></div>
+  <div id="cam" hidden><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+    <div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div><div id="cam-bat"></div></div>
+  <div id="cam-msg"></div>
+  <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
+  <div id="menu"></div>
   <div id="joy"><div></div></div>
   <div id="hint"></div>
   <div id="rotate"></div>
