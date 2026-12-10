@@ -1,0 +1,76 @@
+# Mapy pięter: jak je czytać i edytować
+
+Każde piętro to zwykły plik tekstowy w `src/levels/` (parter: `src/levels/ground.txt`). Możesz go otworzyć w dowolnym edytorze (nawet na GitHubie: plik → ikona ołówka), zmienić znaki i zapisać. Po wdrożeniu hotel zbuduje się według nowej mapy.
+
+## Zasady
+- **1 znak = 1 metr.** Góra pliku to północ. Gracz na starcie patrzy w górę mapy.
+- Ściany mają 3 m wysokości, przejścia (`D`) 2,2 m.
+- Wszystkie wiersze najlepiej trzymać tej samej długości. Brakujące znaki na końcu wiersza gra traktuje jak ścianę.
+- Mapa kończy się na **pierwszej pustej linii**. Pod nią jest lista nazw pomieszczeń.
+- Znak spoza legendy (literówka, spacja, tabulator) gra zamienia w ścianę i zgłasza błąd z numerem kolumny i wiersza (widać go w `npm run check`).
+- Brzeg mapy powinien być ścianą (`#`, `O`, `Z`), żeby nie dało się wyjść w pustkę.
+- Po zmianie mapy warto uruchomić `npm run check`: test sprawdzi, czy da się dojść do każdego ponumerowanego pomieszczenia.
+
+## Legenda
+
+### Podłogi (decydują też o wyglądzie ścian pomieszczenia)
+| Znak | Podłoga | Ściany wokół |
+|---|---|---|
+| `,` | marmurowa szachownica | bordowa tapeta ze wzorem + boazeria (hol, wiatrołap) |
+| `.` | parkiet | zielona tapeta w paski + boazeria (jadalnia, korytarze, pokoje) |
+| `;` | ciemne deski | drewniana boazeria do sufitu (bar) |
+| `_` | terakota | białe kafle do 2 m (kuchnia, toalety) |
+| `-` | beton | lamperia olejna, wybielone ściany (zaplecze, magazyny) |
+
+### Ściany i drzwi
+| Znak | Co to | Przejście |
+|---|---|---|
+| `#` | ściana | nie |
+| `O` | okno (świeci księżycem; część jest zabita deskami, losowo) | nie |
+| `D` | otwarte przejście z framugą | **tak** |
+| `Z` | drzwi zamknięte (wejście, piwnica) | nie |
+| `B` | drzwi sali balowej (3 pola obok siebie: środek = drzwi z łańcuchem, boki = pilastry) | nie |
+| `E` | winda (nieczynna) | nie |
+| `=` | schody główne (wchodzą w górę mapy, zabite deskami od dołu) | nie |
+
+### Meble i rekwizyty
+| Znak | Co to | Przejście |
+|---|---|---|
+| `R` | lada recepcji (na środkowym polu dzwonek i księga gości) | nie |
+| `T` | tablica z kluczami (wisi na sąsiedniej ścianie) | tak |
+| `P` | plakat „Cyrk Nocy” (wisi na sąsiedniej ścianie) | tak |
+| `g` | zegar stojący (zatrzymany na 23:58) | nie |
+| `c` | kolumna | nie |
+| `*` | żyrandol (zgaszony, pod sufitem) | tak |
+| `s` | kanapa pod prześcieradłem (kilka `s` obok siebie = dłuższa kanapa) | nie |
+| `f` | fotel pod prześcieradłem | nie |
+| `t` | stół z obrusem i krzesłami (część krzeseł przewrócona) | nie |
+| `b` | lada baru (z butelkami) | nie |
+| `h` | stołek barowy | nie |
+| `k` | blat kuchenny | nie |
+| `p` | piec kuchenny z rurą do sufitu | nie |
+
+Meble stojące przy ścianie same się do niej obracają plecami. Meble na środku pokoju (fotele, kanapy) dostają losowy obrót, jakby ktoś je przesunął.
+Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, południe, zachód.
+
+### Punkty specjalne
+| Znak | Co to |
+|---|---|
+| `S` | start gracza (jeden na mapę) |
+| `1`–`9` | punkt pomieszczenia: teleport w trybie debug; nazwa z listy pod mapą |
+
+Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.
+
+## Lista pomieszczeń (pod mapą, po pustej linii)
+```
+1 Wiatrołap
+2 Hol
+```
+Cyfra, spacja, nazwa. Nazwy pojawiają się jako przyciski teleportu w trybie debug.
+
+## Parter (stan v0.1)
+- **Wiatrołap** (start) → **Hol** z recepcją, kolumnami, żyrandolem, zegarem i zabitymi schodami.
+- Z holu: **jadalnia** (zachód) → **kuchnia** → **zaplecze** z drzwiami do piwnicy → z powrotem do holu (pętla).
+- Z jadalni: **bar** → **toalety** → hol (druga pętla).
+- Za recepcją: drzwi do **korytarza służbowego** (długi, wąski, ciemny), z którego wchodzi się do biura, portierni i magazynu, a na końcu do **przechowalni bagażu** i z powrotem do holu.
+- Zamknięte: drzwi wejściowe, drzwi do piwnicy, sala balowa (północ holu), winda, schody.

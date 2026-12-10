@@ -1,52 +1,50 @@
 import * as THREE from 'three';
+import { T } from './tuning.js';
+import { PL } from './content/pl.js';
+import { createRenderer } from './render.js';
+import { loadLevel } from './level.js';
+import { createPlayer } from './player.js';
+import { createInput } from './input.js';
+import { createDebug } from './debug.js';
+import groundMap from './levels/ground.txt?raw';
 
-const RENDER_HEIGHT = 300; // low-res VHS/PS1 look; CSS scales it up pixelated
-
-const renderer = new THREE.WebGLRenderer({ antialias: false });
-renderer.setPixelRatio(1);
-document.body.prepend(renderer.domElement);
+document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0d14);
-scene.fog = new THREE.Fog(0x0a0d14, 2, 8);
+scene.background = new THREE.Color(T.fog.color);
+scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
+const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
+const renderer = createRenderer(camera);
 
-const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 50);
-camera.position.z = 3;
+const level = loadLevel(groundMap, scene);
+const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
+scene.add(ambient);
+const player = createPlayer(camera, level, scene);
 
-const cube = new THREE.Mesh(
-  new THREE.BoxGeometry(1, 1, 1),
-  new THREE.MeshLambertMaterial({ color: 0xb8a070 })
-);
-scene.add(cube);
-scene.add(new THREE.AmbientLight(0x405070, 1));
-const lamp = new THREE.PointLight(0xffd890, 8);
-lamp.position.set(1.5, 1.5, 2);
-scene.add(lamp);
+let debug = null;
+const showDebug = () => {
+  debug ??= createDebug({ level, player, renderer, scene, ambient });
+  debug.setVisible(true);
+};
+const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()));
+if (new URLSearchParams(location.search).has('debug')) showDebug();
 
-function resize() {
-  const aspect = innerWidth / innerHeight;
-  renderer.setSize(Math.round(RENDER_HEIGHT * aspect), RENDER_HEIGHT, false);
-  camera.aspect = aspect;
-  camera.updateProjectionMatrix();
-}
-addEventListener('resize', resize);
-resize();
+// Controls hint, fades after the first touch/key or 8 s
+const hint = document.getElementById('hint');
+hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
+setTimeout(() => hint.classList.add('hide'), 8000);
 
-// Noise tile for the CSS VHS overlay, generated once
-const noise = document.createElement('canvas');
-noise.width = noise.height = 128;
-const ctx = noise.getContext('2d');
-const img = ctx.createImageData(128, 128);
-for (let i = 0; i < img.data.length; i += 4) {
-  img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.random() * 255;
-  img.data[i + 3] = 255;
-}
-ctx.putImageData(img, 0, 0);
-document.getElementById('vhs').style.background = `url(${noise.toDataURL()})`;
+// iOS: block pinch-zoom and page bounce outside the debug panel
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug')) e.preventDefault(); }, { passive: false });
 
+const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
+let last = 0;
 renderer.setAnimationLoop((t) => {
-  cube.rotation.set(t * 0.0005, t * 0.0008, 0);
-  renderer.render(scene, camera);
+  const dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
+  last = t;
+  if (input.used) hint.classList.add('hide');
+  player.update(dt, input.read());
+  if (!rotateQuery.matches) renderer.render(scene, camera); // no rendering behind the rotate screen
+  debug?.frame(dt);
 });
-
-window.__renderer = renderer; // used by scripts/check.js for draw-call count

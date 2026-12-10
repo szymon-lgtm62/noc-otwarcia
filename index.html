@@ -7,32 +7,67 @@
   <link rel="icon" href="data:,">
   <title>Noc Otwarcia</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    html, body {
+      margin: 0; height: 100%; background: #000; overflow: hidden;
+      touch-action: none; overscroll-behavior: none;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
     canvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       image-rendering: pixelated; touch-action: none; display: block;
     }
-    /* VHS: scanlines + animated noise tile (pure CSS, no per-frame JS cost) */
+    /* VHS noise: oversized tile moved with transform (compositor-only, no repaint, no blend mode) */
     #vhs {
-      position: fixed; inset: 0; pointer-events: none; opacity: .14;
-      image-rendering: pixelated; mix-blend-mode: screen;
-      animation: noise .25s steps(4) infinite;
+      position: fixed; inset: -128px; pointer-events: none; opacity: .07;
+      image-rendering: pixelated; animation: noise .25s steps(4) infinite;
     }
-    #vhs::after {
-      content: ''; position: absolute; inset: 0;
-      background: repeating-linear-gradient(#0000 0 2px, #0008 2px 3px);
+    @keyframes noise { to { transform: translate(128px, 77px); } }
+    /* Scanlines + vignette in one static layer */
+    #vignette {
+      position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, #0000 45%, #000a 100%), repeating-linear-gradient(#0000 0 2px, #0004 2px 3px);
     }
-    @keyframes noise { to { background-position: 128px 77px; } }
+    #joy {
+      position: fixed; display: none; pointer-events: none; box-sizing: border-box;
+      border: 2px solid #fff4; border-radius: 50%;
+    }
+    #joy.run { border-color: #ffc87888; }
+    #joy div {
+      position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px;
+      border-radius: 50%; background: #fff3;
+    }
+    #hint {
+      position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom));
+      text-align: center; color: #cbb; font: 13px/1.3 monospace; pointer-events: none;
+      text-shadow: 0 0 4px #000; transition: opacity 1.5s;
+    }
+    #hint.hide { opacity: 0; }
+    #debug {
+      display: none; position: fixed; z-index: 5; top: 6px; left: max(6px, env(safe-area-inset-left));
+      width: 190px; max-height: calc(100% - 12px); overflow: auto; padding: 6px; box-sizing: border-box;
+      background: #000b; color: #9f9; font: 11px/1.3 monospace; touch-action: pan-y;
+    }
+    #debug .stats { white-space: pre; margin-bottom: 4px; }
+    #debug canvas { position: static; width: 176px; height: auto; display: block; }
+    #debug small { color: #797; }
+    #debug button {
+      font: 11px monospace; margin: 2px; padding: 5px 6px; min-height: 28px;
+      background: #232; color: #9f9; border: 1px solid #575;
+    }
+    #debug button.off { color: #666; border-color: #333; }
     #rotate {
       display: none; position: fixed; inset: 0; z-index: 10; background: #000; color: #ddd;
       font: 20px/1.4 monospace; align-items: center; justify-content: center; text-align: center; padding: 24px;
     }
-    @media (orientation: portrait) { #rotate { display: flex; } }
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
   </style>
 </head>
 <body>
+  <div id="vignette"></div>
   <div id="vhs"></div>
-  <div id="rotate">↻<br>Obróć telefon</div>
+  <div id="joy"><div></div></div>
+  <div id="hint"></div>
+  <div id="rotate"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

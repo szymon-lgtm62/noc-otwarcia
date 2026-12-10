@@ -15,8 +15,8 @@ Zanim zaczniesz jakąkolwiek pracę, przeczytaj:
 ## Zasady nadrzędne
 
 - **Telefon najpierw.** Każda funkcja musi działać dotykiem w poziomie na iPhonie (Safari) i Androidzie (Chrome). Klawiatura i mysz to dodatek.
-- **Jeden etap = jedna gałąź = jeden PR.** Nie rób dwóch etapów naraz. Na koniec etapu zaktualizuj `CHANGELOG.md` i zaznacz w `docs/ROADMAP.md`, co zrobione.
-- **Gra ma działać po każdym PR.** Lepiej mniej, ale grywalnie.
+- **Jeden etap naraz.** Nie rób dwóch etapów jednocześnie. Sposób pracy nad etapem opisuje sekcja „Tryb autonomiczny” niżej (zastępuje dawną zasadę „jeden etap = jedna gałąź = jeden PR”).
+- **Gra ma działać po każdym etapie.** Lepiej mniej, ale grywalnie.
 - **Własne IP.** Gra jest inspirowana klimatem filmów found footage o klaunach w hotelu, ale nie używa żadnych nazw, postaci, scen ani dialogów z istniejących filmów. Nie używaj słów „Abaddon”, „Hell House” ani nazw postaci z tych filmów. Wszystko wymyślamy od nowa (patrz `docs/FABULA.md`).
 - **Licencje.** Tylko assety CC0 albo zrobione przez nas. Każdy dodany plik z zewnątrz wpisz do `docs/ASSETS.md` (źródło, autor, licencja).
 - **Prosto.** Najkrótsze działające rozwiązanie. Bez frameworków UI, bez TypeScriptu, bez silnika fizyki. Nowa zależność tylko wtedy, gdy oszczędza dużo kodu. Uzasadnij ją w PR.
@@ -36,6 +36,9 @@ index.html
 src/
   main.js          # start, pętla gry, stany (menu, gra, pauza, koniec)
   render.js        # renderer, niska rozdzielczość, efekt VHS
+  textures.js      # tekstury rysowane w kodzie (2 atlasy canvas 512 px)
+  props.js         # meble i rekwizyty z prostych brył
+  debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
   level.js         # budowanie poziomu z mapy tekstowej, scalanie geometrii
@@ -76,12 +79,27 @@ docs/
 1. `npm run build` przechodzi bez błędów.
 2. Uruchom grę i zrób zrzuty ekranu w emulacji telefonu (poziomo 844×390) oraz desktopu. W sesji w chmurze Chrome jest już zainstalowany (zmienna `CHROME_PATH`): użyj pluginu Playwright albo skryptu `playwright-core` z `executablePath: process.env.CHROME_PATH`. Jeśli WebGL nie startuje w trybie headless, dodaj flagi `--use-angle=swiftshader --enable-unsafe-swiftshader`. Lokalnie (bez `CHROME_PATH`) `npm run check` używa Chromium z `npx playwright-core install chromium`. FPS z testu headless (renderowanie programowe) nie jest miarodajny.
 3. Konsola bez błędów. Podaj liczbę wywołań rysowania i orientacyjny FPS.
-4. W opisie PR: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
+4. W `docs/STATUS.md`: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
 5. Ostateczny test robi Szymon na swoim telefonie po wdrożeniu na GitHub Pages. Jego uwagi trafiają do `docs/PLAYTEST.md`.
+
+## Tryb autonomiczny (obowiązuje od v0.1)
+
+Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje techniczne podejmujesz sam, a gra po każdym etapie musi działać na telefonie i być wdrożona.
+
+1. Etap robisz na gałęzi `etap-v0.X` (od aktualnego `main`). Przed startem przeczytaj `docs/STATUS.md` (przekazanie z poprzedniej sesji) i `docs/PLAYTEST.md`.
+2. Na końcu etapu:
+   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu).
+   2. **Otwórz zrzuty ekranu** i oceń wygląd i klimat względem `docs/STRACH.md` i `docs/WIZJA.md`. Jeśli coś odstaje, popraw i powtórz, co najmniej raz.
+   3. Niezależny przegląd kodu przez subagenta: błędy, wydajność na telefonie, zgodność z dokumentacją, iOS Safari. Popraw, co znalazł.
+   4. Scal do `main` (`git merge --no-ff`), push, tag `v0.X` (też push). Sprawdź, czy wdrożenie przeszło: `gh run watch`, a bez `gh` publiczne API GitHuba (`curl -s "https://api.github.com/repos/szymon-lgtm62/noc-otwarcia/actions/runs?per_page=1"`) i adres strony.
+3. **Nie pytaj Szymona o nic.** Decyzje zapisuj w `docs/DECYZJE.md` (data, decyzja, dlaczego, jak cofnąć). Sprawy wymagające jego decyzji wpisz do sekcji „Do decyzji Szymona” w `docs/STATUS.md` i wybierz rozsądną opcję domyślną.
+4. Na końcu etapu zaktualizuj `docs/STATUS.md` (co działa, jak przetestować na telefonie, znane problemy, co dalej). To przekazanie dla następnej sesji. Zaktualizuj też `CHANGELOG.md` i `docs/ROADMAP.md`.
+5. Rób też rzeczy niewymienione w prompcie, jeśli są potrzebne do celu etapu (poprawki, refaktor, testy). Nie rób rzeczy z przyszłych etapów.
+6. Każdy etap dopisuje swoje asercje do `scripts/check.js`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
 
 ## Styl współpracy
 
-- Na początku sesji napisz w 2–3 punktach plan etapu i zacznij. Pytaj tylko o decyzje projektowe (fabuła, wygląd, poziom trudności), nie o szczegóły techniczne.
+- Na początku sesji napisz w 2–3 punktach plan etapu i zacznij. W trybie autonomicznym nie pytaj o nic (patrz wyżej).
 - Jeśli coś w dokumentach jest sprzeczne albo nie do zrobienia w budżecie wydajności, zaproponuj prostszą wersję.
 - Zmiany w fabule lub mechanikach najpierw wpisz do `docs/GDD.md` lub `docs/FABULA.md`, potem koduj.
 - Wartości do strojenia (prędkości, czasy, bateria, agresja klaunów) trzymaj w jednym pliku `src/tuning.js`, żeby Szymon mógł je zmieniać sam.
