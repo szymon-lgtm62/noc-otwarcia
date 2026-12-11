@@ -1,6 +1,8 @@
 // All in-game Polish text lives here.
 export const PL = {
   rotate: 'Obróć telefon',
+  lost: 'Dotknij, aby wznowić',
+  noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
   poster: { title: 'CYRK NOCY', subtitle: 'WIELKIE OTWARCIE', date: '31.12.1989', place: 'GRAND HOTEL MEWA · SZTORMOWO' },
   menu: {
     title: 'NOC OTWARCIA',

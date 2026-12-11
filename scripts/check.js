@@ -401,6 +401,23 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(Math.hypot(b.player.x - r.a.player.x, b.player.z - r.a.player.z) < 0.01 && Math.abs(b.cam.clock - r.a.cam.clock) < 120 && // the in-game clock keeps running in real time
      JSON.stringify(b.shots) === JSON.stringify(r.a.shots), 'after reloading the page, cassette 3 continues where it was saved');
   ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
+  // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
+  await p2.evaluate(() => {
+    window.__game.teleport(25.5, 22.5, 1);
+    document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+  });
+  await p2.waitForFunction(() => !document.getElementById('lost').hidden);
+  const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
+  ok(lostR.state === 'lost' && lostR.text === 'Dotknij, aby wznowić', `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
+  await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
+  await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
+  await p2.waitForFunction(() => window.__game?.ready && !document.getElementById('lost').hidden);
+  await p2.tap('#lost');
+  await p2.waitForFunction(() => window.__game.state === 'play');
+  const back = await p2.evaluate(() => window.__game.snapshot().player);
+  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
+  p2.errors = p2.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e)); // WebGL warns about the lost context itself
+  ok(!p2.errors.length, `context loss and resume: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
   await p2.close();
 }
 await phone.evaluate(() => window.__game.debugPanel(true));

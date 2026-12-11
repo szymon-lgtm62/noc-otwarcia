@@ -124,17 +124,45 @@ function begin() {
   hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
   later(8, () => hint.classList.add('hide'));
 }
+function loadSlot(slot) {
+  game.slot = slot;
+  const d = readSlot(slot);
+  begin();
+  if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
+  else lastSave = d;
+}
 createMenu({
   settings, onSettings: applySettings,
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
   onNew: (slot) => { game.slot = slot; begin(); autosave(); },
-  onLoad: (slot) => {
-    game.slot = slot;
-    const d = readSlot(slot);
-    begin();
-    if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
-    else lastSave = d;
-  },
+  onLoad: loadSlot,
+});
+
+// Lost WebGL context (iPhone, after a long time in the background): save, black screen with "tap to resume",
+// the tap reloads the page, and the next tap (needed to unlock sound) loads the same cassette.
+const RESUME = 'noc-otwarcia.resume', lost = document.getElementById('lost');
+lost.textContent = PL.lost;
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  autosave();
+  game.state = 'lost';
+  audio.pause(true);
+  try { document.exitPointerLock?.(); } catch {}
+  lost.hidden = false;
+});
+let resumeSlot = null;
+try { resumeSlot = sessionStorage.getItem(RESUME); sessionStorage.removeItem(RESUME); } catch {}
+if (resumeSlot && readSlot(+resumeSlot)) lost.hidden = false;
+lost.addEventListener('click', () => {
+  if (game.state === 'lost') {
+    try { sessionStorage.setItem(RESUME, game.slot); } catch {}
+    location.reload();
+    return;
+  }
+  lost.hidden = true;
+  document.getElementById('menu').hidden = true;
+  audio.unlock();
+  loadSlot(+resumeSlot);
 });
 function pauseGame() {
   if (game.state !== 'play') return;
