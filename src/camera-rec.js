@@ -4,7 +4,7 @@ import { PL } from './content/pl.js';
 // Handheld camcorder (GDD 6.1): raise/lower, viewfinder HUD, REC, night vision. No battery (A1).
 export function createCamcorder({ audio, vhs }) {
   const C = T.camera;
-  const s = { raised: false, rec: false, nv: false, tape: 0, clock: C.clockStart * 3600, glitch: 0, disturbance: 0 };
+  const s = { raised: false, rec: false, nv: false, tape: 0, clock: C.clockStart * 3600, glitch: 0 };
   const $ = (id) => document.getElementById(id);
   const hud = $('cam'), btnCam = $('btn-cam'), btnRec = $('btn-rec'), btnNv = $('btn-nv');
   const el = { rec: $('cam-rec'), tc: $('cam-tc'), date: $('cam-date'), nv: $('cam-nv') };
@@ -46,15 +46,13 @@ export function createCamcorder({ audio, vhs }) {
       audio.click();
       sync();
     },
-    // External picture disturbance 0..1 (clowns nearby, events)
-    set disturbance(v) { s.disturbance = v; },
 
     update(dt) {
       s.clock += dt * C.clockSpeed;
       if (s.raised && s.rec) s.tape += dt;
       s.glitch = Math.max(0, s.glitch - dt * 1.2);
       vhs.strength.value = s.raised ? T.vhs.raised : T.vhs.base;
-      vhs.disturbance.value = Math.min(1, Math.max(s.disturbance, s.glitch));
+      vhs.disturbance.value = Math.min(1, s.glitch);
       vhs.nv.value = s.nv ? 1 : 0;
       if (!s.raised) return;
       const tape = s.tape, clock = s.clock % 86400;

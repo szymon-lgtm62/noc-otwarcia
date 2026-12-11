@@ -92,12 +92,10 @@ function bindSettings(root, settings, onSettings) {
   return apply;
 }
 
-// In-game overlays: subtitles, short messages, pause menu, end of tape, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onRewind, onEndingMenu }) {
+// In-game overlays: subtitles, short messages, pause menu, ending
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('cam-msg');
-  const end = document.getElementById('end'), pause = document.getElementById('pause'), ending = document.getElementById('ending');
-  end.innerHTML = `<div class="osd top"><span>${PL.end.stop}</span><span>0:00:00</span></div><h1>${PL.end.title}</h1><button>${PL.end.rewind}</button>`;
-  end.querySelector('button').addEventListener('click', () => { end.hidden = true; onRewind(); });
+  const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
     <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
@@ -123,7 +121,6 @@ export function createHud({ settings, onSettings, onResume, onQuit, onRewind, on
       clearTimeout(msgT);
       msgT = setTimeout(() => (msg.textContent = ''), seconds * 1000);
     },
-    showEnd() { end.hidden = false; },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
     showEnding(stats) { ending.querySelector('.stats').textContent = stats; ending.hidden = false; },

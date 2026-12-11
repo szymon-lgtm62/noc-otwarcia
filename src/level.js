@@ -57,8 +57,15 @@ export function parseMap(text) {
 
   const opened = new Set(); // doors that have been opened (keys "x,z")
   const isSolid = (x, z) => BLOCKING.includes(at(x, z)) && !opened.has(x + ',' + z);
+  // Can you see from a to b (only x, z matter)? Walls and closed doors block the view.
+  const blocksView = (x, z) => { const c = at(x, z); return WALLS.includes(c) || ((c === 'G' || c === 'W') && !opened.has(x + ',' + z)); };
+  const lineOfSight = (a, b) => {
+    const dx = b.x - a.x, dz = b.z - a.z, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
+    for (let i = 1; i < n; i++) if (blocksView(Math.floor(a.x + (dx * i) / n), Math.floor(a.z + (dz * i) / n))) return false;
+    return true;
+  };
   const find = (c) => { const out = []; for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) if (at(x, z) === c) out.push({ x, z }); return out; };
-  return { w, h, rows, at, rooms, start, styleAt, isSolid, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
+  return { w, h, rows, at, rooms, start, styleAt, isSolid, lineOfSight, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
 }
 
 // Geometry buffer for quads with atlas UVs and per-vertex grey tint

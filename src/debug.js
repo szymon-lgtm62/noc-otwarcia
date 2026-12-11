@@ -43,8 +43,6 @@ export function createDebug(game) {
   toggle(PL.debug.fog, () => !!scene.fog, (on) => { scene.fog = on ? fog : null; });
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
-  toggle(PL.debug.act2, () => game.clowns.act2, (on) => { game.clowns.act2 = on; });
-  button(PL.debug.hunt, () => game.clowns.setState('bombel', 'hunter'));
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
   for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
@@ -71,15 +69,13 @@ export function createDebug(game) {
     stats.textContent = `FPS ${Math.round(frames / acc)} · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
       `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}
 ` +
-      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s
-` +
-      game.clowns.keys.map((c) => `${c.name}: ${c.state}${c.seen ? ' 👁' : ''}`).join(' · ');
+      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s`;
     frames = acc = 0;
     g.drawImage(bg, 0, 0);
     g.fillStyle = '#f33';
     g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
     g.fillStyle = '#ff0';
-    for (const c of game.clowns.keys) g.fillRect(c.x * S - 2, c.z * S - 2, 4, 4);
+    for (const d of game.dolls.list) g.fillRect(d.x * S - 1, d.z * S - 1, 2, 2);
     g.strokeStyle = '#f33';
     g.beginPath();
     g.moveTo(p.x * S, p.z * S);
@@ -95,17 +91,11 @@ export function createDebug(game) {
     get flags() { return { ...game.events.flags }; },
     get door() { return level.entrance && { open: level.entrance.open, angle: level.entrance.angle, x: level.entrance.x, z: level.entrance.z }; },
     get audioState() { return game.audio.ctx.state; },
-    get clowns() { return game.clowns.keys.map((c) => ({ name: c.name, state: c.state, x: c.x, z: c.z, seen: c.seen, arms: c.arms, seated: c.seated, headYaw: c.head.rotation.y })); },
-    get audience() { return game.clowns.audience; },
-    get hallMannequin() { const m = game.clowns.hallM; return m && { x: m.x, z: m.z, yaw: m.yaw }; },
-    setClown(name, props) { const c = game.clowns.get(name); Object.assign(c, props); c.place(); },
-    set act2(v) { game.clowns.act2 = v; },
+    get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
     set cooldown(v) { game.events.cooldown = v; },
     get ballroomDoor() { return level.grandDoor && { open: level.grandDoor.open, x: level.grandDoor.x, z: level.grandDoor.z }; },
     get subtitle() { return document.getElementById('subs').textContent; },
-    get endScreen() { return !document.getElementById('end').hidden; },
     zone: (x, z) => game.events.zoneOf(x, z),
-    resetClowns: () => game.clowns.reset(),
     pause: (on) => { game.paused = on; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
@@ -119,7 +109,6 @@ export function createDebug(game) {
     replay: () => game.radio.replay(),
     setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
     get ended() { return !document.getElementById('ending').hidden; },
-    clownVisible: (name) => { const c = game.clowns.get(name); game.clowns.beginFrame(); return game.clowns.visible(c.x, c.z, c.seated); },
     action: (name) => game.actions[name](),
     // Full game step (player, camcorder, events, sound) with a fixed input, 60 steps/s
     tick(seconds, input = {}) {

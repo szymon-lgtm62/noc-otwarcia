@@ -194,14 +194,16 @@ for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, 
     G.tick(10);
     const tape = G.camcorder.tape;
     G.action('nv');
-    G.tick(1200); // 20 minutes of game time recording with night vision
+    const clock = G.camcorder.clock;
+    G.tick(300); // 5 minutes of play recording with night vision
     const c = G.camcorder;
+    G.setClock(Math.floor(clock / 3600), Math.floor(clock / 60) % 60); // the night clock must not reach the end of Act I
     G.action('nv'); G.action('rec');
-    return { raised, tape, long: c.raised && c.rec && c.nv && c.tape > 1200 };
+    return { raised, tape, long: c.raised && c.rec && c.nv && c.tape > 300 };
   });
   ok(r.raised, 'camera raises');
   ok(r.tape > 9.9, `tape counter runs while recording (${r.tape.toFixed(1)} s)`);
-  ok(r.long, 'no battery: recording with night vision for 20 min of game time keeps working');
+  ok(r.long, 'no battery: recording with night vision for 5 minutes keeps working');
   const none = await phone.evaluate(() => ({ hud: !!document.getElementById('cam-bat'), api: 'pickups' in window.__game }));
   ok(!none.hud && !none.api, 'no battery in the HUD or in the game');
   ok(!readFileSync('src/levels/ground.txt', 'utf8').split(/\r?\n\r?\n/)[0].includes('+'), 'no battery (+) on the map');
@@ -251,136 +253,60 @@ await shot(phone, 'phone-16-entrance-open', 21.5, 29.2, 21.5, 32);
   ok(r.after === 'done' && r.z <= 31 - T.playerRadius + 0.01, `after the scene the door stays shut (z ${r.z.toFixed(2)})`);
 }
 await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
-// ---------- v0.3: ballroom and clowns ----------
+// ---------- v0.3: ballroom and dolls (A1: stand-ins that never move) ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    G.setClown('bombel', { state: 'dormant' });
     G.teleport(21.5, 16.6, 0);
     G.tick(0.3);
     const open = G.ballroomDoor.open;
     G.tick(1.5); // the heavy leaves swing out of the way
     G.tick(2, { moveY: 1 });
-    return { open, zone: G.zone(G.pos().x, G.pos().z), audience: G.audience };
+    return { open, zone: G.zone(G.pos().x, G.pos().z), dolls: G.dolls.length, seated: G.dolls.filter((d) => d.seated).length };
   });
   ok(r.open, 'ballroom doors open when you come close');
   ok(r.zone === 'Sala balowa', `you can walk into the ballroom (${r.zone})`);
-  ok(r.audience === 23, `23 seated in the audience (${r.audience})`);
+  ok(r.dolls === 25 && r.seated === 23, `25 dolls where the clowns were, 23 of them seated in the audience (${r.dolls}, ${r.seated})`);
 }
 await shot(phone, 'phone-18-ballroom', 25.5, 13.5, 25.5, 4);
-await shot(phone, 'phone-19-mannequin-face', 21.5, 5.65, 21.5, 6.6, -0.3);
-await shot(phone, 'phone-19b-audience-front', 25.5, 4.6, 25.5, 12, -0.15);
-await shot(phone, 'phone-20-bez-tabliczki', 28.5, 7.65, 28.5, 8.6, -0.3);
-await phone.evaluate(() => window.__game.setClown('bombel', { state: 'dormant' }));
-await shot(phone, 'phone-21-bombel', 16.5, 14.4, 16.5, 12.5, -0.1);
-await shot(phone, 'phone-22-hall-mannequin', 20.5, 22.0, 19.5, 19.5);
+await shot(phone, 'phone-19-doll-face', 21.5, 5.65, 21.5, 6.6, -0.3);
+await shot(phone, 'phone-19b-dolls-audience', 25.5, 4.6, 25.5, 12, -0.15);
+await shot(phone, 'phone-20-doll-seat', 28.5, 7.65, 28.5, 8.6, -0.3);
+await shot(phone, 'phone-21-doll-standing', 16.5, 14.4, 16.5, 12.5, -0.1);
+await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
 {
   const r = await phone.evaluate(() => {
-    const G = window.__game, B = () => G.clowns.find((c) => c.name === 'bombel');
-    G.resetClowns();
-    const start = { x: B().x, z: B().z };
-    const moved = () => Math.hypot(B().x - start.x, B().z - start.z) > 0.01;
-    const look = () => B().arms + B().seated + B().headYaw.toFixed(3);
-    G.setClown('bombel', { state: 'hunter', grace: 0 });
-    // 1) in the frame of the recording camera: frozen
-    G.teleport(start.x, start.z - 3, Math.PI); // 3 m north of it, looking at it
-    G.action('camera'); G.action('rec');
-    const pose0 = look();
-    G.tick(12);
-    const recFrozen = !moved() && look() === pose0;
-    // 2) Act I: just looking is enough
-    G.action('rec'); G.action('camera');
-    G.tick(8);
-    const lookFrozen = !moved() && look() === pose0;
-    // 3) turn away: it comes closer
-    G.teleport(start.x, start.z - 3, 0); // back turned
-    G.tick(3); // one jump (two could already reach you)
-    const awayMoved = moved(), closer = Math.hypot(B().x - G.pos().x, B().z - G.pos().z) < 3;
-    // 4) Act II: looking is not enough any more, only the recording camera
-    G.resetClowns();
-    G.act2 = true;
-    G.setClown('bombel', { state: 'hunter', grace: 0 });
-    G.teleport(start.x, start.z - 3, Math.PI);
-    G.tick(5);
-    const act2Moved = moved();
-    G.act2 = false;
-    G.resetClowns();
-    G.setClown('halny', { state: 'dormant' });
-    return { recFrozen, lookFrozen, awayMoved, closer, act2Moved, state: G.state };
+    const G = window.__game, D = G.dolls.find((d) => !d.seated && d.yaw === Math.PI); // the standing doll in the side room
+    const before = JSON.stringify(G.dolls);
+    G.teleport(D.x, D.z + 2, Math.PI); G.tick(30); // looking away from it (it is behind you)
+    G.teleport(D.x, D.z + 2, 0); G.tick(30); // looking at it
+    const still = JSON.stringify(G.dolls) === before;
+    G.teleport(D.x, D.z + 1.2, Math.PI); G.tick(20); // right next to it, back turned
+    const alive = G.state === 'play';
+    G.teleport(D.x, D.z + 1.5, 0); G.tick(2, { moveY: 1 }); // walk into it
+    return { still, alive, blocked: G.pos().z > D.z + 0.5 };
   });
-  ok(r.recFrozen, 'a clown in the frame of the recording camera never moves (position, pose, head)');
-  ok(r.lookFrozen, 'Act I: a clown you are looking at never moves (position, pose, head)');
-  const edge = await phone.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel');
-    const vf = (62 * Math.PI) / 180, half = Math.atan(Math.tan(vf / 2) * (844 / 390));
-    const at = (extra) => { G.teleport(B.x, B.z - 3, Math.PI + half + extra); return G.clownVisible('bombel'); };
-    return { justOutside: at(0.12), farOutside: at(0.6) };
-  });
-  ok(edge.justOutside && !edge.farOutside, 'a clown half off the edge of the screen still counts as seen');
-  ok(r.awayMoved && r.closer, 'when you look away it moves closer');
-  ok(r.act2Moved, 'Act II: looking is not enough, it moves unless recorded');
-}
-{
-  const r = await phone.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel');
-    G.setClown('bombel', { state: 'hunter', grace: 0, jumpTimer: 0 });
-    G.teleport(B.x, B.z + 2, Math.PI); // two steps away, back turned
-    G.tick(14);
-    return { state: G.state, end: G.endScreen };
-  });
-  ok(r.state === 'over' && r.end, `attack from behind ends the tape (${r.state})`);
-  await phone.screenshot({ path: 'screenshots/phone-23-end-of-tape.png', animations: 'disabled' });
-  await phone.tap('#end button');
-  const after = await phone.evaluate(() => ({ state: window.__game.state, clowns: window.__game.clowns }));
-  ok(after.state === 'play', 'rewinding the tape restarts the game');
-  await phone.evaluate(() => { window.__game.resetClowns(); window.__game.setClown('bombel', { state: 'dormant' }); window.__game.setClown('halny', { state: 'dormant' }); });
+  ok(r.still, 'a doll never moves: same position and rotation after 60 s of play, looked at or not');
+  ok(r.alive, 'standing next to a doll with your back to it does not end the game');
+  ok(r.blocked, 'a standing doll blocks the way');
 }
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    const record = () => { G.teleport(25.5, 13.5, 0); if (!G.camcorder.raised) G.action('camera'); if (!G.camcorder.rec) G.action('rec'); G.tick(4); G.action('rec'); G.action('camera'); };
-    G.cooldown = 0;
-    record();
-    const first = G.flags.counted.slice(), sub1 = G.subtitle;
-    G.teleport(25.5, 22.5, Math.PI / 2); // hall
-    for (let i = 0; i < 5; i++) { G.cooldown = 0; G.setClown('bombel', { state: 'dormant' }); G.tick(8); }
-    const audience = G.audience;
-    record();
-    return { first, sub1, audience, second: G.flags.counted.slice() };
-  });
-  ok(r.first[0] === 23, `counting the audience through the camera: ${r.first}`);
-  ok(r.audience === 24 && r.second[1] === 24, `after you come back there is one more (${r.second})`);
-}
-{
-  const r = await phone.evaluate(() => {
-    const G = window.__game;
-    G.setClown('bombel', { state: 'dormant' });
-    // the hall mannequin: see it, go away, come back
-    const m0 = G.hallMannequin;
-    G.teleport(m0.x, m0.z + 3.5, 0);
-    G.tick(0.3);
-    G.teleport(5.5, 20.5, 0); // dining room
-    G.tick(30);
-    G.cooldown = 0;
-    G.teleport(25.5, 24.5, -Math.PI / 2); // back in the hall, facing away from it
-    G.tick(0.3);
-    const turned = Math.abs(G.hallMannequin.yaw - m0.yaw) > 0.3;
     // the reception bell: turn around a few times in the hall
     G.cooldown = 0;
     G.teleport(15.5, 22.5, 0);
     for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
     G.teleport(15.5, 22.5, Math.PI / 2);
     G.tick(0.5);
-    return { turned, bell: G.flags.bell, turns: G.flags.turns };
+    return { bell: G.flags.bell, turns: G.flags.turns };
   });
-  ok(r.turned, 'scare #2: the hall mannequin faces you when you come back');
   ok(r.bell, `scare #4: the reception bell rings by itself (after ${r.turns} turns)`);
 }
 // ---------- v0.4: reportage ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game, t = G.shotTargets().clock;
-    G.setClown('bombel', { state: 'dormant' });
     const x = t.x - 2.5, z = t.z, yaw = Math.atan2(-(t.x - x), -(t.z - z));
     G.teleport(x, z, yaw + 0.5); // camera pointed away from the clock
     if (!G.camcorder.raised) G.action('camera');
@@ -453,20 +379,18 @@ await phone.evaluate(() => window.__game.action('notes'));
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    G.resetClowns(); G.setClown('bombel', { state: 'dormant' }); G.setClown('halny', { state: 'dormant' });
     const saved = G.save(3);
     const a = G.snapshot();
     // change everything that a save holds
     G.teleport(5.5, 20.5, 1); G.tick(2, { moveY: 1 });
     G.setClock(22, 0);
-    G.setClown('bombel', { x: 30.5, z: 20.5, state: 'hunter' });
     G.say('idle1', true);
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'clowns', 'scares', 'ballroomOpen'].filter((k) => !same(k)), counted: JSON.stringify(a.flags.counted) === JSON.stringify(b.flags.counted) && a.flags.time === b.flags.time };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'scares', 'ballroomOpen'].filter((k) => !same(k)), flags: JSON.stringify(a.flags) === JSON.stringify(b.flags) };
   });
-  ok(!r.ok.length && r.counted, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
+  ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu
   const p2 = await open('phone-reload', 844, 390, true, '?debug', phone.context()); // same browser storage
   await p2.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
@@ -477,17 +401,6 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(Math.hypot(b.player.x - r.a.player.x, b.player.z - r.a.player.z) < 0.01 && Math.abs(b.cam.clock - r.a.cam.clock) < 120 && // the in-game clock keeps running in real time
      JSON.stringify(b.shots) === JSON.stringify(r.a.shots), 'after reloading the page, cassette 3 continues where it was saved');
   ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
-  // no autosave next to a hunting clown (a save must never doom the cassette)
-  const refused = await p2.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel'), before = JSON.stringify(G.snapshot().player);
-    G.setClown('bombel', { state: 'hunter' });
-    G.teleport(B.x, B.z + 2.5, 0);
-    G.save(3);
-    G.setClown('bombel', { state: 'dormant' });
-    G.load(3);
-    return JSON.stringify(G.snapshot().player) === before;
-  });
-  ok(refused, 'no autosave while a hunting clown is close');
   await p2.close();
 }
 await phone.evaluate(() => window.__game.debugPanel(true));
@@ -498,9 +411,8 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
 {
   const r = await phone.evaluate(() => {
     const G = window.__game, d = G.snapshot();
-    for (const id of G.shotList.slice(0, 7)) d.shots[id] = d.cam.clock;
+    for (const id of G.shotList) d.shots[id] = d.cam.clock;
     d.cam.clock = 23 * 3600 + 50 * 60;
-    d.flags.counted = [23];
     G.debugPanel(false);
     G.restoreSnapshot(d);
     G.tick(45); // the crew says goodnight first
