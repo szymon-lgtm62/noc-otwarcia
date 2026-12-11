@@ -382,6 +382,8 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
   await phone.tap('#choices button[data-i="0"]');
   await phone.waitForTimeout(300);
   const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(); G.pause(true); __ev('pointerup', 150, 250); return { yaw: p.yaw, pitch: p.pitch, moved: 0, x: p.x, z: p.z, scene: G.scene, heard: G.sceneFlags.heard, hidden: document.getElementById('choices').hidden }; });
+  await frames(phone);
+  await phone.screenshot({ path: 'screenshots/phone-33-choice-yes.png', animations: 'disabled' });
   ok(a.yaw === t.yaw && a.pitch === t.pitch, `tapping a choice while holding the joystick does not turn the view (yaw ${t.yaw.toFixed(3)} → ${a.yaw.toFixed(3)})`);
   ok(Math.hypot(a.x - t.x, a.z - t.z) > 0.05, 'the joystick keeps walking during the tap');
   ok(a.scene === 'hear_yes' && a.heard === true && a.hidden, 'the tapped choice sets the flag, starts hear_yes and the buttons go away');
@@ -399,6 +401,9 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
     await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held
     const two = await phone.evaluate(() => ({ scene: window.__game.scene, heard: window.__game.sceneFlags.heard, yaw: window.__game.pos().yaw }));
     await touch('touchEnd', [{ ...joy, y: 250 }]);
+    await phone.evaluate(() => window.__game.tick(4.5)); // "still hear it" line, then the scratching
+    await frames(phone);
+    await phone.screenshot({ path: 'screenshots/phone-34-choice-no.png', animations: 'disabled' });
     ok(two.scene === 'hear_no' && two.heard === false && two.yaw === 0, `a choice works with a real tap while the other thumb holds the joystick (${two.scene})`);
     // looking around in the right half works while the buttons are up
     await phone.evaluate(() => { const G = window.__game; G.tick(10); G.startScene('hear'); for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25); });
@@ -438,6 +443,12 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
     return { turned: y0 - y1, done: G.scenesDone.includes('guestbook'), read: G.sceneFlags.read_book };
   });
   ok(lk.scene === 'guestbook' && lk.off < 0.1 && lk.pitch < 0, `tapping ✋ starts the guestbook scene and the view turns to the book (off by ${lk.off.toFixed(3)} rad)`);
+  // pause in the middle of a scene
+  await phone.evaluate(() => { const G = window.__game; G.startScene('hear_yes'); G.action('pause'); });
+  await frames(phone);
+  await phone.screenshot({ path: 'screenshots/phone-35-scene-pause.png', animations: 'disabled' });
+  await phone.tap('#pause [data-go="resume"]');
+  await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(10); });
   ok(back.turned > 0.05, 'after "look at" (≤ 1.5 s) looking around works again');
   ok(back.done && back.read === true, 'the guestbook scene ends and sets read_book');
 }
@@ -744,6 +755,12 @@ await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
   await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
   await desk.keyboard.press('Digit2');
   const k = await desk.evaluate(() => ({ scene: window.__game.scene, heard: window.__game.sceneFlags.heard }));
+  await desk.evaluate(() => { const G = window.__game; G.tick(10); G.teleport(25.8, 20.5, -Math.PI / 2); G.tick(0.1); });
+  await frames(desk);
+  await desk.screenshot({ path: 'screenshots/desktop-07-hand.png', animations: 'disabled' });
+  await desk.keyboard.press('KeyE');
+  const e = await desk.evaluate(() => window.__game.scene);
+  ok(e === 'guestbook', `computer: E uses ✋ (${e})`);
   ok(k.scene === 'hear_no' && k.heard === false, `computer: key 2 picks the second choice (${k.scene})`);
   await desk.evaluate(() => window.__game.pause(false));
 }

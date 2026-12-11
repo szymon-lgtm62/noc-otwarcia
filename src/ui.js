@@ -145,7 +145,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     // The ✋ button (same place as the choices: they never show at once); null hides it
     hand(label) {
       choices.hidden = !label;
-      choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}</button>` : '';
+      choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },

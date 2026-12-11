@@ -52,6 +52,8 @@
     /* scene choices: right half (the left thumb walks), left of the camera buttons, above the subtitles */
     #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(116px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
     #choices button { pointer-events: auto; }
+    #choices kbd { display: none; font: 12px monospace; color: #e8c070; }
+    @media (pointer: fine) { #choices kbd { display: inline; } }
     #choices button[data-i] { width: min(100%, 340px); }
     #choices[hidden] { display: none; }
     #choices button { min-height: 52px; padding: 6px 12px; text-align: left; background: #000b; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: 15px/1.25 serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
