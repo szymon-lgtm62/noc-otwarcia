@@ -91,6 +91,8 @@ export function createDebug(game) {
     get flags() { return { ...game.events.flags }; },
     get door() { return level.entrance && { open: level.entrance.open, angle: level.entrance.angle, x: level.entrance.x, z: level.entrance.z }; },
     get audioState() { return game.audio.ctx.state; },
+    get fpsCap() { return game.fpsCap; },
+    get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
     set cooldown(v) { game.events.cooldown = v; },
     get ballroomDoor() { return level.grandDoor && { open: level.grandDoor.open, x: level.grandDoor.x, z: level.grandDoor.z }; },

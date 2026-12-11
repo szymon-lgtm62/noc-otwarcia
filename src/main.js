@@ -204,8 +204,12 @@ function safeRestore(d) {
 }
 
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
+// Frame limit (T.fpsCap): a 120 Hz iPhone would otherwise draw 120 frames a second for nothing
+game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCap.desktop;
+game.rendered = 0;
 let last = 0;
 renderer.setAnimationLoop((t) => {
+  if (last && t - last < 1000 / game.fpsCap - 2) return; // too early: skip this screen refresh
   const dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
   last = t;
   const inp = input.read();
@@ -213,5 +217,6 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   if (!game.paused) update(dt, inp); // tests pause the loop and step the game themselves
   render(scene, t);
+  game.rendered++;
   debug?.frame(dt);
 });

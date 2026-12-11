@@ -407,6 +407,16 @@ await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
 
+// ---------- A1: frame limit ----------
+{
+  const r = await phone.evaluate(async () => {
+    const G = window.__game, n0 = G.rendered;
+    await new Promise((done) => setTimeout(done, 2000));
+    return { cap: G.fpsCap, frames: G.rendered - n0 };
+  });
+  ok(r.cap === T.fpsCap.touch && r.frames <= 2 * r.cap + 3 && r.frames > 10, `phone: at most ${T.fpsCap.touch} frames a second (${r.frames} in 2 s)`);
+}
+
 // ---------- A1: one game clock (stops in the pause) ----------
 {
   const before = await phone.evaluate(() => {
@@ -456,6 +466,7 @@ await startGame(desk, false);
   ok(before.z - after.z > 0.05, `W key walks forward (${(before.z - after.z).toFixed(2)} m)`);
 }
 await desk.keyboard.press('KeyP');
+ok((await desk.evaluate(() => window.__game.fpsCap)) === T.fpsCap.desktop, `computer: frame limit ${T.fpsCap.desktop}`);
 ok(await desk.evaluate(() => window.__game.state === 'paused'), 'P pauses the game');
 await desk.screenshot({ path: 'screenshots/desktop-03-pause.png', animations: 'disabled' });
 await desk.click('#pause button:text-is("USTAWIENIA")');
