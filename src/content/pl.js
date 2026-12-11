@@ -8,6 +8,12 @@ export const PL = {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+    guestbook: {
+      hand: 'Księga gości',
+      last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
+      below: 'Pod spodem ktoś dopisał dziecięcym pismem: „Wrócimy”.',
+      again: 'Dalej nic nie słyszysz?',
+    },
   },
   lost: 'Dotknij, aby wznowić',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
@@ -41,7 +47,7 @@ export const PL = {
   // Shot list (GDD 6.2). note = what the reporter scribbles next to it once filmed.
   shots: {
     door: { title: 'Zamknięte drzwi wejściowe', note: 'same się zatrzasnęły. „Przeciąg”.' },
-    reception: { title: 'Recepcja i księga gości', note: 'ostatni wpis: 31.12.1989' },
+    reception: { title: 'Recepcja i księga gości', note: 'ostatni wpis: 31.12.1999' },
     poster: { title: 'Plakat Wielkiego Otwarcia', note: '„Cyrk Nocy”, 31.12.1989' },
     clock: { title: 'Zegar stojący w holu', note: 'stanął na 23:58' },
     bar: { title: 'Bar', note: 'butelki wciąż na ladzie' },

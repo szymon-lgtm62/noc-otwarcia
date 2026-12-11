@@ -6,6 +6,34 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
+import { PL } from '../src/content/pl.js';
+import { SCENES, SPOTS } from '../src/content/scenes.js';
+
+// ---------- A2: scene data (no browser): every link, text and spot exists ----------
+{
+  const ids = SCENES.map((x) => x.id), bad = [];
+  const txt = (id, k) => PL.scenes[id]?.[k] !== undefined || bad.push(`${id}: no text ${k}`);
+  const spot = (id, at) => at === 'player' || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
+  if (new Set(ids).size !== ids.length) bad.push('duplicate id');
+  for (const sc of SCENES) {
+    const t = sc.trigger || {};
+    for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
+    if (t.near) spot(sc.id, t.near);
+    if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
+    for (const st of sc.steps) {
+      if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
+      if (st.sound) spot(sc.id, st.at);
+      if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
+      if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
+      if (st.choose) {
+        if (st.choose.length < 2 || st.choose.length > 3) bad.push(`${sc.id}: choice needs 2–3 options`);
+        for (const o of st.choose) { txt(sc.id, o.text); if (o.next && !ids.includes(o.next)) bad.push(`${sc.id}: no scene ${o.next}`); }
+      }
+    }
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
 
 const server = await preview({ preview: { port: 4173 } });
 const url = server.resolvedUrls.local[0];
@@ -167,7 +195,7 @@ await phone.evaluate(() => window.__game.pause(true)); // tests step the game th
 }
 
 // Screenshots around the ground floor: [file, x, z, look-at x, look-at z]
-const SPOTS = [
+const VIEWS = [
   ['01-start', 21.5, 29.5, 21.5, 18],
   ['02-hall-reception', 20.5, 24.5, 27.5, 19.5],
   ['03-hall-ballroom', 21.5, 21.5, 21.5, 15],
@@ -181,7 +209,7 @@ const SPOTS = [
   ['11-vestibule-poster', 22.5, 29.5, 18.5, 28.5],
   ['12-reception-close', 25.5, 20.5, 27.5, 20.5],
 ];
-for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, z, tx, tz);
+for (const [file, x, z, tx, tz] of VIEWS) await shot(phone, 'phone-' + file, x, z, tx, tz);
 
 // ---------- v0.2: camcorder (A1: no battery, no night vision limit) ----------
 {
@@ -270,7 +298,7 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
     G.teleport(5.5, 20.5, 0); // dining room: outside the hall
     G.tick(40); // the crew finishes talking after the entrance
     const outside = G.scene;
-    G.teleport(21.5, 24.5, 0); // into the hall
+    G.teleport(21.5, 20.5, 0); // into the hall, 5 m from the ballroom doors
     for (let i = 0; i < 60 && G.scene !== 'hear'; i++) G.tick(0.5);
     return { outside, started: G.scene, saved: JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).data.scenes.current };
   });
@@ -309,6 +337,79 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
   ok(c.no.scene === 'hear_no' && c.no.heard === false && c.noDone, 'after loading, choosing "no" sets the flag and starts hear_no');
   ok(c.back.scene === 'hear' && !c.back.choice && c.back.flags, 'after loading: same flags, the scene starts again from its beginning');
   ok(!c.oldJob, 'after loading no old game-clock job runs');
+}
+
+// ---------- A2: choices on screen, ✋, look at (real taps at 844×390) ----------
+{
+  await phone.evaluate(() => {
+    const G = window.__game;
+    G.teleport(21.5, 21, 0);
+    G.startScene('hear');
+    for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
+    G.tick(0.1, { moveY: -1 }); // walking while the choice is on
+  });
+  await frames(phone);
+  await phone.screenshot({ path: 'screenshots/phone-30-choice.png', animations: 'disabled' });
+  const lay = await phone.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const btns = [...document.querySelectorAll('#choices button')].map(r), cams = [...document.querySelectorAll('#buttons button')].filter((b) => !b.hidden).map(r), subs = r(document.getElementById('subs'));
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return {
+      n: btns.length,
+      inside: btns.every((b) => b.left >= innerWidth / 2 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && b.height >= 48),
+      free: btns.every((b) => !cams.some((c) => hit(b, c)) && !(subs.height && hit(b, subs))),
+      sub: document.getElementById('subs').textContent,
+    };
+  });
+  ok(lay.n === 2 && lay.inside, 'choice buttons: 2, at least 48 px, on the right half, inside the screen at 844×390');
+  ok(lay.free, 'choice buttons do not cover the camera buttons or the subtitles');
+  ok(/^📻 Dźwiękowiec: /.test(lay.sub), `subtitle starts with the speaker's name (${lay.sub.slice(0, 30)}…)`);
+  // left thumb holds the joystick, right thumb taps the choice: the view does not turn, the walk goes on
+  const t = await phone.evaluate(() => {
+    const G = window.__game, c = document.querySelector('canvas');
+    window.__ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    __ev('pointerdown', 150, 300); __ev('pointermove', 150, 250);
+    G.pause(false);
+    const p = G.pos();
+    return { yaw: p.yaw, pitch: p.pitch, x: p.x, z: p.z };
+  });
+  await phone.tap('#choices button[data-i="0"]');
+  await phone.waitForTimeout(300);
+  const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(); G.pause(true); __ev('pointerup', 150, 250); return { yaw: p.yaw, pitch: p.pitch, moved: 0, x: p.x, z: p.z, scene: G.scene, heard: G.sceneFlags.heard, hidden: document.getElementById('choices').hidden }; });
+  ok(a.yaw === t.yaw && a.pitch === t.pitch, `tapping a choice while holding the joystick does not turn the view (yaw ${t.yaw.toFixed(3)} → ${a.yaw.toFixed(3)})`);
+  ok(Math.hypot(a.x - t.x, a.z - t.z) > 0.05, 'the joystick keeps walking during the tap');
+  ok(a.scene === 'hear_yes' && a.heard === true && a.hidden, 'the tapped choice sets the flag, starts hear_yes and the buttons go away');
+  // ✋ only close to its spot and when facing it
+  const h = await phone.evaluate(() => {
+    const G = window.__game, shown = () => !document.getElementById('choices').hidden && !!document.querySelector('#choices [data-hand]');
+    G.tick(10); // hear_yes ends
+    G.teleport(21.5, 24.5, 0); G.tick(0.1); const far = shown();
+    G.teleport(25.8, 20.5, Math.PI / 2); G.tick(0.1); const away = shown();
+    G.teleport(25.8, 20.5, -Math.PI / 2); G.tick(0.1); const near = shown();
+    return { far, away, near, label: document.getElementById('choices').textContent };
+  });
+  await frames(phone);
+  await phone.screenshot({ path: 'screenshots/phone-31-hand.png', animations: 'disabled' });
+  ok(!h.far && !h.away && h.near && /Księga gości/.test(h.label), `✋ shows only close to the reception desk and facing it (far ${h.far}, back turned ${h.away}, near ${h.near})`);
+  await phone.tap('#choices [data-hand]');
+  const lk = await phone.evaluate(() => {
+    const G = window.__game, b = { x: 27.5, z: 20.5 }, scene = G.scene;
+    G.tick(0.6);
+    const p = G.pos(), want = Math.atan2(-(b.x - p.x), -(b.z - p.z));
+    return { scene, off: Math.abs(Math.atan2(Math.sin(p.yaw - want), Math.cos(p.yaw - want))), pitch: p.pitch };
+  });
+  await frames(phone);
+  await phone.screenshot({ path: 'screenshots/phone-32-look.png', animations: 'disabled' });
+  const back = await phone.evaluate(() => {
+    const G = window.__game;
+    G.tick(1.0); // look is over after at most 1.5 s
+    const y0 = G.pos().yaw, y1 = G.tick(0.2, { lookX: 0.01 }).yaw;
+    G.tick(15);
+    return { turned: y0 - y1, done: G.scenesDone.includes('guestbook'), read: G.sceneFlags.read_book };
+  });
+  ok(lk.scene === 'guestbook' && lk.off < 0.1 && lk.pitch < 0, `tapping ✋ starts the guestbook scene and the view turns to the book (off by ${lk.off.toFixed(3)} rad)`);
+  ok(back.turned > 0.05, 'after "look at" (≤ 1.5 s) looking around works again');
+  ok(back.done && back.read === true, 'the guestbook scene ends and sets read_book');
 }
 
 // ---------- v0.3: ballroom and dolls (A1: stand-ins that never move) ----------
@@ -607,6 +708,15 @@ ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the p
 await shot(desk, 'desktop-01-start', 21.5, 29.5, 21.5, 18);
 await shot(desk, 'desktop-02-hall', 15.5, 24.5, 26.5, 17.5);
 await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
+{
+  await desk.evaluate(() => { const G = window.__game; G.pause(true); G.setFlag('entrance', true); G.teleport(21.5, 20.5, 0); for (let i = 0; i < 60 && !G.choice; i++) G.tick(0.25); });
+  await frames(desk);
+  await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
+  await desk.keyboard.press('Digit2');
+  const k = await desk.evaluate(() => ({ scene: window.__game.scene, heard: window.__game.sceneFlags.heard }));
+  ok(k.scene === 'hear_no' && k.heard === false, `computer: key 2 picks the second choice (${k.scene})`);
+  await desk.evaluate(() => window.__game.pause(false));
+}
 await desk.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
 await desk.waitForFunction(() => !document.getElementById('lost').hidden);
 await desk.screenshot({ path: 'screenshots/desktop-05-context-lost.png', animations: 'disabled' });
