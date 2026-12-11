@@ -59,7 +59,7 @@ const places = (at) => ({ player: player.state, bell: level.bell, door: level.en
 const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, places, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const two = (n) => String(Math.floor(n)).padStart(2, '0');

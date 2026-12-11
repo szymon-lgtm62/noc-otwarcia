@@ -1,10 +1,14 @@
 import { PL } from './content/pl.js';
 import { T } from './tuning.js';
 import { WALLS } from './legend.js';
+import { SCENES } from './content/scenes.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
 // FPS, draw calls, map from above (tap = teleport), room teleports, fog/flashlight/light toggles.
 // Also exposes window.__game for automated tests (scripts/check.js).
+// "true" → true, "3" → 3, anything else stays text
+const parseValue = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(v) ? +v : v);
+
 export function createDebug(game) {
   const { level, player, renderer, scene, fx } = game;
   const panel = document.createElement('div');
@@ -46,6 +50,16 @@ export function createDebug(game) {
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
   for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
+  // scenes: jump to a scene, answer the open choice, set a flag ("name=value")
+  const pick = document.createElement('select');
+  pick.innerHTML = SCENES.map((s) => `<option>${s.id}</option>`).join('');
+  btns.append(pick);
+  button(PL.debug.scene, () => game.scenes.start(pick.value));
+  for (const i of [0, 1, 2]) button(PL.debug.choose(i + 1), () => game.scenes.choose(i));
+  const flagIn = document.createElement('input');
+  flagIn.placeholder = 'flaga=wartość';
+  btns.append(flagIn);
+  button(PL.debug.flag, () => { const [k, v = 'true'] = flagIn.value.split('='); if (k) game.scenes.flags[k.trim()] = parseValue(v.trim()); });
   button(PL.debug.close, () => setVisible(false));
 
   cv.addEventListener('pointerdown', (e) => {
@@ -69,7 +83,9 @@ export function createDebug(game) {
     stats.textContent = `FPS ${Math.round(frames / acc)} · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
       `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}
 ` +
-      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s`;
+      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
+      `scena ${game.scenes.current || '-'}${game.scenes.choice ? ' · wybór: ' + game.scenes.choice.join(' / ') : ''}\n` +
+      `flagi ${JSON.stringify(game.scenes.flags)}`;
     frames = acc = 0;
     g.drawImage(bg, 0, 0);
     g.fillStyle = '#f33';
@@ -91,6 +107,14 @@ export function createDebug(game) {
     get flags() { return { ...game.events.flags }; },
     get door() { return level.entrance && { open: level.entrance.open, angle: level.entrance.angle, x: level.entrance.x, z: level.entrance.z }; },
     get audioState() { return game.audio.ctx.state; },
+    get scene() { return game.scenes.current; },
+    get choice() { return game.scenes.choice; },
+    get sceneFlags() { return { ...game.scenes.flags }; },
+    get scenesDone() { return [...game.scenes.done]; },
+    startScene: (id) => game.scenes.start(id),
+    choose: (i) => game.scenes.choose(i),
+    setFlag: (k, v) => { game.scenes.flags[k] = v; },
+    later: (seconds, fn) => game.later(seconds, fn),
     get fpsCap() { return game.fpsCap; },
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },

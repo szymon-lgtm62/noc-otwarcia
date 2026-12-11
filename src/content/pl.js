@@ -106,6 +106,9 @@ export const PL = {
     close: 'Zamknij',
     tapMap: 'stuknij mapę = teleport',
     cooldown: 'Straszak teraz',
+    scene: '▶ Scena',
+    choose: (n) => `Wybór ${n}`,
+    flag: 'Ustaw flagę',
     clock: 'Zegar +10 min',
   },
 };
