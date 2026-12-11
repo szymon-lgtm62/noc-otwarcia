@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.5] 2026-12-11: A1 Porządki
+- Bez baterii: nic się nie zbiera, kamera i noktowizja działają bez limitu.
+- Klauny zastąpione nieruchomymi lalkami szmacianymi (25 sztuk, model zastępczy, 2 wywołania rysowania). Nie ma pościgu, ataku ani ekranu „KONIEC TAŚMY”. Usunięte straszaki zależne od klaunów (odwrócony manekin, liczenie widowni 23 → 24); po wyjściu z sali zostaje sam komunikat przez krótkofalówkę.
+- Jeden zegar gry (`src/clock.js`): napisy, cisza i podpowiedzi stają w pauzie.
+- Limit klatek: 30 kl./s na telefonie, 60 na komputerze (`T.fpsCap`).
+- Utrata obrazu (WebGL) na iPhonie: zapis, „Dotknij, aby wznowić”, powrót do tej samej kasety. Bez WebGL 2 gra mówi to wprost zamiast czarnego ekranu.
+- Zapis w wersji 2: stare kasety z v0.4 wczytują się (migracja), uszkodzone pokazują się jako puste.
+- Drobne: przyciski u góry 48 px i nie zasłaniają licznika taśmy, bez `structuredClone` (starsze iOS), liczby autozapisu i końca Aktu I w `tuning.js`.
+- W holu 10 wywołań rysowania zamiast ok. 25. Build 641 kB (było 666 kB).
+
 ## [dokumentacja] 2026-12-11: Nowy kierunek
 - Dokumentacja przebudowana pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria): Hotel X, pożar sali balowej z dziećmi w sylwestra 1999/2000, akcja ok. 14.01.2000, złe lalki szmaciane w strojach karnawałowych, okultyści, brak ekwipunku, krótkofalówka, setup z 4 kamerami i przewijaniem, scenki z wyborami.
 - Nowe: `SCENY.md`, `POSTACIE.md`, `HOTEL.md` z rzutami (`docs/hotel-projekt/`), `DO-DECYZJI.md`, `PLAN-PRZEBUDOWY.md`. Przepisane: `FABULA.md`, `SWIAT.md`, `GDD.md`, `WIZJA.md`, `STRACH.md`, `ROADMAP.md`, `STATUS.md`, `CLAUDE.md`.

@@ -31,7 +31,8 @@ Co z tego zostaje w nowej grze: render niskiej rozdzielczości i VHS, sterowanie
 Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z `SCENY.md`.
 
 ### Fundament
-- [ ] **v0.5 Sprzątanie i rdzeń scen:** usunięcie kamery w ręku, baterii, ujęć i ruchu dawnych przeciwników; wspólny zegar gry; scenki z wyborami jako dane, flagi, interakcja „ręka”, zapis per moduł.
+- [x] **A1 Porządki (tag v0.5, 11.12.2026):** bez baterii i ruchu klaunów, nieruchome lalki-zastępniki, jeden zegar gry, limit klatek, utrata kontekstu WebGL, zapis v2 z migracją. Ręczna kamera tymczasowo zostaje. Szczegóły: `ETAP-PORZADKI.md`.
+- [ ] **A2 Silnik scenek (reszta dawnego v0.5):** scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł; demo z 2 scenkami na obecnym parterze.
 - [ ] **v0.6 Krótkofalówka, zadania, prowadzenie, ekipa:** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
 - [ ] **v0.7 Nowy hotel:** mapy piwnicy, parteru, pięter 1–2 i strychu wg `HOTEL.md`; schody, pionowa klatka, winda; wygląd Hotelu X.
 - [ ] **v0.8 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.

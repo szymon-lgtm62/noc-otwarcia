@@ -1,40 +1,41 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026, A1 wykonane, czeka na sprawdzenie.
+Ostatnia aktualizacja: 11.12.2026, A1 „Porządki” scalone (tag v0.5). **Następny krok: A2, silnik scenek.**
 
 ## Gdzie jesteśmy
-- **Kod:** wersja v0.4 (tagi v0.1–v0.4), wdrożona: https://szymon-lgtm62.github.io/noc-otwarcia/. To jeszcze **poprzedni kierunek** gry; kodu w tej sesji nie zmieniano.
-- **Dokumentacja:** przebudowana pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria): Hotel X, pożar sali balowej w sylwestra 1999/2000, złe lalki szmaciane, brak ekwipunku, krótkofalówka, setup z 4 kamerami, scenki z wyborami.
-- **Etap A1 „Porządki”: wykonane, czeka na sprawdzenie** (gałąź `etap-v0.5`). Plan z plikami i liniami: `docs/ETAP-PORZADKI.md` (usunięcie baterii i ruchu klaunów, lalki-zastępniki, limit klatek, utrata kontekstu WebGL, jeden zegar gry, zapis v2 z migracją). Potem reszta v0.5 z `PLAN-PRZEBUDOWY.md` (system scen z wyborami).
+- **Kod:** v0.5 (A1 „Porządki”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 (wejście, hol, sala balowa, ujęcia, krótkofalówka, koniec Aktu I), ale bez baterii i bez polujących klaunów: w ich miejscach stoją nieruchome lalki-zastępniki.
+- **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
+- **Następny etap: A2 „Silnik scenek”** (reszta dawnego v0.5): scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł, demo z 2 scenkami na obecnym parterze.
 
-## Nowe dokumenty
-- `SCENY.md`: wszystkie sceny w kolejności (P1–P6, 1–30), format gotowy do zakodowania.
-- `POSTACIE.md`: bohater, szef, postacie 1–3, miejsca na 4–7, role ekipy w hotelu.
-- `HOTEL.md` + rzuty w `docs/hotel-projekt/` (parter; piwnica, piętra i strych; przekrój z trasą gracza). Rzuty rysuje `node docs/hotel-projekt/rysuj.mjs`.
-- `DO-DECYZJI.md`: 30 otwartych spraw z opcjami i rekomendacjami.
-- `PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co odpada, nowe systemy, etapy v0.5–v0.12.
-- `ETAP-PORZADKI.md`: plan etapu A1 (sprzątanie kodu, plik i linie przy każdej pozycji).
+## Co zrobiło A1
+- Bez baterii (kamera i noktowizja bez limitu), bez ruchu i ataku klaunów, bez „KONIEC TAŚMY”.
+- `src/dolls.js`: 25 nieruchomych lalek (23 na widowni, 2 stojące), jeden model zastępczy, 2 wywołania rysowania.
+- `src/clock.js`: jeden zegar gry; w rozgrywce nie ma `setTimeout` (zostały tylko sprzątanie dźwięku i menu).
+- Limit klatek `T.fpsCap`: 30 na telefonie, 60 na komputerze.
+- Utrata kontekstu WebGL: zapis, „Dotknij, aby wznowić”, przeładowanie i powrót do tej samej kasety.
+- Zapis v2 z migracją kaset v0.4.
+- Liczby: hol 10 wywołań rysowania (było ok. 25), sala balowa 6, maksimum 12. Build 641 kB (gzip 171 kB). `npm run check`: 64 asercji, wszystkie przechodzą.
 
-## Co działa w kodzie i zostanie (szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 1)
-Render niskiej rozdzielczości z efektem VHS, sterowanie dwoma kciukami, mapy tekstowe, latarka i mgła, synteza dźwięku, krótkofalówka z napisami i nagraniami, zapis na 3 kasetach, menu magnetowidu, pauza i ustawienia, tryb debug, `npm run check` (59 asercji).
+## Test na telefonie (3–5 minut)
+1. Otwórz grę w poziomie, w słuchawkach. „Nowa taśma” → kaseta → „Graj”. Czy obraz jest płynny (30 kl./s) i czy telefon grzeje się mniej niż wcześniej?
+2. Wejdź do sali balowej: lalki siedzą na widowni i nie ruszają się, nawet gdy stoisz tyłem. Nic cię nie atakuje.
+3. Podnieś kamerę (🎥), włącz REC i NV na kilka minut: nie ma baterii, nic się nie wyłącza. Licznik taśmy jest pod przyciskami u góry.
+4. Wciśnij pauzę (❚❚) przy napisie z krótkofalówki i odczekaj: napis ma zostać do wznowienia.
+5. Wczytaj starą kasetę z v0.4 („Wczytaj kasetę”): powinna się wczytać. Wyślij grę do tła na dłużej (iPhone): po powrocie ma być „Dotknij, aby wznowić”, a nie czarny ekran.
 
-## Test na telefonie (warto zrobić przed v0.5)
-Treść v0.4 jest nieaktualna, ale **fundament techniczny zostaje**, więc jego test nadal się przyda:
-1. Otwórz grę na telefonie w poziomie, w słuchawkach. Czy po „Nowa taśma” słychać dźwięk (iPhone: przełącznik wyciszenia)?
-2. Chodź lewym kciukiem, rozglądaj się prawym, oba naraz. Czy jest płynnie i wygodnie?
-3. Stuknij 3 razy w lewy górny róg: panel debug. Zapisz FPS w holu i w dużej sali.
-4. Czy obraz jest ostry i pikselowy (a nie rozmyty), czy jest za ciemno albo za jasno?
-5. Wpisz wyniki do `docs/PLAYTEST.md` (model telefonu, przeglądarka, FPS, co nie działa).
+Uwagi wpisz do `docs/PLAYTEST.md` (telefon, przeglądarka, FPS z panelu debug: 3 stuknięcia w lewy górny róg).
 
-## Znane problemy (techniczne, z `RAPORT.md`)
-- Wszystko sprawdzone tylko w emulacji; prawdziwe FPS i dźwięk zna dopiero telefon.
-- Logika gry używa w kilku miejscach `setTimeout` (do usunięcia w v0.5).
-- iPhone: brak pełnego ekranu w przeglądarce; brak obsługi utraty kontekstu WebGL.
+## Znane problemy
+- Wszystko sprawdzone tylko w emulacji; FPS z emulacji (ok. 17–25 kl./s przy limicie 30, renderowanie programowe) nic nie mówi o telefonie.
+- Ręczna kamera zostaje tymczasowo (decyzja do potwierdzenia, `DECYZJE.md`).
+- Lalki to zastępniki z prostych brył; prawdziwe modele i stroje w etapie lalek.
+- Parter straszy mniej niż w v0.4 (bez klaunów i liczenia widowni) — zamierzone do czasu nowych scen.
+- Treść to wciąż stara fabuła (plakat „Cyrk Nocy”, 23:40, „214”); zniknie z nowymi scenami i nowym hotelem.
+- Zaplanowane zadania zegara gry nie są czyszczone przy wczytaniu kasety (dziś nieszkodliwe: tylko chowają napisy). Do zrobienia przy silniku scenek.
 
 ## Do decyzji Szymona
-- **Nowe (A1):** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii (`DECYZJE.md`).
-
-Reszta w `docs/DO-DECYZJI.md`. Najważniejsze dla najbliższych etapów: nr 1 (ilu kandydatów, postacie 4–7), 2 (pierwsze zniknięcie), 3 (co straszy przed ucieczką), 4 (czy gracz może zginąć), 5 (obraz kamer). Bez odpowiedzi etapy używają rekomendacji (★).
+- **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
+- Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.5 → v0.12 według `PLAN-PRZEBUDOWY.md`: najpierw systemy (sceny, krótkofalówka, prowadzenie, piętra, monitor kamer, lalki), potem treść (akt I, akt II, prolog) aż do grywalnej pierwszej połowy gry.
+A2 silnik scenek → v0.6 krótkofalówka, zadania, prowadzenie, ekipa → v0.7 nowy hotel → v0.8 monitor kamer → v0.9 lalki → treść (akt I, akt II, prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
