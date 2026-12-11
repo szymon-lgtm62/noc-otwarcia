@@ -56,7 +56,7 @@ const events = createEvents({
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 // where scene sounds come from: a map marker or a named spot
 const places = (at) => ({ player: player.state, bell: level.bell, door: level.entrance, G: level.ballroomDoor })[at] || player.state;
-const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, places });
+const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, places, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
@@ -73,6 +73,7 @@ function snapshot() {
     scares: events.scaresDone,
     radio: [...radio.played],
     ballroomOpen: !!level.grandDoor?.open,
+    scenes: scenes.save(),
   };
 }
 function restore(d) {
@@ -83,6 +84,7 @@ function restore(d) {
   shots.restore(d.shots);
   events.restore(d.flags, d.scares);
   radio.restore(d.radio);
+  scenes.load(d.scenes || { flags: { entrance: d.flags.entrance === 'done' }, done: [], current: null });
   if (door && d.flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
   if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
   if (gd && !d.ballroomOpen) gd.close();

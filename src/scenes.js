@@ -6,7 +6,7 @@ import { later } from './clock.js';
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
 // Triggers: zone (rooms from events.js), flags, end of another scene. Scenes start only when the radio is quiet.
-export function createScenes({ hud, audio, radio, player, zoneOf, places }) {
+export function createScenes({ hud, audio, radio, player, zoneOf, places, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null;
   const done = new Set(), flags = {};
@@ -52,6 +52,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places }) {
     if (current) { if (!queue.includes(id)) queue.push(id); return; }
     current = byId[id];
     steps = [...current.steps];
+    checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
     run();
   }
 
@@ -70,6 +71,17 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places }) {
       if (o.next) finish(o.next);
       else { steps.unshift(...(o.then || [])); run(); }
       return true;
+    },
+    // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
+    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || null }),
+    load(d) {
+      for (const k in flags) delete flags[k];
+      Object.assign(flags, d.flags);
+      done.clear();
+      d.done.forEach((id) => done.add(id));
+      current = choice = null;
+      steps = [];
+      queue = d.current ? [d.current] : [];
     },
     update() {
       if (current || radio.busy) return;
