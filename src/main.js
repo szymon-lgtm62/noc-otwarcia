@@ -12,6 +12,7 @@ import { createEvents } from './events.js';
 import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
+import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings } from './save.js';
 import { createDebug } from './debug.js';
@@ -53,9 +54,12 @@ const events = createEvents({
   ui: { checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
+// where scene sounds come from: a map marker or a named spot
+const places = (at) => ({ player: player.state, bell: level.bell, door: level.entrance, G: level.ballroomDoor })[at] || player.state;
+const scenes = createScenes({ hud, audio, places });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
@@ -209,6 +213,7 @@ function update(dt, inp) {
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
+  scenes.update(dt);
   shots.update(dt);
   audio.update(dt);
 
