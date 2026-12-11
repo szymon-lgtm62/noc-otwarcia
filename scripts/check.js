@@ -220,6 +220,16 @@ for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, 
 await phone.evaluate(() => { window.__game.teleport(19.5, 24.5, Math.atan2(-2, 9)); window.__game.action('rec'); });
 await frames(phone, 4);
 await shot(phone, 'phone-14-viewfinder-rec', 19.5, 24.5, 27.5, 19.5);
+{
+  const r = await phone.evaluate(() => {
+    const tc = document.getElementById('cam-tc').getBoundingClientRect();
+    return ['btn-radio', 'btn-notes', 'btn-pause'].map((id) => {
+      const b = document.getElementById(id).getBoundingClientRect();
+      return { id, big: b.width >= 48 && b.height >= 48, clear: b.bottom <= tc.top || b.top >= tc.bottom || b.right <= tc.left || b.left >= tc.right };
+    });
+  });
+  ok(r.every((b) => b.big && b.clear), `top buttons are at least 48 px and do not cover the tape counter${r.filter((b) => !b.big || !b.clear).map((b) => ' ' + b.id)}`);
+}
 await phone.evaluate(() => window.__game.action('nv'));
 await shot(phone, 'phone-15-night-vision', 13.5, 24.5, 13.5, 16);
 await phone.evaluate(() => { const G = window.__game; if (G.camcorder.nv) G.action('nv'); if (G.camcorder.rec) G.action('rec'); if (G.camcorder.raised) G.action('camera'); });

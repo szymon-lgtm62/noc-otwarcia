@@ -69,7 +69,11 @@ export const T = {
     bellAfter: 60,        // ...and at least this many seconds into the game
     radioSilence: 10,     // 23:40: the radio goes dead for this many seconds
     idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
+    wrapPause: 2,         // end of Act I: seconds of quiet after the last radio message before the ending
+    wrapGiveUp: 40,       // ...or the ending comes anyway after this many seconds
   },
+
+  save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
 
   // Reportage (v0.4)
   shots: {

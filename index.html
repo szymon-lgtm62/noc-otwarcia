@@ -24,7 +24,7 @@
     #cam-rec { position: absolute; left: 34px; top: 4px; opacity: .35; }
     #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
     #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
-    #cam-tc { position: absolute; right: 34px; top: 4px; }
+    #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
     #cam-date { position: absolute; left: 34px; bottom: 4px; }
     #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
     #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
@@ -53,7 +53,7 @@
     #pause[hidden], #ending[hidden], #notes[hidden], #top[hidden] { display: none; }
     /* top-right: radio replay, notebook, pause */
     #top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 10px; z-index: 4; }
-    #top button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* viewfinder: target brackets that fill up while a shot is being recorded */
     #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
     #cam-focus::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: calc(var(--p, 0) * 100%); background: #e02020; }

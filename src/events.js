@@ -69,7 +69,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
     // for saving: which scares already happened
     get scaresDone() { return scares.filter((x) => x.done).map((x) => x.id); },
     restore(f, done) {
-      Object.assign(flags, structuredClone(f));
+      Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
       if (flags.entrance === 'running') { flags.entrance = 'done'; radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
@@ -131,14 +131,14 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       if (at(23, 50)) radio.say('midnight');
       if (!flags.ended && ((at(23, 50) && ui.shotsDone()) || at(23, 59))) { // Act I is over (for now)
         if (radio.say('wrapUp')) flags.wrapAt = flags.time;
-        // let the last messages finish (or give up after 40 s / at 23:59)
-        if ((!radio.busy && flags.time - flags.wrapAt > 2) || flags.time - flags.wrapAt > 40 || at(23, 59)) { flags.ended = true; ui.ending(); return; }
+        // let the last messages finish (or give up after a while / at 23:59)
+        if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
       }
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }
-      // autosave at the reception (safe point), at most once a minute
-      if (level.bell && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < 3 && flags.time - flags.lastSave > 60) {
+      // autosave at the reception (safe point), at most every T.save.every seconds
+      if (level.bell && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {
         flags.lastSave = flags.time;
         ui.checkpoint();
       }
