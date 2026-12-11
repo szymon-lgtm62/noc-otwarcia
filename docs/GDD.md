@@ -1,120 +1,126 @@
 # GDD: Noc Otwarcia (dokument projektowy gry)
 
-Wersja 0.1, 10.12.2026. Żywy dokument: zmieniamy go przed kodem, nie po.
+Wersja 0.2, 11.12.2026: przebudowa pod nowy kierunek z `docs/SCENARIUSZ-ROBOCZY.md` (ten ma pierwszeństwo). Żywy dokument: zmieniamy go przed kodem, nie po.
+Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 
 ## 1. Gra w jednym zdaniu
 
-Jesteś reporterem regionalnej telewizji. Z ekipą nagrywasz reportaż w opuszczonym hotelu nad morzem, gdzie dziesięć lat temu „Wielkie Otwarcie” skończyło się zniknięciem gości. Kamera jest twoim narzędziem pracy i jedyną obroną przed manekinami-klaunami, które ruszają się tylko wtedy, gdy nikt na nie nie patrzy.
+Jesteś kierownikiem działu w telewizji TV.pl. W styczniu 2000 roku z trzyosobową ekipą rozstawiasz kamery w Hotelu X, gdzie dwa tygodnie wcześniej, w noc sylwestrową, spłonęła sala balowa z dziećmi z wycieczki, i odkrywasz, że lalki w ich nadpalonych strojach nie są tylko lalkami.
 
 ## 2. Filary (każdy pomysł sprawdzamy z nimi)
 
-1. **Kamera = praca i przetrwanie.** Nagrywasz materiał do reportażu, a to, co jest w kadrze, nie może się ruszyć. Bateria to napięcie.
-2. **Powolny strach zamiast ciągłych jumpscare'ów.** Długie przejścia, coś zmienia miejsce, gdy się odwrócisz. Napięcie rośnie, potem krótkie uwolnienie.
-3. **Odpowiedzialność za ekipę.** Ekipa nie ma statystyk ani zdolności. Liczy się charakter, głos i rozmowy, a więc strata moralna, gdy ktoś znika. Twoje wybory decydują, kto przeżyje.
-4. **Telefon najpierw.** Sterowanie dwoma kciukami, sesje po 10–20 minut, zapis po każdym akcie.
+1. **Wybory, scenki i strach zamiast zbierania** [ustalone]. Mniej kluczy i przedmiotów (nie chcemy gry w stylu „zbieraj i otwieraj”). Gra opiera się na scenkach z wyborami; w wielu z nich można chodzić.
+2. **Ludzie i strata.** Ekipa bez statystyk; liczy się charakter, głos, rozmowy. Wybory gracza mają ciężar: to on kogoś gdzieś wysłał.
+3. **Kamery jako świadek.** 4 kamery statyczne i monitor z przewijaniem. Kamery pokazują to, czego gracz nie widział, i to, czego nikt nie chce zobaczyć.
+4. **Powolny strach z gustem.** Cisza → dźwięk → szarpnięcie → coś się dzieje → dopiero potem lalki. Subtelnie, bez krwi i flaków (`STRACH.md`).
+5. **Intuicyjność i telefon najpierw** [ustalone]. Gracz zawsze wie, dokąd iść. Sterowanie dwoma kciukami.
 
 ## 3. Platforma i forma
 
 - Przeglądarka: telefon w poziomie (główny cel) i komputer.
-- Widok z oczu postaci (FPP), styl VHS/PS1: niska rozdzielczość, szum, ziarno, kolory jak z kasety.
-- Długość: 30–45 minut na pierwsze przejście, 3–4 zakończenia.
+- Widok z oczu postaci (FPP), styl lat 90./PS1: niska rozdzielczość, ziarno. [otwarte] Ile efektu VHS na widoku gracza, skoro nie nosimy kamery (`DO-DECYZJI.md`).
+- **Długość: 30–60 minut** [ustalone]. Pierwsza połowa (prolog + akty I i II) ok. 30 minut.
 - Język: polski.
 
 ## 4. Sterowanie
 
 | Akcja | Telefon | Komputer |
 |---|---|---|
-| Ruch | lewy kciuk (wirtualny joystick, pojawia się tam, gdzie dotkniesz) | WASD |
+| Ruch | lewy kciuk (joystick w miejscu dotyku) | WASD |
 | Rozglądanie | przeciąganie prawym kciukiem | mysz (pointer lock) |
-| Podnieś/opuść kamerę | przycisk 🎥 po prawej | PPM lub C |
-| REC (nagrywanie) | przycisk REC | LPM |
-| Noktowizja | przycisk NV (gdy kamera podniesiona) | N |
-| Interakcja (drzwi, przedmioty) | przycisk „ręka” pojawia się przy obiekcie | E |
-| Krótkofalówka (odtwórz ostatnią wiadomość, wezwij ekipę) | przycisk radia | R |
 | Bieg | mocne wychylenie joysticka | Shift |
+| **Interakcja** (drzwi, komputer, gazeta, kabel kamery) | przycisk „ręka”, pojawia się przy obiekcie | E |
+| **Krótkofalówka** (sięgnij: posłuchaj/odpowiedz) | przycisk radia, miga przy sygnale | R |
+| **Wybór** w scence | 2–3 duże przyciski na dole ekranu | klik / 1–3 |
+| **Monitor** (w bazie) | stuknij pole kamery = powiększ; ◀ przewiń / ▶ do teraz | mysz / strzałki |
+| Podpowiedź | przycisk „?” (pojawia się po ok. 2 min błądzenia) | H |
+| Pauza | ❚❚ | P / Esc |
 
-Przyciski mają co najmniej 56 px, są półprzezroczyste i stoją z dala od krawędzi (safe area).
+Przyciski mają co najmniej 56 px, są półprzezroczyste i stoją z dala od krawędzi (safe area). Nie ma przycisków kamery, REC, noktowizji ani ekwipunku.
 
 ## 5. Główna pętla
 
-Eksploruj → nagraj ujęcie z listy → reaguj na zdarzenie (straszak, klaun, wiadomość z radia) → zabezpiecz drogę kamerami statycznymi → wróć do bezpiecznego punktu (bus, recepcja) → zapis.
+Zadanie (gdzie iść, co zrobić) → droga przez hotel (latarka, dźwięk, światło prowadzą) → scenka (rozmowa, wybór) → zmiana świata (coś się otworzyło, zamknęło, pojawiło) → sprawdzenie kamer w bazie (przewijanie) → nowe zadanie. Rytm fal napięcia według `STRACH.md`.
 
-Noc dzieli się na trzy akty (patrz `FABULA.md`):
-- **Akt I, Rekonesans** (21:30–23:59): spokój, budowanie napięcia, nauka mechanik, lista ujęć.
-- **Akt II, Noc Otwarcia** (00:00–02:00): hotel „odtwarza” galę sprzed 10 lat, klauny są aktywne, ekipa w niebezpieczeństwie.
-- **Akt III, Taśma** (po 02:00): ucieczka, zakończenie zależne od materiału i ekipy.
+Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, płot) → **Akt I Rozstawienie** → **Akt II Zamknięci** (koniec pierwszej połowy) → **Akt III Dzieci** → **Akt IV Klatka** → **Finał** (bunkier).
 
 ## 6. Mechaniki
 
-### 6.1 Kamera w ręku (rdzeń)
-- Podniesiona kamera: obraz z ramką wizjera, licznik REC, poziom baterii, data i godzina („GRU 17 1999 23:12”).
-- **REC** zużywa baterię. **Noktowizja** zużywa ją 3× szybciej, ale pokazuje rzeczy niewidoczne gołym okiem: napisy, ślady, „prawdziwe” pozycje klaunów.
-- Baterie zapasowe leżą w hotelu i w busie. To główny zasób gry.
-- **Zasada klaunów:** klaun, który jest w kadrze nagrywającej kamery (twojej lub statycznej), nigdy nie może się ruszyć. W Akcie I zatrzymuje go też zwykły wzrok gracza. Od Aktu II wzrok już nie wystarcza: zatrzymuje go tylko nagrywająca kamera. To główna zmiana zasad w połowie gry.
+### 6.1 Brak ekwipunku, latarka zawsze [ustalone]
+- Gracz niczego nie zbiera i nie nosi (żadnych baterii, kluczy, przedmiotów).
+- **Latarka zawsze świeci.** Nie ma baterii ani przycisku. [propozycja] Fabularnie może mrugnąć albo zgasnąć na chwilę w scenie, ale zawsze wraca.
+- Rzeczy oglądamy na miejscu (gazeta w zbliżeniu, rzecz po zniknięciu osoby) i odkładamy.
 
-### 6.2 Lista ujęć (zadania)
-- Reportaż wymaga konkretnych ujęć, np. „Fasada hotelu”, „Recepcja i księga gości”, „Sala balowa”, „Drzwi apartamentu 214”, „Stand-up przed wejściem”.
-- Ujęcie się liczy, gdy cel jest w środku kadru, w zasięgu i nagrywasz go przez określony czas (np. 3 s). Zaliczenie potwierdza dźwięk i wpis w notesie.
-- Ujęcia dodatkowe (ukryte, np. klaun w ruchu na nagraniu) podnoszą „wartość materiału”, co wpływa na zakończenie.
+### 6.2 Scenki i wybory [ustalone]
+- Scenka = rozmowa z napisami i głosem (AI) + opcjonalny wybór 2–3 odpowiedzi.
+- **W wielu scenkach można chodzić joystickiem.** Tylko ważne momenty (gazeta, balon, nagrania) na chwilę kierują wzrok gracza w jedno miejsce.
+- Wybory ustawiają **flagi** (np. `boss`, `entry`, `believed_2`), które wracają później: w kwestiach postaci, w tym, kto i jak znika, w zakończeniu.
+- [propozycja] Bez limitu czasu na wybór (horror, nie test refleksu); wyjątki zaznaczone w `SCENY.md`.
+- Format scen: `SCENY.md` (gotowy do zapisania jako dane).
 
-### 6.3 Kamery statyczne i monitor
-- Masz 3–4 kamery na statywie (liczba w `tuning.js`). Stawiasz je w miejscu, które wskażesz, i możesz je zabrać.
-- Kamera statyczna zatrzymuje klauny w swoim kadrze, dopóki ma baterię.
-- **Monitor** (w busie albo przenośny od Ewy) pokazuje podgląd kamer. Odświeżany raz na sekundę, celowo „szarpany”: tak wygląda monitoring i tak jest taniej.
-- **Przewijanie nagrań** (późniejszy etap): na monitorze widać, że manekin w holu kwadrans temu stał gdzie indziej.
+### 6.3 Krótkofalówka [ustalone]
+- Wisi przy pasku. Gdy ktoś mówi: **trzask i sygnał**, przycisk radia miga. Gracz **sięga po nią** (przycisk): **posłuchaj** (wiadomość + napisy) albo **odpowiedz** (wybór kwestii).
+- [propozycja] Nieodebrana wiadomość czeka (sygnał powtarza się co kilka sekund); przy ważnych scenach radio odzywa się samo.
+- Kolejka wiadomości, trzaski, filtr radia i nagrania głosów działają już w kodzie (`src/radio.js`).
 
-### 6.4 Manekiny-klauny (zagrożenie)
-- Low-poly manekiny w kostiumach, budowane z prostych brył i tekstur w naszym stylu. Bez twarzy znanych postaci.
-- Stany: *uśpiony* (stoi jak rekwizyt) → *czujny* (zmienia pozę, gdy nie patrzysz) → *łowca* (przemieszcza się w stronę gracza, gdy nikt nie widzi) → *atak* (zbyt blisko i poza kadrem oznacza koniec gry albo porwanie członka ekipy).
-- „Widziany” oznacza: w kadrze nagrywającej kamery (zawsze), albo w Akcie I także w stożku widzenia gracza bez zasłonięcia (raycast). Klaun porusza się tylko wtedy, gdy nie jest widziany.
-- Ruch skokowy: klaun przesuwa się, gdy nikt go nie widzi, więc nigdy nie widać go w ruchu. Wyjątek: rzadki, zaplanowany fabularnie moment.
-- Agresja rośnie z aktami. Wartości w `src/tuning.js`.
+### 6.4 Setup i monitor 4 kamer [ustalone]
+- Kamery są **tylko statyczne**: rozstawia je ekipa w scenie 2–4 (K1 hol, K2 drzwi sali balowej, K3 korytarz piętra 1 na klatkę, K4 róg piwnicy; `HOTEL.md`). Nikt nie nosi kamery w ręku.
+- **Setup** w bazie (pokój za recepcją): proste czynności: włącz komputer, uruchom program, stuknij.
+- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Obraz odświeżany ok. 1 kl./s (szarpany jak monitoring i tani dla telefonu). [otwarte] Obraz zwykły czy w noktowizji; [propozycja] K1 kolor, reszta noktowizja.
+- **Przewijanie:** ◀ cofa nagranie (na telefonie przycisk), ▶ wraca do „teraz”. Coś się dzieje, ktoś woła przez radio („widziałem coś, chodźcie szybko!”), idziemy do bazy i oglądamy. [propozycja] Technicznie przewija się zapisane „klipy” zdarzeń (`PLAN-PRZEBUDOWY.md`).
+- [propozycja] Coś przestawia kamery (obrócona do ściany, obrócona na lalkę), więc trzeba iść i je poprawić.
 
-### 6.5 Ekipa (bez statystyk: postacie, nie narzędzia)
-- **Skład:** w prologu wybierasz na komputerze **3 osoby** spośród 7 kandydatów (`SWIAT.md` rozdz. 3).
-- **Ekipa nie ma zdolności ani statystyk.** Każda postać różni się charakterem, wiekiem, głosem, tym, o czym mówi i jak reaguje (np. pijący operator odpowiada inaczej i zachowuje się nieprzewidywalnie; ojciec w średnim wieku mówi o dzieciach; najmłodszy panikuje). Liczy się przywiązanie i strata moralna.
-- Ekipa jest z tobą w busie, na ulicy i przy wejściu, potem rozchodzi się do zadań. Rozmowy przez krótkofalówkę z napisami i **głosem (AI)**. Każda postać ma rozpoznawalny głos, bo później ten głos wraca.
-- **Znikanie (jak w filmie):** idziecie razem, coś się dzieje (mrugnięcie światła, hałas, zakłócenie kamery) i nagle ktoś pyta: „Gdzie on jest?”. Z oddali słychać głos tej osoby, potem hałas, potem cisza. Później hotel potrafi naśladować jej głos.
-- Każda postać ma **własną scenę zniknięcia**, kilka kwestii zależnych od sytuacji i reakcje na pozostałych. Kolejność i sposób znikania zależą od wybranego składu.
-- **Wybory:** w kilku momentach decydujesz (np. „ktoś słyszy pianino w sali balowej: idziesz sam czy wysyłasz kogoś?”). Wybory zmieniają, kto i kiedy znika, oraz zakończenie.
-- Sprzęt, który wcześniej był „zdolnością ekipy” (monitor podglądu, kamery statyczne), należy do gracza: przenośny monitor i torba z kamerami.
-- Radio może kłamać w Akcie II: hotel podszywa się pod głosy zaginionych.
+### 6.5 Prowadzenie gracza [ustalone: gracz zawsze wie, dokąd iść; środki: propozycja]
+- **Zadanie** na ekranie (jedno zdanie, np. „Rozstaw sprzęt w pokoju za recepcją”) i **strzałka** do celu na krawędzi ekranu.
+- **Dźwięk** z kierunku celu (wołanie ekipy, muzyczka zza drzwi), **światło** (zapalające się kinkiety, żarówka nad wejściem), lalki zwrócone w stronę celu, ślady widoczne na kamerach w noktowizji.
+- **Podpowiedź** po ok. 2 minutach błądzenia (przycisk „?”).
+- **Drzwi otwiera fabuła** (zdarzenie, wołanie ekipy, wybór), a nie klucze.
 
-### 6.6 Straszaki (system zdarzeń)
-- Wyzwalacze: wejście w strefę, czas aktu, zaliczone ujęcie, patrzenie w kierunek, liczba odwróceń.
-- Typy: dźwięk (kroki nad głową, śmiech, pozytywka), zmiana świata (drzwi zamknięte, które były otwarte; klaun w nowym miejscu; zapalone światło w 214), efekt kamery (zakłócenia, obraz „sprzed 10 lat” w noktowizji), wiadomość radiowa.
-- **Rytm:** po każdym mocnym straszaku co najmniej 60–90 s spokoju. Jumpscare to przyprawa, nie danie główne.
+### 6.6 Ekipa [ustalone]
+- 3 osoby wybrane z 7 (albo 5, [otwarte]) w prologu. Bez statystyk i zdolności.
+- Wszyscy na początku nie wierzą. Każda postać reaguje po swojemu (`POSTACIE.md`).
+- W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Na ulicy i w scenach wspólnych widać ich z daleka, w półmroku [propozycja].
+- **Znikają jak w filmie** (ktoś pyta „gdzie on jest?”, znany głos, hałas, cisza). Kolejność: {PIWNICA} (scena 22) → {PIĘTRO} (24) → {BAZA} (27). Gracz zostaje sam przed finałem.
+- [propozycja] Po zniknięciu zostaje rzecz tej osoby w miejscu zniknięcia.
 
-### 6.7 Zapis
-- Automatyczny zapis na początku każdego aktu i w bezpiecznych punktach.
-- Menu w formie magnetowidu: zapisy to „kasety” (3 sloty).
+### 6.7 Lalki [ustalone]
+- Lalki szmaciane w nadpalonych strojach karnawałowych (`SWIAT.md`). Pierwsze spotkanie w sali balowej (scena 14), potem pojawiają się w innych miejscach.
+- **Na razie bez ruchu.** Nie gonią, nie blokują drzwi. Strach daje bezruch, zmiana miejsca między wizytami i to, co pokazują kamery.
+- Trik z płaczem (pomóż → pułapka). [otwarte] Nowy ruch lalek (`DO-DECYZJI.md`).
+
+### 6.8 Zdarzenia i straszaki
+- Wyzwalacze: wejście w strefę, koniec innej sceny, flaga, czas, patrzenie w kierunek, odwrócenie się.
+- Typy: dźwięk (śmiech, muzyczka, kroki, śpiew w radiu), zmiana świata (drzwi, okno z deskami, lalka w nowym miejscu, gasnąca żarówka), obraz kamery (zakłócenie, klamka, twarz lalki), wiadomość radiowa.
+- **Rytm:** po każdym mocnym momencie co najmniej 60–90 s spokoju. Jumpscare'y najwyżej 4–5 na grę.
+
+### 6.9 Porażka [otwarte]
+- Czy gracz może zginąć: `DO-DECYZJI.md`. [propozycja] W pierwszej połowie nie; skutki wyborów to strata, wstyd, utracone zaufanie, a nie ekran śmierci.
+
+### 6.10 Zapis
+- Menu w formie magnetowidu, 3 kasety (jest w kodzie). Autozapis na początku każdej sceny z wyborem i po mocnych momentach, nigdy w środku szczytu.
 
 ## 7. Świat
-
-- **Sztormowo** (fikcyjne miasteczko nad Bałtykiem, grudzień 1999): mała redakcja TV.pl, jedna ulica przy deptaku, mgła od morza, wydmy, bus ekipy. Prolog i dojazd, bez otwartego świata.
-- **Grand Hotel Mewa**: mały przedwojenny hotel na wydmie: parter, piętro 1 z galerią nad salą balową, piętro 2 z apartamentem 214, sala balowa i piwnica. Szczegółowy plan w `SWIAT.md` rozdz. 5.
-- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), gdzie każdy znak to kafel: `#` ściana, `.` podłoga, `D` drzwi, `C` klaun, `S` start, `K` klucz itd. Legenda w `docs/MAPY.md`.
+- Biuro TV.pl, szara ulica, **Hotel X**: post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony), spalona sala balowa, piętra 1 i 2, strych, piwnica z ukrytym bunkrem (`SWIAT.md`, `HOTEL.md`).
+- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), 1 znak = 1 m; każde piętro to osobna mapa o tych samych współrzędnych. Legenda obecnego kodu: `MAPY.md` (zmieni się w przebudowie).
 
 ## 8. Oprawa
-
-- Grafika: low-poly, tekstury 64–256 px, efekt VHS (ziarno, linie, aberracja, chwilowe „ciągnięcie” obrazu), mgła, latarka.
-- Paleta: zimny błękit nocy i mgły, ciepły żółty latarki, czerwony punkt REC, wyblakła czerwień i zieleń kostiumów.
-- Dźwięk: szum morza i wiatru, skrzypienie, pozytywka (motyw przewodni), radio z trzaskami, dźwięk silnika kamery. Dźwięk przestrzenny jest kluczowy: grać w słuchawkach.
-- Interfejs minimalny: tylko wizjer kamery, bateria, notes z listą ujęć (wysuwany), przyciski dotykowe.
+- Grafika: low-poly, tekstury 64–256 px, niska rozdzielczość, mgła, latarka. Złoto błyszczy w świetle latarki, reszta tonie w ciemności.
+- Paleta: bordo i złoto (parter), butelkowa zieleń (piętro 1), fiolet i ciemne drewno (piętro 2), czerń i sadza (sala balowa), zieleń noktowizji (monitor).
+- Dźwięk: cisza, budynek, rury, kapanie, radio z trzaskami, dziecięcy śmiech i muzyczka z karnawału (z daleka, zniekształcone). Grać w słuchawkach.
+- Interfejs minimalny: zadanie, strzałka, przycisk radia, przycisk „ręka”, wybory.
 
 ## 9. Zakres i czego NIE robimy (na razie)
-
-- Multiplayer: nie (ewentualnie po 1.0).
-- Walka: nie. Jedyna obrona to kamera, światło i ucieczka.
-- Otwarty świat: nie. Miasteczko to korytarz z mgłą.
-- Animowane postacie ludzi z pełną mimiką: nie. Ekipa to proste modele w stałych pozach plus głos i napisy.
+- Ekwipunek, klucze, baterie, zbieranie przedmiotów: nie [ustalone].
+- Walka: nie. Pościgi: nie (lalki stoją).
+- Kamera w ręku gracza: nie [ustalone: kamery tylko statyczne].
+- Multiplayer i otwarty świat: nie. Animowane twarze ludzi: nie (ekipa z daleka, w półmroku; głos i napisy).
 
 ## 10. Ryzyka
 
 | Ryzyko | Co robimy |
 |---|---|
-| Słaba wydajność na telefonie | niska rozdzielczość renderu od v0.1, budżet wywołań rysowania, test na telefonie po każdym etapie |
-| Za dużo funkcji, gra nigdy nie wychodzi | roadmapa z grywalną wersją po każdym etapie; `v0.5` to już „mała, pełna gra” |
-| Nie jest straszne | wcześnie (v0.3) testujemy rdzeń: korytarz + klaun + kamera. Jeśli to nie działa, poprawiamy, zanim pójdziemy dalej |
-| Dźwięk na iOS | odblokowanie na ekranie startowym, test na iPhonie w v0.2 |
-| Zbyt podobne do filmu | własne nazwy, fabuła i projekt postaci; zasada w `CLAUDE.md` |
+| Słaba wydajność na telefonie (4 kamery = 4 dodatkowe widoki, kilka pięter) | kamery 1 kl./s w małych teksturach; rysujemy tylko piętro gracza i sąsiednie; test na telefonie po każdym etapie |
+| Za dużo tekstu i nagrań (7 postaci × wiele scen) | role zamiast postaci w scenach; na start 3 postacie (albo 5 kandydatów) |
+| Nie straszy bez ruchu lalek | kamery, dźwięk, zmiany świata; test pierwszej połowy na telefonie, zanim zaczniemy drugą |
+| Gracz się gubi w wielopiętrowym hotelu | zadanie + strzałka + dźwięk + światło + kolory pięter |
+| Zbyt podobne do filmów | własne nazwy, fabuła i postacie; zasada w `CLAUDE.md` |

@@ -1,0 +1,356 @@
+# Sceny: pełna lista w kolejności gry
+
+Źródło: `docs/SCENARIUSZ-ROBOCZY.md` (ma pierwszeństwo). Fabuła w skrócie: `FABULA.md`. Miejsca i kamery: `HOTEL.md` (numery scen są też na rzutach w `docs/hotel-projekt/`). Postacie i role: `POSTACIE.md`.
+Oznaczenia: **[ustalone]** decyzja Szymona i Darii · **[propozycja]** pomysł Claude'a do akceptacji · **[otwarte]** do rozstrzygnięcia (zebrane w `DO-DECYZJI.md`).
+
+## Jak czytać (i jak to zakodujemy)
+
+Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scenes.js` (jeden obiekt = jedna scena, pola o tych samych nazwach):
+
+| Pole | Znaczenie | W kodzie |
+|---|---|---|
+| `id` | krótka nazwa angielska | `id` |
+| Miejsce | pomieszczenie z `HOTEL.md` | `place` (strefa mapy) |
+| Wyzwalacz | co uruchamia scenę | `trigger` (strefa, flaga, koniec innej sceny, przycisk) |
+| Mówią | kto i co (sens, nie gotowy dialog) | `lines` (id kwestii → `pl.js`, nagrania w `GLOSY.md`) |
+| Wybory | opcje i skutki | `choices` (tekst, ustawiane flagi, następna scena) |
+| Dźwięk | co słychać i skąd | `sound` |
+| Kamery | co widać na monitorze K1–K4 | `cams` |
+| Strach | czego gracz ma się bać (sprawdzian z `STRACH.md`) | komentarz |
+| Dalej | flagi i następna scena | `sets`, `next` |
+
+**Role ekipy w hotelu [propozycja].** Sceny mówią o rolach, a nie o konkretnych postaciach, bo skład wybiera gracz (3 osoby):
+- **{BAZA}**: rozstawia K1, wraca do pokoju z setupem i pilnuje monitorów. Znika ostatnia (scena 27).
+- **{PIWNICA}**: rozstawia K2 i K4. Znika pierwsza (scena 22).
+- **{PIĘTRO}**: rozstawia K3 („sprawdź, czy mnie widać”). Spada ze strychu (scena 24).
+- Domyślny skład: postać 1 = {BAZA} (zostaje z dzieckiem w bazie), postać 2 = {PIWNICA}, postać 3 = {PIĘTRO}. Jak przydzielać role przy innym składzie: `DO-DECYZJI.md`.
+- **{LĘKLIWY}** to postać 3, a bez niej najbardziej lękliwa osoba ze składu [ustalone]. **{SCEPTYK}** to ta, która uspokaja i racjonalizuje.
+
+**Zasady dla wszystkich scen [ustalone]:** brak ekwipunku, latarka zawsze świeci, krótkofalówka przy pasku (sięgasz po nią przyciskiem), podczas większości rozmów można chodzić joystickiem, gracz zawsze wie, dokąd iść (zadanie na ekranie + strzałka). Wybór to 2–3 duże przyciski; bez limitu czasu [propozycja], chyba że scena mówi inaczej.
+
+---
+
+# PROLOG (8–10 min) [ustalone: szkielet; szczegóły otwarte]
+
+### P1 · Biuro: radio
+`id: office_radio` · [ustalone]
+- **Miejsce:** biuro działu w TV.pl, piątek 14.01.2000, ok. 16:00. Gracz siedzi przy biurku, widok na biurko i ręce.
+- **Wyzwalacz:** nowa taśma (start gry).
+- **Mówią:** radio (inna stacja): [propozycja] wiadomości o roku 2000 („pluskwa milenijna nie spełniła się, banki działają”), potem: „Minęły dwa tygodnie od tragicznego pożaru w Hotelu X…”. Spiker traci zasięg dokładnie wtedy, gdy ma podać liczbę ofiar.
+- **Wybory:** brak. Interakcje: pogłośnij radio, zgaś papierosa, przejrzyj raporty.
+- **Dźwięk:** radio z trzaskami, świetlówka, deszcz ze śniegiem za oknem [propozycja].
+- **Kamery:** brak. Za oknem timelapse zmierzchu.
+- **Strach:** żaden. Normalność (`STRACH.md` zasada 1). Jeden fałszywy szczegół: urwany zasięg.
+- **Dalej:** P2 po ok. 40 s albo po pogłośnieniu radia.
+
+### P2 · Biuro: szef
+`id: office_boss` · [ustalone: rozmowa z wyborami; treść otwarta]
+- **Miejsce:** to samo. Szef wchodzi zza kadru; widać najwyżej cień i dłoń z teczką.
+- **Wyzwalacz:** koniec P1.
+- **Mówią:** szef (głos AI + napisy) przychodzi po zaległy raport, słyszy radio i rzuca pomysł: reportaż z hotelu. Misja: **zdementować plotki**, że w spalonym hotelu „coś jest” [propozycja: mieszkańcy słyszą nocą dziecięcy śpiew].
+- **Wybory [propozycja, 3 decyzje]:**
+  1. „Bierzesz to?” → *„Biorę. Pokażę, że tam nic nie ma”* (szef zadowolony) / *„Wyślij kogoś innego”* (szef naciska, zostaje uraza: `boss = cold`) / *„Za podwyżkę”* (zgoda, ale „bez materiału wylatujesz”: `boss = deal`).
+  2. „Ekipę wybierzesz sam. Trzy osoby, więcej nie zapłacę.” → *„Kogo byś wziął?”* (szef poleca jedną teczkę: podpowiedź do P3) / *„Wybiorę sam”*.
+  3. „Byłem tam kiedyś. Na otwarciu.” (szef mówi to za cicho) → *„Jak było?”* (zbywa: „Złoto. Dużo złota.”, `asked_boss = true`) / milczenie.
+- **Dźwięk:** kroki, drzwi, kaszel szefa, zapalniczka.
+- **Strach:** niepokój tylko w tonie szefa (sekret szefa, `POSTACIE.md`).
+- **Dalej:** P3. Flagi `boss`, `asked_boss` wracają w hotelu i w finale.
+
+### P3 · Komputer: wybór ekipy
+`id: crew_pick` · [ustalone]
+- **Miejsce:** monitor CRT na biurku, stary interfejs (szary albo zielony ekran).
+- **Wyzwalacz:** koniec P2 („Teczki masz w komputerze”).
+- **Mówią:** nikt. Teczki: zdjęcie (z daleka albo rozmazane), opis, ludzkie szczegóły. Bez statystyk.
+- **Wybory:** 3 osoby spośród kandydatów (7, a [otwarte] może 5). [propozycja] Na jednej teczce dopisek długopisem „nie bierz jej tam”. Nikt nie wie, kto to napisał.
+- **Dźwięk:** szum komputera, klawiatura, stuk teczki.
+- **Strach:** poczucie odpowiedzialności: „to ja ich wybrałem”.
+- **Dalej:** P4. Ustawia `squad` i role (patrz wyżej).
+
+### P4 · Czarny ekran
+`id: black` · [ustalone]
+- Sam dźwięk: zapalniczka, kroki na klatce, trzaśnięcie drzwi samochodu, silnik. 10–15 s. **Dalej:** P5.
+
+### P5 · Szara ulica, marsz z ekipą
+`id: street` · [ustalone]
+- **Miejsce:** szara ulica: bloki, garaże, kiosk, latarnie, mgła. Jedna droga, do bloków nie da się wejść. Na końcu Hotel X: złoty neon z połową niedziałających liter, czarne okna sali balowej z sadzą nad nimi, taśmy policyjne.
+- **Wyzwalacz:** koniec P4.
+- **Mówią:** ekipa idzie obok i przed graczem (z daleka albo od tyłu, w półmroku, bez zbliżeń na twarze [propozycja]). 2–3 rozmowy zależne od składu, np. postać 3 dzwoni z budki do szpitala w sprawie matki [propozycja], postać 2 żartuje z „duchów”, dziecko postaci 1 pyta, czy w hotelu są inne dzieci.
+- **Wybory:** odpowiedzi w rozmowie, żeby gracz utożsamił się z ekipą (np. pocieszyć / zbyć / zażartować). Ustawiają relacje (`trust_<postać>`).
+- **Dźwięk:** kroki, pies, który przestaje szczekać, gdy przechodzicie [propozycja], latarnie gasną za wami [propozycja].
+- **Strach:** normalność, która powoli cichnie.
+- **Dalej:** P6 przy płocie.
+
+### P6 · Płot: jak wchodzimy
+`id: fence` · [ustalone]
+- **Miejsce:** płot wokół hotelu, brama na łańcuchu (rzut parteru: A, B, C).
+- **Wyzwalacz:** dojście do bramy.
+- **Mówią:** ekipa radzi, każdy co innego.
+- **Wybory:** **A** przeskoczyć płot przy bramie / **B** zrobić dziurę w płocie (zachód) / **C** inna droga: brama dostaw od podwórza. Wybór „wraca później” [ustalone]. [propozycja] Skutki: A = ktoś rozcina dłoń o drut (jego krew na klamce wróci w scenie 11); B = w scenie 12 ekipa chce uciec dziurą, a za kratą jadalni widać, że dziurę ktoś zastawił; C = tylne drzwi dostaw były wtedy otwarte, a w scenie 12 są zamknięte na łańcuch od środka.
+- **Dźwięk:** pierwszy raz w grze sam wiatr. Cała ekipa milknie przy bramie.
+- **Dalej:** scena 1. Ustawia `entry = A|B|C`.
+
+---
+
+# AKT I: ROZSTAWIENIE (12–15 min)
+
+### 1 · Wejście do holu
+`id: enter_hall` · [ustalone]
+- **Miejsce:** wiatrołap → hol.
+- **Wyzwalacz:** przejście przez drzwi główne.
+- **Mówią:** ekipa komentuje przepych: złote klamki, żyrandol, bordowe zasłony, taśmy policyjne. **Nikt nie wierzy**, że coś tu jest. Żarty, zwykła rozmowa.
+- **Wybory:** brak (albo jedna odpowiedź na żart).
+- **Dźwięk:** echo holu, wiatr przez otwarte drzwi. **Drzwi główne zostają otwarte** [ustalone].
+- **Strach:** żaden. Kicz i smutek miejsca. Złoto błyszczy w latarce, reszta tonie w ciemności.
+- **Dalej:** scena 2. Zadanie: „Porozmawiaj z ekipą przy recepcji”.
+
+### 2 · Odprawa: kamery
+`id: briefing` · [ustalone: gracz daje zadania; przydział otwarty]
+- **Miejsce:** lada recepcji.
+- **Wyzwalacz:** podejście do recepcji.
+- **Mówią:** gracz rozdziela 4 kamery na 3 osoby: {BAZA} K1 (hol), {PIWNICA} K2 (drzwi sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1, widok na klatkę). Gracz rozstawia setup.
+- **Wybory [propozycja]:** uproszczony przydział: gracz wybiera tylko, **kto idzie do piwnicy** (najbardziej samotne miejsce). Reszta ról ustawia się sama. Pełny przydział (kierunek 1 ze scenariusza) w `DO-DECYZJI.md`.
+- **Dźwięk:** kroki rozchodzącej się ekipy, potem cisza holu.
+- **Strach:** pierwsze „wysłałem ich”.
+- **Dalej:** scena 3. Zadanie: „Rozstaw sprzęt w pokoju za recepcją” + strzałka.
+
+### 3 · Setup w bazie
+`id: setup` · [ustalone]
+- **Miejsce:** baza (pokój za recepcją).
+- **Wyzwalacz:** wejście do bazy.
+- **Mówią:** nikt; krótkofalówka cicho trzeszczy.
+- **Wybory:** brak. Proste czynności przyciskiem „ręka”: włącz komputer → uruchom program → (stuknięcie) monitor dzieli się na 4 pola „BRAK SYGNAŁU”.
+- **Dźwięk:** buczenie starego komputera, piski monitora CRT.
+- **Strach:** żaden. Plecami do drzwi: gracz pierwszy raz stoi tyłem do ciemnego holu.
+- **Dalej:** scena 4.
+
+### 4 · Kamery po kolei
+`id: cams_online` · [ustalone]
+- **Miejsce:** baza, monitor.
+- **Wyzwalacz:** koniec sceny 3.
+- **Mówią:** przez krótkofalówkę, kolejno: „K1 stoi” ({BAZA}, potem wraca do bazy i staje w drzwiach), „K2 stoi”, „K4 stoi, piwnica jak piwnica” ({PIWNICA}), na końcu {PIĘTRO}: „Sprawdź, czy mnie widać”.
+- **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie).
+- **Dźwięk:** trzask + sygnał przy każdym zgłoszeniu.
+- **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 drzwi sali z taśmą, K4 spokojny składzik, K3 długi korytarz z {PIĘTRO} na końcu [otwarte: obraz zwykły czy noktowizja].
+- **Strach:** ciepło i spokój, które potem stracimy.
+- **Dalej:** scena 5 po ok. 20 s.
+
+### 5 · Pierwszy niepokój
+`id: first_unease` · [ustalone]
+- **Miejsce:** baza, monitor (obraz K3).
+- **Wyzwalacz:** czas po scenie 4; {PIĘTRO} wraca korytarzem.
+- **Mówią:** na K3 delikatnie uchylają się drzwi jednego z pokoi dzieci (albo drzwi szafy). {LĘKLIWY} przez radio: „Widziałeś? Ja tu nie zostaję”. {SCEPTYK} (zwykle {BAZA}): „Przeciąg. Stary hotel”. Zwykła, ludzka rozmowa.
+- **Wybory:** odpowiedz {LĘKLIWY}: *„To przeciąg, wracaj”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_<postać>`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`).
+- **Dźwięk:** w ciszy bazy skrzypnięcie słychać przez radio, nie z monitora.
+- **Kamery:** K3: drzwi się uchylają i stoją uchylone już do końca nocy.
+- **Strach:** pierwszy raz „coś się ruszyło samo”. Gracz nie wie, czy mu się nie wydawało (`STRACH.md` zasada 8).
+- **Dalej:** scena 6.
+
+### 6 · Piwnica: popraw kabel
+`id: cellar_first` · [ustalone: piwnica otwarta i pusta; zadanie: propozycja]
+- **Miejsce:** klatka schodowa → piwnica (składzik).
+- **Wyzwalacz:** obraz K4 zaczyna śnieżyć. {BAZA}: „Piwnica śnieży. Sprawdzisz kabel? Ja nie zostawię monitorów”.
+- **Mówią:** prawie nikt. Gracz idzie sam. Komentarz bohatera (napis): „Śmierdzi jak na starym strychu”.
+- **Wybory:** brak. Czynność: popraw kabel przy K4 (przycisk „ręka”).
+- **Dźwięk:** rury, w których coś chodzi, kapanie, szczury, ciche drapanie. Żarówka nad schodami gaśnie, gdy gracz ją mija [ustalone].
+- **Kamery:** po poprawieniu K4 znów pokazuje spokojny składzik.
+- **Strach:** **nic się nie dzieje** i to jest celowe. Gracz poznaje miejsce finału, zanim stanie się straszne (aura tajemnicy). Szafa przy ścianie jest widoczna, ale zwykła.
+- **Dalej:** scena 7 w drodze powrotnej.
+
+### 7 · Sala balowa zza drzwi
+`id: ballroom_sounds` · [ustalone: subtelnie i z gustem]
+- **Miejsce:** foyer, zamknięte drzwi sali balowej z taśmą policyjną.
+- **Wyzwalacz:** przejście obok drzwi po scenie 6 (zadanie prowadzi przez foyer).
+- **Mówią:** gracz (wybór) pyta przez radio.
+- **Wybory:** *„Też to słyszysz?”* → {BAZA}: „Co mam słyszeć?” / nic nie mówić.
+- **Dźwięk:** za drzwiami cichy dziecięcy śmiech albo upiorna, karnawałowa muzyczka, ledwo słyszalna. Spod drzwi wystaje sadza [propozycja].
+- **Kamery:** K2: klamka porusza się od środka. Nikt o tym nie mówi; gracz ma to zauważyć sam, jeśli spojrzy później na monitor.
+- **Strach:** sala jest „raną” hotelu. Coś tam jest, a nikt inny tego nie słyszy.
+- **Dalej:** scena 8.
+
+### 8 · Gazeta
+`id: newspaper` · [ustalone]
+- **Miejsce:** foyer, podłoga przed drzwiami sali. [propozycja] Gazeta jest wysunięta spod drzwi sali (wcześniej jej nie było).
+- **Wyzwalacz:** podejście; przycisk „ręka”.
+- **Mówią:** nikt. Potem gracz woła ekipę przez radio („Chodźcie do sali balowej”).
+- **Wybory:** brak.
+- **Obraz:** bohater bierze gazetę, widzimy ją na pierwszym planie, tło z boku. Nagłówek **„Najgorętsza noc karnawału”**, data 1 stycznia 2000 rano, a zdjęcie zrobiono **w trakcie pożaru**. Gazeta wygląda, jakby wydrukowano ją **przed** balem. Nikt nie wie, kto ją wydał. Przebrane dzieci w sali balowej; jedno dziecko patrzy prosto w obiektyw [ustalone].
+- **Dźwięk:** szelest papieru, potem cisza (nawet wiatr).
+- **Strach:** coś, co nie ma prawa istnieć. Gracz pierwszy raz widzi stroje, które za chwilę zobaczy na lalkach.
+- **Dalej:** scena 9, gdy ekipa dojdzie.
+
+### 9 · Strach naprawdę
+`id: real_fear` · [ustalone: reakcja ekipy i wybór; co straszy: otwarte]
+- **Miejsce:** foyer.
+- **Wyzwalacz:** ekipa przy graczu.
+- **Mówią:** „Co się dzieje? Takiej gazety nie powinno być. Przecież te dzieci nie żyją.” Od tego momentu bohaterowie boją się naprawdę.
+- **Co strasznego się dzieje [otwarte; propozycja]:** wszystkie krótkofalówki naraz łapią dziecięcy śpiew (piosenka z balu), choć nikt nie nadaje. Trwa 6 s i urywa się.
+- **Wybory:** *„Wynosimy się stąd”* / *„Ktoś nas wkręca. Znajdę go”* (`stubborn = true`: w scenie 10 ekipa ma do gracza pretensje).
+- **Dźwięk:** śpiew z trzech radiotelefonów naraz, rozstrojony; potem nagła cisza.
+- **Strach:** pierwszy prawdziwy szczyt fali. Po nim 60–90 s bez straszaków.
+- **Dalej:** scena 10. **Autozapis.**
+
+---
+
+# AKT II: ZAMKNIĘCI (8–10 min) → koniec pierwszej połowy
+
+### 10 · Drzwi główne
+`id: front_locked` · [ustalone]
+- **Miejsce:** wiatrołap.
+- **Wyzwalacz:** zadanie „Wyjdźcie z hotelu”, podejście do drzwi.
+- **Mówią:** zdziwienie ekipy; {SCEPTYK} racjonalizuje („Zatrzasnęły się. Przeciąg”).
+- **Wybory:** brak. Czynność: szarpnij drzwi (nie puszczają).
+- **Dźwięk:** szarpanie, metal, echo w holu.
+- **Kamery:** K1 pokazuje całą grupę przy drzwiach (jeśli ktoś został w bazie, widzi to na monitorze).
+- **Strach:** drzwi były otwarte, gdy wchodziliśmy (scena 1). Zasada „wyjście jest za plecami” pęka.
+- **Dalej:** scena 11.
+
+### 11 · Okno zabite deskami
+`id: boarded_window` · [ustalone]
+- **Miejsce:** okno obok drzwi wejściowych (rzut parteru).
+- **Wyzwalacz:** ktoś mówi: „Oknem!”; gracz odwraca się do okna.
+- **Mówią:** szok, przekleństwa. „Przecież tu nie było desek.”
+- **Wybory:** brak.
+- **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na klamce drzwi jest rozmazana krew osoby, która rozcięła dłoń na płocie.
+- **Dźwięk:** cisza, oddechy.
+- **Strach:** to samo miejsce, mała zmiana (`STRACH.md` zasada 9). Hotel zamknął nas od środka.
+- **Dalej:** scena 12.
+
+### 12 · Szukanie wyjścia
+`id: find_exit` · [ustalone wstępnie: szczegóły do rozwinięcia]
+- **Miejsce:** zaplecze (drzwi dostaw), jadalnia (okna z kratami), bar.
+- **Wyzwalacz:** koniec sceny 11.
+- **Mówią:** ekipa się boi i kłóci. Każda postać reaguje inaczej (`POSTACIE.md`).
+- **Wybory [propozycja]:** *„Trzymamy się razem”* / *„Rozdzielamy się, szybciej znajdziemy”* (rozdzielenie: gracz idzie sam na zaplecze, słyszy resztę tylko przez radio).
+- **Dźwięk:** łańcuch na drzwiach dostaw, kraty.
+- **Skutek wyboru z płotu:** patrz P6.
+- **Strach:** zamknięcie i bezradność; pierwsze kłótnie.
+- **Dalej:** wszyscy wracają do bazy → scena 13.
+
+### 13 · Drzwi sali są otwarte
+`id: ballroom_open` · [ustalone]
+- **Miejsce:** baza, monitor.
+- **Wyzwalacz:** powrót do bazy.
+- **Mówią:** ktoś krzyczy: „Drzwi od sali balowej są otwarte!”. {BAZA} przewija nagranie K2 (◀): drzwi otwierają się same, powoli, nikogo przy nich nie ma. Ktoś przypomina: sala ma z tyłu drzwi ewakuacyjne.
+- **Wybory:** gracz może sam przewinąć (◀ / ▶). Brak wyboru fabularnego.
+- **Kamery:** K2 teraz: otwarte drzwi i ciemność za nimi.
+- **Strach:** jedyna droga prowadzi tam, gdzie słychać było dzieci.
+- **Dalej:** scena 14. Zadanie: „Znajdź drzwi ewakuacyjne w sali balowej”.
+
+### 14 · Sala balowa: lalki
+`id: ballroom_dolls` · [ustalone]
+- **Miejsce:** sala balowa, zatrzymana w trakcie balu.
+- **Wyzwalacz:** wejście do sali.
+- **Obraz:** lalki szmaciane w nadpalonych strojach karnawałowych (te same stroje co na zdjęciu z gazety): na parkiecie w pozach tańca i zabawy, przy długim stole przy talerzach z zastygłym, zakurzonym jedzeniem [propozycja: jedzenie], na scenie z przodu **chłopiec-lalka z balonem**. [propozycja] W miejscu dziecka, które na zdjęciu patrzyło w obiektyw, stoi lalka zwrócona w stronę gracza. Puste krzesło z kartką imienną [otwarte: czyje imię].
+- **Mówią:** krótka scenka szoku, przekleństwa z niedowierzania („Co tu się, kurwa, dzieje?”). Pierwszy etap prawdziwej grozy.
+- **Wybory:** brak. Gracz chodzi swobodnie.
+- **Dźwięk:** cisza sali, chrzęst sadzy pod butami, szmer kryształów żyrandola.
+- **Strach:** lalki **stoją** [ustalone: na razie bez ruchu]. Strach z bezruchu, strojów i tego, kogo przypominają. Ofiar nie pokazujemy.
+- **Dalej:** scena 15 (zadanie prowadzi na scenę).
+
+### 15 · Drzwi ewakuacyjne
+`id: fire_exit` · [ustalone]
+- **Miejsce:** schodki z boku sceny, obok chłopca z balonem, za kurtyną.
+- **Wyzwalacz:** dojście do drzwi za kurtyną. Po drodze ze sceny widać z góry całą salę.
+- **Wybory:** jak otworzyć: *„Pchnij barkiem”* / *„Kopnij”* / *„Zawołaj kogoś do pomocy”* (imię z ekipy).
+- **Mówią:** jedno zdanie: zamknięte (np. „Zaspawane. Ktoś je zaspawał”).
+- **Dźwięk:** uderzenia w metal niosą się po sali.
+- **Strach:** ostatnie wyjście też zamknięte. Gracz stoi tyłem do sali pełnej lalek.
+- **Dalej:** scena 16.
+
+### 16 · Balon
+`id: balloon` · [ustalone]
+- **Miejsce:** za kurtyną → scena.
+- **Wyzwalacz:** koniec sceny 15. [propozycja] Przed odwróceniem cisza przerywana jednym dźwiękiem z tyłu: pisk gumy balonu albo dziecięcy chichot.
+- **Obraz:** gracz się odwraca: **chłopiec stoi w tej samej pozycji, ale nie trzyma balonu. Balon unosi się nad nim**, jakby go puścił. [propozycja] Sznurek jeszcze się kołysze, szmer o żyrandol. Przy drugim spojrzeniu na salę jedna lalka z parkietu ma głowę zwróconą do gracza.
+- **Mówią:** scenka szoku: „Co się stało? Kto to zrobił?”.
+- **Wybory:** brak.
+- **Strach:** pierwszy dowód, że lalki „żyją”, a nikt nie widział ruchu.
+- **Dalej:** **koniec pierwszej połowy gry.** Autozapis. W wersji grywalnej pierwszej połowy: ekran „Ciąg dalszy nastąpi…”.
+
+---
+
+# DRUGA POŁOWA (szkic; większość to [propozycja] i [otwarte])
+
+## AKT III: DZIECI
+
+### 17 · Kłótnia w bazie
+`id: argument` · [propozycja]
+- Ucieczka z sali do bazy. Kłótnia: kto zostawił otwarte drzwi, czy to żart, czy dzwonić na policję (nie ma czym: telefony komórkowe ma tylko szef [propozycja]). Plan: na końcu korytarza piętra 1 jest okno z **drabiną pożarową**.
+- **Wybory:** *„Idziemy wszyscy”* / *„{BAZA} zostaje przy monitorach”* (domyślne; daje „oczy” na hotel).
+- **Strach:** ulga po szczycie, ale niższa niż poprzednio (`STRACH.md` zasada 10).
+
+### 18 · Pokoje dzieci
+`id: kids_rooms` · [propozycja na bazie ustaleń]
+- **Miejsce:** piętro 1, pokoje 101–105, pokój wychowawczyni 106.
+- **Obraz:** plecaki, łóżka, **puste pokrowce po kostiumach na wieszakach** (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
+- **Mówią:** postać 2 (jeśli jest) widzi dziecko na końcu korytarza; nikt inny go nie widzi („Znowu coś brałaś?”).
+- **Wybory:** *„Wierzę ci”* / *„Uspokój się”* (`believed_2`).
+- **Kamery:** K3 pokazuje ten korytarz z daleka; {BAZA} przez radio: „Widzę was. Tylko was”.
+
+### 19 · Płacz w rogu pokoju (pułapka)
+`id: crying_trap` · [ustalone: trik; szczegóły otwarte]
+- **Miejsce:** jeden z pokoi dzieci. Płacz dochodzi z rogu, do którego trzeba podejść tyłem do reszty pokoju [propozycja].
+- **Obraz:** dziewczynka-lalka w rogu, tyłem.
+- **Wybory:** *„Pomóż”* / *„Zostaw”*. Pomóż → płacz zamienia się w śmiech i dzieje się coś złego [otwarte; propozycja: latarka gaśnie na 3 s, za plecami trzask, po zapaleniu lalek w pokoju jest więcej]. Zostaw → płacz idzie za graczem korytarzem i cichnie dopiero na klatce.
+- **Strach:** współczucie jest niebezpieczne. Gracz waha się przy każdym następnym płaczu.
+
+### 20 · „Widziałem coś, chodźcie szybko!”
+`id: rewind_1` · [ustalone: wątek przewijania; szczegóły propozycja]
+- **Miejsce:** baza. {BAZA} woła przez radio.
+- **Obraz:** {BAZA} cofa nagranie (◀): na K1 w holu staje lalka, której wcześniej nie było. Na obrazie „teraz” stoi dalej.
+- **Wybory:** *„Idę sprawdzić”* / *„Nikt tam nie idzie”*. W obu przypadkach lalka jest w holu, gdy przez niego przechodzicie (pierwsza lalka poza salą balową).
+- **Strach:** lalki „wychodzą” z sali. Kamery mówią prawdę, której nikt nie chce.
+
+### 21 · Piętro 2: znaki
+`id: occult_signs` · [ustalone: ślady okultystów; szczegóły propozycja]
+- **Miejsce:** schody główne → piętro 2, apartament 203.
+- **Obraz:** znaki okultystów (wypalone na boazerii, pod dywanem). [otwarte] W scenariuszu „widoczne w noktowizji”, a gracz nie nosi kamery: może je pokazać dopiero kamera.
+- **Mówią:** postać 3 (jeśli jest) pierwsza rozpoznaje znaki, boi się, modli szeptem. Pierwsze słowo „okultyści”.
+- **Wybory:** *„Wychodzimy z tego pokoju”* / *„Nagrajmy to”*.
+
+### 22 · Pierwsze zniknięcie
+`id: first_gone` · [otwarte: jak; propozycja]
+- **Kto:** {PIWNICA}.
+- **Propozycja:** winda. {PIWNICA} zjeżdża windą („nie wejdę już na te schody”), winda staje między piętrami. Przez radio słychać jej głos, potem hałas, potem cisza. Gdy drzwi windy się otwierają, w środku jest pusto, zostaje jej rzecz (`POSTACIE.md`). Ktoś pyta: „Gdzie ona jest?”.
+- **Strach:** strata osoby, którą gracz sam wysłał do piwnicy. Jeśli `believed_2 = false`, poczucie winy: nikt jej nie uwierzył.
+
+### 23 · Ślady w górę klatki
+`id: to_attic` · [propozycja]
+- Na K3 (noktowizja) ślady małych stóp prowadzą na klatkę, w górę. Jeśli w ekipie jest dziecko postaci 1, to ono „widzi inne dzieci” i biegnie za nimi na strych; dorośli za nim. Ekipa: zostały 2 osoby.
+
+## AKT IV: KLATKA
+
+### 24 · Strych: upadek
+`id: attic_fall` · [ustalone: wersja C]
+- **Miejsce:** strych, szczyt klatki schodowej z barierką.
+- **Przebieg:** efekt 1: cichy szelest, chichot albo dziecko coś mówi. Efekt 2: drobne kroki po deskach za plecami. Gracz odwraca się w stronę dźwięku, a wtedy {PIĘTRO} spada w dół klatki. **Nie widzimy, co się stało** (wypadek czy coś go popchnęło).
+- **Dźwięk:** łomot, krzyk urwany w pół, potem cisza.
+
+### 25 · Ranny
+`id: dragged` · [ustalone]
+- **Przebieg:** konflikt z ostatnią osobą ({BAZA}): ona racjonalizuje („powiew, potknął się”), gracz chce iść w dół. Kłótnia (wybór: *„Idę po niego”* / *„Zostań, ja zejdę”*). Ranny spadł jedno piętro i żyje: odpowiada słabym głosem („nic mi nie jest… chyba noga…”), w połowie zdania szuranie, zdanie się urywa. {BAZA} krzyczy jego imię. Potem dźwięki: szelest, drapanie, śmiechy; słychać, że coś go wciąga w dół.
+- **Obraz:** na podeście piętra 1 zostaje jego latarka (nadal świeci) i but. Ślad krwi w dół klatki.
+
+### 26 · Piwnica: ślad się urywa
+`id: trail_ends` · [ustalone]
+- Ślad krwi prowadzi do piwnicy i urywa się przy szafie pod ścianą. „Przecież tu nie ma przejścia.” Krótka rozmowa (wybór: *„Odsuńmy szafę”* → „nie da się ruszyć” / *„Sprawdźmy kamery”*). Idziemy do bazy.
+
+### 27 · Nagrania
+`id: tapes` · [ustalone: wersja hybrydowa]
+- **Miejsce:** baza.
+- **Przebieg:** przewinięcie K3: {PIĘTRO} **został popchnięty**; w chwili popchnięcia obraz się sypie, a przez jedną klatkę przy barierce widać małą postać w stroju karnawałowym. K3 dalej: ranny leży na podłodze, **widać rękę**, która go ciągnie, znika w dole. K1 (hol): coś wciąga go w dół klatki. Ktoś (albo sam gracz): „Przełącz na piwnicę!”. Przewinięcie K4: coś szybko ściąga go w głąb piwnicy, obraz się urywa. **Jumpscare:** twarz lalki z bliska przed obiektywem, zostaje tam cały czas. Po chwili K4 się wyłącza. Na innych kamerach w różnych miejscach stoją już lalki, zwrócone w stronę kamer.
+- **Utrata ostatniej osoby [ustalone, pomysł Darii]:** coś przeszkadza (np. coś się zatrzaskuje), gracz się odwraca, a {BAZA}, która stała w drzwiach bazy, zniknęła. Gracz zostaje sam. [propozycja] Jeśli to postać 1, jej dziecko ucieka w stronę klatki i gracz biegnie za nim (dziecko jako przewodnik).
+
+### 28 · Lalka przed kamerą
+`id: cellar_doll` · [ustalone: obraz; dalszy ciąg otwarty]
+- Zejście do piwnicy: kamera K4 jest obrócona, a lalka stoi tuż przed nią i patrzy. [do dopracowania] Jak kamera została obrócona. Dalej: do opracowania.
+
+## FINAŁ
+
+### 29 · Szafa i tunel
+`id: tunnel` · [ustalone: miejsce; jak otworzyć: otwarte]
+- Ukryte wejście za szafą w ścianie piwnicy → tunel → **bunkier z lat 80.**, pokój okultystów: worki zwisające do góry nogami, znaki.
+
+### 30 · Cios
+`id: the_blow` · [ustalone: cios w tył głowy i krótka scenka; reszta otwarta]
+- Gracz dostaje w tył głowy, potem krótka scenka. Co dalej i zakończenia: `DO-DECYZJI.md`.

@@ -1,5 +1,7 @@
 # Mapy pięter: jak je czytać i edytować
 
+> **Uwaga (11.12.2026):** ten plik opisuje mapę i legendę **obecnego kodu (v0.4, poprzedni kierunek)**. W przebudowie (`PLAN-PRZEBUDOWY.md`, etap v0.7) powstanie nowy plan według `HOTEL.md` i nowa legenda (złoto, zasłony, sadza, klatka schodowa, winda, lalki). Znaki starych przeciwników, baterii i plakatu znikną.
+
 Każde piętro to zwykły plik tekstowy w `src/levels/` (parter: `src/levels/ground.txt`). Możesz go otworzyć w dowolnym edytorze (nawet na GitHubie: plik → ikona ołówka), zmienić znaki i zapisać. Po wdrożeniu hotel zbuduje się według nowej mapy.
 
 ## Zasady

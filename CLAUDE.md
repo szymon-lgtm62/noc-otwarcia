@@ -3,21 +3,36 @@
 Projekt: **Noc Otwarcia** (tytuł roboczy), horror 3D w przeglądarce, grany głównie na telefonie.
 Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest programistą: tłumacz decyzje w 1–2 zdaniach, bez żargonu.
 
-Zanim zaczniesz jakąkolwiek pracę, przeczytaj:
-1. `docs/ROADMAP.md`: który etap jest teraz i jakie ma kryteria ukończenia.
-2. `docs/GDD.md`: mechaniki i zasady gry.
-3. `docs/FABULA.md`: fabuła, postacie, straszaki, zakończenia.
-4. `docs/WIZJA.md`: najważniejsze życzenia Szymona (mają pierwszeństwo).
-   `docs/SWIAT.md`: biuro, szef, kandydaci, klauny, plan hotelu.
-   `docs/STRACH.md`: zasady budowania grozy. Sprawdzaj z nimi każdą scenę.
-5. `docs/PLAYTEST.md`: najnowsze uwagi Szymona z testów na telefonie. Mają pierwszeństwo przed planem.
+## Kierunek gry (od 11.12.2026, źródło: `docs/SCENARIUSZ-ROBOCZY.md`)
+
+1. **Hotel X**, post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony). W sylwestra 1999/2000 spłonęła w nim sala balowa z dziećmi z wycieczki na balu karnawałowym; drzwi były zablokowane, za pożarem stali okultyści. Akcja: ok. 14.01.2000.
+2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro, szef z wyborami, wybór ekipy **3 z 7** (bez statystyk), szara ulica, płot.
+3. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
+4. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
+5. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
+6. Gra opiera się na **scenkach z wyborami** (w wielu można chodzić). Gracz **zawsze wie, dokąd iść** (zadanie, strzałka, dźwięk, światło).
+7. Budynek: hol z windą i schodami w centrum, **pionowa klatka** strych → piętro 1 → parter → piwnica, piwnica otwarta od początku, **bunkier** z lat 80. za szafą. Gra trwa 30–60 minut.
+8. Oznaczenia w dokumentach: **[ustalone]**, **[propozycja]**, **[otwarte]**. Zachowuj je przy każdej zmianie.
+
+**Scenariusz ma pierwszeństwo.** `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria) nadpisuje inne dokumenty. Zmiany fabuły i mechanik najpierw w dokumentach (`SCENARIUSZ-ROBOCZY.md`, `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem w kodzie. Nie zamieniaj [propozycji] ani [otwartych] spraw w kod jako ustalonych bez zapisu w `docs/DECYZJE.md`.
+
+## Dokumenty do przeczytania przed pracą
+
+1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST).
+2. `docs/PLAYTEST.md`: najnowsze uwagi z testów na telefonie. Mają pierwszeństwo przed planem.
+3. `docs/STATUS.md` i `docs/ROADMAP.md`: gdzie jesteśmy, który etap teraz.
+4. `docs/PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co usunąć, nowe systemy, etapy z kryteriami ukończenia.
+5. `docs/SCENY.md`: wszystkie sceny w kolejności (format gotowy do zakodowania).
+6. `docs/FABULA.md`, `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (z rzutami w `docs/hotel-projekt/`).
+7. `docs/GDD.md`: mechaniki. `docs/WIZJA.md`: życzenia Szymona. `docs/STRACH.md`: zasady grozy; sprawdzaj z nimi każdą scenę.
+8. `docs/DO-DECYZJI.md`: otwarte sprawy z rekomendacjami. Bez decyzji Szymona używaj opcji rekomendowanej (★) i zapisz to w `DECYZJE.md`.
 
 ## Zasady nadrzędne
 
 - **Telefon najpierw.** Każda funkcja musi działać dotykiem w poziomie na iPhonie (Safari) i Androidzie (Chrome). Klawiatura i mysz to dodatek.
 - **Jeden etap naraz.** Nie rób dwóch etapów jednocześnie. Sposób pracy nad etapem opisuje sekcja „Tryb autonomiczny” niżej (zastępuje dawną zasadę „jeden etap = jedna gałąź = jeden PR”).
 - **Gra ma działać po każdym etapie.** Lepiej mniej, ale grywalnie.
-- **Własne IP.** Gra jest inspirowana klimatem filmów found footage o klaunach w hotelu, ale nie używa żadnych nazw, postaci, scen ani dialogów z istniejących filmów. Nie używaj słów „Abaddon”, „Hell House” ani nazw postaci z tych filmów. Wszystko wymyślamy od nowa (patrz `docs/FABULA.md`).
+- **Własne IP.** Gra jest inspirowana klimatem filmów found footage w opuszczonym hotelu, ale nie używa żadnych nazw, postaci, scen ani dialogów z istniejących filmów. Nie używaj słów „Abaddon”, „Hell House” ani nazw postaci z tych filmów. Wszystko wymyślamy od nowa (patrz `docs/FABULA.md`).
 - **Licencje.** Tylko assety CC0 albo zrobione przez nas. Każdy dodany plik z zewnątrz wpisz do `docs/ASSETS.md` (źródło, autor, licencja).
 - **Prosto.** Najkrótsze działające rozwiązanie. Bez frameworków UI, bez TypeScriptu, bez silnika fizyki. Nowa zależność tylko wtedy, gdy oszczędza dużo kodu. Uzasadnij ją w PR.
 
@@ -43,14 +58,18 @@ src/
   player.js        # ruch, kolizje z siatką mapy, latarka
   level.js         # budowanie poziomu z mapy tekstowej, scalanie geometrii
   levels/*.txt     # mapy pięter (ASCII), łatwe do edycji przez Szymona
-  camera-rec.js    # kamera w ręku: REC, bateria, noktowizja, wykrywanie ujęć
-  clowns.js        # manekiny-klauny: ruch tylko, gdy niewidziane
+  scenes.js        # scenki z wyborami, flagi (dane w content/scenes.js)
+  monitor.js       # 4 kamery statyczne, monitor 2×2, przewijanie
+  crew.js          # ekipa: role, chodzenie, znikanie
+  dolls.js         # lalki: modele, stroje, zmiany poza wzrokiem
+  objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
+  radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
   audio.js
-  ui.js            # HUD, napisy, krótkofalówka, menu-magnetowid
+  ui.js            # HUD, napisy, wybory, menu-magnetowid
   save.js
   content/pl.js
-  tuning.js        # wszystkie liczby do strojenia (prędkości, bateria, agresja)
+  tuning.js        # wszystkie liczby do strojenia (prędkości, czasy, kamery)
 public/assets/     # modele .glb, dźwięki .mp3/.ogg, tekstury
 docs/
 ```
@@ -101,5 +120,5 @@ Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje technicz
 
 - Na początku sesji napisz w 2–3 punktach plan etapu i zacznij. W trybie autonomicznym nie pytaj o nic (patrz wyżej).
 - Jeśli coś w dokumentach jest sprzeczne albo nie do zrobienia w budżecie wydajności, zaproponuj prostszą wersję.
-- Zmiany w fabule lub mechanikach najpierw wpisz do `docs/GDD.md` lub `docs/FABULA.md`, potem koduj.
-- Wartości do strojenia (prędkości, czasy, bateria, agresja klaunów) trzymaj w jednym pliku `src/tuning.js`, żeby Szymon mógł je zmieniać sam.
+- Zmiany w fabule lub mechanikach najpierw wpisz do dokumentów (scenariusz ma pierwszeństwo; potem `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem koduj.
+- Wartości do strojenia (prędkości, czasy scen, kamery, lalki) trzymaj w jednym pliku `src/tuning.js`, żeby Szymon mógł je zmieniać sam.

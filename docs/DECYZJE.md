@@ -2,6 +2,26 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 11.12.2026 (dokumentacja: nowy kierunek)
+
+**Źródłem prawdy jest `docs/SCENARIUSZ-ROBOCZY.md`; reszta dokumentów została do niego dopasowana.** Starsze wpisy niżej dotyczą poprzedniego kierunku i są historią.
+Jak cofnąć: nie dotyczy (stare wersje dokumentów są w historii gita).
+
+**Bryła hotelu: skrzydło (parter, piętro 1, strych) + korpus (parter, piętra 1–2, hol otwarty do dachu) + sala balowa na 2 kondygnacje.**
+Dlaczego: scenariusz wymaga klatki „strych → piętro 1 → parter → piwnica” i jednocześnie piętra 2; to jedyny układ, w którym oba ustalenia są prawdziwe. Klatka przylega do holu, więc kamera w holu widzi, jak coś ściąga rannego w dół (scena 27).
+Jak cofnąć: `DO-DECYZJI.md` nr 24, opcja B; poprawić `HOTEL.md` i `docs/hotel-projekt/rysuj.mjs`.
+
+**Kamery: K1 hol (róg przy recepcji), K2 foyer przy drzwiach sali, K3 koniec korytarza pokoi dzieci na piętrze 1 (patrzy na klatkę), K4 róg składziku w piwnicy.** Wynika wprost z ustaleń scen 4d i 8a.
+
+**Role ekipy {BAZA}, {PIWNICA}, {PIĘTRO} zamiast konkretnych postaci w scenach** [propozycja]. Dlaczego: skład wybiera gracz; role pozwalają napisać każdą scenę raz. Domyślnie 1 = {BAZA}, 2 = {PIWNICA}, 3 = {PIĘTRO}.
+
+**Piętro 2: fiolet i ciemne drewno** (ustalenie z rozdz. 5 scenariusza ma pierwszeństwo przed wcześniejszą propozycją „granat”).
+
+**Numeracja scen: P1–P6 (prolog) i 1–30 (hotel); pierwsza połowa kończy się na scenie 16 (balon).** Te same numery są na rzutach.
+
+**Roadmapa: najpierw fundament (v0.5–v0.9: sceny, krótkofalówka i prowadzenie, piętra, monitor kamer, lalki), potem treść (v0.10 akt I, v0.11 akt II, v0.12 prolog).** Prolog na końcu, bo hotel to rdzeń gry, a prolog wymaga osobnych scen (biuro, ulica).
+Jak cofnąć: zamienić kolejność v0.10–v0.12 w `PLAN-PRZEBUDOWY.md`.
+
 ## 10.12.2026 (v0.4)
 
 **Gdzie jest ekipa (domyślny skład: postacie nr 1, 3, 6).**

@@ -1,18 +1,18 @@
 # Noc Otwarcia (tytuł roboczy)
 
-Horror 3D w przeglądarce, robiony przede wszystkim z myślą o telefonie. Grudzień 1999: ekipa regionalnej telewizji nagrywa reportaż w opuszczonym Grand Hotelu Mewa w Sztormowie, gdzie dziesięć lat wcześniej gala otwarcia skończyła się zniknięciem gości. Kamera jest twoim narzędziem pracy i jedyną obroną przed manekinami-klaunami, które ruszają się tylko wtedy, gdy nikt na nie nie patrzy.
+Horror 3D w przeglądarce, robiony przede wszystkim z myślą o telefonie. Styczeń 2000: kierownik działu w telewizji TV.pl z trzyosobową ekipą rozstawia kamery w Hotelu X, gdzie w noc sylwestrową spłonęła sala balowa z dziećmi z wycieczki. W hotelu stoją lalki szmaciane w ich nadpalonych strojach karnawałowych. Gra opiera się na scenkach z wyborami, krótkofalówce i monitorze z czterech kamer.
 
-**Zagraj:** `https://<login>.github.io/noc-otwarcia/` (po Etapie 0). Telefon w poziomie, najlepiej w słuchawkach.
+**Zagraj:** https://szymon-lgtm62.github.io/noc-otwarcia/ (wersja v0.4 to jeszcze poprzedni kierunek; przebudowa: `docs/PLAN-PRZEBUDOWY.md`). Telefon w poziomie, najlepiej w słuchawkach.
 
 ## Dokumenty
-- `CLAUDE.md`: zasady dla Claude Code (stack, wydajność, testy)
-- `docs/SETUP.md`: jak zacząć i jak pracować krok po kroku
-- `docs/ROADMAP.md`: etapy v0.1 → v1.0
-- `docs/PROMPTY.md`: gotowe polecenia dla Claude Code
-- `docs/GDD.md`: mechaniki gry
-- `docs/FABULA.md`: fabuła, straszaki, zakończenia
-- `docs/RESEARCH.md`: research i uzasadnienie decyzji
-- `docs/PLAYTEST.md`: uwagi z testów
-- `docs/ASSETS.md`: źródła i licencje grafik oraz dźwięków
+- `CLAUDE.md`: zasady dla Claude Code (kierunek, stack, wydajność, testy)
+- `docs/SCENARIUSZ-ROBOCZY.md`: **źródło prawdy** (Szymon i Daria)
+- `docs/FABULA.md`, `docs/SCENY.md`: fabuła i wszystkie sceny w kolejności
+- `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (+ rzuty w `docs/hotel-projekt/`)
+- `docs/GDD.md`, `docs/STRACH.md`, `docs/WIZJA.md`: mechaniki, zasady grozy, życzenia autorów
+- `docs/DO-DECYZJI.md`: otwarte sprawy z rekomendacjami
+- `docs/PLAN-PRZEBUDOWY.md`, `docs/ROADMAP.md`, `docs/STATUS.md`: plan prac i stan
+- `docs/PROMPTY.md`, `docs/SETUP.md`: jak pracować z Claude Code
+- `docs/PLAYTEST.md`, `docs/DECYZJE.md`, `docs/ASSETS.md`: testy, dziennik decyzji, licencje
 
 Technologia: Three.js + Vite, GitHub Pages. Assety tylko na licencji CC0 albo własne.

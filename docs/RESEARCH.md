@@ -7,24 +7,24 @@ Stan na 10.12.2026.
 **Hell House LLC** (2015, scenariusz i reżyseria Stephen Cognetti) to horror found footage. Ekipa dokumentalna bada wypadek w opuszczonym hotelu w miasteczku Abaddon, w którym urządzono „nawiedzony dom” dla zwiedzających. Pierwsza noc otwarcia skończyła się śmiercią 15 osób. Kontynuacje: **II: The Abaddon Hotel** (2018, grupa dziennikarzy wraca do hotelu), **III: Lake of Fire** (2019, immersyjny spektakl w hotelu), **Origins: The Carmichael Manor** (2023) i **Lineage** (2025, pierwsza część, która nie jest found footage).
 
 ### Co w nim straszy (wnioski dla gry)
-- **Manekiny-klauny prawie się nie ruszają.** Strach bierze się z tego, że stoją gdzie indziej niż wcześniej, a nie z pościgów. *W grze: klaun przesuwa się tylko poza wzrokiem.*
+- **Postacie-rekwizyty prawie się nie ruszają.** Strach bierze się z tego, że stoją gdzie indziej niż wcześniej, a nie z pościgów. *W grze: lalki stoją, a zmiany widać po fakcie i na kamerach.*
 - **Długie, powolne przejścia** z kamerą przez korytarze, aż natrafiasz na postać wielkości człowieka i czekasz, czy drgnie. *W grze: tempo, mgła, latarka, cisza przed straszakiem.*
 - **Coś w kącie kadru**, co zauważa się dopiero przy oglądaniu nagrania. *W grze: monitor kamer statycznych i przewijanie nagrań.*
-- **Wielkie otwarcie** jako punkt kulminacyjny. *W grze: Akt II, Noc Otwarcia.*
-- **Bohater nie odkłada kamery.** *W grze: kamera jest jednocześnie pracą i obroną, więc gracz ma powód, żeby jej nie odkładać.*
+- **Wielkie otwarcie** jako punkt kulminacyjny. *W grze: noc balu w sali balowej, która „trwa” do dziś.*
+- **Kamera jako świadek.** *W grze: kamery statyczne i przewijanie nagrań pokazują to, czego nikt nie widział.*
 
 ### Granica inspiracji (ważne przy publikacji)
-Bierzemy **gatunek i nastrój** (found footage, opuszczony hotel, manekiny klaunów, nieudane otwarcie, ekipa z kamerą), bo to motywy wspólne dla wielu filmów i gier. **Nie bierzemy** nazw (Abaddon, Hell House), postaci, fabuły, scen ani wyglądu konkretnych klaunów z filmu. Nasz świat: Sztormowo, Grand Hotel Mewa, Cyrk Nocy, rok 1999, ekipa TV.pl. To pozwala wrzucić grę na itch.io bez problemów.
+Bierzemy **gatunek i nastrój** (found footage, opuszczony hotel, nieruchome postacie-rekwizyty, tragiczna noc, ekipa z kamerą), bo to motywy wspólne dla wielu filmów i gier. **Nie bierzemy** nazw (Abaddon, Hell House), postaci, fabuły, scen ani wyglądu konkretnych klaunów z filmu. Nasz świat: Hotel X, pożar sali balowej w noc milenijną, lalki szmaciane w strojach karnawałowych, rok 2000, ekipa TV.pl. To pozwala wrzucić grę na itch.io bez problemów.
 
 ## 2. Podobne gry (co od nich brać)
 
 | Gra | Mechanika | Co bierzemy |
 |---|---|---|
-| **Outlast** (2013) | dziennikarz z kamerą, noktowizja zżera baterie | noktowizja + bateria jako główny zasób napięcia |
+| **Outlast** (2013) | dziennikarz z kamerą, noktowizja zżera baterie | noktowizja na kamerach (bez baterii: nowy kierunek nie ma ekwipunku) |
 | **Fatal Frame / Project Zero** | aparat jako broń przeciw duchom, które istnieją tylko w obiektywie | kamera jako obrona, rzeczy widoczne tylko w obiektywie |
-| **Content Warning** (2024) | ekipa nagrywa straszne rzeczy, żeby zebrać wyświetlenia; ograniczona bateria i tlen | lista ujęć i „wartość materiału” jako cel, motyw ekipy |
+| **Content Warning** (2024) | ekipa nagrywa straszne rzeczy, żeby zebrać wyświetlenia; ograniczona bateria i tlen | motyw ekipy telewizyjnej, nagranie jako dowód |
 | **Five Nights at Freddy's** | monitoring, animatroniki ruszają się, gdy nie patrzysz na kamerę | kamery statyczne, monitor, „ruch poza wzrokiem” |
-| **Gry z zasadą „nie ruszaj się, gdy patrzysz”** (SCP i podobne) | potwór porusza się tylko poza polem widzenia | rdzeń zachowania klaunów |
+| **Gry z zasadą „nie ruszaj się, gdy patrzysz”** (SCP i podobne) | potwór porusza się tylko poza polem widzenia | zmiany lalek tylko poza wzrokiem (gracza i kamer) |
 | **Phasmophobia** | ekipa bada nawiedzony budynek ze sprzętem | podział ról w ekipie, sprzęt jako narzędzie |
 | **Horrory w stylu PS1** (np. gry Puppet Combo) | niska rozdzielczość, mgła, chropowata grafika | styl, który jest jednocześnie optymalizacją |
 
@@ -32,8 +32,8 @@ Horrory 3D w Three.js grywalne w przeglądarce na telefonie już istnieją na it
 
 ### Zasady projektowania horroru (z artykułów o game designie)
 - Napięcie musi być **budowane i rozładowywane**. Same jumpscare'y męczą, a samo budowanie usypia.
-- Wiele niezależnych horrorów ma świetny początek i słabą drugą połowę. Dlatego planujemy 3 akty i zmianę zasad w Akcie II (hotel „ożywa”, radio kłamie).
-- Najlepsze napięcie daje informacja „coś jest blisko”, bez pokazania czego. U nas to zakłócenia obrazu kamery i nasłuch Kuby.
+- Wiele niezależnych horrorów ma świetny początek i słabą drugą połowę. Dlatego druga połowa ma nowe zasady (kamery pokazują lalki w nowych miejscach, ekipa znika, gracz zostaje sam).
+- Najlepsze napięcie daje informacja „coś jest blisko”, bez pokazania czego. U nas to dźwięki zza drzwi, zakłócenia obrazu kamer i krótkofalówka.
 
 ## 3. Technologia: decyzje i uzasadnienie
 
@@ -58,7 +58,7 @@ Horrory 3D w Three.js grywalne w przeglądarce na telefonie już istnieją na it
 - **Kenney** (kenney.nl): m.in. *Retro Urban Kit* (miasto w stylu PS1), meble, dźwięki; CC0.
 - **KayKit** (itch.io): meble i rekwizyty low-poly.
 - Dźwięki: Kenney Audio, Freesound z filtrem CC0. Każdy plik wpisujemy do `ASSETS.md`.
-- Klauny: **budujemy sami z brył**, bez gotowych modeli. Oryginalnie i bez ryzyka licencyjnego.
+- Lalki: **budujemy sami z brył**, bez gotowych modeli. Oryginalnie i bez ryzyka licencyjnego.
 
 ### Claude Code w chmurze (co jest ważne dla tego projektu)
 - Działa w przeglądarce (claude.ai/code) i w aplikacji mobilnej, wymaga repo na GitHubie. Sesje trwają w tle i można je śledzić z telefonu.

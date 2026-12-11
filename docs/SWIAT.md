@@ -1,81 +1,87 @@
-# Świat: biuro, szef, postacie, klauny, hotel
+# Świat: tło, Hotel X, lalki, gazeta, okultyści
 
-Status: **zatwierdzone przez Szymona 10.12.2026**, z wyjątkiem pozycji oznaczonych „do dopracowania”. Nazwy wciąż robocze.
+Źródło: `docs/SCENARIUSZ-ROBOCZY.md`. Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
+Plan budynku i kamer: `HOTEL.md`. Postacie i szef: `POSTACIE.md`.
 
-## 1. Biuro działu (prolog): zatwierdzone
-- Mały pokój w budynku TV.pl, grudzień 1999, ok. 16:00, gracz siedzi sam.
+## 1. Czas i miejsce [ustalone]
+
+- Polska, przełom tysiącleci. **Pożar: sylwester 1999/2000** (noc milenijna). **Akcja gry: ok. 14 stycznia 2000**, zima, karnawał.
+- Klimat: koniec lat 90., post-PRL. Telewizja nazywa się **TV.pl** (nazwa ostateczna).
+- [otwarte] Nazwa miasta i to, czy hotel stoi nad morzem (`DO-DECYZJI.md`).
+
+## 2. Biuro działu (prolog) [ustalone]
+
+- Mały pokój w budynku TV.pl, ok. 16:00, gracz siedzi sam.
 - Szare, przybrudzone ściany z lamperią, świetlówka, która czasem mruga, okno z widokiem na zmierzch (timelapse: ciemnieje, zapalają się latarnie, gęstnieje mgła).
-- Na biurku: raporty i teczki, popielniczka pełna niedopałków, zapalony papieros, kubek kawy z fusami, telefon z kablem, monitor CRT z beżową obudową, lampka.
-- Radio (inna stacja): audycja o hotelu i zaginięciach, z trzaskami.
-- Kamera patrzy na biurko i ręce. Interakcje: przeglądanie raportów, zgaszenie papierosa, pogłośnienie radia, komputer.
-- **Zasada jakości:** mało obiektów, ale każdy dopracowany. To pierwsze wrażenie z gry.
+- Na biurku: raporty i teczki, popielniczka pełna niedopałków, zapalony papieros, kubek kawy z fusami, telefon z kablem, monitor CRT w beżowej obudowie, lampka.
+- Radio (inna stacja): wiadomości z trzaskami. [propozycja] Rok 2000 i pluskwa milenijna, która się nie spełniła, a między nimi „minęły dwa tygodnie od pożaru w Hotelu X”.
+- Kamera patrzy na biurko i ręce. **Zasada jakości:** mało obiektów, ale każdy dopracowany. To pierwsze wrażenie z gry.
 
-## 2. Szef: zatwierdzone
-- Dyrektor programowy TV.pl (roboczo Ryszard Mazur), około 55 lat. Zaczynał w państwowej telewizji za PRL-u, teraz walczy o oglądalność.
-- Wymagający, cyniczny, ironiczny. Mówi krótko, zwraca się do gracza po nazwisku. Pali, kaszle.
-- **Głos (AI, np. ElevenLabs) + napisy: obowiązkowo.** Niski, zachrypnięty, spokojny, ale nie znosi sprzeciwu.
-- Widzimy najwyżej jego cień i dłoń kładącą teczkę na biurku.
-- **Sekret:** szef wysyła nas do hotelu, a **pod koniec gry okazuje się, że jest z nim związany** (np. jego podpis w księdze gości z 31.12.1989, jego ekipa i zaginiony operator). Szczegóły w fabule.
+## 3. Pożar i śledztwo [ustalone]
 
-## 3. Siedem postaci do wyboru (do dopracowania)
-**Zasada działania:**
-- Wybierasz **3 osoby** (zatwierdzone). **Bez statystyk i zdolności.**
-- Postacie różnią się **charakterem, wiekiem, głosem, tematami rozmów i reakcjami**. Ich rola to przywiązanie i **strata moralna**, gdy znikają.
-- Ta sama sytuacja = inna reakcja w zależności od postaci (np. pijący operator odpowiada inaczej, żartuje nie w porę, bywa nieprzewidywalny; ojciec mówi o dzieciach; najmłodszy panikuje).
-- **Znikanie jak w filmie:** idziecie razem, coś się dzieje, ktoś pyta „gdzie on jest?”, z oddali słychać **znany już głos** tej osoby, potem hałas, potem cisza. Później hotel potrafi ten głos naśladować.
-- Każda postać ma własną scenę zniknięcia. Kolejność i sposób zależą od składu i twoich wyborów.
-- Dlatego jest ich w grze mało: żeby gracz zapamiętał głos i osobę.
+- Szkolna wycieczka dzieci przyjechała na **bal karnawałowy w sali balowej**. W sylwestra sala spłonęła z dziećmi w środku, bo **drzwi były zablokowane**.
+- Hotel jest oklejony taśmami policyjnymi; nikt go nie pilnuje.
+- W hotelu wychodzi na jaw, że **za pożarem stali okultyści**.
+- Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady: kurtki w szatni, plecaki, puste pokrowce po kostiumach [propozycja].
+- [otwarte] Ile dzieci zginęło (liczba lalek i strojów; rekomendacja w `DO-DECYZJI.md`).
 
-**Szkice (numery zamiast imion, do dopracowania):**
-| # | Kto | Charakter i zachowanie | O czym mówi |
-|---|---|---|---|
-| 1 | kobieta ok. 35 l., realizatorka | sceptyczna, rzeczowa, racjonalizuje każdą dziwną rzecz, dopóki się nie złamie | o synu, którego wychowuje sama; o pracy |
-| 2 | mężczyzna ok. 50 l., operator | pije z piersiówki; po alkoholu odpowiada inaczej, żartuje nie w porę, bywa agresywny lub nieobliczalny; był w hotelu w 1989 i to ukrywa | dawna telewizja, „widziałem już wszystko” |
-| 3 | chłopak ok. 23 l., dźwiękowiec | nerwowy, gadatliwy, pierwszy słyszy rzeczy, panikuje | mama, pierwsza praca, muzyka |
-| 4 | kobieta ok. 60 l., dokumentalistka | spokojna, opowiada historie miejsca, wierzy w duchy | historia hotelu i miasteczka, wnuki |
-| 5 | mężczyzna ok. 30 l., oświetleniowiec | głośny żartowniś, rozładowuje napięcie, potem cichnie | ślub w styczniu, narzeczona |
-| 6 | mężczyzna ok. 45 l., kierowca | przesądny, nie chce wchodzić do środka, ale idzie dla ekipy | trójka dzieci, kredyt, święta |
-| 7 | kobieta ok. 25 l., młoda reporterka | ambitna, ironiczna, rywalizuje z graczem, potrafi pójść sama | kariera, „to mój materiał” |
+## 4. Hotel X: wygląd [ustalone]
 
-## 4. Klauny: zatwierdzone (liczba kluczowych do potwierdzenia)
-**Ogólny wygląd:** manekiny naturalnej wielkości z przedwojennej trupy cyrkowej.
-- Twarze jak z porcelany lub gipsu: matowo białe, z pękniętym lakierem i namalowanym, wyblakłym uśmiechem. Oczy szklane albo puste.
-- Kryzy, rękawiczki, wyblakłe kostiumy w romby i grochy, meloniki, spiczaste czapki. Kurz i pajęczyny.
-- Teatralne pozy: siedzą na krzesłach, stoją z ręką uniesioną do ukłonu.
-- Zawsze w bezruchu, gdy na nie patrzysz. Zmiana pozycji lub pozy, obrócona głowa, kiedy się odwrócisz.
+- **Post-PRL-owski przerost formy nad treścią:** nowobogacki kicz lat 90., który miał udawać luksus.
+- Dużo złota i drobiazgów: **złote, okrągłe klamki**, kryształowe żyrandole, **ciężkie, grube, ciemnoczerwone zasłony** (zamsz, welur).
+- [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, pozłacany zegar, neon z nazwą hotelu nad wejściem (połowa liter nie świeci), recepcja z mosiężnym dzwonkiem.
+- [propozycja] **Kontrast:** przepych zestawiony z sadzą, wodą z akcji gaszenia, porzuconymi rzeczami po ewakuacji i taśmami policyjnymi. Złoto w świetle latarki błyszczy, a reszta tonie w ciemności.
+- **Kolory pięter [ustalone]**, żeby gracz zawsze wiedział, gdzie jest: **parter** czerwień (bordo) i złoto, **piętro 1** zieleń (butelkowa), **piętro 2** fiolet i ciemne drewno. Spalona sala balowa: czerń i sadza. (Wcześniejsza propozycja „piętro 2 granat” została zastąpiona ustaleniem.)
+- Układ: `HOTEL.md`.
 
-**Klauny kluczowe: 2 (zatwierdzone)**: jedyne, które się „ruszają”:
-| Gdzie | Imię (robocze) | Wygląd | Rola |
-|---|---|---|---|
-| **Sala balowa** | **Bez tabliczki** | frak, cylinder, twarz bez uśmiechu | siedzi wśród manekinów; nie ma go na liście trupy, to Halny; główne zagrożenie Aktu II i finału |
-| **Piwnica** | **Bombel** | gruby, czerwony nos, kryza | przy stosie kostiumów w magazynie; pierwszy, który „wychodzi” i pojawia się w innych miejscach hotelu na kamerach |
+## 5. Lalki [ustalone, pomysł Darii]
 
-Pozostałe pomysły (Wesoły August, Pierrot, Mały) są w rezerwie: mogą wrócić jako nieruchome manekiny-dekoracje albo w pokoju 215.
-Plus około 20 **nieruchomych** manekinów w sali balowej (dekoracja i element straszaków, np. zmiana pozy; nie atakują).
-**Technicznie:** najpierw z prostych brył (v0.3), później modele z generatora AI uproszczone pod telefon.
+### Czym są
+- **Lalki szmaciane przypominające dzieci.** Nie manekiny, nie klauny.
+- **Różne stroje karnawałowe z końca lat 90., bez powtórzeń.** Stroje są **takie same jak stroje dzieci tamtej nocy**: lekko nadpalone, brudne, zniszczone, jakby ściągnięte z dzieci.
+- **Lalki są złe.** Okultyści przejęli dusze dzieci i oddali je złu (szatanowi). Dzieci straciły kontrolę nad swoimi duszami. Dlatego lalki straszą: ktoś przebiega za plecami, słychać śpiew, dziecko coś mówi. Mamy się ich bać, a w trakcie gry dowiadujemy się o nich coraz więcej.
+- Na początku nikt o nich nie mówi i nie wiadomo, skąd są.
 
-## 5. Hotel: labirynt i zagadka (zatwierdzone)
-**Zasada:** hotel nie jest prostym budynkiem z korytarzem, tylko **labiryntem i zagadką**. Gracz odkrywa jego układ powoli, a hotel ten układ zmienia.
+### Jak działają w grze
+- **Pierwsze spotkanie jest w sali balowej**, gdy sala się otworzy (scena 14). Potem lalki zaczynają pojawiać się w hotelu.
+- **Na razie stoją w miejscu** [ustalone]. Dawny ruch (losowy, blokujący drzwi) jest do przeprojektowania; nowy ruch: [otwarte] (`DO-DECYZJI.md`).
+- **Trik psychologiczny: rozpacz kontra zagrożenie [ustalone].** Dzieci płaczą, a gracz chce im pomóc. Gdy próbuje pomóc, chcą zrobić mu krzywdę („dwubiegunowość”). Przykład: dziewczynka płacze w rogu pokoju, gracz wybiera „pomóż”, płacz zamienia się w śmiech i dzieje się coś złego. Szczegóły później.
+- [propozycja] Płacz zawsze dochodzi z miejsca, do którego trzeba podejść tyłem do reszty pokoju. Raz w grze płacz jest prawdziwy (np. dziecko postaci 1), co miesza graczowi w głowie.
+- **Aura nawiedzenia narasta** [ustalone]: współczucie i rozpacz → strach → pewność, że hotel jest nawiedzony, a dzieci oddano złu.
+- [otwarte] Czy w finale da się choć część dzieci uratować.
 
-| Poziom | Co jest |
-|---|---|
-| **Piwnica** | kotłownia, pralnia, **magazyn kostiumów klaunów**, krata do tunelu na plażę, wąskie przejścia między pomieszczeniami |
-| **Parter** | wiatrołap, hol z recepcją (centrum, przez które przechodzisz wiele razy), bar, jadalnia, kuchnia, schody główne, nieczynna winda |
-| **Sala balowa** (dobudówka, wysokość 2 pięter) | scena, rzędy krzeseł z manekinami, galeria widowni na wysokości 1. piętra |
-| **Piętro 1** | **wiele pomieszczeń**: pokoje 101–112, pokój pokojówek, łazienki, schowki, przejścia między pokojami (drzwi łączące), wyjście na galerię nad salą balową |
-| **Piętro 2** | pokoje 201–214, większość zabita; na końcu **apartament 214**; **pokój 215 ukryty** (patrz niżej) |
-| **Strych** | stare meble pod prześcieradłami, pokoje służby, okrągłe okno z widokiem na ulicę i bus, skrzynie z rekwizytami trupy |
+### Pula strojów [ustalone]
+Bez znanych postaci z filmów i bajek. Każda lalka ma inny strój:
+czarownica, lekarz, pielęgniarka, pirat, kowboj, księżniczka, rycerz, aniołek, diabełek, biedronka, pszczółka, kotek, krasnoludek, policjant, **strażak** (najbardziej gorzki), astronauta, kominiarz, wróżka, kucharz, „zamaskowany jeździec” (peleryna, maska, kapelusz) bez nazwy.
+- Chłopiec z balonem na scenie (sceny 14–16): [propozycja] strój rycerza albo strażaka.
+- **Do zrobienia [ustalone]:** prompt do wygenerowania strojów (każdy oryginalny, z końca lat 90., lekko nadpalony i brudny, z dobrym wyglądem).
+- **Technicznie [propozycja]:** jedna bryła lalki (instancje) + inny strój w atlasie tekstur dla każdej; później modele z generatora AI uproszczone pod telefon (`PLAN-PRZEBUDOWY.md`).
 
-**Jak zrobić labirynt:**
-- Schody służbowe i główne prowadzą w różne części pięter; winda towarowa (później czynna) łączy piwnicę ze strychem.
-- Drzwi łączące pokoje na piętrze 1 tworzą alternatywne drogi i ślepe zaułki.
-- Po północy hotel **zmienia układ**: zamknięte stają się otwarte, korytarz prowadzi gdzie indziej, znany pokój ma inne drzwi.
-- Gracz ma papierową mapę (plan ewakuacyjny z holu albo od szefa), która w Akcie II przestaje się zgadzać z rzeczywistością.
+## 6. Gazeta „Najgorętsza noc karnawału” [ustalone]
 
-**Zagadka i pokój 215 (do dopracowania):**
-- W grze jest zagadka, a jedna z podpowiedzi wskazuje na **pokój 215**, którego nie ma na planie.
-- Pokój 215 jest **ukryty**. Dostęp prawdopodobnie zależy od ukończenia gry: pierwsze zakończenie jest złudne, a prawdziwe zakończenie wiąże się z pokojem 215. Szczegóły Szymon wyjaśni później.
+- Gracz znajduje ją przed wejściem do sali balowej (scena 8). Bohater bierze ją do ręki: gazeta na pierwszym planie, tło widoczne z boku.
+- Na zdjęciu przebrane dzieci w sali balowej. Nagłówek **„Najgorętsza noc karnawału”**, opis budzi niepokój.
+- **Data: 1 stycznia 2000 rano**, ale zdjęcie zrobiono **w trakcie pożaru**, a gazeta wygląda na wydrukowaną **przed** balem. Nikt nie wie, kto ją wydał.
+- Na zdjęciu jedno dziecko patrzy prosto w obiektyw; jego miejsce w sali zajmuje potem lalka zwrócona w stronę gracza.
+- Ekipa: „takiej gazety nie powinno być, przecież te dzieci nie żyją”. Od tego momentu boją się naprawdę.
+- [propozycja] Gazeta leży wysunięta spod drzwi sali balowej.
 
-## Do decyzji
-- Imiona i szczegóły 7 postaci.
-- Zagadka i pokój 215.
+## 7. Okultyści [ustalone: istnieją i stoją za pożarem; reszta otwarta]
+
+- Stali za pożarem. Przejęli dusze dzieci i oddali je złu.
+- Ich ślady: znaki na piętrze 2 (scena 21), bunkier z lat 80. pod hotelem (worki zwisające do góry nogami, znaki).
+- Jest scenka z okultystami i lalkami [ustalone; kiedy i jak: otwarte].
+- [propozycja] Szef jest z nimi powiązany. [otwarte] Kim są, czy żyją, czy gracz ich spotyka.
+
+## 8. Piwnica i bunkier [ustalone]
+
+- **Piwnica jest otwarta od początku.** Gracz może tam chodzić sam, ale **na początku nic tam nie ma**. Ma aurę tajemnicy. Później coś się tam dzieje.
+- **Klimat:** zapach stęchlizny jak na starym strychu (pokazany wilgocią na ścianach, pleśnią, kurzem w świetle latarki i komentarzem postaci); odgłosy rur, jakby coś w nich chodziło, szczury, ciche drapanie; **składzik** z odłożonymi krzesłami i gratami; **żarówka**, która gaśnie albo znika, gdy idziemy coś sprawdzić.
+- [propozycja] Spod drzwi ciągnie zimno i zapach spalenizny, słychać kapanie, na drzwiach zerwana taśma policyjna; kamera K4 co jakiś czas traci obraz na sekundę.
+- **Kamera w rogu piwnicy** przez większość gry pokazuje spokojny składzik (`HOTEL.md`).
+- **Bunkier:** ukryte wejście za szafą w ścianie piwnicy, tunel, **bunkier z lat 80.** [propozycja: stary schron z czasów PRL, zamurowany przy remoncie w latach 90.], pokój okultystów.
+- [otwarte] Kotłownia: czy ma związek z pożarem (scenariusz pyta „tu zaczął się pożar?”).
+
+## 9. Światło i prąd [otwarte]
+
+W niektórych miejscach ekipa może włączyć światło, które potem samo gaśnie. Skąd prąd dla setupu: `DO-DECYZJI.md`.

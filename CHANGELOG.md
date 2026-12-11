@@ -1,5 +1,10 @@
 # Changelog
 
+## [dokumentacja] 2026-12-11: Nowy kierunek
+- Dokumentacja przebudowana pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria): Hotel X, pożar sali balowej z dziećmi w sylwestra 1999/2000, akcja ok. 14.01.2000, złe lalki szmaciane w strojach karnawałowych, okultyści, brak ekwipunku, krótkofalówka, setup z 4 kamerami i przewijaniem, scenki z wyborami.
+- Nowe: `SCENY.md`, `POSTACIE.md`, `HOTEL.md` z rzutami (`docs/hotel-projekt/`), `DO-DECYZJI.md`, `PLAN-PRZEBUDOWY.md`. Przepisane: `FABULA.md`, `SWIAT.md`, `GDD.md`, `WIZJA.md`, `STRACH.md`, `ROADMAP.md`, `STATUS.md`, `CLAUDE.md`.
+- Kod gry bez zmian (nadal v0.4).
+
 ## [v0.4] 2026-12-10: Reportaż
 - Notes (📓 / J): papierowy zeszyt z odręcznym pismem, lista 7 ujęć Aktu I i 3 ukrytych. Ujęcie zalicza się, gdy cel jest w środku kadru, w zasięgu i niezasłonięty, a ty nagrywasz go 3 s (ramka i pasek w wizjerze, sygnał, wpis z godziną i notatką).
 - Krótkofalówka (📻 / R powtarza ostatnią wiadomość): kolejka wiadomości, trzaski, napisy. Ekipa: Realizatorka i Kierowca przy busie, Dźwiękowiec na piętrze; kwestie zgodne z charakterami z SWIAT.md, przypisane do id postaci.

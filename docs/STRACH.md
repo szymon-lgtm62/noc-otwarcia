@@ -1,69 +1,86 @@
 # Jak budować grozę w Nocy Otwarcia
 
-Cel: gracz ma się bać naprawdę, nie podskakiwać co minutę. Każdą scenę i każdy straszak sprawdzamy z tą listą.
+Cel: gracz ma się bać naprawdę, nie podskakiwać co minutę. Każdą scenę (`SCENY.md`) sprawdzamy z tą listą.
+Kierunek z `SCENARIUSZ-ROBOCZY.md` [ustalone]: groza **z gustem i subtelnie**, narastająca stopniowo: **cisza → dźwięk → szarpnięcie → coś się dzieje → dopiero potem lalki**.
 
 ## Zasada główna: lęk jest straszniejszy niż szok
 
-Najmocniej działa **oczekiwanie** na coś złego, a nie samo pojawienie się potwora. Klaun, który stoi i może się ruszyć, jest straszniejszy niż klaun, który biegnie. Gdy gracz za często i za długo widzi zagrożenie, przyzwyczaja się i przestaje się bać. Dlatego klauny prawie się nie ruszają, a ich „ruch” widać tylko w skutkach.
+Najmocniej działa **oczekiwanie** na coś złego, a nie samo pojawienie się zagrożenia. Lalka, która stoi i może zrobić wszystko, jest straszniejsza niż lalka, która biegnie. Gdy gracz za często i za długo widzi zagrożenie, przyzwyczaja się. Dlatego lalki stoją, a ich „życie” widać w skutkach: puszczony balon, obrócona głowa, nowe miejsce na kamerze.
 
 ## 12 zasad
 
 ### 1. Najpierw normalność
-Prolog (biuro, kawa, papieros, szef, ulica z kioskiem) jest celowo zwyczajny i trochę nudny. Gracz potrzebuje „normalnego świata”, żeby poczuć, kiedy coś przestaje być normalne. Bez prologu hotel byłby tylko kolejną ciemną planszą.
+Prolog (biuro, kawa, papieros, radio o roku 2000, szef, ulica) jest celowo zwyczajny. Na wejściu do hotelu ekipa żartuje, nikt nie wierzy, drzwi zostają otwarte. Gracz potrzebuje „normalnego świata”, żeby poczuć, kiedy przestaje być normalnie.
 
 ### 2. Przywiązanie do ludzi
-Ekipę **wybierasz sam** i czytasz ich teczki: dziecko, kredyt, ulubiony żart. Na ulicy i w busie rozmawiają ze sobą zwyczajnie. Kiedy ktoś znika, gracz traci kogoś, kogo sam zabrał, a nie „NPC nr 2”. Do tego poczucie winy: „to ja go wybrałem, to ja go wysłałem”.
+Ekipę **wybierasz sam** i czytasz ich teczki: dziecko, nałóg, chora matka. W marszu ulicą rozmawiasz z nimi i odpowiadasz. Kiedy ktoś znika, gracz traci kogoś, kogo sam zabrał i sam gdzieś wysłał (przydział kamer). Postacie są ludzkie, bez cukierkowości (`POSTACIE.md`).
 
 ### 3. Fałszywe bezpieczeństwo
-Najpierw dajemy graczowi bezpieczne miejsce (recepcja z Markiem, bus z Ewą, monitor), a w Akcie II mu je odbieramy: bus jest pusty, monitor pokazuje recepcję bez Marka. Utrata bezpiecznego miejsca boli bardziej niż nowy potwór.
+Baza z monitorami i {BAZA} w drzwiach to bezpieczne miejsce. Właśnie tam, przy monitorach, znika ostatnia osoba (scena 27). Drzwi główne otwarte przy wejściu, zamknięte, gdy chcemy wyjść.
 
 ### 4. Zasady, które się uczysz, a potem pękają
-Akt I uczy: „patrzę = klaun stoi”. Akt II łamie to: „patrzenie już nie wystarcza, tylko kamera”. Gracz, który poczuł się pewnie, nagle znów jest bezbronny. Złamanie zasady pokazujemy raz, wyraźnie, i nigdy jej nie wyjaśniamy do końca.
+- „Wyjście jest za plecami” → drzwi zamknięte, okno zabite deskami.
+- „Kamery pokazują, że nic tu nie ma” → kamery pokazują to, czego nikt nie widział.
+- „Płaczącemu dziecku trzeba pomóc” → płacz to pułapka. A raz płacz jest prawdziwy.
+- „Lalki to tylko lalki” → balon unosi się pod sufitem.
+Złamanie zasady pokazujemy raz, wyraźnie, i nigdy jej nie wyjaśniamy do końca.
 
-### 5. Odbieranie kontroli i zasobów po kawałku
-Latarka → tylko noktowizja → bateria na końcu → kamery statyczne gasną jedna po drugiej → ekipa znika → radio kłamie. Każda strata to nowy poziom bezbronności. Nigdy nie zabieramy wszystkiego naraz.
+### 5. Odbieranie po kawałku
+Wyjście → okno → drzwi ewakuacyjne → zaufanie w ekipie → pierwsza osoba → kamera w piwnicy gaśnie → druga osoba → ostatnia osoba. Każda strata to nowy poziom bezbronności. Nigdy nie zabieramy wszystkiego naraz. Latarka zostaje do końca (ustalone): może mrugnąć, nie może zniknąć.
 
 ### 6. Dźwięk to połowa strachu
-- **Cisza jest narzędziem.** Większość gry nie ma muzyki, tylko otoczenie: wiatr, budynek, oddech, kroki.
-- Dźwięki **bez źródła**: kroki piętro wyżej, drapanie po drewnie za ścianą, pozytywka z pokoju, do którego nie da się wejść.
-- **Muzyka diegetyczna** (z wnętrza świata: pozytywka, orkiestra z gali, radio) zamiast filmowej. Gracz zastanawia się, kto ją puścił.
-- Niski, ledwo słyszalny pomruk, który narasta przed zdarzeniem. Gracz czuje niepokój, choć nie wie dlaczego.
-- Przestrzenność: dźwięk z tyłu, z lewej, z góry. Na ekranie startowym prosimy o słuchawki.
-- **Nagłą ciszę po hałasie** stosujemy celowo: wszystko milknie, nawet wiatr.
+- **Cisza jest narzędziem.** Większość gry bez muzyki: wiatr, budynek, rury, kapanie, oddech, kroki.
+- Dźwięki **bez źródła**: śmiech zza zamkniętych drzwi sali, drobne kroki po deskach strychu, śpiew w krótkofalówkach, gdy nikt nie nadaje.
+- **Muzyka diegetyczna:** karnawałowa muzyczka z sali, z daleka, zniekształcona. Gracz zastanawia się, kto ją puścił.
+- Przestrzenność: dźwięk z tyłu, z góry, zza ściany. Na ekranie startowym prosimy o słuchawki.
+- **Nagła cisza po hałasie** (po śpiewie w radiu, po upadku na strychu).
 
 ### 7. Ograniczony widok
-Mgła, latarka z wąskim stożkiem, wizjer kamery, który zasłania brzegi. **Papierowa mapa zasłania widok, gdy ją trzymasz.** To celowe: każde spojrzenie na mapę to chwila bezbronności, a po jej opuszczeniu coś może być inaczej (raz, dwa razy, nie częściej).
+Mgła, latarka z wąskim stożkiem, niska rozdzielczość, ciemne kąty. Złoto błyszczy w latarce, reszta tonie w ciemności. Monitor pokazuje tylko 4 wycinki hotelu, i to szarpane (1 kl./s).
 
 ### 8. Rzeczy na krawędzi
-Najlepsze straszaki dzieją się tam, gdzie gracz nie patrzy: w rogu kadru kamery statycznej, w głębi korytarza, w odbiciu w lustrze, na monitorze. Gracz ma zauważyć coś sam i nie być pewnym, czy mu się nie wydawało. Nie podświetlamy, nie podpowiadamy.
+Najlepsze rzeczy dzieją się tam, gdzie gracz nie patrzy: w rogu kadru kamery, w głębi korytarza na K3, na drugim planie, gdy gracz czyta gazetę, za plecami na scenie. Klamka na K2 rusza się, a nikt o tym nie mówi. Gracz ma zauważyć sam i nie być pewnym, czy mu się nie wydawało. Nie podświetlamy, nie podpowiadamy.
 
 ### 9. To samo miejsce, mała zmiana
-Przez hol przechodzisz wiele razy. Za każdym razem coś jest inaczej: obrócony manekin, otwarte drzwi, inna godzina na zegarze, nowy wpis w księdze gości. Znajome miejsce, które się zmienia, niepokoi bardziej niż nowe.
+Przez hol i bazę przechodzisz wiele razy. Za każdym razem coś jest inaczej: uchylone drzwi na K3, gazeta, której wcześniej nie było, okno zabite deskami, lalka w holu. Znajome miejsce, które się zmienia, niepokoi bardziej niż nowe.
 
 ### 10. Rytm fal
-Spokój → podejrzenie → niepokój → szczyt → ulga → spokój (ale niższy niż poprzedni). Po mocnym momencie dajemy 60–90 s ulgi (rozmowa ekipy przez radio, znalezienie baterii), a każda następna fala startuje z wyższego poziomu napięcia. Jumpscare'ów jest najwyżej 4–5 na całą grę, każdy w zasłużonym miejscu.
+Spokój → podejrzenie → niepokój → szczyt → ulga → spokój (niższy niż poprzedni). Po mocnym momencie 60–90 s ulgi (rozmowa ekipy, powrót do bazy). Jumpscare'ów najwyżej 4–5 na całą grę (np. twarz lalki przed kamerą w piwnicy), każdy w zasłużonym miejscu.
 
 ### 11. Śmierć rzadko, konsekwencje często
-Częsta śmierć zabija strach, bo zamienia go w irytację i powtarzanie. Zamiast tego: utrata członka ekipy, baterii, kamery, przejścia. Śmierć zostawiamy na finał i najpoważniejsze błędy. Po śmierci wracamy niedaleko, bez długiego powtarzania.
+Częsta śmierć zamienia strach w irytację. Zamiast niej: utrata członka ekipy, zaufania, wyjścia, kamery. [otwarte] Czy gracz w ogóle może zginąć (`DO-DECYZJI.md`).
 
 ### 12. Gra zna gracza
-Na początku gracz wpisuje swoje imię (kierownik działu). Szef zwraca się po nazwisku, ekipa mówi po imieniu, a w Akcie II **w hotelowej księdze gości jest wpis z tym imieniem i datą 31.12.1989**. Osobiste szczegóły działają mocniej niż każdy potwór. Do tego decyzje z rozmowy z szefem wracają w hotelu („Szkoda prądu. Przecież chciałeś podwyżkę”).
+Decyzje wracają: wybór przy płocie (krew na klamce, zastawiona dziura), kłamstwo wobec lękliwego („nic nie widziałem”), to, czy uwierzyłeś postaci 2, odpowiedzi szefowi. [otwarte] Imię wpisane przez gracza na kartce przy pustym krześle w sali balowej.
+
+## Lalki: jak straszą
+- **Bezruch i skutki zamiast ruchu.** Nigdy nie widać, jak lalka się rusza (na razie stoją).
+- **Stroje to dzieci.** Ta sama czarownica na zdjęciu w gazecie i w sali balowej. Najbardziej gorzki strój: strażak.
+- **Rozpacz kontra zagrożenie.** Płacz wabi; pomoc kończy się śmiechem i czymś złym. Gracz waha się za każdym razem.
+- **Zwrócone w stronę gracza albo kamery**, jakby wiedziały, że ktoś patrzy.
+- **Ofiar nie pokazujemy wprost.** Mówi się o nich, widać ślady (kurtki w szatni, plecaki, puste pokrowce).
+- Dziecku z ekipy nigdy nie dzieje się krzywda na ekranie.
+
+## Kamery: jak straszą
+- Pierwszy niepokój jest na monitorze, nie w świecie (drzwi na K3).
+- Przewijanie: odpowiedź na „co się stało?” jest gorsza niż niewiedza (popchnięcie, ręka w dole klatki).
+- Kamera, która gaśnie, to utrata oczu. Kamera obrócona na lalkę to znak, że coś wie, że patrzymy.
 
 ## Specyfika telefonu
-- Ekran startowy: **„Zagraj w ciemnym pokoju, w słuchawkach”** + kalibracja jasności (ustaw tak, żeby znak był ledwo widoczny).
-- Telefon jest blisko twarzy, a dźwięk w słuchawkach jest intymny: szept „z tyłu głowy” działa mocniej niż na komputerze.
-- Wibracja przy mocnych momentach (na Androidzie; na iPhonie przeglądarka jej nie obsługuje).
-- Sesje 10–20 minut kończą się w napięciu albo tuż po ulsze. Zapis nigdy w środku szczytu.
+- Ekran startowy: **„Zagraj w ciemnym pokoju, w słuchawkach”** + kalibracja jasności.
+- Telefon blisko twarzy i dźwięk w słuchawkach są intymne: szept i chichot „za plecami” działają mocniej niż na komputerze.
+- Wibracja przy mocnych momentach (Android; na iPhonie przeglądarka jej nie obsługuje).
+- Zapis nigdy w środku szczytu.
 
 ## Czego unikamy
-- Jumpscare co minutę i głośnych dźwięków bez powodu.
-- Pokazywania klauna w ruchu i z bliska przez długi czas.
-- Ciemności tak dużej, że gracz nic nie widzi i się irytuje (ciemno, ale czytelnie).
-- Krwi i flaków zamiast niepokoju. Groza ma być w niedopowiedzeniu.
-- Zbyt dokładnego wyjaśnienia tajemnicy na końcu.
+- Jumpscare'ów co minutę i głośnych dźwięków bez powodu.
+- Pokazywania lalki w ruchu i z bliska przez długi czas (wyjątek: twarz lalki przed kamerą K4, raz).
+- Ciemności tak dużej, że gracz nic nie widzi (ciemno, ale czytelnie).
+- Krwi i flaków. Ślad krwi na klatce to jedyna krew, i to dlatego działa.
+- Zbyt dokładnego wyjaśnienia tajemnicy.
 
-## Prolog: jak już tam budujemy napięcie
-- **Biuro:** wszystko zwyczajne, tylko jeden szczegół jest nie tak. Radio nagle traci zasięg dokładnie wtedy, gdy spiker ma podać nazwiska zaginionych, a szef mówi o zaginionym operatorze trochę za cicho. Za oknem zmierzch w timelapsie: z każdą minutą rozmowy jest ciemniej.
-- **Komputer z teczkami:** jeden kandydat ma w teczce dopisek długopisem „nie bierz go tam”. Gracz nie wie, kto to napisał.
-- **Ulica:** pies przestaje szczekać, gdy przechodzisz. Latarnie gasną za tobą jedna po drugiej, gdy zbliżasz się do hotelu. W oknie bloku ktoś stoi i patrzy, a przy drugim spojrzeniu okno jest puste.
-- **Brama hotelu:** cała ekipa milknie. Pierwszy raz w grze słychać tylko wiatr.
+## Prolog: jak już tam budujemy napięcie [propozycja]
+- **Biuro:** wszystko zwyczajne, jeden szczegół nie tak: radio traci zasięg, gdy spiker ma podać liczbę ofiar; szef mówi o hotelu trochę za cicho. Za oknem zmierzch w timelapsie: z każdą minutą rozmowy jest ciemniej.
+- **Komputer z teczkami:** na jednej teczce dopisek długopisem „nie bierz jej tam”. Nikt nie wie, kto to napisał.
+- **Ulica:** pies przestaje szczekać, gdy przechodzicie. Latarnie gasną za wami jedna po drugiej. W oknie bloku ktoś stoi, a przy drugim spojrzeniu okno jest puste.
+- **Płot:** cała ekipa milknie. Pierwszy raz w grze słychać tylko wiatr.

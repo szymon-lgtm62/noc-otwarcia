@@ -1,5 +1,7 @@
 # Raport stanu projektu „Noc Otwarcia”
 
+> **Uwaga (11.12.2026):** raport historyczny, opisuje wersję v0.4 i poprzedni kierunek gry. Aktualny kierunek: `SCENARIUSZ-ROBOCZY.md`, plan zmian w kodzie: `PLAN-PRZEBUDOWY.md`. Wnioski techniczne (wydajność, iOS, jakość kodu) nadal obowiązują.
+
 Data: 10.12.2026 · Wersja: **v0.4 „Reportaż”** (commit `0ae3bdc`, tagi v0.1–v0.4) · Gra: https://szymon-lgtm62.github.io/noc-otwarcia/
 
 Podstawa raportu: pełne `npm run check` uruchomione dziś na `main` (**59 z 59 asercji OK, 0 błędów konsoli**), wszystkie 34 zrzuty ekranu przejrzane ręcznie, przeczytane `CLAUDE.md`, wszystkie `docs/` i cały kod. Tam, gdzie czegoś nie da się sprawdzić bez telefonu, piszę to wprost.
