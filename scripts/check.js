@@ -4,7 +4,7 @@
 // Each stage adds its own assertions.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 
 const server = await preview({ preview: { port: 4173 } });
@@ -406,6 +406,27 @@ await phone.evaluate(() => window.__game.action('notes'));
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
+
+// ---------- A1: one game clock (stops in the pause) ----------
+{
+  const before = await phone.evaluate(() => {
+    const G = window.__game;
+    G.debugPanel(false);
+    G.showSubtitle('test napisu', 3);
+    G.silence(3);
+    G.action('pause');
+    return { clock: G.camcorder.clock, time: G.flags.time, state: G.state };
+  });
+  await phone.waitForTimeout(4000); // real time passes, game time must not
+  const paused = await phone.evaluate(() => ({ sub: window.__game.subtitle, clock: window.__game.camcorder.clock, time: window.__game.flags.time, silent: window.__game.silent }));
+  ok(before.state === 'paused' && paused.sub === 'test napisu', 'in the pause a subtitle does not disappear');
+  ok(paused.clock === before.clock && paused.time === before.time, 'in the pause the game clock stands still');
+  await phone.tap('#pause [data-go="resume"]');
+  const after = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(3.5); G.pause(false); return { sub: G.subtitle, state: G.state }; });
+  ok(after.state === 'play' && after.sub === '', 'after the pause the subtitle goes away on game time');
+  const timers = readdirSync('src').filter((n) => n.endsWith('.js')).flatMap((n) => (readFileSync('src/' + n, 'utf8').match(/set(Timeout|Interval)\(/g) || []).map(() => n));
+  ok(timers.every((n) => n === 'audio.js' || n === 'ui.js') && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
+}
 
 // ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
 {

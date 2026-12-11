@@ -1,5 +1,6 @@
 import { PL } from './content/pl.js';
 import { SLOTS, slotInfo, saveSettings } from './save.js';
+import { later, cancel } from './clock.js';
 
 // VCR-style screens: start menu with 3 cassettes, brightness calibration, settings, pause, ending.
 const symbolSvg = `<svg class="symbol" viewBox="0 0 40 48"><ellipse cx="20" cy="26" rx="13" ry="16" fill="currentColor"/><path d="M13 22l2.5-5 2.5 5-2.5 5zM22 22l2.5-5 2.5 5-2.5 5z" fill="#000"/><path d="M13 33q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/><path d="M10 12l10-12 10 12z" fill="currentColor"/></svg>`;
@@ -109,17 +110,17 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   });
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
-  let subT = 0, msgT = 0;
+  let subT = null, msgT = null;
   return {
     subtitle(text, seconds = 3) {
       subs.textContent = text;
-      clearTimeout(subT);
-      if (text) subT = setTimeout(() => (subs.textContent = ''), seconds * 1000);
+      cancel(subT);
+      if (text) subT = later(seconds, () => (subs.textContent = ''));
     },
     message(text, seconds = 3) {
       msg.textContent = text;
-      clearTimeout(msgT);
-      msgT = setTimeout(() => (msg.textContent = ''), seconds * 1000);
+      cancel(msgT);
+      msgT = later(seconds, () => (msg.textContent = ''));
     },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },

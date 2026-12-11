@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { later } from './clock.js';
 
 // All sound is synthesised with Web Audio (no files, no licences).
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
@@ -350,7 +351,7 @@ export function createAudio(camera, scene) {
     silence(seconds) {
       silentUntil = now() + seconds;
       setAmb(0, 0.15);
-      setTimeout(() => setAmb(ambLevel * T.audio.ambience, 8), seconds * 1000);
+      later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
     creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,

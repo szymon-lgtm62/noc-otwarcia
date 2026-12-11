@@ -15,6 +15,7 @@ import { createRadio } from './radio.js';
 import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings } from './save.js';
 import { createDebug } from './debug.js';
+import { later, tick as clockTick } from './clock.js';
 import groundMap from './levels/ground.txt?raw';
 
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -54,7 +55,7 @@ const events = createEvents({
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
@@ -121,7 +122,7 @@ function begin() {
   game.state = 'play';
   for (const id of ['buttons', 'top']) document.getElementById(id).hidden = false;
   hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
-  setTimeout(() => hint.classList.add('hide'), 8000);
+  later(8, () => hint.classList.add('hide'));
 }
 createMenu({
   settings, onSettings: applySettings,
@@ -159,7 +160,8 @@ document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug,
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
 function update(dt, inp) {
-  if (game.state !== 'play') return; // menu or end screen: nothing moves
+  if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
+  clockTick(dt);
   player.update(dt, inp);
   // the camera's final view for this frame (zoom, shake)
   const cs = camcorder.state;
