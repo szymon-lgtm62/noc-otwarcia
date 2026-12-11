@@ -56,6 +56,8 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 ### Fundament
 
 #### v0.5 · Sprzątanie i rdzeń scen
+> Część sprzątająca jest wydzielona jako **etap A1 „Porządki”** (`ETAP-PORZADKI.md`). Różnice: ręczna kamera tymczasowo zostaje (bez baterii), stare kasety są migrowane (`DECYZJE.md`, 11.12.2026).
+
 - Usunąć kamerę w ręku, baterie, notes z ujęciami, ruch klaunów i atak (sekcja 2). Latarka zawsze świeci.
 - Wspólny zegar gry z kolejką akcji (koniec z `setTimeout` w logice).
 - System scenek z wyborami jako dane + flagi + autozapis na początku sceny. Interakcja „ręka”.

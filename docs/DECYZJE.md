@@ -2,6 +2,20 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 11.12.2026 (etap A1 „Porządki”: przygotowanie)
+
+**Ręczna kamera (REC, noktowizja, ujęcia, notes) tymczasowo zostaje, bez baterii i bez limitu noktowizji.** Decyzja tymczasowa, **do potwierdzenia przez Szymona**.
+Dlaczego: scenariusz zakłada tylko kamery statyczne, ale na ręcznej kamerze stoją dziś ujęcia, koniec Aktu I i zapis. Usunięcie jej w etapie sprzątania zostawiłoby grę bez celu do czasu monitora kamer.
+Jak cofnąć: usunąć `src/camera-rec.js`, `src/shots.js` i przyciski 🎥 REC NV 📓 (`PLAN-PRZEBUDOWY.md` rozdz. 2). Najpóźniej razem z monitorem kamer.
+
+**Stare kasety (zapis v1) są migrowane do v2, a nie zerowane.** Zmiana względem `PLAN-PRZEBUDOWY.md` rozdz. 1. Dlaczego: Szymon prosił, żeby stare kasety się wczytywały.
+
+**Logika „widziany / niewidziany” znika razem z ruchem klaunów.** Lalki stoją, więc nic jej nie potrzebuje. Wróci w etapie lalek, jeśli zapadnie decyzja `DO-DECYZJI.md` nr 11 (kod w historii gita: `src/clowns.js`).
+
+**Lalki-zastępniki: jeden prosty model, jeden `InstancedMesh`, 26 sztuk w miejscach klaunów.** Prawdziwe modele i stroje: etap lalek.
+
+**Limit klatek: 30 na dotyku, 60 na komputerze** (`T.fpsCap`). Jak cofnąć: zmienić liczby w `tuning.js`.
+
 ## 11.12.2026 (dokumentacja: nowy kierunek)
 
 **Źródłem prawdy jest `docs/SCENARIUSZ-ROBOCZY.md`; reszta dokumentów została do niego dopasowana.** Starsze wpisy niżej dotyczą poprzedniego kierunku i są historią.
