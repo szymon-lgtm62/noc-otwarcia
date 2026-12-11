@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 2;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 3;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 const read = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : copy(memory[k]); } catch { return copy(memory[k]); } };
@@ -19,6 +19,10 @@ function migrate(s) {
     flags.leftBallroom = !!bombelAwake; // the radio line that replaced Bombel waking up
     const radio = (data.radio || []).map((b) => (b === 'bombelAwake' ? 'footsteps' : b));
     s = { ...s, version: 2, data: { ...data, cam, flags, radio } };
+  }
+  if (s.version === 2) { // A2: every module saves its own part; scenes are new
+    const { flags = {}, scares = [], ballroomOpen, ...data } = s.data;
+    s = { ...s, version: 3, data: { ...data, events: { flags, scares }, level: { ballroomOpen: !!ballroomOpen }, scenes: { flags: { entrance: flags.entrance === 'done' }, done: [], current: null } } };
   }
   return s.version === VERSION ? s : null;
 }

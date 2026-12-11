@@ -80,6 +80,14 @@ export const T = {
     seconds: 3,           // seconds of recording a target to get the shot
     centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
   },
+  // Scenes (docs/ETAP-SCENY.md)
+  scenes: {
+    lineMin: 2.5,         // seconds every scene line stays on screen at least…
+    perChar: 0.065,       // …plus this per character
+    lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back
+    lookTurn: 0.12,       // how fast the view turns there (seconds; about 3× this to arrive)
+    handDistance: 2.2,    // metres: the ✋ button shows this close to its spot (and only when you face it)
+  },
   radio: {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)

@@ -184,6 +184,13 @@ export function loadLevel(text, scene) {
     group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); });
     for (const m of [wallMat, floorMat]) { m.map.dispose(); m.emissiveMap.dispose(); m.dispose(); }
   };
+  // Saving: whether the ballroom doors are open
+  const gd = map.grandDoor;
+  map.save = () => ({ ballroomOpen: !!gd?.open });
+  map.load = (d) => {
+    if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
+    if (gd && !d.ballroomOpen) gd.close();
+  };
   return map;
 }
 

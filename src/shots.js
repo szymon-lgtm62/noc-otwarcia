@@ -52,7 +52,8 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
     get counts() { return { main: `${LIST.filter((s) => done[s.id] !== undefined).length}/${LIST.length}` }; },
     openedAt: 0,
     toggleNotes(on = panel.hidden) { panel.hidden = !on; if (on) { render(); api.openedAt = performance.now(); } },
-    restore(d) { Object.keys(done).forEach((k) => delete done[k]); Object.assign(done, d); render(); },
+    save: () => ({ ...done }),
+    load(d) { Object.keys(done).forEach((k) => delete done[k]); Object.assign(done, d); render(); },
     onShot: null,
     update(dt) {
       const cs = camcorder.state;

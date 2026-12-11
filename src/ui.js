@@ -99,7 +99,7 @@ function bindSettings(root, settings, onSettings) {
 }
 
 // In-game overlays: subtitles, short messages, pause menu, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu }) {
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onChoose, onHand }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('cam-msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
@@ -116,9 +116,19 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;
+  const choices = document.getElementById('choices');
+  // a choice counts when the finger is lifted on the same button (not on click: phones send no click
+  // while the other thumb holds the joystick); sliding off the button cancels it
+  choices.addEventListener('pointerup', (e) => {
+    const b = e.target.closest('button');
+    if (b && document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === b) b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
+  });
   return {
-    subtitle(text, seconds = 3) {
-      subs.textContent = text;
+    // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
+    subtitle(text, seconds = 3, who) {
+      const name = document.createElement('b');
+      name.textContent = who ? who + ': ' : '';
+      subs.replaceChildren(name, text);
       cancel(subT);
       if (text) subT = later(seconds, () => (subs.textContent = ''));
     },
@@ -126,6 +136,16 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       msg.textContent = text;
       cancel(msgT);
       msgT = later(seconds, () => (msg.textContent = ''));
+    },
+    // Scene choices: big buttons with the number key for the keyboard; null hides them
+    choices(list, radio) {
+      choices.hidden = !list;
+      choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
+    },
+    // The ✋ button (same place as the choices: they never show at once); null hides it
+    hand(label) {
+      choices.hidden = !label;
+      choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },

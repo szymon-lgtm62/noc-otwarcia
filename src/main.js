@@ -12,10 +12,11 @@ import { createEvents } from './events.js';
 import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
+import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings } from './save.js';
 import { createDebug } from './debug.js';
-import { later, tick as clockTick } from './clock.js';
+import { later, tick as clockTick, clear as clearClock } from './clock.js';
 import groundMap from './levels/ground.txt?raw';
 
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -44,45 +45,34 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 const radio = createRadio({ audio, hud, settings });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
-  ui: { checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
+const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 3)
 function snapshot() {
-  const p = player.state, c = camcorder.state;
-  return {
-    player: { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch },
-    cam: { tape: c.tape, clock: c.clock },
-    shots: { ...shots.done },
-    flags: JSON.parse(JSON.stringify(events.flags)),
-    scares: events.scaresDone,
-    radio: [...radio.played],
-    ballroomOpen: !!level.grandDoor?.open,
-  };
+  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save() };
 }
 function restore(d) {
-  const door = level.entrance, gd = level.grandDoor;
-  player.teleport(d.player.x, d.player.z, d.player.yaw, d.player.pitch);
-  Object.assign(camcorder.state, d.cam, { raised: false, rec: false, nv: false, glitch: 0.6 });
-  camcorder.refresh();
-  shots.restore(d.shots);
-  events.restore(d.flags, d.scares);
-  radio.restore(d.radio);
-  if (door && d.flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
-  if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
-  if (gd && !d.ballroomOpen) gd.close();
-  vhs.blackout.value = 0;
+  player.load(d.player);
+  camcorder.load(d.cam);
+  shots.load(d.shots);
+  scenes.load(d.scenes); // before events: events may set a scene flag while loading
+  events.load(d.events);
+  radio.load(d.radio);
+  level.load(d.level);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
   Object.assign(fx, { flicker: 0, shake: 0 });
@@ -105,6 +95,7 @@ const showDebug = () => {
 const actions = {
   camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
   radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
+  hand: () => scenes.useHand(), choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
 };
 game.actions = actions;
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
@@ -127,6 +118,7 @@ function begin() {
 function loadSlot(slot) {
   game.slot = slot;
   const d = readSlot(slot);
+  clearClock(); // nothing planned before loading may still happen
   begin();
   if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
   else lastSave = d;
@@ -209,6 +201,7 @@ function update(dt, inp) {
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
+  scenes.update();
   shots.update(dt);
   audio.update(dt);
 
@@ -227,6 +220,7 @@ function update(dt, inp) {
 // Rewind = load the last save of this cassette
 function rewind() {
   const d = readSlot(game.slot) || lastSave;
+  clearClock();
   game.state = 'play';
   if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu
 }

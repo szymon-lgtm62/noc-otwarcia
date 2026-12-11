@@ -49,7 +49,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
       }],
       [E.silenceAt, () => audio.silence(E.silenceLength)],
-      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; strong(); ui.checkpoint(); radio.say('afterEntrance'); }],
+      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); ui.checkpoint(); radio.say('afterEntrance'); }],
     ];
   }
 
@@ -66,14 +66,16 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
   return {
     flags,
     zoneOf,
-    // for saving: which scares already happened
-    get scaresDone() { return scares.filter((x) => x.done).map((x) => x.id); },
-    restore(f, done) {
+    // Saving: flags of the old scripted moments and which scares already happened
+    save: () => ({ flags: JSON.parse(JSON.stringify(flags)), scares: scares.filter((x) => x.done).map((x) => x.id) }),
+    load({ flags: f, scares: done }) {
       Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
-      if (flags.entrance === 'running') { flags.entrance = 'done'; radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
+      if (flags.entrance === 'running') { flags.entrance = 'done'; ui.flag('entrance', true); radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
       lastYaw = null;
+      // after the entrance scene the door stays shut (the scene itself is not replayed)
+      if (door && flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
     },
     trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },
@@ -103,13 +105,15 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       // turning around (in the hall); a big jump in one frame is a teleport/rewind, not a turn
       if (lastYaw !== null) {
         let d = Math.atan2(Math.sin(p.yaw - lastYaw), Math.cos(p.yaw - lastYaw));
-        if (Math.abs(d) > 1 || here !== HALL) { d = 0; turnAcc = 0; }
+        if (Math.abs(d) > 1 || here !== HALL || ui.looking()) { d = 0; turnAcc = 0; } // a scene turning your view is not you turning
         turnAcc += d;
         turnWin += dt;
         if (Math.abs(turnAcc) > 2.6) { flags.turns++; turnAcc = 0; turnWin = 0; }
         if (turnWin > 1.5) { turnAcc = 0; turnWin = 0; }
       }
       lastYaw = p.yaw;
+
+      if (ui.sceneBusy()) return; // a scene is on: no radio beats, small talk or scares until it ends
 
       // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
       if (here === BALLROOM && !flags.ballroomVisited) { flags.ballroomVisited = true; radio.say('ballroomEnter'); }

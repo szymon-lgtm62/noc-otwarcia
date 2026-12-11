@@ -9,7 +9,7 @@ const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = `
 uniform sampler2D tScene;
 uniform vec2 res;
-uniform float time, strength, disturbance, nv, gamma, blackout;
+uniform float time, strength, disturbance, nv, gamma;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -34,7 +34,7 @@ void main() {
   c *= 0.92 + 0.08 * mod(gl_FragCoord.y, 2.0);           // scanlines
   vec2 q = vUv - 0.5;
   c *= 1.0 - dot(q, q) * 1.2;                            // vignette
-  gl_FragColor = vec4(c * (1.0 - blackout), 1.0);
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 export function createRenderer(camera) {
@@ -51,7 +51,7 @@ export function createRenderer(camera) {
   target.texture.colorSpace = THREE.SRGBColorSpace; // 8-bit sRGB storage: no banding in the dark
   const uniforms = {
     tScene: { value: target.texture }, res: { value: new THREE.Vector2() }, time: { value: 0 },
-    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, blackout: { value: 0 },
+    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness },
   };
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false }));
   post.frustumCulled = false;
@@ -71,7 +71,7 @@ export function createRenderer(camera) {
 
   return {
     renderer,
-    vhs: uniforms, // strength, disturbance, nv, gamma, blackout: set from the game
+    vhs: uniforms, // strength, disturbance, nv, gamma: set from the game
     render(scene, t) {
       renderer.info.reset();
       renderer.setRenderTarget(target);

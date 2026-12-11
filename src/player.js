@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // angle to -π..π
 
 // Player = circle on the tile grid. Moves, slides along walls, carries the flashlight.
 export function createPlayer(camera, level, scene) {
@@ -51,7 +52,21 @@ export function createPlayer(camera, level, scene) {
     light.target.position.copy(light.position).addScaledVector(aim, 5);
   }
 
+  // "Look at" from a scene: turn the view to a spot for a moment (≤ T.scenes.lookMax), then control comes back
+  let look = null;
+  function lookAt(s, seconds) {
+    const dx = s.x - p.x, dz = s.z - p.z;
+    look = { t: Math.min(seconds, T.scenes.lookMax), yaw: p.yaw + wrap(Math.atan2(-dx, -dz) - p.yaw), pitch: clamp(Math.atan2((s.y ?? T.eyeHeight) - T.eyeHeight, Math.hypot(dx, dz)), -T.pitchLimit, T.pitchLimit) };
+  }
+
   function update(dt, input) {
+    if (look) {
+      const k = 1 - Math.exp(-dt / T.scenes.lookTurn);
+      p.yaw += (look.yaw - p.yaw) * k;
+      p.pitch += (look.pitch - p.pitch) * k;
+      if ((look.t -= dt) <= 0) look = null;
+      input = { ...input, lookX: 0, lookY: 0, moveX: 0, moveY: 0 };
+    }
     p.yaw -= input.lookX;
     p.pitch = clamp(p.pitch - input.lookY, -T.pitchLimit, T.pitchLimit);
 
@@ -78,10 +93,11 @@ export function createPlayer(camera, level, scene) {
 
   function teleport(x, z, yaw = p.yaw, pitch = 0) {
     Object.assign(p, { x, z, yaw, pitch, vx: 0, vz: 0 });
+    look = null;
     collide();
     updateCamera(0, true);
   }
   teleport(p.x, p.z, p.yaw);
 
-  return { state: p, light, update, teleport };
+  return { state: p, light, update, teleport, lookAt, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch }), load: (d) => teleport(d.x, d.z, d.yaw, d.pitch) };
 }

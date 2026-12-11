@@ -139,6 +139,17 @@ export function createAudio(camera, scene) {
     }
   }
 
+  // Three slow knocks on wood from behind a door
+  function knock(pos) {
+    const t = now(), spot = place(pool[poolIndex++ % pool.length], pos);
+    for (const dt of [0, 0.9, 1.8]) {
+      const n = noise(false), g = gain(0);
+      env(g, t + dt, 0.002, 1.1, 0.12);
+      play(chain(n, filter('lowpass', 380), g), pos, 0.9, spot);
+      n.start(t + dt, rnd(0, 1.5), 0.2);
+    }
+  }
+
   // Old waltz from a gramophone: our own melody, filtered to a narrow band with crackle
   const midi = (m) => 440 * 2 ** ((m - 69) / 12);
   const WALTZ = { // 8 bars of 3/4: chord roots and melody [note, beats]
@@ -348,7 +359,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    creak, step, slam, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
+    creak, step, slam, knock, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

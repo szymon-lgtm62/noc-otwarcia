@@ -1,0 +1,119 @@
+import { T } from './tuning.js';
+import { PL } from './content/pl.js';
+import { SCENES, SPOTS } from './content/scenes.js';
+import { later } from './clock.js';
+
+// Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
+// A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
+// Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button.
+// Scenes start only when the radio is quiet. Spots (SPOTS in content/scenes.js) are named points on the map.
+// Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
+export const SOUNDS = {
+  music: (audio, p) => audio.music({ ...p, y: 1.6 }, 8),
+  scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, z: p.z + 0.8 }, { x: p.x + 1.5, z: p.z + 0.8 }, 4),
+  bell: (audio, p) => audio.bell(p),
+  knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
+};
+
+export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) {
+  const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+  let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
+  const done = new Set(), flags = {};
+  const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
+  const spot = (at) => (at === 'player' ? player.state : SPOTS[at]);
+  const dist = (at) => Math.hypot(SPOTS[at].x - player.state.x, SPOTS[at].z - player.state.z);
+  const fires = (t) => {
+    const p = player.state;
+    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after));
+  };
+  // ✋ shows only close to its spot and when you face it (±45°)
+  const reach = (h) => {
+    const s = SPOTS[h.hand], p = player.state, dx = s.x - p.x, dz = s.z - p.z;
+    return Math.hypot(dx, dz) < (h.distance || T.scenes.handDistance) && Math.cos(Math.atan2(-dx, -dz) - p.yaw) > Math.SQRT1_2;
+  };
+
+  const text = (key) => PL.scenes[current.id]?.[key] ?? key;
+
+  function say(st) { // subtitle "Name: text" (📻 = over the radio); returns how long it stays
+    const t = text(st.line), seconds = T.scenes.lineMin + t.length * T.scenes.perChar;
+    if (st.radio) { audio.radioCrackle(0.35); audio.radioVoice(seconds); }
+    hud.subtitle(t, seconds + 0.3, `${st.radio ? '📻 ' : ''}${PL.names[st.say] || st.say}`);
+    return seconds;
+  }
+
+  function run() { // do steps until one has to wait (a line, a pause, a choice)
+    while (current) {
+      const st = steps.shift();
+      if (!st) return finish(current.next);
+      if (st.if && !matches(st.if)) continue;
+      if (st.set) Object.assign(flags, st.set);
+      if (st.sound) SOUNDS[st.sound](audio, spot(st.at));
+      if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
+      if (st.hand) { hand = st; return; }
+      if (st.say) return later(say(st), run);
+      if (st.wait) return later(st.wait, run);
+      if (st.choose) { choice = st.choose; shown = null; hud.choices(api.choice, st.radio); return; }
+    }
+  }
+  function finish(next) {
+    Object.assign(flags, current.sets);
+    done.add(current.id);
+    current = choice = hand = shown = null;
+    hud.choices(null);
+    if (next) start(next);
+  }
+  function start(id) {
+    if (current) { if (!queue.includes(id)) queue.push(id); return; }
+    current = byId[id];
+    steps = [...current.steps];
+    checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
+    run();
+  }
+
+  const api = {
+    get busy() { return !!current || queue.length > 0; },
+    get current() { return current?.id || null; },
+    get choice() { return choice && choice.map((o) => PL.scenes[current.id]?.[o.text] ?? o.text); },
+    done,
+    flags,
+    start,
+    choose(i) { // pick option i of the open choice (UI, keys or debug)
+      const o = choice?.[i];
+      if (!o) return false;
+      choice = null;
+      hud.choices(null);
+      Object.assign(flags, o.set);
+      if (o.next) finish(o.next);
+      else { steps.unshift(...(o.then || [])); run(); }
+      return true;
+    },
+    // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
+    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || null }),
+    load(d) {
+      for (const k in flags) delete flags[k];
+      Object.assign(flags, d.flags);
+      done.clear();
+      d.done.forEach((id) => done.add(id));
+      current = choice = hand = offer = shown = null;
+      hud.choices(null);
+      steps = [];
+      queue = d.current ? [d.current] : [];
+    },
+    // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
+    useHand() { const o = offer; offer = null; o?.go(); return !!o; },
+    update() {
+      if (!current && !radio.busy) {
+        if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && fires(s.trigger)); if (s) queue.push(s.id); }
+        if (queue.length) start(queue.shift());
+      }
+      if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
+      else {
+        const s = !radio.busy && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
+        offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
+      }
+      const label = offer?.label || null;
+      if (!choice && label !== shown) { shown = label; hud.hand(label); }
+    },
+  };
+  return api;
+}
