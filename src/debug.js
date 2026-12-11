@@ -139,7 +139,6 @@ export function createDebug(game) {
       }
       return { ...player.state };
     },
-    pickups: () => level.pickups.map((b) => ({ ...b })),
     audioSpots: () => game.audio.spots(),
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height }),
     debugPanel: setVisible,

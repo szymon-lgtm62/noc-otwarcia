@@ -152,7 +152,7 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
 
       // #10 counting the audience through the recording camcorder
       const cs = camcorder.state;
-      if (here === BALLROOM && cs.raised && cs.rec && !cs.dead && lookingAt(level.audience.x, level.audience.z, 0.85)) countT += dt;
+      if (here === BALLROOM && cs.raised && cs.rec && lookingAt(level.audience.x, level.audience.z, 0.85)) countT += dt;
       else countT = 0;
       const n = clowns.audience;
       if (countT > S.countSeconds && (flags.counted.length === 0 || (flags.counted.length === 1 && n !== flags.counted[0]))) {
@@ -165,7 +165,6 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
 
       // ---------- the night goes on (in-game clock) ----------
       const clock = camcorder.state.clock, at = (h, m) => clock >= h * 3600 + m * 60;
-      if (cs.battery < T.camera.lowBattery && cs.raised) radio.say('lowBattery');
       if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
       if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
         flags.silence2340 = true;

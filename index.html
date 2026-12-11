@@ -25,8 +25,6 @@
     #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
     #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
     #cam-tc { position: absolute; right: 34px; top: 4px; }
-    #cam-bat { position: absolute; right: 34px; bottom: 4px; letter-spacing: -2px; }
-    #cam-bat.low { color: #f44; animation: blink .6s steps(2) infinite; }
     #cam-date { position: absolute; left: 34px; bottom: 4px; }
     #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
     #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
@@ -114,7 +112,7 @@
 </head>
 <body>
   <div id="cam" hidden><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
-    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div><div id="cam-bat"></div></div>
+    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
   <div id="cam-msg"></div>
   <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-notes">📓</button><button id="btn-pause">❚❚</button></div>

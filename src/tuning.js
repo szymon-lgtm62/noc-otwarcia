@@ -38,14 +38,10 @@ export const T = {
 
   // Camcorder
   camera: {
-    batterySeconds: 300,  // a full battery lasts this long while recording
-    nvDrain: 3,           // night vision drains 3× faster than recording (both at once = 4×)
-    lowBattery: 0.2,      // below this the picture gets noticeably worse
     fovRaised: 50,        // field of view through the viewfinder (zoom)
     nvAmbient: 6,         // night vision makes the dark this many times brighter
     clockStart: 21.5,     // in-game clock at the start (21:30)
     clockSpeed: 10,       // in-game seconds per real second
-    pickupDistance: 0.8,  // metres, walk this close to a battery to take it
   },
 
   // VHS picture

@@ -4,6 +4,7 @@
 // Each stage adds its own assertions.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { readFileSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 
 const server = await preview({ preview: { port: 4173 } });
@@ -182,7 +183,7 @@ const SPOTS = [
 ];
 for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, z, tx, tz);
 
-// ---------- v0.2: camcorder ----------
+// ---------- v0.2: camcorder (A1: no battery, no night vision limit) ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
@@ -190,21 +191,20 @@ for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, 
     G.action('camera');
     const raised = G.camcorder.raised;
     G.action('rec');
-    const b0 = G.camcorder.battery;
     G.tick(10);
-    const recDrop = b0 - G.camcorder.battery, tape = G.camcorder.tape;
-    G.action('rec');
+    const tape = G.camcorder.tape;
     G.action('nv');
-    const b1 = G.camcorder.battery;
-    G.tick(10);
-    const nvDrop = b1 - G.camcorder.battery;
-    G.action('nv');
-    return { raised, recDrop, nvDrop, tape };
+    G.tick(1200); // 20 minutes of game time recording with night vision
+    const c = G.camcorder;
+    G.action('nv'); G.action('rec');
+    return { raised, tape, long: c.raised && c.rec && c.nv && c.tape > 1200 };
   });
   ok(r.raised, 'camera raises');
-  ok(r.recDrop > 0 && Math.abs(r.recDrop - 10 / T.camera.batterySeconds) < 0.002, `battery drains while recording (-${(r.recDrop * 100).toFixed(1)}% in 10 s)`);
   ok(r.tape > 9.9, `tape counter runs while recording (${r.tape.toFixed(1)} s)`);
-  ok(r.nvDrop > r.recDrop * 2.5, `night vision drains faster (-${(r.nvDrop * 100).toFixed(1)}% in 10 s)`);
+  ok(r.long, 'no battery: recording with night vision for 20 min of game time keeps working');
+  const none = await phone.evaluate(() => ({ hud: !!document.getElementById('cam-bat'), api: 'pickups' in window.__game }));
+  ok(!none.hud && !none.api, 'no battery in the HUD or in the game');
+  ok(!readFileSync('src/levels/ground.txt', 'utf8').split(/\r?\n\r?\n/)[0].includes('+'), 'no battery (+) on the map');
   const low = await phone.evaluate(() => {
     const G = window.__game;
     G.action('rec'); G.action('nv');
@@ -220,33 +220,7 @@ await frames(phone, 4);
 await shot(phone, 'phone-14-viewfinder-rec', 19.5, 24.5, 27.5, 19.5);
 await phone.evaluate(() => window.__game.action('nv'));
 await shot(phone, 'phone-15-night-vision', 13.5, 24.5, 13.5, 16);
-{
-  const r = await phone.evaluate((secs) => {
-    const G = window.__game;
-    G.tick(secs);
-    const dead = G.camcorder.dead, rec = G.camcorder.rec;
-    const b = G.pickups()[0];
-    G.teleport(b.x, b.z + 0.5, 0);
-    G.tick(0.2);
-    return { dead, rec, taken: G.pickups()[0].taken, alive: !G.camcorder.dead, battery: G.camcorder.battery };
-  }, T.camera.batterySeconds / T.camera.nvDrain + 5);
-  ok(r.dead && !r.rec, 'an empty battery switches the camera off');
-  ok(r.taken && r.alive && r.battery === 1, 'picking up a battery brings the camera back');
-  const sw = await phone.evaluate((secs) => {
-    const G = window.__game, b = G.pickups()[1];
-    G.teleport(b.x, b.z + 0.5, 0);
-    G.tick(0.2); // second battery becomes a spare
-    const spares = G.camcorder.spares;
-    if (!G.camcorder.raised) G.action('camera');
-    G.action('rec');
-    G.tick(secs); // drain the first one completely
-    const c = G.camcorder;
-    G.action('rec');
-    return { spares, after: c.spares, dead: c.dead, battery: c.battery };
-  }, T.camera.batterySeconds + 2);
-  ok(sw.spares === 1 && sw.after === 0 && !sw.dead && sw.battery > 0.9, 'a spare battery swaps in by itself when the first runs out');
-}
-await phone.evaluate(() => { const G = window.__game; if (G.camcorder.raised) G.action('camera'); });
+await phone.evaluate(() => { const G = window.__game; if (G.camcorder.nv) G.action('nv'); if (G.camcorder.rec) G.action('rec'); if (G.camcorder.raised) G.action('camera'); });
 
 // ---------- v0.2: first entrance ----------
 await phone.evaluate(() => window.__game.teleport(21.5, 29.2, Math.PI));
@@ -486,12 +460,11 @@ await phone.evaluate(() => window.__game.action('notes'));
     G.teleport(5.5, 20.5, 1); G.tick(2, { moveY: 1 });
     G.setClock(22, 0);
     G.setClown('bombel', { x: 30.5, z: 20.5, state: 'hunter' });
-    const b0 = G.pickups().find((b) => !b.taken); if (b0) { G.teleport(b0.x, b0.z + 0.3, 0); G.tick(0.2); }
     G.say('idle1', true);
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'clowns', 'pickups', 'scares', 'ballroomOpen'].filter((k) => !same(k)), counted: JSON.stringify(a.flags.counted) === JSON.stringify(b.flags.counted) && a.flags.time === b.flags.time };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'clowns', 'scares', 'ballroomOpen'].filter((k) => !same(k)), counted: JSON.stringify(a.flags.counted) === JSON.stringify(b.flags.counted) && a.flags.time === b.flags.time };
   });
   ok(!r.ok.length && r.counted, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu

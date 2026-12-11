@@ -67,7 +67,7 @@ export function createShots({ level, camera, camcorder, clowns, events, audio, h
       for (const s of LIST) if (s.auto && done[s.id] === undefined && s.auto()) complete(s);
       const cs = camcorder.state;
       let best = null, bestCos = Math.cos((S.centerAngle * Math.PI) / 180);
-      if (cs.raised && cs.rec && !cs.dead) {
+      if (cs.raised && cs.rec) {
         camera.getWorldDirection(fwd);
         camera.getWorldPosition(eye);
         for (const s of LIST) {

@@ -777,13 +777,6 @@ function buildFloorAtlas() {
   for (let v = 0; v < 3; v++) A.add('ceiling' + v, (g, w, h, r) => ceiling(g, w, h, r, v));
   for (const [name, paint] of Object.entries(PROPS)) if (name !== 'poster') A.add(name, paint);
   A.add('poster', PROPS.poster, null, 2, 3);
-  // Camcorder battery: black block with a tiny green LED that glows in the dark
-  A.add('battery', (g, w, h) => {
-    g.fillStyle = '#18191a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#8a7a3a'; g.fillRect(6, h / 2 - 6, w - 12, 12);
-    g.fillStyle = '#101010'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText('VHS-C', w / 2, h / 2 + 3);
-    g.fillStyle = '#2a8a3a'; g.fillRect(w - 10, 4, 5, 5);
-  }, (g, w) => { g.fillStyle = '#3aff5a'; g.fillRect(w - 10, 4, 5, 5); });
   return A;
 }
 

@@ -163,7 +163,6 @@ export function loadLevel(text, scene) {
     im.computeBoundingSphere();
     group.add((map.meshes[name] = im));
   }
-  map.pickups = props.pickups;
   map.entrance = buildEntrance(map, W, wallMat, group);
   map.grandDoor = buildGrandDoor(map, W, wallMat, group);
   // where the ballroom is heard from: its doors

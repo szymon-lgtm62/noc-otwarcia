@@ -75,7 +75,6 @@ Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, po
 | Znak | Co to |
 |---|---|
 | `S` | start gracza (jeden na mapę) |
-| `+` | bateria do kamery (leży na podłodze, ma zieloną diodę; podnosi się sama, gdy przejdziesz obok) |
 | `0`–`9` | punkt pomieszczenia: teleport w trybie debug, strefa dla straszaków; nazwa z listy pod mapą. Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi. |
 
 Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.

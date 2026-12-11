@@ -63,13 +63,12 @@ function snapshot() {
   const p = player.state, c = camcorder.state;
   return {
     player: { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch },
-    cam: { battery: c.battery, spares: c.spares, tape: c.tape, clock: c.clock, dead: c.dead },
+    cam: { tape: c.tape, clock: c.clock },
     shots: { ...shots.done },
     flags: JSON.parse(JSON.stringify(events.flags)),
     scares: events.scaresDone,
     radio: [...radio.played],
     clowns: clowns.snapshot(),
-    pickups: level.pickups.map((b) => b.taken),
     ballroomOpen: !!level.grandDoor?.open,
   };
 }
@@ -82,11 +81,6 @@ function restore(d) {
   events.restore(d.flags, d.scares);
   radio.restore(d.radio);
   clowns.restore(d.clowns);
-  level.pickups.forEach((b, i) => {
-    b.taken = d.pickups[i];
-    level.meshes.batteries.setMatrixAt(b.index, b.taken ? hidden : b.matrix);
-  });
-  if (level.meshes.batteries) level.meshes.batteries.instanceMatrix.needsUpdate = true;
   if (door && d.flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
   if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
   if (gd && !d.ballroomOpen) gd.close();
@@ -170,7 +164,6 @@ document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug,
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
-const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
 function update(dt, inp) {
   if (game.state === 'dying') return dying(dt);
   if (game.state !== 'play') return; // menu or end screen: nothing moves
@@ -205,14 +198,6 @@ function update(dt, inp) {
   if (steps !== stepCount) {
     stepCount = steps;
     audio.step(SURFACE[level.styleAt(Math.floor(p.x), Math.floor(p.z))], inp.run);
-  }
-  // batteries lying around: walk over them to take them
-  for (const b of level.pickups) {
-    if (b.taken || Math.hypot(b.x - p.x, b.z - p.z) > T.camera.pickupDistance) continue;
-    b.taken = true;
-    level.meshes.batteries.setMatrixAt(b.index, hidden);
-    level.meshes.batteries.instanceMatrix.needsUpdate = true;
-    camcorder.addBattery();
   }
   ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (cs.nv ? T.camera.nvAmbient : 1);
   fx.flicker = Math.max(0, fx.flicker - dt);

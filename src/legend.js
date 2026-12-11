@@ -5,7 +5,7 @@ export const DOORS = 'GW';                            // doors that block until 
 export const BLOCKING = WALLS + DOORS + '=Rbkpcsfthg^mnYM'; // tiles the player cannot enter
 export const FLOOR_STYLE = { ',': 'hall', '.': 'corridor', ';': 'bar', '_': 'tiles', '-': 'plaster', '~': 'carpet', ':': 'ballroom' };
 export const WALL_STYLE = { carpet: 'corridor', ballroom: 'hall' }; // floor styles that borrow another style's walls
-export const OPEN = 'SDTP*+C0123456789';             // walkable non-floor markers (+ battery, C Bombel's spot)
+export const OPEN = 'SDTP*C0123456789';              // walkable non-floor markers (C Bombel's spot)
 export const KNOWN = BLOCKING + OPEN + Object.keys(FLOOR_STYLE).join('');
 export const SEATS = 'mnY';                          // audience chairs: m = mannequin, n = empty, Y = "Bez tabliczki"
 // Footstep sound per floor style

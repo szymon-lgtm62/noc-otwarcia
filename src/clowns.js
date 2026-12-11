@@ -238,7 +238,7 @@ export function createClowns({ scene, level, camera, player, camcorder }) {
   }
   // Does seeing it freeze it? Act I: your eyes. Act II: only the recording camcorder (GDD 6.1).
   function seenAt(x, z, seated) {
-    const cs = camcorder.state, recording = cs.raised && cs.rec && !cs.dead;
+    const cs = camcorder.state, recording = cs.raised && cs.rec;
     if (game.act2 && !recording) return false;
     return visible(x, z, seated);
   }
