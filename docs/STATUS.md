@@ -1,11 +1,11 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026. **A2 przygotowane, następny krok: wykonanie cz. 1.**
+Ostatnia aktualizacja: 11.12.2026. **A2 cz. 1 wykonana** (silnik scen, flagi, wyzwalacze, autozapis, zapis per moduł v3). Następny krok: cz. 2 (wybory na ekranie, „patrz na”, „ręka”, demo).
 
 ## Gdzie jesteśmy
 - **Kod:** v0.5 (A1 „Porządki”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 (wejście, hol, sala balowa, ujęcia, krótkofalówka, koniec Aktu I), ale bez baterii i bez polujących klaunów: w ich miejscach stoją nieruchome lalki-zastępniki.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **A2 „Silnik scenek” (v0.6): przygotowane, następny krok: wykonanie cz. 1** (zapis per moduł v3, silnik scen, wyzwalacze, walidacja danych). Plan: `docs/ETAP-SCENY.md`. Gałąź: `etap-v0.6`.
+- **A2 „Silnik scenek” (v0.6): cz. 1 wykonana, następna cz. 2** (zapis per moduł v3, silnik scen, wyzwalacze, walidacja danych). Plan: `docs/ETAP-SCENY.md`. Gałąź: `etap-v0.6`.
 
 ## Co zrobiło A1
 - Bez baterii (kamera i noktowizja bez limitu), bez ruchu i ataku klaunów, bez „KONIEC TAŚMY”.

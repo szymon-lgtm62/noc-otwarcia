@@ -263,6 +263,54 @@ await shot(phone, 'phone-16-entrance-open', 21.5, 29.2, 21.5, 32);
   ok(r.after === 'done' && r.z <= 31 - T.playerRadius + 0.01, `after the scene the door stays shut (z ${r.z.toFixed(2)})`);
 }
 await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
+// ---------- A2: scene engine ----------
+{
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.teleport(5.5, 20.5, 0); // dining room: outside the hall
+    G.tick(40); // the crew finishes talking after the entrance
+    const outside = G.scene;
+    G.teleport(21.5, 24.5, 0); // into the hall
+    for (let i = 0; i < 60 && G.scene !== 'hear'; i++) G.tick(0.5);
+    return { outside, started: G.scene, saved: JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).data.scenes.current };
+  });
+  ok(r.outside === null && r.started === 'hear', `a scene starts when you walk into its zone (${r.outside} → ${r.started})`);
+  ok(r.saved === 'hear', 'autosave at the start of the scene');
+  // the pause stops the scene: real time passes, the scene does not move on
+  await phone.evaluate(() => window.__game.action('pause'));
+  await phone.waitForTimeout(3000);
+  const paused = await phone.evaluate(() => ({ choice: window.__game.choice, scene: window.__game.scene }));
+  await phone.tap('#pause [data-go="resume"]');
+  ok(paused.scene === 'hear' && !paused.choice, 'the pause stops the scene');
+  const c = await phone.evaluate(() => {
+    const G = window.__game;
+    for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
+    const choice = G.choice, before = G.snapshot();
+    G.choose(0);
+    const yes = { scene: G.scene, heard: G.sceneFlags.heard };
+    G.tick(8);
+    const yesDone = G.scenesDone.includes('hear_yes');
+    // load the cassette from before the choice: same flags, the scene starts again from its beginning
+    window.__oldJob = false;
+    G.later(1, () => { window.__oldJob = true; });
+    G.restoreSnapshot(before);
+    G.tick(0.1);
+    const back = { scene: G.scene, choice: G.choice, flags: JSON.stringify(G.sceneFlags) === JSON.stringify(before.scenes.flags) };
+    G.tick(2);
+    const oldJob = window.__oldJob;
+    for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
+    G.choose(1);
+    const no = { scene: G.scene, heard: G.sceneFlags.heard };
+    G.tick(8);
+    return { choice, yes, yesDone, back, oldJob, no, noDone: G.scenesDone.includes('hear_no') };
+  });
+  ok(c.choice?.length === 2, `the scene stops at a choice (${c.choice})`);
+  ok(c.yes.scene === 'hear_yes' && c.yes.heard === true && c.yesDone, 'choosing "yes" from code sets the flag and starts hear_yes');
+  ok(c.no.scene === 'hear_no' && c.no.heard === false && c.noDone, 'after loading, choosing "no" sets the flag and starts hear_no');
+  ok(c.back.scene === 'hear' && !c.back.choice && c.back.flags, 'after loading: same flags, the scene starts again from its beginning');
+  ok(!c.oldJob, 'after loading no old game-clock job runs');
+}
+
 // ---------- v0.3: ballroom and dolls (A1: stand-ins that never move) ----------
 {
   const r = await phone.evaluate(() => {
@@ -444,6 +492,26 @@ await phone.evaluate(() => window.__game.action('notes'));
     ok(list.oneOff, 'a cassette with broken data shows as empty');
     ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
     await p4.close();
+  }
+  // A2: a cassette from v0.5 (save version 2) loads after migration
+  await p2.evaluate(() => {
+    const s = window.__game.snapshot();
+    const d = { player: { x: 5.5, z: 20.5, yaw: 1, pitch: 0 }, cam: s.cam, shots: s.shots, flags: { ...s.events.flags, entrance: 'done' }, scares: s.events.scares, radio: s.radio, ballroomOpen: true };
+    localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 2, savedAt: Date.now(), info: { clock: '22:20', shots: '3/6' }, data: d }));
+  });
+  {
+    const p5 = await open('phone-v2-cassette', 844, 390, true, '?debug', phone.context());
+    await p5.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+    await p5.tap('[data-slot="1"]');
+    await p5.waitForFunction(() => window.__game.state === 'play');
+    const v = await p5.evaluate(() => {
+      const G = window.__game, p = G.snapshot().player, f = G.sceneFlags, open = G.ballroomDoor.open;
+      G.save(1);
+      return { x: p.x, z: p.z, entrance: f.entrance, open, version: JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).version };
+    });
+    ok(Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01 && v.entrance === true && v.open && v.version === 3, `a version 2 cassette loads after migration and saves as version 3 (${JSON.stringify(v)})`);
+    ok(!p5.errors.length, `v2 cassette: no console errors${p5.errors.length ? ' ' + p5.errors : ''}`);
+    await p5.close();
   }
   // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
   await p2.evaluate(() => {
