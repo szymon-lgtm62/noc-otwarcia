@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.6] 2026-12-11: A2 Silnik scenek
+- Scenki jako dane (`src/content/scenes.js`, teksty w `pl.js`): kwestie, pauzy, dźwięki, wybory, „patrz na”, ✋, flagi i warunki. Silnik w `src/scenes.js` na zegarze gry (staje w pauzie), jedna scena naraz z kolejką.
+- Wyzwalacze: pomieszczenie, odległość od punktu, flaga, koniec innej sceny, przycisk ✋.
+- Wybory na ekranie: duże przyciski po prawej, działają, gdy drugi kciuk trzyma joystick, i nie zasłaniają rozglądania; na komputerze klawisze 1/2/3. ✋ tylko przy obiekcie, na który patrzysz (komputer: E).
+- Napisy z wyróżnionym imieniem mówiącego.
+- Autozapis na początku każdej sceny; zapis per moduł (wersja 3) z migracją kaset v0.4 i v0.5; zegar gry czyszczony przy wczytaniu.
+- Demo w holu: „Też to słyszysz?” (wybór w marszu, dwa różne ciągi dalsze) i księga gości przy recepcji.
+- Panel debug: skok do sceny, wybór 1–3, ustawianie flag.
+
 ## [v0.5] 2026-12-11: A1 Porządki
 - Bez baterii: nic się nie zbiera, kamera i noktowizja działają bez limitu.
 - Klauny zastąpione nieruchomymi lalkami szmacianymi (25 sztuk, model zastępczy, 2 wywołania rysowania). Nie ma pościgu, ataku ani ekranu „KONIEC TAŚMY”. Usunięte straszaki zależne od klaunów (odwrócony manekin, liczenie widowni 23 → 24); po wyjściu z sali zostaje sam komunikat przez krótkofalówkę.

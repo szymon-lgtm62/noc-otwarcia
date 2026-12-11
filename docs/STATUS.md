@@ -1,41 +1,57 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026. **A2 wykonane, czeka na sprawdzenie** (gałąź `etap-v0.6`).
+Ostatnia aktualizacja: 11.12.2026. A2 „Silnik scenek” scalone (tag v0.6). **Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.**
 
 ## Gdzie jesteśmy
-- **Kod:** v0.5 (A1 „Porządki”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 (wejście, hol, sala balowa, ujęcia, krótkofalówka, koniec Aktu I), ale bez baterii i bez polujących klaunów: w ich miejscach stoją nieruchome lalki-zastępniki.
+- **Kod:** v0.6 (A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **A2 „Silnik scenek” (v0.6): wykonane, czeka na sprawdzenie.** Silnik scen, flagi, wyzwalacze, autozapis, zapis per moduł v3, wybory na ekranie, napisy z imieniem, „patrz na”, ✋, demo w holu. Plan: `docs/ETAP-SCENY.md`.
+- **Następny etap: v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Plan A2: `ETAP-SCENY.md`.
 
-## Co zrobiło A1
-- Bez baterii (kamera i noktowizja bez limitu), bez ruchu i ataku klaunów, bez „KONIEC TAŚMY”.
-- `src/dolls.js`: 25 nieruchomych lalek (23 na widowni, 2 stojące), jeden model zastępczy, 2 wywołania rysowania.
-- `src/clock.js`: jeden zegar gry; w rozgrywce nie ma `setTimeout` (zostały tylko sprzątanie dźwięku i menu).
-- Limit klatek `T.fpsCap`: 30 na telefonie, 60 na komputerze.
-- Utrata kontekstu WebGL: zapis, „Dotknij, aby wznowić”, przeładowanie i powrót do tej samej kasety.
-- Zapis v2 z migracją kaset v0.4.
-- Liczby: hol 10 wywołań rysowania (było ok. 25), sala balowa 6, maksimum 12. Build 641 kB (gzip 171 kB). `npm run check`: 64 asercji, wszystkie przechodzą.
+## Co zrobiło A2
+- `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
+- Wybory na ekranie (prawa połowa, ≥ 48 px, bez limitu czasu, można chodzić), ✋ przy obiektach, „patrz na” (≤ 1,5 s), napisy z imieniem.
+- Zapis per moduł, wersja 3, migracja v1 → v2 → v3; autozapis na początku sceny; po wczytaniu scena w toku zaczyna się od początku.
+- Kolejność ze starym Aktem I: scena czeka na ciszę w radiu, a w trakcie sceny nie ma straszaków ani komunikatów z sali balowej (`DECYZJE.md`).
+- Liczby: hol 10 wywołań rysowania, sala balowa 6 (jak w v0.5). Build 649 kB (JS 640 kB, gzip 172 kB; v0.5: 641 kB). `npm run check`: 89 asercji, wszystkie przechodzą.
 
 ## Test na telefonie (3–5 minut)
-1. Otwórz grę w poziomie, w słuchawkach. „Nowa taśma” → kaseta → „Graj”. Czy obraz jest płynny (30 kl./s) i czy telefon grzeje się mniej niż wcześniej?
-2. Wejdź do sali balowej: lalki siedzą na widowni i nie ruszają się, nawet gdy stoisz tyłem. Nic cię nie atakuje.
-3. Podnieś kamerę (🎥), włącz REC i NV na kilka minut: nie ma baterii, nic się nie wyłącza. Licznik taśmy jest pod przyciskami u góry.
-4. Wciśnij pauzę (❚❚) przy napisie z krótkofalówki i odczekaj: napis ma zostać do wznowienia.
-5. Wczytaj starą kasetę z v0.4 („Wczytaj kasetę”): powinna się wczytać. Wyślij grę do tła na dłużej (iPhone): po powrocie ma być „Dotknij, aby wznowić”, a nie czarny ekran.
+1. Nowa taśma → przejdź scenę wejścia (wiatrołap). Idź holem w stronę drzwi sali balowej: zagra muzyka, Dźwiękowiec zapyta „Też to słyszysz?”, po prawej pojawią się dwa przyciski.
+2. Trzymaj joystick lewym kciukiem i stuknij odpowiedź prawym: postać idzie dalej, widok nie skacze. „Słyszę” → stukanie zza drzwi, „Nic nie słyszę” → drapanie tuż obok.
+3. Podejdź do recepcji i spójrz na ladę: pojawi się ✋ „Księga gości”. Po stuknięciu kamera na chwilę opada na księgę i sama oddaje sterowanie.
+4. Wciśnij pauzę w trakcie kwestii: napis i scena stoją do wznowienia.
+5. Wyjdź do menu w środku sceny i wczytaj kasetę: scena zaczyna się od początku, a wcześniejsze odpowiedzi zostają.
 
-Uwagi wpisz do `docs/PLAYTEST.md` (telefon, przeglądarka, FPS z panelu debug: 3 stuknięcia w lewy górny róg).
+Uwagi wpisz do `docs/PLAYTEST.md`.
+
+## Jak dopisać własną scenkę
+1. W `src/content/scenes.js` dopisz do listy `SCENES` nowy blok (ściąga kroków jest na górze pliku):
+```js
+{
+  id: 'bar_glass', place: 'Bar', trigger: { enter: 'Bar', flag: { read_book: true } },
+  steps: [
+    { say: 'ty', line: 'glass' },
+    { wait: 1 },
+    { say: 'baza', line: 'where', radio: true },
+  ],
+},
+```
+2. W `src/content/pl.js`, w `scenes`, dopisz teksty pod tym samym `id`:
+```js
+bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', where: 'Gdzie jesteś? Nie widzę cię na żadnej kamerze.' },
+```
+3. Kto mówi: `ty`, `boss`, `baza`, `pietro`, `piwnica` (imiona w `PL.names`). Nowy punkt na mapie (dla ✋, dźwięku albo „patrz na”) dopisz do `SPOTS` (x = kolumna, z = wiersz w `ground.txt`, plus 0,5).
+4. Uruchom `npm run check`: pierwsza linia powie, czego brakuje (tekstu, imienia, punktu, sceny). W grze z `?debug` scenę odpalisz od razu przyciskiem „▶ Scena”.
 
 ## Znane problemy
-- Wszystko sprawdzone tylko w emulacji; FPS z emulacji (ok. 17–25 kl./s przy limicie 30, renderowanie programowe) nic nie mówi o telefonie.
+- Wszystko sprawdzone tylko w emulacji (także dotyk dwoma palcami); ostateczny test na telefonie.
+- Kwestie scen nie mają jeszcze nagranego głosu (tylko szum radia); krok „akcja” (`do`), `repeat` i wyzwalacz `event` czekają na etap, który ich potrzebuje.
+- Komunikat radia wywołany w trakcie sceny (np. po ujęciu kamerą) może nałożyć się na kwestię sceny; poprawka z krótkofalówką 2.0 (v0.7).
 - Ręczna kamera zostaje tymczasowo (decyzja do potwierdzenia, `DECYZJE.md`).
-- Lalki to zastępniki z prostych brył; prawdziwe modele i stroje w etapie lalek.
-- Parter straszy mniej niż w v0.4 (bez klaunów i liczenia widowni) — zamierzone do czasu nowych scen.
-- Treść to wciąż stara fabuła (plakat „Cyrk Nocy”, 23:40, „214”); zniknie z nowymi scenami i nowym hotelem.
-- Zaplanowane zadania zegara gry nie są czyszczone przy wczytaniu kasety (dziś nieszkodliwe: tylko chowają napisy). Do zrobienia przy silniku scenek.
+- Lalki to zastępniki; treść to wciąż stara fabuła parteru (plakat „Cyrk Nocy”, 23:40).
 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-A2 silnik scenek (v0.6) → v0.7 krótkofalówka, zadania, prowadzenie, ekipa → v0.8 nowy hotel → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 krótkofalówka, zadania, prowadzenie, ekipa v0.8 nowy hotel → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
