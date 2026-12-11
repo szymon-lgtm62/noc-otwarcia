@@ -2,6 +2,18 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 11.12.2026 (etap A2 „Silnik scenek”: wykonanie, gałąź etap-v0.6)
+
+**Kolejność ze starymi zdarzeniami z `events.js`:** scena startuje dopiero, gdy krótkofalówka milczy, a w trakcie sceny nie odpala się dzwonek ani pogadanki ekipy. Scena „Też to słyszysz?” czeka na koniec sceny wejścia (flaga `entrance`) i startuje 6 m od drzwi sali, zanim same się otworzą (3 m). Dlaczego: demo nie może zepsuć Aktu I. Jak cofnąć: usunąć `if (ui.sceneBusy()) return;` w `events.js` i `radio.busy` w `scenes.js`.
+
+**Punkty scen to lista `SPOTS` w `src/content/scenes.js`** (współrzędne jak na mapie debug), a nie znaczniki w kodzie. Dlaczego: Szymon dopisze nowy punkt bez szukania w kodzie.
+
+**✋ i wybory są w tym samym miejscu** (prawa połowa, nad napisami, z lewej strony przycisków kamery), a nie nad przyciskami kamery, jak w planie. Nigdy nie widać ich naraz. Dlaczego: nad przyciskami kamery ✋ nachodził na napisy. Jak cofnąć: styl `#choices` w `index.html`.
+
+**„Patrz na” wstrzymuje ruch i rozglądanie najwyżej na 1,5 s** (`T.scenes.lookMax`), potem sterowanie wraca samo.
+
+**Kwestie scen idą obok kolejki `radio.js`** (krótkofalówka 2.0 jest w v0.7). Scena startuje tylko przy ciszy w radiu, ale komunikat radia wywołany w trakcie sceny (np. po ujęciu) może nałożyć się na kwestię. Poprawka w v0.7.
+
 ## 11.12.2026 (etap A2 „Silnik scenek”: przygotowanie)
 
 **A2 dostaje numer v0.6; dalsze etapy przesunięte o jeden** (v0.7 krótkofalówka i ekipa, v0.8 hotel, v0.9 monitor, v0.10 lalki, v0.11 akt I, v0.12 akt II, v0.13 prolog). Starsze wpisy w tym pliku używają starych numerów.
