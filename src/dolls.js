@@ -18,7 +18,7 @@ function part(geo, color, [ax, ay, az], [bx, by, bz] = [ax, ay, az]) { // shape 
 const limb = (len) => new THREE.CylinderGeometry(0.045, 0.05, len, 6);
 
 function model(seated) {
-  const hip = seated ? 0.48 : 0.42, cloth = 0x7a5a48, rag = 0xb8a68a, soot = 0x231b16;
+  const hip = seated ? 0.48 : 0.42, cloth = 0x5e4436, rag = 0x8c7a62, soot = 0x1c1511; // faded costume, grubby linen, soot
   const legs = [-0.07, 0.07].flatMap((x) => (seated
     ? [part(limb(0.36), rag, [x, hip, 0], [x, hip, -0.34]), part(limb(0.42), rag, [x, hip, -0.34], [x, 0.04, -0.38])]
     : [part(limb(0.42), rag, [x, 0, 0], [x, hip, 0])]));

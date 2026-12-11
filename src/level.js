@@ -162,13 +162,12 @@ export function loadLevel(text, scene) {
   const group = new THREE.Group();
   group.add(new THREE.Mesh(walls.geometry(), wallMat));
   group.add(new THREE.Mesh(mergeGeometries([floors.geometry(), ...props.static]), floorMat));
-  map.meshes = {};
   for (const { name, geometry, matrices } of props.instanced) {
     if (!matrices.length) continue;
     const im = new THREE.InstancedMesh(geometry, floorMat, matrices.length);
     matrices.forEach((m, i) => im.setMatrixAt(i, m));
     im.computeBoundingSphere();
-    group.add((map.meshes[name] = im));
+    group.add(im);
   }
   map.entrance = buildEntrance(map, W, wallMat, group);
   map.grandDoor = buildGrandDoor(map, W, wallMat, group);

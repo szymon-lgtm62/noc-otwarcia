@@ -9,7 +9,7 @@ import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { createCamcorder } from './camera-rec.js';
 import { createEvents } from './events.js';
-import { createMenu, createHud } from './ui.js';
+import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createShots } from './shots.js';
@@ -50,7 +50,7 @@ const radio = createRadio({ audio, hud, settings });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
-  ui: { subtitle: hud.subtitle, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+  ui: { checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
@@ -144,7 +144,10 @@ const RESUME = 'noc-otwarcia.resume', lost = document.getElementById('lost');
 lost.textContent = PL.lost;
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
+  const playing = game.state === 'play' || game.state === 'paused';
+  if (game.state === 'paused') game.state = 'play'; // autosave only saves while playing
   autosave();
+  game.resume = playing; // only a cassette that was being played is resumed after the reload
   game.state = 'lost';
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
@@ -155,12 +158,13 @@ try { resumeSlot = sessionStorage.getItem(RESUME); sessionStorage.removeItem(RES
 if (resumeSlot && readSlot(+resumeSlot)) lost.hidden = false;
 lost.addEventListener('click', () => {
   if (game.state === 'lost') {
-    try { sessionStorage.setItem(RESUME, game.slot); } catch {}
+    if (game.resume) try { sessionStorage.setItem(RESUME, game.slot); } catch {}
     location.reload();
     return;
   }
   lost.hidden = true;
   document.getElementById('menu').hidden = true;
+  goFullscreen();
   audio.unlock();
   loadSlot(+resumeSlot);
 });
@@ -237,9 +241,10 @@ game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCa
 game.rendered = 0;
 let last = 0;
 renderer.setAnimationLoop((t) => {
-  if (last && t - last < 1000 / game.fpsCap - 2) return; // too early: skip this screen refresh
-  const dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
-  last = t;
+  const gap = t - last, step = 1000 / game.fpsCap;
+  if (last && gap < step - 2) return; // too early: skip this screen refresh
+  const dt = last ? Math.min(gap / 1000, 0.05) : 0;
+  last = gap < step * 2 ? t - (gap % step) : t; // stay on the beat (even frames on 144 Hz screens), restart after a stall
   const inp = input.read();
   if (game.state !== 'play' || rotateQuery.matches) return; // menus / rotate screen: game paused
   if (input.used) hint.classList.add('hide');

@@ -15,7 +15,10 @@ function migrate(s) {
   if (s.version === 1) { // v0.4 → A1: batteries and clowns are gone, everything else stays
     const { pickups, clowns, ...data } = s.data;
     const { battery, spares, dead, ...cam } = data.cam || {};
-    s = { ...s, version: 2, data: { ...data, cam } };
+    const { bombelAwake, counted, hallTurned, ...flags } = data.flags || {};
+    flags.leftBallroom = !!bombelAwake; // the radio line that replaced Bombel waking up
+    const radio = (data.radio || []).map((b) => (b === 'bombelAwake' ? 'footsteps' : b));
+    s = { ...s, version: 2, data: { ...data, cam, flags, radio } };
   }
   return s.version === VERSION ? s : null;
 }

@@ -418,6 +418,9 @@ await phone.evaluate(() => window.__game.action('notes'));
     d.pickups = [true, false];
     d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
     d.player = { x: 5.5, z: 20.5, yaw: 1, pitch: 0 };
+    const { leftBallroom, ...flags } = d.flags;
+    d.flags = { ...flags, bombelAwake: true, counted: [23], hallTurned: false }; // v0.4 flags
+    d.radio = [...d.radio.filter((b) => b !== 'footsteps'), 'bombelAwake'];
     localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify({ version: 1, savedAt: Date.now(), info: { clock: '22:10', shots: '2/7' }, data: d }));
     localStorage.setItem('noc-otwarcia.tape.1', '{broken');
   });
@@ -431,9 +434,11 @@ await phone.evaluate(() => window.__game.action('notes'));
       const G = window.__game, p = G.snapshot().player;
       G.save(2);
       const raw = localStorage.getItem('noc-otwarcia.tape.2');
-      return { x: p.x, z: p.z, version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns/.test(raw) };
+      const fl = G.flags;
+      return { oldFlags: fl.leftBallroom === true && !('bombelAwake' in fl) && !('counted' in fl), x: p.x, z: p.z, version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns/.test(raw) };
     });
     ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
+    ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
     ok(v.version === 2 && v.clean, 'after the next save it is version 2 without battery and clown fields');
     ok(list.oneOff, 'a cassette with broken data shows as empty');
     ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
@@ -482,6 +487,7 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     G.action('pause');
     return { clock: G.camcorder.clock, time: G.flags.time, state: G.state };
   });
+  await phone.screenshot({ path: 'screenshots/phone-27-pause.png', animations: 'disabled' });
   await phone.waitForTimeout(4000); // real time passes, game time must not
   const paused = await phone.evaluate(() => ({ sub: window.__game.subtitle, clock: window.__game.camcorder.clock, time: window.__game.flags.time, silent: window.__game.silent }));
   ok(before.state === 'paused' && paused.sub === 'test napisu', 'in the pause a subtitle does not disappear');
@@ -531,6 +537,11 @@ await desk.click('#pause button:text-is("▶ WZNÓW")');
 ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the pause menu');
 await shot(desk, 'desktop-01-start', 21.5, 29.5, 21.5, 18);
 await shot(desk, 'desktop-02-hall', 15.5, 24.5, 26.5, 17.5);
+await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
+await desk.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+await desk.waitForFunction(() => !document.getElementById('lost').hidden);
+await desk.screenshot({ path: 'screenshots/desktop-05-context-lost.png', animations: 'disabled' });
+desk.errors = desk.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
 
 // ---------- Phone, portrait ----------
 const port = await open('portrait', 390, 844, true, '');
