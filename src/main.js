@@ -51,12 +51,12 @@ const radio = createRadio({ audio, hud, settings });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
-  ui: { checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+  ui: { sceneBusy: () => scenes.busy, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 // where scene sounds come from: a map marker or a named spot
 const places = (at) => ({ player: player.state, bell: level.bell, door: level.entrance, G: level.ballroomDoor })[at] || player.state;
-const scenes = createScenes({ hud, audio, places });
+const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, places });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };

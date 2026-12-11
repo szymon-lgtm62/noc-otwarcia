@@ -49,7 +49,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
       }],
       [E.silenceAt, () => audio.silence(E.silenceLength)],
-      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; strong(); ui.checkpoint(); radio.say('afterEntrance'); }],
+      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); ui.checkpoint(); radio.say('afterEntrance'); }],
     ];
   }
 
@@ -70,7 +70,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
     get scaresDone() { return scares.filter((x) => x.done).map((x) => x.id); },
     restore(f, done) {
       Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
-      if (flags.entrance === 'running') { flags.entrance = 'done'; radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
+      if (flags.entrance === 'running') { flags.entrance = 'done'; ui.flag('entrance', true); radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
       lastYaw = null;
@@ -134,6 +134,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         // let the last messages finish (or give up after a while / at 23:59)
         if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
       }
+      if (ui.sceneBusy()) return; // a scene is on: no small talk, no scares
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }

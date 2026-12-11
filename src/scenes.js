@@ -4,11 +4,17 @@ import { SCENES } from './content/scenes.js';
 import { later } from './clock.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
-// A scene asked for while another runs waits in a queue.
-export function createScenes({ hud, audio, places }) {
+// A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
+// Triggers: zone (rooms from events.js), flags, end of another scene. Scenes start only when the radio is quiet.
+export function createScenes({ hud, audio, radio, player, zoneOf, places }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null;
-  const done = new Set();
+  const done = new Set(), flags = {};
+  const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
+  const fires = (t) => {
+    const p = player.state;
+    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after));
+  };
 
   const text = (key) => PL.scenes[current.id]?.[key] ?? key;
   const SOUNDS = {
@@ -28,6 +34,8 @@ export function createScenes({ hud, audio, places }) {
     while (current) {
       const st = steps.shift();
       if (!st) return finish(current.next);
+      if (st.if && !matches(st.if)) continue;
+      if (st.set) Object.assign(flags, st.set);
       if (st.sound) SOUNDS[st.sound](places(st.at));
       if (st.say) return later(say(st), run);
       if (st.wait) return later(st.wait, run);
@@ -35,6 +43,7 @@ export function createScenes({ hud, audio, places }) {
     }
   }
   function finish(next) {
+    Object.assign(flags, current.sets);
     done.add(current.id);
     current = choice = null;
     if (next) start(next);
@@ -51,16 +60,22 @@ export function createScenes({ hud, audio, places }) {
     get current() { return current?.id || null; },
     get choice() { return choice && choice.map((o) => PL.scenes[current.id]?.[o.text] ?? o.text); },
     done,
+    flags,
     start,
     choose(i) { // pick option i of the open choice (UI, keys or debug)
       const o = choice?.[i];
       if (!o) return false;
       choice = null;
+      Object.assign(flags, o.set);
       if (o.next) finish(o.next);
       else { steps.unshift(...(o.then || [])); run(); }
       return true;
     },
-    update() { if (!current && queue.length) start(queue.shift()); },
+    update() {
+      if (current || radio.busy) return;
+      if (!queue.length) { const s = SCENES.find((s) => s.trigger && !done.has(s.id) && fires(s.trigger)); if (s) queue.push(s.id); }
+      if (queue.length) start(queue.shift());
+    },
   };
   return api;
 }
