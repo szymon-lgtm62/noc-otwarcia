@@ -50,23 +50,23 @@ names: { ty: 'Ty', boss: 'Szef', baza: 'Realizatorka', pietro: 'Dźwiękowiec', 
 ### Kroki (`steps`)
 | Krok | Zapis | Co robi | Kiedy się kończy |
 |---|---|---|---|
-| **kwestia** | `{ say: 'boss', line: 'take' }` | napis „Szef: …” na dole ekranu; nagranie, jeśli jest (`<scena>_<line>.mp3`, jak w `GLOSY.md`) | po czasie czytania (jak w krótkofalówce: min. 2,5 s + długość tekstu) albo po nagraniu |
+| **kwestia** | `{ say: 'boss', line: 'take' }` | napis „Szef: …” na dole ekranu; nagranie, jeśli jest (`<scena>_<line>.mp3`, jak w `GLOSY.md`) **[propozycja, nie w A2: na razie tylko szum radia]** | po czasie czytania (jak w krótkofalówce: min. 2,5 s + długość tekstu) albo po nagraniu |
 | kwestia przez radio | `{ say: 'pietro', line: 'wave', radio: true }` | to samo + trzask krótkofalówki i ikona 📻 przy imieniu | jw. |
 | **wybór** | `{ choose: [opcja, opcja, opcja] }` | 2–3 duże przyciski; gracz może chodzić | po stuknięciu w opcję |
 | opcja wyboru | `{ text: 'yes', set: { heard: true }, then: [kroki], next: 'hear_yes' }` | `text`: klucz tekstu; `set`: flagi; `then`: krótka odpowiedź w tej samej scenie (np. reakcja szefa); `next`: inna scena zamiast reszty tej | — |
 | wybór przez radio | `{ choose: [...], radio: true }` | w A2: ikona 📻 przy przyciskach; od v0.7: najpierw sięgnij po krótkofalówkę | jw. |
 | **pauza** | `{ wait: 1.5 }` | nic się nie dzieje (sekundy czasu gry, stoją w pauzie) | po czasie |
 | **dźwięk** | `{ sound: 'knock', at: 'G' }` | nazwany dźwięk z `audio.js` w miejscu: znak z mapy, `player`, `bell`, `door` | od razu (dźwięk gra dalej sam) |
-| **patrz na** | `{ look: 'G', seconds: 1.2 }` | kamera sama obraca się w stronę celu i na chwilę zostaje; maks. 1,5 s | po czasie, potem sterowanie wraca |
+| **patrz na** | `{ look: 'G', seconds: 1.2 }` | kamera sama obraca się w stronę celu i na chwilę zostaje; maks. 1,5 s | od razu (obrót trwa w tle, następny krok, np. kwestia, idzie równolegle); sterowanie wraca po czasie |
 | **ręka** | `{ hand: 'computer', label: 'turn_on' }` | czeka, aż gracz podejdzie do celu i stuknie „ręka” | po stuknięciu |
-| **akcja** | `{ do: 'openBallroom' }` albo `{ do: 'camOn', arg: 'K1' }` | nazwana funkcja z kodu (lista w silniku, `src/scenes.js`) | od razu |
+| **akcja** **[propozycja, nie w A2]** | `{ do: 'openBallroom' }` albo `{ do: 'camOn', arg: 'K1' }` | nazwana funkcja z kodu (lista w silniku, `src/scenes.js`) | od razu |
 | **flagi** | `{ set: { boss: 'deal' } }` | ustawia flagi w środku sceny | od razu |
 | warunek | dowolny krok + `if: { boss: 'cold' }` | krok wykona się tylko, gdy flagi się zgadzają | — |
 
 Mówiący (`say`): `ty` (bohater, tylko napis), `boss`, role ekipy `baza`, `piwnica`, `pietro` (`POSTACIE.md`; w A2 wskazują na obecną ekipę z v0.4), później `kid` i inne. Imię na napisie bierzemy z `PL.names`.
 
 ### Wyzwalacze (`trigger`)
-Kilka pól naraz = wszystkie muszą być spełnione. Scena startuje raz (chyba że `repeat: true`) i tylko wtedy, gdy żadna inna scena nie trwa.
+Kilka pól naraz = wszystkie muszą być spełnione. Scena startuje raz (`repeat: true` to **[propozycja, nie w A2]**) i tylko wtedy, gdy żadna inna scena nie trwa.
 | Wyzwalacz | Zapis | Kiedy |
 |---|---|---|
 | wejście do strefy | `{ enter: 'Hol' }` | gracz jest w pomieszczeniu z listy pod mapą |
@@ -74,7 +74,7 @@ Kilka pól naraz = wszystkie muszą być spełnione. Scena startuje raz (chyba �
 | flaga | `{ flag: { heard: true } }` | flagi mają te wartości |
 | koniec innej sceny | `{ after: 'office_radio' }` | tamta scena się skończyła (scena może też startować przez `next`) |
 | przycisk „ręka” | `{ hand: 'bell', distance: 2 }` | gracz stoi blisko i patrzy w stronę celu; pojawia się ✋; scena startuje po stuknięciu |
-| zdarzenie z kodu | `{ event: 'entrance' }` | kod ogłosił zdarzenie (np. koniec sceny wejścia z `events.js`); silnik zapamiętuje je jako flagę `event_entrance`, więc przeżywa zapis |
+| zdarzenie z kodu **[propozycja, nie w A2: zamiast tego flaga, np. `flag: { entrance: true }`]** | `{ event: 'entrance' }` | kod ogłosił zdarzenie (np. koniec sceny wejścia z `events.js`); silnik zapamiętuje je jako flagę `event_entrance`, więc przeżywa zapis |
 
 Flagi to proste wartości (`true`/`false`, tekst, liczba). Silnik zapisuje je w kasecie. Ta sama flaga może przyjść z wyboru, z `sets` albo z kodu.
 
@@ -197,7 +197,7 @@ Teksty robocze. Ekipa z v0.4: `baza` = Realizatorka (c1), `pietro` = Dźwiękowi
 ### Scenka 1 · „Też to słyszysz?” (wybór w trakcie chodzenia)
 ```js
 {
-  id: 'hear', place: 'Hol', trigger: { event: 'entrance', near: 'G', distance: 6 },
+  id: 'hear', place: 'Hol', trigger: { flag: { entrance: true }, near: 'G', distance: 6 }, // w kodzie: flaga zamiast event
   steps: [
     { sound: 'music', at: 'G' },                       // stłumiony walc zza drzwi sali (jest w audio.js)
     { wait: 2 },

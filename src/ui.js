@@ -117,8 +117,12 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;
   const choices = document.getElementById('choices');
-  // a choice counts on click (finger lifted on the same button), so a thumb looking around never picks one by accident
-  choices.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.dataset.hand ? onHand() : onChoose(+b.dataset.i); });
+  // a choice counts when the finger is lifted on the same button (not on click: phones send no click
+  // while the other thumb holds the joystick); sliding off the button cancels it
+  choices.addEventListener('pointerup', (e) => {
+    const b = e.target.closest('button');
+    if (b && document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === b) b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
+  });
   return {
     // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
     subtitle(text, seconds = 3, who) {

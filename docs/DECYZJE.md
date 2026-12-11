@@ -12,6 +12,10 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **„Patrz na” wstrzymuje ruch i rozglądanie najwyżej na 1,5 s** (`T.scenes.lookMax`), potem sterowanie wraca samo.
 
+**Zamiast wyzwalacza `event` jest flaga** (`flag: { entrance: true }`, ustawia ją `events.js` po scenie wejścia). Krok `do`, `repeat` i nagrania głosu zostają [propozycją] do etapu, który ich potrzebuje. Dlaczego: jedno pojęcie mniej, a flaga i tak przeżywa zapis.
+
+**Po przeglądzie:** wybory i ✋ reagują na podniesienie palca na tym samym przycisku (nie na `click`, którego telefon nie wysyła, gdy drugi kciuk trzyma joystick); pole wyborów nie blokuje rozglądania; komunikaty radia z sali balowej czekają na koniec sceny; obrót „patrz na” nie liczy się jako odwrócenie się (dzwonek).
+
 **Kwestie scen idą obok kolejki `radio.js`** (krótkofalówka 2.0 jest w v0.7). Scena startuje tylko przy ciszy w radiu, ale komunikat radia wywołany w trakcie sceny (np. po ujęciu) może nałożyć się na kwestię. Poprawka w v0.7.
 
 ## 11.12.2026 (etap A2 „Silnik scenek”: przygotowanie)

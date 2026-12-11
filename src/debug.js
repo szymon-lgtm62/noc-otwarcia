@@ -129,7 +129,7 @@ export function createDebug(game) {
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
     snapshot: () => game.snapshot(),
-    restoreSnapshot: (d) => game.restore(d),
+    restoreSnapshot: (d) => { game.clearClock(); game.restore(d); }, // like loading a cassette
     get shots() { return { ...game.shots.done }; },
     shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
     get shotList() { return game.shots.list.map((s) => s.id); },

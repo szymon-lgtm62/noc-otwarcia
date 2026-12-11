@@ -51,13 +51,13 @@ const radio = createRadio({ audio, hud, settings });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
-  ui: { sceneBusy: () => scenes.busy, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
@@ -66,7 +66,6 @@ function snapshot() {
   return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save() };
 }
 function restore(d) {
-  clearClock();
   player.load(d.player);
   camcorder.load(d.cam);
   shots.load(d.shots);
@@ -119,6 +118,7 @@ function begin() {
 function loadSlot(slot) {
   game.slot = slot;
   const d = readSlot(slot);
+  clearClock(); // nothing planned before loading may still happen
   begin();
   if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
   else lastSave = d;
@@ -201,7 +201,7 @@ function update(dt, inp) {
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
-  scenes.update(dt);
+  scenes.update();
   shots.update(dt);
   audio.update(dt);
 
@@ -220,6 +220,7 @@ function update(dt, inp) {
 // Rewind = load the last save of this cassette
 function rewind() {
   const d = readSlot(game.slot) || lastSave;
+  clearClock();
   game.state = 'play';
   if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu
 }

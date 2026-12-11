@@ -8,6 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
 import { SCENES, SPOTS } from '../src/content/scenes.js';
+import { SOUNDS } from '../src/scenes.js';
 
 // ---------- A2: scene data (no browser): every link, text and spot exists ----------
 {
@@ -20,7 +21,12 @@ import { SCENES, SPOTS } from '../src/content/scenes.js';
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    for (const st of sc.steps) {
+    const STEP = ['say', 'line', 'radio', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
+    const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
+    for (const st of all) {
+      for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
+      if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
       if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
       if (st.sound) spot(sc.id, st.at);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
@@ -379,6 +385,30 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
   ok(a.yaw === t.yaw && a.pitch === t.pitch, `tapping a choice while holding the joystick does not turn the view (yaw ${t.yaw.toFixed(3)} → ${a.yaw.toFixed(3)})`);
   ok(Math.hypot(a.x - t.x, a.z - t.z) > 0.05, 'the joystick keeps walking during the tap');
   ok(a.scene === 'hear_yes' && a.heard === true && a.hidden, 'the tapped choice sets the flag, starts hear_yes and the buttons go away');
+  // real two-finger touch (CDP): left thumb holds the joystick, right thumb taps "no" on a fresh choice
+  {
+    await phone.evaluate(() => { const G = window.__game; G.tick(10); G.teleport(21.5, 21, 0); G.startScene('hear'); for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25); });
+    await frames(phone);
+    const b = await phone.evaluate(() => { const r = document.querySelector('#choices button[data-i="1"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const cdp = await phone.context().newCDPSession(phone);
+    const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    const joy = { x: 150, y: 300, id: 1 }, tap = { x: b.x, y: b.y, id: 2 };
+    await touch('touchStart', [joy]);
+    await touch('touchMove', [{ ...joy, y: 250 }]);
+    await touch('touchStart', [{ ...joy, y: 250 }, tap]);
+    await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held
+    const two = await phone.evaluate(() => ({ scene: window.__game.scene, heard: window.__game.sceneFlags.heard, yaw: window.__game.pos().yaw }));
+    await touch('touchEnd', [{ ...joy, y: 250 }]);
+    ok(two.scene === 'hear_no' && two.heard === false && two.yaw === 0, `a choice works with a real tap while the other thumb holds the joystick (${two.scene})`);
+    // looking around in the right half works while the buttons are up
+    await phone.evaluate(() => { const G = window.__game; G.tick(10); G.startScene('hear'); for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25); });
+    await phone.evaluate(() => window.__game.pause(false));
+    await touch('touchStart', [{ x: 520, y: 90, id: 3 }]);
+    for (const x of [540, 560, 580, 600]) { await touch('touchMove', [{ x, y: 90, id: 3 }]); await frames(phone, 2); }
+    await touch('touchEnd', [{ x: 600, y: 90, id: 3 }]);
+    const look = await phone.evaluate(() => { const G = window.__game; G.pause(true); const y = G.pos().yaw; G.choose(0); G.tick(10); return y; });
+    ok(look !== two.yaw, `the right thumb still looks around over the choice area (yaw ${two.yaw.toFixed(3)} → ${look.toFixed(3)})`);
+  }
   // ✋ only close to its spot and when facing it
   const h = await phone.evaluate(() => {
     const G = window.__game, shown = () => !document.getElementById('choices').hidden && !!document.querySelector('#choices [data-hand]');

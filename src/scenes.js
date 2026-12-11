@@ -7,6 +7,14 @@ import { later } from './clock.js';
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
 // Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button.
 // Scenes start only when the radio is quiet. Spots (SPOTS in content/scenes.js) are named points on the map.
+// Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
+export const SOUNDS = {
+  music: (audio, p) => audio.music({ ...p, y: 1.6 }, 8),
+  scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, z: p.z + 0.8 }, { x: p.x + 1.5, z: p.z + 0.8 }, 4),
+  bell: (audio, p) => audio.bell(p),
+  knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
+};
+
 export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
@@ -16,7 +24,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
   const dist = (at) => Math.hypot(SPOTS[at].x - player.state.x, SPOTS[at].z - player.state.z);
   const fires = (t) => {
     const p = player.state;
-    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < t.distance) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after));
+    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after));
   };
   // ✋ shows only close to its spot and when you face it (±45°)
   const reach = (h) => {
@@ -25,12 +33,6 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
   };
 
   const text = (key) => PL.scenes[current.id]?.[key] ?? key;
-  const SOUNDS = {
-    music: (p) => audio.music({ ...p, y: 1.6 }, 8),
-    scratch: (p) => audio.scratch({ x: p.x - 1.5, z: p.z + 0.8 }, { x: p.x + 1.5, z: p.z + 0.8 }, 4),
-    bell: (p) => audio.bell(p),
-    knock: (p) => audio.knock({ ...p, y: 1.2 }),
-  };
 
   function say(st) { // subtitle "Name: text" (📻 = over the radio); returns how long it stays
     const t = text(st.line), seconds = T.scenes.lineMin + t.length * T.scenes.perChar;
@@ -45,7 +47,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
       if (!st) return finish(current.next);
       if (st.if && !matches(st.if)) continue;
       if (st.set) Object.assign(flags, st.set);
-      if (st.sound) SOUNDS[st.sound](spot(st.at));
+      if (st.sound) SOUNDS[st.sound](audio, spot(st.at));
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }
       if (st.say) return later(say(st), run);
@@ -56,7 +58,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
   function finish(next) {
     Object.assign(flags, current.sets);
     done.add(current.id);
-    current = choice = hand = null;
+    current = choice = hand = shown = null;
     hud.choices(null);
     if (next) start(next);
   }

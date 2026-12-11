@@ -105,13 +105,15 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       // turning around (in the hall); a big jump in one frame is a teleport/rewind, not a turn
       if (lastYaw !== null) {
         let d = Math.atan2(Math.sin(p.yaw - lastYaw), Math.cos(p.yaw - lastYaw));
-        if (Math.abs(d) > 1 || here !== HALL) { d = 0; turnAcc = 0; }
+        if (Math.abs(d) > 1 || here !== HALL || ui.looking()) { d = 0; turnAcc = 0; } // a scene turning your view is not you turning
         turnAcc += d;
         turnWin += dt;
         if (Math.abs(turnAcc) > 2.6) { flags.turns++; turnAcc = 0; turnWin = 0; }
         if (turnWin > 1.5) { turnAcc = 0; turnWin = 0; }
       }
       lastYaw = p.yaw;
+
+      if (ui.sceneBusy()) return; // a scene is on: no radio beats, small talk or scares until it ends
 
       // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
       if (here === BALLROOM && !flags.ballroomVisited) { flags.ballroomVisited = true; radio.say('ballroomEnter'); }
@@ -136,7 +138,6 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         // let the last messages finish (or give up after a while / at 23:59)
         if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
       }
-      if (ui.sceneBusy()) return; // a scene is on: no small talk, no scares
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }
