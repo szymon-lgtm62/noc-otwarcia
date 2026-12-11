@@ -99,7 +99,7 @@ function bindSettings(root, settings, onSettings) {
 }
 
 // In-game overlays: subtitles, short messages, pause menu, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onChoose }) {
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onChoose, onHand }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('cam-msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
@@ -118,7 +118,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   let subT = null, msgT = null;
   const choices = document.getElementById('choices');
   // a choice counts on click (finger lifted on the same button), so a thumb looking around never picks one by accident
-  choices.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) onChoose(+b.dataset.i); });
+  choices.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.dataset.hand ? onHand() : onChoose(+b.dataset.i); });
   return {
     // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
     subtitle(text, seconds = 3, who) {
@@ -137,6 +137,11 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     choices(list, radio) {
       choices.hidden = !list;
       choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
+    },
+    // The ✋ button (same place as the choices: they never show at once); null hides it
+    hand(label) {
+      choices.hidden = !label;
+      choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}</button>` : '';
     },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },

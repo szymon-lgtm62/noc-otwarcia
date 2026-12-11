@@ -45,7 +45,7 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 const radio = createRadio({ audio, hud, settings });
 let shots = null;
@@ -54,9 +54,7 @@ const events = createEvents({
   ui: { sceneBusy: () => scenes.busy, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
-// where scene sounds come from: a map marker or a named spot
-const places = (at) => ({ player: player.state, bell: level.bell, door: level.entrance, G: level.ballroomDoor })[at] || player.state;
-const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, places, checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
@@ -98,7 +96,7 @@ const showDebug = () => {
 const actions = {
   camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
   radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
-  choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
+  hand: () => scenes.useHand(), choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
 };
 game.actions = actions;
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
