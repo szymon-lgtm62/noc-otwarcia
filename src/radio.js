@@ -55,7 +55,8 @@ export function createRadio({ audio, hud, settings }) {
       if (current) { stop(); hud.subtitle('', 0); }
       mutedFor = seconds;
     },
-    restore(list) { played.clear(); list.forEach((b) => played.add(b)); queue = []; later = []; last = null; mutedFor = 0; stop(); hud.subtitle(''); },
+    save: () => [...played],
+    load(list) { played.clear(); list.forEach((b) => played.add(b)); queue = []; later = []; last = null; mutedFor = 0; stop(); hud.subtitle(''); },
     update(dt) {
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);

@@ -66,14 +66,16 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
   return {
     flags,
     zoneOf,
-    // for saving: which scares already happened
-    get scaresDone() { return scares.filter((x) => x.done).map((x) => x.id); },
-    restore(f, done) {
+    // Saving: flags of the old scripted moments and which scares already happened
+    save: () => ({ flags: JSON.parse(JSON.stringify(flags)), scares: scares.filter((x) => x.done).map((x) => x.id) }),
+    load({ flags: f, scares: done }) {
       Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
       if (flags.entrance === 'running') { flags.entrance = 'done'; ui.flag('entrance', true); radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
       lastYaw = null;
+      // after the entrance scene the door stays shut (the scene itself is not replayed)
+      if (door && flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
     },
     trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },

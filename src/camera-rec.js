@@ -28,6 +28,8 @@ export function createCamcorder({ audio, vhs }) {
   const api = {
     state: s,
     refresh: () => sync(),
+    save: () => ({ tape: s.tape, clock: s.clock }),
+    load(d) { Object.assign(s, d, { raised: false, rec: false, nv: false, glitch: 0.6 }); sync(); },
     toggleRaise() {
       s.raised = !s.raised;
       if (!s.raised) s.rec = s.nv = false;

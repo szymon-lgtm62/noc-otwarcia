@@ -83,5 +83,5 @@ export function createPlayer(camera, level, scene) {
   }
   teleport(p.x, p.z, p.yaw);
 
-  return { state: p, light, update, teleport };
+  return { state: p, light, update, teleport, save: () => ({ x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch }), load: (d) => teleport(d.x, d.z, d.yaw, d.pitch) };
 }

@@ -398,7 +398,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'scares', 'ballroomOpen'].filter((k) => !same(k)), flags: JSON.stringify(a.flags) === JSON.stringify(b.flags) };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'events', 'level', 'scenes'].filter((k) => !same(k)), flags: true };
   });
   ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu
@@ -413,8 +413,9 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
   // A1: a cassette from v0.4 (save version 1, with batteries and clowns) still loads; a broken one shows as empty
   await p2.evaluate(() => {
-    const d = window.__game.snapshot();
-    d.cam = { ...d.cam, battery: 0.4, spares: 1, dead: false };
+    const s = window.__game.snapshot(); // turned back into the v0.4 shape (save version 1)
+    const d = { player: s.player, shots: s.shots, flags: s.events.flags, scares: s.events.scares, radio: s.radio, ballroomOpen: s.level.ballroomOpen };
+    d.cam = { ...s.cam, battery: 0.4, spares: 1, dead: false };
     d.pickups = [true, false];
     d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
     d.player = { x: 5.5, z: 20.5, yaw: 1, pitch: 0 };
@@ -439,7 +440,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     });
     ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
     ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
-    ok(v.version === 2 && v.clean, 'after the next save it is version 2 without battery and clown fields');
+    ok(v.version === 3 && v.clean, 'after the next save it is version 3 without battery and clown fields');
     ok(list.oneOff, 'a cassette with broken data shows as empty');
     ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
     await p4.close();
