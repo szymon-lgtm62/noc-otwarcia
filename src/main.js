@@ -45,7 +45,7 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i),
 });
 const radio = createRadio({ audio, hud, settings });
 let shots = null;
@@ -98,6 +98,7 @@ const showDebug = () => {
 const actions = {
   camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
   radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
+  choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
 };
 game.actions = actions;
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);

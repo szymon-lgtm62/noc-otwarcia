@@ -39,13 +39,14 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places, checkp
       if (st.sound) SOUNDS[st.sound](places(st.at));
       if (st.say) return later(say(st), run);
       if (st.wait) return later(st.wait, run);
-      if (st.choose) { choice = st.choose; return; }
+      if (st.choose) { choice = st.choose; hud.choices(api.choice, st.radio); return; }
     }
   }
   function finish(next) {
     Object.assign(flags, current.sets);
     done.add(current.id);
     current = choice = null;
+    hud.choices(null);
     if (next) start(next);
   }
   function start(id) {
@@ -67,6 +68,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places, checkp
       const o = choice?.[i];
       if (!o) return false;
       choice = null;
+      hud.choices(null);
       Object.assign(flags, o.set);
       if (o.next) finish(o.next);
       else { steps.unshift(...(o.then || [])); run(); }
@@ -80,6 +82,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places, checkp
       done.clear();
       d.done.forEach((id) => done.add(id));
       current = choice = null;
+      hud.choices(null);
       steps = [];
       queue = d.current ? [d.current] : [];
     },
