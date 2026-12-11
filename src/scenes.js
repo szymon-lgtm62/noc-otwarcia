@@ -26,7 +26,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, places, checkp
   function say(st) { // subtitle "Name: text" (📻 = over the radio); returns how long it stays
     const t = text(st.line), seconds = T.scenes.lineMin + t.length * T.scenes.perChar;
     if (st.radio) { audio.radioCrackle(0.35); audio.radioVoice(seconds); }
-    hud.subtitle(`${st.radio ? '📻 ' : ''}${PL.names[st.say] || st.say}: ${t}`, seconds + 0.3);
+    hud.subtitle(t, seconds + 0.3, `${st.radio ? '📻 ' : ''}${PL.names[st.say] || st.say}`);
     return seconds;
   }
 

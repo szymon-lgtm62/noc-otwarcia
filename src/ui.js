@@ -120,8 +120,11 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   // a choice counts on click (finger lifted on the same button), so a thumb looking around never picks one by accident
   choices.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) onChoose(+b.dataset.i); });
   return {
-    subtitle(text, seconds = 3) {
-      subs.textContent = text;
+    // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
+    subtitle(text, seconds = 3, who) {
+      const name = document.createElement('b');
+      name.textContent = who ? who + ': ' : '';
+      subs.replaceChildren(name, text);
       cancel(subT);
       if (text) subT = later(seconds, () => (subs.textContent = ''));
     },

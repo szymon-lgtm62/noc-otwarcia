@@ -19,12 +19,12 @@ export function createRadio({ audio, hud, settings }) {
   function start(m) {
     current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
     audio.radioCrackle(0.35);
-    hud.subtitle(`${m.role}: ${m.text}`, current.length + 0.5);
+    hud.subtitle(m.text, current.length + 0.5, m.role);
     const cur = current;
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
       audio.playVoice(base + 'assets/voice/' + m.id + '.mp3').then((len) => {
         if (current !== cur) return;
-        if (len) { cur.length = len + 0.4; hud.subtitle(`${m.role}: ${m.text}`, cur.length + 0.5); } else audio.radioVoice(cur.length);
+        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, m.role); } else audio.radioVoice(cur.length);
       });
     else audio.radioVoice(current.length); // no recording yet: a muffled, crackly "voice" bed
   }
