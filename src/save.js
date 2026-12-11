@@ -1,7 +1,8 @@
 // Save "cassettes" (3 slots) and player settings, in localStorage. Everything works without it
 // (private mode, blocked storage): the game then keeps the last save in memory only.
-// Bump VERSION whenever the shape of a save changes: older cassettes then show as empty instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 1;
+// When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
+// Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 2;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 const read = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : copy(memory[k]); } catch { return copy(memory[k]); } };
@@ -9,11 +10,17 @@ const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { local
 
 export const SLOTS = [1, 2, 3];
 
-export function slotInfo(n) {
-  const s = read(SLOT(n));
-  return s && s.version === VERSION ? s.info : null;
+function migrate(s) {
+  if (!s?.data || typeof s.data !== 'object') return null;
+  if (s.version === 1) { // v0.4 → A1: batteries and clowns are gone, everything else stays
+    const { pickups, clowns, ...data } = s.data;
+    const { battery, spares, dead, ...cam } = data.cam || {};
+    s = { ...s, version: 2, data: { ...data, cam } };
+  }
+  return s.version === VERSION ? s : null;
 }
-export const readSlot = (n) => { const s = read(SLOT(n)); return s && s.version === VERSION ? s.data : null; };
+export const slotInfo = (n) => migrate(read(SLOT(n)))?.info || null;
+export const readSlot = (n) => migrate(read(SLOT(n)))?.data || null;
 export const writeSlot = (n, data, info) => write(SLOT(n), { version: VERSION, savedAt: Date.now(), info, data });
 
 const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1 };

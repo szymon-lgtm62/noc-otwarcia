@@ -401,6 +401,34 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(Math.hypot(b.player.x - r.a.player.x, b.player.z - r.a.player.z) < 0.01 && Math.abs(b.cam.clock - r.a.cam.clock) < 120 && // the in-game clock keeps running in real time
      JSON.stringify(b.shots) === JSON.stringify(r.a.shots), 'after reloading the page, cassette 3 continues where it was saved');
   ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
+  // A1: a cassette from v0.4 (save version 1, with batteries and clowns) still loads; a broken one shows as empty
+  await p2.evaluate(() => {
+    const d = window.__game.snapshot();
+    d.cam = { ...d.cam, battery: 0.4, spares: 1, dead: false };
+    d.pickups = [true, false];
+    d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
+    d.player = { x: 5.5, z: 20.5, yaw: 1, pitch: 0 };
+    localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify({ version: 1, savedAt: Date.now(), info: { clock: '22:10', shots: '2/7' }, data: d }));
+    localStorage.setItem('noc-otwarcia.tape.1', '{broken');
+  });
+  {
+    const p4 = await open('phone-v1-cassette', 844, 390, true, '?debug', phone.context());
+    await p4.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+    const list = await p4.evaluate(() => ({ two: document.querySelector('[data-slot="2"]').textContent, oneOff: document.querySelector('[data-slot="1"]').disabled }));
+    await p4.tap('[data-slot="2"]');
+    await p4.waitForFunction(() => window.__game.state === 'play');
+    const v = await p4.evaluate(() => {
+      const G = window.__game, p = G.snapshot().player;
+      G.save(2);
+      const raw = localStorage.getItem('noc-otwarcia.tape.2');
+      return { x: p.x, z: p.z, version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns/.test(raw) };
+    });
+    ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
+    ok(v.version === 2 && v.clean, 'after the next save it is version 2 without battery and clown fields');
+    ok(list.oneOff, 'a cassette with broken data shows as empty');
+    ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
+    await p4.close();
+  }
   // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
   await p2.evaluate(() => {
     window.__game.teleport(25.5, 22.5, 1);
