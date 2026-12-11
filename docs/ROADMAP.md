@@ -32,16 +32,16 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 
 ### Fundament
 - [x] **A1 Porządki (tag v0.5, 11.12.2026):** bez baterii i ruchu klaunów, nieruchome lalki-zastępniki, jeden zegar gry, limit klatek, utrata kontekstu WebGL, zapis v2 z migracją. Ręczna kamera tymczasowo zostaje. Szczegóły: `ETAP-PORZADKI.md`.
-- [ ] **A2 Silnik scenek (reszta dawnego v0.5):** scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł; demo z 2 scenkami na obecnym parterze.
-- [ ] **v0.6 Krótkofalówka, zadania, prowadzenie, ekipa:** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
-- [ ] **v0.7 Nowy hotel:** mapy piwnicy, parteru, pięter 1–2 i strychu wg `HOTEL.md`; schody, pionowa klatka, winda; wygląd Hotelu X.
-- [ ] **v0.8 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
-- [ ] **v0.9 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
+- [ ] **A2 Silnik scenek (v0.6, reszta dawnego v0.5; plan: `ETAP-SCENY.md`):** scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł; demo z 2 scenkami na obecnym parterze.
+- [ ] **v0.7 Krótkofalówka, zadania, prowadzenie, ekipa:** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
+- [ ] **v0.8 Nowy hotel:** mapy piwnicy, parteru, pięter 1–2 i strychu wg `HOTEL.md`; schody, pionowa klatka, winda; wygląd Hotelu X.
+- [ ] **v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
+- [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
 
 ### Treść
-- [ ] **v0.10 Akt I: Rozstawienie** (sceny 1–9).
-- [ ] **v0.11 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
-- [ ] **v0.12 Prolog** (P1–P6): biuro, szef, wybór ekipy, ulica, płot.
+- [ ] **v0.11 Akt I: Rozstawienie** (sceny 1–9).
+- [ ] **v0.12 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
+- [ ] **v0.13 Prolog** (P1–P6): biuro, szef, wybór ekipy, ulica, płot.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
 

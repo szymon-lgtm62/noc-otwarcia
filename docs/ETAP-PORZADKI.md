@@ -65,7 +65,7 @@ Ten etap to część sprzątająca z etapu v0.5 w `PLAN-PRZEBUDOWY.md`. System s
 ## b) Do zamiany: klauny → nieruchome lalki-zastępniki
 
 Nowy moduł **`src/dolls.js`** zamiast `src/clowns.js`. Możliwie najprostszy (ok. 40–60 linii):
-- **Jeden model zastępczy** z brył: lalka szmaciana wielkości dziecka (ok. 1,05 m stojąca): tułów, głowa, ręce i nogi z cylindrów, oczy-guziki. Materiał `MeshLambertMaterial`, kolory z wierzchołków (nadpalony beż, ciemna sadza na dole stroju). Bez atlasu, bez tabliczek, jednostronny. Prawdziwe modele i 20 strojów: etap lalek (v0.9).
+- **Jeden model zastępczy** z brył: lalka szmaciana wielkości dziecka (ok. 1,05 m stojąca): tułów, głowa, ręce i nogi z cylindrów, oczy-guziki. Materiał `MeshLambertMaterial`, kolory z wierzchołków (nadpalony beż, ciemna sadza na dole stroju). Bez atlasu, bez tabliczek, jednostronny. Prawdziwe modele i 20 strojów: etap lalek (v0.10).
 - **Jeden `InstancedMesh`** dla wszystkich lalek (1 wywołanie rysowania zamiast ok. 12 dziś). Dwie pozy: stojąca i siedząca (siedząca = ta sama bryła obniżona i z nogami do przodu; druga geometria tylko, jeśli prościej się nie da).
 - **Te same miejsca co klauny:** `m` (22 krzesła widowni) i `Y` (krzesło „Bez tabliczki”): siedzące, twarzą do sceny; `C` (miejsce Bombla) i `M` (manekin w holu): stojące, obrócone tak jak dziś (`Math.PI` dla `C`, `0` dla `M`). Razem **25 lalek**. Krzesła `n` zostają puste.
 - **Stoją i nic nie robią.** Brak stanu do zapisu, brak aktualizacji w pętli gry.

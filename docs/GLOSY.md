@@ -2,7 +2,7 @@
 
 Każda kwestia w grze ma **id**. Nagraj ją (np. w ElevenLabs), zapisz jako `public/assets/voice/<id>.mp3` i dopisz id do listy w `public/assets/voice/index.json`, np. `["c1_firstCam", "boss_take"]`. Gra odtworzy nagranie zamiast trzasków; napisy zostają. Bez nagrania gra puszcza stłumiony szum radia i napisy (tak działa już kod).
 
-**Stan (11.12.2026):** kwestie z wersji v0.4 dotyczyły poprzedniego kierunku i **nie należy ich nagrywać**. Nowa lista powstanie z `SCENY.md` w etapach v0.10–v0.12 (`PLAN-PRZEBUDOWY.md`): każda scena dopisze tu swoje kwestie z id, postacią, tekstem i wskazówką „jak powiedzieć”.
+**Stan (11.12.2026):** kwestie z wersji v0.4 dotyczyły poprzedniego kierunku i **nie należy ich nagrywać**. Nowa lista powstanie z `SCENY.md` w etapach v0.11–v0.13 (`PLAN-PRZEBUDOWY.md`): każda scena dopisze tu swoje kwestie z id, postacią, tekstem i wskazówką „jak powiedzieć”.
 
 Wskazówki ogólne: to krótkofalówka z 2000 roku. Nagrywaj „czysto”: trzaski i filtr radia dodaje gra. MP3 mono, 64–96 kb/s wystarczy. Postacie mają być **bardzo ludzkie, bez cukierkowości**.
 

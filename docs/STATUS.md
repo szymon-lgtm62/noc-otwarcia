@@ -1,11 +1,11 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026, A1 „Porządki” scalone (tag v0.5). **Następny krok: A2, silnik scenek.**
+Ostatnia aktualizacja: 11.12.2026. **A2 przygotowane, następny krok: wykonanie cz. 1.**
 
 ## Gdzie jesteśmy
 - **Kod:** v0.5 (A1 „Porządki”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 (wejście, hol, sala balowa, ujęcia, krótkofalówka, koniec Aktu I), ale bez baterii i bez polujących klaunów: w ich miejscach stoją nieruchome lalki-zastępniki.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: A2 „Silnik scenek”** (reszta dawnego v0.5): scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł, demo z 2 scenkami na obecnym parterze.
+- **A2 „Silnik scenek” (v0.6): przygotowane, następny krok: wykonanie cz. 1** (zapis per moduł v3, silnik scen, wyzwalacze, walidacja danych). Plan: `docs/ETAP-SCENY.md`. Gałąź: `etap-v0.6`.
 
 ## Co zrobiło A1
 - Bez baterii (kamera i noktowizja bez limitu), bez ruchu i ataku klaunów, bez „KONIEC TAŚMY”.
@@ -38,4 +38,4 @@ Uwagi wpisz do `docs/PLAYTEST.md` (telefon, przeglądarka, FPS z panelu debug: 3
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-A2 silnik scenek → v0.6 krótkofalówka, zadania, prowadzenie, ekipa → v0.7 nowy hotel → v0.8 monitor kamer → v0.9 lalki → treść (akt I, akt II, prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+A2 silnik scenek (v0.6) → v0.7 krótkofalówka, zadania, prowadzenie, ekipa → v0.8 nowy hotel → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

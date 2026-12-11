@@ -2,6 +2,18 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 11.12.2026 (etap A2 „Silnik scenek”: przygotowanie)
+
+**A2 dostaje numer v0.6; dalsze etapy przesunięte o jeden** (v0.7 krótkofalówka i ekipa, v0.8 hotel, v0.9 monitor, v0.10 lalki, v0.11 akt I, v0.12 akt II, v0.13 prolog). Starsze wpisy w tym pliku używają starych numerów.
+
+**Format scen: kroki po kolei** (kwestia, wybór z `then`/`next`, pauza, dźwięk, „patrz na”, „ręka”, akcja z argumentem, flagi, warunek `if`); teksty w `pl.js` pod nazwą sceny. Poprawiony po próbnym zapisie scen P2, 3 i 4 (`ETAP-SCENY.md` b). Jak cofnąć: nie dotyczy przed wykonaniem.
+
+**Scena przerwana zapisem startuje od początku;** flagi z wyborów zostają. Dlaczego: najprostsze i nie da się zgubić wyboru.
+
+**Stara treść (scena wejścia, dzwonek, 23:40, koniec Aktu I) zostaje w `events.js`** do etapów z nową treścią. Dlaczego: działa i jest przetestowana; przenosiny bez nowej treści to ryzyko bez zysku.
+
+**Wybór przez radio w A2 to zwykły wybór z ikoną 📻;** „sięgnij po krótkofalówkę” dochodzi w v0.7 bez zmiany danych scen.
+
 ## 11.12.2026 (etap A1 „Porządki”: wykonanie, gałąź etap-v0.5)
 
 **„Bombel budzi się” po wyjściu z sali → sam komunikat przez krótkofalówkę** („Pod podłogą coś chodzi…”) i autozapis, bez ruchu. Dlaczego: Akt I miał tu zwrot zależny od ruchu klauna; najprostsza wersja bez ruchu zostawia napięcie dźwiękiem. Jak cofnąć: zmienić beat `footsteps` w `src/events.js`.

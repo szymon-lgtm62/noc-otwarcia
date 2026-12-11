@@ -55,8 +55,8 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 
 ### Fundament
 
-#### v0.5 · Sprzątanie i rdzeń scen
-> Część sprzątająca jest wydzielona jako **etap A1 „Porządki”** (`ETAP-PORZADKI.md`). Różnice: ręczna kamera tymczasowo zostaje (bez baterii), stare kasety są migrowane (`DECYZJE.md`, 11.12.2026).
+#### v0.5–v0.6 · Sprzątanie i rdzeń scen
+> Podzielone na dwa etapy: **A1 „Porządki”** (tag v0.5, `ETAP-PORZADKI.md`) i **A2 „Silnik scenek”** (v0.6, `ETAP-SCENY.md`); dalsze etapy przesunęły się o jeden numer. Różnice: ręczna kamera tymczasowo zostaje (bez baterii), stare kasety są migrowane (`DECYZJE.md`, 11.12.2026).
 
 - Usunąć kamerę w ręku, baterie, notes z ujęciami, ruch klaunów i atak (sekcja 2). Latarka zawsze świeci.
 - Wspólny zegar gry z kolejką akcji (koniec z `setTimeout` w logice).
@@ -65,26 +65,26 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - Demo na obecnym parterze: 2 scenki testowe (jedna z wyborem w trakcie chodzenia, jedna z interakcją).
 - **Gotowe, gdy:** na telefonie da się przejść demo, wybrać opcję dwoma kciukami, a wybór zmienia następną scenę; po wczytaniu kasety flaga i scena są takie same; w kodzie nie ma `setTimeout` w logice gry; check: asercje scen, wyborów, flag, zapisu; konsola bez błędów.
 
-#### v0.6 · Krótkofalówka, zadania, prowadzenie, ekipa
+#### v0.7 · Krótkofalówka, zadania, prowadzenie, ekipa
 - Krótkofalówka 2.0 (sygnał, sięgnij, posłuchaj/odpowiedz).
 - Zadanie na ekranie, strzałka, dźwięk z kierunku celu, podpowiedź po 2 min.
 - Ekipa: 3 proste modele z daleka, chodzenie do punktu i za graczem, role; skład 1–2–3 na stałe (wybór ekipy dopiero w prologu).
 - **Gotowe, gdy:** w teście na obecnym parterze gracz dostaje zadanie, strzałka prowadzi go do celu z każdego miejsca, ekipa dochodzi do wskazanych punktów, wiadomość przez radio da się odsłuchać i odpowiedzieć wyborem; check: strzałka wskazuje cel, NPC dochodzi do punktu, odpowiedź radiowa ustawia flagę.
 
-#### v0.7 · Nowy hotel: piętra i klatka schodowa
+#### v0.8 · Nowy hotel: piętra i klatka schodowa
 - Mapy `cellar.txt`, `ground.txt` (przerysowany), `floor1.txt`, `floor2.txt`, `attic.txt` według `HOTEL.md`; nowa legenda w `MAPY.md`.
 - Wysokość podłogi, schody główne i pionowa klatka (chodzenie po schodach), winda jako przejście, hol otwarty do piętra 2, sala balowa na 2 kondygnacje.
 - Wygląd Hotelu X: złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony, sadza, taśmy policyjne, kolory pięter (drugi atlas).
 - Rysowanie tylko piętra gracza i sąsiednich.
 - **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty: hol (złoto), klatka z góry, sala balowa; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
 
-#### v0.8 · Setup i monitor 4 kamer
+#### v0.9 · Setup i monitor 4 kamer
 - Kamery K1–K4 w miejscach z `HOTEL.md`; render 1 kl./s do małych tekstur; ekran monitora w bazie (2 × 2, powiększenie), noktowizja.
 - Przewijanie klipów (◀ / ▶), kamera gasnąca, kamera śnieżąca.
 - Scenka testowa: zdarzenie nagrane na K2, obejrzane po przewinięciu.
 - **Gotowe, gdy:** na telefonie monitor jest czytelny w poziomie, przewijanie działa przyciskami; FPS w bazie z monitorem nie spada poniżej celu (podać liczby); check: klatka z kamery zmienia się raz na sekundę, przewinięcie pokazuje stan sprzed zdarzenia.
 
-#### v0.9 · Lalki
+#### v0.10 · Lalki
 - Model lalki szmacianej z brył, 20 strojów z puli (`SWIAT.md`), nadpalenia i brud w teksturach; pozy: taniec, przy stole, stojąca, chłopiec z balonem; balon jako osobny obiekt.
 - Sala balowa zatrzymana w trakcie balu (parkiet, długi stół, scena, kurtyna, drzwi ewakuacyjne).
 - Obrót głowy i zmiana miejsca tylko poza wzrokiem gracza i kamer (logika z `clowns.js`), bez pościgów.
@@ -92,25 +92,25 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 
 ### Treść
 
-#### v0.10 · Akt I: Rozstawienie (sceny 1–9)
+#### v0.11 · Akt I: Rozstawienie (sceny 1–9)
 - Wejście (drzwi otwarte), odprawa z wyborem, setup, kamery po kolei, pierwszy niepokój, piwnica z kablem, dźwięki zza drzwi sali, gazeta w zbliżeniu, strach naprawdę.
 - Kwestie ekipy 1–3 w `pl.js` i `GLOSY.md`.
 - **Gotowe, gdy:** sceny 1–9 da się przejść na telefonie bez pomocy (prowadzenie działa), ok. 12–15 min; check przechodzi cały akt skryptem (symulowane wybory); zrzuty kluczowych momentów ocenione.
 
-#### v0.11 · Akt II: Zamknięci (sceny 10–16) = koniec pierwszej połowy
+#### v0.12 · Akt II: Zamknięci (sceny 10–16) = koniec pierwszej połowy
 - Drzwi zamknięte, okno z deskami, szukanie wyjścia ze skutkiem wyboru przy płocie (domyślny wariant, zanim powstanie prolog), drzwi sali na K2, sala balowa, drzwi ewakuacyjne, balon, „Ciąg dalszy nastąpi…”.
 - **Gotowe, gdy:** akt II przechodzi się na telefonie, scena balonu działa (balon znika z ręki tylko poza wzrokiem); check przechodzi akty I–II skryptem.
 
-#### v0.12 · Prolog (P1–P6)
+#### v0.13 · Prolog (P1–P6)
 - Biuro (radio, szef z głosem i napisami, 3 decyzje), komputer z teczkami (wybór 3 osób, role), czarny ekran, ulica z ekipą w marszu, płot z wyborem A/B/C (skutki w scenach 11–12).
 - Ekipa w hotelu według wybranego składu (kwestie postaci 1–3; postacie 4–7 według `DO-DECYZJI.md` nr 1).
 - **Gotowe, gdy:** cała pierwsza połowa (P1 → 16) przechodzi się na telefonie w ok. 30 min; wybory z prologu wracają w hotelu; check przechodzi całość skryptem dla 2 różnych składów.
 
-**Po v0.12:** test Szymona i Darii na telefonach (pierwsza połowa), poprawki z `PLAYTEST.md`, dopiero potem druga połowa (sceny 17–30) według decyzji z `DO-DECYZJI.md`.
+**Po v0.13:** test Szymona i Darii na telefonach (pierwsza połowa), poprawki z `PLAYTEST.md`, dopiero potem druga połowa (sceny 17–30) według decyzji z `DO-DECYZJI.md`.
 
 ## 5. Ryzyka przebudowy
 
 - **Wydajność:** 4 kamery + wiele pięter. Kamery po jednej na klatkę, 1 kl./s; piętra: tylko bieżące i sąsiednie; sala balowa z 20 lalkami jako instancje.
-- **Schody i pion** to nowość w silniku (dotąd podłoga zawsze na 0). Dlatego osobny etap v0.7 przed treścią.
+- **Schody i pion** to nowość w silniku (dotąd podłoga zawsze na 0). Dlatego osobny etap v0.8 przed treścią.
 - **Treść rośnie z liczbą postaci:** role zamiast postaci w scenach; decyzja nr 1 w `DO-DECYZJI.md`.
 - **Testy:** `check.js` ma 582 linie i sztywne współrzędne; przy nowej mapie liczymy pozycje ze znaczników mapy, nie z liczb.
