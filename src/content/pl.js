@@ -4,7 +4,11 @@ export const PL = {
   // Who speaks in scenes (subtitle "Name: text"); crew roles from POSTACIE.md, for now the v0.4 crew
   names: { ty: 'Ty', boss: 'Szef', baza: 'Realizatorka', pietro: 'Dźwiękowiec', piwnica: 'Kierowca' },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
-  scenes: {},
+  scenes: {
+    hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
+    hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
+    hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+  },
   lost: 'Dotknij, aby wznowić',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
   poster: { title: 'CYRK NOCY', subtitle: 'WIELKIE OTWARCIE', date: '31.12.1989', place: 'GRAND HOTEL MEWA · SZTORMOWO' },
