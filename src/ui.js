@@ -1,5 +1,13 @@
 import { PL } from './content/pl.js';
 import { SLOTS, slotInfo, saveSettings } from './save.js';
+import { later, cancel } from './clock.js';
+
+// Fullscreen first (Android needs it before locking orientation); iPhone supports neither, the game works anyway.
+// Only from a tap handler.
+export function goFullscreen() {
+  const lock = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {} };
+  try { const p = document.documentElement.requestFullscreen?.(); p ? p.then(lock, () => {}) : lock(); } catch { lock(); }
+}
 
 // VCR-style screens: start menu with 3 cassettes, brightness calibration, settings, pause, ending.
 const symbolSvg = `<svg class="symbol" viewBox="0 0 40 48"><ellipse cx="20" cy="26" rx="13" ry="16" fill="currentColor"/><path d="M13 22l2.5-5 2.5 5-2.5 5zM22 22l2.5-5 2.5 5-2.5 5z" fill="#000"/><path d="M13 33q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/><path d="M10 12l10-12 10 12z" fill="currentColor"/></svg>`;
@@ -51,9 +59,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     else if (go) show(go);
   });
   function start() {
-    // Fullscreen first (Android needs it before locking orientation); iPhone supports neither, the game works anyway
-    const lock = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {} };
-    try { const p = document.documentElement.requestFullscreen?.(); p ? p.then(lock, () => {}) : lock(); } catch { lock(); }
+    goFullscreen();
     root.hidden = true;
   }
 
@@ -92,12 +98,10 @@ function bindSettings(root, settings, onSettings) {
   return apply;
 }
 
-// In-game overlays: subtitles, short messages, pause menu, end of tape, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onRewind, onEndingMenu }) {
+// In-game overlays: subtitles, short messages, pause menu, ending
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('cam-msg');
-  const end = document.getElementById('end'), pause = document.getElementById('pause'), ending = document.getElementById('ending');
-  end.innerHTML = `<div class="osd top"><span>${PL.end.stop}</span><span>0:00:00</span></div><h1>${PL.end.title}</h1><button>${PL.end.rewind}</button>`;
-  end.querySelector('button').addEventListener('click', () => { end.hidden = true; onRewind(); });
+  const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
     <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
@@ -111,19 +115,18 @@ export function createHud({ settings, onSettings, onResume, onQuit, onRewind, on
   });
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
-  let subT = 0, msgT = 0;
+  let subT = null, msgT = null;
   return {
     subtitle(text, seconds = 3) {
       subs.textContent = text;
-      clearTimeout(subT);
-      if (text) subT = setTimeout(() => (subs.textContent = ''), seconds * 1000);
+      cancel(subT);
+      if (text) subT = later(seconds, () => (subs.textContent = ''));
     },
     message(text, seconds = 3) {
       msg.textContent = text;
-      clearTimeout(msgT);
-      msgT = setTimeout(() => (msg.textContent = ''), seconds * 1000);
+      cancel(msgT);
+      msgT = later(seconds, () => (msg.textContent = ''));
     },
-    showEnd() { end.hidden = false; },
     showPause() { show('main'); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
     showEnding(stats) { ending.querySelector('.stats').textContent = stats; ending.hidden = false; },

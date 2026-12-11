@@ -24,9 +24,7 @@
     #cam-rec { position: absolute; left: 34px; top: 4px; opacity: .35; }
     #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
     #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
-    #cam-tc { position: absolute; right: 34px; top: 4px; }
-    #cam-bat { position: absolute; right: 34px; bottom: 4px; letter-spacing: -2px; }
-    #cam-bat.low { color: #f44; animation: blink .6s steps(2) infinite; }
+    #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
     #cam-date { position: absolute; left: 34px; bottom: 4px; }
     #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
     #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
@@ -52,11 +50,10 @@
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
     #subs { position: fixed; left: 10%; right: 10%; bottom: max(64px, env(safe-area-inset-bottom)); text-align: center; color: #ece6d0; font: italic var(--subs, 17px)/1.3 serif; text-shadow: 0 0 4px #000, 1px 1px 0 #000; pointer-events: none; }
-    #end { position: fixed; inset: 0; z-index: 9; background: #000; color: #e6e6e6; font: bold 18px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; }
-    #end[hidden], #pause[hidden], #ending[hidden], #notes[hidden], #top[hidden] { display: none; }
+    #pause[hidden], #ending[hidden], #notes[hidden], #top[hidden] { display: none; }
     /* top-right: radio replay, notebook, pause */
     #top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 10px; z-index: 4; }
-    #top button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* viewfinder: target brackets that fill up while a shot is being recorded */
     #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
     #cam-focus::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: calc(var(--p, 0) * 100%); background: #e02020; }
@@ -66,7 +63,7 @@
       font: 17px/26px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
       background: linear-gradient(90deg, transparent 32px, #c0505080 32px 34px, transparent 34px), repeating-linear-gradient(#e9dfc2 0 25px, #9ab0d0 25px 26px); box-shadow: 0 6px 30px #000; }
     #notes h2 { font-size: 20px; margin: 0; } #notes p { margin: 0; color: #5a4a3a; } #notes ul { list-style: none; margin: 0 0 4px; padding: 0; }
-    #notes li.done { color: #4a4a4a; } #notes li small { color: #8a3a2a; } #notes li.hid { color: #9a8a7a; }
+    #notes li.done { color: #4a4a4a; } #notes li small { color: #8a3a2a; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
@@ -74,9 +71,6 @@
     #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 2px auto; width: 240px; }
     #ending h1 { font: italic 30px serif; letter-spacing: 2px; }
     #menu .slots button:disabled { opacity: .35; }
-    #end .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
-    #end h1 { font-size: 28px; letter-spacing: 6px; margin: 0 0 24px; }
-    #end button { min-width: 240px; min-height: 52px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 2px; }
     #joy {
       position: fixed; display: none; pointer-events: none; box-sizing: border-box;
       border: 2px solid #fff4; border-radius: 50%;
@@ -105,6 +99,8 @@
       background: #232; color: #9f9; border: 1px solid #575;
     }
     #debug button.off { color: #666; border-color: #333; }
+    #lost { position: fixed; inset: 0; z-index: 10; background: #000; color: #e6e6e6; font: bold 20px monospace; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    #lost[hidden] { display: none; }
     #rotate {
       display: none; position: fixed; inset: 0; z-index: 10; background: #000; color: #ddd;
       font: 20px/1.4 monospace; align-items: center; justify-content: center; text-align: center; padding: 24px;
@@ -114,15 +110,15 @@
 </head>
 <body>
   <div id="cam" hidden><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
-    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div><div id="cam-bat"></div></div>
+    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
   <div id="cam-msg"></div>
   <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-notes">📓</button><button id="btn-pause">❚❚</button></div>
   <div id="notes" hidden><div class="page"></div></div>
   <div id="pause" hidden></div>
   <div id="ending" hidden></div>
+  <div id="lost" hidden></div>
   <div id="subs"></div>
-  <div id="end" hidden></div>
   <div id="menu"></div>
   <div id="joy"><div></div></div>
   <div id="hint"></div>

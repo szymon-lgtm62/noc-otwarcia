@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { later } from './clock.js';
 
 // All sound is synthesised with Web Audio (no files, no licences).
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
@@ -67,10 +68,9 @@ export function createAudio(camera, scene) {
   // Anchor before a ramp (older WebKit ramps from time 0 otherwise)
   const ramp = (param, v, t, exp) => { param.setValueAtTime(param.value, now()); exp ? param.exponentialRampToValueAtTime(v, t) : param.linearRampToValueAtTime(v, t); };
 
-  // ---------- ambience: wind + sea outside, low drone inside ----------
-  const amb = gain(0), drone = gain(0);
+  // ---------- ambience: wind + sea outside ----------
+  const amb = gain(0);
   amb.connect(out);
-  drone.connect(out);
   const outdoor = filter('lowpass', 3500); // closes when the entrance door slams
   outdoor.connect(amb);
   const sources = [];
@@ -83,15 +83,11 @@ export function createAudio(camera, scene) {
     const sea = noise(), lp = filter('lowpass', 320), sg = gain(0.45), wave = osc('sine', 0.11), waveG = gain(0.35);
     chain(wave, waveG, sg.gain);
     chain(sea, lp, sg, outdoor);
-    const d1 = osc('sine', 41), d2 = osc('sine', 43.6), dn = noise(), dlp = filter('lowpass', 90), dg = gain(0.6);
-    chain(d1, dg); chain(d2, dg); chain(dn, dlp, gain(0.5), dg);
-    dg.connect(drone);
-    sources.push(wind, lfo, lfo2, sea, wave, d1, d2, dn);
+    sources.push(wind, lfo, lfo2, sea, wave);
   }
 
-  let paused = false, unlocked = false, started = false, ambLevel = 1, dread = 0, silentUntil = 0, nextCreak = 8;
+  let paused = false, unlocked = false, started = false, ambLevel = 1, silentUntil = 0, nextCreak = 8;
   const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
-  const setDrone = (v, seconds) => { drone.gain.cancelScheduledValues(now()); drone.gain.setTargetAtTime(v, now(), seconds / 3); };
 
   // ---------- one-shot sounds ----------
   function creak(pos) {
@@ -262,29 +258,6 @@ export function createAudio(camera, scene) {
     o.start(t);
     o.stop(t + dur + 0.1);
   }
-  // The camera hits the floor: thud + plastic crack + tape whine
-  function fall() {
-    const t = now();
-    const o = osc('sine', 70), og = gain(0);
-    o.frequency.setValueAtTime(70, t + 0.35);
-    o.frequency.exponentialRampToValueAtTime(30, t + 0.7);
-    env(og, t + 0.35, 0.004, 1, 0.5);
-    play(chain(o, og), null, 0.5);
-    o.start(t + 0.35);
-    o.stop(t + 1);
-    const n = noise(false), ng = gain(0);
-    env(ng, t + 0.36, 0.002, 0.5, 0.2);
-    play(chain(n, filter('highpass', 1800), ng), null, 0.3);
-    n.start(t + 0.36, 0, 0.4);
-    const w = osc('sawtooth', 900), wg = gain(0);
-    w.frequency.setValueAtTime(900, t + 0.4);
-    w.frequency.exponentialRampToValueAtTime(60, t + 1.8);
-    env(wg, t + 0.4, 0.05, 0.05, 1.4);
-    play(chain(w, filter('lowpass', 1500), wg), null, 0);
-    w.start(t + 0.4);
-    w.stop(t + 2);
-  }
-
   // Walkie-talkie: squelch crackle, and (until real voice files exist) a muffled, syllable-like murmur
   const radioBus = gain(0.5);
   radioBus.connect(out);
@@ -330,12 +303,6 @@ export function createAudio(camera, scene) {
       o.stop(t + 0.1);
     }
   }
-  function staticBurst(seconds = 1.2, vol = 0.3) {
-    const t = now(), n = noise(false), g = gain(0);
-    env(g, t, 0.01, vol, seconds);
-    play(chain(n, filter('highpass', 1200), g), null, 0);
-    n.start(t, 0, seconds + 0.1);
-  }
   function click() {
     const t = now(), n = noise(false), g = gain(0);
     env(g, t, 0.001, 0.25, 0.03);
@@ -374,16 +341,14 @@ export function createAudio(camera, scene) {
       setAmb(T.audio.ambience, 4);
     },
     outdoor(open) { outdoor.frequency.setTargetAtTime(open ? 3500 : 320, now(), 0.05); setAmb((open ? 1 : 0.55) * T.audio.ambience, 0.3); ambLevel = open ? 1 : 0.55; },
-    setDread(v) { dread = v; if (now() > silentUntil) setDrone(v * 0.25, 1.5); },
     // Total silence (even the wind) for `seconds`, then a slow return
     silence(seconds) {
       silentUntil = now() + seconds;
       setAmb(0, 0.15);
-      setDrone(0, 0.15);
-      setTimeout(() => { setAmb(ambLevel * T.audio.ambience, 8); setDrone(dread * 0.25, 8); }, seconds * 1000);
+      later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    creak, step, slam, music, musicBox, scratch, motor, beep, staticBurst, click, bell, doorCreak, fall, radioCrackle, radioVoice, radioStop,
+    creak, step, slam, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

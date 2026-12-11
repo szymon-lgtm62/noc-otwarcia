@@ -1,13 +1,12 @@
 import { T } from './tuning.js';
-import { PL } from './content/pl.js';
 import { WALLS } from './legend.js';
 
 // Scripted moments and scares (GDD 6.6, FABULA.md ch. 5).
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
-export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, radio }) {
+export function createEvents({ level, player, audio, camcorder, fx, ui, radio }) {
   const E = T.entrance, S = T.scares, door = level.entrance;
-  const flags = { entrance: door ? 'waiting' : 'done', played: 0, turns: 0, ballroomVisited: false, bombelAwake: false, counted: [], bell: false, hallTurned: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0 };
+  const flags = { entrance: door ? 'waiting' : 'done', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0 };
   let t = 0, cues = [];
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
@@ -55,7 +54,6 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
   }
 
   // ---------- scares ----------
-  let away = 0, hallSeen = false, countT = 0, leftBallroomAt = -1;
   const scares = [
     { // #4 the reception bell rings by itself — after you have turned around a couple of times in the hall
       id: 'bell',
@@ -63,40 +61,19 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
         && !lookingAt(level.bell.x, level.bell.z, 0.3) && Math.hypot(level.bell.x - player.state.x, level.bell.z - player.state.z) > 4,
       run: () => { audio.bell(level.bell); flags.bell = true; radio.sayLater('bell', 4); },
     },
-    { // #2 the hall mannequin faces you when you come back
-      id: 'hallTurned',
-      when: () => clowns.hallM && hallSeen && away > S.awayFor && zoneOf(player.state.x, player.state.z) === HALL && !clowns.visible(clowns.hallM.x, clowns.hallM.z, false),
-      run: () => {
-        const m = clowns.hallM, p = player.state;
-        m.yaw = Math.atan2(-(p.x - m.x), -(p.z - m.z));
-        m.setPose('reach');
-        m.head.rotation.set(-0.1, 0, 0.35);
-        m.place();
-        flags.hallTurned = true;
-      },
-    },
-    { // #10 part two: while you are away, one more mannequin takes a seat
-      id: 'extra',
-      when: () => {
-        const here = zoneOf(player.state.x, player.state.z), seat = clowns.extraSeat;
-        return flags.counted.length === 1 && leftBallroomAt >= 0 && flags.time - leftBallroomAt > S.awayFor && here && here !== BALLROOM && seat && !clowns.visible(seat.x, seat.z, true);
-      },
-      run: () => clowns.addExtra(),
-      quiet: true, // doesn't feel like a scare until you count again
-    },
   ];
 
   return {
     flags,
     zoneOf,
-    // for saving: which scares already happened, and the scare state of the hall mannequin
+    // for saving: which scares already happened
     get scaresDone() { return scares.filter((x) => x.done).map((x) => x.id); },
     restore(f, done) {
-      Object.assign(flags, structuredClone(f));
+      Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
       if (flags.entrance === 'running') { flags.entrance = 'done'; radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
-      hallSeen = flags.hallTurned; away = 0; countT = 0; leftBallroomAt = -1; lastYaw = null;
+      lastYaw = null;
     },
     trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },
@@ -134,38 +111,16 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
       }
       lastYaw = p.yaw;
 
-      // the hall mannequin: remember that you saw it, count time spent away from the hall
-      if (clowns.hallM && here === HALL && Math.hypot(clowns.hallM.x - p.x, clowns.hallM.z - p.z) < 9 && clowns.visible(clowns.hallM.x, clowns.hallM.z, false)) { hallSeen = true; away = 0; }
-      if (here !== HALL) away += dt;
-
-      // ballroom: leaving it for the first time wakes Bombel (story trigger, Act I)
+      // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
       if (here === BALLROOM && !flags.ballroomVisited) { flags.ballroomVisited = true; radio.say('ballroomEnter'); }
-      else if (flags.ballroomVisited && here && !flags.bombelAwake) {
-        flags.bombelAwake = true;
-        clowns.setState('bombel', 'hunter');
+      else if (flags.ballroomVisited && here && !flags.leftBallroom) {
+        flags.leftBallroom = true;
         ui.checkpoint();
-        radio.say('bombelAwake');
-      }
-      // time away from the ballroom since the first count (reset whenever you walk back in)
-      if (here === BALLROOM) leftBallroomAt = -1;
-      else if (here && flags.counted.length === 1 && leftBallroomAt < 0) leftBallroomAt = flags.time;
-
-      // #10 counting the audience through the recording camcorder
-      const cs = camcorder.state;
-      if (here === BALLROOM && cs.raised && cs.rec && !cs.dead && lookingAt(level.audience.x, level.audience.z, 0.85)) countT += dt;
-      else countT = 0;
-      const n = clowns.audience;
-      if (countT > S.countSeconds && (flags.counted.length === 0 || (flags.counted.length === 1 && n !== flags.counted[0]))) {
-        countT = 0;
-        flags.counted.push(n);
-        ui.subtitle(PL.subs.count(n), 4);
-        if (flags.counted.length === 2) strong();
-        radio.sayLater(flags.counted.length === 1 ? 'count23' : 'count24', 4.5);
+        radio.say('footsteps');
       }
 
       // ---------- the night goes on (in-game clock) ----------
       const clock = camcorder.state.clock, at = (h, m) => clock >= h * 3600 + m * 60;
-      if (cs.battery < T.camera.lowBattery && cs.raised) radio.say('lowBattery');
       if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
       if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
         flags.silence2340 = true;
@@ -176,14 +131,14 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
       if (at(23, 50)) radio.say('midnight');
       if (!flags.ended && ((at(23, 50) && ui.shotsDone()) || at(23, 59))) { // Act I is over (for now)
         if (radio.say('wrapUp')) flags.wrapAt = flags.time;
-        // let the last messages finish (or give up after 40 s / at 23:59)
-        if ((!radio.busy && flags.time - flags.wrapAt > 2) || flags.time - flags.wrapAt > 40 || at(23, 59)) { flags.ended = true; ui.ending(); return; }
+        // let the last messages finish (or give up after a while / at 23:59)
+        if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
       }
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }
-      // autosave at the reception (safe point), at most once a minute, never with a hunter close by
-      if (level.bell && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < 3 && flags.time - flags.lastSave > 60 && !clowns.keys.some((c) => c.state === 'hunter' && Math.hypot(c.x - p.x, c.z - p.z) < T.clowns.senseDistance)) {
+      // autosave at the reception (safe point), at most every T.save.every seconds
+      if (level.bell && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {
         flags.lastSave = flags.time;
         ui.checkpoint();
       }
@@ -195,7 +150,7 @@ export function createEvents({ level, player, audio, camcorder, clowns, fx, ui, 
         if (s.done || !s.when()) continue;
         s.done = true;
         s.run();
-        if (!s.quiet) strong();
+        strong();
         break;
       }
     },

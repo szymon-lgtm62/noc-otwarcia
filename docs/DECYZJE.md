@@ -2,6 +2,18 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 11.12.2026 (etap A1 „Porządki”: wykonanie, gałąź etap-v0.5)
+
+**„Bombel budzi się” po wyjściu z sali → sam komunikat przez krótkofalówkę** („Pod podłogą coś chodzi…”) i autozapis, bez ruchu. Dlaczego: Akt I miał tu zwrot zależny od ruchu klauna; najprostsza wersja bez ruchu zostawia napięcie dźwiękiem. Jak cofnąć: zmienić beat `footsteps` w `src/events.js`.
+
+**Ujęcie „Policz manekiny” i zwrot 23 → 24 usunięte;** koniec Aktu I wymaga 6 ujęć zamiast 7. Dlaczego: liczenie wymagało dostawiania lalki poza wzrokiem, czyli logiki widzenia, która w A1 znika. Jak cofnąć: historia gita (`src/events.js`, `src/shots.js` sprzed A1).
+
+**Lalek jest 25, nie 26** (na mapie jest jeden znak `M`, nie dwa; drugi był w liście pomieszczeń). 23 siedzą na widowni, 2 stoją.
+
+**Dron („pomruk” przy klaunie) usunięty razem z klaunami**: nic innego go nie używało. Wróci, jeśli będzie potrzebny do scen.
+
+**Lalka stojąca na `C` blokuje przejście** (`C` przeniesione do znaków nieprzechodnich).
+
 ## 11.12.2026 (etap A1 „Porządki”: przygotowanie)
 
 **Ręczna kamera (REC, noktowizja, ujęcia, notes) tymczasowo zostaje, bez baterii i bez limitu noktowizji.** Decyzja tymczasowa, **do potwierdzenia przez Szymona**.

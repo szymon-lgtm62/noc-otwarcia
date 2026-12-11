@@ -59,23 +59,22 @@ Podłoga decyduje też o dźwięku kroków: parkiet i deski stukają, marmur i k
 Meble stojące przy ścianie same się do niej obracają plecami. Meble na środku pokoju (fotele, kanapy) dostają losowy obrót, jakby ktoś je przesunął.
 Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, południe, zachód.
 
-### Sala balowa i klauny
+### Sala balowa i lalki
 | Znak | Co to | Przejście |
 |---|---|---|
 | `:` | podłoga sali balowej (parkiet w jodełkę; pomieszczenie ma 6 m wysokości i galerię wzdłuż bocznych ścian) | tak |
 | `^` | scena (podest 0,8 m, z tyłu czerwona kurtyna) | nie |
 | `G` | drzwi sali balowej: otwierają się, gdy podejdziesz | po otwarciu |
-| `m` | krzesło widowni z manekinem-klaunem (dekoracja, patrzy na scenę) | nie |
-| `n` | puste krzesło widowni (na jednym z nich później ktoś usiądzie) | nie |
-| `Y` | klaun „Bez tabliczki” na krześle widowni | nie |
-| `C` | miejsce startowe Bombla | tak |
-| `M` | stojący manekin-klaun (dekoracja; w holu bierze udział w straszaku) | nie |
+| `m` | krzesło widowni z lalką (siedzi twarzą do sceny, nie rusza się) | nie |
+| `n` | puste krzesło widowni | nie |
+| `Y` | krzesło widowni z lalką (jak `m`; dawne miejsce „Bez tabliczki”) | nie |
+| `C` | stojąca lalka, odwrócona tyłem do góry mapy | nie |
+| `M` | stojąca lalka, przodem do góry mapy | nie |
 
 ### Punkty specjalne
 | Znak | Co to |
 |---|---|
 | `S` | start gracza (jeden na mapę) |
-| `+` | bateria do kamery (leży na podłodze, ma zieloną diodę; podnosi się sama, gdy przejdziesz obok) |
 | `0`–`9` | punkt pomieszczenia: teleport w trybie debug, strefa dla straszaków; nazwa z listy pod mapą. Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi. |
 
 Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.

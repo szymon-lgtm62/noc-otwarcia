@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { PL } from './content/pl.js';
 
 // Low-res renderer: the scene renders into a ~300 px tall target, then one cheap full-screen
 // VHS shader (noise, scanlines, colour bleed, tracking glitches, night vision, brightness, vignette)
@@ -37,7 +38,11 @@ void main() {
 }`;
 
 export function createRenderer(camera) {
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch (e) {
+    document.body.innerHTML = `<p style="color:#ddd;font:18px monospace;padding:24px">${PL.noWebgl}</p>`; // old phone: say so instead of a black screen
+    throw e;
+  }
   renderer.setPixelRatio(1);
   renderer.info.autoReset = false; // count scene + post together
   document.body.prepend(renderer.domElement);

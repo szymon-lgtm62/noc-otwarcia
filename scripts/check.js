@@ -4,6 +4,7 @@
 // Each stage adds its own assertions.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 
 const server = await preview({ preview: { port: 4173 } });
@@ -182,7 +183,7 @@ const SPOTS = [
 ];
 for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, z, tx, tz);
 
-// ---------- v0.2: camcorder ----------
+// ---------- v0.2: camcorder (A1: no battery, no night vision limit) ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
@@ -190,21 +191,22 @@ for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, 
     G.action('camera');
     const raised = G.camcorder.raised;
     G.action('rec');
-    const b0 = G.camcorder.battery;
     G.tick(10);
-    const recDrop = b0 - G.camcorder.battery, tape = G.camcorder.tape;
-    G.action('rec');
+    const tape = G.camcorder.tape;
     G.action('nv');
-    const b1 = G.camcorder.battery;
-    G.tick(10);
-    const nvDrop = b1 - G.camcorder.battery;
-    G.action('nv');
-    return { raised, recDrop, nvDrop, tape };
+    const clock = G.camcorder.clock;
+    G.tick(300); // 5 minutes of play recording with night vision
+    const c = G.camcorder;
+    G.setClock(Math.floor(clock / 3600), Math.floor(clock / 60) % 60); // the night clock must not reach the end of Act I
+    G.action('nv'); G.action('rec');
+    return { raised, tape, long: c.raised && c.rec && c.nv && c.tape > 300 };
   });
   ok(r.raised, 'camera raises');
-  ok(r.recDrop > 0 && Math.abs(r.recDrop - 10 / T.camera.batterySeconds) < 0.002, `battery drains while recording (-${(r.recDrop * 100).toFixed(1)}% in 10 s)`);
   ok(r.tape > 9.9, `tape counter runs while recording (${r.tape.toFixed(1)} s)`);
-  ok(r.nvDrop > r.recDrop * 2.5, `night vision drains faster (-${(r.nvDrop * 100).toFixed(1)}% in 10 s)`);
+  ok(r.long, 'no battery: recording with night vision for 5 minutes keeps working');
+  const none = await phone.evaluate(() => ({ hud: !!document.getElementById('cam-bat'), api: 'pickups' in window.__game }));
+  ok(!none.hud && !none.api, 'no battery in the HUD or in the game');
+  ok(!readFileSync('src/levels/ground.txt', 'utf8').split(/\r?\n\r?\n/)[0].includes('+'), 'no battery (+) on the map');
   const low = await phone.evaluate(() => {
     const G = window.__game;
     G.action('rec'); G.action('nv');
@@ -218,35 +220,19 @@ for (const [file, x, z, tx, tz] of SPOTS) await shot(phone, 'phone-' + file, x, 
 await phone.evaluate(() => { window.__game.teleport(19.5, 24.5, Math.atan2(-2, 9)); window.__game.action('rec'); });
 await frames(phone, 4);
 await shot(phone, 'phone-14-viewfinder-rec', 19.5, 24.5, 27.5, 19.5);
+{
+  const r = await phone.evaluate(() => {
+    const tc = document.getElementById('cam-tc').getBoundingClientRect();
+    return ['btn-radio', 'btn-notes', 'btn-pause'].map((id) => {
+      const b = document.getElementById(id).getBoundingClientRect();
+      return { id, big: b.width >= 48 && b.height >= 48, clear: b.bottom <= tc.top || b.top >= tc.bottom || b.right <= tc.left || b.left >= tc.right };
+    });
+  });
+  ok(r.every((b) => b.big && b.clear), `top buttons are at least 48 px and do not cover the tape counter${r.filter((b) => !b.big || !b.clear).map((b) => ' ' + b.id)}`);
+}
 await phone.evaluate(() => window.__game.action('nv'));
 await shot(phone, 'phone-15-night-vision', 13.5, 24.5, 13.5, 16);
-{
-  const r = await phone.evaluate((secs) => {
-    const G = window.__game;
-    G.tick(secs);
-    const dead = G.camcorder.dead, rec = G.camcorder.rec;
-    const b = G.pickups()[0];
-    G.teleport(b.x, b.z + 0.5, 0);
-    G.tick(0.2);
-    return { dead, rec, taken: G.pickups()[0].taken, alive: !G.camcorder.dead, battery: G.camcorder.battery };
-  }, T.camera.batterySeconds / T.camera.nvDrain + 5);
-  ok(r.dead && !r.rec, 'an empty battery switches the camera off');
-  ok(r.taken && r.alive && r.battery === 1, 'picking up a battery brings the camera back');
-  const sw = await phone.evaluate((secs) => {
-    const G = window.__game, b = G.pickups()[1];
-    G.teleport(b.x, b.z + 0.5, 0);
-    G.tick(0.2); // second battery becomes a spare
-    const spares = G.camcorder.spares;
-    if (!G.camcorder.raised) G.action('camera');
-    G.action('rec');
-    G.tick(secs); // drain the first one completely
-    const c = G.camcorder;
-    G.action('rec');
-    return { spares, after: c.spares, dead: c.dead, battery: c.battery };
-  }, T.camera.batterySeconds + 2);
-  ok(sw.spares === 1 && sw.after === 0 && !sw.dead && sw.battery > 0.9, 'a spare battery swaps in by itself when the first runs out');
-}
-await phone.evaluate(() => { const G = window.__game; if (G.camcorder.raised) G.action('camera'); });
+await phone.evaluate(() => { const G = window.__game; if (G.camcorder.nv) G.action('nv'); if (G.camcorder.rec) G.action('rec'); if (G.camcorder.raised) G.action('camera'); });
 
 // ---------- v0.2: first entrance ----------
 await phone.evaluate(() => window.__game.teleport(21.5, 29.2, Math.PI));
@@ -277,136 +263,60 @@ await shot(phone, 'phone-16-entrance-open', 21.5, 29.2, 21.5, 32);
   ok(r.after === 'done' && r.z <= 31 - T.playerRadius + 0.01, `after the scene the door stays shut (z ${r.z.toFixed(2)})`);
 }
 await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
-// ---------- v0.3: ballroom and clowns ----------
+// ---------- v0.3: ballroom and dolls (A1: stand-ins that never move) ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    G.setClown('bombel', { state: 'dormant' });
     G.teleport(21.5, 16.6, 0);
     G.tick(0.3);
     const open = G.ballroomDoor.open;
     G.tick(1.5); // the heavy leaves swing out of the way
     G.tick(2, { moveY: 1 });
-    return { open, zone: G.zone(G.pos().x, G.pos().z), audience: G.audience };
+    return { open, zone: G.zone(G.pos().x, G.pos().z), dolls: G.dolls.length, seated: G.dolls.filter((d) => d.seated).length };
   });
   ok(r.open, 'ballroom doors open when you come close');
   ok(r.zone === 'Sala balowa', `you can walk into the ballroom (${r.zone})`);
-  ok(r.audience === 23, `23 seated in the audience (${r.audience})`);
+  ok(r.dolls === 25 && r.seated === 23, `25 dolls where the clowns were, 23 of them seated in the audience (${r.dolls}, ${r.seated})`);
 }
 await shot(phone, 'phone-18-ballroom', 25.5, 13.5, 25.5, 4);
-await shot(phone, 'phone-19-mannequin-face', 21.5, 5.65, 21.5, 6.6, -0.3);
-await shot(phone, 'phone-19b-audience-front', 25.5, 4.6, 25.5, 12, -0.15);
-await shot(phone, 'phone-20-bez-tabliczki', 28.5, 7.65, 28.5, 8.6, -0.3);
-await phone.evaluate(() => window.__game.setClown('bombel', { state: 'dormant' }));
-await shot(phone, 'phone-21-bombel', 16.5, 14.4, 16.5, 12.5, -0.1);
-await shot(phone, 'phone-22-hall-mannequin', 20.5, 22.0, 19.5, 19.5);
+await shot(phone, 'phone-19-doll-face', 21.5, 5.65, 21.5, 6.6, -0.3);
+await shot(phone, 'phone-19b-dolls-audience', 25.5, 4.6, 25.5, 12, -0.15);
+await shot(phone, 'phone-20-doll-seat', 28.5, 7.65, 28.5, 8.6, -0.3);
+await shot(phone, 'phone-21-doll-standing', 16.5, 14.4, 16.5, 12.5, -0.1);
+await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
 {
   const r = await phone.evaluate(() => {
-    const G = window.__game, B = () => G.clowns.find((c) => c.name === 'bombel');
-    G.resetClowns();
-    const start = { x: B().x, z: B().z };
-    const moved = () => Math.hypot(B().x - start.x, B().z - start.z) > 0.01;
-    const look = () => B().arms + B().seated + B().headYaw.toFixed(3);
-    G.setClown('bombel', { state: 'hunter', grace: 0 });
-    // 1) in the frame of the recording camera: frozen
-    G.teleport(start.x, start.z - 3, Math.PI); // 3 m north of it, looking at it
-    G.action('camera'); G.action('rec');
-    const pose0 = look();
-    G.tick(12);
-    const recFrozen = !moved() && look() === pose0;
-    // 2) Act I: just looking is enough
-    G.action('rec'); G.action('camera');
-    G.tick(8);
-    const lookFrozen = !moved() && look() === pose0;
-    // 3) turn away: it comes closer
-    G.teleport(start.x, start.z - 3, 0); // back turned
-    G.tick(3); // one jump (two could already reach you)
-    const awayMoved = moved(), closer = Math.hypot(B().x - G.pos().x, B().z - G.pos().z) < 3;
-    // 4) Act II: looking is not enough any more, only the recording camera
-    G.resetClowns();
-    G.act2 = true;
-    G.setClown('bombel', { state: 'hunter', grace: 0 });
-    G.teleport(start.x, start.z - 3, Math.PI);
-    G.tick(5);
-    const act2Moved = moved();
-    G.act2 = false;
-    G.resetClowns();
-    G.setClown('halny', { state: 'dormant' });
-    return { recFrozen, lookFrozen, awayMoved, closer, act2Moved, state: G.state };
+    const G = window.__game, D = G.dolls.find((d) => !d.seated && d.yaw === Math.PI); // the standing doll in the side room
+    const before = JSON.stringify(G.dolls);
+    G.teleport(D.x, D.z + 2, Math.PI); G.tick(30); // looking away from it (it is behind you)
+    G.teleport(D.x, D.z + 2, 0); G.tick(30); // looking at it
+    const still = JSON.stringify(G.dolls) === before;
+    G.teleport(D.x, D.z + 1.2, Math.PI); G.tick(20); // right next to it, back turned
+    const alive = G.state === 'play';
+    G.teleport(D.x, D.z + 1.5, 0); G.tick(2, { moveY: 1 }); // walk into it
+    return { still, alive, blocked: G.pos().z > D.z + 0.5 };
   });
-  ok(r.recFrozen, 'a clown in the frame of the recording camera never moves (position, pose, head)');
-  ok(r.lookFrozen, 'Act I: a clown you are looking at never moves (position, pose, head)');
-  const edge = await phone.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel');
-    const vf = (62 * Math.PI) / 180, half = Math.atan(Math.tan(vf / 2) * (844 / 390));
-    const at = (extra) => { G.teleport(B.x, B.z - 3, Math.PI + half + extra); return G.clownVisible('bombel'); };
-    return { justOutside: at(0.12), farOutside: at(0.6) };
-  });
-  ok(edge.justOutside && !edge.farOutside, 'a clown half off the edge of the screen still counts as seen');
-  ok(r.awayMoved && r.closer, 'when you look away it moves closer');
-  ok(r.act2Moved, 'Act II: looking is not enough, it moves unless recorded');
-}
-{
-  const r = await phone.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel');
-    G.setClown('bombel', { state: 'hunter', grace: 0, jumpTimer: 0 });
-    G.teleport(B.x, B.z + 2, Math.PI); // two steps away, back turned
-    G.tick(14);
-    return { state: G.state, end: G.endScreen };
-  });
-  ok(r.state === 'over' && r.end, `attack from behind ends the tape (${r.state})`);
-  await phone.screenshot({ path: 'screenshots/phone-23-end-of-tape.png', animations: 'disabled' });
-  await phone.tap('#end button');
-  const after = await phone.evaluate(() => ({ state: window.__game.state, clowns: window.__game.clowns }));
-  ok(after.state === 'play', 'rewinding the tape restarts the game');
-  await phone.evaluate(() => { window.__game.resetClowns(); window.__game.setClown('bombel', { state: 'dormant' }); window.__game.setClown('halny', { state: 'dormant' }); });
+  ok(r.still, 'a doll never moves: same position and rotation after 60 s of play, looked at or not');
+  ok(r.alive, 'standing next to a doll with your back to it does not end the game');
+  ok(r.blocked, 'a standing doll blocks the way');
 }
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    const record = () => { G.teleport(25.5, 13.5, 0); if (!G.camcorder.raised) G.action('camera'); if (!G.camcorder.rec) G.action('rec'); G.tick(4); G.action('rec'); G.action('camera'); };
-    G.cooldown = 0;
-    record();
-    const first = G.flags.counted.slice(), sub1 = G.subtitle;
-    G.teleport(25.5, 22.5, Math.PI / 2); // hall
-    for (let i = 0; i < 5; i++) { G.cooldown = 0; G.setClown('bombel', { state: 'dormant' }); G.tick(8); }
-    const audience = G.audience;
-    record();
-    return { first, sub1, audience, second: G.flags.counted.slice() };
-  });
-  ok(r.first[0] === 23, `counting the audience through the camera: ${r.first}`);
-  ok(r.audience === 24 && r.second[1] === 24, `after you come back there is one more (${r.second})`);
-}
-{
-  const r = await phone.evaluate(() => {
-    const G = window.__game;
-    G.setClown('bombel', { state: 'dormant' });
-    // the hall mannequin: see it, go away, come back
-    const m0 = G.hallMannequin;
-    G.teleport(m0.x, m0.z + 3.5, 0);
-    G.tick(0.3);
-    G.teleport(5.5, 20.5, 0); // dining room
-    G.tick(30);
-    G.cooldown = 0;
-    G.teleport(25.5, 24.5, -Math.PI / 2); // back in the hall, facing away from it
-    G.tick(0.3);
-    const turned = Math.abs(G.hallMannequin.yaw - m0.yaw) > 0.3;
     // the reception bell: turn around a few times in the hall
     G.cooldown = 0;
     G.teleport(15.5, 22.5, 0);
     for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
     G.teleport(15.5, 22.5, Math.PI / 2);
     G.tick(0.5);
-    return { turned, bell: G.flags.bell, turns: G.flags.turns };
+    return { bell: G.flags.bell, turns: G.flags.turns };
   });
-  ok(r.turned, 'scare #2: the hall mannequin faces you when you come back');
   ok(r.bell, `scare #4: the reception bell rings by itself (after ${r.turns} turns)`);
 }
 // ---------- v0.4: reportage ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game, t = G.shotTargets().clock;
-    G.setClown('bombel', { state: 'dormant' });
     const x = t.x - 2.5, z = t.z, yaw = Math.atan2(-(t.x - x), -(t.z - z));
     G.teleport(x, z, yaw + 0.5); // camera pointed away from the clock
     if (!G.camcorder.raised) G.action('camera');
@@ -479,21 +389,18 @@ await phone.evaluate(() => window.__game.action('notes'));
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    G.resetClowns(); G.setClown('bombel', { state: 'dormant' }); G.setClown('halny', { state: 'dormant' });
     const saved = G.save(3);
     const a = G.snapshot();
     // change everything that a save holds
     G.teleport(5.5, 20.5, 1); G.tick(2, { moveY: 1 });
     G.setClock(22, 0);
-    G.setClown('bombel', { x: 30.5, z: 20.5, state: 'hunter' });
-    const b0 = G.pickups().find((b) => !b.taken); if (b0) { G.teleport(b0.x, b0.z + 0.3, 0); G.tick(0.2); }
     G.say('idle1', true);
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'clowns', 'pickups', 'scares', 'ballroomOpen'].filter((k) => !same(k)), counted: JSON.stringify(a.flags.counted) === JSON.stringify(b.flags.counted) && a.flags.time === b.flags.time };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'scares', 'ballroomOpen'].filter((k) => !same(k)), flags: JSON.stringify(a.flags) === JSON.stringify(b.flags) };
   });
-  ok(!r.ok.length && r.counted, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
+  ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu
   const p2 = await open('phone-reload', 844, 390, true, '?debug', phone.context()); // same browser storage
   await p2.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
@@ -504,30 +411,100 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(Math.hypot(b.player.x - r.a.player.x, b.player.z - r.a.player.z) < 0.01 && Math.abs(b.cam.clock - r.a.cam.clock) < 120 && // the in-game clock keeps running in real time
      JSON.stringify(b.shots) === JSON.stringify(r.a.shots), 'after reloading the page, cassette 3 continues where it was saved');
   ok(!p2.errors.length, `reloaded page: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
-  // no autosave next to a hunting clown (a save must never doom the cassette)
-  const refused = await p2.evaluate(() => {
-    const G = window.__game, B = G.clowns.find((c) => c.name === 'bombel'), before = JSON.stringify(G.snapshot().player);
-    G.setClown('bombel', { state: 'hunter' });
-    G.teleport(B.x, B.z + 2.5, 0);
-    G.save(3);
-    G.setClown('bombel', { state: 'dormant' });
-    G.load(3);
-    return JSON.stringify(G.snapshot().player) === before;
+  // A1: a cassette from v0.4 (save version 1, with batteries and clowns) still loads; a broken one shows as empty
+  await p2.evaluate(() => {
+    const d = window.__game.snapshot();
+    d.cam = { ...d.cam, battery: 0.4, spares: 1, dead: false };
+    d.pickups = [true, false];
+    d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
+    d.player = { x: 5.5, z: 20.5, yaw: 1, pitch: 0 };
+    const { leftBallroom, ...flags } = d.flags;
+    d.flags = { ...flags, bombelAwake: true, counted: [23], hallTurned: false }; // v0.4 flags
+    d.radio = [...d.radio.filter((b) => b !== 'footsteps'), 'bombelAwake'];
+    localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify({ version: 1, savedAt: Date.now(), info: { clock: '22:10', shots: '2/7' }, data: d }));
+    localStorage.setItem('noc-otwarcia.tape.1', '{broken');
   });
-  ok(refused, 'no autosave while a hunting clown is close');
+  {
+    const p4 = await open('phone-v1-cassette', 844, 390, true, '?debug', phone.context());
+    await p4.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+    const list = await p4.evaluate(() => ({ two: document.querySelector('[data-slot="2"]').textContent, oneOff: document.querySelector('[data-slot="1"]').disabled }));
+    await p4.tap('[data-slot="2"]');
+    await p4.waitForFunction(() => window.__game.state === 'play');
+    const v = await p4.evaluate(() => {
+      const G = window.__game, p = G.snapshot().player;
+      G.save(2);
+      const raw = localStorage.getItem('noc-otwarcia.tape.2');
+      const fl = G.flags;
+      return { oldFlags: fl.leftBallroom === true && !('bombelAwake' in fl) && !('counted' in fl), x: p.x, z: p.z, version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns/.test(raw) };
+    });
+    ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
+    ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
+    ok(v.version === 2 && v.clean, 'after the next save it is version 2 without battery and clown fields');
+    ok(list.oneOff, 'a cassette with broken data shows as empty');
+    ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
+    await p4.close();
+  }
+  // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
+  await p2.evaluate(() => {
+    window.__game.teleport(25.5, 22.5, 1);
+    document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+  });
+  await p2.waitForFunction(() => !document.getElementById('lost').hidden);
+  const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
+  ok(lostR.state === 'lost' && lostR.text === 'Dotknij, aby wznowić', `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
+  await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
+  await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
+  await p2.waitForFunction(() => window.__game?.ready && !document.getElementById('lost').hidden);
+  await p2.tap('#lost');
+  await p2.waitForFunction(() => window.__game.state === 'play');
+  const back = await p2.evaluate(() => window.__game.snapshot().player);
+  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
+  p2.errors = p2.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e)); // WebGL warns about the lost context itself
+  ok(!p2.errors.length, `context loss and resume: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
   await p2.close();
 }
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
 
+// ---------- A1: frame limit ----------
+{
+  const r = await phone.evaluate(async () => {
+    const G = window.__game, n0 = G.rendered;
+    await new Promise((done) => setTimeout(done, 2000));
+    return { cap: G.fpsCap, frames: G.rendered - n0 };
+  });
+  ok(r.cap === T.fpsCap.touch && r.frames <= 2 * r.cap + 3 && r.frames > 10, `phone: at most ${T.fpsCap.touch} frames a second (${r.frames} in 2 s)`);
+}
+
+// ---------- A1: one game clock (stops in the pause) ----------
+{
+  const before = await phone.evaluate(() => {
+    const G = window.__game;
+    G.debugPanel(false);
+    G.showSubtitle('test napisu', 3);
+    G.silence(3);
+    G.action('pause');
+    return { clock: G.camcorder.clock, time: G.flags.time, state: G.state };
+  });
+  await phone.screenshot({ path: 'screenshots/phone-27-pause.png', animations: 'disabled' });
+  await phone.waitForTimeout(4000); // real time passes, game time must not
+  const paused = await phone.evaluate(() => ({ sub: window.__game.subtitle, clock: window.__game.camcorder.clock, time: window.__game.flags.time, silent: window.__game.silent }));
+  ok(before.state === 'paused' && paused.sub === 'test napisu', 'in the pause a subtitle does not disappear');
+  ok(paused.clock === before.clock && paused.time === before.time, 'in the pause the game clock stands still');
+  await phone.tap('#pause [data-go="resume"]');
+  const after = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(3.5); G.pause(false); return { sub: G.subtitle, state: G.state }; });
+  ok(after.state === 'play' && after.sub === '', 'after the pause the subtitle goes away on game time');
+  const timers = readdirSync('src').filter((n) => n.endsWith('.js')).flatMap((n) => (readFileSync('src/' + n, 'utf8').match(/set(Timeout|Interval)\(/g) || []).map(() => n));
+  ok(timers.every((n) => n === 'audio.js' || n === 'ui.js') && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
+}
+
 // ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
 {
   const r = await phone.evaluate(() => {
     const G = window.__game, d = G.snapshot();
-    for (const id of G.shotList.slice(0, 7)) d.shots[id] = d.cam.clock;
+    for (const id of G.shotList) d.shots[id] = d.cam.clock;
     d.cam.clock = 23 * 3600 + 50 * 60;
-    d.flags.counted = [23];
     G.debugPanel(false);
     G.restoreSnapshot(d);
     G.tick(45); // the crew says goodnight first
@@ -550,6 +527,7 @@ await startGame(desk, false);
   ok(before.z - after.z > 0.05, `W key walks forward (${(before.z - after.z).toFixed(2)} m)`);
 }
 await desk.keyboard.press('KeyP');
+ok((await desk.evaluate(() => window.__game.fpsCap)) === T.fpsCap.desktop, `computer: frame limit ${T.fpsCap.desktop}`);
 ok(await desk.evaluate(() => window.__game.state === 'paused'), 'P pauses the game');
 await desk.screenshot({ path: 'screenshots/desktop-03-pause.png', animations: 'disabled' });
 await desk.click('#pause button:text-is("USTAWIENIA")');
@@ -559,6 +537,11 @@ await desk.click('#pause button:text-is("▶ WZNÓW")');
 ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the pause menu');
 await shot(desk, 'desktop-01-start', 21.5, 29.5, 21.5, 18);
 await shot(desk, 'desktop-02-hall', 15.5, 24.5, 26.5, 17.5);
+await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
+await desk.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+await desk.waitForFunction(() => !document.getElementById('lost').hidden);
+await desk.screenshot({ path: 'screenshots/desktop-05-context-lost.png', animations: 'disabled' });
+desk.errors = desk.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
 
 // ---------- Phone, portrait ----------
 const port = await open('portrait', 390, 844, true, '');

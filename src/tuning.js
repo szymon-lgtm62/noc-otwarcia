@@ -4,6 +4,7 @@ export const T = {
   // Image
   renderHeight: 300,      // vertical resolution of the 3D image (lower = faster and chunkier)
   fov: 62,                // camera field of view, degrees (vertical)
+  fpsCap: { touch: 30, desktop: 60 }, // frames per second at most: phones (touch) and computers (less = cooler phone, longer battery)
 
   // Player
   walkSpeed: 1.4,         // metres per second
@@ -38,14 +39,10 @@ export const T = {
 
   // Camcorder
   camera: {
-    batterySeconds: 300,  // a full battery lasts this long while recording
-    nvDrain: 3,           // night vision drains 3× faster than recording (both at once = 4×)
-    lowBattery: 0.2,      // below this the picture gets noticeably worse
     fovRaised: 50,        // field of view through the viewfinder (zoom)
     nvAmbient: 6,         // night vision makes the dark this many times brighter
     clockStart: 21.5,     // in-game clock at the start (21:30)
     clockSpeed: 10,       // in-game seconds per real second
-    pickupDistance: 0.8,  // metres, walk this close to a battery to take it
   },
 
   // VHS picture
@@ -63,34 +60,20 @@ export const T = {
     creakEvery: [12, 35], // seconds between random building creaks (min, max)
   },
 
-  // Clowns (v0.3)
-  clowns: {
-    act2: false,          // Act II rules: only the RECORDING camera stops clowns, looking is not enough
-    wakeDistance: 9,      // metres: a sleeping clown becomes "alert" (changes pose when unseen)
-    senseDistance: 7,     // metres: picture interference, drone and flicker start here
-    attackDistance: 1.3,  // metres: a hunting clown this close (next tile), unseen = end of tape
-    unseenBeforeMove: 1.5,// seconds nobody looks at it before it may jump
-    jumpEvery: [2.5, 4.5],// seconds between jumps while hunting (min, max) — lower = more aggressive
-    jumpTiles: 1,         // tiles per jump
-    poseEvery: [4, 9],    // seconds between pose / head changes while unseen
-    restartGrace: 10,     // seconds a clown stays still after you rewind the tape
-    attackDelay: 0.7,     // seconds a clown must stand next to you, unseen, before it strikes (time to turn around)
-    poseDelay: 0.6,       // seconds unseen before it may change pose / turn its head
-    bodyRadius: 0.6,      // metres: how much of a clown counts as "visible" around its centre line
-  },
   doors: { openDistance: 3 }, // metres: the ballroom doors start to open when you are this close
-  death: { fall: 0.5, silenceAt: 0.8, end: 2.6 }, // seconds: camera hits the floor, sound dies, "KONIEC TAŚMY"
 
   // Scares (FABULA.md ch. 5)
   scares: {
     cooldown: [60, 90],   // seconds of calm after a strong scare
     bellTurns: 2,         // the reception bell rings after you turn around this many times...
     bellAfter: 60,        // ...and at least this many seconds into the game
-    awayFor: 25,          // seconds away from a room before "it has changed" scares
-    countSeconds: 3,      // seconds of recording the audience to count it
     radioSilence: 10,     // 23:40: the radio goes dead for this many seconds
     idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
+    wrapPause: 2,         // end of Act I: seconds of quiet after the last radio message before the ending
+    wrapGiveUp: 40,       // ...or the ending comes anyway after this many seconds
   },
+
+  save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
 
   // Reportage (v0.4)
   shots: {

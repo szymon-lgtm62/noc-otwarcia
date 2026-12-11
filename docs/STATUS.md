@@ -1,11 +1,11 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026, A1 przygotowane, następny krok: wykonanie.
+Ostatnia aktualizacja: 11.12.2026, A1 wykonane, czeka na sprawdzenie.
 
 ## Gdzie jesteśmy
 - **Kod:** wersja v0.4 (tagi v0.1–v0.4), wdrożona: https://szymon-lgtm62.github.io/noc-otwarcia/. To jeszcze **poprzedni kierunek** gry; kodu w tej sesji nie zmieniano.
 - **Dokumentacja:** przebudowana pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria): Hotel X, pożar sali balowej w sylwestra 1999/2000, złe lalki szmaciane, brak ekwipunku, krótkofalówka, setup z 4 kamerami, scenki z wyborami.
-- **Etap A1 „Porządki”: przygotowane, następny krok: wykonanie.** Plan z plikami i liniami: `docs/ETAP-PORZADKI.md` (usunięcie baterii i ruchu klaunów, lalki-zastępniki, limit klatek, utrata kontekstu WebGL, jeden zegar gry, zapis v2 z migracją). Potem reszta v0.5 z `PLAN-PRZEBUDOWY.md` (system scen z wyborami).
+- **Etap A1 „Porządki”: wykonane, czeka na sprawdzenie** (gałąź `etap-v0.5`). Plan z plikami i liniami: `docs/ETAP-PORZADKI.md` (usunięcie baterii i ruchu klaunów, lalki-zastępniki, limit klatek, utrata kontekstu WebGL, jeden zegar gry, zapis v2 z migracją). Potem reszta v0.5 z `PLAN-PRZEBUDOWY.md` (system scen z wyborami).
 
 ## Nowe dokumenty
 - `SCENY.md`: wszystkie sceny w kolejności (P1–P6, 1–30), format gotowy do zakodowania.

@@ -57,8 +57,15 @@ export function parseMap(text) {
 
   const opened = new Set(); // doors that have been opened (keys "x,z")
   const isSolid = (x, z) => BLOCKING.includes(at(x, z)) && !opened.has(x + ',' + z);
+  // Can you see from a to b (only x, z matter)? Walls and closed doors block the view.
+  const blocksView = (x, z) => { const c = at(x, z); return WALLS.includes(c) || ((c === 'G' || c === 'W') && !opened.has(x + ',' + z)); };
+  const lineOfSight = (a, b) => {
+    const dx = b.x - a.x, dz = b.z - a.z, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
+    for (let i = 1; i < n; i++) if (blocksView(Math.floor(a.x + (dx * i) / n), Math.floor(a.z + (dz * i) / n))) return false;
+    return true;
+  };
   const find = (c) => { const out = []; for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) if (at(x, z) === c) out.push({ x, z }); return out; };
-  return { w, h, rows, at, rooms, start, styleAt, isSolid, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
+  return { w, h, rows, at, rooms, start, styleAt, isSolid, lineOfSight, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
 }
 
 // Geometry buffer for quads with atlas UVs and per-vertex grey tint
@@ -155,15 +162,13 @@ export function loadLevel(text, scene) {
   const group = new THREE.Group();
   group.add(new THREE.Mesh(walls.geometry(), wallMat));
   group.add(new THREE.Mesh(mergeGeometries([floors.geometry(), ...props.static]), floorMat));
-  map.meshes = {};
   for (const { name, geometry, matrices } of props.instanced) {
     if (!matrices.length) continue;
     const im = new THREE.InstancedMesh(geometry, floorMat, matrices.length);
     matrices.forEach((m, i) => im.setMatrixAt(i, m));
     im.computeBoundingSphere();
-    group.add((map.meshes[name] = im));
+    group.add(im);
   }
-  map.pickups = props.pickups;
   map.entrance = buildEntrance(map, W, wallMat, group);
   map.grandDoor = buildGrandDoor(map, W, wallMat, group);
   // where the ballroom is heard from: its doors
