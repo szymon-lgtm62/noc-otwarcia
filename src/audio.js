@@ -170,7 +170,6 @@ export function createAudio(camera, scene) {
     const band = chain(bus, filter('highpass', 300), filter('lowpass', 2000));
     const spot = place(makeSpot(), pos);
     play(band, pos, 0.6, spot);
-    setTimeout(() => { band.disconnect(); spot.disconnect(); scene.remove(spot); }, (seconds + 4) * 1000);
     bus.gain.setValueAtTime(0, t0);
     bus.gain.linearRampToValueAtTime(0.55, t0 + 2.5);
     bus.gain.setValueAtTime(0.55, t0 + seconds - 3);
@@ -194,6 +193,8 @@ export function createAudio(camera, scene) {
     chain(crs, gain(0.5), bus);
     crs.start(t0);
     crs.stop(t0 + seconds);
+    // clean up on the audio clock (it stands still in the pause), not on a real-time timer that would cut the music off
+    crs.onended = () => { band.disconnect(); spot.disconnect(); scene.remove(spot); };
   }
 
   // Music box (start screen): high, slightly out-of-tune tines
