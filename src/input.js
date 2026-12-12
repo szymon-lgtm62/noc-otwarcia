@@ -23,7 +23,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     }
     try { canvas.setPointerCapture(e.pointerId); } catch {}
     if (e.clientX < innerWidth / 2 && !joy) {
-      joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+      joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, run: false };
       base.style.left = e.clientX + 'px';
       base.style.top = e.clientY + 'px';
       knob.style.transform = '';
@@ -37,8 +37,11 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
       joy.dx = e.clientX - joy.x0;
       joy.dy = e.clientY - joy.y0;
       const d = Math.hypot(joy.dx, joy.dy), max = T.joyRadius * T.joyRunAt * 1.1, k = d > max ? max / d : 1;
+      // run switches on far out and off only well inside: a thumb resting on the edge does not flicker walk/run
+      if (d > T.joyRadius * T.joyRunAt) joy.run = true;
+      else if (d < T.joyRadius * T.joyWalkAt) joy.run = false;
       knob.style.transform = `translate(${joy.dx * k}px,${joy.dy * k}px)`;
-      base.className = d > T.joyRadius * T.joyRunAt ? 'run' : '';
+      base.className = joy.run ? 'run' : '';
     } else if (look && e.pointerId === look.id) {
       lookX += (e.clientX - look.x) * T.touchLook * settings.sensitivity;
       lookY += (e.clientY - look.y) * T.touchLook * settings.sensitivity;
@@ -98,7 +101,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
           mx = (joy.dx / d) * m;
           my = (-joy.dy / d) * m;
         }
-        run = d > T.joyRadius * T.joyRunAt;
+        run = joy.run;
       }
       const k = (a, b) => keys.has(a) || keys.has(b);
       if (k('KeyW', 'ArrowUp')) my += 1;

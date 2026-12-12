@@ -80,6 +80,15 @@ import { createPlayer } from '../src/player.js';
   const okBack = back <= T.maxFrameTime && Math.abs(next - 1 / 30) < 0.002;
   console.log(`${okBack ? 'ok  ' : 'FAIL'} back from the background: one step of ${back.toFixed(3)} s, then ${next.toFixed(3)} s`);
   if (!okBack) process.exitCode = 1;
+  // walk → run blends: no jump in speed from one 30 fps frame to the next, full run within ~2.5 s
+  const pl = createPlayer(new THREE.PerspectiveCamera(), { start: { x: 0, z: 0, yaw: 0 }, isSolid: () => false }, new THREE.Scene());
+  const speed = () => Math.hypot(pl.state.vx, pl.state.vz);
+  for (let i = 0; i < 90; i++) pl.update(1 / 30, { moveX: 0, moveY: 1, run: false, lookX: 0, lookY: 0 });
+  let jump = 0, last = speed();
+  for (let i = 0; i < 75; i++) { pl.update(1 / 30, { moveX: 0, moveY: 1, run: true, lookX: 0, lookY: 0 }); jump = Math.max(jump, speed() - last); last = speed(); }
+  const okRamp = jump < 0.1 && last > 0.95 * T.runSpeed;
+  console.log(`${okRamp ? 'ok  ' : 'FAIL'} walk → run is smooth (largest step ${jump.toFixed(3)} m/s per frame, ${last.toFixed(2)} m/s after 2.5 s)`);
+  if (!okRamp) process.exitCode = 1;
 }
 
 const server = await preview({ preview: { port: 4173 } });
@@ -234,6 +243,20 @@ await phone.evaluate(() => window.__game.pause(true)); // tests step the game th
   ok(Math.abs(res.turned - 40 * T.touchLook) < 0.01, `right thumb turns the camera at the same time (${res.turned.toFixed(3)} rad)`);
   ok(res.joyShown && res.joyHidden, 'joystick appears under the thumb and hides on release');
   await phone.evaluate(() => window.__game.pause(true));
+}
+
+// Run on the joystick: far out to start, well inside to stop (a thumb on the edge does not flicker)
+{
+  const r = await phone.evaluate(() => {
+    const c = document.querySelector('canvas'), base = document.getElementById('joy');
+    const ev = (type, x) => c.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType: 'touch', clientX: x, clientY: 250, bubbles: true }));
+    const runAt = (x) => { ev('pointermove', x); return base.className === 'run'; };
+    ev('pointerdown', 150);
+    const out = { push: runAt(150 + 55), far: runAt(150 + 95), edge: runAt(150 + 75), back: runAt(150 + 50) };
+    ev('pointerup', 150);
+    return out;
+  });
+  ok(!r.push && r.far && r.edge && !r.back, `run starts only far out (${T.joyRunAt} × joystick) and stops only well inside (${T.joyWalkAt} ×): ${JSON.stringify(r)}`);
 }
 
 {

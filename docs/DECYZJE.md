@@ -2,6 +2,14 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 12.12.2026 (etap v0.6.1 „Stabilność”, gałąź etap-v0.6.1; audyt: `AUDYT-STABILNOSC.md`)
+
+**Limit klatek liczy `dt` od ostatniej narysowanej klatki** (`createLimiter` w `src/clock.js`), a rytm limitu trzyma osobno. Stara pętla liczyła ten sam czas dwa razy: gra biegła 1,2–2,5× za szybko i nierówno (audyt A1). Krok gry najwyżej 0,1 s (`T.maxFrameTime`, było 0,05), więc słabszy telefon nie gra w zwolnionym tempie, a powrót z tła to jeden krótki krok. Jak cofnąć: nie cofać; strojenie w `tuning.js`.
+
+**Chód 1,2 m/s (było 1,4), bieg 2,6 m/s (było 3,0).** Dlaczego: 1,4 m/s to tempo zwykłego spaceru, a w horrorze ostrożny krok buduje napięcie; bieg zostaje wyraźnie szybszy (ponad 2×). Jak cofnąć: `walkSpeed`, `runSpeed` w `src/tuning.js`.
+
+**Bieg na joysticku: włącza się dalej (1,6 × promień, było 1,3), wyłącza dopiero po powrocie kciuka do 1,1 × promień** (histereza), a prędkość przechodzi chód → bieg płynnie (`T.runRamp`, ok. 1 s). Dlaczego: kciuk przy krawędzi przełączał chód i bieg co chwilę (audyt A2). Osobny przycisk biegu odrzucony: prawa strona ma już przyciski kamery, a lewy kciuk i tak trzyma joystick. Jak cofnąć: `joyRunAt`, `joyWalkAt`, `runRamp` w `src/tuning.js`.
+
 ## 11.12.2026 (etap A2 „Silnik scenek”: wykonanie, gałąź etap-v0.6)
 
 **Kolejność ze starymi zdarzeniami z `events.js`:** scena startuje dopiero, gdy krótkofalówka milczy, a w trakcie sceny nie odpala się dzwonek ani pogadanki ekipy. Scena „Też to słyszysz?” czeka na koniec sceny wejścia (flaga `entrance`) i startuje 6 m od drzwi sali, zanim same się otworzą (3 m). Dlaczego: demo nie może zepsuć Aktu I. Jak cofnąć: usunąć `if (ui.sceneBusy()) return;` w `events.js` i `radio.busy` w `scenes.js`.

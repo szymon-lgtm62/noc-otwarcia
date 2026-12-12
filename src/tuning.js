@@ -8,9 +8,10 @@ export const T = {
   maxFrameTime: 0.1,      // seconds: the longest game step one frame may take (after a hitch or a return from the background), so nothing jumps
 
   // Player
-  walkSpeed: 1.4,         // metres per second
-  runSpeed: 3.0,
+  walkSpeed: 1.2,         // metres per second: a careful walk (a normal stroll is 1.4)
+  runSpeed: 2.6,          // metres per second when running
   accel: 8,               // how quickly speed changes (higher = snappier, lower = heavier)
+  runRamp: 0.45,          // seconds: walk → run (and back) blends over about 2–3× this, never in one jump
   playerRadius: 0.3,      // metres, body size for collisions
   eyeHeight: 1.6,         // metres
   bobHeight: 0.03,        // head bob up/down while walking (metres)
@@ -22,7 +23,8 @@ export const T = {
   touchLook: 0.005,       // turn per pixel of right-thumb drag (radians)
   mouseLook: 0.0022,      // turn per pixel of mouse movement
   joyRadius: 55,          // joystick size in screen pixels
-  joyRunAt: 1.3,          // drag farther than 1.3 × joystick size = run
+  joyRunAt: 1.6,          // drag farther than 1.6 × joystick size = run (the ring turns orange)
+  joyWalkAt: 1.1,         // ...and back to walking only when the thumb comes back inside 1.1 × joystick size
 
   // Light and fog
   flashlight: {
