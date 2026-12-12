@@ -789,6 +789,34 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
 }
 
+// ---------- v0.6.1: the game does not get interrupted (own browser, clean storage) ----------
+{
+  const exCtx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  const ex = await open('phone-exits', 844, 390, true, '?debug', exCtx);
+  await ex.evaluate(() => window.__game.debugPanel(false));
+  await startGame(ex, true);
+  await ex.evaluate(() => { window.__sameDocument = true; }); // gone after any reload or navigation
+  const same = () => ex.evaluate(() => window.__sameDocument === true).catch(() => false);
+  // "back" (edge swipe / back button): pause, not leaving the page
+  const trapped = await ex.evaluate(() => history.state?.noc === 1);
+  await ex.evaluate(() => history.back());
+  await ex.waitForFunction(() => window.__game?.state === 'paused', null, { timeout: 5000 }).catch(() => {});
+  const back = await ex.evaluate(() => ({ state: window.__game.state, trap: history.state?.noc === 1 })).catch(() => ({}));
+  ok(trapped && back.state === 'paused' && back.trap && (await same()), `"back" pauses the game instead of leaving the page (${JSON.stringify(back)})`);
+  await ex.tap('#pause [data-go="resume"]');
+  // a touch starting at the very edge of the screen starts no joystick (it is the system swipe)
+  const edge = await ex.evaluate((g) => {
+    const c = document.querySelector('canvas'), joy = document.getElementById('joy');
+    const ev = (type, x) => c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: 250, bubbles: true }));
+    ev('pointerdown', g - 5); const atEdge = getComputedStyle(joy).display; ev('pointerup', g - 5);
+    ev('pointerdown', g + 30); const inside = getComputedStyle(joy).display; ev('pointerup', g + 30);
+    return { atEdge, inside };
+  }, T.edgeGuard);
+  ok(edge.atEdge === 'none' && edge.inside === 'block', `no joystick in the ${T.edgeGuard} px strip at the screen edge (${JSON.stringify(edge)})`);
+  ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
+  await exCtx.close();
+}
+
 // ---------- Desktop ----------
 const desk = await open('desktop', 1280, 720, false);
 await desk.evaluate(() => window.__game.debugPanel(false));

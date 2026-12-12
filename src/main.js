@@ -106,8 +106,21 @@ document.getElementById('notes').addEventListener('click', () => { if (performan
 // desktop: losing the mouse (Esc) pauses the game
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
 
+// "Back" (iPhone: swipe from the left edge, Android: from either edge or the back button) must not leave
+// the game: one extra history entry; going back to it pauses the game and puts the entry back.
+// (Chrome skips entries added without a tap; any later tap in the game makes them count again.)
+const trapBack = () => { try { if (!history.state?.noc) history.pushState({ noc: 1 }, ''); } catch {} };
+addEventListener('popstate', () => {
+  if (game.state !== 'play' && game.state !== 'paused') return; // in the menu "back" works as usual
+  trapBack();
+  pauseGame();
+});
+// Android: the first "back" in fullscreen only leaves fullscreen; pause there too
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) pauseGame(); });
+
 const hint = document.getElementById('hint');
 function begin() {
+  trapBack(); // runs inside the tap that starts the game (Chrome wants a tap for history entries)
   audio.musicBox(false);
   audio.startAmbience();
   game.state = 'play';

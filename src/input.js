@@ -21,6 +21,8 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
       taps = [...taps, e.timeStamp].filter((t) => e.timeStamp - t < 700);
       if (taps.length >= 3) { taps = []; onSecretTap(); }
     }
+    // a thumb starting right at the screen edge is the system "back" swipe, not the joystick or looking around
+    if (e.clientX < T.edgeGuard || e.clientX > innerWidth - T.edgeGuard) return;
     try { canvas.setPointerCapture(e.pointerId); } catch {}
     if (e.clientX < innerWidth / 2 && !joy) {
       joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, run: false };
