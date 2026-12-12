@@ -2,6 +2,10 @@
 
 Ostatnia aktualizacja: 11.12.2026. A2 „Silnik scenek” scalone (tag v0.6). **Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.**
 
+## v0.6.1 „Stabilność” (gałąź `etap-v0.6.1`, w toku, nie scalona)
+- Audyt: `docs/AUDYT-STABILNOSC.md`.
+- **v0.6.1: ruch naprawiony.** Limit klatek nie liczy już czasu podwójnie (gra biegła 1,2–2,5× za szybko i nierówno); chód 1,2 m/s, bieg dalej na joysticku (1,6 × promień) z histerezą i płynnym przejściem. Test w `check.js` symuluje ekrany 60/90/120/144 Hz.
+
 ## Gdzie jesteśmy
 - **Kod:** v0.6 (A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
