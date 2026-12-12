@@ -126,6 +126,8 @@ export function createDebug(game) {
     silence: (seconds) => game.audio.silence(seconds),
     zone: (x, z) => game.events.zoneOf(x, z),
     pause: (on) => { game.paused = on; },
+    // the next game step throws once (test: one broken frame must not stop the game)
+    breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
     snapshot: () => game.snapshot(),

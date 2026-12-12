@@ -17,6 +17,7 @@ import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
+import { logError } from './log.js';
 import groundMap from './levels/ground.txt?raw';
 
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -256,7 +257,8 @@ renderer.setAnimationLoop((t) => {
   const inp = input.read();
   if (game.state !== 'play' || rotateQuery.matches) return; // menus / rotate screen: game paused
   if (input.used) hint.classList.add('hide');
-  if (!game.paused) update(dt, inp); // tests pause the loop and step the game themselves
+  // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
+  if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
   render(scene, t);
   game.rendered++;
   debug?.frame(dt);

@@ -886,7 +886,23 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   const n1 = await ex.evaluate(() => window.__game.rendered);
   await ex.screenshot({ path: 'screenshots/phone-30-context-restored.png', animations: 'disabled' });
   ok((await same()) && rs.state === 'paused' && !rs.lost && n1 > n0, `WebGL context lost and restored: back in the game without a reload (${JSON.stringify(rs)}, ${n1 - n0} frames after)`);
-  ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
+  // an error in one frame (or in one planned job) is caught, logged, and the game goes on
+  await ex.evaluate(() => { window.__game.pause(false); window.__game.breakFrame(); });
+  const b0 = await ex.evaluate(() => window.__game.rendered);
+  await frames(ex, 10);
+  const br = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    let after = false;
+    G.later(0.01, () => { throw new Error('test: broken job'); });
+    G.later(0.01, () => { after = true; });
+    G.tick(0.1);
+    G.pause(false);
+    const log = JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').map((e) => e.text.split('\n')[0]);
+    return { state: G.state, rendered: G.rendered, after, logged: log.filter((t) => t.includes('test: broken')) };
+  });
+  ok(br.state === 'play' && br.rendered > b0 && br.after && br.logged.length === 2, `an error in one frame or one planned job does not stop the game and goes to the log (${JSON.stringify(br.logged)})`);
+  ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST|test: broken/i.test(e));
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();
 }
