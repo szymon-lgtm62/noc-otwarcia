@@ -42,7 +42,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${info ? M.slotInfo(info.clock, info.shots) : M.empty}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : M.slotInfo(info.clock, info.shots)}</button>`;
     }).join('');
     show('slots');
   }
@@ -54,6 +54,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     if (b.dataset.cont) { start(); onLoad(+b.dataset.cont); }
     else if (b.dataset.slot) {
       slot = +b.dataset.slot;
+      if (mode === 'new' && slotInfo(slot) && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = M.overwrite(slot); return; } // a saved night is not wiped by one tap
       if (mode === 'new') show('calib');
       else { start(); onLoad(slot); }
     } else if (go === 'slots-new' || go === 'slots-load') { mode = go === 'slots-new' ? 'new' : 'load'; slots(); }

@@ -10,6 +10,22 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Bieg na joysticku: włącza się dalej (1,6 × promień, było 1,3), wyłącza dopiero po powrocie kciuka do 1,1 × promień** (histereza), a prędkość przechodzi chód → bieg płynnie (`T.runRamp`, ok. 1 s). Dlaczego: kciuk przy krawędzi przełączał chód i bieg co chwilę (audyt A2). Osobny przycisk biegu odrzucony: prawa strona ma już przyciski kamery, a lewy kciuk i tak trzyma joystick. Jak cofnąć: `joyRunAt`, `joyWalkAt`, `runRamp` w `src/tuning.js`.
 
+**Gest „wstecz” pauzuje grę:** przy starcie gry jeden dodatkowy wpis w historii przeglądarki, „wstecz” wraca na niego, pauzuje i dokłada go znowu. W menu „wstecz” działa normalnie. Wyjście z pełnego ekranu (Android) też pauzuje. Dotyk zaczęty w pasku 20 px przy lewej i prawej krawędzi nic nie robi (`T.edgeGuard`). Dodany manifest: po „Dodaj do ekranu głównego” gra startuje na pełnym ekranie, bez pasków i bez gestów krawędzi przeglądarki (iPhone: bez gestu Safari). Jak cofnąć: `trapBack` w `src/main.js`, `edgeGuard` w `tuning.js`.
+
+**Zapis: co 30 s gry (`T.autosaveEvery`), przy ukryciu strony (z pauzą) i przy jej zamknięciu**, także w pauzie. Dlaczego: telefon potrafi wyrzucić kartę z grą w tle; najwyżej 30 s gry do powtórzenia. Zapis nigdy nie przerywa gry (bez `localStorage` zostaje w pamięci).
+
+**„▶ KONTYNUUJ” w menu wskazuje ostatnio zapisaną kasetę**; znika po świadomym wyjściu („Menu główne”) i po zakończeniu. Zastępuje dawny powrót przez `sessionStorage` po utracie kontekstu (jedno rozwiązanie zamiast dwóch). Jak cofnąć: `setPlaying`/`playingSlot` w `src/save.js`.
+
+**Utrata kontekstu WebGL:** gra czeka, aż przeglądarka odda obraz, i wraca do menu pauzy (gracz sam stuka „Wznów”). Stuknięcie w czarny ekran przed powrotem obrazu przeładowuje stronę (ostateczność, potem „Kontynuuj”).
+
+**Przewinięcie bez zapisu zaczyna kasetę od początku nocy** (stan z chwili wczytania strony) zamiast przeładowania. Uszkodzona kaseta przy wczytaniu nie jest od razu nadpisywana (nadpisze ją dopiero autozapis po 30 s gry).
+
+**„⏏ Menu główne” w pauzie i „Nowa taśma” na zajętej kasecie wymagają drugiego stuknięcia.** ❚❚ reaguje po podniesieniu palca na przycisku, nie na dotknięcie. Obrót telefonu do pionu pauzuje grę (z dźwiękiem).
+
+**Zakończenie Aktu I jest zapisywane**; kaseta pokazuje się w menu jako „koniec Aktu I”, a po wczytaniu można chodzić dalej bez ponownego zakończenia. Dlaczego: wcześniej wczytana kaseta kończyła się znowu po kilku sekundach.
+
+**Panel debug dalej otwierają 3 stuknięcia w lewy górny róg** (audyt B10 proponował trudniejszy gest), bo Szymon ma z niego kopiować dziennik na telefonie. Do obserwacji w testach.
+
 ## 11.12.2026 (etap A2 „Silnik scenek”: wykonanie, gałąź etap-v0.6)
 
 **Kolejność ze starymi zdarzeniami z `events.js`:** scena startuje dopiero, gdy krótkofalówka milczy, a w trakcie sceny nie odpala się dzwonek ani pogadanki ekipy. Scena „Też to słyszysz?” czeka na koniec sceny wejścia (flaga `entrance`) i startuje 6 m od drzwi sali, zanim same się otworzą (3 m). Dlaczego: demo nie może zepsuć Aktu I. Jak cofnąć: usunąć `if (ui.sceneBusy()) return;` w `events.js` i `radio.busy` w `scenes.js`.

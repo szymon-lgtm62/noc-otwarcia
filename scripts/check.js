@@ -786,6 +786,8 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     return { state: G.state, ended: G.ended };
   });
   ok(r.state === 'ended' && r.ended, 'all shots + near midnight: "Ciąg dalszy nastąpi…"');
+  const es = await phone.evaluate(() => { const k = Object.keys(localStorage).filter((k) => k.startsWith('noc-otwarcia.tape.')).map((k) => JSON.parse(localStorage.getItem(k))).sort((a, b) => b.savedAt - a.savedAt)[0]; return { ended: k.info.ended, flag: k.data.events.flags.ended, playing: localStorage.getItem('noc-otwarcia.playing') }; });
+  ok(es.ended && es.flag && es.playing === 'null', `the ending is saved (the cassette shows "koniec Aktu I" and does not end again) and there is no "Kontynuuj" (${JSON.stringify(es)})`);
   await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
 }
 
@@ -902,6 +904,22 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     return { state: G.state, rendered: G.rendered, after, logged: log.filter((t) => t.includes('test: broken')) };
   });
   ok(br.state === 'play' && br.rendered > b0 && br.after && br.logged.length === 2, `an error in one frame or one planned job does not stop the game and goes to the log (${JSON.stringify(br.logged)})`);
+  // turning the phone upright pauses the game (sound too)
+  await ex.setViewportSize({ width: 390, height: 844 });
+  await ex.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 3000 }).catch(() => {});
+  ok((await ex.evaluate(() => window.__game.state)) === 'paused', 'turning the phone upright pauses the game');
+  await ex.setViewportSize({ width: 844, height: 390 });
+  // "new tape" on a cassette with a saved night asks first
+  {
+    const nt = await open('phone-new-over-saved', 844, 390, true, '?debug', exCtx);
+    await nt.tap('#menu button:text-is("▶ NOWA TAŚMA")');
+    await nt.tap('[data-slot="1"]');
+    const once = await nt.evaluate(() => ({ text: document.querySelector('[data-slot="1"]').textContent, calib: !document.querySelector('[data-page="calib"]').hidden }));
+    await nt.tap('[data-slot="1"]');
+    const twice = await nt.evaluate(() => !document.querySelector('[data-page="calib"]').hidden);
+    ok(once.text.includes('STUKNIJ JESZCZE RAZ') && !once.calib && twice, `a saved cassette is recorded over only after a second tap (${once.text})`);
+    await nt.close();
+  }
   ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST|test: broken/i.test(e));
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();

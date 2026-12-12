@@ -88,7 +88,7 @@ function autosave() {
   try {
     const d = snapshot(), clock = d.cam.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
-    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main, ended: !!events.flags.ended });
     return true;
   } catch (e) { console.warn('Save failed', e); return false; }
 }
@@ -186,6 +186,8 @@ function pauseGame() {
 function resume() { game.state = 'play'; audio.pause(false); }
 function quit() { autosave(); setPlaying(null); location.reload(); } // a deliberate exit: no "Kontynuuj"
 function ending() {
+  autosave(); // events set flags.ended first: the cassette loads as finished and does not end again
+  setPlaying(null);
   radio.silence(9999);
   hud.subtitle('');
   game.state = 'ended';
@@ -247,6 +249,7 @@ function safeRestore(d) {
 }
 
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
+rotateQuery.addEventListener?.('change', (e) => e.matches && pauseGame()); // turned upright: pause (sound too), not just a frozen picture
 // Frame limit (T.fpsCap): a 120 Hz iPhone would otherwise draw 120 frames a second for nothing
 game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;

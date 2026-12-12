@@ -34,6 +34,8 @@ export const PL = {
     chooseLoad: 'WYBIERZ KASETĘ',
     slot: (n) => `KASETA ${n}`,
     empty: 'pusta',
+    ended: 'koniec Aktu I',
+    overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
     slotInfo: (clock, shots) => `${clock} · ujęcia ${shots}`,
   },
   labels: { radio: 'Krótkofalówka', notes: 'Notes', pause: 'Pauza' },
