@@ -9,6 +9,9 @@ import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
 import { SCENES, SPOTS } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
+import * as THREE from 'three';
+import { createLimiter } from '../src/clock.js';
+import { createPlayer } from '../src/player.js';
 
 // ---------- A2: scene data (no browser): every link, text and spot exists ----------
 {
@@ -39,6 +42,44 @@ import { SOUNDS } from '../src/scenes.js';
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.6.1: game time = real time on every screen (no browser) ----------
+// Fake requestAnimationFrame at 60/90/120/144 Hz with ±1.5 ms jitter for 20 s, through the real
+// frame limiter (clock.js) into the real player (player.js), walking straight ahead.
+{
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bad = [], rows = [];
+  for (const [cap, label] of [[T.fpsCap.touch, 'phone'], [T.fpsCap.desktop, 'computer']]) for (const hz of [60, 90, 120, 144]) {
+    const limiter = createLimiter(T.maxFrameTime);
+    const player = createPlayer(new THREE.PerspectiveCamera(), { start: { x: 0, z: 0, yaw: 0 }, isSolid: () => false }, new THREE.Scene());
+    let game = 0, t0 = null, t1 = 0, maxDt = 0;
+    for (let i = 1; i <= 20 * hz; i++) {
+      const t = 1000 + (i * 1000) / hz + (rnd() * 2 - 1) * 1.5;
+      const dt = limiter(t, cap);
+      if (dt === null) continue;
+      t0 ??= t; t1 = t;
+      game += dt;
+      if (t0 !== t) maxDt = Math.max(maxDt, dt);
+      player.update(dt, { moveX: 0, moveY: 1, run: false, lookX: 0, lookY: 0 });
+    }
+    const real = (t1 - t0) / 1000, dist = Math.hypot(player.state.x, player.state.z), want = T.walkSpeed * real;
+    const step = 1 / cap, steady = Math.max(step, 1 / hz); // a screen slower than the cap draws every refresh
+    if (Math.abs(game / real - 1) > 0.02) bad.push(`${label} ${hz} Hz: game clock ${(game / real).toFixed(3)}× real time`);
+    if (Math.abs(dist / want - 1) > 0.03) bad.push(`${label} ${hz} Hz: walked ${dist.toFixed(2)} m, expected ${want.toFixed(2)} m`);
+    if (maxDt > 1.5 * steady + 0.002) bad.push(`${label} ${hz} Hz: frame dt ${(maxDt * 1000).toFixed(1)} ms > 1.5 steps`);
+    rows.push(`${label[0]}${hz}:${(game / real).toFixed(3)}×/${(maxDt * 1000).toFixed(0)}ms`);
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} game time = real time, distance = speed × time, no frame over 1.5 steps (60/90/120/144 Hz ±1.5 ms, 20 s; ${rows.join(' ')})${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+  // a return from the background (5 s without frames) is one short step, not a jump
+  const limiter = createLimiter(T.maxFrameTime);
+  limiter(1000, 30); limiter(1033.4, 30);
+  const back = limiter(6033.4, 30), next = limiter(6066.8, 30);
+  const okBack = back <= T.maxFrameTime && Math.abs(next - 1 / 30) < 0.002;
+  console.log(`${okBack ? 'ok  ' : 'FAIL'} back from the background: one step of ${back.toFixed(3)} s, then ${next.toFixed(3)} s`);
+  if (!okBack) process.exitCode = 1;
 }
 
 const server = await preview({ preview: { port: 4173 } });

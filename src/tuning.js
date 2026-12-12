@@ -5,6 +5,7 @@ export const T = {
   renderHeight: 300,      // vertical resolution of the 3D image (lower = faster and chunkier)
   fov: 62,                // camera field of view, degrees (vertical)
   fpsCap: { touch: 30, desktop: 60 }, // frames per second at most: phones (touch) and computers (less = cooler phone, longer battery)
+  maxFrameTime: 0.1,      // seconds: the longest game step one frame may take (after a hitch or a return from the background), so nothing jumps
 
   // Player
   walkSpeed: 1.4,         // metres per second

@@ -16,7 +16,7 @@ import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings } from './save.js';
 import { createDebug } from './debug.js';
-import { later, tick as clockTick, clear as clearClock } from './clock.js';
+import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import groundMap from './levels/ground.txt?raw';
 
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -233,12 +233,10 @@ const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)');
 // Frame limit (T.fpsCap): a 120 Hz iPhone would otherwise draw 120 frames a second for nothing
 game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
-let last = 0;
+const limiter = createLimiter(T.maxFrameTime);
 renderer.setAnimationLoop((t) => {
-  const gap = t - last, step = 1000 / game.fpsCap;
-  if (last && gap < step - 2) return; // too early: skip this screen refresh
-  const dt = last ? Math.min(gap / 1000, 0.05) : 0;
-  last = gap < step * 2 ? t - (gap % step) : t; // stay on the beat (even frames on 144 Hz screens), restart after a stall
+  const dt = limiter(t, game.fpsCap);
+  if (dt === null) return; // too early: skip this screen refresh
   const inp = input.read();
   if (game.state !== 'play' || rotateQuery.matches) return; // menus / rotate screen: game paused
   if (input.used) hint.classList.add('hide');

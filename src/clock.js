@@ -10,3 +10,18 @@ export function tick(dt) {
   jobs = jobs.filter((j) => j.t > 0);
   due.forEach((j) => j.fn());
 }
+
+// Frame limit: call on every screen refresh with its timestamp (ms). Returns null to skip the refresh,
+// otherwise dt = real seconds since the last DRAWN frame (each moment counted once; capped at maxDt so a
+// return from the background or a long hitch is one short step, not a jump). The beat (`next`) is kept
+// apart from dt, so 120/144 Hz screens still draw evenly.
+export function createLimiter(maxDt) {
+  let prev = 0, next = 0;
+  return (t, fps) => {
+    if (prev && t < next - 4) return null; // too early (4 ms slack for timestamp jitter)
+    const dt = prev ? Math.min((t - prev) / 1000, maxDt) : 0;
+    prev = t;
+    next = Math.max(next + 1000 / fps, t); // never let the beat fall behind real time
+    return dt;
+  };
+}
