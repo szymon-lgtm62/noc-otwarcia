@@ -813,6 +813,28 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     return { atEdge, inside };
   }, T.edgeGuard);
   ok(edge.atEdge === 'none' && edge.inside === 'block', `no joystick in the ${T.edgeGuard} px strip at the screen edge (${JSON.stringify(edge)})`);
+  // saving always: when the page is closed, every T.autosaveEvery seconds, and even with broken storage
+  const sv = await ex.evaluate((every) => {
+    const G = window.__game, pos = () => JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).data.player;
+    G.pause(true);
+    G.teleport(25.5, 22.5, 1);
+    dispatchEvent(new Event('pagehide'));
+    const hide = pos();
+    G.teleport(19.5, 24.5, 0);
+    G.tick(every - 1);
+    const early = pos();
+    G.tick(2);
+    const timed = pos();
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+    let broken;
+    try { G.teleport(21.5, 23.5, 0); broken = G.save(1); G.tick(1, { moveY: 1 }); } finally { Storage.prototype.setItem = set; }
+    G.pause(false);
+    return { hide: [hide.x, hide.z], early: [early.x, early.z], timed: [timed.x, timed.z], broken, state: G.state };
+  }, T.autosaveEvery);
+  ok(sv.hide[0] === 25.5 && sv.hide[1] === 22.5, `closing the page (pagehide) saves (${sv.hide})`);
+  ok(sv.early[0] === 25.5 && sv.timed[0] === 19.5, `autosave every ${T.autosaveEvery} s of play (${sv.early} → ${sv.timed})`);
+  ok(sv.broken && sv.state === 'play', `with broken storage the save does not stop the game (${JSON.stringify(sv)})`);
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();
 }

@@ -77,15 +77,21 @@ function restore(d) {
   camera.updateProjectionMatrix();
   Object.assign(fx, { flicker: 0, shake: 0 });
 }
-let lastSave = null;
-// Saves only while playing (not in the menu or on the end screen)
+// Saves only during a night (playing or paused), never in the menu or on the end screen.
+// Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
+let sinceSave = 0;
 function autosave() {
-  if (game.state !== 'play') return false;
-  lastSave = snapshot();
-  const clock = lastSave.cam.clock % 86400;
-  writeSlot(game.slot, lastSave, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
-  return true;
+  if (game.state !== 'play' && game.state !== 'paused') return false;
+  sinceSave = 0;
+  try {
+    const d = snapshot(), clock = d.cam.clock % 86400;
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
+    return true;
+  } catch (e) { console.warn('Save failed', e); return false; }
 }
+// Leaving the page (app switch, call, lock screen, home swipe): save and pause; the phone may throw the tab away
+document.addEventListener('visibilitychange', () => { if (document.hidden) { autosave(); pauseGame(); } });
+addEventListener('pagehide', () => autosave());
 
 let debug = null;
 const showDebug = () => {
@@ -134,7 +140,6 @@ function loadSlot(slot) {
   clearClock(); // nothing planned before loading may still happen
   begin();
   if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
-  else lastSave = d;
 }
 createMenu({
   settings, onSettings: applySettings,
@@ -150,7 +155,6 @@ lost.textContent = PL.lost;
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   const playing = game.state === 'play' || game.state === 'paused';
-  if (game.state === 'paused') game.state = 'play'; // autosave only saves while playing
   autosave();
   game.resume = playing; // only a cassette that was being played is resumed after the reload
   game.state = 'lost';
@@ -199,6 +203,7 @@ let stepCount = 0;
 function update(dt, inp) {
   if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
   clockTick(dt);
+  if ((sinceSave += dt) >= T.autosaveEvery) autosave();
   player.update(dt, inp);
   // the camera's final view for this frame (zoom, shake)
   const cs = camcorder.state;
@@ -232,7 +237,7 @@ function update(dt, inp) {
 
 // Rewind = load the last save of this cassette
 function rewind() {
-  const d = readSlot(game.slot) || lastSave;
+  const d = readSlot(game.slot); // without storage save.js keeps the last save in memory
   clearClock();
   game.state = 'play';
   if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu

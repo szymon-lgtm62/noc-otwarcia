@@ -78,6 +78,7 @@ export const T = {
   },
 
   save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
+  autosaveEvery: 30,      // seconds of play between autosaves anywhere (also saved when the page is hidden or closed)
 
   // Reportage (v0.4)
   shots: {
