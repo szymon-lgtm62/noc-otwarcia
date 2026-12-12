@@ -12,7 +12,7 @@ export function goFullscreen() {
 // VCR-style screens: start menu with 3 cassettes, brightness calibration, settings, pause, ending.
 const symbolSvg = `<svg class="symbol" viewBox="0 0 40 48"><ellipse cx="20" cy="26" rx="13" ry="16" fill="currentColor"/><path d="M13 22l2.5-5 2.5 5-2.5 5zM22 22l2.5-5 2.5 5-2.5 5z" fill="#000"/><path d="M13 33q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/><path d="M10 12l10-12 10 12z" fill="currentColor"/></svg>`;
 
-export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) {
+export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, resumeSlot }) {
   const M = PL.menu, S = PL.settings;
   const root = document.getElementById('menu');
   root.innerHTML = `
@@ -20,6 +20,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     <div class="page" data-page="main">
       <h1>${M.title}</h1>
       <p class="blink">${M.insert}</p>
+      ${resumeSlot ? `<button data-cont="${resumeSlot}">▶ ${M.cont(resumeSlot, slotInfo(resumeSlot).clock)}</button>` : ''}
       <button data-go="slots-new">▶ ${M.newTape}</button>
       <button data-go="slots-load">⏏ ${M.load}</button>
       <button data-go="settings">${M.settings}</button>
@@ -50,7 +51,8 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     if (!b) return;
     if (first) { first = false; onFirstTap(); } // unlocks audio (must be inside a tap)
     const go = b.dataset.go;
-    if (b.dataset.slot) {
+    if (b.dataset.cont) { start(); onLoad(+b.dataset.cont); }
+    else if (b.dataset.slot) {
       slot = +b.dataset.slot;
       if (mode === 'new') show('calib');
       else { start(); onLoad(slot); }

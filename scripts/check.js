@@ -729,11 +729,11 @@ await phone.evaluate(() => window.__game.action('notes'));
   ok(lostR.state === 'lost' && lostR.text === 'Dotknij, aby wznowić', `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
   await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
   await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
-  await p2.waitForFunction(() => window.__game?.ready && !document.getElementById('lost').hidden);
-  await p2.tap('#lost');
+  await p2.waitForFunction(() => window.__game?.ready);
+  await p2.tap('#menu [data-cont]');
   await p2.waitForFunction(() => window.__game.state === 'play');
   const back = await p2.evaluate(() => window.__game.snapshot().player);
-  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
+  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap on "▶ KONTYNUUJ" continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
   p2.errors = p2.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e)); // WebGL warns about the lost context itself
   ok(!p2.errors.length, `context loss and resume: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
   await p2.close();
@@ -835,6 +835,18 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   ok(sv.hide[0] === 25.5 && sv.hide[1] === 22.5, `closing the page (pagehide) saves (${sv.hide})`);
   ok(sv.early[0] === 25.5 && sv.timed[0] === 19.5, `autosave every ${T.autosaveEvery} s of play (${sv.early} → ${sv.timed})`);
   ok(sv.broken && sv.state === 'play', `with broken storage the save does not stop the game (${JSON.stringify(sv)})`);
+  // the phone reloads the page in the middle of the night (memory, crash): the menu offers "▶ KONTYNUUJ"
+  await ex.evaluate(() => { window.__game.teleport(15.5, 24.5, 2); window.__game.save(1); });
+  const errs = ex.errors;
+  await ex.reload();
+  await ex.waitForFunction(() => window.__game?.ready);
+  ex.errors = errs;
+  const cont = await ex.evaluate(() => document.querySelector('#menu [data-cont]')?.textContent || '');
+  await ex.screenshot({ path: 'screenshots/phone-28-continue.png', animations: 'disabled' });
+  await ex.tap('#menu [data-cont]');
+  await ex.waitForFunction(() => window.__game.state === 'play');
+  const cp = await ex.evaluate(() => window.__game.pos());
+  ok(cont.startsWith('▶ KONTYNUUJ (KASETA 1') && Math.hypot(cp.x - 15.5, cp.z - 24.5) < 0.01, `after a reload mid-game the menu has "${cont}" and the game comes back in the same place (x ${cp.x.toFixed(2)}, z ${cp.z.toFixed(2)})`);
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();
 }

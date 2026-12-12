@@ -29,6 +29,11 @@ function migrate(s) {
 export const slotInfo = (n) => migrate(read(SLOT(n)))?.info || null;
 export const readSlot = (n) => migrate(read(SLOT(n)))?.data || null;
 export const writeSlot = (n, data, info) => write(SLOT(n), { version: VERSION, savedAt: Date.now(), info, data });
+// The cassette in the player right now: after the phone reloads the page (or a crash) the menu offers
+// "▶ KONTYNUUJ" with it. Cleared on a deliberate exit (main menu, ending).
+const PLAYING = 'noc-otwarcia.playing';
+export const setPlaying = (n) => write(PLAYING, n);
+export const playingSlot = () => { const n = read(PLAYING); return SLOTS.includes(n) && slotInfo(n) ? n : null; };
 
 const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1 };
 export function loadSettings() {

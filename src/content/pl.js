@@ -29,6 +29,7 @@ export const PL = {
     play: 'GRAJ',
     back: 'WRÓĆ',
     load: 'WCZYTAJ KASETĘ',
+    cont: (n, clock) => `KONTYNUUJ (KASETA ${n} · ${clock})`,
     chooseNew: 'WYBIERZ KASETĘ DO NAGRANIA',
     chooseLoad: 'WYBIERZ KASETĘ',
     slot: (n) => `KASETA ${n}`,

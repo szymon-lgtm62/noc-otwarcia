@@ -9,12 +9,12 @@ import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { createCamcorder } from './camera-rec.js';
 import { createEvents } from './events.js';
-import { createMenu, createHud, goFullscreen } from './ui.js';
+import { createMenu, createHud } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
-import { readSlot, writeSlot, loadSettings } from './save.js';
+import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import groundMap from './levels/ground.txt?raw';
@@ -85,6 +85,7 @@ function autosave() {
   sinceSave = 0;
   try {
     const d = snapshot(), clock = d.cam.clock % 86400;
+    setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
     writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
     return true;
   } catch (e) { console.warn('Save failed', e); return false; }
@@ -127,6 +128,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 const hint = document.getElementById('hint');
 function begin() {
   trapBack(); // runs inside the tap that starts the game (Chrome wants a tap for history entries)
+  setPlaying(game.slot);
   audio.musicBox(false);
   audio.startAmbience();
   game.state = 'play';
@@ -146,37 +148,22 @@ createMenu({
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
   onNew: (slot) => { game.slot = slot; begin(); autosave(); },
   onLoad: loadSlot,
+  resumeSlot: playingSlot(),
 });
 
-// Lost WebGL context (iPhone, after a long time in the background): save, black screen with "tap to resume",
-// the tap reloads the page, and the next tap (needed to unlock sound) loads the same cassette.
-const RESUME = 'noc-otwarcia.resume', lost = document.getElementById('lost');
+// Lost WebGL context (iPhone, after a long time in the background): save, black screen with "tap to resume";
+// the tap reloads the page and the menu offers "▶ KONTYNUUJ" with the same cassette.
+const lost = document.getElementById('lost');
 lost.textContent = PL.lost;
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  const playing = game.state === 'play' || game.state === 'paused';
   autosave();
-  game.resume = playing; // only a cassette that was being played is resumed after the reload
   game.state = 'lost';
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   lost.hidden = false;
 });
-let resumeSlot = null;
-try { resumeSlot = sessionStorage.getItem(RESUME); sessionStorage.removeItem(RESUME); } catch {}
-if (resumeSlot && readSlot(+resumeSlot)) lost.hidden = false;
-lost.addEventListener('click', () => {
-  if (game.state === 'lost') {
-    if (game.resume) try { sessionStorage.setItem(RESUME, game.slot); } catch {}
-    location.reload();
-    return;
-  }
-  lost.hidden = true;
-  document.getElementById('menu').hidden = true;
-  goFullscreen();
-  audio.unlock();
-  loadSlot(+resumeSlot);
-});
+lost.addEventListener('click', () => location.reload());
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
@@ -185,7 +172,7 @@ function pauseGame() {
   hud.showPause();
 }
 function resume() { game.state = 'play'; audio.pause(false); }
-function quit() { game.state = 'play'; autosave(); location.reload(); }
+function quit() { autosave(); setPlaying(null); location.reload(); } // a deliberate exit: no "Kontynuuj"
 function ending() {
   radio.silence(9999);
   hud.subtitle('');
