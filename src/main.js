@@ -60,6 +60,7 @@ shots.onShot = () => { radio.say('firstShot'); autosave(); };
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
+const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 3)
 function snapshot() {
@@ -141,7 +142,7 @@ function loadSlot(slot) {
   const d = readSlot(slot);
   clearClock(); // nothing planned before loading may still happen
   begin();
-  if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
+  if (!(d && safeRestore(d))) { safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; a damaged one is not overwritten right away
 }
 createMenu({
   settings, onSettings: applySettings,
@@ -151,17 +152,27 @@ createMenu({
   resumeSlot: playingSlot(),
 });
 
-// Lost WebGL context (iPhone, after a long time in the background): save, black screen with "tap to resume";
-// the tap reloads the page and the menu offers "▶ KONTYNUUJ" with the same cassette.
+// Lost WebGL context (iPhone, after a long time in the background): save and show a black screen.
+// When the browser gives the context back, three.js rebuilds its GPU data itself and the game continues
+// in the pause menu. A tap before that reloads the page (last resort: the menu offers "▶ KONTYNUUJ").
 const lost = document.getElementById('lost');
 lost.textContent = PL.lost;
+let beforeLost = 'menu';
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
+  e.preventDefault(); // tells the browser we want the context back
   autosave();
+  if (game.state !== 'lost') beforeLost = game.state;
   game.state = 'lost';
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   lost.hidden = false;
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  if (game.state !== 'lost') return;
+  lost.hidden = true;
+  if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; audio.pause(false); return; }
+  game.state = 'play';
+  pauseGame(); // the player picks the game back up with "Wznów"
 });
 lost.addEventListener('click', () => location.reload());
 function pauseGame() {
@@ -227,7 +238,7 @@ function rewind() {
   const d = readSlot(game.slot); // without storage save.js keeps the last save in memory
   clearClock();
   game.state = 'play';
-  if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu
+  if (!(d && safeRestore(d))) safeRestore(fresh); // nothing usable to rewind to: the start of the cassette
 }
 // A cassette from an older version or a damaged one must not break the game halfway through
 function safeRestore(d) {

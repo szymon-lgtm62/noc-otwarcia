@@ -109,9 +109,13 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
   const show = (name) => pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name));
+  const quitBtn = pause.querySelector('[data-go="quit"]');
+  const unsure = () => { delete quitBtn.dataset.sure; quitBtn.textContent = PL.pause.quit; };
   pause.addEventListener('click', (e) => {
     const go = e.target.closest('button')?.dataset.go;
+    if (go !== 'quit') unsure();
     if (go === 'resume') { pause.hidden = true; onResume(); }
+    else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.textContent = PL.pause.quitSure; } // a stray tap does not end the night
     else if (go === 'quit') onQuit();
     else if (go) show(go);
   });
@@ -149,7 +153,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       choices.hidden = !label;
       choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
-    showPause() { show('main'); refresh(); pause.hidden = false; },
+    showPause() { show('main'); unsure(); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
     showEnding(stats) { ending.querySelector('.stats').textContent = stats; ending.hidden = false; },
   };

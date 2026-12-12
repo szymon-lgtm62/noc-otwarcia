@@ -37,7 +37,7 @@ export const PL = {
     slotInfo: (clock, shots) => `${clock} · ujęcia ${shots}`,
   },
   labels: { radio: 'Krótkofalówka', notes: 'Notes', pause: 'Pauza' },
-  pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)' },
+  pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
   ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Ujęcia: ${s}`, menu: '⏏ MENU' },
   notes: {

@@ -845,8 +845,48 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   await ex.screenshot({ path: 'screenshots/phone-28-continue.png', animations: 'disabled' });
   await ex.tap('#menu [data-cont]');
   await ex.waitForFunction(() => window.__game.state === 'play');
-  const cp = await ex.evaluate(() => window.__game.pos());
+  const cp = await ex.evaluate(() => { window.__sameDocument = true; return window.__game.pos(); });
   ok(cont.startsWith('▶ KONTYNUUJ (KASETA 1') && Math.hypot(cp.x - 15.5, cp.z - 24.5) < 0.01, `after a reload mid-game the menu has "${cont}" and the game comes back in the same place (x ${cp.x.toFixed(2)}, z ${cp.z.toFixed(2)})`);
+  // rewinding a cassette with nothing usable on it: back to the start of the night, no page reload
+  const rw = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.teleport(25.5, 22.5, 1);
+    localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 999, data: {} })); // unreadable
+    G.load(1);
+    const p = G.pos();
+    G.pause(false);
+    return { x: p.x, z: p.z, start: G.level.start, door: G.door.open, state: G.state };
+  });
+  ok((await same()) && Math.hypot(rw.x - rw.start.x, rw.z - rw.start.z) < 0.01 && rw.door && rw.state === 'play', `rewinding without a save goes back to the start of the cassette, no reload (${JSON.stringify(rw)})`);
+  // the pause button reacts on lifting the finger on it; "main menu" needs a second tap
+  const pz = await ex.evaluate(() => {
+    const b = document.getElementById('btn-pause'), r = b.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    const ev = (type, x, y) => b.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    ev('pointerdown', cx, cy); ev('pointerup', cx - 200, cy + 150); // brushed and slid off: nothing
+    const slid = window.__game.state;
+    ev('pointerdown', cx, cy); ev('pointerup', cx, cy);
+    return { slid, tapped: window.__game.state, size: Math.round(r.width) };
+  });
+  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48, `pause only when the finger is lifted on ❚❚ (${JSON.stringify(pz)})`);
+  await ex.tap('#pause [data-go="quit"]');
+  const q = await ex.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#pause [data-go="quit"]').textContent }));
+  await ex.screenshot({ path: 'screenshots/phone-29-quit-sure.png', animations: 'disabled' });
+  ok((await same()) && q.state === 'paused' && q.text.includes('NA PEWNO'), `"main menu" in the pause asks for a second tap (${q.text})`);
+  await ex.tap('#pause [data-go="resume"]');
+  // lost WebGL context that comes back: the game continues (in the pause menu), no reload
+  await ex.evaluate(() => { window.__lose = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+  await ex.waitForFunction(() => window.__game.state === 'lost');
+  await ex.evaluate(() => window.__lose.restoreContext());
+  await ex.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 10000 }).catch(() => {});
+  const rs = await ex.evaluate(() => ({ state: window.__game.state, lost: !document.getElementById('lost').hidden }));
+  await ex.tap('#pause [data-go="resume"]').catch(() => {});
+  const n0 = await ex.evaluate(() => window.__game.rendered);
+  await frames(ex, 10);
+  const n1 = await ex.evaluate(() => window.__game.rendered);
+  await ex.screenshot({ path: 'screenshots/phone-30-context-restored.png', animations: 'disabled' });
+  ok((await same()) && rs.state === 'paused' && !rs.lost && n1 > n0, `WebGL context lost and restored: back in the game without a reload (${JSON.stringify(rs)}, ${n1 - n0} frames after)`);
+  ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();
 }

@@ -228,6 +228,7 @@ function buildEntrance(map, W, wallMat, group) {
   const OPEN = -1.45 * outward;
   const door = { x: tile.x + 0.5, z: tile.z + 0.5, angle: OPEN, target: OPEN, open: true, pivot, outside };
   door.slam = () => { door.open = false; door.target = 0; };
+  door.reopen = () => { Object.assign(door, { open: true, angle: OPEN, target: OPEN }); pivot.rotation.y = OPEN; outside.visible = true; }; // a cassette from the start
   door.update = (dt) => {
     if (door.angle === door.target) return;
     const step = dt * 9; // ~0.16 s to slam shut
