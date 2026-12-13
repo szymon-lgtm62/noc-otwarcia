@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 
-// The reportage shot list (GDD 6.2): a shot counts when its target is in the middle of the frame,
-// close enough, not hidden behind a wall, and you keep recording it for a few seconds.
+// The reportage shots of Act I: a shot counts when its target is in the middle of the frame, close enough,
+// not hidden behind a wall, and you keep recording it for a few seconds. They come one by one as tasks (objectives.js).
 export function createShots({ level, camera, camcorder, events, audio, hud }) {
   const S = T.shots;
   const mid = (c) => { const t = level.find(c); return t.length ? { x: t.reduce((a, b) => a + b.x, 0) / t.length + 0.5, z: t.reduce((a, b) => a + b.z, 0) / t.length + 0.5 } : null; };
@@ -21,27 +21,15 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
     { id: 'bar', at: () => barAt, y: 1.1, range: 6 },
     { id: 'ballroom', at: () => level.audience, y: 1.3, range: 12 },
   ].filter((s) => s.at());
-  const done = {}; // id → in-game clock when it was filmed
+  const done = {}; // id → in-game clock when it was filmed (the order of LIST is the order of the tasks)
   let tracking = null, progress = 0;
   const fwd = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3();
   const focus = document.getElementById('cam-focus');
 
-  // ---------- notebook ----------
-  const panel = document.getElementById('notes');
-  const render = () => {
-    const row = (s) => {
-      const d = done[s.id] !== undefined, t = PL.shots[s.id];
-      return `<li class="${d ? 'done' : ''}">${d ? '☑' : '☐'} ${t.title}${d ? ` <small>${clockText(done[s.id])} — ${t.note}</small>` : ''}</li>`;
-    };
-    panel.querySelector('.page').innerHTML = `<h2>${PL.notes.title}</h2><p>${PL.notes.sub}</p><ul>${LIST.map(row).join('')}</ul>`;
-  };
-  const clockText = (c) => `${String(Math.floor(c / 3600) % 24).padStart(2, '0')}:${String(Math.floor(c / 60) % 60).padStart(2, '0')}`;
-
   function complete(s) {
     done[s.id] = camcorder.state.clock;
     audio.beep(3, 2400);
-    hud.message(`${PL.notes.done} ${PL.shots[s.id].title.toUpperCase()}`);
-    render();
+    hud.message(`${PL.tasks.shotDone} ${PL.shots[s.id].title.toUpperCase()}`);
     api.onShot?.(s);
   }
 
@@ -50,10 +38,10 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
     done,
     get requiredDone() { return LIST.every((s) => done[s.id] !== undefined); },
     get counts() { return { main: `${LIST.filter((s) => done[s.id] !== undefined).length}/${LIST.length}` }; },
-    openedAt: 0,
-    toggleNotes(on = panel.hidden) { panel.hidden = !on; if (on) { render(); api.openedAt = performance.now(); } },
+    // the next shot to film (the current task when no scene gives one)
+    get next() { return LIST.find((s) => done[s.id] === undefined && (!s.when || s.when())) || null; },
     save: () => ({ ...done }),
-    load(d) { Object.keys(done).forEach((k) => delete done[k]); Object.assign(done, d); render(); },
+    load(d) { Object.keys(done).forEach((k) => delete done[k]); Object.assign(done, d); },
     onShot: null,
     update(dt) {
       const cs = camcorder.state;
@@ -80,6 +68,5 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
       }
     },
   };
-  render();
   return api;
 }

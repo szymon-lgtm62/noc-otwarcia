@@ -40,23 +40,24 @@ export const PL = {
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
     slotInfo: (clock, shots) => `${clock} · ujęcia ${shots}`,
   },
-  labels: { radio: 'Krótkofalówka', notes: 'Notes', pause: 'Pauza' },
+  labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
   ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Ujęcia: ${s}`, menu: '⏏ MENU' },
-  notes: {
-    title: 'Reportaż: Grand Hotel Mewa',
-    sub: 'Lista ujęć, Akt I (parter)',
-    done: 'UJĘCIE:',
+  // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
+  // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
+  tasks: {
+    shot: (title) => `Nagraj: ${title.charAt(0).toLowerCase()}${title.slice(1)}`,
+    shotDone: '✓ UJĘCIE:',
   },
-  // Shot list (GDD 6.2). note = what the reporter scribbles next to it once filmed.
+  // Shots of Act I (they come one by one as tasks)
   shots: {
-    door: { title: 'Zamknięte drzwi wejściowe', note: 'same się zatrzasnęły. „Przeciąg”.' },
-    reception: { title: 'Recepcja i księga gości', note: 'ostatni wpis: 31.12.1999' },
-    poster: { title: 'Plakat Wielkiego Otwarcia', note: '„Cyrk Nocy”, 31.12.1989' },
-    clock: { title: 'Zegar stojący w holu', note: 'stanął na 23:58' },
-    bar: { title: 'Bar', note: 'butelki wciąż na ladzie' },
-    ballroom: { title: 'Sala balowa', note: 'lalki na krzesłach czekają na przedstawienie' },
+    door: { title: 'Zamknięte drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu i nagraj drzwi od środka: podnieś kamerę 🎥, włącz REC i trzymaj je w środku kadru.' },
+    reception: { title: 'Recepcja i księga gości', hint: 'Recepcja to długa lada po prawej stronie holu, przy dzwonku.' },
+    poster: { title: 'Plakat Wielkiego Otwarcia', hint: 'Plakat wisi w holu, na ścianie obok dużych drzwi sali balowej.' },
+    clock: { title: 'Zegar stojący w holu', hint: 'Zegar stoi w rogu holu, po prawej, blisko wejścia.' },
+    bar: { title: 'Bar', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu.' },
+    ballroom: { title: 'Sala balowa', hint: 'Sala balowa jest za dużymi drzwiami na końcu holu. Wejdź i nagraj lalki na krzesłach.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
   // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
@@ -98,7 +99,7 @@ export const PL = {
     nv: 'NV',
   },
   hintTouch: 'Lewy kciuk: chodzenie · Prawy kciuk: rozglądanie',
-  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja · J: notes · R: radio · P: pauza',
+  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja · R: radio · H: podpowiedź · P: pauza',
   debug: {
     fog: 'Mgła',
     flashlight: 'Latarka',

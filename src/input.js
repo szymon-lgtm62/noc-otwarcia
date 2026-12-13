@@ -86,7 +86,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     if (e.code === 'KeyC') onAction('camera');
     if (e.code === 'KeyN') onAction('nv');
     if (e.code === 'KeyR') onAction('radio');
-    if (e.code === 'KeyJ' || e.code === 'Tab') { if (onAction('notes') !== false && e.code === 'Tab') e.preventDefault(); }
+    if (e.code === 'KeyH') onAction('hint');
     if (e.code === 'KeyP' || e.code === 'Escape') onAction('pause');
     if (/^Digit[123]$/.test(e.code)) onAction('choose' + (e.code[5] - 1)); // scene choices
     if (e.code === 'KeyE') onAction('hand');
@@ -96,7 +96,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
   // the top buttons sit where the right thumb looks around: they react only when the finger is lifted on the
   // button itself, so a thumb brushing one does nothing
-  for (const [id, action] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) {
+  for (const [id, action] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) {
     const b = document.getElementById(id);
     b?.addEventListener('pointerdown', (e) => e.preventDefault());
     b?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#' + id)) { used = true; onAction(action); } });
