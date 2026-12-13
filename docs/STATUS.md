@@ -1,8 +1,20 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 13.12.2026. v0.6.1 wdrożone (tag v0.6.1). **v0.7 cz. 1 wykonana** (krótkofalówka 2.0, ekipa Ewa/Magda/Tomek) na gałęzi `etap-v0.7`, wypchnięta, **nie scalona**. Następny krok: v0.7 cz. 2, zadania i prowadzenie (`docs/ETAP-RADIO-ZADANIA.md`).
+Ostatnia aktualizacja: 13.12.2026. **v0.7 wykonane, czeka na sprawdzenie** (gałąź `etap-v0.7`, wypchnięta, nie scalona): krótkofalówka 2.0, zadania i prowadzenie, ekipa i demo. v0.6.1 jest na stronie. Następny krok: przegląd kodu przez subagenta, scalenie v0.7, potem v0.8 nowy hotel.
 
-## v0.7 cz. 1 „Krótkofalówka 2.0” (gałąź `etap-v0.7`, nie scalona)
+## v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa” (gałąź `etap-v0.7`, wykonane, nie scalone)
+- **Cz. 2, zadania i prowadzenie:** jedno zdanie zadania u góry; strzałka przy krawędzi ekranu tylko wtedy, gdy celu nie widać (znika przy celu, po straszaku i w „patrz na”); dźwięk z kierunku celu; „?” z podpowiedzią po 2 min bez postępu. Notes 📓 usunięty: ujęcia Aktu I przychodzą po kolei jako zadania, a Akt I przechodzi się samymi zadaniami (test).
+- **Cz. 3, ekipa i demo:** Ewa, Magda i Tomek jako zwykłe sylwetki z latarkami (2 wywołania rysowania na całą trójkę), chodzą po mapie do punktu i za graczem, ich kroki słychać z ich miejsca, położenie jest w zapisie. Demo z Tomkiem (bar, dwie szklanki herbaty) używa naraz zadania ze strzałką, radia z odpowiedzią zmieniającą dalszy ciąg, chodzenia i podpowiedzi.
+- Liczby: `npm run check` 142 asercje, wszystkie przechodzą; `npm run soak` przechodzi (20 min gry: geometrie 14, tekstury 5, dźwięk 31–36 połączeń, najwyżej 14 wywołań rysowania); build 660 kB (gzip 180 kB).
+
+### Test na telefonie (v0.7, po scaleniu)
+1. Nowa taśma, wejście: po trzaśnięciu drzwi radio samo się podnosi; na końcu stuknij „🎙 Odpowiedz” → „Zejdź do holu”.
+2. Wejdź do holu: u góry „Podejdź do Tomka przy recepcji”. Odwróć się: przy krawędzi pojawi się mała strzałka. Tomek z latarką idzie od schodów do recepcji.
+3. Przy recepcji Tomek idzie do baru. Gdy 📻 zacznie migać, stuknij go (trzymając joystick), „▶ Posłuchaj”, potem wybierz odpowiedź. „Czekaj, idę do ciebie”: idź na pukanie do baru, a Tomek pójdzie za tobą z powrotem.
+4. Postój 2 minuty bez ruchu przy jakimś zadaniu: pojawi się „?”, stuknij go.
+5. Sprawdź, czy u góry ekranu nic się nie nakłada (zadanie, przyciski, strzałka) i czy napisy nie wchodzą pod kciuki.
+
+## v0.7 cz. 1 „Krótkofalówka 2.0” (w tej samej gałęzi)
 - Plan etapu: `docs/ETAP-RADIO-ZADANIA.md` (cz. 1 radio ✓, cz. 2 zadania i prowadzenie, cz. 3 ekipa i demo).
 - **Krótkofalówka przy pasku:** wiadomość = trzask + sygnał co 6 s i migający 📻, bez napisu. 📻 (albo R) = radio w ręku (rysunek na dole ekranu) z przyciskami „▶ Posłuchaj” i „🎙 Odpowiedz”. Odpowiedzi ustawiają flagi. Ważne wiadomości odzywają się same. Nieodebrana wiadomość czeka (także po zapisie i wczytaniu).
 - **Jedna kolejka kwestii** (`radio.js`): sceny mówią przez nią, więc nigdy nie mówią dwie osoby naraz (znany problem z v0.6 rozwiązany).

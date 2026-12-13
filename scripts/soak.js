@@ -66,6 +66,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
   scenesRun += await page.evaluate((minute) => {
     const G = window.__game;
     G.drain(); // messages from the walk (ballroom, idle talk) wait on the belt until someone picks up
+    if (minute === 0) G.setFlag('pietro_down', true); // Tomek comes down: the v0.7 demo (crew walking, tasks) runs along
     if (G.flags.entrance === 'waiting') G.setFlag('entrance', true);
     G.startScene(minute % 3 === 2 ? 'guestbook' : 'hear');
     for (let i = 0; i < 60 && !G.choice && G.scene; i++) G.tick(0.25);

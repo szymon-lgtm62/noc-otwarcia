@@ -24,7 +24,7 @@ import { createPlayer } from '../src/player.js';
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -32,6 +32,8 @@ import { createPlayer } from '../src/player.js';
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
       if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
       if (st.sound || st.task) spot(sc.id, st.at);
+      if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
+      for (const r of [st.walk, st.follow, st.stay].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
       for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
@@ -857,6 +859,157 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
   await phone.screenshot({ path: 'screenshots/phone-33-layout.png', animations: 'disabled' });
   await phone.evaluate(() => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21, pointerType: 'touch', clientX: 120, clientY: 280, bubbles: true })); const G = window.__game; G.drain(); G.doneTask('test_reception'); G.pause(false); });
   ok(lay === true && !L.hits.length && L.inside && L.names.length >= 11, `at 844×390 nothing overlaps (${L.names.join(', ')}; inside ${L.inside})${L.hits.length ? ' — overlaps: ' + L.hits.join(', ') : ''}`);
+}
+// ---------- v0.7: the crew ----------
+{
+  // walking to a spot from several places, never inside a wall
+  const w = await phone.evaluate(() => {
+    const G = window.__game, L = G.level, out = [];
+    G.pause(true); G.drain();
+    for (const to of ['bar', 'bell']) for (const [x, z] of [[15.5, 22.5], [5.5, 20.5], [5.5, 28.5], [25.5, 24.5], [21.5, 28.5]]) {
+      G.crewWalk('baza', to, { x, z });
+      let wall = 0, i = 0;
+      for (; i < 900 && G.crew[0].moving; i++) { G.tick(0.1); const c = G.crew[0]; if (L.isSolid(Math.floor(c.x), Math.floor(c.z))) wall++; }
+      const c = G.crew[0], t = to === 'bar' ? { x: 6.5, z: 27.5 } : { x: 27.5, z: 20.5 };
+      out.push({ from: `${x},${z}`, to, wall, d: +Math.hypot(c.x - t.x, c.z - t.z).toFixed(1), s: +(i / 10).toFixed(1) });
+    }
+    return out;
+  });
+  const bad = w.filter((o) => o.wall || o.d > 1.6);
+  ok(!bad.length, `someone from the crew reaches the spot from 5 places, never inside a wall (${w.map((o) => o.s + ' s').join(', ')})${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+  // following: keeps 2–4 m behind through 3 rooms, never in a wall, does not stop in a doorway
+  const f = await phone.evaluate(() => {
+    const G = window.__game, L = G.level;
+    const walkTo = (pts, check) => { // the player walks (about 2 m/s) along the points
+      for (let k = 1; k < pts.length; k++) {
+        const [ax, az] = pts[k - 1], [bx, bz] = pts[k], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+        for (let i = 1; i <= n; i++) { G.teleport(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, Math.atan2(-(bx - ax), -(bz - az))); G.tick(0.12); check?.(); }
+      }
+    };
+    G.crewWalk('pietro', { x: 20.5, z: 24.5 }, { x: 20.5, z: 24.5 }); G.tick(0.1);
+    G.crewFollow('pietro');
+    let wall = 0;
+    const tom = () => G.crew.find((c) => c.role === 'pietro'), check = () => { const c = tom(); if (L.isSolid(Math.floor(c.x), Math.floor(c.z))) wall++; };
+    walkTo([[20.5, 22.5], [13.5, 20.5], [9.5, 20.5]], check); // hall → through the dining room door
+    G.tick(6); check();
+    const p1 = G.pos(), c1 = tom();
+    walkTo([[9.5, 20.5], [5.5, 22.5], [5.5, 25.5], [5.5, 27.5]], check); // dining room → bar
+    G.tick(8); check();
+    const p2 = G.pos(), c2 = tom();
+    return { wall, d1: Math.hypot(c1.x - p1.x, c1.z - p1.z), d2: Math.hypot(c2.x - p2.x, c2.z - p2.z), tile1: [Math.floor(c1.x), Math.floor(c1.z)] };
+  });
+  const tile = await phone.evaluate(([x, z]) => window.__game.mapAt(x, z), f.tile1);
+  ok(!f.wall && f.d1 >= 1.8 && f.d1 <= 4 && f.d2 >= 1.8 && f.d2 <= 4 && !'DGW'.includes(tile), `"follow me": 2–4 m behind through 3 rooms, never in a wall, not in a doorway (${f.d1.toFixed(1)} m on '${tile}', ${f.d2.toFixed(1)} m)`);
+  await phone.evaluate(() => { // turn around and look at Tomek walking after you
+    const G = window.__game, p = G.pos(), t = G.crew.find((c) => c.role === 'pietro');
+    G.teleport(p.x, p.z, Math.atan2(-(t.x - p.x), -(t.z - p.z)), -0.05); G.tick(0.05);
+  });
+  await phone.evaluate(() => window.__game.pause(false));
+  await frames(phone, 6);
+  await phone.screenshot({ path: 'screenshots/phone-35-crew-follow.png', animations: 'disabled' });
+  // the whole crew in the frame, from afar in the hall: draw calls
+  const dc = await phone.evaluate(async () => {
+    const G = window.__game, n = (k) => new Promise((done) => { const f = () => (--k ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); });
+    G.pause(true);
+    for (const r of ['baza', 'piwnica', 'pietro']) G.crewStay(r);
+    G.crewWalk('baza', { x: 19.5, z: 19.5 }, { x: 19.5, z: 19.5 }); G.crewWalk('piwnica', { x: 23, z: 18.5 }, { x: 23, z: 18.5 }); G.crewWalk('pietro', { x: 21.2, z: 17.6 }, { x: 21.2, z: 17.6 });
+    G.teleport(21.5, 24.5, 0, 0.02); G.tick(0.1);
+    G.pause(false); await n(6);
+    const withCrew = G.stats().calls;
+    return withCrew;
+  });
+  await phone.screenshot({ path: 'screenshots/phone-34-crew-far.png', animations: 'disabled' });
+  const dc0 = await phone.evaluate(async () => {
+    const G = window.__game, n = (k) => new Promise((done) => { const f = () => (--k ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); });
+    G.pause(true); for (const r of ['baza', 'piwnica', 'pietro']) G.crewHide(r); G.pause(false); await n(6);
+    return G.stats().calls;
+  });
+  ok(dc <= 100 && dc - dc0 <= 3, `the whole crew in the frame: ${dc} draw calls (${dc - dc0} for the crew, at most 3)`);
+  // save and load keep where they are
+  const sl = await phone.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.crewWalk('piwnica', { x: 13.5, z: 23.5 }, { x: 13.5, z: 23.5 }); G.tick(0.1);
+    G.save(3);
+    G.crewWalk('piwnica', 'bar'); G.tick(4);
+    const moved = G.crew.find((c) => c.role === 'piwnica');
+    G.load(3); G.tick(0.1);
+    const back = G.crew.find((c) => c.role === 'piwnica');
+    G.crewHide('piwnica'); G.pause(false);
+    return { moved: Math.hypot(moved.x - 13.5, moved.z - 23.5), back: Math.hypot(back.x - 13.5, back.z - 23.5), visible: back.visible };
+  });
+  ok(sl.moved > 1 && sl.back < 0.05 && sl.visible, `save and load keep where the crew stands (${sl.moved.toFixed(1)} m away → ${sl.back.toFixed(2)} m)`);
+}
+{
+  // the demo on a new night: Tomek comes down (answer after the entrance), the bar call with both answers
+  const dm = await open('phone-demo', 844, 390, true);
+  await startGame(dm, true);
+  await dm.evaluate(() => window.__game.debugPanel(false));
+  const r = await dm.evaluate((hintAfter) => {
+    const G = window.__game, tom = () => G.crew.find((c) => c.role === 'pietro');
+    const until = (cond, s = 60) => { for (let i = 0; i < s * 10 && !cond(); i++) G.tick(0.1); return cond(); };
+    const walkTo = (pts) => {
+      for (let k = 1; k < pts.length; k++) {
+        const [ax, az] = pts[k - 1], [bx, bz] = pts[k], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+        for (let i = 1; i <= n; i++) {
+          G.teleport(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, Math.atan2(-(bx - ax), -(bz - az))); G.tick(0.12);
+          if (keepUp) { if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); } // other scenes on the way ("Też to słyszysz?")
+        }
+      }
+    };
+    let keepUp = false;
+    const listen = () => until(() => G.radio.state === 'signal' || G.choice, 40) && (G.radio.state !== 'signal' || G.pickUp());
+    G.pause(true);
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 });
+    until(() => G.radio.ask === 'after', 60); // the entrance, then Ewa, Magda, Tomek over the radio
+    G.action('choose1'); G.action('choose0'); // 🎙 Odpowiedz → "Zejdź do holu"
+    until(() => !G.radio.busy, 30); if (G.radio.held) G.reach();
+    walkTo([[21.5, 27], [21.5, 23.5]]); // into the hall: Tomek comes down the stairs
+    const met = until(() => G.scene === 'demo_meet', 5);
+    listen(); until(() => G.task?.id === 'demo_reception', 20);
+    G.teleport(16, 24, Math.PI / 2); G.tick(0.1); // looking away from the reception: the arrow shows the way
+    const meet = { met, task: G.task?.text, arrow: !!G.task?.arrow, tomek: tom().visible };
+    walkTo([[16, 24], [25.5, 21]]);
+    until(() => G.scene === 'demo_bar', 5);
+    until(() => G.radio.state === 'signal', 60); G.pickUp();
+    until(() => !!G.choice, 30);
+    const choice = G.choice;
+    G.save(2);
+    // A: "Wracaj do recepcji" → he walks back by himself
+    G.choose(0);
+    until(() => !G.scene && !G.radio.busy, 90);
+    const a = { back: G.sceneFlags.tomek_back, done: G.scenesDone.includes('demo_bar'), follow: G.scenesDone.includes('demo_follow'), d: Math.hypot(tom().x - 26.5, tom().z - 19.5), task: G.task?.id };
+    // B: (load) "Czekaj, idę do ciebie" → go to the bar (knocking), he follows you back
+    G.load(2);
+    until(() => G.radio.state === 'signal' || !!G.choice, 60); if (G.radio.state === 'signal') G.pickUp();
+    until(() => !!G.choice, 30);
+    G.choose(1);
+    until(() => G.task?.id === 'demo_bar', 30);
+    G.setClock(21, 40);
+    G.tick(hintAfter + 1); // standing still: "?" helps
+    const b0 = { task: G.task?.id, hint: G.task?.hint, arrow: !!G.task?.arrow };
+    keepUp = true;
+    walkTo([[25.5, 21], [13.5, 20.5], [9.5, 20.5], [5.5, 23], [5.5, 25.5]]);
+    until(() => { if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); return G.scene === 'demo_follow' || G.scenesDone.includes('demo_follow'); }, 60);
+    until(() => G.task?.id === 'demo_back', 30);
+    walkTo([[5.5, 25.5], [5.5, 23], [9.5, 20.5], [13.5, 20.5], [25.5, 21]]);
+    until(() => G.scenesDone.includes('demo_end'), 30);
+    const p = G.pos(), behind = Math.hypot(tom().x - p.x, tom().z - p.z); // how far behind he was
+    until(() => !G.radio.busy && !tom().moving, 30);
+    const b = { bar: b0, done: G.scenesDone, tom: tom(), back: G.sceneFlags.tomek_back, end: G.scenesDone.includes('demo_end'), follow: G.scenesDone.includes('demo_follow'), behind, d: Math.hypot(tom().x - 26.5, tom().z - 19.5), task: G.task?.id };
+    G.pause(false);
+    return { meet, choice, a, b };
+  }, T.hintAfter);
+  await frames(dm, 4);
+  ok(r.meet.met && r.meet.task?.includes('Tomka') && r.meet.arrow && r.meet.tomek, `demo: told to come down, Tomek appears and the task "${r.meet.task}" has an arrow`);
+  ok(r.a.back === true && r.a.done && !r.a.follow && r.a.d < 2 && !String(r.a.task).startsWith('demo'), `demo, "${r.choice?.[0]}": Tomek walks back to the reception by himself (${r.a.d.toFixed(1)} m from it)`);
+  ok(r.b.bar.task === 'demo_bar' && r.b.bar.hint && r.b.bar.arrow && r.b.back === false && r.b.follow && r.b.end && r.b.behind < 9 && r.b.d < 2 && !String(r.b.task).startsWith('demo'), `demo, "${r.choice?.[1]}": go to the bar ("?" after ${T.hintAfter} s), Tomek follows you back (${r.b.behind.toFixed(1)} m behind at the end) and stays at the reception${r.b.end && r.b.d < 2 ? '' : ' — ' + JSON.stringify(r.b)}`);
+  ok(!dm.errors.length, `demo: no console errors${dm.errors.length ? ' ' + dm.errors : ''}`);
+  // the demo with the radio in hand and the arrow (for the eye)
+  await dm.evaluate(() => { const G = window.__game; G.pause(true); G.setTask('demo_bar', 'bar'); G.teleport(25.5, 21, 0); G.say('idle3', true); G.tick(0.2); G.reach(); G.tick(0.1); G.pause(false); });
+  await frames(dm, 4);
+  await dm.screenshot({ path: 'screenshots/phone-36-demo-radio-arrow.png', animations: 'disabled' });
+  await dm.context().close();
 }
 {
   const r = await phone.evaluate(() => {

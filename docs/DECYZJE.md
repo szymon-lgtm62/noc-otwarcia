@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 13.12.2026 (v0.7 cz. 3: ekipa jako postacie i demo, gałąź etap-v0.7)
+
+**Ekipa w `src/crew.js`: zwykłe sylwetki z brył, bez twarzy, z włosami, w ciemnych kurtkach w 3 kolorach** (Ewa brązowoczerwony płaszcz, Magda oliwkowa parka, Tomek szaroniebieska kurtka), wzrost 1,66 / 1,62 / 1,84 m. Ciała to jedna `InstancedMesh`, snopy latarek druga: **2 wywołania rysowania na całą ekipę** (0, gdy nikogo nie widać). Snop to słaby, zanikający stożek bez mgły (mgła dodawała swój kolor i robiła z niego pełny klin), skierowany w podłogę, jak niesie się latarkę (wprost na gracza robił z postaci bladego manekina). Postać jest niewidoczna, dopóki scena jej nie postawi (scenariusz rozdz. 6: głównie ich słyszymy). Jak stroić: `T.crew`.
+
+**Ruch: BFS po kafelkach mapy w 8 kierunkach** (po skosie tylko, gdy oba boki są wolne), cel na meblu = najbliższy wolny kafelek; bez przenikania przez ściany i zamknięte drzwi sali. „Za graczem”: staje 2,5 m za graczem, rusza, gdy jest dalej niż 3,5 m, przyspiesza powyżej 6 m, nie zatrzymuje się w drzwiach (staje przed nimi). Gracz przechodzi przez postać (bez kolizji): nikt nie zablokuje przejścia. Kroki ekipy słychać z ich miejsca. Bez wykrywania utknięcia: droga z BFS zawsze prowadzi po wolnych kafelkach, a nic innego się nie rusza.
+
+**Demo gra Tomek, a włącza je odpowiedź „Zejdź do holu” po scenie wejścia** (zamiast Ewy ze szkicu planu: w starej treści Ewa i Magda są przed zatrzaśniętymi drzwiami). „Rozkładaj dalej” = Tomek zostaje na piętrze i demo się nie zaczyna. Szczegóły: `ETAP-RADIO-ZADANIA.md` e). Jak wyłączyć: usunąć sceny `demo_*` z `src/content/scenes.js`.
+
+**Krok sceny `{ walk, to, wait: true }`** czeka, aż postać dojdzie; `{ follow }` / `{ stay }`. Położenie ekipy w zapisie (moduł `crew`, opcjonalny: starsze kasety zaczynają bez ekipy w hotelu).
+
 ## 13.12.2026 (v0.7 cz. 2: zadania i prowadzenie, gałąź etap-v0.7)
 
 **Zadania i prowadzenie w jednym małym module `src/objectives.js`** (nazwa ze struktury w `CLAUDE.md`): zdanie u góry, kroki sceny `{ task, at, sound }` i `{ done }`, strzałka, dźwięk z celu, „?”. Bez zadania sceny zadaniem jest następne nienagrane ujęcie Aktu I (kolejność: drzwi, recepcja, plakat, zegar, bar, sala balowa). Jak cofnąć: `objectives.js`.
