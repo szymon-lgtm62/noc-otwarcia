@@ -92,12 +92,15 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     if (e.code === 'KeyE') onAction('hand');
   });
   // On-screen camera buttons (react on touch-down, not on click, so they feel instant)
-  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv'], ['btn-radio', 'radio'], ['btn-notes', 'notes']])
+  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv']])
     document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
-  // pause only when the finger is lifted on the button itself: a thumb brushing it while looking around does nothing
-  const pauseBtn = document.getElementById('btn-pause');
-  pauseBtn?.addEventListener('pointerdown', (e) => e.preventDefault());
-  pauseBtn?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#btn-pause')) onAction('pause'); });
+  // the top buttons sit where the right thumb looks around: they react only when the finger is lifted on the
+  // button itself, so a thumb brushing one does nothing
+  for (const [id, action] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) {
+    const b = document.getElementById(id);
+    b?.addEventListener('pointerdown', (e) => e.preventDefault());
+    b?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#' + id)) { used = true; onAction(action); } });
+  }
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   return {

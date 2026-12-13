@@ -875,14 +875,22 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   ok((await same()) && Math.hypot(rw.x - rw.start.x, rw.z - rw.start.z) < 0.01 && rw.door && rw.state === 'play', `rewinding without a save goes back to the start of the cassette, no reload (${JSON.stringify(rw)})`);
   // the pause button reacts on lifting the finger on it; "main menu" needs a second tap
   const pz = await ex.evaluate(() => {
-    const b = document.getElementById('btn-pause'), r = b.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    const ev = (type, x, y) => b.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
-    ev('pointerdown', cx, cy); ev('pointerup', cx - 200, cy + 150); // brushed and slid off: nothing
+    const press = (id, slide) => { // finger down on the button, lifted on it or 200 px away
+      const b = document.getElementById(id), r = b.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+      const ev = (type, x, y) => b.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+      ev('pointerdown', cx, cy); ev('pointerup', slide ? cx - 200 : cx, slide ? cy + 150 : cy);
+      return Math.round(r.width);
+    };
+    const notesOpen = () => !document.getElementById('notes').hidden;
+    press('btn-notes', true); const notesBrushed = notesOpen();
+    press('btn-notes'); const notesTapped = notesOpen();
+    window.__game.action('notes'); // shut it again
+    const size = press('btn-pause', true); // brushed and slid off: nothing
     const slid = window.__game.state;
-    ev('pointerdown', cx, cy); ev('pointerup', cx, cy);
-    return { slid, tapped: window.__game.state, size: Math.round(r.width) };
+    press('btn-pause');
+    return { slid, tapped: window.__game.state, size, notesBrushed, notesTapped };
   });
-  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48, `pause only when the finger is lifted on ❚❚ (${JSON.stringify(pz)})`);
+  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻/📓) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
   await ex.tap('#pause [data-go="quit"]');
   const q = await ex.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#pause [data-go="quit"]').textContent }));
   await ex.screenshot({ path: 'screenshots/phone-29-quit-sure.png', animations: 'disabled' });
