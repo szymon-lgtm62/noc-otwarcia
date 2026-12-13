@@ -730,6 +730,11 @@ await phone.evaluate(() => window.__game.action('notes'));
   const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
   ok(lostR.state === 'lost' && lostR.text === PL.lost, `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
   await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
+  // a tap right away waits for the picture to come back; after 3 s it reloads (last resort)
+  await p2.tap('#lost');
+  const waited = await p2.evaluate(() => window.__game.state === 'lost');
+  ok(waited, 'a tap on the black screen in the first 3 s waits for the picture instead of reloading');
+  await p2.waitForTimeout(3100);
   await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
   await p2.waitForFunction(() => window.__game?.ready);
   await p2.tap('#menu [data-cont]');
@@ -814,7 +819,7 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   // "back" (edge swipe / back button): pause, not leaving the page
   const trapped = await ex.evaluate(() => history.state?.noc === 1);
   await ex.evaluate(() => history.back());
-  await ex.waitForFunction(() => window.__game?.state === 'paused', null, { timeout: 5000 }).catch(() => {});
+  await ex.waitForFunction(() => window.__game?.state === 'paused' && history.state?.noc === 1, null, { timeout: 5000 }).catch(() => {});
   const back = await ex.evaluate(() => ({ state: window.__game.state, trap: history.state?.noc === 1 })).catch(() => ({}));
   ok(trapped && back.state === 'paused' && back.trap && (await same()), `"back" pauses the game instead of leaving the page (${JSON.stringify(back)})`);
   await ex.tap('#pause [data-go="resume"]');
@@ -940,6 +945,26 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     ok(once.text.includes('STUKNIJ JESZCZE RAZ') && !once.calib && twice, `a saved cassette is recorded over only after a second tap (${once.text})`);
     await nt.close();
   }
+  await ex.tap('#pause [data-go="resume"]'); // still paused from turning the phone upright
+  // a scene step that throws ends the scene (an open scene would hold back the radio, scares and the ending)
+  const bs = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.breakLine();
+    G.startScene('hear');
+    G.tick(3);
+    const r = { scene: G.scene, state: G.state, logged: JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').some((e) => e.text.includes('test: broken scene')) };
+    G.pause(false);
+    return r;
+  });
+  ok(bs.scene === null && bs.state === 'play' && bs.logged, `a broken scene step ends the scene and goes to the log (${JSON.stringify(bs)})`);
+  // a deliberate exit to the main menu: no "▶ KONTYNUUJ" after the reload (its own hide/pagehide must not save)
+  await ex.evaluate(() => window.__game.action('pause'));
+  await ex.tap('#pause [data-go="quit"]');
+  await Promise.all([ex.waitForEvent('load'), ex.tap('#pause [data-go="quit"]')]);
+  await ex.waitForFunction(() => window.__game?.ready, null, { timeout: 30000 });
+  const qm = await ex.evaluate(() => ({ playing: localStorage.getItem('noc-otwarcia.playing'), cont: [...document.querySelectorAll('#menu button')].some((b) => b.textContent.includes('KONTYNUUJ') && b.offsetParent) }));
+  ok(qm.playing === 'null' && !qm.cont, `"main menu" in the pause: no KONTYNUUJ afterwards (${JSON.stringify(qm)})`);
   ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST|test: broken/i.test(e));
   ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
   await exCtx.close();

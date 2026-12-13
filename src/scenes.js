@@ -2,6 +2,7 @@ import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
 import { later } from './clock.js';
+import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
@@ -41,7 +42,12 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
     return seconds;
   }
 
-  function run() { // do steps until one has to wait (a line, a pause, a choice)
+  // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
+  // (an open scene holds back the radio, the scares and the ending)
+  function run() {
+    try { advance(); } catch (e) { logError('scene ' + current?.id, e); if (current) finish(null); }
+  }
+  function advance() { // do steps until one has to wait (a line, a pause, a choice)
     while (current) {
       const st = steps.shift();
       if (!st) return finish(current.next);

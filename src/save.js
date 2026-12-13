@@ -5,7 +5,8 @@
 const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 3;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
-const read = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : copy(memory[k]); } catch { return copy(memory[k]); } };
+// what this session wrote comes first: storage that is full keeps an older copy
+const read = (k) => { if (k in memory) return copy(memory[k]); try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
 const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 export const SLOTS = [1, 2, 3];

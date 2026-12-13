@@ -112,14 +112,24 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   const show = (name) => pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name));
   const quitBtn = pause.querySelector('[data-go="quit"]');
   const unsure = () => { delete quitBtn.dataset.sure; quitBtn.textContent = PL.pause.quit; };
-  pause.addEventListener('click', (e) => {
-    const go = e.target.closest('button')?.dataset.go;
+  // Like the choices: on lifting the finger on the same button, because the pause often opens mid-walk and
+  // phones send no click while the other thumb is still on the joystick. click only for the keyboard (detail 0).
+  const tapped = (e) => {
+    const b = e.target.closest('button');
+    return b && (e.type === 'click' || document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === b) ? b : null;
+  };
+  const onPause = (e) => {
+    if (e.type === 'click' && e.detail) return;
+    const go = tapped(e)?.dataset.go;
+    if (!go) return;
     if (go !== 'quit') unsure();
     if (go === 'resume') { pause.hidden = true; onResume(); }
     else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.textContent = PL.pause.quitSure; } // a stray tap does not end the night
     else if (go === 'quit') onQuit();
-    else if (go) show(go);
-  });
+    else show(go);
+  };
+  pause.addEventListener('pointerup', onPause);
+  pause.addEventListener('click', onPause);
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;

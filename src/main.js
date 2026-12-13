@@ -9,7 +9,7 @@ import { createInput } from './input.js';
 import { createAudio } from './audio.js';
 import { createCamcorder } from './camera-rec.js';
 import { createEvents } from './events.js';
-import { createMenu, createHud } from './ui.js';
+import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
@@ -123,14 +123,15 @@ document.getElementById('notes').addEventListener('click', () => { if (performan
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
 
 // "Back" (iPhone: swipe from the left edge, Android: from either edge or the back button) must not leave
-// the game: one extra history entry; going back to it pauses the game and puts the entry back.
-// (Chrome skips entries added without a tap; any later tap in the game makes them count again.)
+// the game: one extra history entry, added in the tap that starts the game. "Back" from it pauses the game and
+// steps forward onto it again (no new entry: Chrome would skip one added without a tap, and a second "back" would leave).
 const trapBack = () => { try { if (!history.state?.noc) history.pushState({ noc: 1 }, ''); } catch {} };
 addEventListener('popstate', () => {
+  if (history.state?.noc) return; // our own step forward
   if (game.state !== 'play' && game.state !== 'paused') return; // in the menu "back" works as usual
   log('back', 'gest wstecz: pauza zamiast wyjścia');
-  trapBack();
   pauseGame();
+  try { history.forward(); } catch {}
 });
 // Android: the first "back" in fullscreen only leaves fullscreen; pause there too
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) pauseGame(); });
@@ -173,6 +174,7 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
   autosave();
   if (game.state !== 'lost') beforeLost = game.state;
   game.state = 'lost';
+  lostWait = performance.now() + 3000;
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   lost.hidden = false;
@@ -185,7 +187,14 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   game.state = 'play';
   pauseGame(); // the player picks the game back up with "Wznów"
 });
-lost.addEventListener('click', () => { log('reload', 'utrata obrazu: stuknięcie przed jego powrotem'); location.reload(); });
+// the picture usually comes back within a second or two of returning to the tab: taps before that wait for it
+let lostWait = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lostWait = performance.now() + 3000; });
+lost.addEventListener('click', () => {
+  if (performance.now() < lostWait) return;
+  log('reload', 'utrata obrazu: stuknięcie przed jego powrotem');
+  location.reload();
+});
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
@@ -193,8 +202,13 @@ function pauseGame() {
   try { document.exitPointerLock?.(); } catch {}
   hud.showPause();
 }
-function resume() { game.state = 'play'; audio.pause(false); }
-function quit() { autosave(); setPlaying(null); log('reload', 'menu główne'); location.reload(); } // a deliberate exit: no "Kontynuuj"
+function resume() { // runs inside the tap on "Wznów": a phone that left fullscreen (Android "back") goes back into it
+  game.state = 'play';
+  audio.pause(false);
+  if (touchScreen && !document.fullscreenElement) goFullscreen();
+}
+// a deliberate exit: no "Kontynuuj" (state 'menu' first: the reload's own hide/pagehide must not save and bring it back)
+function quit() { autosave(); game.state = 'menu'; setPlaying(null); log('reload', 'menu główne'); location.reload(); }
 function ending() {
   autosave(); // events set flags.ended first: the cassette loads as finished and does not end again
   setPlaying(null);
@@ -258,10 +272,12 @@ function safeRestore(d) {
   try { restore(d); return true; } catch (e) { log('error', `wczytanie kasety: ${e?.message || e}`); console.warn('Save could not be loaded', e); return false; }
 }
 
+const touchScreen = matchMedia('(pointer: coarse)').matches;
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
-rotateQuery.addEventListener?.('change', (e) => e.matches && pauseGame()); // turned upright: pause (sound too), not just a frozen picture
+const onRotate = (e) => e.matches && pauseGame(); // turned upright: pause (sound too), not just a frozen picture
+try { rotateQuery.addEventListener('change', onRotate); } catch { rotateQuery.addListener?.(onRotate); } // iOS < 14: addListener only
 // Frame limit (T.fpsCap): a 120 Hz iPhone would otherwise draw 120 frames a second for nothing
-game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCap.desktop;
+game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
 renderer.setAnimationLoop((t) => {

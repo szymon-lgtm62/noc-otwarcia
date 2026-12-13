@@ -28,6 +28,8 @@ Gra sama zapisuje w telefonie dziennik ostatnich 50 zdarzeń: błędy, utraty ob
 4. Stuknij **„Kopiuj raport”**. Gdy pojawi się „Skopiowano ✓”, wklej tekst do PLAYTEST.md albo prosto do rozmowy z Claude'em, z jednym zdaniem: co działo się w grze, kiedy pojawił się problem.
 5. Jeśli zamiast tego pojawi się „Zaznacz i skopiuj ręcznie”: raport jest zaznaczony w zakładce „Dziennik”; przytrzymaj palec na tekście i wybierz „Kopiuj”.
 
+Uwaga, iPhone: gra z ikony na ekranie głównym i gra w Safari mają **osobne** kasety, „Kontynuuj” i dziennik. Raport kopiuj z tej wersji, w której wystąpił problem.
+
 Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i rozmiar ekranu, nic więcej o telefonie.
 
 ---

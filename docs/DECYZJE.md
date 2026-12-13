@@ -24,6 +24,16 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Zakończenie Aktu I jest zapisywane**; kaseta pokazuje się w menu jako „koniec Aktu I”, a po wczytaniu można chodzić dalej bez ponownego zakończenia. Dlaczego: wcześniej wczytana kaseta kończyła się znowu po kilku sekundach.
 
+**13.12.2026: poprawki z niezależnego przeglądu v0.6.1.**
+- „⏏ Menu główne” naprawdę kasuje „▶ KONTYNUUJ” (przeładowanie samo wywoływało zapis i przywracało znacznik).
+- Krok sceny z błędem (brak dźwięku, punktu, tekstu) kończy scenę i trafia do dziennika; wcześniej otwarta scena blokowała radio, straszaki i zakończenie, także po wczytaniu.
+- Czarny ekran po utracie obrazu przez pierwsze 3 s (od utraty i od powrotu do karty) czeka na powrót obrazu zamiast przeładowywać stronę po pierwszym stuknięciu.
+- „Wstecz” wraca na wpis pułapki przez `history.forward()` zamiast dokładać nowy wpis bez stuknięcia (Chrome na Androidzie pomija takie wpisy, więc drugi „wstecz” wychodził ze strony).
+- Menu pauzy reaguje po podniesieniu palca na przycisku (jak wybory), bo telefony nie wysyłają `click`, gdy drugi kciuk trzyma joystick; klawiatura dalej działa.
+- „Wznów” wraca do pełnego ekranu na telefonie z Androidem, jeśli „wstecz” z niego wyszedł. Obrót do pionu pauzuje też na iOS starszym niż 14 (`addListener`).
+- Zapis: przy pełnej pamięci gra czyta własny, nowszy zapis z tej sesji, nie starszy z `localStorage`. Raport w dzienniku da się zaznaczyć i skopiować palcem na iPhonie.
+Jak cofnąć: każdą z osobna w `src/main.js`, `src/scenes.js`, `src/ui.js`, `src/save.js`.
+
 **13.12.2026: czarny ekran po utracie obrazu mówi „Obraz zgasł. Gra jest zapisana. Dotknij, żeby wrócić”** (było „Dotknij, aby wznowić”; audyt, „Inne ważne”: czytelność). Dlaczego: gracz ma wiedzieć, że nic nie stracił, zanim stuknie. Jak cofnąć: `lost` w `src/content/pl.js`.
 
 **13.12.2026: 📻 i 📓 reagują po podniesieniu palca na przycisku, jak ❚❚** (audyt, „Inne ważne”: sterowanie). Dlaczego: leżą w strefie rozglądania prawego kciuka; muśnięcie w przejściu otwierało notes albo powtarzało komunikat. Przyciski kamery (wizjer, REC, noktowizja) zostają „na dotknięcie”, bo są niżej i mają działać od razu. Jak cofnąć: pętla górnych przycisków w `src/input.js`.
