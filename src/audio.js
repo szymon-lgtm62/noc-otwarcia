@@ -25,16 +25,17 @@ export function createAudio(camera, scene) {
     return f;
   };
   const gain = (v = 1) => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  const makeBus = (v) => Object.assign(gain(v), { shared: true }); // many sounds feed it: never unhooked when one of them ends
   const osc = (type, freq) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; return o; };
   // Connect nodes in a row. A one-shot sound (the row starts with a source that ends) unhooks itself when it ends,
   // so phones can free it (iPhone keeps finished nodes in the audio graph otherwise). The last node may be
-  // shared (a bus) and stays; play() unhooks it when it is the sound's own output.
+  // a bus (shared) and stays; otherwise play() unhooks it too, as the sound's own output.
   const chain = (...n) => {
     for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]);
     const last = n[n.length - 1];
     if (typeof n[0].start === 'function') {
       n[0].addEventListener('ended', () => n.slice(0, -1).forEach((x) => x.disconnect()));
-      last.oneShot = n[0];
+      if (!last.shared) last.oneShot = n[0];
     }
     return last;
   };
@@ -182,7 +183,7 @@ export function createAudio(camera, scene) {
     o.stop(t + dur + 0.1);
   }
   function music(pos, seconds) {
-    const t0 = now() + 0.1, beat = 0.56, bus = gain(0);
+    const t0 = now() + 0.1, beat = 0.56, bus = makeBus(0);
     const hp = filter('highpass', 300), band = chain(bus, hp, filter('lowpass', 2000));
     const spot = place(makeSpot(), pos);
     const unplug = play(band, pos, 0.6, spot);
@@ -210,7 +211,7 @@ export function createAudio(camera, scene) {
     crs.start(t0);
     crs.stop(t0 + seconds);
     // clean up on the audio clock (it stands still in the pause), not on a real-time timer that would cut the music off
-    crs.onended = () => { unplug(); [bus, hp, spot.panner, spot.gain].forEach((n) => n.disconnect()); scene.remove(spot); }; // spot.gain feeds the listener
+    crs.onended = () => { unplug(); [bus, hp, wobG, spot.panner, spot.gain].forEach((n) => n.disconnect()); scene.remove(spot); }; // spot.gain feeds the listener
   }
 
   // Music box (start screen): high, slightly out-of-tune tines
@@ -223,7 +224,7 @@ export function createAudio(camera, scene) {
     }
     // tab in background / sound locked: try again later instead of stacking notes at a frozen time
     if (ctx.state !== 'running' || document.hidden) { boxTimer = setTimeout(() => musicBox(true), 1000); return; }
-    if (!boxBus) { boxBus = gain(1); boxBus.connect(out); }
+    if (!boxBus) { boxBus = makeBus(1); boxBus.connect(out); }
     const seq = [81, 84, 88, 86, 84, 83, 80, 81, 76, 77, 76, 74.6, 76], beat = 0.48, t0 = now() + 0.05;
     seq.forEach((m, i) => {
       note(boxBus, 'sine', midi(m), t0 + i * beat, 1.6, 0.09);
@@ -262,7 +263,7 @@ export function createAudio(camera, scene) {
 
   // Reception bell: bright inharmonic partials, long ring
   function bell(pos) {
-    const t = now(), bus = gain(0.5), spot = place(pool[poolIndex++ % pool.length], pos);
+    const t = now(), bus = makeBus(0.5), spot = place(pool[poolIndex++ % pool.length], pos);
     const unplug = play(bus, pos, 0.6, spot);
     for (const [m, v, d] of [[1, 0.5, 2.6], [2.76, 0.25, 1.4], [5.4, 0.12, 0.7], [8.9, 0.05, 0.3]]) {
       const o = osc('sine', 2100 * m), g = gain(0);
@@ -289,7 +290,7 @@ export function createAudio(camera, scene) {
     o.stop(t + dur + 0.1);
   }
   // Walkie-talkie: squelch crackle, and (until real voice files exist) a muffled, syllable-like murmur
-  const radioBus = gain(0.5);
+  const radioBus = makeBus(0.5);
   radioBus.connect(out);
   let radioNodes = [];
   function radioCrackle(seconds = 0.3) {

@@ -88,12 +88,16 @@ export function createDebug(game) {
     acc = 0;
     panel.style.display = on ? 'block' : 'none';
   }
-  // FPS of the last 10 s of play (real time): average, and the worst = the longest gap between two frames
+  // FPS of the last 10 s of play (real time): average, and the worst = the longest gap between two frames.
+  // A gap over 1 s is a pause or the page being away, not a frame (a real hitch that long is in the log as 'slow').
   function fps() {
-    if (times.length < 2) return { avg: 0, worst: 0 };
-    let gap = 0;
-    for (let i = 1; i < times.length; i++) gap = Math.max(gap, times[i] - times[i - 1]);
-    return { avg: Math.round(((times.length - 1) * 1000) / (times[times.length - 1] - times[0])), worst: Math.round(1000 / gap) };
+    let gap = 0, span = 0, n = 0;
+    for (let i = 1; i < times.length; i++) {
+      const d = times[i] - times[i - 1];
+      if (d > 1000) continue;
+      span += d; n++; gap = Math.max(gap, d);
+    }
+    return n ? { avg: Math.round((n * 1000) / span), worst: Math.round(1000 / gap) } : { avg: 0, worst: 0 };
   }
   const memory = () => { const m = renderer.info.memory; return `geometrie ${m.geometries} · tekstury ${m.textures} · programy ${renderer.info.programs?.length ?? '-'} · zadania ${pending()}`; };
 
@@ -123,7 +127,6 @@ export function createDebug(game) {
 
   function frame(dt) {
     const now = performance.now();
-    if (times.length && now - times[times.length - 1] > 2000) times = []; // after a pause: a fresh window
     times.push(now);
     while (now - times[0] > 10000) times.shift();
     acc += dt;

@@ -14,6 +14,7 @@ export function log(type, text = '') {
   const last = entries[entries.length - 1];
   if (last && last.type === type && last.text === text) {
     last.n = (last.n || 1) + 1;
+    last.at = new Date().toISOString(); // the time of the latest one (e.g. the last save before a crash)
     if (last.n < 30 || last.n % 30 === 0) store(); // not a storage write every frame
     return false;
   }

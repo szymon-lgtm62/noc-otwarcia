@@ -13,15 +13,16 @@ const browser = await chromium.launch({
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
-// Count live audio connections (node → node); finished one-shot sounds must unhook themselves
+// Count live audio connections (node → node and node → parameter, e.g. a wobble on a note's pitch);
+// finished one-shot sounds must unhook themselves
 await context.addInitScript(() => {
   const outs = new Map(), C = AudioNode.prototype.connect, D = AudioNode.prototype.disconnect;
   AudioNode.prototype.connect = function (dst, ...a) {
-    if (dst instanceof AudioNode) (outs.get(this) || outs.set(this, new Set()).get(this)).add(dst);
+    if (dst instanceof AudioNode || dst instanceof AudioParam) (outs.get(this) || outs.set(this, new Set()).get(this)).add(dst);
     return C.call(this, dst, ...a);
   };
   AudioNode.prototype.disconnect = function (dst) {
-    if (dst instanceof AudioNode) outs.get(this)?.delete(dst);
+    if (dst instanceof AudioNode || dst instanceof AudioParam) outs.get(this)?.delete(dst);
     else if (!arguments.length) outs.delete(this);
     return D.apply(this, arguments);
   };
@@ -107,7 +108,9 @@ ok(most('geometries') <= warm.geometries + 2 && end.geometries <= warm.geometrie
 ok(most('textures') <= warm.textures + 1, `textures do not grow (${warm.textures} → ${end.textures})`);
 ok(most('jobs') <= warm.jobs + 10, `game-clock jobs do not pile up (${warm.jobs} → ${end.jobs}, at most ${most('jobs')})`);
 if (most('audio') > warm.audio + 40 || process.env.SOAK_DEBUG) console.log('     live audio connections:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
-ok(most('audio') <= warm.audio + 40, `audio connections do not pile up (${warm.audio} → ${end.audio}, at most ${most('audio')})`);
+// a slow leak (1 connection a minute) must fail too: the lowest count of the last 5 minutes vs minutes 3-7
+const lowest = (a) => Math.min(...a.map((s) => s.audio)), early = lowest(samples.slice(2, 7)), late = lowest(samples.slice(-5));
+ok(most('audio') <= warm.audio + 40 && late <= early + 3, `audio connections do not pile up (${warm.audio} → ${end.audio}, at most ${most('audio')}; lowest early ${early}, late ${late})`);
 ok(maxCalls < 100, `draw calls below 100 (max ${maxCalls})`);
 ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time');
 const played = await page.evaluate(() => window.__played);
