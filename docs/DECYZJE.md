@@ -2,9 +2,19 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 13.12.2026 (v0.7 cz. 1: krótkofalówka 2.0, gałąź etap-v0.7)
+
+**Kwestia sceny przez radio czeka, aż gracz sięgnie po krótkofalówkę, i do tego czasu scena trwa** (bez straszaków i beatów radia, jak przy każdej scenie). Sygnał co 6 s przypomina. Dlaczego: [ustalone] „gracz musi po nią sięgnąć”; scena 4 („sprawdź, czy mnie widać”) tak działa. Jak zmienić: `important: true` na kroku sceny.
+
+**Demo „Też to słyszysz?”: pierwsza kwestia Tomka jest ważna (odzywa się sama)**, bo pada w chwili, gdy gra muzyka zza drzwi. Odpowiedź (wybór) i dalsze kwestie lecą w tej samej rozmowie, radio zostaje w ręku do końca sceny. Jak cofnąć: `important` w scenie `hear` (`src/content/scenes.js`).
+
+**Ważne wiadomości: wejście (Ewa, Magda, Tomek po trzaśnięciu drzwi), ucięcie 23:39, koniec Aktu I.** Reszta czeka na sięgnięcie. Odpowiedzi w części 1: Tomek z piętra („Zejdź do holu” / „Rozkładaj dalej”, flaga `pietro_down`) i Magda przy dzwonku („To ja” / „Nie ja”, flaga `bell_lie`).
+
+**Napisy wszystkich kwestii w jednym tempie (`T.radio.minLength`, `perChar`)**; `T.scenes.lineMin` i `perChar` usunięte (te same liczby). Nagrania głosu mają nowe nazwy plików `<wiadomość>_<klucz>` (np. `bell_bell.mp3`); nagrań jeszcze nie ma.
+
 ## 13.12.2026 (etap v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”: przygotowanie; plan: `ETAP-RADIO-ZADANIA.md`)
 
-**Skład ekipy w hotelu na stałe 1–2–3, role według charakteru:** postać 1 = {BAZA}, postać 2 = {PIWNICA}, postać 3 = {PIĘTRO} (★ `DO-DECYZJI.md` nr 25 A). Dlaczego: wybór ekipy przyjdzie z prologiem (v0.13), a sceny piszemy pod role. Jak cofnąć: mapa ról w `src/content/scenes.js` (`CREW`).
+**Skład ekipy w hotelu na stałe 1–2–3, role według charakteru:** postać 1 = {BAZA}, postać 2 = {PIWNICA}, postać 3 = {PIĘTRO} (★ `DO-DECYZJI.md` nr 25 A). Dlaczego: wybór ekipy przyjdzie z prologiem (v0.13), a sceny piszemy pod role. Jak cofnąć: `PL.names` w `src/content/pl.js` (rola → postać).
 
 **Robocze imiona: Ewa, Magda, Tomek** ([propozycja], `DO-DECYZJI.md` nr 31). Dlaczego: napisy przy krótkofalówce potrzebują imion; nazwy ról („Realizatorka”) brzmiały jak ze starej ekipy v0.4. Jak cofnąć: `PL.crew` w `src/content/pl.js`.
 

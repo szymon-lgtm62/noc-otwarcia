@@ -7,7 +7,7 @@ import { preview } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
-import { SCENES, SPOTS } from '../src/content/scenes.js';
+import { SCENES, SPOTS, RADIO } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
 import * as THREE from 'three';
 import { createLimiter } from '../src/clock.js';
@@ -24,7 +24,7 @@ import { createPlayer } from '../src/player.js';
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    const STEP = ['say', 'line', 'radio', 'important', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -41,6 +41,23 @@ import { createPlayer } from '../src/player.js';
     }
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.7: radio data (no browser): every line has a text and a speaker, answers 2–3 ----------
+{
+  const bad = [];
+  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ['baza', 'piwnica', 'pietro'].includes(who) && PL.names[who] || bad.push(`${id}: no speaker ${who}`); };
+  for (const [id, m] of Object.entries(RADIO)) {
+    for (const k in m) ['lines', 'important', 'replies'].includes(k) || bad.push(`${id}: unknown field ${k}`);
+    if (!m.lines?.length) bad.push(`${id}: no lines`);
+    (m.lines || []).forEach((l) => line(id, l));
+    if (m.replies) {
+      if (m.replies.length < 2 || m.replies.length > 3) bad.push(`${id}: answers need 2–3 options`);
+      for (const o of m.replies) { PL.radio[id]?.[o.text] || bad.push(`${id}: no text ${o.text}`); (o.then || []).forEach((l) => line(id, l)); }
+    }
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} radio data: texts, speakers and answers exist (${Object.keys(RADIO).length} messages)${bad.length ? ' — ' + bad.join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -435,7 +452,7 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
   });
   ok(lay.n === 2 && lay.inside, 'choice buttons: 2, at least 48 px, on the right half, inside the screen at 844×390');
   ok(lay.free, 'choice buttons do not cover the camera buttons or the subtitles');
-  ok(/^📻 Dźwiękowiec: /.test(lay.sub), `subtitle starts with the speaker's name (${lay.sub.slice(0, 30)}…)`);
+  ok(/^📻 Tomek: /.test(lay.sub), `subtitle starts with the speaker's name (${lay.sub.slice(0, 30)}…)`);
   // left thumb holds the joystick, right thumb taps the choice: the view does not turn, the walk goes on
   const t = await phone.evaluate(() => {
     const G = window.__game, c = document.querySelector('canvas');
@@ -559,7 +576,8 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    // the reception bell: turn around a few times in the hall
+    // the reception bell: turn around a few times in the hall (no scene or talk going on)
+    G.drain();
     G.cooldown = 0;
     G.teleport(15.5, 22.5, 0);
     for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
@@ -613,34 +631,101 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
 await phone.evaluate(() => { window.__game.action('notes'); });
 await phone.screenshot({ path: 'screenshots/phone-24-notebook.png', animations: 'disabled' });
 await phone.evaluate(() => window.__game.action('notes'));
+// ---------- v0.7: walkie-talkie 2.0 ----------
 {
   const r = await phone.evaluate(() => {
-    const G = window.__game;
-    G.say('afterEntrance', true);
-    const queued = G.radio.queue.length;
-    G.tick(0.1);
-    const first = G.radio.current, sub = document.getElementById('subs').textContent;
-    for (let i = 0; i < 60 && (G.radio.current || G.radio.queue.length); i++) G.tick(1);
-    const drained = !G.radio.current && !G.radio.queue.length;
-    G.replay(); G.tick(0.1);
-    const again = G.radio.current?.id;
-    for (let i = 0; i < 20 && G.radio.current; i++) G.tick(1);
-    return { queued, first, sub, drained, again };
+    const G = window.__game, sub = () => document.getElementById('subs').textContent, btn = document.getElementById('btn-radio');
+    G.pause(true); // the test steps the game itself
+    const quiet = G.drain();
+    // a message: signal + blinking, no subtitle until the player reaches
+    G.say('bell', true); G.tick(0.2);
+    const sig = { state: G.radio.state, call: btn.classList.contains('call'), sub: sub(), n: G.radio.signals };
+    G.tick(20); // nobody picks up: it waits and signals again
+    const waited = { state: G.radio.state, more: G.radio.signals - sig.n, sub: sub(), queue: G.radio.queue };
+    return { quiet, sig, waited };
   });
-  ok(r.queued === 3 && r.first?.role === 'Realizatorka' && r.sub.startsWith('Realizatorka:'), `radio: messages queue up and play one by one with subtitles (${r.queued})`);
-  ok(r.drained && r.again === 'c3_upstairs', `radio: the replay button repeats the last message (${r.again})`);
+  ok(r.quiet && r.sig.state === 'signal' && r.sig.call && !r.sig.sub.includes('Magda') && r.sig.n >= 1, `radio: a message gives a signal and a blinking 📻, no subtitle before reaching (${JSON.stringify(r.sig)})`);
+  ok(r.waited.state === 'signal' && r.waited.more >= 3 && !r.waited.sub.includes('Magda') && r.waited.queue.includes('bell_bell'), `radio: an unanswered message waits and the signal repeats (${r.waited.more} more in 20 s)`);
+  // the pause stops the radio
+  await phone.evaluate(() => window.__game.action('pause'));
+  const ps = await phone.evaluate(() => { const G = window.__game, n = G.radio.signals; G.tick(15); return { n, after: G.radio.signals, state: G.state }; });
+  await phone.tap('#pause [data-go="resume"]');
+  ok(ps.state === 'paused' && ps.after === ps.n, `radio: the pause stops it (signals ${ps.n} → ${ps.after})`);
+  // save and load during the signal: the message is still waiting
+  const sl = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.save(3); G.drain(); G.load(3); G.tick(0.2); return { state: G.radio.state, queue: G.radio.queue }; });
+  ok(sl.state === 'signal' && sl.queue.includes('bell_bell'), `radio: save and load during the signal keep the message (${JSON.stringify(sl)})`);
+  // reach: the radio in hand, "Posłuchaj" + "Odpowiedz" as choice buttons; listen → subtitle with the name
+  const h = await phone.evaluate(() => {
+    const G = window.__game, labels = () => [...document.querySelectorAll('#choices button')].map((b) => b.textContent);
+    G.reach(); G.tick(0.1);
+    const up = { held: G.radio.held, drawn: !document.getElementById('walkie').hidden, labels: labels() };
+    G.action('choose0'); G.tick(0.2);
+    const sub = document.getElementById('subs').textContent;
+    for (let i = 0; i < 40 && G.radio.talking; i++) G.tick(0.25);
+    const after = labels();
+    G.action('choose1'); G.tick(0.1); // Odpowiedz
+    const answers = labels();
+    G.action('choose0'); G.tick(0.2); // "To ja."
+    return { up, sub, after, answers, flag: G.sceneFlags.bell_lie, reply: G.radio.current?.id };
+  });
+  await phone.screenshot({ path: 'screenshots/phone-31-radio-in-hand.png', animations: 'disabled' });
+  ok(r && h.up.held && h.up.drawn && h.up.labels.length === 2 && /Posłuchaj/.test(h.up.labels[0]) && /Odpowiedz/.test(h.up.labels[1]), `radio: reaching shows it in hand with "Posłuchaj" / "Odpowiedz" (${h.up.labels.join(' | ')})`);
+  ok(/^📻 Magda: /.test(h.sub), `radio: "Posłuchaj" plays the message with the speaker's name (${h.sub.slice(0, 24)}…)`);
+  ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
+  // an important message speaks by itself
+  const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
+  ok(im.held && im.talking === 'wrapUp_wrap' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);
+  // one voice at a time: a scene and radio messages together for 2 minutes of play
+  const one = await phone.evaluate(() => {
+    const G = window.__game;
+    G.drain();
+    G.teleport(21.5, 21, 0);
+    G.startScene('hear');
+    G.say('footsteps', true); G.say('idle1', true); G.say('bell', true);
+    let both = 0, sceneLines = 0, radioLines = 0, subs = new Set();
+    for (let i = 0; i < 1200; i++) { // 120 s in steps of 0.1 s
+      if (G.choice && i % 20 === 0) G.choose(1);
+      if (G.radio.state === 'signal' && i % 30 === 0) G.pickUp();
+      if (G.radio.ask === 'after' && i % 30 === 0) G.reach(); // no answer this time: back on the belt
+      G.tick(0.1);
+      const c = G.radio.current;
+      if (c && G.scene && !c.scene) both++; // a radio message while a scene talks
+      if (c) { if (c.scene) sceneLines++; else radioLines++; subs.add(c.id); }
+    }
+    G.drain();
+    return { both, sceneLines, radioLines, n: subs.size };
+  });
+  ok(one.both === 0 && one.sceneLines > 0 && one.radioLines > 0, `radio: a scene line and a radio message never play at once (${one.n} lines in 2 min, overlaps ${one.both})`);
+  await phone.evaluate(() => window.__game.pause(false));
+}
+{
+  // two thumbs: the left holds the joystick, the right taps 📻 (real touch through CDP)
+  const cdp = await phone.context().newCDPSession(phone);
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p) => ({ x: p.x, y: p.y, id: p.id, radiusX: 5, radiusY: 5, force: 1 })) });
+  const b = await phone.evaluate(() => { const G = window.__game; G.say('idle2', true); const r = document.getElementById('btn-radio').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, right: r.right, top: r.top, half: r.left > innerWidth / 2 }; });
+  const joy = { x: 150, y: 300, id: 1 }, tap = { x: b.x, y: b.y, id: 2 };
+  await touch('touchStart', [joy]);
+  await touch('touchMove', [{ ...joy, y: 250 }]);
+  await touch('touchStart', [{ ...joy, y: 250 }, tap]);
+  await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held (as in the A2 choice test)
+  const held = await phone.evaluate(() => window.__game.radio.held);
+  await touch('touchEnd', [{ ...joy, y: 250 }]);
+  await phone.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.pause(false); });
+  ok(held && b.w >= 48 && b.half && b.right <= 844 && b.top >= 0, `radio: the 📻 button (${Math.round(b.w)} px, right half) works while the other thumb holds the joystick`);
 }
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
+    G.pause(true); G.drain();
     G.setClock(23, 39); G.tick(0.3);
     const talking = G.radio.current?.id;
     G.setClock(23, 40); G.tick(0.2);
     const dead = G.radio.silent && !G.radio.current;
     G.tick(10.5);
+    G.pause(false);
     return { talking, dead, back: !G.radio.silent };
   });
-  ok(r.talking === 'c3_room214' && r.dead && r.back, '23:40: the radio goes dead mid-sentence for 10 s, then carries on');
+  ok(r.talking === 'cut2339_room214' && r.dead && r.back, '23:40: the radio goes dead mid-sentence for 10 s, then carries on');
 }
 {
   const r = await phone.evaluate(() => {
@@ -670,7 +755,7 @@ await phone.evaluate(() => window.__game.action('notes'));
   // A1: a cassette from v0.4 (save version 1, with batteries and clowns) still loads; a broken one shows as empty
   await p2.evaluate(() => {
     const s = window.__game.snapshot(); // turned back into the v0.4 shape (save version 1)
-    const d = { player: s.player, shots: s.shots, flags: s.events.flags, scares: s.events.scares, radio: s.radio, ballroomOpen: s.level.ballroomOpen };
+    const d = { player: s.player, shots: s.shots, flags: s.events.flags, scares: s.events.scares, radio: s.radio.played, ballroomOpen: s.level.ballroomOpen };
     d.cam = { ...s.cam, battery: 0.4, spares: 1, dead: false };
     d.pickups = [true, false];
     d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
@@ -696,7 +781,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     });
     ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
     ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
-    ok(v.version === 3 && v.clean, 'after the next save it is version 3 without battery and clown fields');
+    ok(v.version === 4 && v.clean, 'after the next save it is version 4 without battery and clown fields');
     ok(list.oneOff, 'a cassette with broken data shows as empty');
     ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
     await p4.close();
@@ -704,7 +789,7 @@ await phone.evaluate(() => window.__game.action('notes'));
   // A2: a cassette from v0.5 (save version 2) loads after migration
   await p2.evaluate(() => {
     const s = window.__game.snapshot();
-    const d = { player: { x: 5.5, z: 20.5, yaw: 1, pitch: 0 }, cam: s.cam, shots: s.shots, flags: { ...s.events.flags, entrance: 'done' }, scares: s.events.scares, radio: s.radio, ballroomOpen: true };
+    const d = { player: { x: 5.5, z: 20.5, yaw: 1, pitch: 0 }, cam: s.cam, shots: s.shots, flags: { ...s.events.flags, entrance: 'done' }, scares: s.events.scares, radio: s.radio.played, ballroomOpen: true };
     localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 2, savedAt: Date.now(), info: { clock: '22:20', shots: '3/6' }, data: d }));
   });
   {
@@ -717,8 +802,18 @@ await phone.evaluate(() => window.__game.action('notes'));
       G.save(1);
       return { x: p.x, z: p.z, entrance: f.entrance, open, version: JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).version };
     });
-    ok(Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01 && v.entrance === true && v.open && v.version === 3, `a version 2 cassette loads after migration and saves as version 3 (${JSON.stringify(v)})`);
+    ok(Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01 && v.entrance === true && v.open && v.version === 4, `a version 2 cassette loads after migration and saves as version 4 (${JSON.stringify(v)})`);
     ok(!p5.errors.length, `v2 cassette: no console errors${p5.errors.length ? ' ' + p5.errors : ''}`);
+    // v0.7: a cassette from v0.6 (save version 3, radio = list of heard messages) loads; the radio keeps what was heard
+    const v3 = await p5.evaluate(() => {
+      const s = window.__game.snapshot();
+      const d = { ...s, radio: ['afterEntrance', 'bell'] };
+      localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify({ version: 3, savedAt: Date.now(), info: { clock: '22:40', shots: '1/6' }, data: d }));
+      const G = window.__game; G.load(2);
+      const r = G.snapshot().radio; G.save(2);
+      return { r, version: JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')).version, state: G.radio.state };
+    });
+    ok(v3.version === 4 && v3.r.played.includes('bell') && Array.isArray(v3.r.waiting) && v3.state === 'quiet', `a version 3 cassette loads after migration (radio ${JSON.stringify(v3.r)}) and saves as version 4`);
     await p5.close();
   }
   // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
@@ -949,9 +1044,9 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   // a scene step that throws ends the scene (an open scene would hold back the radio, scares and the ending)
   const bs = await ex.evaluate(() => {
     const G = window.__game;
-    G.pause(true);
-    G.breakLine();
-    G.startScene('hear');
+    G.pause(true); G.drain();
+    G.breakStep();
+    G.startScene('guestbook');
     G.tick(3);
     const r = { scene: G.scene, state: G.state, logged: JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').some((e) => e.text.includes('test: broken scene')) };
     G.pause(false);
@@ -1007,6 +1102,13 @@ await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
   const e = await desk.evaluate(() => window.__game.scene);
   ok(e === 'guestbook', `computer: E uses ✋ (${e})`);
   ok(k.scene === 'hear_no' && k.heard === false, `computer: key 2 picks the second choice (${k.scene})`);
+  // R reaches for the radio, 1 listens
+  await desk.evaluate(() => { const G = window.__game; G.drain(); G.say('idle3', true); G.tick(0.2); });
+  await desk.keyboard.press('KeyR');
+  const rh = await desk.evaluate(() => ({ held: window.__game.radio.held, ask: window.__game.radio.ask }));
+  await desk.keyboard.press('Digit1');
+  const rl = await desk.evaluate(() => { const G = window.__game; G.tick(0.2); const id = G.radio.current?.id; G.drain(); return id; });
+  ok(rh.held && rh.ask === 'listen' && rl === 'idle3_mum', `computer: R takes the radio, 1 listens (${rl})`);
   await desk.evaluate(() => window.__game.pause(false));
 }
 await desk.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
