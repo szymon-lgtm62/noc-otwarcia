@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 13.12.2026 (v0.7 cz. 2: zadania i prowadzenie, gałąź etap-v0.7)
+
+**Zadania i prowadzenie w jednym małym module `src/objectives.js`** (nazwa ze struktury w `CLAUDE.md`): zdanie u góry, kroki sceny `{ task, at, sound }` i `{ done }`, strzałka, dźwięk z celu, „?”. Bez zadania sceny zadaniem jest następne nienagrane ujęcie Aktu I (kolejność: drzwi, recepcja, plakat, zegar, bar, sala balowa). Jak cofnąć: `objectives.js`.
+
+**Notes 📓 usunięty** (przycisk, ekran, klawisze J/Tab, teksty notatek). Na jego miejscu „?”, który pojawia się dopiero po `T.hintAfter` (120 s) bez postępu. **Postęp = nowe zadanie albo podejście do celu o 2 m** (`T.guide.progress`); stanie w miejscu albo krążenie daleko od celu nie zeruje licznika. Podpowiedź to jedno zdanie na środku ekranu przez 6 s. Komputer: H.
+
+**Strzałka to mały bursztynowy trójkąt przy lewej albo prawej krawędzi**, obracany jak kompas (w górę = przed tobą, w bok = obok, w dół = za plecami); wyżej dla celów z przodu, niżej dla celów z tyłu, nigdy przy zadaniu u góry ani przy napisach na dole. Pokazuje się tylko, gdy cel jest poza kadrem (85% połowy szerokości ekranu) i dalej niż 2,5 m; znika na 10 s po mocnym straszaku, w scenie wejścia i w trakcie „patrz na”. Zasłonięcie ścianą nie liczy się jako „poza widokiem” (strzałka nie wskazuje przez ścianę na coś, co jest w kadrze). Jak stroić: `T.guide`.
+
+**Napisy przesunięte: od 22% do 90% szerokości** (było 10–90%), przyciski wyborów kończą się 140 px nad dołem (było 116). Dlaczego: napisy nie wchodzą pod joystick lewego kciuka, a dwulinijkowy napis przy radiu w ręku nie wchodzi pod przyciski odpowiedzi (sprawdza to test układu 844×390).
+
 ## 13.12.2026 (v0.7 cz. 1: krótkofalówka 2.0, gałąź etap-v0.7)
 
 **Kwestia sceny przez radio czeka, aż gracz sięgnie po krótkofalówkę, i do tego czasu scena trwa** (bez straszaków i beatów radia, jak przy każdej scenie). Sygnał co 6 s przypomina. Dlaczego: [ustalone] „gracz musi po nią sięgnąć”; scena 4 („sprawdź, czy mnie widać”) tak działa. Jak zmienić: `important: true` na kroku sceny.

@@ -24,14 +24,15 @@ import { createPlayer } from '../src/player.js';
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
       if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
-      if (st.sound) spot(sc.id, st.at);
+      if (st.sound || st.task) spot(sc.id, st.at);
+      for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
       if (st.choose) {
@@ -340,11 +341,13 @@ await shot(phone, 'phone-14-viewfinder-rec', 19.5, 24.5, 27.5, 19.5);
 {
   const r = await phone.evaluate(() => {
     const tc = document.getElementById('cam-tc').getBoundingClientRect();
-    return ['btn-radio', 'btn-notes', 'btn-pause'].map((id) => {
+    document.getElementById('btn-hint').hidden = false; // shows up after 2 min without progress; measured here
+    return ['btn-radio', 'btn-hint', 'btn-pause'].map((id) => {
       const b = document.getElementById(id).getBoundingClientRect();
       return { id, big: b.width >= 48 && b.height >= 48, clear: b.bottom <= tc.top || b.top >= tc.bottom || b.right <= tc.left || b.left >= tc.right };
     });
   });
+  await phone.evaluate(() => { document.getElementById('btn-hint').hidden = true; });
   ok(r.every((b) => b.big && b.clear), `top buttons are at least 48 px and do not cover the tape counter${r.filter((b) => !b.big || !b.clear).map((b) => ' ' + b.id)}`);
 }
 await phone.evaluate(() => window.__game.action('nv'));
@@ -600,10 +603,10 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
     G.teleport(x, z, yaw);
     G.tick(3.5);
     G.action('rec');
-    return { offCentre, done: 'clock' in G.shots, notes: document.querySelectorAll('#notes li.done').length };
+    return { offCentre, done: 'clock' in G.shots, msg: document.getElementById('cam-msg').textContent };
   });
   ok(!r.offCentre, 'a shot does not count when the target is not in the middle of the frame');
-  ok(r.done && r.notes >= 1, 'recording the stopped clock for 3 s counts as a shot and is ticked in the notebook');
+  ok(r.done && r.msg.includes('UJĘCIE'), `recording the stopped clock for 3 s counts as a shot (${r.msg})`);
 }
 {
   // every required shot can actually be filmed: stand where the target is visible and record it
@@ -628,9 +631,6 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
   const missing = Object.entries(r).filter(([, v]) => v !== true).map(([k, v]) => k + (v === false ? '' : ': ' + v));
   ok(!missing.length, `every required shot can be filmed${missing.length ? ' — failed: ' + missing : ''}`);
 }
-await phone.evaluate(() => { window.__game.action('notes'); });
-await phone.screenshot({ path: 'screenshots/phone-24-notebook.png', animations: 'disabled' });
-await phone.evaluate(() => window.__game.action('notes'));
 // ---------- v0.7: walkie-talkie 2.0 ----------
 {
   const r = await phone.evaluate(() => {
@@ -713,6 +713,151 @@ await phone.evaluate(() => window.__game.action('notes'));
   await phone.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.pause(false); });
   ok(held && b.w >= 48 && b.half && b.right <= 844 && b.top >= 0, `radio: the 📻 button (${Math.round(b.w)} px, right half) works while the other thumb holds the joystick`);
 }
+// ---------- v0.7: tasks and guidance ----------
+{
+  // the arrow points at the target from several places on the ground floor (±15°), on the side it is on
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.pause(true); G.drain(); G.tick(11); // no scare a moment ago
+    G.setTask('test_reception', 'bell'); G.tick(0.1);
+    const t = G.task.at, out = [];
+    // [x, z, turn]: turn = where the target is relative to the view (deg; 0 = ahead)
+    for (const [x, z, turn] of [[15.5, 22.5, 90], [13.5, 18.5, -100], [5.5, 20.5, 150], [5.5, 28.5, -170], [21.5, 28.5, 120], [24.5, 17.5, -70]]) {
+      const toT = Math.atan2(-(t.x - x), -(t.z - z)); // yaw that looks straight at the target
+      G.teleport(x, z, toT - (turn * Math.PI) / 180); G.tick(0.05);
+      const p = G.pos(), dx = t.x - p.x, dz = t.z - p.z, f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
+      const want = (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI;
+      const a = G.task.arrow, el = document.getElementById('guide').getBoundingClientRect();
+      const off = a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999;
+      out.push({ at: `${x},${z}`, want: Math.round(want), got: a?.angle, ok: !!a && off <= 15 && (want > 0) === (el.left > innerWidth / 2) });
+    }
+    // the target in the frame: no arrow; right next to it: none either
+    G.teleport(15.5, 22.5, Math.atan2(-(t.x - 15.5), -(t.z - 22.5))); G.tick(0.05);
+    const inView = G.task.arrow;
+    G.teleport(t.x - 1.2, t.z, -Math.PI / 2); G.tick(0.05);
+    const near = G.task.arrow;
+    // a scare: the arrow keeps quiet for a while
+    G.teleport(15.5, 22.5, 0); G.tick(0.05);
+    const before = !!G.task.arrow;
+    G.scareNow(); G.tick(0.1);
+    const during = G.task.arrow;
+    G.tick(11);
+    const after = !!G.task.arrow;
+    return { out, inView, near, before, during, after };
+  });
+  const bad = r.out.filter((o) => !o.ok);
+  ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+  ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
+  ok(r.before && !r.during && r.after, `no arrow during a scare, back afterwards (${r.before} → ${!!r.during} → ${r.after})`);
+  await phone.evaluate(() => window.__game.teleport(5.5, 20.5, 0));
+  await frames(phone, 4);
+  await phone.screenshot({ path: 'screenshots/phone-32-task-arrow.png', animations: 'disabled' });
+  // "?" after T.hintAfter s without progress; tap = the hint; gone after progress
+  const h = await phone.evaluate((after) => {
+    const G = window.__game, msg = () => document.getElementById('cam-msg').textContent;
+    G.setClock(21, 30); // long waits move the night's clock 10× faster: keep it far from the ending
+    G.teleport(5.5, 20.5, 0); G.setTask('test_bar', 'bell'); G.tick(0.1);
+    G.tick(after - 5);
+    const early = G.task.hint;
+    G.tick(6);
+    const shown = G.task.hint;
+    G.action('hint');
+    const said = msg(), gone = !G.task.hint;
+    G.setClock(21, 30);
+    G.tick(after + 1);
+    const again = G.task.hint;
+    G.teleport(15.5, 20.5, 0); G.tick(0.1); // 10 m closer: progress
+    return { early, shown, said, gone, again, progress: !G.task.hint };
+  }, T.hintAfter);
+  ok(!h.early && h.shown && h.said && h.gone, `"?" shows after ${T.hintAfter} s without progress and gives a hint ("${h.said}")`);
+  ok(h.again && h.progress, '"?" goes away after progress (getting closer)');
+  // save and load keep the current task; { done } ends it
+  const sv = await phone.evaluate(() => {
+    const G = window.__game;
+    G.setTask('test_saved', 'G'); G.save(3);
+    G.setTask('test_other', 'bell'); G.load(3); G.tick(0.1);
+    const loaded = G.task.id;
+    G.doneTask('test_saved'); G.tick(0.1);
+    const after = G.task?.id ?? null;
+    G.pause(false);
+    return { loaded, after };
+  });
+  ok(sv.loaded === 'test_saved' && sv.after !== 'test_saved', `save and load keep the current task (${sv.loaded}); "done" ends it (next: ${sv.after})`);
+}
+{
+  // Act I with nothing but the tasks: a new night, follow each task to its target, film it, until the ending
+  const a1 = await open('phone-act1-tasks', 844, 390, true);
+  await startGame(a1, true);
+  const r = await a1.evaluate(() => {
+    const G = window.__game, L = G.level, order = [];
+    G.pause(true);
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 }); G.tick(40); // the entrance scene
+    G.drain();
+    const first = G.task?.text;
+    for (let i = 0; i < 10 && G.task; i++) {
+      const t = G.task, at = t.at, y = at.y ?? 1.2;
+      let spot = null;
+      for (const d of [2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
+        const a = (k / 16) * Math.PI * 2, x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d;
+        if ([[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([ox, oz]) => !L.isSolid(Math.floor(x + ox), Math.floor(z + oz))) && L.lineOfSight({ x, y: 1.6, z }, at)) spot = { x, z, d };
+      }
+      if (!spot) { order.push(t.id + ': no spot'); break; }
+      G.teleport(spot.x, spot.z, Math.atan2(-(at.x - spot.x), -(at.z - spot.z)), Math.atan2(y - 1.6, spot.d));
+      if (!G.camcorder.raised) G.action('camera');
+      G.action('rec'); G.tick(3.6); G.action('rec');
+      order.push(t.id);
+      G.drain();
+    }
+    if (G.camcorder.raised) G.action('camera');
+    const count = Object.keys(G.shots).length;
+    G.setClock(23, 50);
+    for (let i = 0; i < 40 && !G.ended; i++) { G.tick(0.5); G.drain(); }
+    return { first, order, count, ended: G.ended };
+  });
+  ok(r.first?.startsWith('Nagraj:') && r.count === 6 && r.order.length === 6 && r.ended, `Act I can be played with the tasks alone: ${r.order.join(' → ')} → ending (${r.ended})`);
+  ok(!a1.errors.length, `Act I through tasks: no console errors${a1.errors.length ? ' ' + a1.errors : ''}`);
+  await a1.context().close();
+}
+{
+  // nothing overlaps at 844×390: task, arrow, "?", top buttons, camera button, radio in hand, its buttons, subtitles, joystick
+  const lay = await phone.evaluate((after) => {
+    const G = window.__game;
+    G.pause(true); G.drain();
+    G.setClock(21, 30);
+    G.setTask('test_reception', 'bell'); G.teleport(5.5, 20.5, 0); G.tick(0.1);
+    G.tick(after + 1); // "?" up
+    G.setClock(21, 40);
+    G.say('bell', true); G.tick(0.1); G.reach(); G.action('choose0'); G.tick(0.3); // radio in hand, Magda talks
+    for (let i = 0; i < 40 && G.radio.talking; i++) G.tick(0.25);
+    G.tick(0.1); // worst case: her subtitle still up and the answer buttons already there
+    const c = document.querySelector('canvas'), ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 21, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    ev('pointerdown', 120, 300); ev('pointermove', 120, 280); // the left thumb on the joystick
+    return true;
+  }, T.hintAfter).catch((e) => e.message);
+  await frames(phone, 3);
+  const L = await phone.evaluate(() => {
+    const rect = (el) => { const r = el.getBoundingClientRect(); return r.width && getComputedStyle(el).display !== 'none' ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+    const subs = document.getElementById('subs'), range = document.createRange(); range.selectNodeContents(subs);
+    const sr = range.getBoundingClientRect();
+    const items = {
+      task: rect(document.getElementById('task')), arrow: rect(document.getElementById('guide')), hint: rect(document.getElementById('btn-hint')),
+      radioBtn: rect(document.getElementById('btn-radio')), pause: rect(document.getElementById('btn-pause')), cam: rect(document.getElementById('btn-cam')),
+      walkie: rect(document.getElementById('walkie')), joy: rect(document.getElementById('joy')),
+      subs: sr.width ? { l: sr.left, t: sr.top, r: sr.right, b: sr.bottom } : null,
+    };
+    [...document.querySelectorAll('#choices button')].forEach((b, i) => (items['choice' + i] = rect(b)));
+    const names = Object.keys(items).filter((k) => items[k]), hits = [];
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      const a = items[names[i]], b = items[names[j]];
+      if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) hits.push(names[i] + '×' + names[j]);
+    }
+    const inside = names.filter((k) => k !== 'walkie' /* drawn rising from the bottom edge, as if held */).every((k) => items[k].l >= 0 && items[k].t >= 0 && items[k].r <= innerWidth && items[k].b <= innerHeight);
+    return { names, hits, inside };
+  });
+  await phone.screenshot({ path: 'screenshots/phone-33-layout.png', animations: 'disabled' });
+  await phone.evaluate(() => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21, pointerType: 'touch', clientX: 120, clientY: 280, bubbles: true })); const G = window.__game; G.drain(); G.doneTask('test_reception'); G.pause(false); });
+  ok(lay === true && !L.hits.length && L.inside && L.names.length >= 11, `at 844×390 nothing overlaps (${L.names.join(', ')}; inside ${L.inside})${L.hits.length ? ' — overlaps: ' + L.hits.join(', ') : ''}`);
+}
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
@@ -725,7 +870,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     G.pause(false);
     return { talking, dead, back: !G.radio.silent };
   });
-  ok(r.talking === 'cut2339_room214' && r.dead && r.back, '23:40: the radio goes dead mid-sentence for 10 s, then carries on');
+  ok(r.talking === 'cut2339_room214' && r.dead && r.back, `23:40: the radio goes dead mid-sentence for 10 s, then carries on (${JSON.stringify(r)})`);
 }
 {
   const r = await phone.evaluate(() => {
@@ -739,7 +884,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'events', 'level', 'scenes'].filter((k) => !same(k)), flags: true };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'events', 'level', 'scenes', 'tasks'].filter((k) => !same(k)), flags: true };
   });
   ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu
@@ -981,16 +1126,16 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
       ev('pointerdown', cx, cy); ev('pointerup', slide ? cx - 200 : cx, slide ? cy + 150 : cy);
       return Math.round(r.width);
     };
-    const notesOpen = () => !document.getElementById('notes').hidden;
-    press('btn-notes', true); const notesBrushed = notesOpen();
-    press('btn-notes'); const notesTapped = notesOpen();
-    window.__game.action('notes'); // shut it again
+    const held = () => window.__game.radio.held;
+    press('btn-radio', true); const notesBrushed = held();
+    press('btn-radio'); const notesTapped = held();
+    window.__game.reach(); // back on the belt
     const size = press('btn-pause', true); // brushed and slid off: nothing
     const slid = window.__game.state;
     press('btn-pause');
     return { slid, tapped: window.__game.state, size, notesBrushed, notesTapped };
   });
-  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻/📓) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
+  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
   await ex.tap('#pause [data-go="quit"]');
   const q = await ex.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#pause [data-go="quit"]').textContent }));
   await ex.screenshot({ path: 'screenshots/phone-29-quit-sure.png', animations: 'disabled' });
