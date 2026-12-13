@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 3;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 4;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
@@ -24,6 +24,10 @@ function migrate(s) {
   if (s.version === 2) { // A2: every module saves its own part; scenes are new
     const { flags = {}, scares = [], ballroomOpen, ...data } = s.data;
     s = { ...s, version: 3, data: { ...data, events: { flags, scares }, level: { ballroomOpen: !!ballroomOpen }, scenes: { flags: { entrance: flags.entrance === 'done' }, done: [], current: null } } };
+  }
+  if (s.version === 3) { // v0.7: the radio also keeps the messages still waiting on the belt
+    const radio = s.data.radio;
+    s = { ...s, version: 4, data: { ...s.data, radio: { played: Array.isArray(radio) ? radio : [], waiting: [] } } };
   }
   return s.version === VERSION ? s : null;
 }
