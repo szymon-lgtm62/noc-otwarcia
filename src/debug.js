@@ -2,9 +2,12 @@ import { PL } from './content/pl.js';
 import { T } from './tuning.js';
 import { WALLS } from './legend.js';
 import { SCENES } from './content/scenes.js';
+import { logEntries, perf, VERSION } from './log.js';
+import { pending } from './clock.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
-// FPS, draw calls, map from above (tap = teleport), room teleports, fog/flashlight/light toggles.
+// FPS (average and worst of the last 10 s), draw calls, GPU memory, map from above (tap = teleport), room teleports,
+// fog/flashlight/light toggles; tab "Dziennik" with the event log and "Kopiuj raport" (text to paste to Claude).
 // Also exposes window.__game for automated tests (scripts/check.js).
 // "true" → true, "3" → 3, anything else stays text
 const parseValue = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(v) ? +v : v);
@@ -13,9 +16,20 @@ export function createDebug(game) {
   const { level, player, renderer, scene, fx } = game;
   const panel = document.createElement('div');
   panel.id = 'debug';
-  panel.innerHTML = `<div class="stats"></div><canvas></canvas><small>${PL.debug.tapMap}</small><div class="btns"></div>`;
+  panel.innerHTML = `<div class="tabs"><button data-tab="tools">${PL.debug.tools}</button><button data-tab="log">${PL.debug.log}</button><button class="copy">${PL.debug.copy}</button></div>` +
+    `<div class="stats"></div><div class="tab-tools"><canvas></canvas><small>${PL.debug.tapMap}</small><div class="btns"></div></div><pre class="tab-log" hidden></pre>`;
   document.body.append(panel);
   const stats = panel.querySelector('.stats'), cv = panel.querySelector('canvas'), btns = panel.querySelector('.btns');
+  const tools = panel.querySelector('.tab-tools'), logView = panel.querySelector('.tab-log'), copyBtn = panel.querySelector('.copy');
+  const logText = () => logEntries().map((e) => `${e.at.slice(5, 19).replace('T', ' ')} ${e.type}${e.n > 1 ? ' ×' + e.n : ''}: ${e.text}`).join('\n') || '-';
+  panel.querySelector('.tabs').addEventListener('click', (e) => {
+    const tab = e.target.dataset?.tab;
+    if (!tab) return;
+    tools.hidden = tab !== 'tools';
+    logView.hidden = tab !== 'log';
+    panel.classList.toggle('wide', tab === 'log');
+    if (tab === 'log') logView.textContent = logText();
+  });
 
   const S = 4; // minimap pixels per tile
   cv.width = level.w * S;
@@ -68,25 +82,64 @@ export function createDebug(game) {
     if (!level.isSolid(x, z)) player.teleport(x + 0.5, z + 0.5);
   });
 
-  let frames = 0, acc = 0, visible = false;
+  let acc = 0, visible = false, times = [];
   function setVisible(on) {
     visible = on;
-    frames = acc = 0;
+    acc = 0;
     panel.style.display = on ? 'block' : 'none';
   }
+  // FPS of the last 10 s of play (real time): average, and the worst = the longest gap between two frames.
+  // A gap over 1 s is a pause or the page being away, not a frame (a real hitch that long is in the log as 'slow').
+  function fps() {
+    let gap = 0, span = 0, n = 0;
+    for (let i = 1; i < times.length; i++) {
+      const d = times[i] - times[i - 1];
+      if (d > 1000) continue;
+      span += d; n++; gap = Math.max(gap, d);
+    }
+    return n ? { avg: Math.round((n * 1000) / span), worst: Math.round(1000 / gap) } : { avg: 0, worst: 0 };
+  }
+  const memory = () => { const m = renderer.info.memory; return `geometrie ${m.geometries} · tekstury ${m.textures} · programy ${renderer.info.programs?.length ?? '-'} · zadania ${pending()}`; };
+
+  // Everything Claude needs to know about this phone and this session, as plain text
+  function report() {
+    const p = player.state, info = renderer.info.render, f = fps();
+    return [
+      `Noc Otwarcia ${VERSION} · raport ${new Date().toLocaleString('pl-PL')}`,
+      `Przeglądarka: ${navigator.userAgent}`,
+      `Ekran: ${innerWidth}×${innerHeight} @${devicePixelRatio} · obraz ${renderer.domElement.width}×${renderer.domElement.height} · limit ${game.fpsCap} kl./s`,
+      `FPS (10 s): średnio ${f.avg}, najgorzej ${f.worst} · najdłuższa klatka ${Math.round(perf.longest)} ms`,
+      `Rysowanie: ${info.calls} wywołań, ${(info.triangles / 1000).toFixed(1)}k trójkątów · ${memory()}`,
+      `Gra: ${game.state} · kaseta ${game.slot} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p.x, p.z) || '-'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
+      'Dziennik:',
+      logText(),
+    ].join('\n');
+  }
+  copyBtn.addEventListener('click', () => {
+    const text = report(), done = (ok) => { copyBtn.textContent = ok ? PL.debug.copied : PL.debug.copyFail; };
+    // fallback (no clipboard permission): show the report in the log tab, selected, for a manual copy
+    const manual = () => {
+      tools.hidden = true; logView.hidden = false; logView.textContent = text; panel.classList.add('wide');
+      try { getSelection().selectAllChildren(logView); done(document.execCommand('copy')); } catch { done(false); }
+    };
+    try { navigator.clipboard.writeText(text).then(() => done(true), manual); } catch { manual(); }
+  });
 
   function frame(dt) {
-    frames++;
+    const now = performance.now();
+    times.push(now);
+    while (now - times[0] > 10000) times.shift();
     acc += dt;
     if (!visible || acc < 0.5) return;
-    const p = player.state, info = renderer.info.render;
-    stats.textContent = `FPS ${Math.round(frames / acc)} · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
+    const p = player.state, info = renderer.info.render, f = fps();
+    stats.textContent = `FPS ${f.avg} (najgorzej ${f.worst}) · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
+      `${memory()}\n` +
       `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}
 ` +
       `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
       `scena ${game.scenes.current || '-'}${game.scenes.choice ? ' · wybór: ' + game.scenes.choice.join(' / ') : ''}\n` +
       `flagi ${JSON.stringify(game.scenes.flags)}`;
-    frames = acc = 0;
+    acc = 0;
     g.drawImage(bg, 0, 0);
     g.fillStyle = '#f33';
     g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
@@ -126,6 +179,10 @@ export function createDebug(game) {
     silence: (seconds) => game.audio.silence(seconds),
     zone: (x, z) => game.events.zoneOf(x, z),
     pause: (on) => { game.paused = on; },
+    // the next game step throws once (test: one broken frame must not stop the game)
+    breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
+    // the next subtitle throws once (test: a broken scene step ends the scene, the game goes on)
+    breakLine: () => { const s = game.hud.subtitle; game.hud.subtitle = () => { game.hud.subtitle = s; throw new Error('test: broken scene'); }; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
     snapshot: () => game.snapshot(),
@@ -158,7 +215,8 @@ export function createDebug(game) {
       return { ...player.state };
     },
     audioSpots: () => game.audio.spots(),
-    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height }),
+    stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, jobs: pending() }),
+    report: () => report(),
     debugPanel: setVisible,
   };
 

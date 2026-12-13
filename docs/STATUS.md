@@ -1,9 +1,27 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026. A2 „Silnik scenek” scalone (tag v0.6). **Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.**
+Ostatnia aktualizacja: 13.12.2026. **v0.6.1 „Stabilność” scalone i wdrożone (tag v0.6.1).** Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.
+
+## v0.6.1 „Stabilność” (tag v0.6.1, scalone 13.12.2026)
+- Audyt: `docs/AUDYT-STABILNOSC.md`.
+- **v0.6.1: ruch naprawiony.** Limit klatek nie liczy już czasu podwójnie (gra biegła 1,2–2,5× za szybko i nierówno); chód 1,2 m/s, bieg dalej na joysticku (1,6 × promień) z histerezą i płynnym przejściem. Test w `check.js` symuluje ekrany 60/90/120/144 Hz.
+- **Mniej wyrzucania z gry:** zapis co 30 s i przy wyjściu z karty, „▶ KONTYNUUJ”, gest „wstecz” i obrót do pionu pauzują, utrata obrazu bez przeładowania, błąd w jednej klatce nie zatrzymuje gry (szczegóły w `DECYZJE.md`).
+- **Diagnostyka:** dziennik zdarzeń (`src/log.js`, 50 wpisów w `localStorage`): błędy JS, utraty WebGL, przeładowania z powodem, zapisy, pauzy „wstecz”, ukrycie strony, każda nowa najdłuższa klatka powyżej 300 ms, przeglądarka i ekran. Panel debug: zakładka „Dziennik”, FPS średni i najgorszy z 10 s, pamięć GPU, „Kopiuj raport”. Instrukcja dla Szymona w `PLAYTEST.md`.
+- **Test wytrzymałości `npm run soak`:** 20 minut gry (ok. 26 min czasu gry w ~4 min) na emulowanym telefonie: wszystkie pomieszczenia parteru, sceny demo z wyborami, pauza prawdziwym stuknięciem, zapis i wczytanie, wejście i wyjście z sali balowej. Wynik: geometrie 12, tekstury 5, zadania zegara 0–1, połączenia dźwięku 28–35 przez całe 20 minut, najwyżej 12 wywołań rysowania, konsola czysta. `SOAK_MINUTES=3 npm run soak` = szybka wersja.
+- **Naprawiony wyciek dźwięku** (znaleziony przez test): każdy krok, trzask i dzwonek zostawiał w grafie audio podłączone węzły (~750 połączeń na minutę gry); na iPhonie to rosnąca pamięć i trzaski po kilkunastu minutach. Teraz dźwięk po wybrzmieniu sam się odłącza. Bez poprawki test od razu pada (sprawdzone).
+- **Sterowanie:** obręcz joysticka idzie za daleko odjechanym kciukiem; 📻 📓 ❚❚ i menu pauzy działają po podniesieniu palca na przycisku (muśnięcie nic nie robi, działa przy trzymanym joysticku).
+- **Po niezależnym przeglądzie:** „Menu główne” kasuje „KONTYNUUJ”, scena z błędem się kończy, czarny ekran po utracie obrazu przez 3 s czeka na obraz, drugi „wstecz” na Androidzie też tylko pauzuje, „Wznów” wraca do pełnego ekranu.
+- Liczby: `npm run check` 114 asercji, wszystkie przechodzą; `npm run soak` przechodzi (20 min gry w 3,5 min: geometrie 12, tekstury 5, zadania zegara 0–1, połączenia dźwięku 31–38 bez wzrostu); 5–12 wywołań rysowania; build 647 kB (gzip 175 kB). FPS z testu headless (~60) nie jest miarodajny: liczy się licznik w panelu debug na telefonie.
+
+### Test na telefonie (v0.6.1)
+1. Otwórz grę, Nowa taśma, pochodź 2–3 minuty. Przesuń palcem „wstecz” od krawędzi: gra ma się zatrzymać (pauza), a nie wyjść.
+2. Zamknij kartę w trakcie gry i otwórz grę znowu: w menu ma być „▶ KONTYNUUJ”. „⏏ Menu główne” z pauzy (dwa stuknięcia): wtedy „KONTYNUUJ” ma zniknąć.
+3. Przełącz aplikację na minutę i wróć: pauza, „Wznów” działa. Zablokuj ekran w trakcie gry: po odblokowaniu to samo.
+4. Zagraj 15 minut bez przerwy (z dźwiękiem): nie powinno być rosnących przycięć ani trzasków.
+5. Gdy coś się wysypie: wejdź do gry, 3 stuknięcia w lewy górny róg → „Dziennik” → „Kopiuj raport” i wklej do `PLAYTEST.md` (instrukcja tamże).
 
 ## Gdzie jesteśmy
-- **Kod:** v0.6 (A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
+- **Kod:** v0.6.1 („Stabilność”, na A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
 - **Następny etap: v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Plan A2: `ETAP-SCENY.md`.
 

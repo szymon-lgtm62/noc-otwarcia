@@ -211,3 +211,16 @@ Przeładowanie karty przez iOS bierze się więc raczej z wyjścia do innej apli
 - Dziennik zdarzeń na telefonie (błędy, utraty kontekstu, przeładowania, najdłuższa klatka) z przyciskiem „Kopiuj raport”, bo większość tych problemów widać tylko na prawdziwym telefonie.
 - Licznik FPS w debug liczyć z czasu rzeczywistego, nie z sumy `dt`.
 - Test wytrzymałości (20 min gry przyspieszonej): geometrie, tekstury, zadania zegara, węzły audio nie rosną.
+
+---
+
+## Stan po v0.6.1 (13.12.2026)
+
+Naprawione w v0.6.1: A1–A5, B1–B8, B11, C1, C4 oraz z „Innych ważnych”: obręcz joysticka idzie za kciukiem, pasek przy krawędziach bez joysticka i rozglądania, ❚❚ 📻 📓 po podniesieniu palca, chód 1,2 m/s, czytelny czarny ekran po utracie obrazu, „KONTYNUUJ”, „koniec Aktu I” na kasecie, ostrzeżenie przy nadpisaniu, test limitu klatek, dziennik z „Kopiuj raport”, FPS z czasu rzeczywistego, test wytrzymałości `npm run soak`. Szczegóły i jak cofnąć: `DECYZJE.md`.
+
+### Na później
+- **B9** (komunikat po nieudanym wczytaniu): kaseta nie jest już nadpisywana od razu, a błąd trafia do dziennika; komunikat dla gracza dopiero, gdy zdarzy się w testach na telefonie.
+- **B10** (trudniejszy gest panelu debug): świadomie zostaje 3 stuknięcia, bo Szymon kopiuje z panelu dziennik na telefonie.
+- **C2** (rampy pozycji dźwięku co klatkę): wymaga zmiany sposobu przesuwania dźwięków i testu ruchomego drapania na iPhonie; złagodzone pauzą przy ukryciu strony. Wrócić przy krótkofalówce 2.0 (v0.7), która i tak przebudowuje dźwięk radia.
+- **C3** (drobne koszty co klatkę): pusta lista zadań zegara już nic nie kosztuje; reszta (`filter` w radiu, klasa `hide`) to ułamki milisekundy, bez zysku widocznego na telefonie.
+- Zachowanie na prawdziwym iPhonie (kopiowanie raportu, powrót obrazu, gest „wstecz”) sprawdzone tylko w emulacji: czeka na test Szymona.

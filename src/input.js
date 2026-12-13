@@ -21,9 +21,11 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
       taps = [...taps, e.timeStamp].filter((t) => e.timeStamp - t < 700);
       if (taps.length >= 3) { taps = []; onSecretTap(); }
     }
+    // a thumb starting right at the screen edge is the system "back" swipe, not the joystick or looking around
+    if (e.clientX < T.edgeGuard || e.clientX > innerWidth - T.edgeGuard) return;
     try { canvas.setPointerCapture(e.pointerId); } catch {}
     if (e.clientX < innerWidth / 2 && !joy) {
-      joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 };
+      joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, run: false };
       base.style.left = e.clientX + 'px';
       base.style.top = e.clientY + 'px';
       knob.style.transform = '';
@@ -36,9 +38,18 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     if (joy && e.pointerId === joy.id) {
       joy.dx = e.clientX - joy.x0;
       joy.dy = e.clientY - joy.y0;
-      const d = Math.hypot(joy.dx, joy.dy), max = T.joyRadius * T.joyRunAt * 1.1, k = d > max ? max / d : 1;
-      knob.style.transform = `translate(${joy.dx * k}px,${joy.dy * k}px)`;
-      base.className = d > T.joyRadius * T.joyRunAt ? 'run' : '';
+      let d = Math.hypot(joy.dx, joy.dy);
+      const max = T.joyRadius * T.joyRunAt * T.joyFollow;
+      if (d > max) { // the ring follows a thumb that drifted far out: coming back to walk is a short move, not a long one
+        joy.x0 += joy.dx * (1 - max / d); joy.y0 += joy.dy * (1 - max / d);
+        joy.dx = e.clientX - joy.x0; joy.dy = e.clientY - joy.y0; d = max;
+        base.style.left = joy.x0 + 'px'; base.style.top = joy.y0 + 'px';
+      }
+      // run switches on far out and off only well inside: a thumb resting on the edge does not flicker walk/run
+      if (d > T.joyRadius * T.joyRunAt) joy.run = true;
+      else if (d < T.joyRadius * T.joyWalkAt) joy.run = false;
+      knob.style.transform = `translate(${joy.dx}px,${joy.dy}px)`;
+      base.className = joy.run ? 'run' : '';
     } else if (look && e.pointerId === look.id) {
       lookX += (e.clientX - look.x) * T.touchLook * settings.sensitivity;
       lookY += (e.clientY - look.y) * T.touchLook * settings.sensitivity;
@@ -81,8 +92,15 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     if (e.code === 'KeyE') onAction('hand');
   });
   // On-screen camera buttons (react on touch-down, not on click, so they feel instant)
-  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv'], ['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']])
+  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv']])
     document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
+  // the top buttons sit where the right thumb looks around: they react only when the finger is lifted on the
+  // button itself, so a thumb brushing one does nothing
+  for (const [id, action] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) {
+    const b = document.getElementById(id);
+    b?.addEventListener('pointerdown', (e) => e.preventDefault());
+    b?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#' + id)) { used = true; onAction(action); } });
+  }
   addEventListener('keyup', (e) => keys.delete(e.code));
 
   return {
@@ -98,7 +116,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
           mx = (joy.dx / d) * m;
           my = (-joy.dy / d) * m;
         }
-        run = d > T.joyRadius * T.joyRunAt;
+        run = joy.run;
       }
       const k = (a, b) => keys.has(a) || keys.has(b);
       if (k('KeyW', 'ArrowUp')) my += 1;

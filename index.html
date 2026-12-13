@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#000">
   <link rel="icon" href="data:,">
+  <!-- "Add to Home Screen": full screen without browser bars and without the browser edge swipes -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <title>Noc Otwarcia</title>
   <style>
     html, body {
@@ -101,7 +106,11 @@
       width: 190px; max-height: calc(100% - 12px); overflow: auto; padding: 6px; box-sizing: border-box;
       background: #000b; color: #9f9; font: 11px/1.3 monospace; touch-action: pan-y;
     }
-    #debug .stats { white-space: pre; margin-bottom: 4px; }
+    #debug .stats { white-space: pre-wrap; margin-bottom: 4px; }
+    #debug.wide { width: min(440px, 60vw); }
+    #debug .tabs button { min-height: 32px; }
+    #debug .tab-log { white-space: pre-wrap; word-break: break-all; margin: 4px 0; font: 10px/1.3 monospace; color: #cfc; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+    #debug [hidden] { display: none; }
     #debug canvas { position: static; width: 176px; height: auto; display: block; }
     #debug small { color: #797; }
     #debug button {
@@ -110,7 +119,7 @@
     }
     #debug select, #debug input { font: inherit; font-size: 11px; background: #111; color: #cfc; border: 1px solid #3a3; margin: 2px; max-width: 170px; }
     #debug button.off { color: #666; border-color: #333; }
-    #lost { position: fixed; inset: 0; z-index: 10; background: #000; color: #e6e6e6; font: bold 20px monospace; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    #lost { position: fixed; inset: 0; z-index: 10; background: #000; color: #e6e6e6; font: bold 20px/1.6 monospace; letter-spacing: 2px; white-space: pre-line; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
     #lost[hidden] { display: none; }
     #rotate {
       display: none; position: fixed; inset: 0; z-index: 10; background: #000; color: #ddd;

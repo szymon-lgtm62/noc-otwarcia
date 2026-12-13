@@ -76,6 +76,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       lastYaw = null;
       // after the entrance scene the door stays shut (the scene itself is not replayed)
       if (door && flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
+      else if (door) { door.reopen(); audio.outdoor(true); }
     },
     trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },

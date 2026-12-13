@@ -12,7 +12,7 @@ export function goFullscreen() {
 // VCR-style screens: start menu with 3 cassettes, brightness calibration, settings, pause, ending.
 const symbolSvg = `<svg class="symbol" viewBox="0 0 40 48"><ellipse cx="20" cy="26" rx="13" ry="16" fill="currentColor"/><path d="M13 22l2.5-5 2.5 5-2.5 5zM22 22l2.5-5 2.5 5-2.5 5z" fill="#000"/><path d="M13 33q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/><path d="M10 12l10-12 10 12z" fill="currentColor"/></svg>`;
 
-export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) {
+export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, resumeSlot }) {
   const M = PL.menu, S = PL.settings;
   const root = document.getElementById('menu');
   root.innerHTML = `
@@ -20,6 +20,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     <div class="page" data-page="main">
       <h1>${M.title}</h1>
       <p class="blink">${M.insert}</p>
+      ${resumeSlot ? `<button data-cont="${resumeSlot}">▶ ${M.cont(resumeSlot, slotInfo(resumeSlot).clock)}</button>` : ''}
       <button data-go="slots-new">▶ ${M.newTape}</button>
       <button data-go="slots-load">⏏ ${M.load}</button>
       <button data-go="settings">${M.settings}</button>
@@ -41,7 +42,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${info ? M.slotInfo(info.clock, info.shots) : M.empty}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : M.slotInfo(info.clock, info.shots)}</button>`;
     }).join('');
     show('slots');
   }
@@ -50,8 +51,10 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad }) 
     if (!b) return;
     if (first) { first = false; onFirstTap(); } // unlocks audio (must be inside a tap)
     const go = b.dataset.go;
-    if (b.dataset.slot) {
+    if (b.dataset.cont) { start(); onLoad(+b.dataset.cont); }
+    else if (b.dataset.slot) {
       slot = +b.dataset.slot;
+      if (mode === 'new' && slotInfo(slot) && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = M.overwrite(slot); return; } // a saved night is not wiped by one tap
       if (mode === 'new') show('calib');
       else { start(); onLoad(slot); }
     } else if (go === 'slots-new' || go === 'slots-load') { mode = go === 'slots-new' ? 'new' : 'load'; slots(); }
@@ -107,12 +110,26 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
   const show = (name) => pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name));
-  pause.addEventListener('click', (e) => {
-    const go = e.target.closest('button')?.dataset.go;
+  const quitBtn = pause.querySelector('[data-go="quit"]');
+  const unsure = () => { delete quitBtn.dataset.sure; quitBtn.textContent = PL.pause.quit; };
+  // Like the choices: on lifting the finger on the same button, because the pause often opens mid-walk and
+  // phones send no click while the other thumb is still on the joystick. click only for the keyboard (detail 0).
+  const tapped = (e) => {
+    const b = e.target.closest('button');
+    return b && (e.type === 'click' || document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === b) ? b : null;
+  };
+  const onPause = (e) => {
+    if (e.type === 'click' && e.detail) return;
+    const go = tapped(e)?.dataset.go;
+    if (!go) return;
+    if (go !== 'quit') unsure();
     if (go === 'resume') { pause.hidden = true; onResume(); }
+    else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.textContent = PL.pause.quitSure; } // a stray tap does not end the night
     else if (go === 'quit') onQuit();
-    else if (go) show(go);
-  });
+    else show(go);
+  };
+  pause.addEventListener('pointerup', onPause);
+  pause.addEventListener('click', onPause);
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;
@@ -147,7 +164,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       choices.hidden = !label;
       choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
-    showPause() { show('main'); refresh(); pause.hidden = false; },
+    showPause() { show('main'); unsure(); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
     showEnding(stats) { ending.querySelector('.stats').textContent = stats; ending.hidden = false; },
   };

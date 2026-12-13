@@ -85,6 +85,17 @@ docs/
 - Kamery statyczne (podgląd na monitorze) renderuj rzadko: 1 klatka na sekundę, małe tekstury (np. 160×120).
 - Zwalniaj zasoby (`dispose()`) przy zmianie poziomu.
 
+## Skille (zainstalowane globalnie u Szymona, 11.12.2026)
+
+Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
+- `build-mobile-threejs-games`: dotyk, HUD, safe area, budżet wydajności, testy na telefonie.
+- `threejs-performance`: wywołania rysowania, scalanie, instancing, pamięć.
+- `threejs-postprocessing` / `threejs-shaders`: efekt VHS, zakłócenia na monitorze kamer.
+- `threejs-lighting`, `threejs-materials`, `threejs-textures`, `threejs-geometry`, `threejs-fundamentals`: scena, latarka, mgła, tekstury canvas.
+- `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-asset-pipeline`: lalki, wejście, modele .glb.
+- Nie używaj `threejs-react-three-fiber` (bez Reacta). Nasze zasady z tego pliku (stack, budżet, brak cieni, telefon najpierw) mają pierwszeństwo przed radami skilli.
+- W sesji w chmurze skilli może nie być: wtedy pracuj bez nich.
+
 ## Pułapki na telefonach
 
 - Dźwięk startuje dopiero po pierwszym dotknięciu: odblokuj `AudioContext` na ekranie startowym („Włóż kasetę”).

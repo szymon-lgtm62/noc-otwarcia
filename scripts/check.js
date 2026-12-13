@@ -9,6 +9,9 @@ import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
 import { SCENES, SPOTS } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
+import * as THREE from 'three';
+import { createLimiter } from '../src/clock.js';
+import { createPlayer } from '../src/player.js';
 
 // ---------- A2: scene data (no browser): every link, text and spot exists ----------
 {
@@ -39,6 +42,53 @@ import { SOUNDS } from '../src/scenes.js';
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.6.1: game time = real time on every screen (no browser) ----------
+// Fake requestAnimationFrame at 60/90/120/144 Hz with ±1.5 ms jitter for 20 s, through the real
+// frame limiter (clock.js) into the real player (player.js), walking straight ahead.
+{
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bad = [], rows = [];
+  for (const [cap, label] of [[T.fpsCap.touch, 'phone'], [T.fpsCap.desktop, 'computer']]) for (const hz of [60, 90, 120, 144]) {
+    const limiter = createLimiter(T.maxFrameTime);
+    const player = createPlayer(new THREE.PerspectiveCamera(), { start: { x: 0, z: 0, yaw: 0 }, isSolid: () => false }, new THREE.Scene());
+    let game = 0, t0 = null, t1 = 0, maxDt = 0;
+    for (let i = 1; i <= 20 * hz; i++) {
+      const t = 1000 + (i * 1000) / hz + (rnd() * 2 - 1) * 1.5;
+      const dt = limiter(t, cap);
+      if (dt === null) continue;
+      t0 ??= t; t1 = t;
+      game += dt;
+      if (t0 !== t) maxDt = Math.max(maxDt, dt);
+      player.update(dt, { moveX: 0, moveY: 1, run: false, lookX: 0, lookY: 0 });
+    }
+    const real = (t1 - t0) / 1000, dist = Math.hypot(player.state.x, player.state.z), want = T.walkSpeed * real;
+    const step = 1 / cap, steady = Math.max(step, 1 / hz); // a screen slower than the cap draws every refresh
+    if (Math.abs(game / real - 1) > 0.02) bad.push(`${label} ${hz} Hz: game clock ${(game / real).toFixed(3)}× real time`);
+    if (Math.abs(dist / want - 1) > 0.03) bad.push(`${label} ${hz} Hz: walked ${dist.toFixed(2)} m, expected ${want.toFixed(2)} m`);
+    if (maxDt > 1.5 * steady + 0.002) bad.push(`${label} ${hz} Hz: frame dt ${(maxDt * 1000).toFixed(1)} ms > 1.5 steps`);
+    rows.push(`${label[0]}${hz}:${(game / real).toFixed(3)}×/${(maxDt * 1000).toFixed(0)}ms`);
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} game time = real time, distance = speed × time, no frame over 1.5 steps (60/90/120/144 Hz ±1.5 ms, 20 s; ${rows.join(' ')})${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+  // a return from the background (5 s without frames) is one short step, not a jump
+  const limiter = createLimiter(T.maxFrameTime);
+  limiter(1000, 30); limiter(1033.4, 30);
+  const back = limiter(6033.4, 30), next = limiter(6066.8, 30);
+  const okBack = back <= T.maxFrameTime && Math.abs(next - 1 / 30) < 0.002;
+  console.log(`${okBack ? 'ok  ' : 'FAIL'} back from the background: one step of ${back.toFixed(3)} s, then ${next.toFixed(3)} s`);
+  if (!okBack) process.exitCode = 1;
+  // walk → run blends: no jump in speed from one 30 fps frame to the next, full run within ~2.5 s
+  const pl = createPlayer(new THREE.PerspectiveCamera(), { start: { x: 0, z: 0, yaw: 0 }, isSolid: () => false }, new THREE.Scene());
+  const speed = () => Math.hypot(pl.state.vx, pl.state.vz);
+  for (let i = 0; i < 90; i++) pl.update(1 / 30, { moveX: 0, moveY: 1, run: false, lookX: 0, lookY: 0 });
+  let jump = 0, last = speed();
+  for (let i = 0; i < 75; i++) { pl.update(1 / 30, { moveX: 0, moveY: 1, run: true, lookX: 0, lookY: 0 }); jump = Math.max(jump, speed() - last); last = speed(); }
+  const okRamp = jump < 0.1 && last > 0.95 * T.runSpeed;
+  console.log(`${okRamp ? 'ok  ' : 'FAIL'} walk → run is smooth (largest step ${jump.toFixed(3)} m/s per frame, ${last.toFixed(2)} m/s after 2.5 s)`);
+  if (!okRamp) process.exitCode = 1;
 }
 
 const server = await preview({ preview: { port: 4173 } });
@@ -193,6 +243,22 @@ await phone.evaluate(() => window.__game.pause(true)); // tests step the game th
   ok(Math.abs(res.turned - 40 * T.touchLook) < 0.01, `right thumb turns the camera at the same time (${res.turned.toFixed(3)} rad)`);
   ok(res.joyShown && res.joyHidden, 'joystick appears under the thumb and hides on release');
   await phone.evaluate(() => window.__game.pause(true));
+}
+
+// Run on the joystick: far out to start, well inside to stop (a thumb on the edge does not flicker)
+{
+  const r = await phone.evaluate(() => {
+    const c = document.querySelector('canvas'), base = document.getElementById('joy');
+    const ev = (type, x) => c.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType: 'touch', clientX: x, clientY: 250, bubbles: true }));
+    const runAt = (x) => { ev('pointermove', x); return base.className === 'run'; };
+    ev('pointerdown', 150);
+    const out = { push: runAt(150 + 55), far: runAt(150 + 95), edge: runAt(150 + 75), back: runAt(150 + 50) };
+    // a thumb that drifted far out drags the ring along: a short move back (50 px) is walking again
+    out.drift = runAt(450); out.shortBack = runAt(400);
+    ev('pointerup', 150);
+    return out;
+  });
+  ok(!r.push && r.far && r.edge && !r.back && r.drift && !r.shortBack, `run starts only far out (${T.joyRunAt} × joystick) and stops only well inside (${T.joyWalkAt} ×), the ring follows a far thumb: ${JSON.stringify(r)}`);
 }
 
 {
@@ -662,14 +728,19 @@ await phone.evaluate(() => window.__game.action('notes'));
   });
   await p2.waitForFunction(() => !document.getElementById('lost').hidden);
   const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
-  ok(lostR.state === 'lost' && lostR.text === 'Dotknij, aby wznowić', `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
+  ok(lostR.state === 'lost' && lostR.text === PL.lost, `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
   await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
-  await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
-  await p2.waitForFunction(() => window.__game?.ready && !document.getElementById('lost').hidden);
+  // a tap right away waits for the picture to come back; after 3 s it reloads (last resort)
   await p2.tap('#lost');
+  const waited = await p2.evaluate(() => window.__game.state === 'lost');
+  ok(waited, 'a tap on the black screen in the first 3 s waits for the picture instead of reloading');
+  await p2.waitForTimeout(3100);
+  await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
+  await p2.waitForFunction(() => window.__game?.ready);
+  await p2.tap('#menu [data-cont]');
   await p2.waitForFunction(() => window.__game.state === 'play');
   const back = await p2.evaluate(() => window.__game.snapshot().player);
-  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
+  ok(Math.hypot(back.x - 25.5, back.z - 22.5) < 0.01, `after the reload one tap on "▶ KONTYNUUJ" continues the same cassette (x ${back.x.toFixed(2)}, z ${back.z.toFixed(2)})`);
   p2.errors = p2.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e)); // WebGL warns about the lost context itself
   ok(!p2.errors.length, `context loss and resume: no console errors${p2.errors.length ? ' ' + p2.errors : ''}`);
   await p2.close();
@@ -677,6 +748,16 @@ await phone.evaluate(() => window.__game.action('notes'));
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
+// v0.6.1: event log tab and "Kopiuj raport" (text for Claude)
+{
+  await phone.tap('#debug [data-tab="log"]');
+  await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
+  const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
+  await phone.tap('#debug [data-tab="tools"]');
+  ok(/start: v0\.6\.1 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+  ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
+  ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
+}
 
 // ---------- A1: frame limit ----------
 {
@@ -722,7 +803,171 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
     return { state: G.state, ended: G.ended };
   });
   ok(r.state === 'ended' && r.ended, 'all shots + near midnight: "Ciąg dalszy nastąpi…"');
+  const es = await phone.evaluate(() => { const k = Object.keys(localStorage).filter((k) => k.startsWith('noc-otwarcia.tape.')).map((k) => JSON.parse(localStorage.getItem(k))).sort((a, b) => b.savedAt - a.savedAt)[0]; return { ended: k.info.ended, flag: k.data.events.flags.ended, playing: localStorage.getItem('noc-otwarcia.playing') }; });
+  ok(es.ended && es.flag && es.playing === 'null', `the ending is saved (the cassette shows "koniec Aktu I" and does not end again) and there is no "Kontynuuj" (${JSON.stringify(es)})`);
   await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
+}
+
+// ---------- v0.6.1: the game does not get interrupted (own browser, clean storage) ----------
+{
+  const exCtx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  const ex = await open('phone-exits', 844, 390, true, '?debug', exCtx);
+  await ex.evaluate(() => window.__game.debugPanel(false));
+  await startGame(ex, true);
+  await ex.evaluate(() => { window.__sameDocument = true; }); // gone after any reload or navigation
+  const same = () => ex.evaluate(() => window.__sameDocument === true).catch(() => false);
+  // "back" (edge swipe / back button): pause, not leaving the page
+  const trapped = await ex.evaluate(() => history.state?.noc === 1);
+  await ex.evaluate(() => history.back());
+  await ex.waitForFunction(() => window.__game?.state === 'paused' && history.state?.noc === 1, null, { timeout: 5000 }).catch(() => {});
+  const back = await ex.evaluate(() => ({ state: window.__game.state, trap: history.state?.noc === 1 })).catch(() => ({}));
+  ok(trapped && back.state === 'paused' && back.trap && (await same()), `"back" pauses the game instead of leaving the page (${JSON.stringify(back)})`);
+  await ex.tap('#pause [data-go="resume"]');
+  // a touch starting at the very edge of the screen starts no joystick (it is the system swipe)
+  const edge = await ex.evaluate((g) => {
+    const c = document.querySelector('canvas'), joy = document.getElementById('joy');
+    const ev = (type, x) => c.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: 250, bubbles: true }));
+    ev('pointerdown', g - 5); const atEdge = getComputedStyle(joy).display; ev('pointerup', g - 5);
+    ev('pointerdown', g + 30); const inside = getComputedStyle(joy).display; ev('pointerup', g + 30);
+    return { atEdge, inside };
+  }, T.edgeGuard);
+  ok(edge.atEdge === 'none' && edge.inside === 'block', `no joystick in the ${T.edgeGuard} px strip at the screen edge (${JSON.stringify(edge)})`);
+  // saving always: when the page is closed, every T.autosaveEvery seconds, and even with broken storage
+  const sv = await ex.evaluate((every) => {
+    const G = window.__game, pos = () => JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).data.player;
+    G.pause(true);
+    G.teleport(25.5, 22.5, 1);
+    dispatchEvent(new Event('pagehide'));
+    const hide = pos();
+    G.teleport(19.5, 24.5, 0);
+    G.tick(every - 1);
+    const early = pos();
+    G.tick(2);
+    const timed = pos();
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+    let broken;
+    try { G.teleport(21.5, 23.5, 0); broken = G.save(1); G.tick(1, { moveY: 1 }); } finally { Storage.prototype.setItem = set; }
+    G.pause(false);
+    return { hide: [hide.x, hide.z], early: [early.x, early.z], timed: [timed.x, timed.z], broken, state: G.state };
+  }, T.autosaveEvery);
+  ok(sv.hide[0] === 25.5 && sv.hide[1] === 22.5, `closing the page (pagehide) saves (${sv.hide})`);
+  ok(sv.early[0] === 25.5 && sv.timed[0] === 19.5, `autosave every ${T.autosaveEvery} s of play (${sv.early} → ${sv.timed})`);
+  ok(sv.broken && sv.state === 'play', `with broken storage the save does not stop the game (${JSON.stringify(sv)})`);
+  // the phone reloads the page in the middle of the night (memory, crash): the menu offers "▶ KONTYNUUJ"
+  await ex.evaluate(() => { window.__game.teleport(15.5, 24.5, 2); window.__game.save(1); });
+  const errs = ex.errors;
+  await ex.reload();
+  await ex.waitForFunction(() => window.__game?.ready);
+  ex.errors = errs;
+  const cont = await ex.evaluate(() => document.querySelector('#menu [data-cont]')?.textContent || '');
+  await ex.screenshot({ path: 'screenshots/phone-28-continue.png', animations: 'disabled' });
+  await ex.tap('#menu [data-cont]');
+  await ex.waitForFunction(() => window.__game.state === 'play');
+  const cp = await ex.evaluate(() => { window.__sameDocument = true; return window.__game.pos(); });
+  ok(cont.startsWith('▶ KONTYNUUJ (KASETA 1') && Math.hypot(cp.x - 15.5, cp.z - 24.5) < 0.01, `after a reload mid-game the menu has "${cont}" and the game comes back in the same place (x ${cp.x.toFixed(2)}, z ${cp.z.toFixed(2)})`);
+  // rewinding a cassette with nothing usable on it: back to the start of the night, no page reload
+  const rw = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.teleport(25.5, 22.5, 1);
+    localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 999, data: {} })); // unreadable
+    G.load(1);
+    const p = G.pos();
+    G.pause(false);
+    return { x: p.x, z: p.z, start: G.level.start, door: G.door.open, state: G.state };
+  });
+  ok((await same()) && Math.hypot(rw.x - rw.start.x, rw.z - rw.start.z) < 0.01 && rw.door && rw.state === 'play', `rewinding without a save goes back to the start of the cassette, no reload (${JSON.stringify(rw)})`);
+  // the pause button reacts on lifting the finger on it; "main menu" needs a second tap
+  const pz = await ex.evaluate(() => {
+    const press = (id, slide) => { // finger down on the button, lifted on it or 200 px away
+      const b = document.getElementById(id), r = b.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+      const ev = (type, x, y) => b.dispatchEvent(new PointerEvent(type, { pointerId: 11, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+      ev('pointerdown', cx, cy); ev('pointerup', slide ? cx - 200 : cx, slide ? cy + 150 : cy);
+      return Math.round(r.width);
+    };
+    const notesOpen = () => !document.getElementById('notes').hidden;
+    press('btn-notes', true); const notesBrushed = notesOpen();
+    press('btn-notes'); const notesTapped = notesOpen();
+    window.__game.action('notes'); // shut it again
+    const size = press('btn-pause', true); // brushed and slid off: nothing
+    const slid = window.__game.state;
+    press('btn-pause');
+    return { slid, tapped: window.__game.state, size, notesBrushed, notesTapped };
+  });
+  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻/📓) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
+  await ex.tap('#pause [data-go="quit"]');
+  const q = await ex.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#pause [data-go="quit"]').textContent }));
+  await ex.screenshot({ path: 'screenshots/phone-29-quit-sure.png', animations: 'disabled' });
+  ok((await same()) && q.state === 'paused' && q.text.includes('NA PEWNO'), `"main menu" in the pause asks for a second tap (${q.text})`);
+  await ex.tap('#pause [data-go="resume"]');
+  // lost WebGL context that comes back: the game continues (in the pause menu), no reload
+  await ex.evaluate(() => { window.__lose = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+  await ex.waitForFunction(() => window.__game.state === 'lost');
+  await ex.evaluate(() => window.__lose.restoreContext());
+  await ex.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 10000 }).catch(() => {});
+  const rs = await ex.evaluate(() => ({ state: window.__game.state, lost: !document.getElementById('lost').hidden }));
+  await ex.tap('#pause [data-go="resume"]').catch(() => {});
+  const n0 = await ex.evaluate(() => window.__game.rendered);
+  await frames(ex, 10);
+  const n1 = await ex.evaluate(() => window.__game.rendered);
+  await ex.screenshot({ path: 'screenshots/phone-30-context-restored.png', animations: 'disabled' });
+  ok((await same()) && rs.state === 'paused' && !rs.lost && n1 > n0, `WebGL context lost and restored: back in the game without a reload (${JSON.stringify(rs)}, ${n1 - n0} frames after)`);
+  // an error in one frame (or in one planned job) is caught, logged, and the game goes on
+  await ex.evaluate(() => { window.__game.pause(false); window.__game.breakFrame(); });
+  const b0 = await ex.evaluate(() => window.__game.rendered);
+  await frames(ex, 10);
+  const br = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    let after = false;
+    G.later(0.01, () => { throw new Error('test: broken job'); });
+    G.later(0.01, () => { after = true; });
+    G.tick(0.1);
+    G.pause(false);
+    const log = JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').map((e) => e.text.split('\n')[0]);
+    return { state: G.state, rendered: G.rendered, after, logged: log.filter((t) => t.includes('test: broken')) };
+  });
+  ok(br.state === 'play' && br.rendered > b0 && br.after && br.logged.length === 2, `an error in one frame or one planned job does not stop the game and goes to the log (${JSON.stringify(br.logged)})`);
+  // turning the phone upright pauses the game (sound too)
+  await ex.setViewportSize({ width: 390, height: 844 });
+  await ex.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 3000 }).catch(() => {});
+  ok((await ex.evaluate(() => window.__game.state)) === 'paused', 'turning the phone upright pauses the game');
+  await ex.setViewportSize({ width: 844, height: 390 });
+  // "new tape" on a cassette with a saved night asks first
+  {
+    const nt = await open('phone-new-over-saved', 844, 390, true, '?debug', exCtx);
+    await nt.tap('#menu button:text-is("▶ NOWA TAŚMA")');
+    await nt.tap('[data-slot="1"]');
+    const once = await nt.evaluate(() => ({ text: document.querySelector('[data-slot="1"]').textContent, calib: !document.querySelector('[data-page="calib"]').hidden }));
+    await nt.tap('[data-slot="1"]');
+    const twice = await nt.evaluate(() => !document.querySelector('[data-page="calib"]').hidden);
+    ok(once.text.includes('STUKNIJ JESZCZE RAZ') && !once.calib && twice, `a saved cassette is recorded over only after a second tap (${once.text})`);
+    await nt.close();
+  }
+  await ex.tap('#pause [data-go="resume"]'); // still paused from turning the phone upright
+  // a scene step that throws ends the scene (an open scene would hold back the radio, scares and the ending)
+  const bs = await ex.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.breakLine();
+    G.startScene('hear');
+    G.tick(3);
+    const r = { scene: G.scene, state: G.state, logged: JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').some((e) => e.text.includes('test: broken scene')) };
+    G.pause(false);
+    return r;
+  });
+  ok(bs.scene === null && bs.state === 'play' && bs.logged, `a broken scene step ends the scene and goes to the log (${JSON.stringify(bs)})`);
+  // a deliberate exit to the main menu: no "▶ KONTYNUUJ" after the reload (its own hide/pagehide must not save)
+  await ex.evaluate(() => window.__game.action('pause'));
+  await ex.tap('#pause [data-go="quit"]');
+  await Promise.all([ex.waitForEvent('load'), ex.tap('#pause [data-go="quit"]')]);
+  await ex.waitForFunction(() => window.__game?.ready, null, { timeout: 30000 });
+  const qm = await ex.evaluate(() => ({ playing: localStorage.getItem('noc-otwarcia.playing'), cont: [...document.querySelectorAll('#menu button')].some((b) => b.textContent.includes('KONTYNUUJ') && b.offsetParent) }));
+  ok(qm.playing === 'null' && !qm.cont, `"main menu" in the pause: no KONTYNUUJ afterwards (${JSON.stringify(qm)})`);
+  ex.errors = ex.errors.filter((e) => !/context|CONTEXT_LOST|test: broken/i.test(e));
+  ok(!ex.errors.length, `interruptions: no console errors${ex.errors.length ? ' ' + ex.errors : ''}`);
+  await exCtx.close();
 }
 
 // ---------- Desktop ----------

@@ -14,11 +14,13 @@ import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
-import { readSlot, writeSlot, loadSettings } from './save.js';
+import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
-import { later, tick as clockTick, clear as clearClock } from './clock.js';
+import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
+import { log, logError, startLog, noteFrame, perf } from './log.js';
 import groundMap from './levels/ground.txt?raw';
 
+startLog(playingSlot());
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
 
 const scene = new THREE.Scene();
@@ -45,7 +47,7 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 const radio = createRadio({ audio, hud, settings });
 let shots = null;
@@ -60,6 +62,7 @@ shots.onShot = () => { radio.say('firstShot'); autosave(); };
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
+const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 3)
 function snapshot() {
@@ -77,15 +80,28 @@ function restore(d) {
   camera.updateProjectionMatrix();
   Object.assign(fx, { flicker: 0, shake: 0 });
 }
-let lastSave = null;
-// Saves only while playing (not in the menu or on the end screen)
+// Saves only during a night (playing or paused), never in the menu or on the end screen.
+// Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
+let sinceSave = 0;
 function autosave() {
-  if (game.state !== 'play') return false;
-  lastSave = snapshot();
-  const clock = lastSave.cam.clock % 86400;
-  writeSlot(game.slot, lastSave, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main });
-  return true;
+  if (game.state !== 'play' && game.state !== 'paused') return false;
+  sinceSave = 0;
+  try {
+    const d = snapshot(), clock = d.cam.clock % 86400;
+    setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main, ended: !!events.flags.ended });
+    log('save', `kaseta ${game.slot}`);
+    return true;
+  } catch (e) { logError('save', e); return false; }
 }
+// Leaving the page (app switch, call, lock screen, home swipe): save and pause; the phone may throw the tab away
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  log('hide', `strona ukryta (${game.state}) · najdłuższa klatka ${Math.round(perf.longest)} ms`);
+  autosave();
+  pauseGame();
+});
+addEventListener('pagehide', () => autosave());
 
 let debug = null;
 const showDebug = () => {
@@ -106,8 +122,24 @@ document.getElementById('notes').addEventListener('click', () => { if (performan
 // desktop: losing the mouse (Esc) pauses the game
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
 
+// "Back" (iPhone: swipe from the left edge, Android: from either edge or the back button) must not leave
+// the game: one extra history entry, added in the tap that starts the game. "Back" from it pauses the game and
+// steps forward onto it again (no new entry: Chrome would skip one added without a tap, and a second "back" would leave).
+const trapBack = () => { try { if (!history.state?.noc) history.pushState({ noc: 1 }, ''); } catch {} };
+addEventListener('popstate', () => {
+  if (history.state?.noc) return; // our own step forward
+  if (game.state !== 'play' && game.state !== 'paused') return; // in the menu "back" works as usual
+  log('back', 'gest wstecz: pauza zamiast wyjścia');
+  pauseGame();
+  try { history.forward(); } catch {}
+});
+// Android: the first "back" in fullscreen only leaves fullscreen; pause there too
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) pauseGame(); });
+
 const hint = document.getElementById('hint');
 function begin() {
+  trapBack(); // runs inside the tap that starts the game (Chrome wants a tap for history entries)
+  setPlaying(game.slot);
   audio.musicBox(false);
   audio.startAmbience();
   game.state = 'play';
@@ -120,45 +152,48 @@ function loadSlot(slot) {
   const d = readSlot(slot);
   clearClock(); // nothing planned before loading may still happen
   begin();
-  if (!(d && safeRestore(d))) autosave(); // unreadable cassette: start it fresh
-  else lastSave = d;
+  if (!(d && safeRestore(d))) { safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; a damaged one is not overwritten right away
 }
 createMenu({
   settings, onSettings: applySettings,
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
   onNew: (slot) => { game.slot = slot; begin(); autosave(); },
   onLoad: loadSlot,
+  resumeSlot: playingSlot(),
 });
 
-// Lost WebGL context (iPhone, after a long time in the background): save, black screen with "tap to resume",
-// the tap reloads the page, and the next tap (needed to unlock sound) loads the same cassette.
-const RESUME = 'noc-otwarcia.resume', lost = document.getElementById('lost');
+// Lost WebGL context (iPhone, after a long time in the background): save and show a black screen.
+// When the browser gives the context back, three.js rebuilds its GPU data itself and the game continues
+// in the pause menu. A tap before that reloads the page (last resort: the menu offers "▶ KONTYNUUJ").
+const lost = document.getElementById('lost');
 lost.textContent = PL.lost;
+let beforeLost = 'menu';
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  const playing = game.state === 'play' || game.state === 'paused';
-  if (game.state === 'paused') game.state = 'play'; // autosave only saves while playing
+  e.preventDefault(); // tells the browser we want the context back
+  log('webgl', `utrata kontekstu (${game.state})`);
   autosave();
-  game.resume = playing; // only a cassette that was being played is resumed after the reload
+  if (game.state !== 'lost') beforeLost = game.state;
   game.state = 'lost';
+  lostWait = performance.now() + 3000;
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   lost.hidden = false;
 });
-let resumeSlot = null;
-try { resumeSlot = sessionStorage.getItem(RESUME); sessionStorage.removeItem(RESUME); } catch {}
-if (resumeSlot && readSlot(+resumeSlot)) lost.hidden = false;
-lost.addEventListener('click', () => {
-  if (game.state === 'lost') {
-    if (game.resume) try { sessionStorage.setItem(RESUME, game.slot); } catch {}
-    location.reload();
-    return;
-  }
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  log('webgl', 'kontekst odzyskany');
+  if (game.state !== 'lost') return;
   lost.hidden = true;
-  document.getElementById('menu').hidden = true;
-  goFullscreen();
-  audio.unlock();
-  loadSlot(+resumeSlot);
+  if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; audio.pause(false); return; }
+  game.state = 'play';
+  pauseGame(); // the player picks the game back up with "Wznów"
+});
+// the picture usually comes back within a second or two of returning to the tab: taps before that wait for it
+let lostWait = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lostWait = performance.now() + 3000; });
+lost.addEventListener('click', () => {
+  if (performance.now() < lostWait) return;
+  log('reload', 'utrata obrazu: stuknięcie przed jego powrotem');
+  location.reload();
 });
 function pauseGame() {
   if (game.state !== 'play') return;
@@ -167,9 +202,16 @@ function pauseGame() {
   try { document.exitPointerLock?.(); } catch {}
   hud.showPause();
 }
-function resume() { game.state = 'play'; audio.pause(false); }
-function quit() { game.state = 'play'; autosave(); location.reload(); }
+function resume() { // runs inside the tap on "Wznów": a phone that left fullscreen (Android "back") goes back into it
+  game.state = 'play';
+  audio.pause(false);
+  if (touchScreen && !document.fullscreenElement) goFullscreen();
+}
+// a deliberate exit: no "Kontynuuj" (state 'menu' first: the reload's own hide/pagehide must not save and bring it back)
+function quit() { autosave(); game.state = 'menu'; setPlaying(null); log('reload', 'menu główne'); location.reload(); }
 function ending() {
+  autosave(); // events set flags.ended first: the cassette loads as finished and does not end again
+  setPlaying(null);
   radio.silence(9999);
   hud.subtitle('');
   game.state = 'ended';
@@ -186,6 +228,7 @@ let stepCount = 0;
 function update(dt, inp) {
   if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
   clockTick(dt);
+  if ((sinceSave += dt) >= T.autosaveEvery) autosave();
   player.update(dt, inp);
   // the camera's final view for this frame (zoom, shake)
   const cs = camcorder.state;
@@ -219,30 +262,34 @@ function update(dt, inp) {
 
 // Rewind = load the last save of this cassette
 function rewind() {
-  const d = readSlot(game.slot) || lastSave;
+  const d = readSlot(game.slot); // without storage save.js keeps the last save in memory
   clearClock();
   game.state = 'play';
-  if (!(d && safeRestore(d))) location.reload(); // nothing usable to rewind to: back to the menu
+  if (!(d && safeRestore(d))) safeRestore(fresh); // nothing usable to rewind to: the start of the cassette
 }
 // A cassette from an older version or a damaged one must not break the game halfway through
 function safeRestore(d) {
-  try { restore(d); return true; } catch (e) { console.warn('Save could not be loaded', e); return false; }
+  try { restore(d); return true; } catch (e) { log('error', `wczytanie kasety: ${e?.message || e}`); console.warn('Save could not be loaded', e); return false; }
 }
 
+const touchScreen = matchMedia('(pointer: coarse)').matches;
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
+const onRotate = (e) => e.matches && pauseGame(); // turned upright: pause (sound too), not just a frozen picture
+try { rotateQuery.addEventListener('change', onRotate); } catch { rotateQuery.addListener?.(onRotate); } // iOS < 14: addListener only
 // Frame limit (T.fpsCap): a 120 Hz iPhone would otherwise draw 120 frames a second for nothing
-game.fpsCap = matchMedia('(pointer: coarse)').matches ? T.fpsCap.touch : T.fpsCap.desktop;
+game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
-let last = 0;
+const limiter = createLimiter(T.maxFrameTime);
 renderer.setAnimationLoop((t) => {
-  const gap = t - last, step = 1000 / game.fpsCap;
-  if (last && gap < step - 2) return; // too early: skip this screen refresh
-  const dt = last ? Math.min(gap / 1000, 0.05) : 0;
-  last = gap < step * 2 ? t - (gap % step) : t; // stay on the beat (even frames on 144 Hz screens), restart after a stall
+  const dt = limiter(t, game.fpsCap);
+  if (dt === null) return; // too early: skip this screen refresh
   const inp = input.read();
-  if (game.state !== 'play' || rotateQuery.matches) return; // menus / rotate screen: game paused
+  const playing = game.state === 'play' && !rotateQuery.matches;
+  noteFrame(playing ? t : 0); // longest frame for the log
+  if (!playing) return; // menus / rotate screen: game paused
   if (input.used) hint.classList.add('hide');
-  if (!game.paused) update(dt, inp); // tests pause the loop and step the game themselves
+  // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
+  if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
   render(scene, t);
   game.rendered++;
   debug?.frame(dt);

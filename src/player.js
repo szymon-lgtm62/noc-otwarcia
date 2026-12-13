@@ -6,7 +6,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // angle to -π..π
 
 // Player = circle on the tile grid. Moves, slides along walls, carries the flashlight.
 export function createPlayer(camera, level, scene) {
-  const p = { x: level.start.x, z: level.start.z, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0 };
+  const p = { x: level.start.x, z: level.start.z, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0, run: 0 };
 
   // Push the circle out of every solid tile it overlaps (2 passes handle corners)
   function collide() {
@@ -73,7 +73,8 @@ export function createPlayer(camera, level, scene) {
     let mx = input.moveX, my = input.moveY;
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
-    const speed = input.run ? T.runSpeed : T.walkSpeed;
+    p.run += ((input.run ? 1 : 0) - p.run) * (1 - Math.exp(-dt / T.runRamp)); // 0 = walk … 1 = run, blended
+    const speed = T.walkSpeed + (T.runSpeed - T.walkSpeed) * p.run;
     const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     // forward = (-sin, -cos), right = (cos, -sin)
     const tx = (-s * my + c * mx) * speed, tz = (-c * my - s * mx) * speed;
@@ -92,7 +93,7 @@ export function createPlayer(camera, level, scene) {
   }
 
   function teleport(x, z, yaw = p.yaw, pitch = 0) {
-    Object.assign(p, { x, z, yaw, pitch, vx: 0, vz: 0 });
+    Object.assign(p, { x, z, yaw, pitch, vx: 0, vz: 0, run: 0 });
     look = null;
     collide();
     updateCamera(0, true);

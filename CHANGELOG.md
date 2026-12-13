@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.6.1] 2026-12-13: Stabilność
+- Ruch: limit klatek nie liczy czasu podwójnie (gra nie biegnie za szybko); chód 1,2 m/s, bieg dalej na joysticku z histerezą.
+- Mniej wyrzucania z gry: zapis co 30 s i przy wyjściu z karty, „▶ KONTYNUUJ” po przeładowaniu, „wstecz” i pion pauzują, utrata obrazu bez przeładowania, błąd w klatce nie zatrzymuje gry, zakończenie zapisywane.
+- Dziennik zdarzeń w telefonie (błędy, utraty WebGL, przeładowania z powodem, zapisy, pauzy, najdłuższa klatka, przeglądarka i ekran); panel debug z zakładką „Dziennik”, FPS średnim i najgorszym z 10 s, pamięcią GPU i przyciskiem „Kopiuj raport”.
+- `npm run soak`: 20 minut gry przyspieszonym krokiem z asercjami na geometrie, tekstury, zadania zegara, połączenia dźwięku, wywołania rysowania i błędy konsoli.
+- Naprawiony wyciek węzłów dźwięku (kroki, trzaski, dzwonek, muzyka zza drzwi nie odłączały się po wybrzmieniu).
+- Sterowanie: obręcz joysticka idzie za daleko odjechanym kciukiem; 📻 📓 ❚❚ i menu pauzy działają po podniesieniu palca (muśnięcie nic nie robi, działa przy trzymanym joysticku); „Wznów” wraca do pełnego ekranu (Android).
+- Po przeglądzie: „Menu główne” naprawdę kasuje „KONTYNUUJ”, scena z błędem się kończy zamiast blokować grę, czarny ekran po utracie obrazu mówi, że gra jest zapisana, i przez 3 s czeka na obraz, drugi „wstecz” na Androidzie też tylko pauzuje.
+
 ## [v0.6] 2026-12-11: A2 Silnik scenek
 - Scenki jako dane (`src/content/scenes.js`, teksty w `pl.js`): kwestie, pauzy, dźwięki, wybory, „patrz na”, ✋, flagi i warunki. Silnik w `src/scenes.js` na zegarze gry (staje w pauzie), jedna scena naraz z kolejką.
 - Wyzwalacze: pomieszczenie, odległość od punktu, flaga, koniec innej sceny, przycisk ✋.

@@ -2,6 +2,52 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 12.12.2026 (etap v0.6.1 „Stabilność”, gałąź etap-v0.6.1; audyt: `AUDYT-STABILNOSC.md`)
+
+**Limit klatek liczy `dt` od ostatniej narysowanej klatki** (`createLimiter` w `src/clock.js`), a rytm limitu trzyma osobno. Stara pętla liczyła ten sam czas dwa razy: gra biegła 1,2–2,5× za szybko i nierówno (audyt A1). Krok gry najwyżej 0,1 s (`T.maxFrameTime`, było 0,05), więc słabszy telefon nie gra w zwolnionym tempie, a powrót z tła to jeden krótki krok. Jak cofnąć: nie cofać; strojenie w `tuning.js`.
+
+**Chód 1,2 m/s (było 1,4), bieg 2,6 m/s (było 3,0).** Dlaczego: 1,4 m/s to tempo zwykłego spaceru, a w horrorze ostrożny krok buduje napięcie; bieg zostaje wyraźnie szybszy (ponad 2×). Jak cofnąć: `walkSpeed`, `runSpeed` w `src/tuning.js`.
+
+**Bieg na joysticku: włącza się dalej (1,6 × promień, było 1,3), wyłącza dopiero po powrocie kciuka do 1,1 × promień** (histereza), a prędkość przechodzi chód → bieg płynnie (`T.runRamp`, ok. 1 s). Dlaczego: kciuk przy krawędzi przełączał chód i bieg co chwilę (audyt A2). Osobny przycisk biegu odrzucony: prawa strona ma już przyciski kamery, a lewy kciuk i tak trzyma joystick. Jak cofnąć: `joyRunAt`, `joyWalkAt`, `runRamp` w `src/tuning.js`.
+
+**Gest „wstecz” pauzuje grę:** przy starcie gry jeden dodatkowy wpis w historii przeglądarki, „wstecz” wraca na niego, pauzuje i dokłada go znowu. W menu „wstecz” działa normalnie. Wyjście z pełnego ekranu (Android) też pauzuje. Dotyk zaczęty w pasku 20 px przy lewej i prawej krawędzi nic nie robi (`T.edgeGuard`). Dodany manifest: po „Dodaj do ekranu głównego” gra startuje na pełnym ekranie, bez pasków i bez gestów krawędzi przeglądarki (iPhone: bez gestu Safari). Jak cofnąć: `trapBack` w `src/main.js`, `edgeGuard` w `tuning.js`.
+
+**Zapis: co 30 s gry (`T.autosaveEvery`), przy ukryciu strony (z pauzą) i przy jej zamknięciu**, także w pauzie. Dlaczego: telefon potrafi wyrzucić kartę z grą w tle; najwyżej 30 s gry do powtórzenia. Zapis nigdy nie przerywa gry (bez `localStorage` zostaje w pamięci).
+
+**„▶ KONTYNUUJ” w menu wskazuje ostatnio zapisaną kasetę**; znika po świadomym wyjściu („Menu główne”) i po zakończeniu. Zastępuje dawny powrót przez `sessionStorage` po utracie kontekstu (jedno rozwiązanie zamiast dwóch). Jak cofnąć: `setPlaying`/`playingSlot` w `src/save.js`.
+
+**Utrata kontekstu WebGL:** gra czeka, aż przeglądarka odda obraz, i wraca do menu pauzy (gracz sam stuka „Wznów”). Stuknięcie w czarny ekran przed powrotem obrazu przeładowuje stronę (ostateczność, potem „Kontynuuj”).
+
+**Przewinięcie bez zapisu zaczyna kasetę od początku nocy** (stan z chwili wczytania strony) zamiast przeładowania. Uszkodzona kaseta przy wczytaniu nie jest od razu nadpisywana (nadpisze ją dopiero autozapis po 30 s gry).
+
+**„⏏ Menu główne” w pauzie i „Nowa taśma” na zajętej kasecie wymagają drugiego stuknięcia.** ❚❚ reaguje po podniesieniu palca na przycisku, nie na dotknięcie. Obrót telefonu do pionu pauzuje grę (z dźwiękiem).
+
+**Zakończenie Aktu I jest zapisywane**; kaseta pokazuje się w menu jako „koniec Aktu I”, a po wczytaniu można chodzić dalej bez ponownego zakończenia. Dlaczego: wcześniej wczytana kaseta kończyła się znowu po kilku sekundach.
+
+**13.12.2026: poprawki z niezależnego przeglądu v0.6.1.**
+- „⏏ Menu główne” naprawdę kasuje „▶ KONTYNUUJ” (przeładowanie samo wywoływało zapis i przywracało znacznik).
+- Krok sceny z błędem (brak dźwięku, punktu, tekstu) kończy scenę i trafia do dziennika; wcześniej otwarta scena blokowała radio, straszaki i zakończenie, także po wczytaniu.
+- Czarny ekran po utracie obrazu przez pierwsze 3 s (od utraty i od powrotu do karty) czeka na powrót obrazu zamiast przeładowywać stronę po pierwszym stuknięciu.
+- „Wstecz” wraca na wpis pułapki przez `history.forward()` zamiast dokładać nowy wpis bez stuknięcia (Chrome na Androidzie pomija takie wpisy, więc drugi „wstecz” wychodził ze strony).
+- Menu pauzy reaguje po podniesieniu palca na przycisku (jak wybory), bo telefony nie wysyłają `click`, gdy drugi kciuk trzyma joystick; klawiatura dalej działa.
+- „Wznów” wraca do pełnego ekranu na telefonie z Androidem, jeśli „wstecz” z niego wyszedł. Obrót do pionu pauzuje też na iOS starszym niż 14 (`addListener`).
+- Zapis: przy pełnej pamięci gra czyta własny, nowszy zapis z tej sesji, nie starszy z `localStorage`. Raport w dzienniku da się zaznaczyć i skopiować palcem na iPhonie.
+Jak cofnąć: każdą z osobna w `src/main.js`, `src/scenes.js`, `src/ui.js`, `src/save.js`.
+
+**13.12.2026: czarny ekran po utracie obrazu mówi „Obraz zgasł. Gra jest zapisana. Dotknij, żeby wrócić”** (było „Dotknij, aby wznowić”; audyt, „Inne ważne”: czytelność). Dlaczego: gracz ma wiedzieć, że nic nie stracił, zanim stuknie. Jak cofnąć: `lost` w `src/content/pl.js`.
+
+**13.12.2026: 📻 i 📓 reagują po podniesieniu palca na przycisku, jak ❚❚** (audyt, „Inne ważne”: sterowanie). Dlaczego: leżą w strefie rozglądania prawego kciuka; muśnięcie w przejściu otwierało notes albo powtarzało komunikat. Przyciski kamery (wizjer, REC, noktowizja) zostają „na dotknięcie”, bo są niżej i mają działać od razu. Jak cofnąć: pętla górnych przycisków w `src/input.js`.
+
+**13.12.2026: obręcz joysticka idzie za kciukiem**, gdy ten odjedzie dalej niż 1,15 × próg biegu (audyt, „Inne ważne”: sterowanie). Dlaczego: kciuk, który przy długim marszu powoli odpływa, musiał potem wracać daleko, żeby przejść z biegu w chód. Teraz powrót do chodu to zawsze krótki ruch. Jak cofnąć / stroić: `joyFollow` w `src/tuning.js` (duża liczba, np. 99 = obręcz stoi).
+
+**13.12.2026: dziennik zdarzeń w `localStorage` (50 wpisów, `src/log.js`).** Powtórzony ten sam wpis tylko zwiększa licznik (×38), więc błąd w każdej klatce albo zapis co 30 s nie zapycha dziennika. Najdłuższa klatka: wpis tylko przy nowym rekordzie powyżej 300 ms (kilka wpisów na sesję). Raport zawiera userAgent i rozmiar ekranu, nic więcej. Jak cofnąć: `log.js`, wywołania `log(...)` w `main.js`.
+
+**13.12.2026: test wytrzymałości jako osobna komenda `npm run soak`**, nie część `npm run check` (trwa ~4 min; `check` zostaje krótkie). Asercje: geometrie +2, tekstury +1, zadania zegara +10, połączenia dźwięku +40 ponad stan z 3. minuty. Połączenia dźwięku liczy test sam (podmienia `connect`/`disconnect` w przeglądarce), bo Web Audio nie mówi, ile węzłów żyje. Jak cofnąć: usunąć `scripts/soak.js` i wpis w `package.json`.
+
+**13.12.2026: jednorazowy dźwięk odłącza swoje węzły po wybrzmieniu** (`chain`/`play` w `src/audio.js`). Dlaczego: soak wykazał ~750 nowych połączeń na minutę gry; iPhone trzyma takie węzły w pamięci. Jak cofnąć: nie cofać.
+
+**Panel debug dalej otwierają 3 stuknięcia w lewy górny róg** (audyt B10 proponował trudniejszy gest), bo Szymon ma z niego kopiować dziennik na telefonie. Do obserwacji w testach.
+
 ## 11.12.2026 (etap A2 „Silnik scenek”: wykonanie, gałąź etap-v0.6)
 
 **Kolejność ze starymi zdarzeniami z `events.js`:** scena startuje dopiero, gdy krótkofalówka milczy, a w trakcie sceny nie odpala się dzwonek ani pogadanki ekipy. Scena „Też to słyszysz?” czeka na koniec sceny wejścia (flaga `entrance`) i startuje 6 m od drzwi sali, zanim same się otworzą (3 m). Dlaczego: demo nie może zepsuć Aktu I. Jak cofnąć: usunąć `if (ui.sceneBusy()) return;` w `events.js` i `radio.busy` w `scenes.js`.
