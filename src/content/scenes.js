@@ -3,7 +3,9 @@
 //
 // CHEAT SHEET (one step = one line in "steps", done in order):
 //   { say: 'pietro', line: 'q' }            a line: who speaks (names in PL.names: ty, boss, baza, pietro, piwnica)
-//                                           and the text key in pl.js; add radio: true for 📻 (over the radio)
+//                                           and the text key in pl.js; add radio: true for 📻 (over the radio:
+//                                           the walkie-talkie signals, the player picks it up and listens);
+//                                           important: true = the radio speaks by itself, no picking up
 //   { wait: 2 }                             a pause in seconds
 //   { sound: 'knock', at: 'G' }             a sound (music, scratch, bell, knock) from a spot below, or at: 'player'
 //   { look: 'bell', seconds: 1.2 }          the view turns to a spot for a moment (max 1.5 s)
@@ -15,6 +17,39 @@
 // Triggers (all given parts must be true): enter: 'room', near: 'spot' + distance (m), flag: { … }, after: 'scene id',
 // hand: 'spot' + label (the scene starts from ✋). sets: { … } = flags set when the scene ends. place = a label only.
 // Check after editing: npm run check (says which text, name, spot or scene is missing).
+
+// Radio messages (walkie-talkie, GDD 6.3): id → who speaks (role: baza, piwnica, pietro), in order.
+// Texts in pl.js under PL.radio.<id>.<key>. The game plays one with radio.say('<id>') (events.js) once.
+//   important: true            the radio speaks by itself (no signal, no picking up)
+//   replies: [ … ]             2–3 answers under "🎙 Odpowiedz": text = key in PL.radio.<id>, set = flags (same flags
+//                              as scenes), then = what the other side says back, like lines
+export const RADIO = {
+  afterEntrance: {
+    lines: [['baza', 'stuck'], ['piwnica', 'window'], ['pietro', 'hello']],
+    important: true, // right after the door slams
+    replies: [
+      { text: 'come_down', set: { pietro_down: true }, then: [['pietro', 'later']] },
+      { text: 'stay', set: { pietro_down: false }, then: [['pietro', 'ok']] },
+    ],
+  },
+  firstShot: { lines: [['baza', 'first']] },
+  ballroomEnter: { lines: [['pietro', 'clapping']] },
+  bell: {
+    lines: [['piwnica', 'bell']],
+    replies: [
+      { text: 'me', set: { bell_lie: true }, then: [['piwnica', 'calm']] },
+      { text: 'not_me', set: { bell_lie: false }, then: [['piwnica', 'rat']] },
+    ],
+  },
+  footsteps: { lines: [['pietro', 'steps']] },
+  cut2339: { lines: [['pietro', 'room214']], important: true }, // cut off by 23:40 mid-word
+  after2340: { lines: [['baza', 'how']] },
+  midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']] },
+  wrapUp: { lines: [['baza', 'wrap']], important: true }, // the end of Act I waits for it
+  idle1: { lines: [['piwnica', 'sober']] },
+  idle2: { lines: [['baza', 'daylight']] },
+  idle3: { lines: [['pietro', 'mum']] },
+};
 
 // Spots (update them if the map changes): named points on the map (metres, like the debug map: x = column, z = row, +0.5 = middle of the tile).
 // Scenes use them for sounds (at), "look at" (look), ✋ (hand) and "near" triggers. y = height (optional).
@@ -29,7 +64,7 @@ export const SCENES = [
     steps: [
       { sound: 'music', at: 'G' },
       { wait: 2 },
-      { say: 'pietro', line: 'q', radio: true },
+      { say: 'pietro', line: 'q', radio: true, important: true }, // the music plays right now: no time to pick up
       { choose: [
         { text: 'yes', set: { heard: true }, next: 'hear_yes' },
         { text: 'no', set: { heard: false }, next: 'hear_no' },

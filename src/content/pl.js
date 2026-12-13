@@ -1,8 +1,10 @@
 // All in-game Polish text lives here.
 export const PL = {
   rotate: 'Obróć telefon',
-  // Who speaks in scenes (subtitle "Name: text"); crew roles from POSTACIE.md, for now the v0.4 crew
-  names: { ty: 'Ty', boss: 'Szef', baza: 'Realizatorka', pietro: 'Dźwiękowiec', piwnica: 'Kierowca' },
+  // The crew: characters 1–3 from POSTACIE.md. Working names [propozycja, DO-DECYZJI.md nr 31]: change them only here.
+  crew: { p1: 'Ewa', p2: 'Magda', p3: 'Tomek' },
+  // Who speaks (subtitle "Name: text"): roles in the hotel, fixed 1–2–3 for now (DECYZJE.md): baza = 1, piwnica = 2, pietro = 3
+  get names() { return { ty: 'Ty', boss: 'Szef', baza: this.crew.p1, piwnica: this.crew.p2, pietro: this.crew.p3 }; },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
   scenes: {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
@@ -56,49 +58,38 @@ export const PL = {
     bar: { title: 'Bar', note: 'butelki wciąż na ladzie' },
     ballroom: { title: 'Sala balowa', note: 'lalki na krzesłach czekają na przedstawienie' },
   },
+  // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
+  // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
+  // Tomek = {PIĘTRO} quiet, polite, explains everything away, does not want to be here. Nobody believes in ghosts.
   radio: {
-    replay: 'Powtórz ostatnią wiadomość',
-    // The crew (SWIAT.md ch. 3): no stats, only character. Default squad until the prologue: #1, #3, #6.
-    crew: { c1: 'Realizatorka', c3: 'Dźwiękowiec', c6: 'Kierowca' },
-    squad: { lead: 'c1', inside: 'c3', bus: 'c6' }, // roles in the story → character id
-    // Beats: who speaks, in order. Each line is written per character id so the squad can change later.
-    beats: {
-      afterEntrance: [['lead', 'stuck'], ['bus', 'notGoingIn'], ['inside', 'upstairs']],
-      firstShot: [['lead', 'firstShot']],
-      ballroomEnter: [['inside', 'clapping']],
-      bell: [['bus', 'bell']],
-      footsteps: [['inside', 'footsteps']],
-      cut2339: [['inside', 'room214']],
-      after2340: [['lead', 'howManyShots']],
-      midnight: [['lead', 'tenToMidnight'], ['bus', 'midnight']],
-      wrapUp: [['lead', 'wrapUp']],
-      idle1: [['bus', 'idleKid']],
-      idle2: [['lead', 'idleSon']],
-      idle3: [['inside', 'idleMum']],
+    listen: '▶ Posłuchaj',
+    answer: '🎙 Odpowiedz',
+    afterEntrance: {
+      stuck: 'Słyszałeś ten huk? Drzwi się zatrzasnęły i nie puszczają. Stary zamek, przeciąg. Szarpiemy dalej, ty kręć swoje.',
+      window: 'Jak nie puszczą, wejdziemy oknem. Pierwszy raz wchodzę do hotelu oknem na trzeźwo.',
+      hello: 'Halo? Słychać mnie? Wszedłem od kuchni, zanim się zatrzasnęło. Jestem na pierwszym piętrze, rozkładam mikrofony. Zimno tu jak w kościele.',
+      come_down: 'Zejdź do holu. Nie łaź tam sam.',
+      stay: 'Dobra. Rozkładaj dalej.',
+      later: 'Dobra, tylko skończę tutaj. Dziesięć minut.',
+      ok: 'Jasne. Jakby co, jestem na kanale.',
     },
-    lines: {
-      stuck: {
-        c1: 'Słyszałeś ten huk? Drzwi się zatrzasnęły i nie chcą puścić. Stary budynek, przeciąg. Szarpiemy dalej. Ty rób swoje, listę ujęć masz w notesie.',
-      },
-      notGoingIn: {
-        c6: 'Ja tam nie wchodzę. Mówiłem w busie: złe miejsce. Moja babka by tu nawet nie splunęła.',
-      },
-      upstairs: {
-        c3: 'Halo? Halo, słychać? Wszedłem tylnym wejściem od kuchni, zanim się zatrzasnęło. Jestem na pierwszym piętrze, rozkładam mikrofony. Zimno tu jak… jak nie wiem co.',
-      },
-      firstShot: { c1: 'Jest pierwsze ujęcie? Dobrze. Spokojnie, bez biegania. Mamy całą noc.' },
-      clapping: { c3: 'Słyszysz to? Ktoś na dole klaszcze. Jedna osoba. Powoli. To u ciebie?' },
-      bell: { c6: 'Coś dzwoniło? Przez twoje radio słyszałem dzwonek. Taki jak w recepcji… Hotel jest pusty, prawda?' },
-      footsteps: { c3: 'Pod podłogą coś chodzi. Ciężko. Jakby ktoś bardzo gruby w za dużych butach. Jesteś w kuchni?' },
-      room214: { c3: 'Słuchaj… tu na górze, pod drzwiami dwieście czternaście, jest jasno. Ktoś tam jest. Słyszę telewiz' },
-      howManyShots: { c1: 'Jak idzie? Ile masz ujęć?' },
-      tenToMidnight: { c1: 'Za dziesięć północ. Kończ ujęcia i wracaj do holu, do recepcji.' },
-      midnight: { c6: 'O północy w takich miejscach się nie chodzi. Mój stary zawsze mówił: o północy nie liczy się do trzech.' },
-      wrapUp: { c1: 'Mamy wszystko. Wracaj do holu. Spróbujemy jeszcze raz z tymi drzwiami.' },
-      idleKid: { c6: 'Obiecałem młodemu, że będę na śniadanie. Trzeci raz w tym miesiącu obiecuję.' },
-      idleSon: { c1: 'Mój syn by się teraz z nas śmiał. Dorośli ludzie, a boją się lalek.' },
-      idleMum: { c3: 'Mama mówiła, żebym nie brał tej roboty. Ale za noc płacą podwójnie, no to…' },
+    firstShot: { first: 'Masz pierwsze ujęcie? Dobra. Bez biegania, mamy całą noc.' },
+    ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
+    bell: {
+      bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
+      me: 'To ja. Zahaczyłem o ladę.',
+      not_me: 'Nie ja. Byłem po drugiej stronie holu.',
+      calm: 'No i super. Bo już miałam się zacząć bać.',
+      rat: 'Aha. To pewnie szczur z talentem.',
     },
+    footsteps: { steps: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.' },
+    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście czternaście, pali się światło. Ktoś tam jest. Słyszę telewiz' },
+    after2340: { how: 'Jak idzie? Ile masz?' },
+    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.' },
+    wrapUp: { wrap: 'Mamy dość. Wracaj do holu, jeszcze raz spróbujemy z tymi drzwiami.' },
+    idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
+    idle2: { daylight: 'Kto wymyślił kręcić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
+    idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
   cam: {
     date: 'GRU 17 1999',
