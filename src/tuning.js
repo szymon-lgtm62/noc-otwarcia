@@ -86,10 +86,8 @@ export const T = {
     seconds: 3,           // seconds of recording a target to get the shot
     centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
   },
-  // Scenes (docs/ETAP-SCENY.md)
+  // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
-    lineMin: 2.5,         // seconds every scene line stays on screen at least…
-    perChar: 0.065,       // …plus this per character
     lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back
     lookTurn: 0.12,       // how fast the view turns there (seconds; about 3× this to arrive)
     handDistance: 2.2,    // metres: the ✋ button shows this close to its spot (and only when you face it)
@@ -97,6 +95,9 @@ export const T = {
   radio: {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
+    signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds
+    lowerAfter: 3,        // seconds after the last line before the radio goes back on the belt
+    putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
   // First entrance scene (seconds after the door slams)

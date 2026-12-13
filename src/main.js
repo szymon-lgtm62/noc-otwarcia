@@ -47,9 +47,10 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
-const radio = createRadio({ audio, hud, settings });
+// the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
+const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
@@ -110,10 +111,12 @@ const showDebug = () => {
 };
 const actions = {
   camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
-  radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
-  hand: () => scenes.useHand(), choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
+  radio: () => radio.reach(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
+  hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
 game.actions = actions;
+// the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
+function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
 for (const [id, k] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();

@@ -181,8 +181,8 @@ export function createDebug(game) {
     pause: (on) => { game.paused = on; },
     // the next game step throws once (test: one broken frame must not stop the game)
     breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
-    // the next subtitle throws once (test: a broken scene step ends the scene, the game goes on)
-    breakLine: () => { const s = game.hud.subtitle; game.hud.subtitle = () => { game.hud.subtitle = s; throw new Error('test: broken scene'); }; },
+    // the next "look at" step throws once (test: a broken scene step ends the scene, the game goes on)
+    breakStep: () => { const l = player.lookAt; player.lookAt = () => { player.lookAt = l; throw new Error('test: broken scene'); }; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
     snapshot: () => game.snapshot(),
@@ -190,9 +190,22 @@ export function createDebug(game) {
     get shots() { return { ...game.shots.done }; },
     shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
     get shotList() { return game.shots.list.map((s) => s.id); },
-    get radio() { return { current: game.radio.current, queue: game.radio.queue, silent: game.radio.silent }; },
+    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking }; },
     say: (beat, force) => game.radio.say(beat, force),
-    replay: () => game.radio.replay(),
+    reach: () => game.radio.reach(),
+    // pick the radio up and listen to the waiting message (tests, soak)
+    // finish every talk and scene (listen to everything, first answer / choice), radio back on the belt
+    drain() {
+      const r = game.radio, sc = game.scenes;
+      for (let i = 0; i < 600 && (r.busy || sc.busy || r.ask); i++) {
+        if (sc.choice) sc.choose(0);
+        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask) r.choose(r.ask === 'replies' || r.ask === 'listen' ? 0 : 1);
+        this.tick(0.5);
+      }
+      if (r.held) r.reach();
+      return !r.busy && !sc.busy;
+    },
+    pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
     setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
     get ended() { return !document.getElementById('ending').hidden; },
     action: (name) => game.actions[name](),

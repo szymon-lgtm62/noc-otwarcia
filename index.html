@@ -68,6 +68,17 @@
     #pause[hidden], #ending[hidden], #notes[hidden], #top[hidden] { display: none; }
     /* top-right: radio replay, notebook, pause */
     #top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 10px; z-index: 4; }
+    /* walkie-talkie: the 📻 button blinks while a message waits; in hand it is drawn at the bottom (CSS only) */
+    @keyframes call { 50% { background: #e8c07070; border-color: #e8c070; } }
+    #top #btn-radio.call { animation: call 0.9s steps(2) infinite; }
+    #walkie { position: fixed; left: 50%; bottom: 0; width: 58px; height: 84px; margin-left: -29px; transform: translateY(26px); z-index: 3; pointer-events: none;
+      border-radius: 9px 9px 3px 3px; background: linear-gradient(90deg, #1b1b18, #2e2d28 45%, #171714); border: 2px solid #3b3a33; box-shadow: 0 0 14px #000; }
+    #walkie[hidden] { display: none; }
+    #walkie::before { content: ''; position: absolute; left: 8px; top: -20px; width: 6px; height: 21px; border-radius: 3px 3px 0 0; background: #1d1d1a; border: 1px solid #3b3a33; border-bottom: 0; }
+    #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
+    #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
+    #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
+    body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* viewfinder: target brackets that fill up while a shot is being recorded */
     #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
@@ -133,6 +144,7 @@
     <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
   <div id="cam-msg"></div>
   <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
+  <div id="walkie" hidden><i></i></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-notes">📓</button><button id="btn-pause">❚❚</button></div>
   <div id="notes" hidden><div class="page"></div></div>
   <div id="pause" hidden></div>
