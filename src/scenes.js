@@ -7,7 +7,7 @@ import { logError } from './log.js';
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
 // Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button.
-// Scenes start only when the radio is quiet. Spots (SPOTS in content/scenes.js) are named points on the map.
+// Scenes start when nobody talks. Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
 // Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
 export const SOUNDS = {
   music: (audio, p) => audio.music({ ...p, y: 1.6 }, 8),
@@ -35,11 +35,11 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
 
   const text = (key) => PL.scenes[current.id]?.[key] ?? key;
 
-  function say(st) { // subtitle "Name: text" (📻 = over the radio); returns how long it stays
-    const t = text(st.line), seconds = T.scenes.lineMin + t.length * T.scenes.perChar;
-    if (st.radio) { audio.radioCrackle(0.35); audio.radioVoice(seconds); }
-    hud.subtitle(t, seconds + 0.3, `${st.radio ? '📻 ' : ''}${PL.names[st.say] || st.say}`);
-    return seconds;
+  // A line goes into the radio's queue (the one queue for everything said); the scene goes on when it has been said.
+  // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
+  function say(st) {
+    const sc = current;
+    radio.speak({ id: `${sc.id}_${st.line}`, who: st.say, text: text(st.line), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
@@ -56,7 +56,7 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
       if (st.sound) SOUNDS[st.sound](audio, spot(st.at));
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }
-      if (st.say) return later(say(st), run);
+      if (st.say) return say(st);
       if (st.wait) return later(st.wait, run);
       if (st.choose) { choice = st.choose; shown = null; hud.choices(api.choice, st.radio); return; }
     }
@@ -108,13 +108,14 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
     useHand() { const o = offer; offer = null; o?.go(); return !!o; },
     update() {
-      if (!current && !radio.busy) {
+      if (!current && !radio.talking) { // a message waiting on the belt does not hold scenes back
         if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
       }
+      if (radio.owns) { offer = null; shown = undefined; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
-        const s = !radio.busy && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
+        const s = !radio.talking && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
       const label = offer?.label || null;
