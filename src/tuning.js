@@ -98,6 +98,22 @@ export const T = {
     hintShow: 6,          // seconds the hint stays on screen
     top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
   },
+  // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
+  crew: {
+    people: {
+      baza: { height: 1.66, jacket: 0x6a4236 },    // Ewa: brown-red winter coat
+      piwnica: { height: 1.62, jacket: 0x4a5436 }, // Magda: olive parka
+      pietro: { height: 1.84, jacket: 0x343c4a },  // Tomek: grey-blue jacket
+    },
+    walk: 1.1,            // m/s
+    run: 2.2,             // m/s when following and the player is far ahead
+    catchUp: 6,           // metres from the player before they hurry
+    followNear: 2.5,      // following: stop this close to the player…
+    followFar: 3.5,       // …and set off again when farther than this
+    repath: 1,            // seconds between new routes while following
+    stride: 0.7,          // metres per footstep
+    beam: 3,              // length of the flashlight beam (m)
+  },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
     lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back

@@ -121,16 +121,16 @@ export function createAudio(camera, scene) {
   }
 
   const STEPS = { wood: [520, 1.2, 0.08, 0.9], stone: [1700, 0.9, 0.05, 0.7], tile: [2600, 1.0, 0.04, 0.6], concrete: [900, 0.7, 0.06, 0.8], carpet: [260, 0.7, 0.1, 0.5] };
-  function step(surface, run) {
+  function step(surface, run, pos = null) { // pos: someone else's steps, heard from where they walk
     const [f, q, d, v] = STEPS[surface] || STEPS.wood, t = now();
     const n = noise(false), g = gain(0);
     env(g, t, 0.004, v * T.audio.steps * (run ? 1.4 : 1) * rnd(0.8, 1.1), d);
-    play(chain(n, filter('bandpass', f * rnd(0.85, 1.15), q), g), null, 0.15);
+    play(chain(n, filter('bandpass', f * rnd(0.85, 1.15), q), g), pos, 0.15);
     n.start(t, rnd(0, 1.5), d + 0.1);
     if (surface !== 'carpet') { // body of the step
       const o = osc('sine', rnd(90, 130)), og = gain(0);
       env(og, t, 0.003, v * T.audio.steps * 0.5, 0.06);
-      play(chain(o, og), null, 0);
+      play(chain(o, og), pos, 0);
       o.start(t);
       o.stop(t + 0.12);
     }
