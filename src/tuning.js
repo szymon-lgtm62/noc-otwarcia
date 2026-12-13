@@ -86,6 +86,18 @@ export const T = {
     seconds: 3,           // seconds of recording a target to get the shot
     centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
   },
+  // Tasks and guidance (objectives.js)
+  hintAfter: 120,         // seconds without progress (a new task or getting closer) before "?" shows up
+  guide: {
+    near: 2.5,            // metres: no arrow this close to the target
+    inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
+    scareQuiet: 10,       // seconds after a strong scare without the arrow
+    progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
+    soundEvery: 20,       // seconds between guiding sounds from the target (tasks with sound)…
+    soundFar: 6,          // …only when farther than this many metres
+    hintShow: 6,          // seconds the hint stays on screen
+    top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
+  },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
     lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back

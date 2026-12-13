@@ -205,6 +205,14 @@ export function createDebug(game) {
       if (r.held) r.reach();
       return !r.busy && !sc.busy;
     },
+    // the current task and its guidance as the player sees it
+    get task() {
+      const t = game.objectives.current, a = document.getElementById('guide');
+      return t && { ...t, arrow: a.hidden ? null : { angle: +a.dataset.angle, side: a.className }, hint: !document.getElementById('btn-hint').hidden };
+    },
+    setTask: (id, at, sound) => game.objectives.set(id, at, sound),
+    doneTask: (id) => game.objectives.done(id),
+    scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
     setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
     get ended() { return !document.getElementById('ending').hidden; },
@@ -215,7 +223,7 @@ export function createDebug(game) {
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
-    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, openable: (x, z) => level.at(x, z) === 'G' },
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, lineOfSight: level.lineOfSight, openable: (x, z) => level.at(x, z) === 'G' },
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch) => player.teleport(x, z, yaw, pitch),
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step

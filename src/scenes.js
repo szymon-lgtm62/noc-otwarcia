@@ -16,7 +16,7 @@ export const SOUNDS = {
   knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
 };
 
-export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) {
+export function createScenes({ hud, audio, radio, player, objectives, zoneOf, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
   const done = new Set(), flags = {};
@@ -53,7 +53,9 @@ export function createScenes({ hud, audio, radio, player, zoneOf, checkpoint }) 
       if (!st) return finish(current.next);
       if (st.if && !matches(st.if)) continue;
       if (st.set) Object.assign(flags, st.set);
-      if (st.sound) SOUNDS[st.sound](audio, spot(st.at));
+      if (st.task) objectives.set(st.task, st.at, st.sound);
+      if (st.done) objectives.done(st.done);
+      if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }
       if (st.say) return say(st);

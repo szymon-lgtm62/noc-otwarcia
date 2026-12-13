@@ -6,7 +6,7 @@ import { WALLS } from './legend.js';
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
 export function createEvents({ level, player, audio, camcorder, fx, ui, radio }) {
   const E = T.entrance, S = T.scares, door = level.entrance;
-  const flags = { entrance: door ? 'waiting' : 'done', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0 };
+  const flags = { entrance: door ? 'waiting' : 'done', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
   let t = 0, cues = [];
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
@@ -26,7 +26,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
   // ---------- helpers ----------
   const fwd = () => ({ x: -Math.sin(player.state.yaw), z: -Math.cos(player.state.yaw) });
   const lookingAt = (x, z, cos = 0.8) => { const p = player.state, f = fwd(), dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1; return (f.x * dx + f.z * dz) / d > cos; };
-  const strong = () => { flags.cooldown = S.cooldown[0] + Math.random() * (S.cooldown[1] - S.cooldown[0]); };
+  const strong = () => { flags.cooldown = S.cooldown[0] + Math.random() * (S.cooldown[1] - S.cooldown[0]); flags.scareAt = flags.time; };
   // turning around: more than ~150° within 1.5 s counts as one turn
   let turnAcc = 0, turnWin = 0, lastYaw = null;
 
@@ -66,6 +66,8 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
   return {
     flags,
     zoneOf,
+    // a scare is going on (the entrance scene, or a strong scare a moment ago): guidance keeps quiet
+    get scaring() { return flags.entrance === 'running' || flags.time - flags.scareAt < T.guide.scareQuiet; },
     // Saving: flags of the old scripted moments and which scares already happened
     save: () => ({ flags: JSON.parse(JSON.stringify(flags)), scares: scares.filter((x) => x.done).map((x) => x.id) }),
     load({ flags: f, scares: done }) {
