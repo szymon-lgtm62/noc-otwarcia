@@ -12,6 +12,12 @@
 //   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on
+//   { task: 'id', at: 'spot', sound: 'knock' }   a task at the top of the screen with the arrow to a spot (text in
+//                                           PL.tasks.id); sound = optional guiding sound from the spot every 20 s
+//   { done: 'id' }                          the task is done (usually the first step of the scene at the target)
+//   { walk: 'pietro', to: 'bar' }           someone from the crew walks to a spot (from: 'spot' = appears there first);
+//                                           wait: true = the scene goes on when they arrive
+//   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
 //   { set: { flag: value } }                set a flag
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
 // Triggers (all given parts must be true): enter: 'room', near: 'spot' + distance (m), flag: { … }, after: 'scene id',
@@ -56,6 +62,8 @@ export const RADIO = {
 export const SPOTS = {
   G: { x: 21.5, z: 15.5, y: 1.6 },   // ballroom doors (G on the map)
   bell: { x: 27.5, z: 20.5, y: 1.0 }, // reception desk: the bell and the guestbook
+  stairs: { x: 15.5, z: 17.5 },       // the foot of the stairs in the hall (someone coming down)
+  bar: { x: 6.5, z: 27.5, y: 1.1 },   // in front of the bar counter
 };
 
 export const SCENES = [
@@ -96,5 +104,54 @@ export const SCENES = [
       { if: { heard: false }, say: 'pietro', line: 'again', radio: true },
     ],
     sets: { read_book: true },
+  },
+  // ---------- v0.7 demo: Tomek comes down (only if told to over the radio after the entrance: pietro_down) ----------
+  {
+    id: 'demo_meet', place: 'Hol', trigger: { flag: { pietro_down: true }, enter: 'Hol' },
+    steps: [
+      { walk: 'pietro', from: 'stairs', to: 'bell' },
+      { say: 'pietro', line: 'down', radio: true },
+      { task: 'demo_reception', at: 'bell' },
+    ],
+  },
+  {
+    id: 'demo_bar', place: 'Hol', trigger: { after: 'demo_meet', near: 'bell', distance: 3.5 },
+    steps: [
+      { done: 'demo_reception' },
+      { say: 'pietro', line: 'power' },
+      { walk: 'pietro', to: 'bar', wait: true }, // his steps and his light go away across the hall
+      { wait: 3 },
+      { say: 'pietro', line: 'glasses', radio: true },
+      { choose: [
+        { text: 'back', set: { tomek_back: true }, then: [ // he comes back by himself
+          { say: 'pietro', line: 'coming', radio: true },
+          { task: 'demo_wait', at: 'bell' },
+          { walk: 'pietro', to: 'bell', wait: true },
+          { done: 'demo_wait' },
+          { say: 'pietro', line: 'here' },
+        ] },
+        { text: 'wait', set: { tomek_back: false }, then: [ // the player goes to him, the knocking leads the way
+          { say: 'pietro', line: 'knocking', radio: true },
+          { task: 'demo_bar', at: 'bar', sound: 'knock' },
+        ] },
+      ], radio: true },
+    ],
+  },
+  {
+    id: 'demo_follow', place: 'Bar', trigger: { after: 'demo_bar', flag: { tomek_back: false }, near: 'bar', distance: 3 },
+    steps: [
+      { done: 'demo_bar' },
+      { say: 'pietro', line: 'see' },
+      { follow: 'pietro' },
+      { task: 'demo_back', at: 'bell' },
+    ],
+  },
+  {
+    id: 'demo_end', place: 'Hol', trigger: { after: 'demo_follow', near: 'bell', distance: 3.5 },
+    steps: [
+      { done: 'demo_back' },
+      { say: 'pietro', line: 'stay' },
+      { walk: 'pietro', to: 'bell' }, // stops following, goes to the desk
+    ],
   },
 ];

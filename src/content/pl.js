@@ -10,6 +10,19 @@ export const PL = {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+    // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
+    demo_meet: { down: 'Zszedłem, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
+    demo_bar: {
+      power: 'W barze buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty kręć dalej.',
+      glasses: 'Jestem w barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
+      back: 'Wracaj do recepcji.',
+      wait: 'Czekaj, idę do ciebie.',
+      coming: 'Dobra, wracam. Szklanki zostawiam, niech stróż ma.',
+      here: 'Jestem. Nikogo tam nie było. Tylko te szklanki.',
+      knocking: 'Czekam. Będę pukał w ladę, idź na dźwięk.',
+    },
+    demo_follow: { see: 'Widzisz? Dwie szklanki. Ktoś tu siedział przed nami, pewnie stróż na obchodzie. Chodź, wracamy.' },
+    demo_end: { stay: 'Zostanę przy recepcji. Jakby co, jestem na kanale.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
@@ -49,6 +62,10 @@ export const PL = {
   tasks: {
     shot: (title) => `Nagraj: ${title.charAt(0).toLowerCase()}${title.slice(1)}`,
     shotDone: '✓ UJĘCIE:',
+    demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada po prawej stronie holu. Tomek stoi przy niej z latarką.' },
+    demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z baru. Stań przy recepcji, po prawej stronie holu.' },
+    demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu. Tomek puka w ladę.' },
+    demo_back: { text: 'Wróć z Tomkiem do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. Tomek idzie za tobą.' },
   },
   // Shots of Act I (they come one by one as tasks)
   shots: {
