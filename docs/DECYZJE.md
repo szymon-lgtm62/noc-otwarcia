@@ -2,6 +2,22 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 13.12.2026 (etap v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”: przygotowanie; plan: `ETAP-RADIO-ZADANIA.md`)
+
+**Skład ekipy w hotelu na stałe 1–2–3, role według charakteru:** postać 1 = {BAZA}, postać 2 = {PIWNICA}, postać 3 = {PIĘTRO} (★ `DO-DECYZJI.md` nr 25 A). Dlaczego: wybór ekipy przyjdzie z prologiem (v0.13), a sceny piszemy pod role. Jak cofnąć: mapa ról w `src/content/scenes.js` (`CREW`).
+
+**Robocze imiona: Ewa, Magda, Tomek** ([propozycja], `DO-DECYZJI.md` nr 31). Dlaczego: napisy przy krótkofalówce potrzebują imion; nazwy ról („Realizatorka”) brzmiały jak ze starej ekipy v0.4. Jak cofnąć: `PL.crew` w `src/content/pl.js`.
+
+**Krótkofalówka: „Posłuchaj” i „Odpowiedz” to dwa przyciski po sięgnięciu**; „Odpowiedz” pojawia się tylko przy wiadomości, która czeka na odpowiedź, i można jej użyć bez słuchania. Wiadomość bez odpowiedzi: radio wraca do pasa samo. Sygnał powtarza się co 6 s, ważne wiadomości odzywają się same ([propozycje z GDD 6.3]). Dlaczego: najprostsze odczytanie [ustalonego] „posłuchać albo odpowiedzieć”. Jak cofnąć / stroić: `T.radio` w `tuning.js`, `important` w danych.
+
+**Jedna kolejka kwestii w `radio.js`** (wiadomości radia i wszystkie kwestie scen); scena startuje, gdy nikt nie mówi, a nie gdy kolejka jest pusta. Dlaczego: znany problem nakładania się (`STATUS.md`) bez drugiego systemu. Jak cofnąć: `speak()` w `radio.js`.
+
+**Notes z ujęciami znika, ujęcia Aktu I stają się zadaniami po kolei**; ręczna kamera zostaje. Dlaczego: `PLAN-PRZEBUDOWY.md` rozdz. 2, a Akt I musi dalej dać się przejść. Jak cofnąć: `shots.js`.
+
+**Strzałka tylko, gdy celu nie widać; znika przy celu, w straszakach i scenie wejścia. Podpowiedź „?” po 120 s** ([propozycje z GDD 6.5]). Jak stroić: `T.guide`, `T.hintAfter`.
+
+**Ekipa: sylwetki bez twarzy z latarką bez prawdziwego światła, 2 wywołania rysowania, chodzenie BFS po kafelkach.** Dlaczego: budżet telefonu (bez dodatkowych świateł), „widziani z daleka, w półmroku” ([propozycja], scenariusz rozdz. 6). Jak cofnąć: `crew.js`.
+
 ## 12.12.2026 (etap v0.6.1 „Stabilność”, gałąź etap-v0.6.1; audyt: `AUDYT-STABILNOSC.md`)
 
 **Limit klatek liczy `dt` od ostatniej narysowanej klatki** (`createLimiter` w `src/clock.js`), a rytm limitu trzyma osobno. Stara pętla liczyła ten sam czas dwa razy: gra biegła 1,2–2,5× za szybko i nierówno (audyt A1). Krok gry najwyżej 0,1 s (`T.maxFrameTime`, było 0,05), więc słabszy telefon nie gra w zwolnionym tempie, a powrót z tła to jeden krótki krok. Jak cofnąć: nie cofać; strojenie w `tuning.js`.

@@ -1,6 +1,6 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 13.12.2026. **v0.6.1 „Stabilność” scalone i wdrożone (tag v0.6.1).** Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.
+Ostatnia aktualizacja: 13.12.2026. v0.6.1 „Stabilność” scalone i wdrożone (tag v0.6.1). **v0.7 przygotowane, następny krok: wykonanie cz. 1** (krótkofalówka 2.0 i ekipa: postacie i kwestie; plan: `docs/ETAP-RADIO-ZADANIA.md`).
 
 ## v0.6.1 „Stabilność” (tag v0.6.1, scalone 13.12.2026)
 - Audyt: `docs/AUDYT-STABILNOSC.md`.
@@ -23,7 +23,7 @@ Ostatnia aktualizacja: 13.12.2026. **v0.6.1 „Stabilność” scalone i wdrożo
 ## Gdzie jesteśmy
 - **Kod:** v0.6.1 („Stabilność”, na A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Plan A2: `ETAP-SCENY.md`.
+- **Następny etap: v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”**: plan `ETAP-RADIO-ZADANIA.md` (3 części: radio / zadania i prowadzenie / ekipa i demo). Plan A2: `ETAP-SCENY.md`.
 
 ## Co zrobiło A2
 - `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
@@ -69,6 +69,7 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
+- **v0.7:** robocze imiona ekipy **Ewa, Magda, Tomek** (`DO-DECYZJI.md` nr 31). Do zmiany jedną linijką w `pl.js`.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej

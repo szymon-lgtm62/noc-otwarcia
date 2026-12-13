@@ -67,7 +67,8 @@ Przy innym składzie: [otwarte] (`DO-DECYZJI.md`). Gdy w składzie nie ma postac
 - **Dziecko [propozycja]:** ok. 6–7 lat. Lalki „interesują się” dzieckiem: zwracają się w jego stronę, a ono mówi, że „chcą się z nim bawić”. **Dziecku nigdy nie dzieje się krzywda na ekranie.** Może prowadzić gracza („widzi inne dzieci”). [propozycja] Raz w grze płacz jest prawdziwy: to płacze to dziecko.
 - **Rola domyślna:** {BAZA}.
 - **Rzecz po zniknięciu [propozycja]:** jej szalik, który dziecko trzyma.
-- **Otwarte:** imię; płeć i imię dziecka; los dziecka w finale (`DO-DECYZJI.md`).
+- **Imię [propozycja]:** roboczo **Ewa** (rocznik ok. 1967; `DO-DECYZJI.md` nr 31).
+- **Otwarte:** imię (do akceptacji); płeć i imię dziecka; los dziecka w finale (`DO-DECYZJI.md`).
 
 ## Postać 2: była uzależniona dziewczyna [ustalone]
 
@@ -78,7 +79,8 @@ Przy innym składzie: [otwarte] (`DO-DECYZJI.md`). Gdy w składzie nie ma postac
 - **Łuk [propozycja]:** **psychologiczny horror.** Gdy zaczyna widzieć dziwne rzeczy, nie wie, czy to hotel, czy nawrót. Inni też jej nie wierzą („znowu coś brałaś?”). Gracz wybiera, czy jej uwierzyć. W trakcie gry odkrywa, że jednak ma coś do stracenia (np. dziecko postaci 1, ekipę).
 - **Rola domyślna:** {PIWNICA}.
 - **Rzecz po zniknięciu [propozycja]:** żeton trzeźwości („1 rok”).
-- **Otwarte:** imię; jak znika (`DO-DECYZJI.md`).
+- **Imię [propozycja]:** roboczo **Magda** (rocznik ok. 1974; `DO-DECYZJI.md` nr 31).
+- **Otwarte:** imię (do akceptacji); jak znika (`DO-DECYZJI.md`).
 
 ## Postać 3: mężczyzna zbierający na leczenie matki [ustalone]
 
@@ -88,7 +90,8 @@ Przy innym składzie: [otwarte] (`DO-DECYZJI.md`). Gdy w składzie nie ma postac
 - **Szczegóły [propozycja]:** dzwoni do szpitala z budki przed hotelem albo mówi o rachunkach.
 - **Rola domyślna:** {PIĘTRO}.
 - **Rzecz po zniknięciu [propozycja]:** różaniec albo kartka z kwotą do zapłacenia.
-- **Otwarte:** imię; czy to matka, czy inna bliska osoba.
+- **Imię [propozycja]:** roboczo **Tomek** (rocznik ok. 1971; `DO-DECYZJI.md` nr 31).
+- **Otwarte:** imię (do akceptacji); czy to matka, czy inna bliska osoba.
 
 ## Postacie 4–7 [otwarte]
 

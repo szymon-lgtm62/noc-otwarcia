@@ -178,3 +178,9 @@ Rekomendacja: A.
 - **A.** ★ Ok. 21:00 (biuro o 16:00, droga, zmrok).
 - **B.** Tuż przed północą.
 Rekomendacja: A.
+
+### 31. Imiona postaci 1–3
+Robocze imiona są potrzebne już w v0.7 (napisy „Imię: tekst” przy krótkofalówce). Zmiana to jedna linijka w `src/content/pl.js` (`PL.crew`).
+- **A.** ★ **Ewa** (postać 1, matka, rocznik ok. 1967), **Magda** (postać 2, ok. 1974), **Tomek** (postać 3, ok. 1971). Zwykłe imiona tamtych roczników, różne w brzmieniu i na pierwszą literę.
+- **B.** Inne imiona od Szymona i Darii.
+Rekomendacja: A (do czasu nagrań głosu można zmienić bez kosztów).
