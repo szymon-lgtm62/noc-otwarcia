@@ -24,6 +24,8 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Zakończenie Aktu I jest zapisywane**; kaseta pokazuje się w menu jako „koniec Aktu I”, a po wczytaniu można chodzić dalej bez ponownego zakończenia. Dlaczego: wcześniej wczytana kaseta kończyła się znowu po kilku sekundach.
 
+**13.12.2026: czarny ekran po utracie obrazu mówi „Obraz zgasł. Gra jest zapisana. Dotknij, żeby wrócić”** (było „Dotknij, aby wznowić”; audyt, „Inne ważne”: czytelność). Dlaczego: gracz ma wiedzieć, że nic nie stracił, zanim stuknie. Jak cofnąć: `lost` w `src/content/pl.js`.
+
 **13.12.2026: 📻 i 📓 reagują po podniesieniu palca na przycisku, jak ❚❚** (audyt, „Inne ważne”: sterowanie). Dlaczego: leżą w strefie rozglądania prawego kciuka; muśnięcie w przejściu otwierało notes albo powtarzało komunikat. Przyciski kamery (wizjer, REC, noktowizja) zostają „na dotknięcie”, bo są niżej i mają działać od razu. Jak cofnąć: pętla górnych przycisków w `src/input.js`.
 
 **13.12.2026: obręcz joysticka idzie za kciukiem**, gdy ten odjedzie dalej niż 1,15 × próg biegu (audyt, „Inne ważne”: sterowanie). Dlaczego: kciuk, który przy długim marszu powoli odpływa, musiał potem wracać daleko, żeby przejść z biegu w chód. Teraz powrót do chodu to zawsze krótki ruch. Jak cofnąć / stroić: `joyFollow` w `src/tuning.js` (duża liczba, np. 99 = obręcz stoi).

@@ -728,7 +728,7 @@ await phone.evaluate(() => window.__game.action('notes'));
   });
   await p2.waitForFunction(() => !document.getElementById('lost').hidden);
   const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
-  ok(lostR.state === 'lost' && lostR.text === 'Dotknij, aby wznowić', `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
+  ok(lostR.state === 'lost' && lostR.text === PL.lost, `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
   await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
   await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
   await p2.waitForFunction(() => window.__game?.ready);
