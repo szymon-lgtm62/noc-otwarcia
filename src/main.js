@@ -15,6 +15,7 @@ import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
 import { createObjectives } from './objectives.js';
+import { createCrew } from './crew.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
@@ -59,18 +60,19 @@ const events = createEvents({
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 const objectives = createObjectives({ camera, player, audio, hud, shots, events });
-const scenes = createScenes({ hud, audio, radio, player, objectives, zoneOf: events.zoneOf, checkpoint: () => autosave() });
+const crew = createCrew({ scene, level, player, audio });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 4; a module
-// missing from an older cassette, like tasks, starts as new)
+// missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save(), tasks: objectives.save() };
+  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
 }
 function restore(d) {
   player.load(d.player);
@@ -80,6 +82,7 @@ function restore(d) {
   events.load(d.events);
   radio.load(d.radio);
   objectives.load(d.tasks);
+  crew.load(d.crew);
   level.load(d.level);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
@@ -252,6 +255,7 @@ function update(dt, inp) {
   scenes.update();
   shots.update(dt);
   objectives.update(dt);
+  crew.update(dt);
   audio.update(dt);
 
   const p = player.state;

@@ -16,7 +16,7 @@ export const SOUNDS = {
   knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
 };
 
-export function createScenes({ hud, audio, radio, player, objectives, zoneOf, checkpoint }) {
+export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
   const done = new Set(), flags = {};
@@ -55,11 +55,18 @@ export function createScenes({ hud, audio, radio, player, objectives, zoneOf, ch
       if (st.set) Object.assign(flags, st.set);
       if (st.task) objectives.set(st.task, st.at, st.sound);
       if (st.done) objectives.done(st.done);
+      if (st.follow) crew.follow(st.follow);
+      if (st.stay) crew.stay(st.stay);
+      if (st.walk) { // wait: true = the scene goes on when they arrive
+        const sc = current;
+        crew.walk(st.walk, st.to, st.from, st.wait ? () => current === sc && run() : null);
+        if (st.wait) return;
+      }
       if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }
       if (st.say) return say(st);
-      if (st.wait) return later(st.wait, run);
+      if (st.wait && !st.walk) return later(st.wait, run);
       if (st.choose) { choice = st.choose; shown = null; hud.choices(api.choice, st.radio); return; }
     }
   }

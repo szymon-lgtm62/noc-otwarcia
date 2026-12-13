@@ -199,7 +199,8 @@ export function createDebug(game) {
       const r = game.radio, sc = game.scenes;
       for (let i = 0; i < 600 && (r.busy || sc.busy || r.ask); i++) {
         if (sc.choice) sc.choose(0);
-        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask) r.choose(r.ask === 'replies' || r.ask === 'listen' ? 0 : 1);
+        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask === 'replies') r.choose(2) || r.choose(1); // the last answer (after the entrance: Tomek stays upstairs, no demo)
+        else if (r.ask) r.choose(r.ask === 'listen' ? 0 : 1);
         this.tick(0.5);
       }
       if (r.held) r.reach();
@@ -211,6 +212,12 @@ export function createDebug(game) {
       return t && { ...t, arrow: a.hidden ? null : { angle: +a.dataset.angle, side: a.className }, hint: !document.getElementById('btn-hint').hidden };
     },
     setTask: (id, at, sound) => game.objectives.set(id, at, sound),
+    get crew() { return game.crew.list; },
+    crewWalk: (role, to, from) => game.crew.walk(role, to, from),
+    crewFollow: (role) => game.crew.follow(role),
+    crewStay: (role) => game.crew.stay(role),
+    crewHide: (role) => game.crew.hide(role),
+    mapAt: (x, z) => level.at(x, z),
     doneTask: (id) => game.objectives.done(id),
     scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
