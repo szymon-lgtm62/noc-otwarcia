@@ -24,6 +24,8 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Zakończenie Aktu I jest zapisywane**; kaseta pokazuje się w menu jako „koniec Aktu I”, a po wczytaniu można chodzić dalej bez ponownego zakończenia. Dlaczego: wcześniej wczytana kaseta kończyła się znowu po kilku sekundach.
 
+**13.12.2026: obręcz joysticka idzie za kciukiem**, gdy ten odjedzie dalej niż 1,15 × próg biegu (audyt, „Inne ważne”: sterowanie). Dlaczego: kciuk, który przy długim marszu powoli odpływa, musiał potem wracać daleko, żeby przejść z biegu w chód. Teraz powrót do chodu to zawsze krótki ruch. Jak cofnąć / stroić: `joyFollow` w `src/tuning.js` (duża liczba, np. 99 = obręcz stoi).
+
 **13.12.2026: dziennik zdarzeń w `localStorage` (50 wpisów, `src/log.js`).** Powtórzony ten sam wpis tylko zwiększa licznik (×38), więc błąd w każdej klatce albo zapis co 30 s nie zapycha dziennika. Najdłuższa klatka: wpis tylko przy nowym rekordzie powyżej 300 ms (kilka wpisów na sesję). Raport zawiera userAgent i rozmiar ekranu, nic więcej. Jak cofnąć: `log.js`, wywołania `log(...)` w `main.js`.
 
 **13.12.2026: test wytrzymałości jako osobna komenda `npm run soak`**, nie część `npm run check` (trwa ~4 min; `check` zostaje krótkie). Asercje: geometrie +2, tekstury +1, zadania zegara +10, połączenia dźwięku +40 ponad stan z 3. minuty. Połączenia dźwięku liczy test sam (podmienia `connect`/`disconnect` w przeglądarce), bo Web Audio nie mówi, ile węzłów żyje. Jak cofnąć: usunąć `scripts/soak.js` i wpis w `package.json`.

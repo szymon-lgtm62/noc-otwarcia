@@ -38,11 +38,17 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     if (joy && e.pointerId === joy.id) {
       joy.dx = e.clientX - joy.x0;
       joy.dy = e.clientY - joy.y0;
-      const d = Math.hypot(joy.dx, joy.dy), max = T.joyRadius * T.joyRunAt * 1.1, k = d > max ? max / d : 1;
+      let d = Math.hypot(joy.dx, joy.dy);
+      const max = T.joyRadius * T.joyRunAt * T.joyFollow;
+      if (d > max) { // the ring follows a thumb that drifted far out: coming back to walk is a short move, not a long one
+        joy.x0 += joy.dx * (1 - max / d); joy.y0 += joy.dy * (1 - max / d);
+        joy.dx = e.clientX - joy.x0; joy.dy = e.clientY - joy.y0; d = max;
+        base.style.left = joy.x0 + 'px'; base.style.top = joy.y0 + 'px';
+      }
       // run switches on far out and off only well inside: a thumb resting on the edge does not flicker walk/run
       if (d > T.joyRadius * T.joyRunAt) joy.run = true;
       else if (d < T.joyRadius * T.joyWalkAt) joy.run = false;
-      knob.style.transform = `translate(${joy.dx * k}px,${joy.dy * k}px)`;
+      knob.style.transform = `translate(${joy.dx}px,${joy.dy}px)`;
       base.className = joy.run ? 'run' : '';
     } else if (look && e.pointerId === look.id) {
       lookX += (e.clientX - look.x) * T.touchLook * settings.sensitivity;

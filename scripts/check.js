@@ -253,10 +253,12 @@ await phone.evaluate(() => window.__game.pause(true)); // tests step the game th
     const runAt = (x) => { ev('pointermove', x); return base.className === 'run'; };
     ev('pointerdown', 150);
     const out = { push: runAt(150 + 55), far: runAt(150 + 95), edge: runAt(150 + 75), back: runAt(150 + 50) };
+    // a thumb that drifted far out drags the ring along: a short move back (50 px) is walking again
+    out.drift = runAt(450); out.shortBack = runAt(400);
     ev('pointerup', 150);
     return out;
   });
-  ok(!r.push && r.far && r.edge && !r.back, `run starts only far out (${T.joyRunAt} × joystick) and stops only well inside (${T.joyWalkAt} ×): ${JSON.stringify(r)}`);
+  ok(!r.push && r.far && r.edge && !r.back && r.drift && !r.shortBack, `run starts only far out (${T.joyRunAt} × joystick) and stops only well inside (${T.joyWalkAt} ×), the ring follows a far thumb: ${JSON.stringify(r)}`);
 }
 
 {

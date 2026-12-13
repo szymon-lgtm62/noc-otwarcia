@@ -26,6 +26,7 @@ export const T = {
   joyRunAt: 1.6,          // drag farther than 1.6 × joystick size = run (the ring turns orange)
   edgeGuard: 20,          // screen pixels at the left and right edge where a touch starts nothing (system "back" swipe)
   joyWalkAt: 1.1,        // ...and back to walking only when the thumb comes back inside 1.1 × joystick size
+  joyFollow: 1.15,       // thumb farther than joyRunAt × 1.15 drags the joystick ring along (still running)
 
   // Light and fog
   flashlight: {
