@@ -23,7 +23,7 @@ Raport z panelu debug (wklej całość):
 Gra sama zapisuje w telefonie dziennik ostatnich 50 zdarzeń: błędy, utraty obrazu, przeładowania strony (z powodem), zapisy, pauzy gestem „wstecz”, wyjścia z gry, najdłuższe przycięcia. Dziennik zostaje też po zamknięciu karty.
 
 1. Kiedy coś pójdzie źle (przycięcie, czarny ekran, gra wróciła do menu), **nie czyść danych przeglądarki**. Otwórz grę jeszcze raz.
-2. Stuknij **3 razy szybko w lewy górny róg** ekranu (w grze albo w menu). Otworzy się zielony panel.
+2. Wejdź do gry („▶ KONTYNUUJ” albo dowolna kaseta) i stuknij **3 razy szybko w lewy górny róg** ekranu. Otworzy się zielony panel. (W menu panel się nie otwiera; dziennik czeka.)
 3. Zakładka **„Dziennik”** pokazuje wpisy z godziną. Pierwsze linie panelu: FPS średni i najgorszy z ostatnich 10 s, wywołania rysowania i pamięć (geometrie, tekstury, zadania zegara).
 4. Stuknij **„Kopiuj raport”**. Gdy pojawi się „Skopiowano ✓”, wklej tekst do PLAYTEST.md albo prosto do rozmowy z Claude'em, z jednym zdaniem: co działo się w grze, kiedy pojawił się problem.
 5. Jeśli zamiast tego pojawi się „Zaznacz i skopiuj ręcznie”: raport jest zaznaczony w zakładce „Dziennik”; przytrzymaj palec na tekście i wybierz „Kopiuj”.
