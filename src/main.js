@@ -17,9 +17,10 @@ import { createShots } from './shots.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
-import { logError } from './log.js';
+import { log, logError, startLog, noteFrame, perf } from './log.js';
 import groundMap from './levels/ground.txt?raw';
 
+startLog(playingSlot());
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
 
 const scene = new THREE.Scene();
@@ -46,7 +47,7 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => location.reload(), onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 const radio = createRadio({ audio, hud, settings });
 let shots = null;
@@ -89,11 +90,17 @@ function autosave() {
     const d = snapshot(), clock = d.cam.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
     writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main, ended: !!events.flags.ended });
+    log('save', `kaseta ${game.slot}`);
     return true;
-  } catch (e) { console.warn('Save failed', e); return false; }
+  } catch (e) { logError('save', e); return false; }
 }
 // Leaving the page (app switch, call, lock screen, home swipe): save and pause; the phone may throw the tab away
-document.addEventListener('visibilitychange', () => { if (document.hidden) { autosave(); pauseGame(); } });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  log('hide', `strona ukryta (${game.state}) · najdłuższa klatka ${Math.round(perf.longest)} ms`);
+  autosave();
+  pauseGame();
+});
 addEventListener('pagehide', () => autosave());
 
 let debug = null;
@@ -121,6 +128,7 @@ document.addEventListener('pointerlockchange', () => { if (!document.pointerLock
 const trapBack = () => { try { if (!history.state?.noc) history.pushState({ noc: 1 }, ''); } catch {} };
 addEventListener('popstate', () => {
   if (game.state !== 'play' && game.state !== 'paused') return; // in the menu "back" works as usual
+  log('back', 'gest wstecz: pauza zamiast wyjścia');
   trapBack();
   pauseGame();
 });
@@ -161,6 +169,7 @@ lost.textContent = PL.lost;
 let beforeLost = 'menu';
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault(); // tells the browser we want the context back
+  log('webgl', `utrata kontekstu (${game.state})`);
   autosave();
   if (game.state !== 'lost') beforeLost = game.state;
   game.state = 'lost';
@@ -169,13 +178,14 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
   lost.hidden = false;
 });
 renderer.domElement.addEventListener('webglcontextrestored', () => {
+  log('webgl', 'kontekst odzyskany');
   if (game.state !== 'lost') return;
   lost.hidden = true;
   if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; audio.pause(false); return; }
   game.state = 'play';
   pauseGame(); // the player picks the game back up with "Wznów"
 });
-lost.addEventListener('click', () => location.reload());
+lost.addEventListener('click', () => { log('reload', 'utrata obrazu: stuknięcie przed jego powrotem'); location.reload(); });
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
@@ -184,7 +194,7 @@ function pauseGame() {
   hud.showPause();
 }
 function resume() { game.state = 'play'; audio.pause(false); }
-function quit() { autosave(); setPlaying(null); location.reload(); } // a deliberate exit: no "Kontynuuj"
+function quit() { autosave(); setPlaying(null); log('reload', 'menu główne'); location.reload(); } // a deliberate exit: no "Kontynuuj"
 function ending() {
   autosave(); // events set flags.ended first: the cassette loads as finished and does not end again
   setPlaying(null);
@@ -245,7 +255,7 @@ function rewind() {
 }
 // A cassette from an older version or a damaged one must not break the game halfway through
 function safeRestore(d) {
-  try { restore(d); return true; } catch (e) { console.warn('Save could not be loaded', e); return false; }
+  try { restore(d); return true; } catch (e) { log('error', `wczytanie kasety: ${e?.message || e}`); console.warn('Save could not be loaded', e); return false; }
 }
 
 const rotateQuery = matchMedia('(orientation: portrait) and (pointer: coarse)'); // same as #rotate in index.html
@@ -258,7 +268,9 @@ renderer.setAnimationLoop((t) => {
   const dt = limiter(t, game.fpsCap);
   if (dt === null) return; // too early: skip this screen refresh
   const inp = input.read();
-  if (game.state !== 'play' || rotateQuery.matches) return; // menus / rotate screen: game paused
+  const playing = game.state === 'play' && !rotateQuery.matches;
+  noteFrame(playing ? t : 0); // longest frame for the log
+  if (!playing) return; // menus / rotate screen: game paused
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }

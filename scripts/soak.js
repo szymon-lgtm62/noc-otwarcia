@@ -1,0 +1,122 @@
+// npm run soak: 20 minutes of play at fast-forward on an emulated phone (844×390, touch), then asserts that
+// nothing grows: GPU geometries and textures, game-clock jobs, audio connections; no console errors; < 100 draw calls.
+// Route each "minute": walk every room of the ground floor, the demo scenes, pause/resume, save/load,
+// into the ballroom and out. Browser: CHROME_PATH or Chromium from `npx playwright-core install chromium`.
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+
+const MINUTES = +(process.env.SOAK_MINUTES || 20);
+const server = await preview({ preview: { port: 4174 } });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined,
+  channel: process.env.CHROME_PATH ? undefined : 'chromium',
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+// Count live audio connections (node → node); finished one-shot sounds must unhook themselves
+await context.addInitScript(() => {
+  const outs = new Map(), C = AudioNode.prototype.connect, D = AudioNode.prototype.disconnect;
+  AudioNode.prototype.connect = function (dst, ...a) {
+    if (dst instanceof AudioNode) (outs.get(this) || outs.set(this, new Set()).get(this)).add(dst);
+    return C.call(this, dst, ...a);
+  };
+  AudioNode.prototype.disconnect = function (dst) {
+    if (dst instanceof AudioNode) outs.get(this)?.delete(dst);
+    else if (!arguments.length) outs.delete(this);
+    return D.apply(this, arguments);
+  };
+  window.__audioLinks = () => { let n = 0; for (const s of outs.values()) n += s.size; return n; };
+  // which kinds of connections are alive (to find a leak): "GainNode→ConvolverNode": 12, ...
+  window.__audioKinds = () => { const k = {}; for (const [a, set] of outs) for (const b of set) { const n = a.constructor.name + '→' + b.constructor.name; k[n] = (k[n] || 0) + 1; } return k; };
+});
+const page = await context.newPage();
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(server.resolvedUrls.local[0] + '?debug');
+await page.waitForFunction(() => window.__game?.ready, null, { timeout: 30000 });
+await page.evaluate(() => window.__game.debugPanel(false));
+for (const sel of ['#menu button:text-is("▶ NOWA TAŚMA")', '[data-slot="1"]', '#menu button:text-is("▶ GRAJ")']) await page.tap(sel);
+await page.waitForFunction(() => window.__game.state === 'play');
+// count game time actually played (every game step goes through tick)
+await page.evaluate(() => { const G = window.__game, t = G.tick; window.__played = 0; G.tick = (s, i) => { window.__played += s; return t(s, i); }; });
+
+const frames = (n) => page.evaluate((n) => new Promise((done) => { const f = () => (--n ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }), n);
+let maxCalls = 0;
+const look = async () => { await frames(3); maxCalls = Math.max(maxCalls, await page.evaluate(() => window.__game.stats().calls)); };
+
+const samples = [];
+let scenesRun = 0, ballroomVisits = 0;
+const t0 = Date.now();
+for (let minute = 0; minute < MINUTES; minute++) {
+  await page.evaluate((minute) => {
+    const G = window.__game;
+    G.pause(true); // the test drives the game clock itself (60 steps/s), the loop keeps drawing
+    G.setClock(21, 40 + (minute % 10)); // the night never reaches its ending during the soak
+    G.cooldown = 0; // scares may fire again
+    for (const r of G.level.rooms) { // walk around every room: forward, turn, run sideways
+      G.teleport(r.x, r.z, minute + r.x);
+      G.tick(2, { moveY: 1, lookX: 0.03 });
+      G.tick(1.5, { moveX: 1, run: true });
+    }
+  }, minute);
+  await look();
+  // demo scenes (the entrance first, then "Też to słyszysz?" with either answer, the guestbook at the desk)
+  scenesRun += await page.evaluate((minute) => {
+    const G = window.__game;
+    if (G.flags.entrance === 'waiting') G.setFlag('entrance', true);
+    G.startScene(minute % 3 === 2 ? 'guestbook' : 'hear');
+    for (let i = 0; i < 60 && !G.choice && G.scene; i++) G.tick(0.25);
+    if (G.choice) G.choose(minute % 2);
+    const ran = !!G.scene || G.scenesDone.length > 0;
+    G.tick(12);
+    return ran ? 1 : 0;
+  }, minute);
+  // ballroom in and out
+  ballroomVisits += await page.evaluate(() => { const G = window.__game, b = G.level.rooms.find((r) => /balow/i.test(r.name)); G.teleport(b.x, b.z, 0); G.tick(3, { moveY: 1 }); const inside = G.zone(G.pos().x, G.pos().z) === b.name; G.teleport(21.5, 24.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
+  await look();
+  // pause and resume with real taps, save and load
+  await page.evaluate(() => { window.__game.pause(false); window.__game.action('pause'); });
+  await page.tap('#pause [data-go="resume"]');
+  await page.evaluate(() => { const G = window.__game; G.pause(true); G.save(1); G.tick(5, { moveY: 1 }); G.load(1); G.tick(10); });
+  await look();
+  // fast-forward schedules a minute of footsteps at once: let the sounds in flight end (real time), keep the lowest count
+  const audio = await page.evaluate(async () => {
+    let low = window.__audioLinks();
+    for (let i = 0, still = 0; i < 50 && still < 6; i++) { // until nothing changes for 3 s (the waltz lasts 15 s), at most 25 s
+      await new Promise((r) => setTimeout(r, 500));
+      const n = window.__audioLinks();
+      still = n === low ? still + 1 : 0;
+      low = Math.min(low, n);
+    }
+    return low;
+  });
+  const s = await page.evaluate((audio) => ({ ...window.__game.stats(), audio, state: window.__game.state }), audio);
+  samples.push(s);
+  if (process.env.SOAK_DEBUG && (minute === 2 || minute === MINUTES - 1)) console.log('     kinds:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
+  console.log(`     minute ${minute + 1}/${MINUTES}: geometries ${s.geometries}, textures ${s.textures}, clock jobs ${s.jobs}, audio links ${s.audio}, draw calls ${s.calls} (${s.state})`);
+}
+await page.evaluate(() => window.__game.pause(false));
+await frames(10);
+
+let failures = 0;
+const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failures++; };
+const warm = samples[Math.min(2, samples.length - 1)], end = samples[samples.length - 1];
+const most = (k) => Math.max(...samples.slice(2).map((s) => s[k]));
+ok(most('geometries') <= warm.geometries + 2 && end.geometries <= warm.geometries + 2, `geometries do not grow (${warm.geometries} → ${end.geometries}, at most ${most('geometries')})`);
+ok(most('textures') <= warm.textures + 1, `textures do not grow (${warm.textures} → ${end.textures})`);
+ok(most('jobs') <= warm.jobs + 10, `game-clock jobs do not pile up (${warm.jobs} → ${end.jobs}, at most ${most('jobs')})`);
+if (most('audio') > warm.audio + 40 || process.env.SOAK_DEBUG) console.log('     live audio connections:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
+ok(most('audio') <= warm.audio + 40, `audio connections do not pile up (${warm.audio} → ${end.audio}, at most ${most('audio')})`);
+ok(maxCalls < 100, `draw calls below 100 (max ${maxCalls})`);
+ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time');
+const played = await page.evaluate(() => window.__played);
+ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
+ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: a demo scene ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(!errors.length, `no console errors${errors.length ? ' — ' + [...new Set(errors)].slice(0, 5).join(' | ') : ''}`);
+console.log(`     ${MINUTES} min of play in ${Math.round((Date.now() - t0) / 1000)} s real time`);
+
+await browser.close();
+server.httpServer.close();
+console.log(failures ? `\n${failures} soak check(s) FAILED` : '\nSoak passed');
+process.exit(failures ? 1 : 0);

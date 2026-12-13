@@ -26,7 +26,18 @@ export function createAudio(camera, scene) {
   };
   const gain = (v = 1) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const osc = (type, freq) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; return o; };
-  const chain = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); return n[n.length - 1]; };
+  // Connect nodes in a row. A one-shot sound (the row starts with a source that ends) unhooks itself when it ends,
+  // so phones can free it (iPhone keeps finished nodes in the audio graph otherwise). The last node may be
+  // shared (a bus) and stays; play() unhooks it when it is the sound's own output.
+  const chain = (...n) => {
+    for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]);
+    const last = n[n.length - 1];
+    if (typeof n[0].start === 'function') {
+      n[0].addEventListener('ended', () => n.slice(0, -1).forEach((x) => x.disconnect()));
+      last.oneShot = n[0];
+    }
+    return last;
+  };
   // Percussive envelope on a gain node
   const env = (g, t, attack, peak, decay) => {
     g.gain.setValueAtTime(0.0001, t);
@@ -60,10 +71,15 @@ export function createAudio(camera, scene) {
     p.positionX.setValueAtTime(pos.x, t); p.positionY.setValueAtTime(pos.y ?? 1.2, t); p.positionZ.setValueAtTime(pos.z, t);
     return spot;
   };
+  // Returns unplug(): it runs by itself when a one-shot sound ends; music and other buses call it themselves
   function play(node, pos, wet = 0.3, spot) {
     if (pos) node.connect((spot || place(pool[poolIndex++ % pool.length], pos)).getOutput());
     else node.connect(out);
-    if (wet) chain(node, gain(wet), reverb);
+    const w = wet ? gain(wet) : null;
+    if (w) chain(node, w, reverb);
+    const unplug = () => { node.disconnect(); w?.disconnect(); };
+    node.oneShot?.addEventListener('ended', unplug);
+    return unplug;
   }
   // Anchor before a ramp (older WebKit ramps from time 0 otherwise)
   const ramp = (param, v, t, exp) => { param.setValueAtTime(param.value, now()); exp ? param.exponentialRampToValueAtTime(v, t) : param.linearRampToValueAtTime(v, t); };
@@ -167,9 +183,9 @@ export function createAudio(camera, scene) {
   }
   function music(pos, seconds) {
     const t0 = now() + 0.1, beat = 0.56, bus = gain(0);
-    const band = chain(bus, filter('highpass', 300), filter('lowpass', 2000));
+    const hp = filter('highpass', 300), band = chain(bus, hp, filter('lowpass', 2000));
     const spot = place(makeSpot(), pos);
-    play(band, pos, 0.6, spot);
+    const unplug = play(band, pos, 0.6, spot);
     bus.gain.setValueAtTime(0, t0);
     bus.gain.linearRampToValueAtTime(0.55, t0 + 2.5);
     bus.gain.setValueAtTime(0.55, t0 + seconds - 3);
@@ -194,7 +210,7 @@ export function createAudio(camera, scene) {
     crs.start(t0);
     crs.stop(t0 + seconds);
     // clean up on the audio clock (it stands still in the pause), not on a real-time timer that would cut the music off
-    crs.onended = () => { band.disconnect(); spot.disconnect(); scene.remove(spot); };
+    crs.onended = () => { unplug(); [bus, hp, spot.panner, spot.gain].forEach((n) => n.disconnect()); scene.remove(spot); }; // spot.gain feeds the listener
   }
 
   // Music box (start screen): high, slightly out-of-tune tines
@@ -223,7 +239,8 @@ export function createAudio(camera, scene) {
     spot.setRefDistance(2);
     const muffle = filter('lowpass', 2200); // it's behind a wall
     muffle.connect(spot.getOutput());
-    chain(muffle, gain(0.3), reverb);
+    const wet = gain(0.3);
+    chain(muffle, wet, reverb);
     for (let t = t0 + 0.2; t < t0 + seconds;) {
       const len = rnd(0.25, 0.55), n = noise(false), bp = filter('bandpass', rnd(1800, 3200), 2.5), g = gain(0);
       bp.frequency.setValueAtTime(bp.frequency.value, t);
@@ -240,17 +257,18 @@ export function createAudio(camera, scene) {
       rough.stop(t + len);
       t += len + rnd(0.08, 0.35);
     }
-    movers.push({ spot, from, to, t0, seconds, nodes: [muffle] });
+    movers.push({ spot, from, to, t0, seconds, nodes: [muffle, wet, spot.panner, spot.gain] }); // spot.gain feeds the listener
   }
 
   // Reception bell: bright inharmonic partials, long ring
   function bell(pos) {
     const t = now(), bus = gain(0.5), spot = place(pool[poolIndex++ % pool.length], pos);
-    play(bus, pos, 0.6, spot);
+    const unplug = play(bus, pos, 0.6, spot);
     for (const [m, v, d] of [[1, 0.5, 2.6], [2.76, 0.25, 1.4], [5.4, 0.12, 0.7], [8.9, 0.05, 0.3]]) {
       const o = osc('sine', 2100 * m), g = gain(0);
       env(g, t, 0.002, v, d);
       chain(o, g, bus);
+      if (m === 1) o.addEventListener('ended', unplug); // the longest partial: then the bell is done
       o.start(t);
       o.stop(t + d + 0.1);
     }
@@ -381,7 +399,7 @@ export function createAudio(camera, scene) {
       // moving sound sources
       for (let i = movers.length - 1; i >= 0; i--) {
         const m = movers[i], k = (now() - m.t0) / m.seconds;
-        if (k > 1.2) { m.nodes.forEach((n) => n.disconnect()); m.spot.disconnect(); scene.remove(m.spot); movers.splice(i, 1); continue; }
+        if (k > 1.2) { m.nodes.forEach((n) => n.disconnect()); scene.remove(m.spot); movers.splice(i, 1); continue; }
         const f = Math.min(Math.max(k, 0), 1);
         place(m.spot, { x: m.from.x + (m.to.x - m.from.x) * f, y: 1.1, z: m.from.z + (m.to.z - m.from.z) * f });
       }

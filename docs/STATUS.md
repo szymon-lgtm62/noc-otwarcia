@@ -1,10 +1,21 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 11.12.2026. A2 „Silnik scenek” scalone (tag v0.6). **Następny krok: v0.7, krótkofalówka, zadania, prowadzenie, ekipa.**
+Ostatnia aktualizacja: 13.12.2026. v0.6.1 „Stabilność” gotowe na gałęzi `etap-v0.6.1` (wypchnięte, nie scalone). v0.6 wdrożone. **Następny krok: scalenie v0.6.1, potem v0.7, krótkofalówka, zadania, prowadzenie, ekipa.**
 
-## v0.6.1 „Stabilność” (gałąź `etap-v0.6.1`, w toku, nie scalona)
+## v0.6.1 „Stabilność” (gałąź `etap-v0.6.1`, gotowe, nie scalone)
 - Audyt: `docs/AUDYT-STABILNOSC.md`.
 - **v0.6.1: ruch naprawiony.** Limit klatek nie liczy już czasu podwójnie (gra biegła 1,2–2,5× za szybko i nierówno); chód 1,2 m/s, bieg dalej na joysticku (1,6 × promień) z histerezą i płynnym przejściem. Test w `check.js` symuluje ekrany 60/90/120/144 Hz.
+- **Mniej wyrzucania z gry:** zapis co 30 s i przy wyjściu z karty, „▶ KONTYNUUJ”, gest „wstecz” i obrót do pionu pauzują, utrata obrazu bez przeładowania, błąd w jednej klatce nie zatrzymuje gry (szczegóły w `DECYZJE.md`).
+- **Diagnostyka:** dziennik zdarzeń (`src/log.js`, 50 wpisów w `localStorage`): błędy JS, utraty WebGL, przeładowania z powodem, zapisy, pauzy „wstecz”, ukrycie strony, każda nowa najdłuższa klatka powyżej 300 ms, przeglądarka i ekran. Panel debug: zakładka „Dziennik”, FPS średni i najgorszy z 10 s, pamięć GPU, „Kopiuj raport”. Instrukcja dla Szymona w `PLAYTEST.md`.
+- **Test wytrzymałości `npm run soak`:** 20 minut gry (ok. 26 min czasu gry w ~4 min) na emulowanym telefonie: wszystkie pomieszczenia parteru, sceny demo z wyborami, pauza prawdziwym stuknięciem, zapis i wczytanie, wejście i wyjście z sali balowej. Wynik: geometrie 12, tekstury 5, zadania zegara 0–1, połączenia dźwięku 28–35 przez całe 20 minut, najwyżej 12 wywołań rysowania, konsola czysta. `SOAK_MINUTES=3 npm run soak` = szybka wersja.
+- **Naprawiony wyciek dźwięku** (znaleziony przez test): każdy krok, trzask i dzwonek zostawiał w grafie audio podłączone węzły (~750 połączeń na minutę gry); na iPhonie to rosnąca pamięć i trzaski po kilkunastu minutach. Teraz dźwięk po wybrzmieniu sam się odłącza. Bez poprawki test od razu pada (sprawdzone).
+- `npm run check`: 111 asercji, wszystkie przechodzą.
+
+### Test na telefonie (v0.6.1)
+1. Otwórz grę, Nowa taśma, pochodź 2–3 minuty. Przesuń palcem „wstecz” od krawędzi: gra ma się zatrzymać (pauza), a nie wyjść.
+2. Przełącz na inną aplikację i wróć: pauza, potem „Wznów”. Zamknij kartę i otwórz grę znowu: w menu ma być „▶ KONTYNUUJ”.
+3. Zagraj 15–20 minut bez przerwy (z dźwiękiem): nie powinno być rosnących przycięć ani trzasków.
+4. 3 stuknięcia w lewy górny róg → „Dziennik” → „Kopiuj raport” i wklej do `PLAYTEST.md` (instrukcja tamże).
 
 ## Gdzie jesteśmy
 - **Kod:** v0.6 (A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
@@ -54,6 +65,7 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 - Lalki to zastępniki; treść to wciąż stara fabuła parteru (plakat „Cyrk Nocy”, 23:40).
 
 ## Do decyzji Szymona
+- **v0.6.1:** gałąź `etap-v0.6.1` jest wypchnięta, ale **nie scalona** (zgodnie z poleceniem). Scalenie: `git checkout main && git merge --no-ff etap-v0.6.1 && git tag v0.6.1 && git push --tags origin main`, albo powiedz Claude'owi „scal v0.6.1”.
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 

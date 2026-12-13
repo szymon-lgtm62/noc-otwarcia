@@ -741,6 +741,16 @@ await phone.evaluate(() => window.__game.action('notes'));
 await phone.evaluate(() => window.__game.debugPanel(true));
 await frames(phone, 20);
 await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
+// v0.6.1: event log tab and "Kopiuj raport" (text for Claude)
+{
+  await phone.tap('#debug [data-tab="log"]');
+  await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
+  const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
+  await phone.tap('#debug [data-tab="tools"]');
+  ok(/start: v0\.6\.1 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+  ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
+  ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
+}
 
 // ---------- A1: frame limit ----------
 {
