@@ -100,6 +100,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
       }
       lastYaw = p.yaw;
 
+      if (!level.doors.gates.open) night.time = Math.min(night.time, T.night.hold * 3600); // the end of the night waits until the gates have opened (scene 13); also during scenes
       if (ui.sceneBusy()) return; // a scene is on: no radio beats, small talk or scares until it ends
 
       // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
@@ -112,8 +113,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
 
       // ---------- the night goes on (in-game clock) ----------
       const at = (h, m) => night.time >= h * 3600 + m * 60;
-      if (!level.doors.gates.open) night.time = Math.min(night.time, T.night.hold * 3600); // the end of the night waits until the gates have opened (scene 13)
-      else if (ui.sightsDone() && !at(23, 38)) night.time += dt * (T.night.rush - T.night.speed); // nothing left to do: the hours pass faster
+      if (level.doors.gates.open && ui.sightsDone() && !at(23, 38)) night.time += dt * (T.night.rush - T.night.speed); // nothing left to do: the hours pass faster
       if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
       if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
         flags.silence2340 = true;

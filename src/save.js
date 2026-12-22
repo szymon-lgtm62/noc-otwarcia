@@ -43,7 +43,7 @@ function upgrade(s) {
     const { cam, shots, radio, ...data } = s.data, { shots: count, ...info } = s.info || {};
     // The gates used to open when you entered the base; now the scenes of the monitor open them. Not in the ballroom yet: they are
     // shut again and the scenes come. Been there: everything about the monitor counts as done
-    const sc = data.scenes, been = data.events?.flags?.ballroomVisited || sc?.flags?.balcony;
+    const sc = data.scenes, been = data.events?.flags?.ballroomVisited || sc?.flags?.balcony || (data.player?.f === 1 && data.player.z < 20); // z < 20: inside the ballroom right now
     if (sc?.flags?.gates) {
       const { gates, ...flags } = sc.flags;
       data.scenes = been ? { ...sc, flags: { ...sc.flags, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', room101: 0.35 },

@@ -90,9 +90,7 @@ export function createRenderer(camera) {
       onto.scissorTest = true;
       renderer.setRenderTarget(onto);
       post.material = film;
-      renderer.render(postScene, postCam);
-      post.material = screen;
-      renderer.setRenderTarget(null);
+      try { renderer.render(postScene, postCam); } finally { post.material = screen; renderer.setRenderTarget(null); }
     },
     vhs: uniforms, // strength, disturbance, gamma, vignette: set from the game; nv: debug pictures
     // build every shader now, also those of rooms not seen yet: no hitch when the gates open

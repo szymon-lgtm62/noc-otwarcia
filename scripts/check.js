@@ -4,7 +4,7 @@
 // Each stage adds its own assertions.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
 import { SCENES, SPOTS, RADIO } from '../src/content/scenes.js';
@@ -467,6 +467,53 @@ suite('monitor saves', async () => {
   await noErrors(ms);
 });
 
+// ---------- v0.9: what the independent review found: an ignored radio, a late answer, a cassette loaded after the door has moved ----------
+suite('monitor detours', async () => {
+  const md = await open('phone-monitor-detours', 844, 390, true);
+  await startGame(md, true);
+  await nightUnderWay(md);
+  const r = await md.evaluate((hold) => {
+    const G = window.__game, out = {}, fresh = G.snapshot(), hand = () => !document.getElementById('choices').hidden && !!document.querySelector('#choices [data-hand]');
+    const begin = (flags, done, sights = [], more = {}) => { const d = JSON.parse(JSON.stringify(fresh)); d.scenes = { flags: { entrance: true, ...flags }, done, current: null }; for (const s of sights) d.sights[s] = d.clock; delete d.monitor; d.tasks = {}; G.restoreSnapshot({ ...d, ...more }); };
+    const FOUR = ['door', 'reception', 'clock', 'bar'], ALL = [...FOUR, 'base'];
+    // the guest book asks over the radio and nobody ever answers: ✋ at the computer must come back
+    begin({ heard: false }, ['hear', 'demo_upstairs'], ALL);
+    G.startScene('guestbook'); for (let i = 0; i < 60 && G.radio.state !== 'signal'; i++) G.tick(0.5); out.waits = [G.scene, G.radio.state].join();
+    G.teleport(46.85, 38.6, Math.PI, -0.2); G.tick(45); out.book = [G.scene, G.task?.id, hand()].join();
+    // Tomek calls that he is coming down, ignored; then the base is looked at
+    begin({ pietro_down: true }, ['hear', 'demo_upstairs'], FOUR);
+    G.teleport(31.5, 33.5, 0); G.tick(10); const met = G.scene;
+    begin({ pietro_down: true, saw_base: true }, ['hear', 'demo_upstairs'], ALL); G.startScene('demo_meet'); G.teleport(44.5, 36.5, 0); G.tick(60); out.meet = [met, G.scene, G.task?.id].join();
+    // "come down to the hall" said only after the base has been seen: the task stays
+    begin({}, ['hear', 'demo_upstairs'], ALL); G.tick(2); const task = G.task?.id;
+    G.setFlag('pietro_down', true); G.teleport(36.5, 34.5, 0); G.tick(60); out.late = [task, G.task?.id, G.scenesDone.includes('demo_meet')].join();
+    // the clock never passes 23:20 while the gates are shut, also inside a scene
+    begin({ setup: true, computer: true, monitor_on: true }, ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on'], ALL);
+    G.setClock(23, 19); G.teleport(45.3, 38.4, Math.PI); G.tick(0.5); G.sit(); let top = 0;
+    for (let i = 0; i < 200 && !G.choice; i++) { G.tick(0.5); top = Math.max(top, G.clock); } out.clock = [!!G.choice, top <= hold * 3600 + 1].join();
+    // loaded after the door has moved, and after the gates have opened: the clip stays where it was on the tape
+    out.tape = [];
+    for (const [scene, flag, id, done] of [['first_unease', 'room101', 'kids_door', []], ['ballroom_open', 'gates', 'gates_open', ['first_unease', 'meet_pietro']]]) {
+      begin({ setup: true, computer: true, monitor_on: true, cams_done: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', ...(done.length && { room101: 0.35 }) }, ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on', 'cams_online', ...done], ALL);
+      G.teleport(45.3, 38.4, Math.PI); G.sit(); G.startScene(scene); for (let i = 0; i < 100 && !G.sceneFlags[flag]; i++) G.tick(0.2); G.tick(2);
+      const at = G.monitor.tape[0].at; G.restoreSnapshot(JSON.parse(JSON.stringify(G.snapshot()))); const again = G.scene; G.sit(); G.tick(6);
+      out.tape.push([id, G.monitor.tape.length, G.monitor.tape[0].at === at].join());
+    }
+    return out;
+  }, T.night.hold);
+  ok(r.waits === 'guestbook,signal' && r.book === ',computer,true', `a message of a scene that nobody picks up speaks after ${T.radio.patience} s: the scene ends and ✋ is there (${r.waits} → ${r.book})`);
+  ok(r.meet === 'demo_meet,,computer', `Tomek's call ignored, then the base: the task with the computer comes (${r.meet})`);
+  ok(r.late === 'computer,computer,false', `"come down" answered after the base: the task with the computer stays (${r.late})`);
+  ok(r.clock === 'true,true', 'with the gates shut the clock never passes 23:20, not even inside a scene');
+  ok(r.tape.join(' ') === 'kids_door,1,true gates_open,1,true', `a cassette loaded after the door (the gates) moved: the tape stays true (${r.tape.join(' ')})`);
+  // the keyboard: a pause while ← is held, let go in the pause
+  await md.evaluate(() => { const G = window.__game; for (const k of ['k1', 'k2']) G.setFlag(k, 'live'); G.pause(false); if (!G.monitor.sitting) G.sit(); }); await frames(md, 3);
+  await md.keyboard.down('ArrowLeft'); await frames(md, 3); const held = await md.evaluate(() => window.__game.monitor.wind);
+  await md.evaluate(() => window.__game.action('pause')); await md.keyboard.up('ArrowLeft'); await md.tap('#pause [data-go="resume"]'); await frames(md, 3);
+  ok(held === -1 && await md.evaluate(() => window.__game.monitor.wind === 0), 'a pause while ◀◀ is held stops the tape');
+  await noErrors(md);
+});
+
 // ---------- v0.9: the monitor itself: four pictures, taps, the tape (own night, cameras switched on by hand) ----------
 suite('monitor', async () => {
   const m = await open('phone-monitor', 844, 390, true);
@@ -535,7 +582,7 @@ suite('monitor', async () => {
     out.far = { shutOpen: window.__far(shut[1], open[1]), pastShut: window.__far(past, shut[1]), pastOpen: window.__far(past, open[1]), nowOpen: window.__far(again, open[1]) };
     G.tick(80); G.wind(-1); for (let i = 0; i < 200 && G.monitor.wind; i++) G.tick(0.1); out.lead = lead(); G.wind(0); out.stop = G.monitor.back; // much later: back to what happened, farther than T.monitor.back
     G.stand(); out.stood = G.monitor.back; out.room101 = [G.doors.room101.angle, G.sceneFlags.room101];
-    G.tick(0.5); out.after = [await same(), await same()];
+    G.tick(0.5); await window.__frame(); out.after = [ /* one frame first: the monitor has to be in view */await same(), await same()];
     return out;
   });
   const [c1, ...green] = tape.means;
@@ -549,7 +596,7 @@ suite('monitor', async () => {
   const doll = await m.evaluate(async () => {
     const G = window.__game, out = {}, diff = (a, b) => { let n = 0; for (let i = 1; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 45) n++; return n; };
     G.sit();
-    for (const [i, x, z] of [[0, 30.5, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
+    for (const [i, x, z] of [[0, 34, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
       G.clips.test = { cam: 'k' + (i + 1), seconds: 40, doll: [[0], [20, x, z]] };
       G.record('test'); G.tick(41);
       G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0); G.tick(8);
@@ -559,8 +606,9 @@ suite('monitor', async () => {
       G.wind(1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0);
       window.__dolls = window.__dolls || []; const c = document.createElement('canvas'); c.width = 160; c.height = 120; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(with1), 160, 120), 0, 0); window.__dolls.push(c.toDataURL());
     }
-    delete G.clips.test; G.stand(); return out;
+    delete G.clips.test; G.record('test'); /* off the tape too */ G.stand(); return out;
   });
+  writeFileSync('screenshots/phone-56-doll-k1.png', Buffer.from((await m.evaluate(() => window.__dolls[0])).split(',')[1], 'base64'));
   ok(Object.values(doll).every(([noise, seen]) => seen > noise + 25), `a doll of a clip shows on each of the four cameras (pixels changed without / with it: ${JSON.stringify(doll)})`);
   // ✋ comes back after the buttons of a choice or of the radio took its place
   const again = await m.evaluate(() => {
@@ -1835,8 +1883,8 @@ suite('saves', async () => {
         G.save(3); five.saved = JSON.parse(localStorage.getItem('noc-otwarcia.tape.3')).version;
         put(5, v08({ tape: 33, clock: null })); five.noClock = G.clock;
         put(5, v08(undefined)); five.noCam = G.clock;
-        const gates = (visited) => { const o = v08({ tape: 33, clock: 82800 }); o.scenes = { flags: { entrance: true, gates: true }, done: ['hear'], current: null }; o.events = { ...s.events, flags: { ...s.events.flags, ballroomVisited: visited } }; put(5, o); G.tick(3); return [G.doors.gates.open, !!G.sceneFlags.monitor_on, G.scenesDone.includes('ballroom_open')].join(); };
-        five.gates = [gates(false), gates(true)].join(' ');
+        const gates = (visited, player) => { const o = v08({ tape: 33, clock: 82800 }); if (player) o.player = player; o.scenes = { flags: { entrance: true, gates: true }, done: ['hear'], current: null }; o.events = { ...s.events, flags: { ...s.events.flags, ballroomVisited: visited } }; put(5, o); G.tick(3); return [G.doors.gates.open, !!G.sceneFlags.monitor_on, G.scenesDone.includes('ballroom_open')].join(); };
+        five.gates = [gates(false), gates(true), gates(false, { x: 31.5, z: 10.5, f: 1, yaw: 0, pitch: 0 })].join(' ');
         G.pause(false);
         return { old, early, hole, broken, five };
       });
@@ -1844,7 +1892,7 @@ suite('saves', async () => {
       ok(v4.early.entrance === 'done' && v4.early.hall, `a version 4 cassette from before the first steps: the entrance scene comes in the hall (${JSON.stringify(v4.early)})`);
       const five = v4.five, start = (t) => Math.abs(t - 21.5 * 3600) < 60;
       ok(five.near && five.clock && five.sights.join() === 'door,reception' && five.radio.played.includes('firstLook') && !JSON.stringify(five.radio).includes('firstShot') && five.saved === 6, `a version 5 cassette (v0.8): the same place, hour, seen things and radio, saved as version 6 (${JSON.stringify(five)})`);
-      ok(five.gates === 'false,false,false true,true,true', `a version 5 cassette with the gates open: shut again before the ballroom was seen (the monitor's scenes come), after it they stay open and the monitor works (${five.gates})`);
+      ok(five.gates === 'false,false,false true,true,true true,true,true', `a version 5 cassette with the gates open: shut again before the ballroom was seen (the monitor's scenes come), after it, or saved inside it, they stay open and the monitor works (${five.gates})`);
       ok(start(five.noClock) && start(five.noCam), 'a version 5 cassette without a clock starts at 21:30 instead of stopping the game');
     ok(v4.hole && v4.broken, 'a cassette with a place outside the maps starts in the hall');
       await p5.close();

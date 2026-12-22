@@ -89,7 +89,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     press(b.classList.contains('back') ? -1 : 1);
   });
   for (const k of ['pointercancel', 'lostpointercapture']) el.addEventListener(k, release);
-  addEventListener('blur', () => { finger = null; press(0); });
+  const letGo = () => { finger = null; press(0); }; // the tape stops winding, whatever held the button
+  addEventListener('blur', letGo);
   function captions() {
     const t = night.time - back * T.night.speed, clock = `${t >= 86400 ? L.dates[1] : L.dates[0]} ${String(Math.floor((t / 3600) % 24)).padStart(2, '0')}:${String(Math.floor((t / 60) % 60)).padStart(2, '0')}`;
     const mode = wind ? (wind < 0 ? 'back' : 'forward') : back ? 'play' : 'live', key = [clock, one, mode, flags.k2_attic, ...FIELDS.map((k) => flags[k])].join();
@@ -189,6 +190,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     // something happens in front of a camera right now: remember it on the tape
     record(id) { tape = tape.filter((c) => c.id !== id); if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
     wind: press,
+    letGo,
     sit() {
       sitting = true; one = -1; fresh = 4; words = '';
       el.hidden = false;
@@ -198,7 +200,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       onSit?.();
     },
     stand() {
-      sitting = false; one = -1; back = 0; press(0);
+      sitting = false; one = -1; back = 0; letGo();
       el.hidden = true;
       document.body.classList.remove('sitting');
       vhs.vignette.value = 1.2;
@@ -241,7 +243,11 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       const now = [flags.computer, flags.monitor_on, ...FIELDS.map((k) => flags[k])].join();
       if (now !== heard) { // something was switched on or changed
         audio.crt(flags.monitor_on ? 2 : flags.computer ? 1 : 0, big);
-        if (heard !== null) { audio.zap(big); if (heard.split('live').length < now.split('live').length) since = time; }
+        if (heard !== null) {
+          audio.zap(big);
+          const was = heard.split(',').slice(2);
+          if (FIELDS.some((k, i) => flags[k] && !was[i])) since = time; // a camera switched on for the first time (one that works again keeps its tape)
+        }
         heard = now;
       }
       if (sitting) captions();

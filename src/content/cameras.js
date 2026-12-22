@@ -20,7 +20,7 @@ export const CAMS = {
 // Before the first line everything looks as in the first line; after the clip as it really is.
 // Of the crew, someone who stands still now stands there on the tape too, unless a clip says otherwise; someone who walks is not on it.
 export const CLIPS = {
-  // hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 30.5, 32.5]] },  // an example: an empty hall, after 6 s a doll stands there
+  // hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 34, 32.5]] },  // an example: an empty hall, after 6 s a doll stands there
   kids_door: { cam: 'k3', seconds: 9, room101: [[0, 0], [1, 0], [5.3, 0.35]], pietro: [[0, 7.5, 33.5]] },  // scene 5
   gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },                                 // scene 13
 };

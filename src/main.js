@@ -221,6 +221,7 @@ function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
   input.reset();
+  monitor.letGo();
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   hud.showPause();

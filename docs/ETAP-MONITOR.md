@@ -43,12 +43,12 @@ Miejsca z `HOTEL.md` rozdz. 3. Kadry sprawdzone w grze 22.12.2026 (`node scripts
 3. **Tylko gdy ktoś patrzy:** gracz jest w bazie albo siedzi przed monitorem. Poza bazą monitor nic nie kosztuje.
 4. Kolejność dla jednej kamery: pokaż piętra widoczne z jej miejsca (`level.show`) → ustaw światło kamery → narysuj scenę → przepuść przez istniejący shader VHS z `nv` 0 albo 1 → przywróć światło. Piętra gracza przywraca główna pętla, bo sama woła `level.show` przed rysowaniem.
 5. **Światło:** latarka gracza to jedyna lampa w grze i nie zatrzymują jej ściany. Na czas rysowania kamery:
-   - K2–K4: lampa staje przy kamerze (jak promiennik podczerwieni), otoczenie × `T.vhs.nvAmbient`;
+   - K2–K4: lampa staje przy kamerze (jak promiennik podczerwieni), otoczenie × `dark` tej kamery (`src/content/cameras.js`);
    - K1: lampa wygaszona **jasnością, nie przez `visible`** (zmiana liczby świateł przebudowuje shadery = przycięcie), otoczenie jaśniejsze osobną liczbą w `tuning.js`.
 6. **Licznik rysowania** (`renderer.info`) zeruje się w `render()`. Rysowanie kamer musi się do niego wliczać, inaczej test budżetu niczego nie pilnuje.
 
 ### Dwa sposoby patrzenia
-- **Ekran w bazie:** prostokąt monitora z `dress.js` dostaje tę teksturę. Z daleka widać cztery migoczące pola. Mały ekran `terminal` zostaje, jak jest.
+- **Ekran w bazie:** prostokąt monitora z `dress.js` dostaje tę teksturę. Z daleka widać cztery migoczące pola. Mały ekran `terminal` zapala się, gdy gracz włączy komputer.
 - **Przed monitorem:** przycisk ✋ „Monitor” przy biurku. Obraz wypełnia ekran, **zamiast hotelu rysuje się tylko tekstura**, więc telefon ma wtedy mniej pracy niż w zwykłej grze.
 
 ### Układ na telefonie (844×390)
@@ -72,7 +72,7 @@ Monitor sam ustawia flagi, na które sceny mogą czekać: `sitting` (gracz siedz
 Obrót K4 (scena 28) dojdzie razem ze sceną.
 
 ### Dźwięk
-Z kodu, jak reszta: buczenie i pisk kineskopu z miejsca biurka, trzask przy zapaleniu pola, przewijanie taśmy, szum przy `snow`.
+Z kodu, jak reszta: buczenie i pisk kineskopu z miejsca biurka, trzask przy zapaleniu pola, przewijanie taśmy.
 
 ---
 

@@ -191,7 +191,7 @@ Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gra
 
 1. W `src/content/cameras.js` dopisz do `CLIPS` jedną linię. Przykład: pusty hol, a po 6 sekundach stoi w nim lalka:
 ```js
-hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 30.5, 32.5]] },
+hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 34, 32.5]] },
 ```
    - `cam`: kamera (`k1` hol, `k2` wrota, `k3` piętro 1, `k4` piwnica), `seconds`: ile trwa.
    - `doll` i ekipa (`baza`, `piwnica`, `pietro`): `[sekunda, kolumna mapy, wiersz mapy]`; samo `[sekunda]` = nikogo nie ma. Między dwoma miejscami postać idzie.

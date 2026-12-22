@@ -81,7 +81,7 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty z miejsc `widoki/01`–`05` i `08`–`10`; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
 
 #### v0.9 · Setup i monitor 4 kamer
-> Szczegółowy plan: **`ETAP-MONITOR.md`**. Cz. 1 ✓ (22.12.2026): plan i usunięcie kamery z ręki. Cz. 2: monitor. Cz. 3: przewijanie, scenki, scalenie.
+> Szczegółowy plan: **`ETAP-MONITOR.md`**. Cz. 1 ✓ (22.12.2026): plan i usunięcie kamery z ręki. Cz. 2 ✓: monitor, przewijanie i scenki. Cz. 3 ✓: przegląd, scalenie.
 
 - Kamery K1–K4 w miejscach z `HOTEL.md`; render 1 kl./s do małych tekstur; ekran monitora w bazie (2 × 2, powiększenie), noktowizja.
 - Przewijanie klipów (◀ / ▶), kamera gasnąca, kamera śnieżąca.

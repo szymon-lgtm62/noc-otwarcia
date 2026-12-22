@@ -85,7 +85,7 @@ for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s
 
 export const SCENES = [
   {
-    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined }, near: 'G', distance: 12 }, // from behind the shut gates: heard on the way to the clock, never once they have opened
+    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
     steps: [
       { sound: 'music', at: 'G' },
       { wait: 2 },
@@ -125,11 +125,11 @@ export const SCENES = [
   // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.11 ----------
   // The way: look at the room → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
   // reception → back in the base the gates open → rewind K2 → the ballroom.
-  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }] },
+  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } }, // setup: from now on the demo with Tomek does not begin and take the task away
   {
     id: 'computer_on', place: 'Baza', trigger: { hand: 'computer', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
     steps: [
-      { set: { setup: true, computer: true } }, // setup: the demo with Tomek is over, he is needed upstairs
+      { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
       { task: 'program', at: 'computer' },
       { walk: 'pietro', to: 'k3' },
       { wait: 2 },
@@ -171,7 +171,7 @@ export const SCENES = [
     steps: [
       { task: 'watch', at: 'monitor' },
       { until: { sees_k3: true } },
-      { clip: 'kids_door' },
+      { if: { room101: undefined }, clip: 'kids_door' }, // not again after loading a cassette: the tape would lie
       { wait: 1 },
       { sound: 'creak', at: 'player' }, // from the radio, not from the monitor
       { set: { room101: 0.35 } },       // it stays like this for the rest of the night
@@ -204,7 +204,7 @@ export const SCENES = [
     id: 'ballroom_open', place: 'Baza', trigger: { after: 'meet_pietro', enter: 'Baza' }, // only now, so nobody sees them open before the monitor shows it
     steps: [
       { task: 'monitor', at: 'monitor' },
-      { clip: 'gates_open' },
+      { if: { gates: undefined }, clip: 'gates_open' },
       { wait: 3 },
       { set: { gates: 1 } },
       { wait: 7 },

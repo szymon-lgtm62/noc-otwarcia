@@ -4,7 +4,7 @@ import { logError } from './log.js';
 import { T } from './tuning.js';
 
 // The time of the night (seconds since midnight; past midnight it goes on above 86400): radio beats and the end of Act I
-// follow it, the cassette menu shows it, and the monitor of the four cameras will.
+// follow it, the cassette menu shows it, and so does the monitor of the four cameras.
 export const night = {
   time: T.night.start * 3600,
   load(t) { night.time = Number.isFinite(t) ? t : T.night.start * 3600; },

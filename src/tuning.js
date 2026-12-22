@@ -153,6 +153,7 @@ export const T = {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
     signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds
+    patience: 20,         // s: a message of a scene that nobody picks up speaks by itself (a scene must not hold the game up)
     lowerAfter: 3,        // seconds after the last line before the radio goes back on the belt
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
