@@ -243,6 +243,13 @@ export function createDebug(game) {
     visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible).map((k) => FLOORS[k]?.id ?? k), // parts of the hotel being drawn
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch, f) => player.teleport(x, z, yaw, pitch, f),
+    // look from anywhere ({ from, to: [x, y, z], fov, nv }) until the next game step: pictures from the places of the design (scripts/views.js)
+    view({ from, to, fov, nv }) {
+      const { camera, ambient, vhs } = game, light = player.light;
+      camera.position.set(...from); camera.lookAt(...to); camera.fov = fov; camera.updateProjectionMatrix();
+      light.position.set(from[0] + 0.15, from[1] - 0.2, from[2]); light.target.position.set(...to);
+      vhs.nv.value = nv ? 1 : 0; ambient.intensity = T.ambient.intensity * (nv ? T.camera.nvAmbient : 1);
+    },
     to: (name, yaw, pitch) => { const r = level.rooms.find((o) => o.name === name); player.teleport(r.x, r.z, yaw, pitch, r.f); }, // by the name under the map
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step
     simulate(input, seconds, onStep) {
