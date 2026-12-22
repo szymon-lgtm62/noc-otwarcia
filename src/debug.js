@@ -1,13 +1,14 @@
 import { PL } from './content/pl.js';
 import { T } from './tuning.js';
-import { WALLS } from './legend.js';
+import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
+import { GATE_LOOKS } from './level.js';
 import { SCENES } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
 import { pending } from './clock.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
-// FPS (average and worst of the last 10 s), draw calls, GPU memory, map from above (tap = teleport), room teleports,
-// fog/flashlight/light toggles; tab "Dziennik" with the event log and "Kopiuj raport" (text to paste to Claude).
+// FPS (average and worst of the last 10 s), draw calls, GPU memory, floor picker with the map from above (tap = teleport) and
+// room teleports of that floor, doors, fog/flashlight/light toggles; tab "Dziennik" with the event log and "Kopiuj raport" (text to paste to Claude).
 // Also exposes window.__game for automated tests (scripts/check.js).
 // "true" → true, "3" → 3, anything else stays text
 const parseValue = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(v) ? +v : v);
@@ -17,9 +18,10 @@ export function createDebug(game) {
   const panel = document.createElement('div');
   panel.id = 'debug';
   panel.innerHTML = `<div class="tabs"><button data-tab="tools">${PL.debug.tools}</button><button data-tab="log">${PL.debug.log}</button><button class="copy">${PL.debug.copy}</button></div>` +
-    `<div class="stats"></div><div class="tab-tools"><canvas></canvas><small>${PL.debug.tapMap}</small><div class="btns"></div></div><pre class="tab-log" hidden></pre>`;
+    `<div class="stats"></div><div class="tab-tools"><select class="floor">${PL.debug.floors.map((n, i) => `<option value="${i}">${n}</option>`).reverse().join('')}</select><canvas></canvas><small>${PL.debug.tapMap}</small><div class="rooms"></div><div class="btns"></div></div><pre class="tab-log" hidden></pre>`;
   document.body.append(panel);
   const stats = panel.querySelector('.stats'), cv = panel.querySelector('canvas'), btns = panel.querySelector('.btns');
+  const floorPick = panel.querySelector('select.floor'), roomBtns = panel.querySelector('.rooms');
   const tools = panel.querySelector('.tab-tools'), logView = panel.querySelector('.tab-log'), copyBtn = panel.querySelector('.copy');
   const logText = () => logEntries().map((e) => `${e.at.slice(5, 19).replace('T', ' ')} ${e.type}${e.n > 1 ? ' ×' + e.n : ''}: ${e.text}`).join('\n') || '-';
   panel.querySelector('.tabs').addEventListener('click', (e) => {
@@ -39,18 +41,26 @@ export function createDebug(game) {
   bg.width = cv.width;
   bg.height = cv.height;
   const gb = bg.getContext('2d');
-  for (let z = 0; z < level.h; z++)
-    for (let x = 0; x < level.w; x++) {
-      const c = level.at(x, z);
-      gb.fillStyle = WALLS.includes(c) ? (c === '#' ? '#333' : '#866') : level.isSolid(x, z) ? '#575' : c === 'D' ? '#aa8' : '#9a9a9a';
-      gb.fillRect(x * S, z * S, S, S);
-    }
+  let shown = -1; // the floor on the map; follows the player until another one is picked
+  function showFloor(f) {
+    shown = f;
+    floorPick.value = f;
+    for (let z = 0; z < level.h; z++)
+      for (let x = 0; x < level.w; x++) {
+        const c = level.at(f, x, z);
+        gb.fillStyle = WALLS.includes(c) ? (WINDOWS.includes(c) ? '#48a' : c === '#' ? '#333' : '#866') : VOID.includes(c) ? '#111' : level.isSolid(f, x, z) ? '#575' : RUNS.includes(c) ? '#b84' : c === 'D' ? '#aa8' : '#9a9a9a';
+        gb.fillRect(x * S, z * S, S, S);
+      }
+    roomBtns.replaceChildren();
+    for (const room of level.rooms) if (room.f === f) button(room.name, () => player.teleport(room.x, room.z, undefined, 0, f), roomBtns);
+  }
+  floorPick.onchange = () => showFloor(+floorPick.value);
 
-  const button = (label, fn) => {
+  const button = (label, fn, to = btns) => {
     const b = document.createElement('button');
     b.textContent = label;
     b.onclick = () => fn(b);
-    btns.append(b);
+    to.append(b);
     return b;
   };
   const toggle = (label, get, set) => {
@@ -63,7 +73,15 @@ export function createDebug(game) {
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
-  for (const room of level.rooms) button(room.name, () => player.teleport(room.x, room.z));
+  for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
+  // the next look of the gates, at once, also while you are watching them
+  button(PL.debug.gatesLook(level.gatesLook), (b) => {
+    const f = game.scenes.flags;
+    f.gates_look = GATE_LOOKS[(GATE_LOOKS.indexOf(level.gatesLook) + 1) % GATE_LOOKS.length];
+    f.gates = f.gates_look === 'doll';
+    level.load(f);
+    b.textContent = PL.debug.gatesLook(level.gatesLook);
+  });
   // scenes: jump to a scene, answer the open choice, set a flag ("name=value")
   const pick = document.createElement('select');
   pick.innerHTML = SCENES.map((s) => `<option>${s.id}</option>`).join('');
@@ -79,8 +97,9 @@ export function createDebug(game) {
   cv.addEventListener('pointerdown', (e) => {
     const rect = cv.getBoundingClientRect();
     const x = Math.floor(((e.clientX - rect.left) / rect.width) * level.w), z = Math.floor(((e.clientY - rect.top) / rect.height) * level.h);
-    if (!level.isSolid(x, z)) player.teleport(x + 0.5, z + 0.5);
+    if (!level.isSolid(shown, x, z)) player.teleport(x + 0.5, z + 0.5, undefined, 0, shown);
   });
+  let lastFloor = -1;
 
   let acc = 0, visible = false, times = [];
   function setVisible(on) {
@@ -110,7 +129,7 @@ export function createDebug(game) {
       `Ekran: ${innerWidth}×${innerHeight} @${devicePixelRatio} · obraz ${renderer.domElement.width}×${renderer.domElement.height} · limit ${game.fpsCap} kl./s`,
       `FPS (10 s): średnio ${f.avg}, najgorzej ${f.worst} · najdłuższa klatka ${Math.round(perf.longest)} ms`,
       `Rysowanie: ${info.calls} wywołań, ${(info.triangles / 1000).toFixed(1)}k trójkątów · ${memory()}`,
-      `Gra: ${game.state} · kaseta ${game.slot} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p.x, p.z) || '-'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
+      `Gra: ${game.state} · kaseta ${game.slot} · ${PL.debug.floors[p.f]} x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p) || '-'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
       'Dziennik:',
       logText(),
     ].join('\n');
@@ -134,18 +153,19 @@ export function createDebug(game) {
     const p = player.state, info = renderer.info.render, f = fps();
     stats.textContent = `FPS ${f.avg} (najgorzej ${f.worst}) · DC ${info.calls} · ${(info.triangles / 1000).toFixed(1)}k tri\n` +
       `${memory()}\n` +
-      `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)}
+      `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} y ${p.y.toFixed(1)}
 ` +
-      `${game.events.zoneOf(p.x, p.z) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
+      `${PL.debug.floors[p.f]}: ${game.events.zoneOf(p) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
       `scena ${game.scenes.current || '-'}${game.scenes.choice ? ' · wybór: ' + game.scenes.choice.join(' / ') : ''}\n` +
       `flagi ${JSON.stringify(game.scenes.flags)}`;
     acc = 0;
+    if (p.f !== lastFloor) showFloor((lastFloor = p.f));
     g.drawImage(bg, 0, 0);
-    g.fillStyle = '#f33';
-    g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
     g.fillStyle = '#ff0';
-    for (const d of game.dolls.list) g.fillRect(d.x * S - 1, d.z * S - 1, 2, 2);
-    g.strokeStyle = '#f33';
+    for (const d of game.dolls.list) if (d.f === shown) g.fillRect(d.x * S - 1, d.z * S - 1, 2, 2);
+    if (p.f !== shown) return;
+    g.fillStyle = g.strokeStyle = '#f33';
+    g.fillRect(p.x * S - 2, p.z * S - 2, 4, 4);
     g.beginPath();
     g.moveTo(p.x * S, p.z * S);
     g.lineTo((p.x - Math.sin(p.yaw) * 2.5) * S, (p.z - Math.cos(p.yaw) * 2.5) * S);
@@ -158,7 +178,7 @@ export function createDebug(game) {
     get state() { return game.state; },
     get camcorder() { return { ...game.camcorder.state }; },
     get flags() { return { ...game.events.flags }; },
-    get door() { return level.entrance && { open: level.entrance.open, angle: level.entrance.angle, x: level.entrance.x, z: level.entrance.z }; },
+    get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, passable: !level.isSolid(d.f, d.tiles[0].x, d.tiles[0].z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
     get audioState() { return game.audio.ctx.state; },
     get scene() { return game.scenes.current; },
     get choice() { return game.scenes.choice; },
@@ -171,13 +191,15 @@ export function createDebug(game) {
     get fpsCap() { return game.fpsCap; },
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
+    get gatesLook() { return level.gatesLook; },
+    get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn
+    get programs() { return renderer.info.programs.length; },
     set cooldown(v) { game.events.cooldown = v; },
-    get ballroomDoor() { return level.grandDoor && { open: level.grandDoor.open, x: level.grandDoor.x, z: level.grandDoor.z }; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
     get silent() { return game.audio.silent; },
     silence: (seconds) => game.audio.silence(seconds),
-    zone: (x, z) => game.events.zoneOf(x, z),
+    zone: (p = player.state) => game.events.zoneOf(p),
     pause: (on) => { game.paused = on; },
     // the next game step throws once (test: one broken frame must not stop the game)
     breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
@@ -188,7 +210,7 @@ export function createDebug(game) {
     snapshot: () => game.snapshot(),
     restoreSnapshot: (d) => { game.clearClock(); game.restore(d); }, // like loading a cassette
     get shots() { return { ...game.shots.done }; },
-    shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
+    shotTargets: () => Object.fromEntries(game.shots.list.map((s) => [s.id, { ...s.at }])),
     get shotList() { return game.shots.list.map((s) => s.id); },
     get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
@@ -208,8 +230,8 @@ export function createDebug(game) {
     },
     // the current task and its guidance as the player sees it
     get task() {
-      const t = game.objectives.current, a = document.getElementById('guide');
-      return t && { ...t, arrow: a.hidden ? null : { angle: +a.dataset.angle, side: a.className }, hint: !document.getElementById('btn-hint').hidden };
+      const t = game.objectives.current, a = document.getElementById('guide'), way = document.getElementById('guide-way');
+      return t && { ...t, arrow: a.hidden ? null : { angle: +a.dataset.angle, side: a.className, way: way.hidden ? '' : way.textContent }, hint: !document.getElementById('btn-hint').hidden };
     },
     setTask: (id, at, sound) => game.objectives.set(id, at, sound),
     get crew() { return game.crew.list; },
@@ -217,7 +239,6 @@ export function createDebug(game) {
     crewFollow: (role) => game.crew.follow(role),
     crewStay: (role) => game.crew.stay(role),
     crewHide: (role) => game.crew.hide(role),
-    mapAt: (x, z) => level.at(x, z),
     doneTask: (id) => game.objectives.done(id),
     scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
@@ -230,9 +251,18 @@ export function createDebug(game) {
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
-    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, lineOfSight: level.lineOfSight, openable: (x, z) => level.at(x, z) === 'G' },
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, hall: level.hall, radius: T.playerRadius, at: level.at, find: level.find, isSolid: level.isSolid, heightAt: level.heightAt, reach: level.reach, near: level.near, route: level.route, lineOfSight: level.lineOfSight },
+    visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible).map((k) => FLOORS[k]?.id ?? k), // parts of the hotel being drawn
     pos: () => ({ ...player.state }),
-    teleport: (x, z, yaw, pitch) => player.teleport(x, z, yaw, pitch),
+    teleport: (x, z, yaw, pitch, f) => player.teleport(x, z, yaw, pitch, f),
+    // look from anywhere ({ from, to: [x, y, z], fov, nv }) until the next game step: pictures from the places of the design (scripts/views.js)
+    view({ from, to, fov, nv }) {
+      const { camera, ambient, vhs } = game, light = player.light;
+      camera.position.set(...from); camera.lookAt(...to); camera.fov = fov; camera.updateProjectionMatrix();
+      light.position.set(from[0] + 0.15, from[1] - 0.2, from[2]); light.target.position.set(...to);
+      vhs.nv.value = nv ? 1 : 0; ambient.intensity = T.ambient.intensity * (nv ? T.camera.nvAmbient : 1);
+    },
+    to: (name, yaw, pitch) => { const r = level.rooms.find((o) => o.name === name); player.teleport(r.x, r.z, yaw, pitch, r.f); }, // by the name under the map
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step
     simulate(input, seconds, onStep) {
       const inp = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, ...input };

@@ -101,7 +101,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 
 ## 7. Świat
 - Biuro TV.pl, szara ulica, **Hotel X**: post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony), spalona sala balowa, piętra 1 i 2, strych, piwnica z ukrytym bunkrem (`SWIAT.md`, `HOTEL.md`).
-- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), 1 znak = 1 m; każde piętro to osobna mapa o tych samych współrzędnych. Legenda obecnego kodu: `MAPY.md` (zmieni się w przebudowie).
+- Poziomy budujemy z map tekstowych (`src/levels/*.txt`), 1 znak = 1 m; każde piętro to osobna mapa o tych samych współrzędnych. Legenda: `MAPY.md`.
 
 ## 8. Oprawa
 - Grafika: low-poly, tekstury 64–256 px, niska rozdzielczość, mgła, latarka. Złoto błyszczy w świetle latarki, reszta tonie w ciemności.

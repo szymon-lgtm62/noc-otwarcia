@@ -1,6 +1,6 @@
 # Etap v0.8 „Nowy hotel” (wariant C): plan
 
-Stan: **cz. 1 (dokumenty) wykonana 22.12.2026. Cz. 2 i 3 (kod) do zrobienia**, na gałęzi `etap-v0.8`. Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
+Stan: **wszystkie trzy części wykonane 22.12.2026**, poprawki i scalenie do `main` (tag `v0.8`) tego samego dnia. Co wyszło inaczej niż w planie: rozdz. n) i o). Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
 
 **Cel:** gracz chodzi po całym Hotelu X (piwnica, parter, piętro 1, piętro 2, strych) po prawdziwych schodach, od wejścia widzi wielkie wrota sali balowej, a strzałka prowadzi go także między piętrami.
 
@@ -13,7 +13,7 @@ Stan: **cz. 1 (dokumenty) wykonana 22.12.2026. Cz. 2 i 3 (kod) do zrobienia**, n
 | Część | Co powstaje | Gra po tej części |
 |---|---|---|
 | **1. Dokumenty** ✓ | ten plan, `HOTEL.md`, `SCENY.md`, decyzje | bez zmian |
-| **2. Szara bryła** | mapy, schody, kolizje, zapis, ekipa, strzałka, testy; stare tekstury | nowy hotel do przejścia od piwnicy po strych, jeszcze bez złota |
+| **2. Szara bryła** ✓ | mapy, schody, kolizje, zapis, ekipa, strzałka, testy; stare tekstury | nowy hotel do przejścia od piwnicy po strych, jeszcze bez złota |
 | **3. Wygląd** | drugi atlas, złoto, wrota, żyrandol, zasłony, sadza, taśmy, meble | Hotel X jak na `widoki/`, tylko ciemniejszy |
 
 Każda część kończy się działającą, wdrożoną grą. Tag `v0.8` dopiero po cz. 3.
@@ -85,7 +85,7 @@ function reach(p, tx, tz) {
 - **Drogi:** BFS z `crew.js` przechodzi do `level.js` jako `level.route(from, to)` po (piętro, x, z) i korzysta z `reach`. Używają go ekipa i strzałka.
 - **Wrota:** 5 pól `G` = jedne drzwi z 2 skrzydeł po 2,5 m, wysokie na 3,5 m, **otwierane do holu** (wewnętrzna strona ze śladami dłoni musi być widoczna). Otwiera je flaga, nie odległość.
 - **Tymczasowo do v0.12:** wrota otwierają się przy pierwszym wejściu do bazy. To ta sama reguła co w scenie 13, więc sala jest dostępna, a kod zostaje. Drzwi balkonu otwierają się po wejściu do sali, szafa zostaje zamknięta (w debug: przycisk).
-- **Drzwi główne** `WWW`: obecny mechanizm (trzaśnięcie) zostaje do v0.11, tylko na 3 pola.
+- **Drzwi główne** `WWW`: nie zatrzaskują się przy wejściu (polecenie Szymona, 22.12.2026). Stoją otworem, wyjść się nie da; zamyka je flaga `front`.
 - Winda: zamknięte drzwi na 3 piętrach, bez jazdy.
 - **Co rysować:** grupa piętra jest widoczna według małej tabeli:
 
@@ -120,8 +120,8 @@ function reach(p, tx, tz) {
 ## g) Zapis (`save.js`)
 
 - `VERSION` 5: `player` ma `y` i `f`, ekipa też.
-- Migracja 4 → 5: stare współrzędne nic nie znaczą w nowym budynku, więc gracz zaczyna w wiatrołapie, ekipa jest schowana, zadanie i scena w toku skasowane, wrota zamknięte. Flagi, ukończone sceny, ujęcia i ustawienia zostają. `main.js` nie woła `player.load`, gdy pozycji nie ma.
-- Uszkodzona pozycja (np. w ścianie) = start w wiatrołapie, nie zawieszenie gry.
+- Migracja 4 → 5: stare współrzędne nic nie znaczą w nowym budynku, więc gracz zaczyna w holu (polecenie Szymona, 22.12.2026), ekipa jest schowana, zadanie i scena w toku skasowane, wrota zamknięte. Flagi, ukończone sceny, ujęcia i ustawienia zostają. `main.js` nie woła `player.load`, gdy pozycji nie ma.
+- Uszkodzona pozycja (np. w ścianie) = start w holu, nie zawieszenie gry.
 
 ## h) Punkty i sceny (`SPOTS` w `content/scenes.js`, `scenes.js`)
 
@@ -159,7 +159,7 @@ Pozycje biorą się z cyfr pomieszczeń i `SPOTS`, nie z liczb (dziś ponad 30 m
 3. Losowe spacery na każdym piętrze: gracz nigdy nie jest w ścianie ani bez podłogi, `y` zgodne z mapą.
 4. Na żaden bieg nie da się wejść ani spaść z boku; z galerii nie da się wypaść.
 5. Wrota: zamknięte do wejścia do bazy (z kuchni i z holu), potem przejezdne; stan przetrwa zapis.
-6. Zapis i wczytanie na każdym piętrze i w połowie biegu; stara kaseta v4 startuje w wiatrołapie bez błędu.
+6. Zapis i wczytanie na każdym piętrze i w połowie biegu; stara kaseta v4 startuje w holu bez błędu.
 7. Ekipa: dojście parter → strych, „za graczem” po schodach, bez teleportacji.
 8. Strzałka: „w górę” i „w dół” z właściwymi schodami; po dojściu na piętro zwykła strzałka.
 9. Scena przy wrotach nie uruchamia się z galerii nad nimi.
@@ -209,3 +209,29 @@ Pozycje biorą się z cyfr pomieszczeń i `SPOTS`, nie z liczb (dziś ponad 30 m
 4. Porównanie z `widoki/`, poprawki, przegląd kodu, scalenie, tag `v0.8`, wdrożenie.
 
 **Gotowe, gdy:** gracz od progu rozpoznaje, że na wprost są wrota; każde piętro poznaje się po kolorze; w najgorszym miejscu mniej niż 100 wywołań rysowania, a na telefonie Szymona 30 kl./s.
+
+## n) Cz. 2: co wyszło inaczej niż w planie (22.12.2026)
+
+| Plan | Jest | Dlaczego |
+|---|---|---|
+| reguła podłogi i drogi w `level.js` | osobny `src/map.js` bez grafiki | te same liczby sprawdza test bez przeglądarki (`scripts/check-map.js`, 2 s) |
+| osiągalność i losowe spacery w `check.js` | w `check-map.js` | sekundy zamiast minut; `npm run check` uruchamia oba |
+| trzaśnięcie drzwi zostaje | drzwi stoją otworem | polecenie Szymona |
+| stara kaseta w wiatrołapie | w holu | polecenie Szymona |
+| dźwięk z innego piętra stłumiony filtrem | na razie tylko cichszy (dalszy) | wystarcza do rozpoznania piętra; filtr w cz. 3, jeśli na telefonie kierunek będzie mylił |
+| słabsze bujanie na biegach | bujanie bez zmian, wygładzona wysokość | do oceny na telefonie |
+| ujęcie „plakat” odpada (5 ujęć) | w jego miejsce „baza” (6 ujęć) | po drodze do bazy otwierają się wrota, więc sala jest osiągalna w Akcie I |
+| `check.js` po kolei | części naraz, na karcie graficznej | ok. 75 s zamiast prawie 3 minut |
+
+## o) Cz. 3: co wyszło inaczej niż w planie (22.12.2026)
+
+| Plan | Jest | Dlaczego |
+|---|---|---|
+| pas księżyca namalowany na podłodze | światło policzone przy starcie w narożnikach brył (`src/light.js`) | jedna metoda dla księżyca, zielonego wyjścia i monitora, bez kosztu w klatce |
+| tylko złote krawędzie wrót bez mgły | bez mgły także skrzydła wrót, chodnik, podłoga na osi i kurtyna | inaczej oko nie dochodziło do wrót, a z holu nie było widać sceny |
+| stany wrót: taśma, urwany pas, ślady dłoni | wszystkie z tabeli w `SCENY.md`, na jednej fladze | polecenie Szymona |
+| stopnie przez `InstancedMesh` | scalone ze schodami | mniej wywołań rysowania; instancje mają tralki, kryształy, krzesła, stoły i lalki |
+| wystrój w `props.js` | meble (litery z map) w `props.js`, wystrój budynku w `src/dress.js` | dwa krótsze pliki |
+| dźwięk z innego piętra przez filtr | bez zmian | najpierw test na telefonie |
+
+**Pary „projekt | gra”:** `npx vite build`, potem `node scripts/views.js` (albo z numerami: `01 04`). Obrazy trafiają do `screenshots/pairs/`.

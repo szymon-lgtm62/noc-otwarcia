@@ -106,6 +106,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
   return {
     get used() { return used; },
     get hadLock() { return hadLock; },
+    reset, // let go of everything (pause, phone turned upright: the "finger up" may never come)
     // Called once per frame: movement (-1..1), run flag, and look delta (radians) since last frame
     read() {
       let mx = 0, my = 0, run = false;

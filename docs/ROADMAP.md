@@ -35,11 +35,12 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **A2 Silnik scenek (tag v0.6, 11.12.2026; plan: `ETAP-SCENY.md`):** scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł; demo z 2 scenkami na obecnym parterze.
 - [x] **v0.6.1 Stabilność (tag v0.6.1, 13.12.2026; audyt: `AUDYT-STABILNOSC.md`):** ruch bez podwójnego czasu, mniej wyrzucania z gry, dziennik zdarzeń i „Kopiuj raport” w panelu debug, `npm run soak` (20 min gry), naprawiony wyciek dźwięku, sterowanie po podniesieniu palca.
 - [x] **v0.7 Krótkofalówka, zadania, prowadzenie, ekipa (tag v0.7, 22.12.2026; plan: `ETAP-RADIO-ZADANIA.md`):** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
-- [ ] **v0.8 Nowy hotel, wariant C** (plan: `ETAP-HOTEL.md`; układ: `HOTEL.md`):
+- [x] **v0.8 Nowy hotel, wariant C (tag v0.8, 22.12.2026)** (plan: `ETAP-HOTEL.md`; układ: `HOTEL.md`):
   - [x] cz. 1 **Dokumenty** (22.12.2026): układ, sceny, decyzje, plan zmian w kodzie.
-  - [ ] cz. 2 **Szara bryła:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
-  - [ ] cz. 3 **Wygląd Hotelu X:** złoto, zasłony, sadza, taśmy, kolory pięter, meble; porównanie z `hotel-projekt-C/widoki/`; tag v0.8.
-- [ ] **v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
+  - [x] cz. 2 **Szara bryła** (22.12.2026)**:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
+  - [x] cz. 3 **Wygląd Hotelu X** (22.12.2026)**:** złoto, zasłony, sadza, taśmy, kolory pięter, meble, stany wrót; porównane z `hotel-projekt-C/widoki/`.
+  - [x] cz. 4 **Poprawki i scalenie** (22.12.2026)**:** jasność sali, pokoi, piwnicy i strychu, niezależny przegląd, zmierzona trasa scen 1–29, wdrożenie.
+- [ ] **← następny: v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
 - [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
 
 ### Treść

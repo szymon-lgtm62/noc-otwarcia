@@ -3,7 +3,8 @@
 Źródło: `docs/SCENARIUSZ-ROBOCZY.md` (ma pierwszeństwo) i `docs/hotel-projekt-C/PLAN-HOTELU-C.md` (pełny plan z uzasadnieniem). Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 
 - **[ustalone] Wielkie wrota sali balowej są na wprost wejścia do hotelu.**
-- Reszta układu to **[propozycja]**: tak budujemy, dopóki Szymon i Daria nie zdecydują inaczej (`DO-DECYZJI.md` nr 32–35). Układ pokoi jest wciąż do edycji [ustalone].
+- **[ustalone] (22.12.2026, `DO-DECYZJI.md` nr 32–35):** bunkier dokładnie pod salą balową; kamera K2 trafia w scenie 23 na strych; pokoje dzieci 101–103 i 104, apartamenty 201 i 203 bez 202; piętro 2 fioletowe.
+- Reszta układu to **[propozycja]**: tak budujemy, dopóki Szymon i Daria nie zdecydują inaczej. Układ pokoi jest wciąż do edycji [ustalone].
 - Zmiany: najpierw tu i na mapach w `hotel-projekt-C/mapy/`, potem w kodzie. Jak to trafi do gry: `ETAP-HOTEL.md`.
 
 ## Rzuty i widoki
@@ -41,7 +42,7 @@ Zasady, które obowiązują nadal:
 - Hol z windą i schodami głównymi to centrum [ustalone]. Jest otwarty przez 3 kondygnacje, z galerii widać go z każdego piętra.
 - **Pionowa klatka: strych → piętro 1 → parter → piwnica** [ustalone]. Piętro 2 leży tylko nad holem i prawą stroną, strych tylko nad lewym skrzydłem, dlatego klatka omija piętro 2.
 - Baza jest za recepcją [ustalone wstępnie]. Piwnica otwarta od początku [ustalone].
-- Kolory: parter bordo i złoto, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno (`DO-DECYZJI.md` nr 35), sala balowa sadza.
+- Kolory: parter bordo i złoto, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno, sala balowa sadza [ustalone].
 
 **Teren (nie ma go na nowych rzutach) [propozycja]:** ulica i brama na łańcuchu od południa (wejście **A**), dziura w płocie po stronie **wschodniej**, na wysokości okien jadalni (**B**, żeby było ją widać w scenie 12), brama dostaw po stronie wschodniej, przy drzwiach dostaw kuchni (**C**).
 
@@ -60,7 +61,7 @@ Wysokości podłóg: piwnica −3,5 m; parter 0; piętro 1 +3,5; piętro 2 i str
 | **Sala balowa** (19 × 18 m, 7 m wysokości) | patrz niżej; wrota szerokie na 5 m | 14–16 |
 | Jadalnia z barem | jedno pomieszczenie, okna z kratami | 12 |
 | Kuchnia | połączona z zapleczem, drzwi dostaw na łańcuchu | 12 |
-| Szatnia | kurtki dzieci na wieszakach, tuż obok wrót | (klimat) |
+| Szatnia | kurtki dzieci na wieszakach, tuż obok wrót [ustalone] | (klimat) |
 | Winda | naprzeciw szatni, drzwi na każdym piętrze | 22 |
 | Klatka służbowa | na lewo od holu: **lewy bieg w górę, prawy w dół**, szyb w środku | 6, 23–26 |
 
@@ -77,7 +78,7 @@ Stany wrót scena po scenie: `SCENY.md`, rozdział „Wrota sali balowej”.
 ### Piętro 1 (butelkowa zieleń)
 | Pomieszczenie | Co tam jest | Sceny |
 |---|---|---|
-| Pokoje dzieci **101, 102, 103** | po 6–7 łóżek (razem 20 dzieci = 20 lalek), plecaki, puste pokrowce | 5, 18, 19 |
+| Pokoje dzieci **101, 102, 103** [ustalone] | po 6–7 łóżek (razem 20 dzieci = 20 lalek), plecaki i puste worki po kostiumach [ustalone] | 5, 18, 19 |
 | **104** | pokój wychowawczyni | 18 |
 | Korytarz | na zachodnim końcu okno z drabiną pożarową, zawsze zamknięte | 5, 17, 18 |
 | Klatka | szyb na tym poziomie przykryty deskami | 24–26 |
@@ -86,17 +87,17 @@ Stany wrót scena po scenie: `SCENY.md`, rozdział „Wrota sali balowej”.
 | Prawa strona | dwoje drzwi zaklejonych taśmą: zapas na przyszłe wątki | |
 
 ### Piętro 2 (fiolet i ciemne drewno)
-Galeria i apartamenty **201** i **203** (salon i sypialnia; znaki okultystów w sypialni, scena 21). Pokoju 202 nie ma. Wejście prawymi schodami albo windą.
+Galeria i apartamenty **201** i **203** (salon i sypialnia; znaki okultystów w sypialni, scena 21). Pokoju 202 nie ma [ustalone]. Wejście prawymi schodami albo windą.
 
 ### Strych (nad lewym skrzydłem)
 Jedno duże pomieszczenie: deski, skrzynie, meble pod prześcieradłami. Szczyt klatki z barierką to miejsce upadku (sceny 23, 24). Wejście tylko klatką.
 
 ### Piwnica (otwarta od początku)
 - Klatka → **składzik** (krzesła, graty, **szafa pod północną ścianą**) → **kotłownia**. Pralni nie ma.
-- Szafa zamknięta do sceny 29; za nią **tunel** (ok. 28 m) i **bunkier z lat 80. dokładnie pod salą balową**.
+- Szafa zamknięta do sceny 29; za nią **tunel** (ok. 28 m) i **bunkier z lat 80. dokładnie pod salą balową** [ustalone].
 - Klimat: `SWIAT.md` rozdz. 8.
 
-## 3. Kamery (4 sztuki) [ustalone: liczba i role; pozycje: propozycja]
+## 3. Kamery (4 sztuki) [ustalone: liczba, role i przeniesienie K2 na strych; dokładne pozycje: propozycja]
 
 Współrzędne = kolumna / wiersz mapy, wysokość nad podłogą danego piętra. Widoczność sprawdzona na mapach promieniami (22.12.2026).
 
@@ -117,4 +118,4 @@ Ze znaczników na mapach, przy chodzie 1,2 m/s: wejście → baza ok. 25 s, baza
 
 ## 5. Mapy
 
-`hotel-projekt-C/mapy/*.txt`: 5 pięter po 59 × 43 znaki, 1 znak = 1 m, te same współrzędne na każdym piętrze. Znaczenie znaków: plan, rozdz. 6. Do gry trafią w etapie v0.8 cz. 2 (`ETAP-HOTEL.md`); do tego czasu gra ma stary parter (`MAPY.md`).
+`hotel-projekt-C/mapy/*.txt`: 5 pięter po 59 × 43 znaki, 1 znak = 1 m, te same współrzędne na każdym piętrze. Znaczenie znaków: plan, rozdz. 6. W grze są od v0.8 cz. 2 jako `src/levels/*.txt`, z dopisanym startem, nazwami pomieszczeń i kilkoma meblami; pięć liter jest innych (`MAPY.md`). Układ pilnuje test.

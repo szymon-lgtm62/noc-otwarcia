@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
-import { SURFACE } from './legend.js';
+import { SURFACE, FLOORS } from './legend.js';
+import { SPOTS } from './content/scenes.js';
 import { createRenderer } from './render.js';
 import { loadLevel } from './level.js';
 import { createPlayer } from './player.js';
@@ -20,7 +21,11 @@ import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './sa
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
-import groundMap from './levels/ground.txt?raw';
+import cellar from './levels/cellar.txt?raw';
+import ground from './levels/ground.txt?raw';
+import floor1 from './levels/floor1.txt?raw';
+import floor2 from './levels/floor2.txt?raw';
+import attic from './levels/attic.txt?raw';
 
 startLog(playingSlot());
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -30,16 +35,17 @@ scene.background = new THREE.Color(T.fog.color);
 scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
 const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
 scene.add(camera); // the audio listener rides on the camera
-const { renderer, vhs, render } = createRenderer(camera);
+const { renderer, vhs, render, warm } = createRenderer(camera);
 
-const level = loadLevel(groundMap, scene);
+const maps = { cellar, ground, floor1, floor2, attic };
+const level = loadLevel(FLOORS.map((f) => maps[f.id]), scene);
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 const player = createPlayer(camera, level, scene);
 const audio = createAudio(camera, scene);
 const camcorder = createCamcorder({ audio, vhs });
-const fx = { shake: 0, flicker: 0, bright: false };
-const dolls = createDolls({ scene, level });
+const fx = { bright: false }; // debug panel
+const dolls = createDolls({ level });
 const settings = loadSettings();
 const applySettings = (st) => {
   vhs.gamma.value = st.brightness;
@@ -55,38 +61,44 @@ const hud = createHud({
 const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
 let shots = null;
 const events = createEvents({
-  level, player, audio, camcorder, fx, radio,
+  level, player, audio, camcorder, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
-const objectives = createObjectives({ camera, player, audio, hud, shots, events });
+const objectives = createObjectives({ camera, level, player, audio, hud, shots, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(player.state, at), checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+// May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
+const GATE_POINTS = [-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d }));
+const seesGates = (...looks) => {
+  const spots = dolls.spots(...looks), p = player.state;
+  return [...GATE_POINTS, ...spots].some((at) => objectives.inView(at) && level.lineOfSight(camera.position, at)) || spots.some((at) => Math.hypot(at.x - p.x, at.z - p.z) < 1.5);
+};
+const game = { state: 'menu', slot: 1, camera, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
-// Every module saves and loads its own state; main.js only puts the pieces together (save version 4; a module
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 5; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
+  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
 }
 function restore(d) {
+  scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
+  level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
+  dolls.update();
   player.load(d.player);
   camcorder.load(d.cam);
   shots.load(d.shots);
-  scenes.load(d.scenes); // before events: events may set a scene flag while loading
   radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
-  level.load(d.level);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
-  Object.assign(fx, { flicker: 0, shake: 0 });
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
 // Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
@@ -206,6 +218,7 @@ lost.addEventListener('click', () => {
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
+  input.reset();
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   hud.showPause();
@@ -238,17 +251,13 @@ function update(dt, inp) {
   clockTick(dt);
   if ((sinceSave += dt) >= T.autosaveEvery) autosave();
   player.update(dt, inp);
-  // the camera's final view for this frame (zoom, shake)
+  // the camera's final view for this frame (zoom)
   const cs = camcorder.state;
   const fov = cs.raised ? T.camera.fovRaised : T.fov;
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
-  fx.shake = Math.max(0, fx.shake - dt);
-  if (fx.shake > 0) {
-    camera.position.x += (Math.random() - 0.5) * fx.shake * 0.12;
-    camera.position.y += (Math.random() - 0.5) * fx.shake * 0.12;
-    camera.rotation.z += (Math.random() - 0.5) * fx.shake * 0.05;
-  }
   camcorder.update(dt);
+  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
+  dolls.update();
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
@@ -263,11 +272,9 @@ function update(dt, inp) {
   const steps = Math.floor(p.bob / Math.PI);
   if (steps !== stepCount) {
     stepCount = steps;
-    audio.step(SURFACE[level.styleAt(Math.floor(p.x), Math.floor(p.z))], inp.run);
+    audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run);
   }
   ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (cs.nv ? T.camera.nvAmbient : 1);
-  fx.flicker = Math.max(0, fx.flicker - dt);
-  player.light.intensity = T.flashlight.intensity * (fx.flicker > 0 ? (Math.random() < 0.45 ? 0.05 : 0.8) : 1);
 }
 
 // Rewind = load the last save of this cassette
@@ -290,6 +297,7 @@ try { rotateQuery.addEventListener('change', onRotate); } catch { rotateQuery.ad
 game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
+warm(scene);
 renderer.setAnimationLoop((t) => {
   const dt = limiter(t, game.fpsCap);
   if (dt === null) return; // too early: skip this screen refresh
@@ -300,6 +308,7 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
+  level.show(player.state);
   render(scene, t);
   game.rendered++;
   debug?.frame(dt);

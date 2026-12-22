@@ -51,13 +51,17 @@ index.html
 src/
   main.js          # start, pętla gry, stany (menu, gra, pauza, koniec)
   render.js        # renderer, niska rozdzielczość, efekt VHS
-  textures.js      # tekstury rysowane w kodzie (2 atlasy canvas 512 px)
-  props.js         # meble i rekwizyty z prostych brył
+  textures.js      # tekstury rysowane w kodzie (3 atlasy canvas 512 px)
+  light.js         # światło nieruchome (księżyc, wyjście, monitor) policzone raz przy starcie
+  props.js         # meble i rekwizyty z prostych brył (litery z map)
+  dress.js         # wystrój budynku: szczyt wrót, scena, kurtyny, winda, belki, rury
   debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
-  level.js         # budowanie poziomu z mapy tekstowej, scalanie geometrii
-  levels/*.txt     # mapy pięter (ASCII), łatwe do edycji przez Szymona
+  map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
+  level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać
+  legend.js        # znaki na mapach i piętra (opis: docs/MAPY.md)
+  levels/*.txt     # mapy 5 pięter (ASCII), łatwe do edycji przez Szymona
   scenes.js        # scenki z wyborami, flagi (dane w content/scenes.js)
   monitor.js       # 4 kamery statyczne, monitor 2×2, przewijanie
   crew.js          # ekipa: role, chodzenie, znikanie

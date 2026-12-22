@@ -13,7 +13,9 @@ export const T = {
   accel: 8,               // how quickly speed changes (higher = snappier, lower = heavier)
   runRamp: 0.45,          // seconds: walk → run (and back) blends over about 2–3× this, never in one jump
   playerRadius: 0.3,      // metres, body size for collisions
+  stepUp: 0.6,            // metres: the biggest change of height in one step (stairs, the stage); the maps are designed for 0.6
   eyeHeight: 1.6,         // metres
+  eyeSmooth: 0.1,         // seconds: how softly the view follows the feet up and down (stairs, the stage)
   bobHeight: 0.03,        // head bob up/down while walking (metres)
   bobSide: 0.02,          // head bob left/right
   stepLength: 0.7,        // metres per step (speed of the bob)
@@ -31,16 +33,29 @@ export const T = {
   // Light and fog
   flashlight: {
     color: 0xffd6a0,
-    intensity: 22,
+    intensity: 36,
     distance: 18,         // metres
     angle: 0.5,           // cone half-angle, radians
     penumbra: 0.55,       // soft edge 0..1
     decay: 1.4,
     lag: 9,               // how fast the beam follows the camera (lower = lazier)
   },
-  ambient: { color: 0x2a3550, intensity: 1.9 },
-  moonlight: 1.0,         // brightness of windows and moonlit floor
-  fog: { color: 0x07090d, density: 0.1 },
+  ambient: { color: 0x2a3550, intensity: 2.6 },
+  moonlight: 1.0,         // brightness of windows, the exit sign and the screens
+  // Light painted on the building at the start (light.js); 0 = none. Changing it costs nothing in speed
+  baked: {
+    moon: 1.1,            // moonlight in the hall, by the windows, in the attic
+    strip: 0.4,           // the moonlit strip on the floor, front door → ballroom gates
+    ballroom: 1.6,        // the faint light over the ballroom
+    boy: 1,               // moon on the boy with the balloon
+    exit: 1.0,            // green light of the emergency exit
+    rooms: 1,             // the children's rooms: faint light around the beam of the flashlight
+    cellar: 1,            // cellar, tunnel, bunker: enough to tell the walls from the ways out
+    attic: 1,             // attic: moon through the cracks in the roof
+    screen: 0.6,          // green light of the computer in the base
+    gates: 0.16,          // how much the gilded edges of the gates shine by themselves (seen from the front door)
+  },
+  fog: { color: 0x07090d, density: 0.07 },
 
   // Camcorder
   camera: {
@@ -65,7 +80,8 @@ export const T = {
     creakEvery: [12, 35], // seconds between random building creaks (min, max)
   },
 
-  doors: { openDistance: 3 }, // metres: the ballroom doors start to open when you are this close
+  gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
+  doors: { gates: 0.9, speed: 1.5, slam: 9 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -93,6 +109,7 @@ export const T = {
     inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
     scareQuiet: 10,       // seconds after a strong scare without the arrow
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
+    wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
     soundEvery: 20,       // seconds between guiding sounds from the target (tasks with sound)…
     soundFar: 6,          // …only when farther than this many metres
     hintShow: 6,          // seconds the hint stays on screen
@@ -128,9 +145,9 @@ export const T = {
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
-  // First entrance scene (seconds after the door slams)
+  // First entrance scene (seconds after the first steps into the hotel; the front door stays open)
   entrance: {
-    triggerSteps: 0.9,    // metres walked forward from the start (or back to the door) before the door slams
+    triggerSteps: 0.9,    // metres walked forward from the start before it begins
     musicAt: 2.5,
     musicLength: 15,
     scratchAt: 19,

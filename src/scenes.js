@@ -1,6 +1,7 @@
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
+import { WALL_H } from './legend.js';
 import { later } from './clock.js';
 import { logError } from './log.js';
 
@@ -11,10 +12,10 @@ import { logError } from './log.js';
 // Scenes start when no talk is going on (radio.engaged). Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
 // Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
 export const SOUNDS = {
-  music: (audio, p) => audio.music({ ...p, y: 1.6 }, 8),
-  scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, z: p.z + 0.8 }, { x: p.x + 1.5, z: p.z + 0.8 }, 4),
+  music: (audio, p) => audio.music(p, 8),
+  scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, y: p.y, z: p.z + 0.8 }, { x: p.x + 1.5, y: p.y, z: p.z + 0.8 }, 4),
   bell: (audio, p) => audio.bell(p),
-  knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
+  knock: (audio, p) => audio.knock(p),
 };
 
 export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, checkpoint }) {
@@ -22,16 +23,17 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
   const done = new Set(), flags = {}, waited = {};
   const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
-  const spot = (at) => (at === 'player' ? player.state : SPOTS[at]);
-  const dist = (at) => Math.hypot(SPOTS[at].x - player.state.x, SPOTS[at].z - player.state.z);
+  const spot = (at) => (at === 'player' ? { ...player.state, y: player.state.y + 1.2 } : SPOTS[at]);
+  // metres to a spot; one on another floor (above or below you) is out of reach, however close on the map
+  const dist = (at) => { const s = SPOTS[at], p = player.state; return Math.abs(s.y - 1.2 - p.y) < WALL_H / 2 ? Math.hypot(s.x - p.x, s.z - p.z) : Infinity; };
   const fires = (t) => {
     const p = player.state;
-    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after)) && !(t.unseen && sees(SPOTS[t.unseen]));
+    return (!t.enter || zoneOf(p) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after)) && !(t.unseen && sees(SPOTS[t.unseen]));
   };
   // ✋ shows only close to its spot and when you face it (±45°)
   const reach = (h) => {
     const s = SPOTS[h.hand], p = player.state, dx = s.x - p.x, dz = s.z - p.z;
-    return Math.hypot(dx, dz) < (h.distance || T.scenes.handDistance) && Math.cos(Math.atan2(-dx, -dz) - p.yaw) > Math.SQRT1_2;
+    return dist(h.hand) < (h.distance || T.scenes.handDistance) && Math.cos(Math.atan2(-dx, -dz) - p.yaw) > Math.SQRT1_2;
   };
 
   const text = (key) => PL.scenes[current.id]?.[key] ?? key;

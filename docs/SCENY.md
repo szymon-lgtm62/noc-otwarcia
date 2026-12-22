@@ -43,6 +43,8 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 | od sceny 13 | otwarte na oścież (skrzydła do holu), w środku ciemno; po wewnętrznej stronie skrzydeł ślady małych dłoni w sadzy |
 | po scenie 20 | w holu stoi lalka, a w sali jest o jedną mniej |
 
+Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_look` = `sealed`, `torn`, `knob`, `paper`, `shut`, `doll` (opis: `MAPY.md`, „Drzwi”). Od sceny 13 dochodzi `gates: true`.
+
 ---
 
 # PROLOG (8–10 min) [ustalone: szkielet; szczegóły otwarte]
@@ -257,7 +259,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 ### 14 · Sala balowa: lalki
 `id: ballroom_dolls` · [ustalone]
 - **Miejsce:** sala balowa, zatrzymana w trakcie balu. Wchodzi się przez otwarte wrota, na osi hotelu.
-- **Kompozycja [propozycja]:** `hotel-projekt-C/widoki/03` i `04`: chłopiec na końcu osi, lalki po bokach, środek pusty. Od wrót do chłopca jest 14 m, latarka ledwo go dosięga; celem jest zielona poświata wyjścia ewakuacyjnego w szparze kurtyny.
+- **Kompozycja [propozycja]:** `hotel-projekt-C/widoki/03` i `04`: chłopiec na końcu osi, lalki po bokach, środek pusty. Od wrót do chłopca jest 14 m, latarka ledwo go dosięga. **Celem dla oka jest chłopiec z czerwonym balonem** [ustalone 22.12.2026], w słabym świetle księżyca przez dziurę w spalonym dachu [propozycja]; zielona poświata wyjścia ewakuacyjnego w szparze kurtyny jest za nim i świeci słabiej.
 - **Wyzwalacz:** wejście do sali.
 - **Obraz:** lalki szmaciane w nadpalonych strojach karnawałowych (te same stroje co na zdjęciu z gazety): na parkiecie w pozach tańca i zabawy, przy długim stole przy talerzach z zastygłym, zakurzonym jedzeniem [propozycja: jedzenie], na scenie z przodu **chłopiec-lalka z balonem**. [propozycja] W miejscu dziecka, które na zdjęciu patrzyło w obiektyw, stoi lalka zwrócona w stronę gracza. Puste krzesło z kartką imienną [otwarte: czyje imię].
 - **Mówią:** krótka scenka szoku, przekleństwa z niedowierzania („Co tu się, kurwa, dzieje?”). Pierwszy etap prawdziwej grozy.
@@ -302,8 +304,8 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 
 ### 18 · Pokoje dzieci
 `id: kids_rooms` · [propozycja na bazie ustaleń]
-- **Miejsce [propozycja]:** piętro 1, pokoje dzieci 101, 102, 103 (po 6–7 łóżek: razem 20 dzieci = 20 lalek), pokój wychowawczyni 104.
-- **Obraz:** plecaki, łóżka, **puste pokrowce po kostiumach na wieszakach** (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
+- **Miejsce [ustalone]:** piętro 1, pokoje dzieci 101, 102, 103 (po 6–7 łóżek: razem 20 dzieci = 20 lalek), pokój wychowawczyni 104.
+- **Obraz:** łóżka, **plecaki i puste worki po kostiumach** [ustalone] (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
 - **Mówią:** postać 2 (jeśli jest) widzi dziecko na końcu korytarza; nikt inny go nie widzi („Znowu coś brałaś?”).
 - **Wybory:** *„Wierzę ci”* / *„Uspokój się”* (`believed_2`).
 - **Kamery:** K3 pokazuje ten korytarz z daleka; {BAZA} przez radio: „Widzę was. Tylko was”.
@@ -340,7 +342,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 ### 23 · Ślady w górę klatki
 `id: to_attic` · [propozycja]
 - Na K3 (noktowizja) ślady małych stóp prowadzą na klatkę, w górę. Jeśli w ekipie jest dziecko postaci 1, to ono „widzi inne dzieci” i biegnie za nimi na strych; dorośli za nim. Ekipa: zostały 2 osoby.
-- **Kamera na strychu [propozycja]:** {PIĘTRO} zdejmuje K2 spod wrót (nie trzeba ich już pilnować) i ustawia ją na strychu: „Jak coś tu łazi, chcę to mieć na taśmie”. Kamer jest nadal 4 i dalej są statyczne; bez tego żadna nie nagrałaby popchnięcia ze sceny 24, a widać je w scenie 27 [ustalone].
+- **Kamera na strychu [ustalone]:** {PIĘTRO} zdejmuje K2 spod wrót (nie trzeba ich już pilnować) i ustawia ją na strychu: „Jak coś tu łazi, chcę to mieć na taśmie”. Kamer jest nadal 4 i dalej są statyczne; bez tego żadna nie nagrałaby popchnięcia ze sceny 24, a widać je w scenie 27 [ustalone].
 
 ## AKT IV: KLATKA
 
@@ -348,7 +350,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 `id: attic_fall` · [ustalone: wersja C]
 - **Miejsce:** strych, szczyt klatki schodowej z barierką.
 - **Przebieg:** efekt 1: cichy szelest, chichot albo dziecko coś mówi. Efekt 2: drobne kroki po deskach za plecami. Gracz odwraca się w stronę dźwięku, a wtedy {PIĘTRO} spada w dół klatki. **Nie widzimy, co się stało** (wypadek czy coś go popchnęło).
-- **Kamery [propozycja]:** K2 na strychu nagrywa szczyt klatki i barierkę (gracz zobaczy to dopiero w scenie 27).
+- **Kamery [ustalone]:** K2 na strychu nagrywa szczyt klatki i barierkę (gracz zobaczy to dopiero w scenie 27).
 - **Dźwięk:** łomot, krzyk urwany w pół, potem cisza.
 
 ### 25 · Ranny
@@ -365,7 +367,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 ### 27 · Nagrania
 `id: tapes` · [ustalone: wersja hybrydowa]
 - **Miejsce:** baza.
-- **Przebieg:** przewinięcie K2 (od sceny 23 stoi na strychu [propozycja]): {PIĘTRO} **został popchnięty**; w chwili popchnięcia obraz się sypie, a przez jedną klatkę przy barierce widać małą postać w stroju karnawałowym. K3: ranny leży daleko, na podeście klatki, **widać rękę**, która go ciągnie, i znika za krawędzią kadru, w dole. K1 (hol): coś wciąga go w dół klatki. Ktoś (albo sam gracz): „Przełącz na piwnicę!”. Przewinięcie K4: coś szybko ściąga go w głąb piwnicy, obraz się urywa. **Jumpscare:** twarz lalki z bliska przed obiektywem, zostaje tam cały czas. Po chwili K4 się wyłącza. Na innych kamerach w różnych miejscach stoją już lalki, zwrócone w stronę kamer.
+- **Przebieg:** przewinięcie K2 (od sceny 23 stoi na strychu [ustalone]): {PIĘTRO} **został popchnięty**; w chwili popchnięcia obraz się sypie, a przez jedną klatkę przy barierce widać małą postać w stroju karnawałowym. K3: ranny leży daleko, na podeście klatki, **widać rękę**, która go ciągnie, i znika za krawędzią kadru, w dole. K1 (hol): coś wciąga go w dół klatki. Ktoś (albo sam gracz): „Przełącz na piwnicę!”. Przewinięcie K4: coś szybko ściąga go w głąb piwnicy, obraz się urywa. **Jumpscare:** twarz lalki z bliska przed obiektywem, zostaje tam cały czas. Po chwili K4 się wyłącza. Na innych kamerach w różnych miejscach stoją już lalki, zwrócone w stronę kamer.
 - **Utrata ostatniej osoby [ustalone, pomysł Darii]:** coś przeszkadza (np. coś się zatrzaskuje), gracz się odwraca, a {BAZA}, która stała w drzwiach bazy, zniknęła. Gracz zostaje sam. [propozycja] Jeśli to postać 1, jej dziecko ucieka w stronę klatki i gracz biegnie za nim (dziecko jako przewodnik).
 
 ### 28 · Lalka przed kamerą
@@ -377,7 +379,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 ### 29 · Szafa i tunel
 `id: tunnel` · [ustalone: miejsce; jak otworzyć: otwarte]
 - Ukryte wejście za szafą w ścianie piwnicy → tunel (ok. 28 m) → **bunkier z lat 80.**, pokój okultystów: worki zwisające do góry nogami, znaki.
-- [propozycja] Bunkier leży **dokładnie pod salą balową**: rytuał odbywał się pod stopami tańczących dzieci. W tunelu z góry sypie się kurz i słychać cichą muzyczkę z sali. Szafa jest zamknięta do tej sceny.
+- [ustalone] Bunkier leży **dokładnie pod salą balową**: rytuał odbywał się pod stopami tańczących dzieci. W tunelu z góry sypie się kurz i słychać cichą muzyczkę z sali [propozycja]. Szafa jest zamknięta do tej sceny.
 
 ### 30 · Cios
 `id: the_blow` · [ustalone: cios w tył głowy i krótka scenka; reszta otwarta]

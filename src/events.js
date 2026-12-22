@@ -1,27 +1,27 @@
 import { T } from './tuning.js';
-import { WALLS } from './legend.js';
+import { WALLS, DOORS, VOID, GROUND } from './legend.js';
 
 // Scripted moments and scares (GDD 6.6, FABULA.md ch. 5).
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
-export function createEvents({ level, player, audio, camcorder, fx, ui, radio }) {
-  const E = T.entrance, S = T.scares, door = level.entrance;
-  const flags = { entrance: door ? 'waiting' : 'done', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
-  let t = 0, cues = [];
+export function createEvents({ level, player, audio, camcorder, ui, radio }) {
+  const E = T.entrance, S = T.scares, door = level.doors.front;
+  const flags = { entrance: 'waiting', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
+  let t = 0, cues = [], outside = null;
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();
   for (const room of level.rooms) {
     const q = [[Math.floor(room.x), Math.floor(room.z)]];
     while (q.length) {
-      const [x, z] = q.pop(), k = x + ',' + z, c = level.at(x, z);
-      if (zone.has(k) || WALLS.includes(c) || 'DGW'.includes(c)) continue;
+      const [x, z] = q.pop(), k = room.f + ',' + x + ',' + z, c = level.at(room.f, x, z);
+      if (zone.has(k) || (WALLS + DOORS + VOID + 'D').includes(c)) continue;
       zone.set(k, room.name);
       q.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
     }
   }
-  const zoneOf = (x, z) => zone.get(Math.floor(x) + ',' + Math.floor(z)) || null;
-  const HALL = level.rooms.find((r) => r.id === '2')?.name, BALLROOM = level.rooms.find((r) => r.id === '0')?.name;
+  const zoneOf = ({ x, z, f = GROUND }) => zone.get(f + ',' + Math.floor(x) + ',' + Math.floor(z)) || null;
+  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1'), BASE = room('7');
 
   // ---------- helpers ----------
   const fwd = () => ({ x: -Math.sin(player.state.yaw), z: -Math.cos(player.state.yaw) });
@@ -34,19 +34,10 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
     flags.entrance = 'running';
     t = 0;
     cues = [
-      [0, () => {
-        door.slam();
-        audio.slam({ x: door.x, y: 1.2, z: door.z });
-        audio.outdoor(false);
-        fx.shake = Math.max(fx.shake, 0.6);
-        fx.flicker = 1.4;
-        camcorder.state.glitch = Math.max(camcorder.state.glitch, 0.5);
-        try { navigator.vibrate?.([90, 50, 160]); } catch {}
-      }],
-      [E.musicAt, () => audio.music({ ...level.ballroomDoor, y: 1.6 }, E.musicLength)], // behind the ballroom doors
+      [E.musicAt, () => audio.music(level.ballroomDoor, E.musicLength)], // behind the ballroom gates
       [E.scratchAt, () => { // behind the wall to the left of where you look now, sliding forward along it
         const q = player.state, f = fwd(), left = { x: -f.z, z: f.x };
-        audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
+        audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, y: q.y + 1.1, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, y: q.y + 1.1, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
       }],
       [E.silenceAt, () => audio.silence(E.silenceLength)],
       [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); radio.say('afterEntrance'); ui.checkpoint(); }] /* the save must already hold the message */,
@@ -57,7 +48,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
   const scares = [
     { // #4 the reception bell rings by itself — after you have turned around a couple of times in the hall
       id: 'bell',
-      when: () => level.bell && zoneOf(player.state.x, player.state.z) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
+      when: () => level.bell && zoneOf(player.state) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
         && !lookingAt(level.bell.x, level.bell.z, 0.3) && Math.hypot(level.bell.x - player.state.x, level.bell.z - player.state.z) > 4,
       run: () => { audio.bell(level.bell); flags.bell = true; radio.sayLater('bell', 4); },
     },
@@ -76,22 +67,20 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       scares.forEach((x) => (x.done = done.includes(x.id)));
       t = 999; cues = [];
       lastYaw = null;
-      // after the entrance scene the door stays shut (the scene itself is not replayed)
-      if (door && flags.entrance !== 'waiting') { door.open = false; door.target = door.angle = 0; door.pivot.rotation.y = 0; door.outside.visible = false; audio.outdoor(false); }
-      else if (door) { door.reopen(); audio.outdoor(true); }
+      outside = null;
     },
     trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },
     update(dt) {
-      door?.update(dt);
-      level.grandDoor?.update(dt);
       flags.time += dt;
-      const p = player.state;
+      const p = player.state, here = zoneOf(p);
+      const air = door.open && here === VESTIBULE; // the wind comes in through the open front door
+      if (air !== outside) audio.outdoor((outside = air));
+      if (here === BASE) ui.flag('gates', true); // until scene 13 (v0.12): the ballroom gates open while you are in the base, whatever else goes on
       if (flags.entrance === 'waiting') {
         flags.played += dt;
-        const inVestibule = Math.abs(p.x - door.x) < 3 && p.z > door.z - 5;
-        const walkedIn = p.z < level.start.z - E.triggerSteps, backToDoor = p.z > door.z - 1.1;
-        if (flags.played > 1 && inVestibule && (walkedIn || backToDoor)) startEntrance();
+        // also from the hall: an old cassette starts there, and a fast player may be there already
+        if (flags.played > 1 && (here === HALL || (here === VESTIBULE && p.z < level.start.z - E.triggerSteps))) startEntrance();
         return;
       }
       if (flags.entrance === 'running') {
@@ -100,11 +89,6 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         return;
       }
 
-      // ballroom doors swing open when you come close
-      const gd = level.grandDoor;
-      if (gd && !gd.open && Math.hypot(gd.x - p.x, gd.z - p.z) < T.doors.openDistance && gd.openUp()) audio.doorCreak(gd);
-
-      const here = zoneOf(p.x, p.z);
       // turning around (in the hall); a big jump in one frame is a teleport/rewind, not a turn
       if (lastYaw !== null) {
         let d = Math.atan2(Math.sin(p.yaw - lastYaw), Math.cos(p.yaw - lastYaw));
@@ -120,7 +104,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
 
       // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
       if (here === BALLROOM && !flags.ballroomVisited) { flags.ballroomVisited = true; radio.say('ballroomEnter'); }
-      else if (flags.ballroomVisited && here && !flags.leftBallroom) {
+      else if (flags.ballroomVisited && here && here !== BALLROOM && !flags.leftBallroom) {
         flags.leftBallroom = true;
         ui.checkpoint();
         radio.say('footsteps');
@@ -145,7 +129,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }
       // autosave at the reception (safe point), at most every T.save.every seconds
-      if (level.bell && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {
+      if (level.bell && here === HALL && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {
         flags.lastSave = flags.time;
         ui.checkpoint();
       }

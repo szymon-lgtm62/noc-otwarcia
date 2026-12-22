@@ -25,7 +25,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Dużo złota i drobiazgów: **złote, okrągłe klamki**, kryształowe żyrandole, **ciężkie, grube, ciemnoczerwone zasłony** (zamsz, welur).
 - [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, zegar z kukułką albo pozłacany, neon z nazwą hotelu nad wejściem (połowa liter nie świeci), recepcja z mosiężnym dzwonkiem.
 - [propozycja] Kontrast: przepych zestawiony z sadzą, zalaną wodą z akcji gaszenia, porzuconymi rzeczami po ewakuacji i policyjnymi taśmami. Złoto w świetle latarki błyszczy, a reszta tonie w ciemności.
-- [propozycja] Piętra różnią się **kolorem dywanu** (parter bordo, piętro 1 butelkowa zieleń, piętro 2 granat), żeby gracz zawsze wiedział, gdzie jest.
+- [ustalone] Piętra różnią się **kolorem** (parter bordo, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno), żeby gracz zawsze wiedział, gdzie jest.
 
 ## 3. Zagrożenie: lalki [ustalone, pomysł Darii]
 - **Lalki szmaciane przypominające dzieci.** NIE klauny: **różne stroje karnawałowe z końca lat 90.**, bez powtórzeń (np. czarownica, lekarz).
@@ -51,6 +51,9 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 
 ## 4a. Wejście do hotelu i rozstawienie sprzętu [ustalone]
 - **[ustalone] Wielkie wrota sali na wprost wejścia (wariant C).**
+- **[ustalone] Bunkier leży dokładnie pod salą balową** (za szafą tunel, ok. 28 m).
+- **[ustalone] Kamera K2 spod wrót trafia na strych** przed upadkiem w klatce (scena 23). Kamer jest nadal 4.
+- **[ustalone] Pokoje:** na piętrze 1 trzy pokoje dzieci (101, 102, 103) i pokój wychowawczyni 104; na piętrze 2 apartamenty 201 i 203, bez 202.
 - **Drzwi NIE zamykają się od razu po wejściu.** Zamknięte drzwi to późniejszy wątek: po jakimś wyborze gracz próbuje wyjść, odkrywa, że drzwi są zamknięte, i rozmawia o tym z ekipą (do rozpisania później).
 - **Brak ekwipunku i zbierania przedmiotów** (odchodzimy od wersji z bateriami do podnoszenia).
 - **Latarka zawsze zapalona.**
@@ -176,7 +179,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 ## 5. Hotel [ustalone: wg propozycji]
 - Hol w centrum z **głównymi schodami i windą** widocznymi z każdego piętra (otwarta klatka z galeriami).
 - **Parter** (czerwień i złoto): hol, recepcja, jadalnia, kuchnia, **spalona sala balowa** (czerń, sadza, taśma policyjna).
-- **Piętro 1** (zieleń): pokoje dzieci z wycieczki (łóżka, plecaki, kostiumy), pokój wychowawczyni, galeria nad spaloną salą.
+- **Piętro 1** (zieleń): pokoje dzieci z wycieczki (łóżka, [ustalone] plecaki i puste worki po kostiumach), pokój wychowawczyni, galeria nad spaloną salą.
 - **Piętro 2** (fiolet i ciemne drewno): apartamenty, ślady okultystów, znaki widoczne w noktowizji.
 - **Piwnica:** kotłownia (tu zaczął się pożar?), szafa, tunel i bunkier.
 - Pętle zamiast ślepych zaułków, 6–8 zapamiętywalnych pomieszczeń na piętro, winda jako scena (staje między piętrami), miejsce na przyszłe wątki (strych, zamknięte skrzydło).

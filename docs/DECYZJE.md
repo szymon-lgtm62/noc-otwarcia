@@ -2,11 +2,73 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.8 cz. 4: poprawki i scalenie)
+
+**[ustalone] Kurtki dzieci w szatni oraz plecaki i puste worki po kostiumach w pokojach 101–103 zostają** (decyzja Szymona). Jak cofnąć: litery `H` i `e` na mapach.
+
+**Scalenie i wdrożenie v0.8 bez wcześniejszego testu na telefonie** (zgoda Szymona): sprawdzi po wdrożeniu. Jak cofnąć: `git revert -m 1` na scaleniu v0.8, strona wraca do v0.7.
+
+**Jaśniej tylko w sali, pokojach 101–103, piwnicy i na strychu.** Doszło światło policzone przy starcie (nic nie kosztuje w trakcie gry), a koce i plecaki mają jaśniejsze kolory. Latarka, mgła i reszta hotelu są bez zmian. Jak cofnąć: `boy`, `rooms`, `cellar`, `attic` w `T.baked` (`src/tuning.js`; 0 = jak przedtem).
+
+**Chłopiec i balon są rysowani bez mgły, balon jest trochę większy, a zielone wyjście ciemniejsze.** Dlaczego: z progu (14 m) mgła zabierała im ponad połowę koloru i zieleń wygrywała. Jak cofnąć: `fog: false` przy balonie w `src/dolls.js`, `exit` w `T.baked`, znak `exit` w `src/textures.js`.
+
+**„Też to słyszysz?” rusza już 12 m od wrót i tylko, gdy są zamknięte.** Dlaczego: muzyka ma dobiegać zza zamkniętych wrót, a gracz idący za zadaniami podchodził do nich dopiero po ich otwarciu. Jak cofnąć: wyzwalacz sceny `hear` w `src/content/scenes.js`.
+
+**W radiu o 23:39 jest „dwieście trzy”, a na kamerze data 14.01.2000.** Dlaczego: pokoju 214 nie ma w hotelu, a akcja dzieje się ok. 14.01.2000 [ustalone]. Jak cofnąć: `room214` i `date` w `src/content/pl.js`.
+
+## 22.12.2026 (v0.8 cz. 3: wygląd)
+
+**Światło nieruchome (księżyc, zielone wyjście, monitor w bazie) jest policzone raz przy starcie i zapisane w ścianach.** Dlaczego: prawdziwe światła kosztują telefon w każdej klatce, a to nie kosztuje nic; start gry wydłuża się o ułamek sekundy. Jak cofnąć: `T.baked` w `src/tuning.js` (0 = bez tego światła), lista świateł w `src/light.js`.
+
+**Wrota widać od progu dzięki trzem rzeczom:** pas księżyca na osi, chodnik i złote krawędzie bez mgły, złoto świecące ledwo samo z siebie. Dlaczego: 20 m to dalej niż sięga latarka. Jak cofnąć: `strip` i `gates` w `T.baked`.
+
+**Latarka mocniejsza (22 → 36), mgła rzadsza (0,10 → 0,07), poświata otoczenia 1,9 → 2,6.** Dlaczego: nowe tekstury są ciemniejsze (bordo, fiolet, sadza) i bez tego pokoje były czarne. Gra jest nadal wyraźnie ciemniejsza niż obrazy projektu. Jak cofnąć: `flashlight`, `fog`, `ambient` w `src/tuning.js`.
+
+**Stany wrót to jedna flaga `gates_look`, a nie warunki w scenach.** Zmiana następuje tylko wtedy, gdy gracz nie patrzy na wrota; po wczytaniu kasety od razu. Żadna scena jeszcze jej nie ustawia: sceny przychodzą w v0.11–v0.12. Treść stanów to nadal [propozycja]. Jak cofnąć: `dressGates` w `src/level.js`.
+
+**Otwarte skrzydła wrót stoją w holu pod kątem ok. 96° i nie da się przez nie przejść** (wcześniej leżały płasko na ścianie). Dlaczego: tak jest na widoku 03, a od środka widać wtedy ślady dłoni. Jak cofnąć: `hinge`, `swing`, `blocks` przy wrotach w `src/level.js`.
+
+**Lalki to nadal zastępniki:** te same sylwetki, tylko w różnych odcieniach i w miejscach z planu: 9 przy stole (jedno krzesło puste), 10 na parkiecie, chłopiec z czerwonym balonem na scenie. Modele i stroje są w v0.10. Jak cofnąć: `POSES` w `src/dolls.js`.
+
+**Znaki na ścianach w apartamencie 203 pominięte.** Dlaczego: należą do scen Aktu II (v0.12), a ich wygląd nie jest ustalony. Kurtki w szatni, plecaki i puste worki po kostiumach w pokojach są dopisane [ustalone, decyzja Szymona z 22.12.2026]. Jak cofnąć: litery `H` i `e` na mapach.
+
+**Plakat „Cyrk Nocy” usunięty z gry**, litera `P` to teraz portret. Dlaczego: to stara fabuła. Jak cofnąć: historia gita.
+
+## 22.12.2026 (decyzje Szymona: hotel, nr 32–35)
+
+**[ustalone] 32A, 33A, 34A, 35A** (`DO-DECYZJI.md`): bunkier dokładnie pod salą balową; kamera K2 trafia w scenie 23 na strych; trzy pokoje dzieci (101–103) i pokój wychowawczyni 104, na piętrze 2 apartamenty 201 i 203 bez 202; piętro 2 fiolet i ciemne drewno. Dlaczego: tak jest już zbudowana mapa, a obrazy wariantu C to pokazują. Jak cofnąć: nowa decyzja Szymona i Darii; zmieniają się mapy, kolory i opisy scen, nie silnik.
+
+## 22.12.2026 (v0.8 cz. 2: szara bryła)
+
+**Drzwi główne stoją otworem i nie zatrzaskują się po wejściu** (polecenie Szymona). Wyjść się nie da: za progiem jest namalowana noc. Dlaczego: „Zamknięci” to dopiero scena 10, a ulica przyjdzie z prologiem (v0.13). Jak cofnąć: krok `{ set: { front: false } }` w dowolnej scenie zatrzaskuje drzwi.
+
+**Stare kasety zaczynają na środku holu, twarzą do wrót** (polecenie Szymona). Odpowiedzi, przeczytana księga, ujęcia i godzina zostają. Zadanie, scena w toku i miejsce ekipy znikają, a demo z Tomkiem zaczyna się od nowa, bo dawnego baru nie ma. To samo spotyka kasetę z miejscem poza mapą. Jak cofnąć: krok 4 → 5 w `src/save.js`.
+
+**Do v0.12 wrota otwierają się po wejściu do bazy, a balkon po wejściu do sali.** Szafa ma na razie tylko przycisk w panelu debug. Dlaczego: ta sama reguła co w scenie 13, więc sala jest dostępna w Akcie I, a kod zostanie. Wrota otwiera `src/events.js`, a nie scena, żeby trwająca rozmowa nie mogła ich zablokować. Jak cofnąć: linia z `BASE` w `src/events.js` i scena `balcony_open` w `src/content/scenes.js`.
+
+**Scena wejścia rusza także w holu.** Dlaczego: stara kaseta sprzed pierwszych kroków zaczyna w holu, a bez tej sceny Akt I nie miał końca. Jak cofnąć: warunek `here === HALL` w `src/events.js`.
+
+**Gra budowana także dla starszych iPhone'ów (Safari 15).** Dlaczego: biblioteka 3D używa zapisu, którego Safari przed 16.4 nie rozumie. Jak cofnąć: `target` w `vite.config.js`.
+
+**Ujęcie „baza” zamiast plakatu „Cyrk Nocy”.** Dlaczego: plakatu nie ma w nowym hotelu, a zadanie w bazie prowadzi gracza tam, gdzie otwierają się wrota. Jak cofnąć: lista `LIST` w `src/shots.js`.
+
+**Tomek stoi na galerii piętra 1 i schodzi głównymi schodami.** Pojawia się tylko wtedy, gdy gracz nie patrzy na galerię. Jak cofnąć: punkt `upstairs` i sceny `demo_upstairs`, `demo_meet`.
+
+**Liczenie map jest w osobnym pliku `src/map.js`, bez grafiki.** Dlaczego: gracz, ekipa, strzałka i testy mają jedną regułę podłogi, a test sprawdza ją w 2 sekundy bez przeglądarki. Jak cofnąć: przenieść do `level.js`.
+
+**Do map z projektu dopisane są tylko znaczniki i meble stojące na podłodze** (start, nazwy, bar, stoły, zegar, długi stół, lalki). Ściany, drzwi i schody są takie same; pilnuje tego test. Pięć liter zmienionych, bo były zajęte (`MAPY.md`). Jak cofnąć: skopiować mapy z `hotel-projekt-C/mapy/`.
+
+**Dźwięki z innego piętra są na razie tylko cichsze.** Stłumienie filtrem dopiero, gdy na telefonie kierunek będzie mylił. Jak cofnąć: `place()` w `src/audio.js`.
+
+**Strzałka przy podniesionej kamerze stoi nad kolumną REC / NV.** Dlaczego: przedtem zachodziła na przyciski. Jak cofnąć: `y` w `src/objectives.js`.
+
+**Testy rysują obraz kartą graficzną i idą częściami naraz** (w chmurze nadal programowo). Dlaczego: szybciej i bez przeciążania komputera. Jak cofnąć: `chromium.launch` i `AT_ONCE` w `scripts/check.js`.
+
 ## 22.12.2026 (v0.8 cz. 1: dokumenty nowego hotelu, wariant C)
 
 **Budujemy hotel w wariancie C.** [ustalone] są tylko wielkie wrota sali na wprost wejścia, reszta układu to [propozycja]. Dlaczego: jedna oś (wejście, wrota, chłopiec z balonem) i trzy proste kierunki z holu, więc gracz się nie gubi, a cel strachu ma przed oczami od pierwszej minuty. Jak cofnąć: poprzedni układ jest w historii gita (`HOTEL.md` sprzed 22.12.2026) i na rzutach w `docs/hotel-projekt/`, oznaczonych jako nieaktualne.
 
-**Cztery sprawy z planu używają na razie opcji ★** (`DO-DECYZJI.md` nr 32–35): bunkier pod salą, K2 na strych w scenie 23, trzy pokoje dzieci bez 202, piętro 2 fioletowe. Jak cofnąć: wybrać inną opcję; zmieniają się mapy, kolory i opisy scen, nie silnik.
+**Cztery sprawy z planu używają na razie opcji ★** (`DO-DECYZJI.md` nr 32–35; tego samego dnia zatwierdzone przez Szymona, [ustalone]): bunkier pod salą, K2 na strych w scenie 23, trzy pokoje dzieci bez 202, piętro 2 fioletowe. Jak cofnąć: wybrać inną opcję; zmieniają się mapy, kolory i opisy scen, nie silnik.
 
 **Wrota otwierają się dopiero, gdy gracz wejdzie do bazy, a scena 12 prowadzi do niej przez kuchnię.** Dlaczego: [ustalone] otwarte wrota widać najpierw na kamerze, a z holu i z progu bazy widać je gołym okiem. Jak cofnąć: `SCENY.md` sceny 12–13.
 

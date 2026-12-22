@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 4;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 5;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
@@ -11,7 +11,9 @@ const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { local
 
 export const SLOTS = [1, 2, 3];
 
-function migrate(s) {
+// a cassette whose pieces have the wrong shape counts as empty: it must not stop the game (the menu reads all three at the start)
+function migrate(s) { try { return upgrade(s); } catch { return null; } }
+function upgrade(s) {
   if (!s?.data || typeof s.data !== 'object') return null;
   if (s.version === 1) { // v0.4 → A1: batteries and clowns are gone, everything else stays
     const { pickups, clowns, ...data } = s.data;
@@ -28,6 +30,12 @@ function migrate(s) {
   if (s.version === 3) { // v0.7: the radio also keeps the messages still waiting on the belt
     const radio = s.data.radio;
     s = { ...s, version: 4, data: { ...s.data, radio: { played: Array.isArray(radio) ? radio : [], waiting: [] } } };
+  }
+  if (s.version === 4) { // v0.8: another building. The old places mean nothing here: the player starts in the hall (player.load),
+    // the crew is wherever its scenes put it, the task and the scene in progress are dropped and the demo with Tomek starts again.
+    // What was seen, heard, filmed and answered stays.
+    const { player, crew, tasks, level, ...data } = s.data, sc = data.scenes || {};
+    s = { ...s, version: 5, data: { ...data, scenes: { flags: sc.flags || {}, done: (sc.done || []).filter((id) => !id.startsWith('demo_')), current: null } } };
   }
   return s.version === VERSION ? s : null;
 }

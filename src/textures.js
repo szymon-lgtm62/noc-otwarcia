@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { PL } from './content/pl.js';
 
-// Procedural textures painted on 2D canvases, packed into two 512×512 atlases:
-//  - wall atlas: 64×168 px cells = 1 m wide × 3 m tall wall faces
+// Procedural textures painted on 2D canvases, packed into three 512×512 atlases:
+//  - two wall atlases: 64×168 px cells = 1 m wide × 3.5 m tall wall faces
 //  - floor atlas: 64×64 px cells = floors, ceilings and props
 // Everything is seeded, so the hotel looks the same on every load.
 
 const SIZE = 512;
-export const PX = 56;          // wall texture pixels per metre (vertically)
+const PX = 48;          // wall texture pixels per metre (vertically)
 const WAIN = PX;               // wainscot height: 1 m
 
 export function mulberry32(a) {
@@ -25,7 +25,7 @@ const rgba = (hex, a = 1) => {
 };
 const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
-export class Atlas {
+class Atlas {
   constructor(cw, ch, seed) {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
     this.r = mulberry32(seed);
@@ -150,64 +150,69 @@ function woodGrain(g, w, h, r, base, n = 14) {
 }
 
 // ---------- walls ----------
-function wainscot(g, w, h, color = '#2c1c12') {
+const GOLD = '#c9a24a';
+// Wooden wainscot, 1 m high, with a gilded rail on top and a thin one above the floor
+function wainscot(g, w, h, color) {
   const top = h - WAIN;
   g.fillStyle = color;
   g.fillRect(0, top, w, WAIN);
-  g.strokeStyle = rgba('#000000', 0.5);
-  g.strokeRect(6.5, top + 9.5, w - 13, WAIN - 20);
-  g.strokeStyle = rgba('#7a5638', 0.3);
-  g.strokeRect(7.5, top + 10.5, w - 15, WAIN - 22);
-  g.fillStyle = '#4a3220';
-  g.fillRect(0, top - 3, w, 4);
-  g.fillStyle = rgba('#000000', 0.5);
-  g.fillRect(0, top + 1, w, 1);
-  g.fillStyle = '#160e09';
-  g.fillRect(0, h - 6, w, 6);
+  for (let x = 0; x < w; x += 32) { // two panels a metre
+    g.strokeStyle = rgba('#000000', 0.55);
+    g.strokeRect(x + 3.5, top + 7.5, 25, WAIN - 17);
+    g.strokeStyle = rgba(GOLD, 0.35);
+    g.strokeRect(x + 5.5, top + 9.5, 21, WAIN - 21);
+  }
+  g.fillStyle = GOLD;
+  g.fillRect(0, top - 1, w, 3);
+  g.fillRect(0, h - 3, w, 2);
+  g.fillStyle = rgba('#000000', 0.6);
+  g.fillRect(0, top + 2, w, 1);
+}
+// Striped wallpaper with little gold crowns, a gilded line under the ceiling
+function wallpaper(g, w, h, { base, stripe, dado, motif = '#b8923c' }) {
+  const b = h - WAIN;
+  g.fillStyle = base;
+  g.fillRect(0, 0, w, b);
+  g.fillStyle = stripe;
+  for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 14, b);
+  g.fillStyle = rgba(motif, 0.6);
+  for (let y = 12; y < b - 6; y += 18)
+    for (let x = 23; x < w; x += 32)
+      for (const [dx, dy, rx, ry, a] of [[0, 0, 2, 4.5, 0], [-4, 2, 1.5, 3, -0.6], [4, 2, 1.5, 3, 0.6]]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, a, 0, 7); g.fill(); }
+  g.fillStyle = GOLD;
+  g.fillRect(0, 0, w, 3);
+  if (dado) wainscot(g, w, h, dado);
+}
+function concrete(g, w, h, r, color) {
+  g.fillStyle = color;
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) { g.fillStyle = rgba(pick(r, ['#000000', '#000000', '#ffffff']), 0.05 + r() * 0.14); g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
 }
 
 const WALL_STYLES = {
-  hall(g, w, h) { // faded burgundy damask over dark wainscot
-    const b = h - WAIN;
-    g.fillStyle = '#4b2328';
-    g.fillRect(0, 0, w, b);
-    for (let y = 4, row = 0; y < b; y += 16, row++)
-      for (let x = (row & 1) * 8; x < w + 8; x += 16) {
-        g.fillStyle = '#5f3035';
-        diamond(g, x, y, 6);
-        g.fillStyle = rgba('#8a6a38', 0.5);
-        g.fillRect(x - 1, y - 1, 2, 2);
-      }
-    wainscot(g, w, h);
-  },
-  corridor(g, w, h) { // sage stripes
-    const b = h - WAIN;
-    g.fillStyle = '#3b4636';
-    g.fillRect(0, 0, w, b);
-    for (let x = 0; x < w; x += 16) {
-      g.fillStyle = '#46523f';
-      g.fillRect(x, 0, 8, b);
-      g.fillStyle = rgba('#9a8f58', 0.35);
-      g.fillRect(x + 11, 0, 1, b);
+  hall: (g, w, h) => wallpaper(g, w, h, { base: '#6e1626', stripe: '#571019', dado: '#3b1a12' }),       // burgundy and gold: ground floor and the whole hall
+  green: (g, w, h) => wallpaper(g, w, h, { base: '#2c5a48', stripe: '#1f4436', dado: '#2e1d12' }),      // floor 1
+  violet: (g, w, h) => wallpaper(g, w, h, { base: '#563468', stripe: '#432852', dado: '#20120c' }),     // floor 2, dark wood
+  base: (g, w, h) => wallpaper(g, w, h, { base: '#7a6a48', stripe: '#685a3a', dado: '#4a2f1b' }),       // the room behind the reception
+  soot(g, w, h, r) { // the burnt ballroom: what is left of the wallpaper, black flames going up
+    wallpaper(g, w, h, { base: '#46302c', stripe: '#3a2826', motif: '#5a4a34' });
+    g.fillStyle = rgba('#1c1614', 0.55);
+    g.fillRect(0, 0, w, h);
+    blotches(g, w, h, r, 9, '#0b0908', 0.8, 26);
+    blotches(g, w, h, r, 4, '#6a5a4c', 0.35, 15);
+    for (let i = 0; i < 3; i++) { // tongues of soot from the floor
+      const x = r() * w, y = h * (0.1 + r() * 0.4), grd = g.createLinearGradient(0, h, 0, y);
+      grd.addColorStop(0, rgba('#050403', 0.85));
+      grd.addColorStop(1, rgba('#050403', 0));
+      g.fillStyle = grd;
+      g.beginPath(); g.moveTo(x - 20, h); g.quadraticCurveTo(x - 8, h * 0.6, x, y); g.quadraticCurveTo(x + 8, h * 0.6, x + 20, h); g.fill();
     }
-    wainscot(g, w, h, '#2a1d14');
+    g.fillStyle = rgba('#8a6c2e', 0.6);
+    g.fillRect(0, h - WAIN - 1, w, 2);
   },
-  bar(g, w, h, r) { // dark wood boards full height
-    for (let x = 0; x < w; x += 16) {
-      g.fillStyle = pick(r, ['#3a2416', '#33200f', '#402818']);
-      g.fillRect(x, 0, 16, h);
-      g.fillStyle = rgba('#000000', 0.55);
-      g.fillRect(x, 0, 1, h);
-      for (let k = 0; k < 6; k++) {
-        g.fillStyle = rgba('#140b05', 0.4);
-        g.fillRect((x + 2 + r() * 12) | 0, (r() * h) | 0, 1, (10 + r() * 30) | 0);
-      }
-    }
-    g.fillStyle = '#22150b';
-    g.fillRect(0, h - WAIN - 3, w, 5);
-    g.fillRect(0, 0, w, 6);
-    g.fillStyle = '#160e09';
-    g.fillRect(0, h - 6, w, 6);
+  bar(g, w, h, r) { // dining room: brown wallpaper over boards
+    wallpaper(g, w, h, { base: '#6b4a2a', stripe: '#5a3d22', dado: '#3b1f10' });
+    blotches(g, w, h, r, 3, '#1a1008', 0.3, 14);
   },
   tiles(g, w, h, r) { // white tiles up to 2 m, dirty plaster above
     const top = h - 2 * PX, s = 16;
@@ -231,28 +236,45 @@ const WALL_STYLES = {
     g.fillStyle = '#2f4a3c';
     g.fillRect(0, top, w, 4);
   },
-  plaster(g, w, h, r) { // PRL-style oil-paint dado + whitewash
-    const top = Math.round(h - 1.5 * PX);
-    g.fillStyle = '#86836f';
-    g.fillRect(0, 0, w, top);
-    g.fillStyle = '#2e3d33';
+  plaster(g, w, h, r) { // service stairs: whitewash over a PRL-style oil-paint dado
+    concrete(g, w, h, r, '#8d8a80');
+    const top = Math.round(h - 1.4 * PX);
+    g.fillStyle = '#4a5248';
     g.fillRect(0, top, w, h - top);
-    g.fillStyle = '#1b241f';
+    g.fillStyle = '#23291f';
     g.fillRect(0, top, w, 2);
-    for (let k = 0; k < 6; k++) {
-      g.fillStyle = '#5f5c50';
-      blob(g, r() * w, top + 4 + r() * (h - top - 8), 2 + r() * 3, r, 7);
-      g.fill();
+    for (let k = 0; k < 6; k++) { g.fillStyle = '#74715f'; blob(g, r() * w, top + 4 + r() * (h - top - 8), 2 + r() * 3, r, 7); g.fill(); }
+  },
+  damp(g, w, h, r) { // cellar: wet plaster, mould creeping up from the floor
+    concrete(g, w, h, r, '#7d7866');
+    blotches(g, w, h, r, 6, '#3a3222', 0.55, 20);
+    streaks(g, w, h, r, 6, '#2a2416', 0.55);
+    vgrad(g, w, h * 0.5, h, '#1c2416', 0, 0.75);
+    for (let k = 0; k < 24; k++) { g.fillStyle = rgba('#12180e', 0.5); g.fillRect(r() * w, h * (0.6 + r() * 0.4), 1 + r() * 3, 1 + r() * 2); }
+  },
+  bunker(g, w, h, r) { // raw concrete with the marks of the formwork
+    concrete(g, w, h, r, '#6a6660');
+    g.fillStyle = rgba('#000000', 0.35);
+    for (let y = 20; y < h; y += 24) g.fillRect(0, y, w, 1);
+    blotches(g, w, h, r, 4, '#2a2620', 0.5, 20);
+    streaks(g, w, h, r, 3, '#3a2a1a', 0.4);
+  },
+  attic(g, w, h, r) { // upright boards
+    for (let x = 0; x < w; x += 16) {
+      g.fillStyle = pick(r, ['#6e5236', '#63492f', '#785a3c']);
+      g.fillRect(x, 0, 16, h);
+      g.fillStyle = rgba('#000000', 0.7);
+      g.fillRect(x, 0, 1, h);
+      for (let k = 0; k < 6; k++) { g.fillStyle = rgba('#140b05', 0.4); g.fillRect((x + 2 + r() * 12) | 0, (r() * h) | 0, 1, (10 + r() * 30) | 0); }
     }
   },
 };
 
 function ageWall(g, w, h, r, damaged) {
   const k = damaged ? 2 : 1;
-  blotches(g, w, h, r, 5 * k, '#1a1208', 0.4, 14);
-  streaks(g, w, h, r, 3 * k, '#22180c', 0.4);
-  vgrad(g, w, 0, 16, '#000000', 0.5, 0);
-  vgrad(g, w, h - 26, h, '#0c0906', 0, 0.55);
+  blotches(g, w, h, r, 4 * k, '#1a1208', 0.35, 14);
+  streaks(g, w, h, r, 3 * k, '#22180c', 0.35);
+  vgrad(g, w, h - 26, h, '#0c0906', 0, 0.45);
   if (damaged) {
     for (let i = 0; i < 2; i++) { // peeled wallpaper / fallen plaster
       const cx = 8 + r() * (w - 16), cy = 12 + r() * (h - WAIN - 34), rad = 7 + r() * 11;
@@ -270,10 +292,11 @@ function ageWall(g, w, h, r, damaged) {
 function makeBoards(r) {
   return Array.from({ length: 3 + ((r() * 2) | 0) }, (_, i) => ({ y: 0.2 + i * 0.25 + (r() - 0.5) * 0.08, a: (r() - 0.5) * 0.5, c: pick(r, ['#5e4a30', '#4f3d26', '#6b5536']) }));
 }
-function windowShape(g, w, h, boards, glow) {
-  const x = 11, ww = 42, y = Math.round(h - 2.6 * PX), hh = Math.round(1.6 * PX);
+// from, to = metres above the floor; bars = an iron grille
+function windowShape(g, w, h, glow, { boards, bars, from = 1, to = 2.7 } = {}) {
+  const x = 11, ww = 42, y = Math.round(h - to * PX), hh = Math.round((to - from) * PX);
   if (!glow) {
-    g.fillStyle = '#1e140d';
+    g.fillStyle = '#6a5426';
     g.fillRect(x - 3, y - 3, ww + 6, hh + 6);
     g.fillStyle = '#0b121b';
     g.fillRect(x, y, ww, hh);
@@ -293,6 +316,7 @@ function windowShape(g, w, h, boards, glow) {
   g.fillStyle = glow ? '#000' : '#1e140d';
   g.fillRect(x + ww / 2 - 1, y, 3, hh);
   g.fillRect(x, (y + hh * 0.4) | 0, ww, 3);
+  if (bars) for (let k = 1; k < 6; k++) { g.fillStyle = glow ? '#000' : '#15120f'; g.fillRect(x + (ww * k) / 6 - 1, y - 2, 2, hh + 4); }
   for (const b of boards || []) {
     g.save();
     g.translate(w / 2, y + hh * b.y);
@@ -310,146 +334,119 @@ function windowShape(g, w, h, boards, glow) {
   }
 }
 
-function doorPanels(g, x, y, w, h, color) {
+// A door 2.2 m high over the whole width of a cell (what is above it is never seen: the leaf uses the lower part)
+const DOOR_PX = Math.round(2.2 * PX);
+function doorLeaf(g, w, h, r, color, line = '#000000') {
+  const y = h - DOOR_PX;
   g.fillStyle = color;
-  g.fillRect(x, y, w, h);
-  g.strokeStyle = rgba('#000000', 0.55);
-  g.strokeRect(x + 4.5, y + 5.5, w - 9, h * 0.42);
-  g.strokeRect(x + 4.5, y + h * 0.52 + 0.5, w - 9, h * 0.42);
-  g.strokeStyle = rgba('#a07a50', 0.2);
-  g.strokeRect(x + 5.5, y + 6.5, w - 11, h * 0.42 - 2);
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { g.fillStyle = rgba(pick(r, ['#000000', '#ffffff']), 0.03 + r() * 0.05); g.fillRect((r() * w) | 0, 0, 1 + r() * 2, h); }
+  for (const [a, b] of [[0.06, 0.5], [0.57, 0.94]]) {
+    g.strokeStyle = rgba('#000000', 0.5);
+    g.strokeRect(9.5, y + DOOR_PX * a + 0.5, w - 19, DOOR_PX * (b - a));
+    g.strokeStyle = rgba(line, 0.5);
+    g.strokeRect(11.5, y + DOOR_PX * a + 2.5, w - 23, DOOR_PX * (b - a) - 4);
+  }
+}
+const knob = (g, x, y, k = 3.5) => { g.fillStyle = '#3a2806'; g.beginPath(); g.arc(x, y + 1, k + 1, 0, 7); g.fill(); g.fillStyle = '#d8ac48'; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#ffe9a8'; g.fillRect(x - 2, y - 2, 2, 2); };
+
+// One leaf of the ballroom gates (2.5 × 3.5 m): wine leather, sooty from the floor up. The gold on it is geometry (dress.js).
+function gateLeaf(g, w, h, r, inside) {
+  g.fillStyle = '#7a1a2a';
+  g.fillRect(0, 0, w, h);
+  blotches(g, w, h, r, 10, '#1a0408', 0.4, 26);
+  for (const [a, b] of [[0.25, 1.15], [1.4, 3.25]]) { g.fillStyle = rgba('#3a0a14', 0.55); g.fillRect(w * 0.1, h - b * PX, w * 0.78, (b - a) * PX); }
+  vgrad(g, w, h * (inside ? 0.05 : 0.4), h, '#040302', 0, inside ? 1 : 0.85);
+  if (!inside) return;
+  blotches(g, w, h, r, 10, '#050403', 0.8, 30);
+  for (let i = 0; i < 17; i++) { // small hands wiped the soot off, at a child's height, then slid down
+    const x = 12 + r() * (w - 24), y = h - (0.55 + r() * 0.85) * PX, a = (r() - 0.5) * 0.9, s = 0.85 + r() * 0.3;
+    g.save();
+    g.translate(x, y); g.rotate(a); g.scale(s, s);
+    g.fillStyle = rgba('#a8705c', 0.85);
+    g.beginPath(); g.ellipse(0, 0, 3.4, 3.2, 0, 0, 7); g.fill();
+    for (let k = 0; k < 4; k++) g.fillRect(-3.4 + k * 2, -8 + (k === 0 || k === 3 ? 1.5 : 0), 1.3, 6);
+    g.fillRect(3, -3, 3, 1.4);
+    g.restore();
+    if (r() < 0.5) { const len = 8 + r() * 20, grd = g.createLinearGradient(0, y, 0, y + len); grd.addColorStop(0, rgba('#8a5648', 0.6)); grd.addColorStop(1, rgba('#8a5648', 0)); g.fillStyle = grd; for (let k = 0; k < 4; k++) g.fillRect(x - 3 + k * 2, y + 2, 1, len); }
+  }
 }
 
-function buildWallAtlas() {
-  const A = new Atlas(64, 168, 101);
-  for (const [name, paint] of Object.entries(WALL_STYLES)) {
-    A.add(name + '0', (g, w, h, r) => { paint(g, w, h, r); ageWall(g, w, h, r, false); });
-    A.add(name + '1', (g, w, h, r) => { paint(g, w, h, r); ageWall(g, w, h, r, true); });
-    A.add(name + 'Win', (g, w, h, r) => { paint(g, w, h, r); windowShape(g, w, h, null, false); ageWall(g, w, h, r, false); },
-      (g, w, h) => windowShape(g, w, h, null, true));
-    const boards = makeBoards(A.r);
-    A.add(name + 'Board', (g, w, h, r) => { paint(g, w, h, r); windowShape(g, w, h, boards, false); ageWall(g, w, h, r, true); },
-      (g, w, h) => windowShape(g, w, h, boards, true));
-  }
-  // Heavy wooden door (entrance, basement)
-  A.add('door', (g, w, h, r) => {
-    woodGrain(g, w, h, r, '#24170f');
-    const top = Math.round(h - 2.3 * PX);
-    doorPanels(g, 5, top, w - 10, h - top, '#3a2617');
-    g.fillStyle = '#0d0f12';
-    g.fillRect(9, 10, w - 18, top - 20);
-    g.fillStyle = '#24170f';
-    g.fillRect(w / 2 - 1, 10, 2, top - 20);
-    g.fillStyle = '#8a7238';
-    g.fillRect(w - 15, h - 1.1 * PX, 4, 7);
-    g.fillStyle = '#000';
-    g.fillRect(w - 14, h - 1.1 * PX + 10, 2, 4);
-    ageWall(g, w, h, r, false);
-  });
-  // Ballroom: ornate double door with a chain and padlock
-  A.add('ballroom', (g, w, h, r) => {
-    WALL_STYLES.hall(g, w, h, r);
-    const top = Math.round(h - 2.7 * PX);
-    g.fillStyle = '#7a6534';
-    g.fillRect(1, top - 6, w - 2, h - top + 6);
-    g.fillStyle = '#4a161a';
-    g.fillRect(4, top, w - 8, h - top);
-    g.fillStyle = '#1e0a0b';
-    g.fillRect(w / 2 - 1, top, 2, h - top);
-    for (const cx of [w * 0.28, w * 0.72]) { // tall narrow glass panes
-      g.fillStyle = '#7a6534';
-      g.fillRect(cx - 6, top + 10, 12, 1.1 * PX);
-      g.fillStyle = '#07080b';
-      g.fillRect(cx - 4, top + 12, 8, 1.1 * PX - 4);
-    }
-    const hy = h - 1.05 * PX;
-    g.fillStyle = '#9a8040';
-    g.fillRect(w / 2 - 7, hy - 8, 3, 16);
-    g.fillRect(w / 2 + 4, hy - 8, 3, 16);
-    g.strokeStyle = '#77756e';
-    g.lineWidth = 2;
-    for (let i = -6; i <= 6; i++) {
-      g.beginPath(); g.ellipse(w / 2 + i * 3.4, hy + Math.abs(i) * 1.6 - 4, 2.4, 1.6, 0, 0, 7); g.stroke();
-    }
-    g.fillStyle = '#5a4a2a';
-    g.fillRect(w / 2 - 4, hy + 6, 8, 8);
-    g.strokeStyle = '#5a4a2a';
-    g.beginPath(); g.arc(w / 2, hy + 6, 3, Math.PI, 0); g.stroke();
+function buildWallAtlases() {
+  const A = new Atlas(64, 168, 101), B = new Atlas(64, 168, 303); // the rooms of the hotel; service rooms, cellar, attic, bunker
+  const wall = (at, name, damaged, shape) => at.add(name + (shape ? shape.id : damaged ? '1' : '0'),
+    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged); },
+    shape && ((g, w, h) => windowShape(g, w, h, true, shape)));
+  for (const name of ['hall', 'green', 'violet', 'base', 'soot', 'bar']) { wall(A, name, false); wall(A, name, true); }
+  for (const name of ['tiles', 'plaster', 'damp', 'bunker', 'attic']) { wall(B, name, false); wall(B, name, true); }
+  for (const name of ['hall', 'green', 'bar']) wall(A, name, false, { id: 'Win' });
+  wall(A, 'hall', false, { id: 'Tall', from: 0.6, to: 2.95 }); // high over the front door
+  wall(A, 'bar', true, { id: 'Board', bars: true, boards: makeBoards(A.r).slice(0, 2) });
+  A.add('gate', (g, w, h, r) => gateLeaf(g, w, h, r, false), null, 2);
+  A.add('gateIn', (g, w, h, r) => gateLeaf(g, w, h, r, true), null, 2);
+  A.add('door', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a1a14', GOLD); knob(g, w - 6, h - 1.05 * PX); ageWall(g, w, h, r, false); }); // front door, balcony
+  A.add('room', (g, w, h, r) => { doorLeaf(g, w, h, r, '#8f8468'); blotches(g, w, h, r, 4, '#2a2010', 0.35, 14); }); // rooms: old cream paint
+  A.add('sealed', (g, w, h, r) => { // the closed wing: a door behind crossed tape
+    WALL_STYLES.green(g, w, h, r);
+    g.save(); g.beginPath(); g.rect(5, h - DOOR_PX, w - 10, DOOR_PX); g.clip(); doorLeaf(g, w, h, r, '#3a2617', GOLD); g.restore();
+    knob(g, w - 13, h - 1.05 * PX);
+    for (const [a, b] of [[1.7, 0.7], [0.6, 1.6]]) { g.strokeStyle = '#c8c4b4'; g.lineWidth = 4; g.beginPath(); g.moveTo(1, h - a * PX); g.lineTo(w - 1, h - b * PX); g.stroke(); }
     g.lineWidth = 1;
-    g.fillStyle = '#7a6534';
-    g.beginPath(); g.moveTo(0, top - 6); g.lineTo(w / 2, top - 20); g.lineTo(w, top - 6); g.fill();
     ageWall(g, w, h, r, false);
   });
-  A.add('ballroomSide', (g, w, h, r) => {
-    WALL_STYLES.hall(g, w, h, r);
-    g.fillStyle = '#6e5a32';
-    g.fillRect(22, 0, 20, h);
-    g.fillStyle = '#4b2328';
-    g.fillRect(25, 10, 14, h - WAIN - 20);
-    g.fillStyle = '#6e5a32';
-    g.fillRect(18, h - WAIN - 6, 28, 6);
-    ageWall(g, w, h, r, false);
-  });
-  A.add('elevator', (g, w, h, r) => {
-    WALL_STYLES.hall(g, w, h, r);
-    const top = Math.round(h - 2.35 * PX);
-    g.fillStyle = '#2b302e';
-    g.fillRect(3, top - 4, w - 6, h - top + 4);
-    g.fillStyle = '#4d5752';
-    g.fillRect(6, top, w - 12, h - top);
-    g.fillStyle = '#1a1e1c';
-    g.fillRect(w / 2 - 1, top, 2, h - top);
-    for (let i = 0; i < 10; i++) {
-      g.fillStyle = rgba('#a0a8a0', 0.25);
-      g.fillRect(6 + r() * (w - 12), top + r() * (h - top), 1 + r() * 8, 1);
-    }
-    g.fillStyle = '#8a7238';
-    g.beginPath(); g.arc(w / 2, top - 8, 9, Math.PI, 0); g.fill();
-    g.strokeStyle = '#1a1208';
-    g.beginPath(); g.moveTo(w / 2, top - 8); g.lineTo(w / 2 - 6, top - 13); g.stroke();
-    g.fillStyle = '#c9c2a8'; // handwritten "out of order" note
-    g.fillRect(w / 2 - 11, h - 1.6 * PX, 22, 16);
-    g.fillStyle = '#2a2018';
-    for (let i = 0; i < 3; i++) g.fillRect(w / 2 - 8 + (i % 2) * 2, h - 1.6 * PX + 3 + i * 4, 15 - i * 3, 1);
+  B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a2f1c'); });
+  B.add('delivery', (g, w, h, r) => { // kitchen: steel door on a chain
+    WALL_STYLES.tiles(g, w, h, r);
+    const y = h - DOOR_PX;
+    g.fillStyle = '#3d4642'; g.fillRect(3, y, w - 6, DOOR_PX);
+    g.fillStyle = '#1a1e1c'; g.fillRect(w / 2 - 1, y, 2, DOOR_PX);
+    g.strokeStyle = '#8a877c'; g.lineWidth = 2;
+    for (let i = -6; i <= 6; i++) { g.beginPath(); g.ellipse(w / 2 + i * 3.4, h - PX + Math.abs(i) * 1.6, 2.4, 1.6, 0, 0, 7); g.stroke(); }
+    g.lineWidth = 1;
+    g.fillStyle = '#9a8040'; g.fillRect(w / 2 - 4, h - PX + 10, 8, 8);
     ageWall(g, w, h, r, true);
   });
-  return A;
+  return [A, B];
 }
 
 // ---------- floors, ceilings, props ----------
+// Hotel carpet: two gold diamonds a metre
+function diamonds(g, w, h, color, line = '#b08d3a') {
+  g.fillStyle = color;
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = g.fillStyle = line;
+  g.lineWidth = 2;
+  for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) {
+    g.beginPath(); g.moveTo(x + 16, y + 3); g.lineTo(x + 29, y + 16); g.lineTo(x + 16, y + 29); g.lineTo(x + 3, y + 16); g.closePath(); g.stroke();
+    g.fillRect(x + 14, y + 14, 4, 4);
+  }
+  g.lineWidth = 1;
+}
+function rough(g, w, h, r, color) { // concrete
+  concrete(g, w, h, r, color);
+  cracks(g, w, h, r, 2, '#1a1916', 0.6);
+  blotches(g, w, h, r, 2, '#2a2218', 0.4, 16);
+}
 const FLOORS = {
-  ballroom(g, w, h, r) { // polished herringbone with an inlaid border, gone dull
-    g.fillStyle = '#2a1a10';
-    g.fillRect(0, 0, w, h);
-    for (let y = -16; y < h + 16; y += 8)
-      for (let x = 0; x < w; x += 16) {
-        g.fillStyle = pick(r, ['#5e3c22', '#553620', '#684428']);
-        g.save(); g.translate(x + ((y / 8) % 2 ? 8 : 0), y); g.rotate(0.785); g.fillRect(0, 0, 14, 5); g.restore();
+  ballroom(g, w, h, r) { // brick-laid parquet, dull with soot
+    for (let y = 0; y < h; y += 8)
+      for (let x = (y / 8) % 2 ? -8 : 0; x < w; x += 16) {
+        g.fillStyle = pick(r, ['#5a3c28', '#4b3222', '#432b1d', '#644430']);
+        g.fillRect(x, y, 16, 8);
+        g.fillStyle = rgba('#000000', 0.55);
+        g.fillRect(x, y, 1, 8); g.fillRect(x, y + 7, 16, 1);
       }
-    g.strokeStyle = rgba('#8a6a3a', 0.5);
-    g.strokeRect(2.5, 2.5, w - 5, h - 5);
-    blotches(g, w, h, r, 2, '#c0a070', 0.1, 20); // old polish sheen
+    blotches(g, w, h, r, 4, '#080605', 0.5, 16);
   },
-  corridor(g, w, h, r) { // parquet
-    for (let y = 0; y < h; y += 8) {
-      let x = -((r() * 24) | 0);
-      while (x < w) {
-        const len = (16 + r() * 24) | 0;
-        g.fillStyle = pick(r, ['#5a3a21', '#4f331d', '#634127', '#47301c']);
-        g.fillRect(x, y, len, 8);
-        g.fillStyle = rgba('#000000', 0.5);
-        g.fillRect(x, y, 1, 8);
-        x += len;
-      }
-      g.fillStyle = rgba('#000000', 0.5);
-      g.fillRect(0, y + 7, w, 1);
-    }
-  },
+  green: (g, w, h) => diamonds(g, w, h, '#1f5340'),   // floor 1
+  violet: (g, w, h) => diamonds(g, w, h, '#4e2d66'),  // floor 2
+  red: (g, w, h) => diamonds(g, w, h, '#64121f'),     // cloakroom
+  base: (g, w, h) => diamonds(g, w, h, '#6b4a22', '#a98842'),
   hall(g, w, h, r) { // worn marble checkerboard
     for (let i = 0; i < 2; i++)
       for (let j = 0; j < 2; j++) {
         const dark = (i + j) % 2;
-        g.fillStyle = dark ? '#211f1c' : '#b1a991';
+        g.fillStyle = dark ? '#2a1a1a' : '#cbbfa6';
         g.fillRect(i * 32, j * 32, 32, 32);
         g.strokeStyle = rgba(dark ? '#5a5650' : '#6d6656', 0.5);
         g.beginPath();
@@ -482,26 +479,23 @@ const FLOORS = {
       g.fillRect(x + 4, (j + 3) % h, 1, 1);
     }
   },
-  carpet(g, w, h, r) { // worn hotel carpet runner
-    g.fillStyle = '#3e1517';
-    g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 16)
-      for (let x = (y / 16) % 2 ? 8 : 0; x < w; x += 16) { g.fillStyle = '#4e2220'; diamond(g, x, y, 5); }
-    g.fillStyle = '#6a5228';
-    g.fillRect(3, 0, 2, h);
-    g.fillRect(w - 5, 0, 2, h);
-    blotches(g, w, h, r, 3, '#7a5a48', 0.25, 14); // worn path
-    blotches(g, w, h, r, 3, '#0a0605', 0.5, 10);
+  plaster: (g, w, h, r) => rough(g, w, h, r, '#6b6861'),
+  damp(g, w, h, r) { // wet cellar floor
+    rough(g, w, h, r, '#5e5a4e');
+    blotches(g, w, h, r, 3, '#14140e', 0.6, 20);
   },
-  plaster(g, w, h, r) { // cracked concrete
-    g.fillStyle = '#4d4b45';
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 80; i++) {
-      g.fillStyle = rgba(pick(r, ['#000000', '#8a877c']), 0.3);
-      g.fillRect(r() * w, r() * h, 1, 1);
+  bunker: (g, w, h, r) => rough(g, w, h, r, '#55514b'),
+  attic(g, w, h, r) { // wide old boards
+    for (let x = 0; x < w; x += 16) {
+      g.fillStyle = pick(r, ['#7a5a3a', '#6a4c30', '#705234']);
+      g.fillRect(x, 0, 16, h);
+      g.fillStyle = rgba('#000000', 0.7);
+      g.fillRect(x, 0, 1, h);
+      const j = (r() * h) | 0;
+      g.fillRect(x, j, 16, 1);
+      g.fillStyle = '#1a1a1a';
+      g.fillRect(x + 3, (j + 3) % h, 1, 1); g.fillRect(x + 12, (j + 3) % h, 1, 1);
     }
-    cracks(g, w, h, r, 2, '#1a1916', 0.7);
-    blotches(g, w, h, r, 2, '#2a2218', 0.5, 16);
   },
 };
 function ageFloor(g, w, h, r) {
@@ -590,22 +584,67 @@ const PROPS = {
     g.fillRect(0, 0, w, h);
     blotches(g, w, h, r, 6, '#2d3a22', 0.5, 10);
   },
-  column(g, w, h, r) {
-    g.fillStyle = '#8b8473';
+  runner(g, w, h, r) { // stair carpet: the gilded rod lies at the front edge of every step
+    g.fillStyle = '#7e1422';
     g.fillRect(0, 0, w, h);
-    for (let x = 4; x < w; x += 8) { g.fillStyle = rgba('#000000', 0.25); g.fillRect(x, 0, 2, h); }
-    blotches(g, w, h, r, 4, '#2a2016', 0.4, 12);
-    streaks(g, w, h, r, 2, '#2a2016', 0.3);
+    blotches(g, w, h, r, 3, '#0a0605', 0.4, 12);
+    g.fillStyle = '#c9a24a';
+    g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h);
+    g.fillRect(0, h - 8, w, 8);
   },
-  runner(g, w, h, r) { // stair carpet runner
-    woodGrain(g, w, h, r, '#3b2617');
-    g.fillStyle = '#5a1a1c';
-    g.fillRect(10, 0, 44, h);
-    g.fillStyle = '#7a6232';
-    g.fillRect(13, 0, 2, h);
-    g.fillRect(49, 0, 2, h);
-    blotches(g, w, h, r, 3, '#8a4a40', 0.25, 12);
-    blotches(g, w, h, r, 3, '#0a0605', 0.5, 10);
+  axis(g, w, h, r) { // the long red carpet from the front door to the gates (2 × 2 m), gold borders
+    g.fillStyle = '#961828';
+    g.fillRect(0, 0, w, h);
+    blotches(g, w, h, r, 3, '#c05048', 0.2, 16); // worn in the middle
+    blotches(g, w, h, r, 4, '#2a0508', 0.4, 14);
+    g.fillStyle = '#c9a24a';
+    g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h);
+  },
+  gold(g, w, h, r) {
+    g.fillStyle = '#d2a03a';
+    g.fillRect(0, 0, w, h);
+    blotches(g, w, h, r, 5, '#5a3c0c', 0.4, 12);
+  },
+  marble(g, w, h, r) {
+    g.fillStyle = '#c8bda8';
+    g.fillRect(0, 0, w, h);
+    cracks(g, w, h, r, 4, '#8a7f6c', 0.5);
+    blotches(g, w, h, r, 3, '#6a5e4a', 0.3, 16);
+  },
+  glass(g, w, h) { g.fillStyle = '#e4ecf4'; g.fillRect(0, 0, w, h); },
+  tape(g, w, h) { // police tape, stretched: one cell = 1.2 m of it
+    g.fillStyle = '#d8d8d0';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1c3f8f';
+    g.fillRect(0, 0, 7, h);
+    g.save(); g.translate(11, h * 0.8); g.scale(1, 4.4); g.font = 'bold 12px sans-serif'; g.fillText(PL.signs.police, 0, 0, w - 13); g.restore();
+  },
+  paper(g, w, h, r) { // the front page of a newspaper
+    g.fillStyle = '#c4baa0';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1c1814';
+    g.fillRect(4, 4, w - 8, 7);
+    g.fillRect(4, 14, w - 8, 1);
+    g.fillRect(8, 18, w - 16, 22);
+    g.fillStyle = '#7a705e';
+    for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(13 + k * 6.4, 30 + (k % 3) * 2, 2, 0, 7); g.fill(); } // children in a row
+    g.fillStyle = '#4a4234';
+    for (let y = 44; y < h - 4; y += 3) for (const x of [4, w / 2 + 2]) g.fillRect(x, y, w / 2 - 8 - r() * 6, 1);
+  },
+  portrait(g, w, h, r) { // a dark oil painting: somebody you cannot quite make out
+    g.fillStyle = '#b08a36';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5a4216';
+    g.fillRect(5, 5, w - 10, h - 10);
+    g.fillStyle = '#17110c';
+    g.fillRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#2c2018';
+    g.beginPath(); g.ellipse(w / 2, h - 10, 17, 16, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#8a6e54';
+    g.beginPath(); g.ellipse(w / 2, 27, 6.5, 8.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#120c08';
+    g.fillRect(w / 2 - 4, 25, 3, 2); g.fillRect(w / 2 + 1, 25, 3, 2);
+    blotches(g, w, h, r, 4, '#000000', 0.5, 12);
   },
   planks(g, w, h, r) {
     woodGrain(g, w, h, r, '#6b5235', 20);
@@ -657,7 +696,7 @@ const PROPS = {
   curtain(g, w, h, r) { // heavy red velvet, folds and a gold fringe
     for (let x = 0; x < w; x++) {
       const k = 0.55 + 0.45 * Math.sin((x / w) * Math.PI * 6);
-      g.fillStyle = `rgb(${(70 * k + 20) | 0},${(12 * k + 6) | 0},${(14 * k + 8) | 0})`;
+      g.fillStyle = `rgb(${(150 * k + 24) | 0},${(18 * k + 6) | 0},${(24 * k + 8) | 0})`;
       g.fillRect(x, 0, 1, h);
     }
     g.fillStyle = '#7a6232';
@@ -714,73 +753,50 @@ const PROPS = {
     g.strokeStyle = rgba('#ffffff', 0.35);
     g.beginPath(); g.moveTo(14, 20); g.lineTo(46, 48); g.stroke();
   },
-  poster(g, w, h, r) { // "Cyrk Nocy" — our own design
-    g.fillStyle = '#a48c5e';
+};
+
+// Things that shine in the dark: colour map and light map are painted by the same function
+const LIT = {
+  exit(g, w, h, r, glow) { // the emergency exit sign, still on its battery
+    g.fillStyle = glow ? '#0e4a26' : '#0c2a18';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#5b1a19';
-    g.fillRect(0, 0, w, 50);
-    g.textAlign = 'center';
-    g.fillStyle = '#e0cfa0';
-    g.font = 'bold 19px serif';
-    g.fillText(PL.poster.title, w / 2, 24);
-    g.font = 'bold 10px sans-serif';
-    g.fillText(PL.poster.subtitle, w / 2, 42);
-    // clown: pointed hat, chalk-white face, diamond eyes, thin smile, ruff
-    const cx = w / 2, cy = 104;
-    for (let i = 0; i < 4; i++) {
-      g.fillStyle = i % 2 ? '#d8c8a0' : '#7a1c1a';
-      g.beginPath(); g.moveTo(cx - 20 + i * 5, cy - 22 + i * -7); g.lineTo(cx + 20 - i * 5, cy - 22 + i * -7); g.lineTo(cx, cy - 56); g.fill();
-    }
-    g.fillStyle = '#e8e2cc';
-    g.beginPath(); g.arc(cx, cy - 57, 4, 0, 7); g.fill();
-    g.beginPath(); g.ellipse(cx, cy, 20, 25, 0, 0, 7); g.fill();
-    g.fillStyle = '#0d0b0a';
-    diamond(g, cx - 8, cy - 4, 6);
-    diamond(g, cx + 8, cy - 4, 6);
-    g.fillRect(cx - 8.5, cy - 14, 1, 20);
-    g.fillRect(cx + 7.5, cy - 14, 1, 20);
-    g.strokeStyle = '#8a1c1a';
-    g.lineWidth = 2;
-    g.beginPath(); g.arc(cx, cy + 4, 11, 0.25, Math.PI - 0.25); g.stroke();
-    g.lineWidth = 1;
-    g.fillStyle = '#e0d6b8';
-    g.beginPath();
-    for (let i = 0; i <= 12; i++) g.lineTo(cx - 30 + i * 5, cy + 26 + (i % 2) * 9);
-    g.lineTo(cx + 30, cy + 40); g.lineTo(cx - 30, cy + 40);
-    g.fill();
-    g.strokeStyle = '#3a2a1a';
-    g.stroke();
-    g.fillStyle = '#5b1a19';
-    g.font = 'bold 17px serif';
-    g.fillText(PL.poster.date, w / 2, 164);
-    g.font = '8px sans-serif';
-    g.fillText(PL.poster.place, w / 2, 178);
-    // age: fade, stains, creases, torn corner
-    g.fillStyle = rgba('#3a2a14', 0.18);
+    g.fillStyle = glow ? '#6cc088' : '#8ab89a';
+    g.save(); g.translate(5, h * 0.72); g.scale(1, 2.6); g.font = 'bold 15px sans-serif'; g.fillText(PL.signs.exit, 0, 0, w - 10); g.restore();
+  },
+  terminal(g, w, h, r, glow) { // the computer in the base: green letters
+    g.fillStyle = glow ? '#04140a' : '#081a10';
     g.fillRect(0, 0, w, h);
-    blotches(g, w, h, r, 6, '#3a2410', 0.4, 22);
-    g.fillStyle = rgba('#ffffff', 0.12);
-    g.fillRect(0, h / 3, w, 1);
-    g.fillRect(0, (2 * h) / 3, w, 1);
-    g.fillStyle = '#100c08';
-    g.beginPath(); g.moveTo(w, h - 34); g.lineTo(w, h); g.lineTo(w - 40, h); g.lineTo(w - 22, h - 14); g.fill();
+    g.fillStyle = '#4be080';
+    for (const [y, a, b] of [[6, 22, 10], [16, 10, 20], [23, 14, 26], [30, 14, 26], [37, 14, 26], [44, 14, 26], [54, 26, 3]]) { for (let x = 5; x < 5 + a; x += 3) g.fillRect(x, y, 2, 3); for (let x = 5 + a + 4; x < 5 + a + 4 + b; x += 3) g.fillRect(x, y, 2, 3); }
+  },
+  monitor(g, w, h, r, glow) { // the big one, four pictures (from v0.9): on, but no signal yet
+    g.fillStyle = glow ? '#0a100e' : '#10181a';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = glow ? '#1a2a24' : '#26302e';
+    for (let i = 0; i < 260; i++) g.fillRect((r() * w) | 0, (r() * h) | 0, 2, 1);
+    g.fillStyle = '#000';
+    g.fillRect(w / 2 - 1, 0, 2, h); g.fillRect(0, h / 2 - 1, w, 2);
   },
 };
 
 function buildFloorAtlas() {
-  const A = new Atlas(64, 64, 202);
+  const A = new Atlas(64, 64, 202), moon = ['hall', 'green', 'bar']; // floors with a window over them
   for (const [name, paint] of Object.entries(FLOORS)) {
     A.add(name + '0', (g, w, h, r) => { paint(g, w, h, r); ageFloor(g, w, h, r); });
     A.add(name + '1', (g, w, h, r) => { paint(g, w, h, r); ageFloor(g, w, h, r); ageFloor(g, w, h, r); });
-    A.add(name + 'Moon', (g, w, h, r) => { paint(g, w, h, r); ageFloor(g, w, h, r); }, moonGlow);
+    if (moon.includes(name)) A.add(name + 'Moon', (g, w, h, r) => { paint(g, w, h, r); ageFloor(g, w, h, r); }, moonGlow);
   }
   for (let v = 0; v < 3; v++) A.add('ceiling' + v, (g, w, h, r) => ceiling(g, w, h, r, v));
-  for (const [name, paint] of Object.entries(PROPS)) if (name !== 'poster') A.add(name, paint);
-  A.add('poster', PROPS.poster, null, 2, 3);
+  A.add('sootCeiling', (g, w, h, r) => { concrete(g, w, h, r, '#221d1a'); blotches(g, w, h, r, 5, '#000000', 0.7, 20); });
+  A.add('roof', (g, w, h, r) => { woodGrain(g, w, h, r, '#4e3a26', 20); g.fillStyle = rgba('#000000', 0.7); for (let y = 0; y < h; y += 13) g.fillRect(0, y, w, 1); });
+  for (const [name, paint] of Object.entries(PROPS)) A.add(name, paint);
+  for (const [name, paint] of Object.entries(LIT)) A.add(name, (g, w, h, r) => paint(g, w, h, r, false), (g, w, h, r) => paint(g, w, h, r, true));
   return A;
 }
 
+// Cells of both wall atlases in one list; page = which of the two a cell is on
 export function buildAtlases() {
-  const wall = buildWallAtlas(), floor = buildFloorAtlas();
-  return { wall: { cells: wall.cells, maps: wall.textures() }, floor: { cells: floor.cells, maps: floor.textures() } };
+  const walls = buildWallAtlases(), floor = buildFloorAtlas(), cells = {};
+  walls.forEach((A, page) => { for (const k in A.cells) cells[k] = { ...A.cells[k], page }; });
+  return { wall: { cells, maps: walls.map((A) => A.textures()) }, floor: { cells: floor.cells, maps: floor.textures() } };
 }

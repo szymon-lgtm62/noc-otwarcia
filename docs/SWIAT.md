@@ -22,7 +22,7 @@ Plan budynku i kamer: `HOTEL.md`. Postacie i szef: `POSTACIE.md`.
 - Szkolna wycieczka dzieci przyjechała na **bal karnawałowy w sali balowej**. W sylwestra sala spłonęła z dziećmi w środku, bo **drzwi były zablokowane**.
 - Hotel jest oklejony taśmami policyjnymi; nikt go nie pilnuje.
 - W hotelu wychodzi na jaw, że **za pożarem stali okultyści**.
-- Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady: kurtki w szatni, plecaki, puste pokrowce po kostiumach [propozycja].
+- Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady: kurtki w szatni, plecaki, puste worki po kostiumach [ustalone 22.12.2026].
 - [otwarte] Ile dzieci zginęło (liczba lalek i strojów; rekomendacja w `DO-DECYZJI.md`).
 
 ## 4. Hotel X: wygląd [ustalone]

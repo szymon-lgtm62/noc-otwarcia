@@ -1,72 +1,19 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAtlases, mulberry32 } from './textures.js';
-import { buildProps } from './props.js';
+import { buildProps, box, plane } from './props.js';
+import { buildDress, roomDoor, gateTrim, gateKnob } from './dress.js';
+import { createBaker, withBaked } from './light.js';
+import { createMap } from './map.js';
 import { T } from './tuning.js';
-import { WALL_H, DOOR_H, WALLS, BLOCKING, FLOOR_STYLE, WALL_STYLE, KNOWN, ceilingOf } from './legend.js';
+import { FLOORS, GROUND, WALL_H, DOOR_H, WALLS, WINDOWS, DOORS, VOID, RUNS } from './legend.js';
+
+// Draws the maps (map.js) and owns the doors. Everything static is merged into a few meshes per part of the hotel:
+// one part per floor, plus the service stairs (all floors) and the ballroom (two floors), so that show() can leave out
+// what cannot be seen from where the player stands.
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];  // N, E, S, W
-
-export function parseMap(text) {
-  const lines = text.replace(/^﻿/, '').split(/\r?\n/);
-  while (lines.length && !lines[0].trim()) lines.shift(); // tolerate blank lines at the top
-  let end = lines.findIndex((l) => !l.trim());
-  if (end < 0) end = lines.length;
-  // Unknown characters (typos, spaces, tabs) become walls and are reported
-  const rows = lines.slice(0, end).map((row, z) => [...row].map((c, x) => {
-    if (KNOWN.includes(c)) return c;
-    console.error(`Map: unknown character "${c}" at column ${x + 1}, row ${z + 1} — treated as wall`);
-    return '#';
-  }).join(''));
-  if (!rows.length) throw new Error('Map is empty');
-  const w = Math.max(...rows.map((r) => r.length)), h = rows.length;
-  const at = (x, z) => (x < 0 || z < 0 || x >= w || z >= h ? '#' : rows[z][x] || '#');
-  if (!rows.some((r) => r.includes('S'))) throw new Error('Map has no start tile S');
-
-  const names = {};
-  for (const l of lines.slice(end)) {
-    const m = l.match(/^\s*(\d)\s+(.+)$/);
-    if (m) names[m[1]] = m[2].trim();
-  }
-  const rooms = [];
-  let start = { x: 1.5, z: 1.5, yaw: 0 };
-  for (let z = 0; z < h; z++)
-    for (let x = 0; x < w; x++) {
-      const c = at(x, z);
-      if (c >= '0' && c <= '9') rooms.push({ id: c, name: names[c] || c, x: x + 0.5, z: z + 0.5 });
-      if (c === 'S') start = { x: x + 0.5, z: z + 0.5, yaw: 0 }; // faces up the map (north)
-    }
-  rooms.sort((a, b) => a.id.localeCompare(b.id));
-
-  // Room style for every open tile: floor tiles define it, others copy their neighbours
-  const style = Array.from({ length: h }, (_, z) => Array.from({ length: w }, (_, x) => FLOOR_STYLE[at(x, z)] || null));
-  for (let pass = 0; pass < 12; pass++)
-    for (let z = 0; z < h; z++)
-      for (let x = 0; x < w; x++) {
-        if (style[z][x] || WALLS.includes(at(x, z))) continue;
-        const count = {};
-        for (let dz = -1; dz <= 1; dz++)
-          for (let dx = -1; dx <= 1; dx++) {
-            const s = style[z + dz]?.[x + dx];
-            if (s) count[s] = (count[s] || 0) + 1;
-          }
-        const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-        if (best) style[z][x] = best[0];
-      }
-  const styleAt = (x, z) => style[z]?.[x] || 'corridor';
-
-  const opened = new Set(); // doors that have been opened (keys "x,z")
-  const isSolid = (x, z) => BLOCKING.includes(at(x, z)) && !opened.has(x + ',' + z);
-  // Can you see from a to b (only x, z matter)? Walls and closed doors block the view.
-  const blocksView = (x, z) => { const c = at(x, z); return WALLS.includes(c) || ((c === 'G' || c === 'W') && !opened.has(x + ',' + z)); };
-  const lineOfSight = (a, b) => {
-    const dx = b.x - a.x, dz = b.z - a.z, n = Math.ceil(Math.hypot(dx, dz) / 0.15);
-    for (let i = 1; i < n; i++) if (blocksView(Math.floor(a.x + (dx * i) / n), Math.floor(a.z + (dz * i) / n))) return false;
-    return true;
-  };
-  const find = (c) => { const out = []; for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) if (at(x, z) === c) out.push({ x, z }); return out; };
-  return { w, h, rows, at, rooms, start, styleAt, isSolid, lineOfSight, opened, find, ceilingAt: (x, z) => ceilingOf(styleAt(x, z)) };
-}
+const SLAB = 0.3;                                  // metres: thickness of floors and flights seen from the side
 
 // Geometry buffer for quads with atlas UVs and per-vertex grey tint
 class Buf {
@@ -83,6 +30,15 @@ class Buf {
       this.c.push(k, k, k);
     }
   }
+  up(x0, x1, z0, z1, y, cell, k = 1, rot = 0) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [0, 1, 0], cell, k, k, rot); }
+  down(x0, x1, z0, z1, y, cell, k = 1, rot = 0, y1 = y) { this.quad([x0, y, z0], [x1, y, z0], [x1, y1, z1], [x0, y1, z1], [0, -1, 0], cell, k, k, rot); }
+  // Vertical face on the edge of tile (x,z) facing direction (dx,dz), from height y0 to y1
+  face(x, z, dx, dz, y0, y1, cell, k0, k1) {
+    const cx = x + 0.5 + dx * 0.5, cz = z + 0.5 + dz * 0.5;
+    const rx = dz * 0.5, rz = -dx * 0.5; // "right" as seen by someone looking at the face
+    this.quad([cx - rx, y0, cz - rz], [cx + rx, y0, cz + rz], [cx + rx, y1, cz + rz], [cx - rx, y1, cz - rz], [dx, 0, dz], cell, k0, k1);
+  }
+  get empty() { return !this.p.length; }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -95,183 +51,367 @@ class Buf {
 
 const slice = (cell, f0, f1) => ({ ...cell, v0: cell.v0 + (cell.v1 - cell.v0) * f0, v1: cell.v0 + (cell.v1 - cell.v0) * f1 });
 
-// Vertical face on the edge of tile (x,z) facing direction (dx,dz), from height y0 to y1
-function wallFace(buf, x, z, dx, dz, y0, y1, cell, k0, k1) {
-  const cx = x + 0.5 + dx * 0.5, cz = z + 0.5 + dz * 0.5;
-  const rx = dz * 0.5, rz = -dx * 0.5; // "right" as seen by someone looking at the face
-  buf.quad([cx - rx, y0, cz - rz], [cx + rx, y0, cz + rz], [cx + rx, y1, cz + rz], [cx - rx, y1, cz - rz], [dx, 0, dz], cell, k0, k1);
+// Which part of the hotel a tile is drawn with: its floor, or 'stairs' / 'ballroom' (rooms that span floors)
+function split(map) {
+  const part = FLOORS.map(() => new Map()), key = (x, z) => z * map.w + x;
+  FLOORS.forEach(({ below }, f) => {
+    for (let z = 0; z < map.h; z++)
+      for (let x = 0; x < map.w; x++) {
+        const c = map.shape(f, x, z);
+        const seed = c === '%' ? 'stairs' : c === ':' ? 'ballroom' : VOID.includes(c) && below >= 0 ? part[below].get(key(x, z)) : null;
+        const todo = seed ? [[x, z]] : [];
+        while (todo.length) { // the whole room, up to its walls and doors
+          const [a, b] = todo.pop(), t = map.shape(f, a, b);
+          if (part[f].has(key(a, b)) || WALLS.includes(t) || DOORS.includes(t) || t === 'D') continue;
+          part[f].set(key(a, b), seed);
+          for (const [dx, dz] of DIRS) todo.push([a + dx, b + dz]);
+        }
+      }
+  });
+  return (f, x, z) => part[f].get(key(x, z)) ?? f;
 }
 
-export function loadLevel(text, scene) {
-  const map = parseMap(text);
-  const { w, h, at, styleAt } = map;
+// What a place is dressed in: [walls, floor] = names of texture cells. The hall is burgundy up to its roof; elsewhere
+// every floor has its own colour (ground: burgundy, floor 1: green, floor 2: violet).
+const LOOK = { hall: ['hall', 'hall'], bar: ['bar', 'bar'], tiles: ['tiles', 'tiles'], plaster: ['plaster', 'plaster'], carpet: ['base', 'base'], ballroom: ['soot', 'ballroom'], attic: ['attic', 'attic'], bunker: ['bunker', 'bunker'] };
+const CARPET = { 1: 'red', 2: 'green', 3: 'violet' };
+function lookOf(map, partAt, f, x, z) {
+  const style = map.styleAt(f, x, z);
+  if (style === 'corridor') {
+    const under = map.base(GROUND, x, z);
+    const own = CARPET[f] || 'red'; // cellar and attic have no carpet of their own
+    return partAt(f, x, z) === 'ballroom' ? LOOK.ballroom : [f === GROUND || under === ',' || under === 'A' ? 'hall' : own === 'red' ? 'hall' : own, own];
+  }
+  return f === 0 && style === 'plaster' && partAt(f, x, z) !== 'stairs' ? ['damp', 'damp'] : LOOK[style];
+}
+
+export function loadLevel(texts, scene) {
+  const map = createMap(texts);
+  const { w, h, shape, openAbove } = map;
   const atlas = buildAtlases();
   const W = atlas.wall.cells, F = atlas.floor.cells;
   const r = mulberry32(1999);
-  const walls = new Buf(), floors = new Buf();
-  const isWall = (x, z) => WALLS.includes(at(x, z));
+  const partAt = split(map);
+  const parts = {}; // part → what is drawn with it: quads of the two wall atlases, floors, floors without fog; furniture, gilded things, the same without fog; repeated shapes
+  const at = (f, x, z) => (parts[partAt(f, x, z)] ??= { walls: [new Buf(), new Buf()], floors: new Buf(), axis: new Buf(), props: [], gold: [], far: [], farGold: [], inst: {} });
+  const isWall = (f, x, z) => WALLS.includes(shape(f, x, z));
+  const look = (f, x, z) => lookOf(map, partAt, f, x, z);
+  const wall = (f, x, z, cell) => at(f, x, z).walls[cell.page]; // the buffer a wall seen from tile (x,z) goes to
+  // the way from the front door to the gates: drawn without fog, so that it leads the eye from the threshold
+  const onAxis = (f, x, z) => f === GROUND && x >= 29 && x <= 33 && z >= 19;
 
-  for (let z = 0; z < h; z++)
-    for (let x = 0; x < w; x++) {
-      const c = at(x, z);
-      if (isWall(x, z)) {
-        DIRS.forEach(([dx, dz]) => {
-          const nx = x + dx, nz = z + dz;
-          if (nx < 0 || nz < 0 || nx >= w || nz >= h || isWall(nx, nz)) return;
-          const s = WALL_STYLE[styleAt(nx, nz)] || styleAt(nx, nz);
-          let cell;
-          if (c === '#') cell = W[s + (r() < 0.3 ? '1' : '0')];
-          else if (c === 'O') cell = W[s + (r() < 0.4 ? 'Board' : 'Win')];
-          else if (c === 'Z') cell = W.door;
-          else if (c === 'E') cell = W.elevator;
-          else cell = at(x - dz, z - dx) === 'B' && at(x + dz, z + dx) === 'B' ? W.ballroom : W.ballroomSide;
-          const k = 0.8 + r() * 0.2, top = map.ceilingAt(nx, nz);
-          wallFace(walls, x, z, dx, dz, 0, WALL_H, cell, k * 0.6, k);
-          // tall rooms (ballroom): more wallpaper above, without the wainscot
-          if (top > WALL_H) wallFace(walls, x, z, dx, dz, WALL_H, top, slice(W[s + '0'], 0.4, 1), k, k * 0.7);
-        });
-        continue;
+  FLOORS.forEach(({ y: Y, below }, f) => {
+    const top = Y + WALL_H;
+    for (let z = 0; z < h; z++)
+      for (let x = 0; x < w; x++) {
+        const c = shape(f, x, z);
+        if (isWall(f, x, z)) {
+          for (const [dx, dz] of DIRS) {
+            const nx = x + dx, nz = z + dz;
+            if (nx < 0 || nz < 0 || nx >= w || nz >= h || isWall(f, nx, nz)) continue;
+            const s = look(f, nx, nz)[0];
+            let cell;
+            if (c === 'O' || c === 'F') cell = W[s + 'Win'] || W.hallWin;
+            else if (c === 'K') cell = W[s + 'Board'] || W.barBoard;
+            else if (c === 'Z') cell = W.sealed;
+            else if (c === 'X') cell = W.delivery;
+            else if (f === 3 && dz < 0 && s === 'hall' && x >= 28 && x <= 34 && x % 2 === 0) cell = W.hallTall; // the high windows over the front door
+            else cell = W[s + (r() < 0.25 ? '1' : '0')];
+            const k = 0.86 + r() * 0.14;
+            wall(f, nx, nz, cell).face(x, z, dx, dz, Y, top, cell, k * 0.8, k);
+          }
+          continue;
+        }
+        const out = at(f, x, z), k = 0.85 + r() * 0.15, [walls, style] = look(f, x, z), turn = 'red green violet base bar attic'.includes(style) ? 0 : (r() * 4) | 0; // patterns and boards keep their direction
+        const moon = DIRS.some(([dx, dz]) => WINDOWS.includes(shape(f, x + dx, z + dz)));
+        if (RUNS.includes(c)) { // a whole flight at once, from its north-west tile
+          if (shape(f, x - 1, z) !== c && shape(f, x, z - 1) !== c) flight(out.floors, map, F, f, x, z);
+        } else if (!VOID.includes(c) || f === 0) { // the bottom of the shaft has a floor
+          const b = map.base(f, x, z), y = Y + (VOID.includes(c) ? 0 : heightOf(map, f, x, z)), hung = b === '%' && f > 0 && map.at(below, x, z) !== '#';
+          const cell = b === '^' || b === 'z' ? F.stage : (moon && F[style + 'Moon']) || F[style + (r() < 0.35 ? '1' : '0')];
+          if (c !== 'q') (onAxis(f, x, z) ? out.axis : out.floors).up(x, x + 1, z, z + 1, y, cell, k, moon ? 0 : turn); // q: boards over the shaft (dress.js)
+          if (hung) out.floors.down(x, x + 1, z, z + 1, y - SLAB, F.ceiling1, 0.6);
+          for (const [dx, dz] of DIRS) { // the edge of the floor towards anything lower
+            const nx = x + dx, nz = z + dz;
+            if (isWall(f, nx, nz)) continue;
+            const air = (VOID + RUNS).includes(shape(f, nx, nz)), ny = air ? -Infinity : Y + heightOf(map, f, nx, nz);
+            if (ny < y && c !== 'q') out.floors.face(x, z, dx, dz, hung || y === Y ? Math.max(ny, y - SLAB) : Math.max(ny, Y), y, 'hall soot'.includes(walls) && b !== '^' && b !== 'z' ? F.gold : F.darkWood, walls === 'hall' ? 0.5 : 0.35);
+          }
+        }
+        if (c === 'D' && roomDoor(map, f, x, z)) { // a cream door standing open against the side of the doorway
+          const leaf = slice(W.room, 0, DOOR_H / WALL_H), y1 = Y + DOOR_H - 0.03;
+          if (isWall(f, x - 1, z)) wall(f, x, z, leaf).quad([x + 0.91, Y, z], [x + 0.91, Y, z + 1], [x + 0.91, y1, z + 1], [x + 0.91, y1, z], [-1, 0, 0], leaf, 0.9);
+          else wall(f, x, z, leaf).quad([x, Y, z + 0.91], [x + 1, Y, z + 0.91], [x + 1, y1, z + 0.91], [x, y1, z + 0.91], [0, 0, -1], leaf, 0.9);
+        }
+        if (c === 'D' || (DOORS.includes(c) && c !== 'G')) { // doorway: lintel above 2.2 m (the gates are as high as the hall)
+          out.floors.down(x, x + 1, z, z + 1, Y + DOOR_H, F.darkWood, 0.7);
+          for (const [dx, dz] of DIRS) {
+            const n = shape(f, x + dx, z + dz);
+            if (WALLS.includes(n) || n === c) continue;
+            const lintel = slice(W[look(f, x + dx, z + dz)[0] + '0'], DOOR_H / WALL_H, 1);
+            wall(f, x + dx, z + dz, lintel).face(x, z, dx, dz, Y + DOOR_H, top, lintel, 0.8, 0.9);
+          }
+        } else if (!openAbove(f, x, z)) out.floors.down(x, x + 1, z, z + 1, top, walls === 'soot' ? F.sootCeiling : walls === 'attic' ? F.roof : F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], 0.75, walls === 'attic' ? 0 : turn);
       }
-      const s = styleAt(x, z);
-      const moon = DIRS.some(([dx, dz]) => at(x + dx, z + dz) === 'O');
-      const k = 0.8 + r() * 0.2;
-      if (c !== '=') {
-        const fc = F[s + (moon ? 'Moon' : r() < 0.35 ? '1' : '0')];
-        floors.quad([x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, 0, z], [x, 0, z], [0, 1, 0], fc, k, k, moon ? 0 : (r() * 4) | 0);
-      }
-      if (c === 'D' || c === 'W' || c === 'G') { // doorway: lintel above 2.2 m
-        floors.quad([x, DOOR_H, z], [x + 1, DOOR_H, z], [x + 1, DOOR_H, z + 1], [x, DOOR_H, z + 1], [0, -1, 0], F.darkWood, 0.7);
-        DIRS.forEach(([dx, dz]) => {
-          const n = at(x + dx, z + dz);
-          if (WALLS.includes(n) || 'DWG'.includes(n)) return;
-          const ws = W[(WALL_STYLE[styleAt(x + dx, z + dz)] || styleAt(x + dx, z + dz)) + '0'], top = map.ceilingAt(x + dx, z + dz);
-          wallFace(walls, x, z, dx, dz, DOOR_H, WALL_H, slice(ws, DOOR_H / WALL_H, 1), 0.7, 0.8);
-          if (top > WALL_H) wallFace(walls, x, z, dx, dz, WALL_H, top, slice(ws, 0.4, 1), 0.8, 0.6);
-        });
-      } else if (c !== '=') {
-        const cc = F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], y = map.ceilingAt(x, z), kc = y > WALL_H ? 0.5 : 0.75;
-        floors.quad([x, y, z], [x + 1, y, z], [x + 1, y, z + 1], [x, y, z + 1], [0, -1, 0], cc, kc, kc, (r() * 4) | 0);
-      }
-    }
+  });
 
-  const props = buildProps(map, F);
-  const [wallMap, wallGlow] = atlas.wall.maps, [floorMap, floorGlow] = atlas.floor.maps;
-  const mat = (m, glow) => new THREE.MeshLambertMaterial({ map: m, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: T.moonlight, vertexColors: true });
-  const wallMat = mat(wallMap, wallGlow), floorMat = mat(floorMap, floorGlow);
-
-  const group = new THREE.Group();
-  group.add(new THREE.Mesh(walls.geometry(), wallMat));
-  group.add(new THREE.Mesh(mergeGeometries([floors.geometry(), ...props.static]), floorMat));
-  for (const { name, geometry, matrices } of props.instanced) {
-    if (!matrices.length) continue;
-    const im = new THREE.InstancedMesh(geometry, floorMat, matrices.length);
-    matrices.forEach((m, i) => im.setMatrixAt(i, m));
-    im.computeBoundingSphere();
-    group.add(im);
+  // the red carpet lies on the axis from the front door to the gates (2 m wide)
+  for (let z = 20.3, i = 0; z < 40.9; z += 1, i++) for (const s of [0, 1]) {
+    const c = F.axis, u = (c.u1 - c.u0) / 2, v = (c.v1 - c.v0) / 2, u0 = c.u0 + s * u, v0 = c.v0 + (i % 2 ? 0 : v);
+    at(GROUND, 31, 25).axis.up(30.5 + s, 31.5 + s, z, Math.min(z + 1, 40.9), 0.012, { u0, u1: u0 + u, v0, v1: v0 + v });
   }
-  map.entrance = buildEntrance(map, W, wallMat, group);
-  map.grandDoor = buildGrandDoor(map, W, wallMat, group);
-  // where the ballroom is heard from: its doors
-  const g0 = map.find('G')[0] || map.find('B')[0] || { x: 0, z: 0 };
-  map.ballroomDoor = { x: g0.x + 0.5, z: g0.z + 0.5 };
-  map.bell = props.bell;
-  const seats = [...map.find('m'), ...map.find('n'), ...map.find('Y')];
-  map.audience = seats.length ? { x: seats.reduce((a, b) => a + b.x, 0) / seats.length + 0.5, z: seats.reduce((a, b) => a + b.z, 0) / seats.length + 0.5 } : { x: 0, z: 0 };
-  scene.add(group);
 
-  map.dispose = () => {
-    scene.remove(group);
-    group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); });
-    for (const m of [wallMat, floorMat]) { m.map.dispose(); m.emissiveMap.dispose(); m.dispose(); }
+  const props = buildProps(map, F, at);
+  buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  rails(map, at, partAt);
+
+  // ---------- materials: the building uses two wall atlases and one of floors and furniture, lit by light.js and the flashlight ----------
+  const [floorMap, floorGlow] = atlas.floor.maps;
+  const mat = ([m, glow], opts) => withBaked(new THREE.MeshLambertMaterial({ map: m, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: T.moonlight, vertexColors: true, ...opts }));
+  const gilded = (opts) => withBaked(new THREE.MeshPhongMaterial({ map: floorMap, specular: 0x7a5420, shininess: 24, vertexColors: true, ...opts })); // gold glints in the flashlight
+  const wallMats = atlas.wall.maps.map((m) => mat(m)), floorMat = mat(atlas.floor.maps), farMat = mat(atlas.floor.maps, { fog: false }), goldMat = gilded(), farGoldMat = gilded({ fog: false });
+  const gateMat = mat(atlas.wall.maps[0], { fog: false });
+  const shapeMat = { rail: goldMat };
+  const bake = createBaker(map), SHINE = Array(3).fill(T.baked.gates);
+
+  const root = new THREE.Group(), groups = {};
+  for (const [name, p] of Object.entries(parts)) {
+    const g = (groups[name] = new THREE.Group());
+    const add = (geos, m, glow) => { if (geos.length) g.add(new THREE.Mesh(bake.geometry(geos.length > 1 ? mergeGeometries(geos) : geos[0], glow), m)); };
+    const quads = (buf) => (buf.empty ? [] : [buf.geometry()]);
+    p.walls.forEach((buf, page) => add(quads(buf), wallMats[page]));
+    add([...quads(p.floors), ...p.props], floorMat);
+    add([...quads(p.axis), ...p.far], farMat);
+    add(p.gold, goldMat);
+    add(p.farGold, farGoldMat, SHINE);
+    for (const [shapeName, matrices] of Object.entries(p.inst)) {
+      const im = new THREE.InstancedMesh(bake.instances(props.shapes[shapeName].clone(), matrices), shapeMat[shapeName] || floorMat, matrices.length);
+      matrices.forEach((m, i) => im.setMatrixAt(i, m));
+      im.computeBoundingSphere();
+      g.add(im);
+    }
+    root.add(g);
+  }
+  scene.add(root);
+
+  // ---------- doors: each follows its flag (scenes.flags), so a scene, the debug panel or a cassette can move it ----------
+  const door = (id, char, look) => buildDoor(map, W, wallMats, bake, groups, id, map.find(char), look);
+  const G = map.find('G'), g0 = G[0], g1 = G[G.length - 1];
+  const doors = {
+    // the leaves stand open into the hall, their inner side towards whoever comes along the carpet; the two tiles they stand on cannot be crossed
+    gates: door('gates', 'G', { mat: gateMat, cell: 'gate', back: 'gateIn', height: WALL_H - 0.04, into: 1, hinge: 0.9, swing: 1.68, speed: T.doors.gates, blocks: [g0.x - 1, g1.x + 1].map((x) => ({ f: g0.f, x, z: g0.z + 2 })) }),
+    balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
+    wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed }),
+    front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open from the start; nobody walks out (the street comes with the prologue)
   };
-  // Saving: whether the ballroom doors are open
-  const gd = map.grandDoor;
-  map.save = () => ({ ballroomOpen: !!gd?.open });
-  map.load = (d) => {
-    if (gd && d.ballroomOpen && gd.angle < 1.6) { gd.openUp(); gd.angle = 1.59; gd.update(0.05); }
-    if (gd && !d.ballroomOpen) gd.close();
+  const gateLook = dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
+  const night = nightOutside(doors.front);
+  groups[GROUND].add(night);
+  const gates = doors.gates;
+  Object.assign(map, {
+    doors, groups,
+    bell: props.bell,
+    ballroomDoor: { f: GROUND, x: gates.x, y: 1.6, z: gates.z }, // where the ballroom is heard from
+  });
+  // Doors follow the flags; moved(door) = one has just started to open or close; snap = at once (loading a cassette).
+  // The details of the gates follow the flag gates_look, but never while the player is watching them.
+  map.update = (dt, flags, moved, watching) => {
+    gateLook.update(dt, flags.gates_look, watching);
+    for (const d of Object.values(doors)) {
+      const open = flags[d.id] ?? d.start;
+      if (open !== d.open) { d.set(open); moved?.(d); }
+      d.update(dt);
+    }
+    night.visible = doors.front.angle > 0;
   };
+  map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(flags.gates_look); };
+  map.bake = bake;
+  Object.defineProperty(map, 'gatesLook', { get: () => gateLook.look });
+  Object.defineProperty(map, 'gatesSeen', { get: () => gateLook.seen });
+
+  // ---------- drawing only what can be seen ----------
+  // From the service stairs you may see any floor (doors on every landing, the open shaft); from a floor only the ones
+  // that share the hall. The ballroom: only from inside, or once one of its doors has moved.
+  const SEES = [[0], [1, 2, 3], [1, 2, 3], [1, 2, 3], [4]];
+  let shown = '';
+  map.show = (p) => {
+    const here = partAt(p.f, Math.floor(p.x), Math.floor(p.z)), all = here === 'stairs';
+    const ball = here === 'ballroom' || ((all || SEES[p.f].includes(GROUND)) && (gates.angle > 0 || doors.balcony.angle > 0));
+    const key = `${all}${p.f}${ball}`;
+    if (key === shown) return;
+    shown = key;
+    FLOORS.forEach((_, f) => { groups[f].visible = all || SEES[p.f].includes(f); });
+    groups.ballroom.visible = ball;
+  };
+
   return map;
 }
 
-// Entrance door (W): an animated door leaf (open at the start) and a glimpse of the night outside.
-// The tile always blocks movement; only the door leaf moves.
-function buildEntrance(map, W, wallMat, group) {
-  let tile = null;
-  for (let z = 0; z < map.h && !tile; z++) for (let x = 0; x < map.w; x++) if (map.at(x, z) === 'W') { tile = { x, z }; break; }
-  if (!tile) return null;
-  const outward = map.at(tile.x, tile.z - 1) === '#' || WALLS.includes(map.at(tile.x, tile.z - 1)) ? -1 : 1; // which side is outside
-  const pivot = new THREE.Group();
-  pivot.position.set(tile.x, 0, outward > 0 ? tile.z + 0.06 : tile.z + 0.94);
-  const leafGeo = new THREE.BoxGeometry(1, DOOR_H, 0.06);
-  const uv = leafGeo.attributes.uv, c = slice(W.door, 0, DOOR_H / WALL_H + 0.1);
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, c.u0 + uv.getX(i) * (c.u1 - c.u0), c.v0 + uv.getY(i) * (c.v1 - c.v0));
-  leafGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0.8), 3));
-  leafGeo.translate(0.5, DOOR_H / 2, 0);
-  pivot.add(new THREE.Mesh(leafGeo, wallMat));
-  group.add(pivot);
+// How far the floor of a tile lies above the floor of its map (0 for most, more on the stage and the half-landing);
+// works under furniture too
+const heightOf = (map, f, x, z) => map.levelAt(f, x, z) - FLOORS[f].y;
 
-  // Night outside: painted backdrop just beyond the doorway
-  const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 64 });
+// One flight of stairs, from its north-west tile: treads, risers, sides, and what is under it (solid down to the floor
+// for the lowest flight, a slab for one that hangs over another)
+function flight(buf, map, F, f, x0, z0) {
+  const c = map.at(f, x0, z0), Y = FLOORS[f].y;
+  let x1 = x0, z1 = z0;
+  while (map.at(f, x1, z0) === c) x1++;
+  while (map.at(f, x0, z1) === c) z1++;
+  const south = c === '\\', main = c === 'A', rise = main ? WALL_H : WALL_H / 2, foot = Y + (south ? WALL_H / 2 : 0);
+  const n = Math.round(rise / 0.175), step = rise / n, d = (z1 - z0) / n, dir = south ? 1 : -1, start = south ? z0 : z1;
+  const hung = f > 0 && (RUNS + '%').includes(map.at(FLOORS[f].below, x0, z0));
+  const tread = main ? F.marble : F.plaster1, riser = main ? F.marble : F.plaster0, side = main ? F.marble : F.plaster0;
+  for (let i = 0; i < n; i++) {
+    const a = start + dir * i * d, b = a + dir * d, za = Math.min(a, b), zb = Math.max(a, b);
+    const y = foot + (i + 0.5) * step, y0 = i ? y - step : foot; // half a step off the slope the feet follow
+    const low = hung ? y - SLAB - step : Y;
+    for (let x = x0; x < x1; x++) {
+      buf.up(x, x + 1, za, zb, y, tread, 1);
+      if (dir < 0) buf.quad([x, y0, a], [x + 1, y0, a], [x + 1, y, a], [x, y, a], [0, 0, 1], riser, 0.75);
+      else buf.quad([x + 1, y0, a], [x, y0, a], [x, y, a], [x + 1, y, a], [0, 0, -1], riser, 0.75);
+    }
+    if (main) for (let k = 0; k < 2; k++) { // two halves, so that the light of light.js has a corner in the middle
+      const m = (x0 + x1) / 2, c = F.runner, u = (c.u0 + c.u1) / 2;
+      buf.up(k ? m : x0 + 0.55, k ? x1 - 0.55 : m, za, zb, y + 0.01, k ? { ...c, u0: u } : { ...c, u1: u }, 1);
+    }
+    buf.quad([x0, low, za], [x0, low, zb], [x0, y, zb], [x0, y, za], [-1, 0, 0], side, 0.7, 0.8);
+    buf.quad([x1, low, zb], [x1, low, za], [x1, y, za], [x1, y, zb], [1, 0, 0], side, 0.7, 0.8);
+  }
+  const [yn, ys] = south ? [foot, foot + rise] : [foot + rise, foot];
+  if (hung) buf.down(x0, x1, z0, z1, yn - SLAB - step / 2, F.ceiling1, 0.6, 0, ys - SLAB - step / 2);
+  else for (let x = x0; x < x1; x++) buf.face(x, dir < 0 ? z0 : z1 - 1, 0, dir, Y, foot + rise, side, 0.6, 0.8); // the high end, closed
+}
+
+// Railings wherever the floor ends at a drop, and along the sides of flights: exactly the edges reach() does not let anyone over
+function rails(map, at, partAt) {
+  const turned = new THREE.Matrix4().makeRotationY(Math.PI / 2);
+  const put = (f, x, z, m) => (at(f, x, z).inst[partAt(f, x, z) === 'stairs' ? 'railDark' : 'rail'] ??= []).push(m); // gold in the hall and the ballroom, wood on the service stairs
+  FLOORS.forEach((_, f) => {
+    for (let z = 0; z < map.h; z++)
+      for (let x = 0; x < map.w; x++) {
+        const c = map.at(f, x, z), y = map.heightAt(f, x, z);
+        if (y === null) continue;
+        if (RUNS.includes(c)) { // sheared along the slope
+          const k = map.heightAt(f, x, z, z + 1) - map.heightAt(f, x, z, z);
+          for (const s of [-1, 1]) {
+            const n = map.shape(f, x + s, z);
+            if (n === c || WALLS.includes(n)) continue;
+            put(f, x, z, new THREE.Matrix4().set(1, 0, 0, x + 0.5 + s * 0.46, 0, 1, k, y, 0, 0, 1, z + 0.5, 0, 0, 0, 1).multiply(turned));
+          }
+          continue;
+        }
+        for (const [dx, dz] of DIRS) {
+          if (!(VOID + 'q').includes(map.shape(f, x + dx, z + dz)) || map.reach({ f, y, x: x + 0.5, z: z + 0.5 }, x + dx, z + dz)) continue;
+          const m = dx ? turned.clone() : new THREE.Matrix4();
+          put(f, x, z, m.setPosition(x + 0.5 + dx * 0.46, y, z + 0.5 + dz * 0.46));
+        }
+      }
+  });
+}
+
+// A door across a row of equal tiles: one leaf for one tile, two leaves for more. It swings to the side `into` (+1 south,
+// -1 north) and can be walked through once it is mostly open.
+// back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open.
+function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, open = false, way = true, blocks = [] }) {
+  const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y;
+  const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
+    const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06).toNonIndexed(), uv = geo.attributes.uv, N = geo.attributes.normal;
+    const m = new THREE.Matrix4().setPosition(side < 0 ? x0 : x0 + n, Y, z + hinge);
+    for (let i = 0; i < uv.count; i++) {
+      const s = N.getZ(i), c = slice(W[s * into < 0 ? back : cell], 0, height / WALL_H), u = (s < 0) !== (side > 0) ? 1 - uv.getX(i) : uv.getX(i); // the painted knob always away from the hinge
+      uv.setXY(i, c.u0 + u * (c.u1 - c.u0), c.v0 + uv.getY(i) * (c.v1 - c.v0));
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0.95), 3));
+    geo.translate((-side * len) / 2, height / 2, 0);
+    bake.geometry(geo.applyMatrix4(m)).applyMatrix4(m.clone().invert()); // lit where it hangs when shut
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.setFromMatrixPosition(m);
+    groups[f].add(mesh);
+    return { mesh, side, len };
+  });
+  const d = { id, f, tiles, leaves, x: x0 + n / 2, y: Y + 1.5, z: z + 0.5, start: open, open: false, angle: 0 };
+  const apply = () => {
+    for (const l of leaves) l.mesh.rotation.y = l.side * d.angle * into;
+    const free = way && d.open && d.angle > swing * 0.5;
+    if (free === map.isSolid(f, x0, z)) { map.setOpen(tiles, free); if (blocks.length) map.setOpen(blocks, !free); }
+  };
+  d.set = (on, snap) => { d.open = on; if (snap) d.angle = on ? swing : 0; apply(); };
+  d.update = (dt) => {
+    const to = d.open ? swing : 0;
+    if (d.angle === to) return;
+    d.angle = d.angle < to ? Math.min(to, d.angle + dt * speed) : Math.max(to, d.angle - dt * speed);
+    apply();
+  };
+  d.set(open, true);
+  return d;
+}
+
+// The gates change a little every time the player passes them (SCENY.md, "Wrota sali balowej"): flag gates_look =
+//   sealed  police tape across (the start)      paper   …and a newspaper pushed out from under them (scene 8)
+//   torn    one strip hangs loose (after 6)     shut    …and the newspaper is gone (scenes 9–12)
+//   knob    …and a knob turns by itself (7)     doll    open; a doll stands in the hall, one fewer inside (after 20)
+// Open gates (flag gates) have both strips hanging, whatever the look.
+export const GATE_LOOKS = ['sealed', 'torn', 'knob', 'paper', 'shut', 'doll'];
+function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
+  const { x, z: zc, f, leaves } = gates, z = zc + 0.5, group = groups[f];
+  const PALE = [0.09, 0.09, 0.1]; // the tape and the newspaper can just be made out from the hall
+  const mesh = (geo, m = floorMat, glow = PALE) => { const o = new THREE.Mesh(bake.geometry(geo, glow), m); group.add(o); return o; };
+  for (const l of leaves) { // gold on the leaves
+    const g = gateTrim(F, -l.side, l.len), p = l.mesh.position;
+    l.mesh.add(new THREE.Mesh(bake.geometry(g.translate(p.x, p.y, p.z), shine).translate(-p.x, -p.y, -p.z), goldMat));
+  }
+  const right = leaves.find((l) => l.side > 0), knob = new THREE.Mesh(bake.geometry(gateKnob(F, 1), shine), goldMat);
+  knob.position.set(-(right.len - 0.14), 1.25, 0);
+  right.mesh.add(knob);
+  // a strip of tape from a to b (metres from the middle of the gates, height), in front of the pilasters
+  const strip = ([ax, ay], [bx, by], dz = 0) => {
+    const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / 1.2)), parts = [];
+    for (let i = 0; i < n; i++) parts.push(plane(len / n, 0.09, F.tape, { x: -len / 2 + (i + 0.5) * (len / n) }));
+    const g = mergeGeometries(parts);
+    return g.rotateZ(Math.atan2(by - ay, bx - ax)).translate(x + (ax + bx) / 2, (ay + by) / 2, z + 0.36 + dz);
+  };
+  const crossA = mesh(strip([-2.75, 2.1], [2.75, 1.0], 0.02)), crossB = mesh(strip([-2.75, 1.15], [2.75, 1.6]));
+  const hangA = mesh(strip([-2.74, 2.1], [-2.66, 0.35], 0.02)), hangB = mesh(mergeGeometries([strip([2.75, 1.6], [2.68, 0.02]), plane(1.1, 0.09, F.tape, { x: x + 2.2, y: 0.02, z: z + 0.6, rx: -Math.PI / 2, rz: 0.4 })]));
+  const paper = mesh(box(0.42, 0.008, 0.56, F.paper, { x: x + 0.35, y: 0.022, z: z + 0.42, ry: 0.35 }));
+  let look = null, t = 0;
+  const api = {
+    get look() { return look; },
+    get seen() { return { cross: +crossA.visible + +crossB.visible, hanging: +hangA.visible + +hangB.visible, paper: paper.visible, knob: knob.rotation.z }; },
+    set(want) { look = GATE_LOOKS.includes(want) ? want : 'sealed'; t = 0; api.show(); },
+    show() {
+      const open = gates.angle > 0, whole = look === 'sealed';
+      crossA.visible = !open; hangA.visible = open;
+      crossB.visible = !open && whole; hangB.visible = open || !whole;
+      paper.visible = !open && look === 'paper';
+    },
+    // watching() is asked only when there is something to change
+    update(dt, want = 'sealed', watching) {
+      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look)) api.set(want);
+      api.show();
+      // every few seconds the knob turns as if somebody inside tried it
+      t = look === 'knob' && gates.angle === 0 ? (t + dt) % T.gateKnob.every : 0;
+      const k = t && t < 1.4 ? Math.sin((t / 1.4) * Math.PI) * (0.75 + 0.25 * Math.sin(t * 24)) : 0;
+      knob.rotation.z = k * T.gateKnob.turn;
+      if (gates.angle === 0) right.mesh.rotation.y = k * 0.006;
+    },
+  };
+  api.set('sealed');
+  return api;
+}
+
+// Night outside: painted backdrop just beyond the front door
+function nightOutside(front) {
+  const cv = Object.assign(document.createElement('canvas'), { width: 96, height: 64 });
   const g = cv.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 64);
   grd.addColorStop(0, '#0c1424'); grd.addColorStop(0.55, '#22324a'); grd.addColorStop(0.62, '#0a0d12'); grd.addColorStop(1, '#050608');
-  g.fillStyle = grd; g.fillRect(0, 0, 32, 64);
-  g.fillStyle = '#c8a050'; g.fillRect(22, 30, 2, 2); // a distant street lamp
+  g.fillStyle = grd; g.fillRect(0, 0, 96, 64);
+  g.fillStyle = '#c8a050'; g.fillRect(70, 30, 2, 2); // a distant street lamp
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.NearestFilter;
-  const outside = new THREE.Mesh(new THREE.PlaneGeometry(1, DOOR_H), new THREE.MeshBasicMaterial({ map: tex }));
-  outside.position.set(tile.x + 0.5, DOOR_H / 2, outward > 0 ? tile.z + 1.15 : tile.z - 0.15); // beyond the swung-open leaf
-  outside.rotation.y = outward > 0 ? Math.PI : 0; // faces back into the building
-  group.add(outside);
-
-  const OPEN = -1.45 * outward;
-  const door = { x: tile.x + 0.5, z: tile.z + 0.5, angle: OPEN, target: OPEN, open: true, pivot, outside };
-  door.slam = () => { door.open = false; door.target = 0; };
-  door.reopen = () => { Object.assign(door, { open: true, angle: OPEN, target: OPEN }); pivot.rotation.y = OPEN; outside.visible = true; }; // a cassette from the start
-  door.update = (dt) => {
-    if (door.angle === door.target) return;
-    const step = dt * 9; // ~0.16 s to slam shut
-    door.angle = Math.abs(door.target - door.angle) < step ? door.target : door.angle + Math.sign(door.target - door.angle) * step;
-    pivot.rotation.y = door.angle;
-    if (door.angle === 0) outside.visible = false;
-  };
-  pivot.rotation.y = OPEN;
-  return door;
-}
-
-// Ballroom door ('G'): two ornate leaves; they swing open into the ballroom the first time
-// you come close (after the entrance scene). The tile blocks movement until then.
-function buildGrandDoor(map, W, wallMat, group) {
-  const tile = map.find('G')[0];
-  if (!tile) return null;
-  const into = map.isSolid(tile.x, tile.z - 1) ? 1 : -1; // the ballroom side (north on our map)
-  const leaves = [-1, 1].map((side) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(tile.x + 0.5 + side * 0.5, 0, tile.z + 0.5);
-    const geo = new THREE.BoxGeometry(0.5, DOOR_H, 0.06);
-    const c = W.ballroom, uv = geo.attributes.uv;
-    const u0 = side < 0 ? c.u0 + (c.u1 - c.u0) * 0.03 : c.u0 + (c.u1 - c.u0) * 0.5, u1 = side < 0 ? c.u0 + (c.u1 - c.u0) * 0.5 : c.u1 - (c.u1 - c.u0) * 0.03;
-    const v1 = c.v0 + (c.v1 - c.v0) * (DOOR_H / WALL_H);
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), c.v0 + uv.getY(i) * (v1 - c.v0));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0.85), 3));
-    geo.translate(-side * 0.25, DOOR_H / 2, 0);
-    pivot.add(new THREE.Mesh(geo, wallMat));
-    group.add(pivot);
-    return { pivot, side };
-  });
-  const door = { x: tile.x + 0.5, z: tile.z + 0.5, open: false, angle: 0 };
-  door.openUp = () => {
-    if (door.open) return false;
-    door.open = true;
-    return true;
-  };
-  door.close = () => { door.open = false; door.angle = 0; leaves.forEach((l) => (l.pivot.rotation.y = 0)); map.opened.delete(tile.x + ',' + tile.z); };
-  door.update = (dt) => {
-    if (!door.open || door.angle >= 1.6) return;
-    door.angle = Math.min(1.6, door.angle + dt * 0.9); // slow, heavy swing
-    for (const l of leaves) l.pivot.rotation.y = l.side * door.angle * into;
-    if (door.angle > 1.2) map.opened.add(tile.x + ',' + tile.z); // passable once the leaves are out of the way
-  };
-  return door;
+  const night = new THREE.Mesh(new THREE.PlaneGeometry(front.tiles.length, DOOR_H), new THREE.MeshBasicMaterial({ map: tex }));
+  night.position.set(front.x, FLOORS[front.f].y + DOOR_H / 2, front.z + 0.48);
+  night.rotation.y = Math.PI; // faces back into the building
+  return night;
 }

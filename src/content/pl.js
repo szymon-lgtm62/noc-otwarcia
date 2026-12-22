@@ -11,10 +11,10 @@ export const PL = {
     hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
     // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
-    demo_meet: { down: 'Zszedłem, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
+    demo_meet: { down: 'Schodzę, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
     demo_bar: {
-      power: 'W barze buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty kręć dalej.',
-      glasses: 'Jestem w barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
+      power: 'W jadalni, za barem, buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty kręć dalej.',
+      glasses: 'Jestem przy barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
       back: 'Wracaj do recepcji.',
       wait: 'Czekaj, idę do ciebie.',
       coming: 'Dobra, wracam. Szklanki zostawiam, niech stróż ma.',
@@ -32,7 +32,7 @@ export const PL = {
   },
   lost: 'Obraz zgasł. Gra jest zapisana.\nDotknij, żeby wrócić',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
-  poster: { title: 'CYRK NOCY', subtitle: 'WIELKIE OTWARCIE', date: '31.12.1989', place: 'GRAND HOTEL MEWA · SZTORMOWO' },
+  signs: { exit: 'WYJŚCIE', police: 'POLICJA' }, // painted on things (textures.js)
   menu: {
     title: 'NOC OTWARCIA',
     insert: 'WŁÓŻ KASETĘ',
@@ -62,19 +62,20 @@ export const PL = {
   tasks: {
     shot: (title) => `Nagraj: ${title.charAt(0).toLowerCase()}${title.slice(1)}`,
     shotDone: '✓ UJĘCIE:',
-    demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada po prawej stronie holu. Tomek stoi przy niej z latarką.' },
-    demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z baru. Stań przy recepcji, po prawej stronie holu.' },
-    demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu. Tomek puka w ladę.' },
+    up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
+    demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Tomek stoi przy niej z latarką.' },
+    demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z jadalni. Stań przy recepcji, w holu po prawej od wejścia.' },
+    demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. Tomek puka w ladę.' },
     demo_back: { text: 'Wróć z Tomkiem do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. Tomek idzie za tobą.' },
   },
   // Shots of Act I (they come one by one as tasks)
   shots: {
-    door: { title: 'Zamknięte drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu i nagraj drzwi od środka: podnieś kamerę 🎥, włącz REC i trzymaj je w środku kadru.' },
-    reception: { title: 'Recepcja i księga gości', hint: 'Recepcja to długa lada po prawej stronie holu, przy dzwonku.' },
-    poster: { title: 'Plakat Wielkiego Otwarcia', hint: 'Plakat wisi w holu, na ścianie obok dużych drzwi sali balowej.' },
-    clock: { title: 'Zegar stojący w holu', hint: 'Zegar stoi w rogu holu, po prawej, blisko wejścia.' },
-    bar: { title: 'Bar', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu.' },
-    ballroom: { title: 'Sala balowa', hint: 'Sala balowa jest za dużymi drzwiami na końcu holu. Wejdź i nagraj lalki na krzesłach.' },
+    door: { title: 'Drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu i nagraj drzwi od środka: podnieś kamerę 🎥, włącz REC i trzymaj je w środku kadru.' },
+    reception: { title: 'Recepcja i księga gości', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Nagraj dzwonek i księgę.' },
+    clock: { title: 'Zegar stojący w holu', hint: 'Zegar stoi w holu przy lewej ścianie, za lewymi schodami.' },
+    bar: { title: 'Bar', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją.' },
+    base: { title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Można też wejść od kuchni: z jadalni na prawo. Nagraj stół, stanie na nim monitor.' },
+    ballroom: { title: 'Sala balowa', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Wejdź i nagraj lalki na środku sali.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
   // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
@@ -83,9 +84,9 @@ export const PL = {
     listen: '▶ Posłuchaj',
     answer: '🎙 Odpowiedz',
     afterEntrance: {
-      stuck: 'Słyszałeś ten huk? Drzwi się zatrzasnęły i nie puszczają. Stary zamek, przeciąg. Szarpiemy dalej, ty kręć swoje.',
-      window: 'Jak nie puszczą, wejdziemy oknem. Pierwszy raz wchodzę do hotelu oknem na trzeźwo.',
-      hello: 'Halo? Słychać mnie? Wszedłem od kuchni, zanim się zatrzasnęło. Jestem na pierwszym piętrze, rozkładam mikrofony. Zimno tu jak w kościele.',
+      inside: 'Jesteś w środku? Dobra. My jeszcze nosimy sprzęt z vana. Kręć swoje, na nas nie czekaj.',
+      cables: 'Czterdzieści metrów kabla i ani jednego gniazdka. Uwielbiam tę robotę.',
+      hello: 'Halo? Słychać mnie? Jestem na pierwszym piętrze, na galerii nad holem. Rozkładam mikrofony. Zimno tu jak w kościele.',
       come_down: 'Zejdź do holu. Nie łaź tam sam.',
       stay: 'Dobra. Rozkładaj dalej.',
       later: 'Dobra, tylko skończę tutaj. Dziesięć minut.',
@@ -101,16 +102,16 @@ export const PL = {
       rat: 'Aha. To pewnie szczur z talentem.',
     },
     footsteps: { steps: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.' },
-    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście czternaście, pali się światło. Ktoś tam jest. Słyszę telewiz' },
+    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
     after2340: { how: 'Jak idzie? Ile masz?' },
     midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.' },
-    wrapUp: { wrap: 'Mamy dość. Wracaj do holu, jeszcze raz spróbujemy z tymi drzwiami.' },
+    wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
     idle2: { daylight: 'Kto wymyślił kręcić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
   cam: {
-    date: 'GRU 17 1999',
+    date: 'STY 14 2000',
     camera: 'Kamera',
     rec: 'REC',
     nv: 'NV',
@@ -133,5 +134,8 @@ export const PL = {
     choose: (n) => `Wybór ${n}`,
     flag: 'Ustaw flagę',
     clock: 'Zegar +10 min',
+    floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
+    gatesLook: (look) => `Wygląd wrót: ${look}`,
+    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne' },
   },
 };

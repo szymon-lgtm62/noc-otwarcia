@@ -1,0 +1,158 @@
+import * as THREE from 'three';
+import { box, cyl, ball, ring, plane, place, skin, merge } from './props.js';
+import { FLOORS, GROUND, WALL_H } from './legend.js';
+
+// What belongs to the building itself and is not a letter on the maps: the portal of the ballroom gates, stair posts, curtains,
+// the stage, the lift, pipes, rafters. Sizes come from the design (docs/hotel-projekt-C/model-3d/scene.js).
+// put(kind, f, x, z, geometry): kind = props | gold | far (no fog) | farGold (gilded, no fog, shines a little by itself).
+
+// Heavy velvet, w × h metres, wavy, seen from both sides; hangs from y = 0 down, along x
+function drape(w, h, cell, tint) {
+  const n = Math.max(1, Math.round(w / 1.2)), parts = [];
+  for (let i = 0; i < n; i++) {
+    const g = new THREE.PlaneGeometry(w / n, h, 10, 1), p = g.attributes.position, x0 = -w / 2 + (i + 0.5) * (w / n);
+    for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin((p.getX(k) + x0) * 15.7) * 0.07);
+    g.computeVertexNormals();
+    for (const side of [g, g.clone().rotateY(Math.PI)]) parts.push(skin(side, cell, tint).translate(x0, -h / 2, 0));
+  }
+  return merge(parts);
+}
+
+export function buildDress(map, F, put) {
+  const Y = (f) => FLOORS[f].y, half = Math.PI / 2;
+  // a map without the letters a decoration needs loses that decoration, not the game
+  const dress = (fn) => { try { fn(); } catch (e) { console.error(`Dressing skipped: ${e.message}`); } };
+  const clockFace = { u0: F.clock.u0 + (F.clock.u1 - F.clock.u0) * 0.1, u1: F.clock.u1 - (F.clock.u1 - F.clock.u0) * 0.1, v0: F.clock.v0 + (F.clock.v1 - F.clock.v0) * 0.1, v1: F.clock.v1 - (F.clock.v1 - F.clock.v0) * 0.1 };
+
+  // ---------- the portal of the gates: pilasters, lintel, crest with a clock stopped at 23:58 ----------
+  dress(() => {
+    const G = map.find('G'), f = G[0].f, x = (G[0].x + G[G.length - 1].x + 1) / 2, z = G[0].z + 1, w = G.length / 2;
+    const curve = new THREE.Shape().moveTo(-w, 0).quadraticCurveTo(-w * 0.88, 1, -w * 0.36, 1.05).quadraticCurveTo(0, 1.9, w * 0.36, 1.05).quadraticCurveTo(w * 0.88, 1, w, 0);
+    const crest = new THREE.ExtrudeGeometry(curve, { depth: 0.12, bevelEnabled: false, curveSegments: 10 }), uv = crest.attributes.uv, p = crest.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + w) / (2 * w), Math.min(1, p.getY(i) / 1.9));
+    const line = new THREE.CatmullRomCurve3(curve.getPoints(10).filter((q, i, all) => !i || q.distanceTo(all[i - 1]) > 0.01).map((q) => new THREE.Vector3(q.x, q.y, 0.14)));
+    put('farGold', f, G[2].x, z, merge([
+      ...[-1, 1].flatMap((s) => [
+        box(0.28, 3.75, 0.44, F.gold, { x: x + s * (w + 0.13), y: 1.875, z: z + 0.1 }),
+        box(0.44, 0.4, 0.52, F.gold, { x: x + s * (w + 0.13), y: 0.2, z: z + 0.12 }, 0.7),
+        box(0.42, 0.22, 0.52, F.gold, { x: x + s * (w + 0.13), y: 3.5, z: z + 0.12 }, 0.8),
+        ball(0.17, F.gold, { x: x + s * (w + 0.15), y: 4.15, z: z + 0.14 }),
+        ring(0.2, 0.05, F.gold, { x: x + s * w * 0.62, y: 4.35, z: z + 0.13 }, 0.9),
+      ]),
+      box(2 * w + 0.8, 0.25, 0.5, F.gold, { x, y: 3.725, z: z + 0.1 }),
+      box(2 * w + 0.2, 0.15, 0.42, F.gold, { x, y: 3.925, z: z + 0.07 }, 0.75),
+      place(skin(new THREE.TubeGeometry(line, 40, 0.055, 5), F.gold), { x, y: 4, z }),
+      ring(0.44, 0.07, F.gold, { x, y: 4.62, z: z + 0.16 }),
+      ball(0.13, F.gold, { x, y: 5.55, z: z + 0.1 }),
+    ]));
+    put('farGold', f, G[2].x, z, place(skin(crest, F.gold, 0.45), { x, y: 4, z: z + 0.01 }));
+    put('far', f, G[2].x, z, place(skin(new THREE.CircleGeometry(0.42, 20), clockFace), { x, y: 4.62, z: z + 0.17 }));
+  });
+
+  // ---------- main stairs: dark posts with golden balls at the foot of every flight ----------
+  for (const { f, x, z } of map.find('A')) {
+    if (map.at(f, x - 1, z) === 'A' || map.at(f, x, z + 1) === 'A') continue; // its south-west tile
+    let x1 = x;
+    while (map.at(f, x1, z) === 'A') x1++;
+    for (const px of [x + 0.05, x1 - 0.05]) {
+      put('props', f, x, z, box(0.22, 1.28, 0.22, F.darkWood, { x: px, y: Y(f) + 0.64, z: z + 1.06 }));
+      put('gold', f, x, z, merge([ball(0.17, F.gold, { x: px, y: Y(f) + 1.43, z: z + 1.06 }), box(0.27, 0.05, 0.27, F.gold, { x: px, y: Y(f) + 1.28, z: z + 1.06 })]));
+    }
+  }
+
+  // ---------- windows: bordeaux curtains with a gilded rod (hall, dining room) ----------
+  for (const { f, x, z } of [...map.find('O'), ...map.find('K')]) {
+    const open = [[0, -1], [1, 0], [0, 1], [-1, 0]].find(([a, b]) => !map.hides(f, x + a, z + b));
+    if (!open) continue;
+    const [dx, dz] = open, ry = Math.atan2(dx, dz);
+    const more = (s) => 'OK'.includes(map.at(f, x + dz * s, z - dx * s)); // a row of windows: curtains only at its ends
+    const set = (kind, g) => put(kind, f, x + dx, z + dz, g.rotateY(ry).translate(x + 0.5 + dx * 0.62, Y(f), z + 0.5 + dz * 0.62));
+    for (const s of [-1, 1]) if (!more(s)) set('props', drape(0.7, 2.95, F.curtain).translate(s * 0.6, 3.1, 0));
+    set('gold', cyl(0.03, 0.03, more(1) || more(-1) ? 1.5 : 2, 6, F.gold, { y: 3.12, rz: half, x: more(1) ? -0.25 : more(-1) ? 0.25 : 0 }));
+  }
+
+  // ---------- the stage: panelled front, half-drawn curtain with a gap, valance; behind it the emergency exit ----------
+  dress(() => {
+    const S = map.find('^').concat(map.find('C').filter((t) => map.base(t.f, t.x, t.z) === '^')), f = S[0].f, xs = S.map((t) => t.x), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z1 = Math.max(...S.map((t) => t.z)) + 1;
+    const mid = (x0 + x1) / 2, w = x1 - x0, gap = 0.6, SOOT = '#8c7070';
+    for (const [a, b] of [[x0, mid - gap], [mid + gap, x1]]) put('far', f, S[0].x, 3, drape(b - a, 4.3, F.curtain, SOOT).translate((a + b) / 2, 5.3, z1 - 3));
+    put('far', f, S[0].x, 3, drape(w, 1.25, F.curtain, SOOT).translate(mid, 5.9, z1 - 0.25));
+    put('gold', f, S[0].x, 3, merge([
+      box(w, 0.09, 0.07, F.gold, { x: mid, y: 4.66, z: z1 - 0.2 }, 0.7), box(w + 0.1, 0.1, 0.12, F.gold, { x: mid, y: 0.98, z: z1 + 0.01 }, 0.8),
+      ...Array.from({ length: Math.round(w) + 1 }, (_, i) => box(0.05, 0.76, 0.05, F.gold, { x: x0 + 0.03 + i * ((w - 0.06) / Math.round(w)), y: 0.5, z: z1 + 0.02 }, 0.6)),
+    ]));
+    const E = map.find('E')[0], ex = E.x + 0.5, ez = E.z + 1;
+    put('far', f, E.x, ez, merge([
+      box(1.75, 2.35, 0.05, F.iron, { x: ex, y: 2.17, z: ez + 0.02 }), box(1.55, 2.2, 0.06, F.metal, { x: ex, y: 2.1, z: ez + 0.05 }, '#7a8a80'), box(0.02, 2.2, 0.07, F.iron, { x: ex, y: 2.1, z: ez + 0.05 }, 0.4),
+      box(1.3, 0.08, 0.1, F.metal, { x: ex, y: 2, z: ez + 0.12 }),
+    ]));
+    put('far', f, E.x, ez, merge([box(1.06, 0.36, 0.06, F.iron, { x: ex, y: 3.55, z: ez + 0.03 }), plane(1, 0.3, F.exit, { x: ex, y: 3.55, z: ez + 0.07 })]));
+  });
+
+  // ---------- the lift: a gilded doorway on every floor it stops at ----------
+  for (const { f, x, z } of map.find('L')) {
+    const y = Y(f), cz = z + 0.5, X = x;
+    put('gold', f, x - 1, z, merge([...[-1, 1].map((s) => box(0.12, 2.5, 0.2, F.gold, { x: X - 0.05, y: y + 1.25, z: cz + s * 1.05 })), box(0.14, 0.24, 2.4, F.gold, { x: X - 0.05, y: y + 2.55, z: cz }), place(skin(new THREE.CircleGeometry(0.42, 14, 0, Math.PI), F.gold, 0.8), { x: X - 0.13, y: y + 2.66, z: cz, ry: -half })]));
+    put('props', f, x - 1, z, merge([box(0.05, 2.44, 2, F.metal, { x: X - 0.03, y: y + 1.22, z: cz }, '#b89a5a'), box(0.02, 2.44, 0.03, F.iron, { x: X - 0.06, y: y + 1.22, z: cz }, 0.4), box(0.03, 0.03, 0.3, F.iron, { x: X - 0.15, y: y + 2.78, z: cz - 0.1, rx: 0.7 })]));
+  }
+
+  // ---------- doors standing open in the rooms upstairs: the leaf lies against the side of the doorway, its round knob shows ----------
+  for (const { f, x, z } of map.find('D')) {
+    if (!roomDoor(map, f, x, z)) continue;
+    const across = map.hides(f, x - 1, z), hall = across && (map.hides(f, x, z + 3) || map.at(f, x, z + 3) === 'D') ? 0.88 : 0.12; // the corridor side (two tiles wide), away from the hinges
+    const [kx, kz] = across ? [x + 0.86, z + hall] : [x + hall, z + 0.86];
+    put('gold', f, x, z, ball(0.05, F.gold, { x: kx, y: Y(f) + 1.05, z: kz }));
+  }
+
+  // ---------- service stairs: boards over the shaft on floor 1 ----------
+  dress(() => {
+    const q = map.find('q'), f = q[0].f, x0 = Math.min(...q.map((t) => t.x)), z0 = Math.min(...q.map((t) => t.z)), z1 = Math.max(...q.map((t) => t.z)) + 1, n = 7, d = (z1 - z0) / n;
+    put('props', f, x0, z0, merge(Array.from({ length: n }, (_, i) => box(1.98, 0.07, d - 0.09, F.planks, { x: x0 + 1, y: Y(f) - 0.03 + (i % 3) * 0.012, z: z0 + (i + 0.5) * d, ry: ((i * 7) % 5 - 2) * 0.012 }, 0.8 + ((i * 3) % 4) * 0.08))));
+  });
+
+  // ---------- cellar: the wardrobe around its doors, pipes under the ceiling ----------
+  dress(() => {
+    const N = map.find('N'), f = N[0].f, y = Y(f), x0 = N[0].x, x1 = N[N.length - 1].x + 1, z = N[0].z + 1;
+    put('props', f, x0, z, merge([...[x0 - 0.05, x1 + 0.05].map((x) => box(0.12, 2.35, 0.3, F.wood, { x, y: y + 1.17, z: z + 0.02 }, 0.6)), box(x1 - x0 + 0.34, 0.14, 0.36, F.wood, { x: (x0 + x1) / 2, y: y + 2.33, z: z + 0.03 }, 0.7), box(x1 - x0 + 0.2, 0.1, 0.3, F.darkWood, { x: (x0 + x1) / 2, y: y + 0.05, z: z + 0.02 })]));
+    put('props', f, 5, 30, merge([[30.6, 3.05, 0.1], [31.1, 3, 0.07], [38.4, 3.05, 0.1]].map(([pz, py, rad]) => cyl(rad, rad, 13, 8, F.metal, { x: 7.5, y: y + py, z: pz, rz: half }, '#9a7a64'))));
+  });
+
+  // ---------- attic: posts and rafters ----------
+  dress(() => {
+    const f = FLOORS.length - 1, y = Y(f), parts = [];
+    for (let z = 25.5; z < 42; z += 4) {
+      parts.push(box(13, 0.2, 0.16, F.wood, { x: 7.5, y: y + 2.75, z }, 0.8));
+      for (const s of [-1, 1]) parts.push(box(0.16, 2.75, 0.16, F.wood, { x: 7.5 + s * 3.4, y: y + 1.37, z }, 0.7), box(0.12, 1.3, 0.12, F.wood, { x: 7.5 + s * 2.95, y: y + 2.35, z, rz: -s * 0.8 }, 0.7));
+    }
+    parts.push(box(0.2, 0.2, 17.6, F.wood, { x: 7.5, y: y + 3.1, z: 33 }, 0.7));
+    put('props', f, 7, 33, merge(parts));
+  });
+
+  // ---------- the base: what the crew brought from work, on the desk ----------
+  dress(() => {
+    const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X[X.length - 1].x + 1) / 2, CREAM = '#c8bfa4';
+    const crt = (x, s, cell) => merge([box(s * 1.24, s, s * 0.35, F.sheet, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.sheet, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, cell, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]);
+    put('props', f, X[0].x, z, merge([crt(cx - 0.3, 0.9, F.monitor), crt(cx + 1.35, 0.6, F.terminal), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
+  });
+}
+
+// Is this doorway a hotel room (a single door on floors 1 and 2)?
+export function roomDoor(map, f, x, z) {
+  return FLOORS[f].y >= WALL_H && map.at(f, x, z) === 'D' && map.styleAt(f, x, z) === 'corridor' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => map.at(f, x + a, z + b) === 'D');
+}
+
+// The gold on one leaf of the gates, in the space of the leaf (hinge at x = 0, the leaf goes to dir × 2.5): panels, discs, round knobs
+export function gateTrim(F, dir, len) {
+  const at = (x, y, z) => ({ x: dir * x, y, z }), parts = [];
+  for (const s of [-1, 1]) {
+    const z = s * 0.045;
+    for (const [y0, y1] of [[0.25, 1.05], [1.45, 3.25]]) {
+      parts.push(...[y0, y1].map((y) => box(len - 0.55, 0.05, 0.025, F.gold, at(len / 2, y, z))), ...[0.28, len - 0.28].map((x) => box(0.05, y1 - y0 + 0.05, 0.025, F.gold, at(x, (y0 + y1) / 2, z))));
+      parts.push(cyl(0.28, 0.28, 0.02, 20, F.gold, { ...at(len / 2, (y0 + y1) / 2, z), rx: Math.PI / 2 }, 0.65));
+    }
+    parts.push(cyl(0.13, 0.15, 0.03, 14, F.gold, { ...at(len - 0.14, 1.25, z), rx: Math.PI / 2 }, 0.7));
+    if (s < 0 || dir > 0) parts.push(gateKnob(F, s).translate(dir * (len - 0.14), 1.25, 0)); // the hall side of the right leaf: its own mesh, it turns
+  }
+  return merge(parts);
+}
+export const gateKnob = (F, s) => merge([ball(0.1, F.gold, { z: s * 0.15 }), cyl(0.035, 0.035, 0.12, 6, F.gold, { z: s * 0.08, rx: Math.PI / 2 }), box(0.15, 0.022, 0.03, F.iron, { z: s * 0.242 })]);

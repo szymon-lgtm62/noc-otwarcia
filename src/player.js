@@ -1,20 +1,22 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { FLOORS, GROUND } from './legend.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // angle to -π..π
 
-// Player = circle on the tile grid. Moves, slides along walls, carries the flashlight.
+// Player = circle on the tile grid of the floor they stand on. Moves, slides along walls and railings, climbs stairs
+// (map.js reach() = the one rule), carries the flashlight. y = feet, f = floor (index in FLOORS), eye = smoothed height of the feet.
 export function createPlayer(camera, level, scene) {
-  const p = { x: level.start.x, z: level.start.z, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0, run: 0 };
+  const p = { x: level.start.x, y: level.start.y, z: level.start.z, f: level.start.f, eye: level.start.y, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0, run: 0 };
 
-  // Push the circle out of every solid tile it overlaps (2 passes handle corners)
-  function collide() {
+  // Push the circle out of every tile it overlaps that cannot be stepped on from the last place (2 passes handle corners)
+  function collide(from) {
     const r = T.playerRadius;
     for (let pass = 0; pass < 2; pass++)
       for (let tz = Math.floor(p.z - r); tz <= Math.floor(p.z + r); tz++)
         for (let tx = Math.floor(p.x - r); tx <= Math.floor(p.x + r); tx++) {
-          if (!level.isSolid(tx, tz)) continue;
+          if (level.reach(from, tx, tz)) continue;
           const dx = p.x - clamp(p.x, tx, tx + 1), dz = p.z - clamp(p.z, tz, tz + 1);
           const d2 = dx * dx + dz * dz;
           if (d2 >= r * r) continue;
@@ -22,13 +24,20 @@ export function createPlayer(camera, level, scene) {
             const d = Math.sqrt(d2);
             p.x += (dx / d) * (r - d);
             p.z += (dz / d) * (r - d);
-          } else { // centre inside the tile (only after a bad teleport): exit via the nearest side
+          } else { // the centre is already inside the tile: out by the nearest side
             const out = [[tx - r - p.x, 0], [tx + 1 + r - p.x, 0], [0, tz - r - p.z], [0, tz + 1 + r - p.z]]
               .sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0];
             p.x += out[0];
             p.z += out[1];
           }
         }
+  }
+  // Stand on the floor under the feet, as reached from the last place; false = there is none (then the step does not
+  // happen: nobody ever falls)
+  function land(from) {
+    const tx = Math.floor(p.x), tz = Math.floor(p.z), n = level.reach(from, tx, tz);
+    if (n) { p.f = n.f; p.y = level.heightAt(n.f, tx, tz, p.z); }
+    return !!n;
   }
 
   // Flashlight: a spot light that follows the view with a slight lag, held a bit low and right
@@ -41,7 +50,8 @@ export function createPlayer(camera, level, scene) {
     const sp = Math.hypot(p.vx, p.vz), amp = Math.min(sp / T.walkSpeed, 1.6);
     const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     const side = Math.sin(p.bob) * T.bobSide * amp;
-    camera.position.set(p.x + c * side, T.eyeHeight + Math.sin(p.bob * 2) * T.bobHeight * amp, p.z - s * side);
+    p.eye = snap ? p.y : p.eye + (p.y - p.eye) * (1 - Math.exp(-dt / T.eyeSmooth)); // a step (the stage) does not jerk the picture
+    camera.position.set(p.x + c * side, p.eye + T.eyeHeight + Math.sin(p.bob * 2) * T.bobHeight * amp, p.z - s * side);
     camera.rotation.set(p.pitch, p.yaw, Math.sin(p.bob) * 0.004 * amp, 'YXZ');
 
     camera.getWorldDirection(fwd);
@@ -56,7 +66,7 @@ export function createPlayer(camera, level, scene) {
   let look = null;
   function lookAt(s, seconds) {
     const dx = s.x - p.x, dz = s.z - p.z;
-    look = { t: Math.min(seconds, T.scenes.lookMax), yaw: p.yaw + wrap(Math.atan2(-dx, -dz) - p.yaw), pitch: clamp(Math.atan2((s.y ?? T.eyeHeight) - T.eyeHeight, Math.hypot(dx, dz)), -T.pitchLimit, T.pitchLimit) };
+    look = { t: Math.min(seconds, T.scenes.lookMax), yaw: p.yaw + wrap(Math.atan2(-dx, -dz) - p.yaw), pitch: clamp(Math.atan2(s.y - p.y - T.eyeHeight, Math.hypot(dx, dz)), -T.pitchLimit, T.pitchLimit) };
   }
 
   function update(dt, input) {
@@ -82,23 +92,41 @@ export function createPlayer(camera, level, scene) {
     p.vx += (tx - p.vx) * k;
     p.vz += (tz - p.vz) * k;
 
-    const ox = p.x, oz = p.z;
+    const ox = p.x, oz = p.z, from = { x: ox, y: p.y, z: oz, f: p.f };
     p.x += p.vx * dt;
     p.z += p.vz * dt;
-    collide();
+    collide(from);
+    if (!land(from)) {
+      p.x = ox; p.z = oz;
+      if (level.heightAt(p.f, Math.floor(ox), Math.floor(oz)) === null) teleport(ox, oz, p.yaw, p.pitch, p.f); // a door has closed on the player: step out of it
+    }
     const moved = Math.hypot(p.x - ox, p.z - oz);
-    if (dt > 0) { p.vx = (p.x - ox) / dt; p.vz = (p.z - oz) / dt; } // lose speed when blocked
+    if (dt > 0) { // lose speed when blocked, but never gain it from being pushed out of something that has just become solid
+      const slow = Math.min(1, (T.runSpeed * dt) / (moved || 1));
+      p.vx = ((p.x - ox) / dt) * slow; p.vz = ((p.z - oz) / dt) * slow;
+    }
     p.bob += (moved / T.stepLength) * Math.PI;
     updateCamera(dt, false);
   }
 
-  function teleport(x, z, yaw = p.yaw, pitch = 0) {
-    Object.assign(p, { x, z, yaw, pitch, vx: 0, vz: 0, run: 0 });
+  // f = floor. A place where nobody can stand becomes the nearest one on that floor, or the hall when there is none
+  // (a cassette from another building, a damaged one)
+  function teleport(x, z, yaw = p.yaw, pitch = 0, f = GROUND) {
+    let y = level.heightAt(f, Math.floor(x), Math.floor(z), z);
+    if (y === null) ({ x, y, z, f } = level.near({ x, z, f }) || level.hall);
+    Object.assign(p, { x, y, z, f, yaw, pitch, vx: 0, vz: 0, run: 0 });
     look = null;
-    collide();
+    const from = { x, y, z, f };
+    collide(from);
+    land(from);
     updateCamera(0, true);
   }
-  teleport(p.x, p.z, p.yaw);
+  teleport(p.x, p.z, p.yaw, 0, p.f);
 
-  return { state: p, light, update, teleport, lookAt, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch }), load: (d) => teleport(d.x, d.z, d.yaw, d.pitch) };
+  return { state: p, light, update, teleport, lookAt, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
+    // no place at all, or not one on these maps (an older cassette): the middle of the hall, facing the ballroom gates
+    load(d) {
+      const on = d && [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) && FLOORS[d.f] && level.heightAt(d.f, Math.floor(d.x), Math.floor(d.z)) !== null;
+      if (on) teleport(d.x, d.z, d.yaw, d.pitch, d.f); else teleport(level.hall.x, level.hall.z, 0);
+    } };
 }
