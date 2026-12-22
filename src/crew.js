@@ -3,12 +3,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T } from './tuning.js';
 import { part } from './dolls.js';
 import { SPOTS } from './content/scenes.js';
-import { SURFACE } from './legend.js';
+import { SURFACE, GROUND } from './legend.js';
 
 // The crew in the hotel (POSTACIE.md, roles baza / piwnica / pietro): ordinary people seen from afar in the dark,
 // no faces (SCENARIUSZ-ROBOCZY.md ch. 6: mostly heard on the radio, rarely seen up close). Hidden until a scene
 // places one. All three bodies are one InstancedMesh, their flashlight beams another: 2 draw calls for the crew.
-// Movement: tile by tile on the map (breadth-first search, no walls, no closed doors), to a spot or after the player.
+// Movement: tile by tile along level.route() (all floors, stairs, no closed doors), to a spot or after the player.
 
 // One adult, 1.75 m, front = local -z; jacket grey so the instance colour gives each one their own (dull) jacket
 function body() {
@@ -45,42 +45,16 @@ export function createCrew({ scene, level, player, audio }) {
   const beams = new THREE.InstancedMesh(beam(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), roles.length);
   roles.forEach((r, i) => bodies.setColorAt(i, new THREE.Color(C.people[r].jacket)));
   for (const m of [bodies, beams]) { m.frustumCulled = false; scene.add(m); } // members move: no stale bounding sphere
-  const people = roles.map((role, i) => ({ role, i, x: 0, z: 0, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, step: 0, repath: 0 }));
+  const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, step: 0, repath: 0 }));
   const by = Object.fromEntries(people.map((p) => [p.role, p]));
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3();
 
-  const free = (x, z) => !level.isSolid(x, z);
-  const isDoor = (x, z) => 'DGW'.includes(level.at(x, z));
-  // the walkable tile nearest to a point (a spot may sit on furniture, e.g. the reception desk)
-  function near(x, z) {
-    const tx = Math.floor(x), tz = Math.floor(z);
-    for (let r = 0; r < 4; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (free(tx + dx, tz + dz)) return { x: tx + dx, z: tz + dz };
-    return null;
-  }
-  // breadth-first search over tiles, 8 directions (diagonals only past two free sides): tile centres to walk through
-  function route(from, to) {
-    const a = near(from.x, from.z), b = near(to.x, to.z), W = level.w;
-    if (!a || !b) return null;
-    const prev = new Int32Array(W * level.h).fill(-1), start = a.z * W + a.x, goal = b.z * W + b.x, queue = [start];
-    prev[start] = start;
-    for (let h = 0; h < queue.length && prev[goal] < 0; h++) {
-      const c = queue[h], cx = c % W, cz = (c - cx) / W;
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-        const x = cx + dx, z = cz + dz, n = z * W + x;
-        if (prev[n] >= 0 || !free(x, z) || (dx && dz && (!free(cx + dx, cz) || !free(cx, cz + dz)))) continue;
-        prev[n] = c;
-        queue.push(n);
-      }
-    }
-    if (prev[goal] < 0) return null;
-    const out = [];
-    for (let c = goal; c !== start; c = prev[c]) out.unshift({ x: (c % W) + 0.5, z: Math.floor(c / W) + 0.5 });
-    return out;
-  }
+  const isDoor = (p) => 'DGBNW'.includes(level.at(p.f, Math.floor(p.x), Math.floor(p.z)));
+  const put = (p, t) => Object.assign(p, { x: t.x, y: t.y, z: t.z, f: t.f });
 
   function draw(p) {
     const s = p.visible ? C.people[p.role].height / 1.75 : 0, bob = p.visible ? Math.abs(Math.sin(p.walked * Math.PI / C.stride)) * 0.025 : 0;
-    m4.compose(pos.set(p.x, bob, p.z), q.setFromAxisAngle(up, p.yaw), scl.set(s, s, s));
+    m4.compose(pos.set(p.x, p.y + bob, p.z), q.setFromAxisAngle(up, p.yaw), scl.set(s, s, s));
     bodies.setMatrixAt(p.i, m4);
     beams.setMatrixAt(p.i, m4);
     bodies.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = true;
@@ -89,25 +63,26 @@ export function createCrew({ scene, level, player, audio }) {
   people.forEach((p) => draw(p));
 
   const api = {
-    get list() { return people.map(({ role, x, z, visible, follow, path }) => ({ role, x, z, visible, follow, moving: path.length > 0 })); },
-    // walk to a spot (or a point); from = appear there first (out of the player's sight); done() on arrival
+    get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, x, y, z, f, visible, follow, moving: path.length > 0 })); },
+    // walk to a spot (or a place { x, z, f }); from = appear there first (out of the player's sight); done() on arrival
     walk(role, to, from, done = null) {
       const p = by[role], goal = typeof to === 'string' ? SPOTS[to] : to, start = typeof from === 'string' ? SPOTS[from] : from;
-      if (start) { const t = near(start.x, start.z); p.x = t.x + 0.5; p.z = t.z + 0.5; }
-      p.visible = true; p.follow = false; p.goal = { x: goal.x, z: goal.z }; p.done = done;
-      p.path = route(p, goal) || [];
-      if (!p.path.length) { const t = near(goal.x, goal.z); p.x = t.x + 0.5; p.z = t.z + 0.5; } // no way there: be there
+      if (start) put(p, level.near(start));
+      p.follow = false; p.goal = { x: goal.x, z: goal.z, f: goal.f ?? GROUND }; p.done = done;
+      p.path = (start || p.visible) && level.route(p, p.goal) || [];
+      if (!p.path.length) put(p, level.near(p.goal)); // no way there, or nobody was out yet: be there
+      p.visible = true;
       draw(p);
     },
     follow(role) { const p = by[role]; p.visible = true; p.follow = true; p.goal = null; p.done = null; p.repath = 0; },
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)
-    save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, z: p.z, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
+    save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
     load(d = {}) {
       for (const p of people) {
         Object.assign(p, { visible: false, follow: false, goal: null, path: [], done: null }, d[p.role] || {});
-        if (p.goal) p.path = route(p, p.goal) || [];
+        if (p.goal) p.path = level.route(p, p.goal) || [];
         draw(p);
       }
     },
@@ -115,13 +90,13 @@ export function createCrew({ scene, level, player, audio }) {
       const pl = player.state;
       for (const p of people) {
         if (!p.visible) continue;
-        const toPlayer = Math.hypot(pl.x - p.x, pl.z - p.z);
+        const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length : 0); // on another floor: the way there, not the straight line
         if (p.follow) { // keep 2–3 m behind the player; never stop in a doorway
           if ((p.repath -= dt) <= 0) {
             p.repath = C.repath;
-            if (toPlayer > C.followFar) p.path = route(p, pl) || [];
+            if (apart || toPlayer > C.followFar) p.path = level.route(p, pl) || [];
           }
-          const here = isDoor(Math.floor(p.x), Math.floor(p.z)), ahead = p.path[0] && isDoor(Math.floor(p.path[0].x), Math.floor(p.path[0].z));
+          const here = isDoor(p), ahead = p.path[0] && isDoor(p.path[0]);
           if (!here && (toPlayer < C.followNear || (toPlayer < C.followFar && ahead))) p.path = []; // stop, but not in a doorway
         }
         const next = p.path[0];
@@ -132,13 +107,15 @@ export function createCrew({ scene, level, player, audio }) {
         const dx = next.x - p.x, dz = next.z - p.z, d = Math.hypot(dx, dz);
         const v = (p.follow && toPlayer > C.catchUp ? C.run : C.walk) * dt;
         if (d <= v) { p.x = next.x; p.z = next.z; p.path.shift(); } else { p.x += (dx / d) * v; p.z += (dz / d) * v; }
+        const ground = level.reach(p, Math.floor(p.x), Math.floor(p.z)); // the same floor rule as the player's
+        if (ground) { p.f = ground.f; p.y = ground.y; }
         const want = Math.atan2(-dx, -dz), turn = Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw));
         p.yaw += turn * Math.min(1, dt * 8);
         p.walked += Math.min(v, d);
         // footsteps from where they walk (positional, like the other sounds in the hotel)
         if ((p.step += Math.min(v, d)) > C.stride) {
           p.step = 0;
-          audio.step(SURFACE[level.styleAt(Math.floor(p.x), Math.floor(p.z))], false, { x: p.x, z: p.z, y: 0.1 });
+          audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], false, { x: p.x, z: p.z, y: p.y + 0.1 });
         }
         draw(p);
       }
