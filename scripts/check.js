@@ -1620,19 +1620,38 @@ suite('look', async () => {
     }, [png, rects, z - zAt]);
   };
   {
+    const shaders = await phone.evaluate(async () => {
+      const G = window.__game, n = G.programs, wait = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)));
+      G.setFlag('gates', true); G.setFlag('balcony', true); G.setFlag('wardrobe', true);
+      for (const r of G.level.rooms) { G.to(r.name, 0); G.tick(1); await wait(); G.to(r.name, 2); G.tick(0.1); await wait(); }
+      for (const f of ['gates', 'balcony', 'wardrobe']) G.setFlag(f, false);
+      G.tick(6);
+      return [n, G.programs];
+    });
+    ok(shaders[0] === shaders[1], `every shader is ready before the first step (${shaders[0]}, after a walk through every room ${shaders[1]})`);
+  }
+  {
     const [lintel, leaves, floor] = await bright(39.5, 20, [[29.2, 3.65, 33.8, 4.2], [29.6, 1.6, 33.4, 2.0], [29.2, -0.1, 33.8, 0]]);
-    ok(lintel > 20 && lintel > leaves * 1.6, `the gilded portal of the gates shows from the front door, 20 m away (brightness ${lintel}, the leaves ${leaves}, the floor before them ${floor})`);
+    ok(lintel > 20 && lintel > leaves * 1.6 && floor > leaves, `the gilded portal of the gates shows from the front door, 20 m away (brightness ${lintel}, the leaves ${leaves}, the floor before them ${floor})`);
   }
   {
     const r = await phone.evaluate(() => {
       const G = window.__game, out = {}, look = (want, yaw, open = false) => { G.setFlag('gates_look', want); G.setFlag('gates', open); G.teleport(31.5, 26, yaw, 0, 1); G.tick(5); return G.gatesLook; };
       out.start = G.gatesLook;
       out.watched = look('torn', 0); // looking at the gates: nothing changes…
+      const edge = (want, x, z, yaw) => { G.setFlag('gates_look', want); G.teleport(x, z, yaw, 0, 1); G.tick(3); return G.gatesLook; };
+      out.edge = edge('torn', 31.5, 22.5, Math.PI / 2); // only one end of the gates is on the screen: still nothing
       out.away = look('torn', Math.PI); // …until you turn away
-      out.all = ['sealed', 'torn', 'knob', 'paper', 'shut'].every((k) => look(k, Math.PI) === k);
+      // what is drawn: strips across, strips hanging, the newspaper, a turning knob
+      const drawn = () => { const s = G.gatesSeen; let turn = 0; for (let i = 0; i < 60; i++) { G.tick(0.1); turn = Math.max(turn, Math.abs(G.gatesSeen.knob)); } return [s.cross, s.hanging, +s.paper, +(turn > 0.3)].join(''); };
+      out.drawn = ['sealed', 'torn', 'knob', 'paper', 'shut'].map((k) => (look(k, Math.PI) === k ? drawn() : 'not set')).join(' ');
       out.junk = look('nonsense', Math.PI);
-      const before = G.dolls;
+      const before = G.dolls, inside = G.gatesSeen.inside;
+      look('shut', Math.PI, true);
+      out.beside = edge('doll', 33, 17, Math.PI / 2); // in the ballroom, the doll that is to leave is right there
+      out.onSpot = edge('doll', 30, 25.5, Math.PI); // standing where it is to appear
       out.doll = look('doll', Math.PI, true);
+      out.fewer = inside - G.gatesSeen.inside; out.open = drawn();
       const after = G.dolls, moved = after.filter((d, i) => d.x !== before[i].x || d.z !== before[i].z);
       out.moved = moved.length; out.inHall = moved[0]?.z > 20; out.count = after.length;
       out.blocked = G.level.isSolid(1, Math.floor(moved[0].x), Math.floor(moved[0].z)); // you cannot walk through it
@@ -1640,14 +1659,28 @@ suite('look', async () => {
       const d = G.snapshot();
       look('sealed', Math.PI);
       out.back = G.dolls.every((q, i) => q.x === before[i].x && q.z === before[i].z) && ![28, 34].some((x) => G.level.isSolid(1, x, 21));
-      G.restoreSnapshot(d); // a cassette brings the look back at once, whichever way you look
+      G.restoreSnapshot({ ...d, player: { ...d.player, yaw: 0 } }); // a cassette brings the look back at once, also when you look at the gates
       out.cassette = G.gatesLook === 'doll' && G.dolls.some((q) => q.z > 20) && G.doors.gates.open;
       return out;
     });
-    ok(r.start === 'sealed' && r.watched === 'sealed' && r.away === 'torn' && r.all && r.junk === 'shut', `the gates change by the flag gates_look, only while the player is not looking at them (${JSON.stringify(r)})`);
-    ok(r.doll === 'doll' && r.count === 20 && r.moved === 1 && r.inHall && r.blocked, 'after scene 20: one doll stands in the hall, one fewer in the ballroom');
+    ok(r.start === 'sealed' && r.watched === 'sealed' && r.edge === 'sealed' && r.away === 'torn' && r.junk === 'shut' && r.beside === 'shut' && r.onSpot === 'shut', `the gates change by the flag gates_look, never while the gates or the doll are in view (${JSON.stringify(r)})`);
+    ok(r.drawn === '2000 1100 1101 1110 1100' && r.open === '0200', `each look draws its own details: strips across, strips hanging, newspaper, turning knob (${r.drawn}; open ${r.open})`);
+    ok(r.doll === 'doll' && r.count === 20 && r.moved === 1 && r.fewer === 1 && r.inHall && r.blocked, 'after scene 20: one doll stands in the hall, one fewer in the ballroom');
     ok(r.leaves && r.back, 'the open leaves of the gates cannot be walked through, shut again they leave the way free');
     ok(r.cassette, 'the look of the gates comes back with the cassette');
+  }
+  {
+    const r = await phone.evaluate(async () => {
+      const G = window.__game;
+      G.setFlag('gates_look', 'sealed'); G.setFlag('gates', false); G.teleport(31.5, 30, Math.PI, 0, 1); G.tick(6); // shut first: the tile is free again
+      G.teleport(28.5, 21.5, Math.PI, 0, 1); G.tick(0.5);
+      const on = G.pos(); if (Math.hypot(on.x - 28.5, on.z - 21.5) > 0.1) return { top: NaN, moved: NaN };
+      G.setFlag('gates', true);
+      let top = 0; for (let i = 0; i < 240; i++) { const b = G.tick(1 / 60); top = Math.max(top, Math.hypot(b.vx, b.vz)); }
+      const p = G.pos();
+      return { top, moved: Math.hypot(p.x - 28.5, p.z - 21.5), solid: G.level.isSolid(1, Math.floor(p.x), Math.floor(p.z)) };
+    });
+    ok(r.moved < 1.6 && !r.solid && r.top <= T.runSpeed + 0.01, `a leaf opening onto the player only pushes them aside (${r.moved.toFixed(2)} m, at most ${r.top.toFixed(2)} m/s)`);
   }
   for (const [file, look, gates, z] of [['look-01-sealed', 'sealed', false, 30], ['look-02-torn', 'torn', false, 26], ['look-03-paper', 'paper', false, 24], ['look-04-open', 'shut', true, 30], ['look-05-doll', 'doll', true, 34]]) {
     await phone.evaluate(([look, gates]) => { const G = window.__game; G.setFlag('gates_look', look); G.setFlag('gates', gates); G.teleport(31.5, 30, Math.PI, 0, 1); G.tick(5); }, [look, gates]);

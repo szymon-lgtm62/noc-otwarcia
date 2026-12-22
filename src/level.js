@@ -79,7 +79,8 @@ function lookOf(map, partAt, f, x, z) {
   const style = map.styleAt(f, x, z);
   if (style === 'corridor') {
     const under = map.base(GROUND, x, z);
-    return partAt(f, x, z) === 'ballroom' ? LOOK.ballroom : [f === GROUND || under === ',' || under === 'A' ? 'hall' : CARPET[f], CARPET[f]];
+    const own = CARPET[f] || 'red'; // cellar and attic have no carpet of their own
+    return partAt(f, x, z) === 'ballroom' ? LOOK.ballroom : [f === GROUND || under === ',' || under === 'A' ? 'hall' : own === 'red' ? 'hall' : own, own];
   }
   return f === 0 && style === 'plaster' && partAt(f, x, z) !== 'stairs' ? ['damp', 'damp'] : LOOK[style];
 }
@@ -110,8 +111,8 @@ export function loadLevel(texts, scene) {
             if (nx < 0 || nz < 0 || nx >= w || nz >= h || isWall(f, nx, nz)) continue;
             const s = look(f, nx, nz)[0];
             let cell;
-            if (c === 'O' || c === 'F') cell = W[s + 'Win'];
-            else if (c === 'K') cell = W[s + 'Board'];
+            if (c === 'O' || c === 'F') cell = W[s + 'Win'] || W.hallWin;
+            else if (c === 'K') cell = W[s + 'Board'] || W.barBoard;
             else if (c === 'Z') cell = W.sealed;
             else if (c === 'X') cell = W.delivery;
             else if (f === 3 && dz < 0 && s === 'hall' && x >= 28 && x <= 34 && x % 2 === 0) cell = W.hallTall; // the high windows over the front door
@@ -195,7 +196,7 @@ export function loadLevel(texts, scene) {
 
   // ---------- doors: each follows its flag (scenes.flags), so a scene, the debug panel or a cassette can move it ----------
   const door = (id, char, look) => buildDoor(map, W, wallMats, bake, groups, id, map.find(char), look);
-  const g0 = map.find('G')[0], g1 = map.find('G').at(-1);
+  const G = map.find('G'), g0 = G[0], g1 = G[G.length - 1];
   const doors = {
     // the leaves stand open into the hall, their inner side towards whoever comes along the carpet; the two tiles they stand on cannot be crossed
     gates: door('gates', 'G', { mat: gateMat, cell: 'gate', back: 'gateIn', height: WALL_H - 0.04, into: 1, hinge: 0.9, swing: 1.68, speed: T.doors.gates, blocks: [g0.x - 1, g1.x + 1].map((x) => ({ f: g0.f, x, z: g0.z + 2 })) }),
@@ -226,6 +227,7 @@ export function loadLevel(texts, scene) {
   map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(flags.gates_look); };
   map.bake = bake;
   Object.defineProperty(map, 'gatesLook', { get: () => gateLook.look });
+  Object.defineProperty(map, 'gatesSeen', { get: () => gateLook.seen });
 
   // ---------- drawing only what can be seen ----------
   // From the service stairs you may see any floor (doors on every landing, the open shaft); from a floor only the ones
@@ -244,7 +246,7 @@ export function loadLevel(texts, scene) {
 
   map.dispose = () => {
     scene.remove(root);
-    root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); });
+    root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); o.material?.dispose(); });
     for (const m of mats) { m.map.dispose(); m.emissiveMap?.dispose(); m.dispose(); }
     night.material.map.dispose(); night.material.dispose();
   };
@@ -381,6 +383,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
   let look = null, t = 0;
   const api = {
     get look() { return look; },
+    get seen() { return { cross: +crossA.visible + +crossB.visible, hanging: +hangA.visible + +hangB.visible, paper: paper.visible, knob: knob.rotation.z }; },
     set(want) { look = GATE_LOOKS.includes(want) ? want : 'sealed'; t = 0; api.show(); },
     show() {
       const open = gates.angle > 0, whole = look === 'sealed';
@@ -390,7 +393,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
     },
     // watching() is asked only when there is something to change
     update(dt, want = 'sealed', watching) {
-      if (want !== look && GATE_LOOKS.includes(want) && !watching?.()) api.set(want);
+      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look)) api.set(want);
       api.show();
       // every few seconds the knob turns as if somebody inside tried it
       t = look === 'knob' && gates.angle === 0 ? (t + dt) % T.gateKnob.every : 0;

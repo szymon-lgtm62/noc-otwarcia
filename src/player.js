@@ -101,7 +101,10 @@ export function createPlayer(camera, level, scene) {
       if (level.heightAt(p.f, Math.floor(ox), Math.floor(oz)) === null) teleport(ox, oz, p.yaw, p.pitch, p.f); // a door has closed on the player: step out of it
     }
     const moved = Math.hypot(p.x - ox, p.z - oz);
-    if (dt > 0) { p.vx = (p.x - ox) / dt; p.vz = (p.z - oz) / dt; } // lose speed when blocked
+    if (dt > 0) { // lose speed when blocked, but never gain it from being pushed out of something that has just become solid
+      const slow = Math.min(1, (T.runSpeed * dt) / (moved || 1));
+      p.vx = ((p.x - ox) / dt) * slow; p.vz = ((p.z - oz) / dt) * slow;
+    }
     p.bob += (moved / T.stepLength) * Math.PI;
     updateCamera(dt, false);
   }

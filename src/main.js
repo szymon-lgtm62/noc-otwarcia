@@ -35,7 +35,7 @@ scene.background = new THREE.Color(T.fog.color);
 scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
 const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
 scene.add(camera); // the audio listener rides on the camera
-const { renderer, vhs, render } = createRenderer(camera);
+const { renderer, vhs, render, warm } = createRenderer(camera);
 
 const maps = { cellar, ground, floor1, floor2, attic };
 const level = loadLevel(FLOORS.map((f) => maps[f.id]), scene);
@@ -70,7 +70,12 @@ const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const seesGates = () => objectives.inView(SPOTS.G) && level.lineOfSight(camera.position, SPOTS.G);
+// May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
+const GATE_POINTS = [-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d }));
+const seesGates = (...looks) => {
+  const spots = dolls.spots(...looks), p = player.state;
+  return [...GATE_POINTS, ...spots].some((at) => objectives.inView(at) && level.lineOfSight(camera.position, at)) || spots.some((at) => Math.hypot(at.x - p.x, at.z - p.z) < 1.5);
+};
 const game = { state: 'menu', slot: 1, camera, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
@@ -300,6 +305,7 @@ try { rotateQuery.addEventListener('change', onRotate); } catch { rotateQuery.ad
 game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
+warm(scene);
 renderer.setAnimationLoop((t) => {
   const dt = limiter(t, game.fpsCap);
   if (dt === null) return; // too early: skip this screen refresh

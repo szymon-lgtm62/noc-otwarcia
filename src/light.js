@@ -56,6 +56,7 @@ export function createBaker(map) {
     if (m) for (let i = 0; i < 3; i++) out[o + i] += moon[i] * m;
   }
   return {
+    done() { for (const l of lights) l.seen.clear(); }, // everything is lit: forget who sees what
     // glow = [r, g, b] added everywhere (gilded edges that show from afar)
     geometry(g, glow) {
       const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);

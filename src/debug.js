@@ -192,6 +192,8 @@ export function createDebug(game) {
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
     get gatesLook() { return level.gatesLook; },
+    get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn
+    get programs() { return renderer.info.programs.length; },
     set cooldown(v) { game.events.cooldown = v; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),

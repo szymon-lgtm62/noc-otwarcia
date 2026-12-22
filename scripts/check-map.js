@@ -163,5 +163,27 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
   ok(!lost.length && !rooms.length, `every spot can be reached and every room in a trigger exists${lost.length + rooms.length ? ': ' + [...lost, ...rooms] : ''}`);
 }
 
+// ---------- the building can be put together from any map somebody edits (the canvas is a stand-in: only shapes are checked) ----------
+{
+  const brush = new Proxy(() => brush, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : brush), set: () => true }), any = () => brush;
+  globalThis.document = { createElement: () => ({ getContext: any }) };
+  const { loadLevel } = await import('../src/level.js'), { createDolls } = await import('../src/dolls.js');
+  const texts = FLOORS.map((f) => read(`../src/levels/${f.id}.txt`)), said = [], error = console.error;
+  console.error = (m) => said.push(m);
+  const build = (edit) => { try { const dolls = createDolls({ level: loadLevel(texts.map((t, f) => { const [rows, ...names] = t.replace(/\r/g, '').split('\n\n'); return [edit(rows, f), ...names].join('\n\n'); }), new THREE.Scene()) }); dolls.update(); return ''; } catch (e) { return e.message; } };
+  const put = (F, x, z, c) => (rows, f) => (f !== F ? rows : rows.split('\n').map((r, i) => (i === z ? r.slice(0, x) + c + r.slice(x + 1) : r)).join('\n'));
+  const plain = build((r) => r), quiet = !said.length;
+  ok(!plain && quiet, `the hotel is built without a complaint${plain || said.length ? ': ' + (plain || said[0]) : ''}`);
+  const EDITS = {
+    ...Object.fromEntries([...'xqEAOKLDmC'].map((c) => [`no ${c}`, (rows) => rows.replaceAll(c, 'EOKL'.includes(c) ? '#' : c === 'q' ? 'o' : ',')])),
+    'no furniture': (rows) => rows.replace(/[csrieyjH*PTtbnlMRkpg]/g, ','),
+    'the dancer moved': (rows, f) => put(1, 28, 15, 'M')(put(1, 29, 15, ':')(rows, f), f), 'the boy moved': (rows, f) => put(1, 32, 5, 'C')(put(1, 31, 5, '^')(rows, f), f),
+    'a window in solid wall': put(1, 5, 5, 'O'), 'a window in the attic': put(4, 0, 30, 'O'), 'a window on floor 2': put(3, 50, 29, 'O'), 'bars in the kitchen': put(1, 58, 35, 'K'), 'carpet in the cellar': put(0, 4, 30, '.'), 'carpet in the attic': put(4, 4, 30, '.'),
+  };
+  const broken = Object.entries(EDITS).map(([name, edit]) => [name, build(edit)]).filter(([, e]) => e);
+  console.error = error;
+  ok(!broken.length, `…and from ${Object.keys(EDITS).length} edited maps: letters missing or moved never stop the game${broken.length ? ': ' + broken.map(([n, e]) => `${n} (${e})`).slice(0, 6).join('; ') : ''}`);
+}
+
 console.log(failures ? `${failures} map check(s) FAILED\n` : 'Map checks passed\n');
 process.exitCode = failures ? 1 : 0;

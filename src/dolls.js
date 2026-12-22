@@ -59,23 +59,27 @@ export function createDolls({ level }) {
     return im;
   };
   const byKind = [true, false].map((seated) => list.filter((d) => d.seated === seated));
-  const [, standing] = byKind.map((dolls) => add(dolls, model(dolls[0].seated), level.groups.ballroom)); // drawn (or not) together with the ballroom
+  const [, standing] = byKind.map((dolls, i) => dolls.length && add(dolls, model(!i), level.groups.ballroom)); // drawn (or not) together with the ballroom
 
   // the boy on the stage holds a red balloon
-  const boy = list.find((d) => d.tile.x === 31 && d.tile.z === 5), balloon = at(boy);
-  const red = mergeGeometries([
+  const boy = list.find((d) => d.tile.x === 31 && d.tile.z === 5);
+  const red = boy && mergeGeometries([
     part(new THREE.SphereGeometry(0.2, 12, 9).scale(1, 1.2, 1), 0xb01414, [0.12, 1.95, -0.05]), part(new THREE.ConeGeometry(0.04, 0.05, 6), 0xb01414, [0.12, 1.7, -0.05]),
     part(new THREE.CylinderGeometry(0.004, 0.004, 1.18, 3), 0xb0a898, [0.21, 0.5, 0], [0.12, 1.68, -0.05]),
-  ]).applyMatrix4(balloon);
-  level.groups.ballroom.add(new THREE.Mesh(level.bake.geometry(red, [0.08, 0.08, 0.08]), mat)); // it can just be made out in the dark
+  ]).applyMatrix4(at(boy));
+  if (boy) level.groups.ballroom.add(new THREE.Mesh(level.bake.geometry(red, [0.08, 0.08, 0.08]), mat)); // it can just be made out in the dark
 
   // one of the dancers leaves the ballroom for the hall
   const gone = list.find((d) => d.tile.x === 29 && d.tile.z === 15), i = byKind[1].indexOf(gone), home = { ...gone };
+  if (!gone) { level.bake.done(); return { list, update() {}, spots: () => [] }; } // moved on the map: nobody leaves
   const hall = add([{ ...gone, ...HALL, y: FLOORS[gone.f].y }], model(false), level.groups[gone.f]), place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
   hall.visible = false;
-  delete level.bake; // the building and the dolls are lit: its memory of who sees what is not needed in play
+  level.bake.done();
   return {
     list,
+    drawnInside: () => { const m = new THREE.Matrix4(); return byKind[1].filter((_, k) => { standing.getMatrixAt(k, m); return m.elements[0] || m.elements[2]; }).length; }, // tests
+    // where it is and where it will be: neither may be in view when the look of the gates changes to or from "doll"
+    spots: (...looks) => (looks.includes('doll') ? [home, { ...HALL, y: FLOORS[gone.f].y }].map((d) => ({ x: d.x, y: d.y + 0.7, z: d.z })) : []),
     update() {
       const out = level.gatesLook === 'doll';
       if (out === hall.visible) return;
