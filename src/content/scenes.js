@@ -1,5 +1,7 @@
+import { FLOORS, GROUND } from '../legend.js';
+
 // Scenes as data (full format: docs/ETAP-SCENY.md). Texts live in pl.js under PL.scenes.<scene id>.<key>.
-// Demo on the current ground floor (A2): one choice while walking, one ✋ scene at the reception desk.
+// Demo in Hotel X (v0.8): one choice while walking, one ✋ scene at the reception desk, Tomek on the stairs and in the bar.
 //
 // CHEAT SHEET (one step = one line in "steps", done in order):
 //   { say: 'pietro', line: 'q' }            a line: who speaks (names in PL.names: ty, boss, baza, pietro, piwnica)
@@ -20,7 +22,8 @@
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
 //   { set: { flag: value } }                set a flag
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
-// Triggers (all given parts must be true): enter: 'room', near: 'spot' + distance (m), flag: { … }, after: 'scene id',
+// Doors follow flags of the same name: { set: { gates: true } } opens the ballroom gates (also: balcony, wardrobe, front).
+// Triggers (all given parts must be true): enter: 'room' (name under the map), near: 'spot' + distance (m, same floor), flag: { … }, after: 'scene id',
 // hand: 'spot' + label (the scene starts from ✋), delay: seconds after the flags are set, unseen: 'spot' (only while the
 // player cannot see that spot: use it when someone appears there with walk … from). sets: { … } = flags set when the scene ends. place = a label only.
 // Check after editing: npm run check (says which text, name, spot or scene is missing).
@@ -32,8 +35,8 @@
 //                              as scenes), then = what the other side says back, like lines
 export const RADIO = {
   afterEntrance: {
-    lines: [['baza', 'stuck'], ['piwnica', 'window'], ['pietro', 'hello']],
-    important: true, // right after the door slams
+    lines: [['baza', 'inside'], ['piwnica', 'cables'], ['pietro', 'hello']],
+    important: true, // right after the first scares in the doorway
     replies: [
       { text: 'come_down', set: { pietro_down: true }, then: [['pietro', 'later']] },
       { text: 'stay', set: { pietro_down: false }, then: [['pietro', 'ok']] },
@@ -58,14 +61,17 @@ export const RADIO = {
   idle3: { lines: [['pietro', 'mum']] },
 };
 
-// Spots (update them if the map changes): named points on the map (metres, like the debug map: x = column, z = row, +0.5 = middle of the tile).
-// Scenes use them for sounds (at), "look at" (look), ✋ (hand) and "near" triggers. y = height (optional).
+// Spots (update them if the map changes): named points on the maps (metres, like the debug map: x = column, z = row, +0.5 = middle of the tile).
+// Scenes use them for sounds (at), "look at" (look), ✋ (hand) and "near" triggers.
+// f = floor: 0 cellar, 1 ground (when left out), 2 floor 1, 3 floor 2, 4 attic; y = height above that floor (1.2 when left out).
 export const SPOTS = {
-  G: { x: 21.5, z: 15.5, y: 1.6 },   // ballroom doors (G on the map)
-  bell: { x: 27.5, z: 20.5, y: 1.0 }, // reception desk: the bell and the guestbook
-  stairs: { x: 15.5, z: 17.5 },       // the foot of the stairs in the hall (someone coming down)
-  bar: { x: 6.5, z: 27.5, y: 1.1 },   // in front of the bar counter
+  G: { x: 31.5, z: 20.5, y: 1.6 },       // the ballroom gates, seen from the hall
+  bell: { x: 38.5, z: 35.5, y: 1.0 },    // reception desk: the bell and the guestbook
+  bar: { x: 53.5, z: 26.5, y: 1.1 },     // in front of the bar counter in the dining room
+  base: { x: 46.5, z: 36.5, y: 0.8 },    // the table for the monitor in the room behind the reception
+  upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: Tomek with his microphones
 };
+for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
 export const SCENES = [
   {
@@ -106,11 +112,16 @@ export const SCENES = [
     ],
     sets: { read_book: true },
   },
-  // ---------- v0.7 demo: Tomek comes down (only if told to over the radio after the entrance: pietro_down) ----------
+  // ---------- the ballroom, until its own scenes (v0.12): the same rule as scene 13, the gates open while you are in the base ----------
+  { id: 'gates_open', place: 'Baza', trigger: { enter: 'Baza' }, steps: [{ wait: 1.5 }, { set: { gates: true } }] },
+  { id: 'gates_open_later', place: 'Hol', trigger: { flag: { shot_base: true } }, steps: [{ set: { gates: true } }] }, // the one above never got its turn (another scene or a talk went on all the time)
+  { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
+  // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down) ----------
+  { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view
   {
-    id: 'demo_meet', place: 'Hol', trigger: { flag: { pietro_down: true }, enter: 'Hol', delay: 20, unseen: 'stairs' }, // he needs a moment, and never pops up in view
+    id: 'demo_meet', place: 'Hol', trigger: { after: 'demo_upstairs', flag: { pietro_down: true }, enter: 'Hol', delay: 8 }, // he needs a moment
     steps: [
-      { walk: 'pietro', from: 'stairs', to: 'bell' },
+      { walk: 'pietro', to: 'bell' },
       { say: 'pietro', line: 'down', radio: true },
       { task: 'demo_reception', at: 'bell' },
     ],
@@ -120,7 +131,7 @@ export const SCENES = [
     steps: [
       { done: 'demo_reception' },
       { say: 'pietro', line: 'power' },
-      { walk: 'pietro', to: 'bar', wait: true }, // his steps and his light go away across the hall
+      { walk: 'pietro', to: 'bar', wait: true }, // his steps and his light go away into the dining room
       { wait: 3 },
       { say: 'pietro', line: 'glasses', radio: true },
       { choose: [
@@ -139,7 +150,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'demo_follow', place: 'Bar', trigger: { after: 'demo_bar', flag: { tomek_back: false }, near: 'bar', distance: 3 },
+    id: 'demo_follow', place: 'Jadalnia z barem', trigger: { after: 'demo_bar', flag: { tomek_back: false }, near: 'bar', distance: 3 },
     steps: [
       { done: 'demo_bar' },
       { say: 'pietro', line: 'see' },

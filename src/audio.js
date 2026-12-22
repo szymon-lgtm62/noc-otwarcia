@@ -67,9 +67,12 @@ export function createAudio(camera, scene) {
   let poolIndex = 0;
   // Route a sound node to a position (or straight to the ears) with some reverb
   const place = (spot, pos) => {
-    spot.position.set(pos.x, pos.y ?? 1.2, pos.z);
+    // a sound from another floor comes from further away than it is: quieter, through the ceiling
+    // ponytail: distance only; add a low-pass filter here if floors still get mixed up
+    const ear = camera.position.y, dy = (pos.y ?? ear) - ear, y = Math.abs(dy) > 2.5 ? ear + dy * 3 : ear + dy;
+    spot.position.set(pos.x, y, pos.z);
     const t = now(), p = spot.panner; // set the panner right away so a reused spot doesn't glide
-    p.positionX.setValueAtTime(pos.x, t); p.positionY.setValueAtTime(pos.y ?? 1.2, t); p.positionZ.setValueAtTime(pos.z, t);
+    p.positionX.setValueAtTime(pos.x, t); p.positionY.setValueAtTime(y, t); p.positionZ.setValueAtTime(pos.z, t);
     return spot;
   };
   // Returns unplug(): it runs by itself when a one-shot sound ends; music and other buses call it themselves
@@ -88,7 +91,7 @@ export function createAudio(camera, scene) {
   // ---------- ambience: wind + sea outside ----------
   const amb = gain(0);
   amb.connect(out);
-  const outdoor = filter('lowpass', 3500); // closes when the entrance door slams
+  const outdoor = filter('lowpass', 3500); // closes away from the open front door
   outdoor.connect(amb);
   const sources = [];
   {
@@ -285,7 +288,7 @@ export function createAudio(camera, scene) {
     g.gain.linearRampToValueAtTime(0.6, t + 0.3);
     g.gain.setValueAtTime(0.6, t + dur - 0.6);
     g.gain.linearRampToValueAtTime(0.0001, t + dur);
-    play(chain(o, bp, g), { x: pos.x, y: 1.5, z: pos.z }, 0.6);
+    play(chain(o, bp, g), pos, 0.6);
     o.start(t);
     o.stop(t + dur + 0.1);
   }
@@ -371,7 +374,7 @@ export function createAudio(camera, scene) {
       sources.forEach((s) => s.start(t));
       setAmb(T.audio.ambience, 4);
     },
-    outdoor(open) { outdoor.frequency.setTargetAtTime(open ? 3500 : 320, now(), 0.05); setAmb((open ? 1 : 0.55) * T.audio.ambience, 0.3); ambLevel = open ? 1 : 0.55; },
+    outdoor(open) { outdoor.frequency.setTargetAtTime(open ? 3500 : 320, now(), 0.3); ambLevel = open ? 1 : 0.55; if (now() >= silentUntil) setAmb(ambLevel * T.audio.ambience, 1); }, // the wind through the front door, or only through the walls
     // Total silence (even the wind) for `seconds`, then a slow return
     silence(seconds) {
       silentUntil = now() + seconds;
@@ -402,7 +405,7 @@ export function createAudio(camera, scene) {
         const m = movers[i], k = (now() - m.t0) / m.seconds;
         if (k > 1.2) { m.nodes.forEach((n) => n.disconnect()); scene.remove(m.spot); movers.splice(i, 1); continue; }
         const f = Math.min(Math.max(k, 0), 1);
-        place(m.spot, { x: m.from.x + (m.to.x - m.from.x) * f, y: 1.1, z: m.from.z + (m.to.z - m.from.z) * f });
+        place(m.spot, { x: m.from.x + (m.to.x - m.from.x) * f, y: m.from.y, z: m.from.z + (m.to.z - m.from.z) * f });
       }
       // random creaks somewhere around the listener
       if (!started || now() < silentUntil) return;
@@ -411,7 +414,7 @@ export function createAudio(camera, scene) {
         nextCreak = rnd(...T.audio.creakEvery);
         camera.getWorldPosition(worldPos);
         const a = Math.random() * Math.PI * 2, d = rnd(4, 9);
-        creak({ x: worldPos.x + Math.cos(a) * d, y: rnd(0.5, 3), z: worldPos.z + Math.sin(a) * d });
+        creak({ x: worldPos.x + Math.cos(a) * d, y: worldPos.y + rnd(-1.1, 1.4), z: worldPos.z + Math.sin(a) * d });
       }
     },
   };

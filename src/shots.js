@@ -1,26 +1,24 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
+import { SPOTS } from './content/scenes.js';
+import { FLOORS } from './legend.js';
 
 // The reportage shots of Act I: a shot counts when its target is in the middle of the frame, close enough,
 // not hidden behind a wall, and you keep recording it for a few seconds. They come one by one as tasks (objectives.js).
 export function createShots({ level, camera, camcorder, events, audio, hud }) {
   const S = T.shots;
-  const mid = (c) => { const t = level.find(c); return t.length ? { x: t.reduce((a, b) => a + b.x, 0) / t.length + 0.5, z: t.reduce((a, b) => a + b.z, 0) / t.length + 0.5 } : null; };
-  const clockAt = mid('g'), barAt = mid('b'), e = level.entrance;
-  const doorAt = e && { x: e.x, z: e.z - 0.6 }; // the inner face of the door (the tile itself is a wall for line of sight)
-  const poster = (() => { // the poster in the hall (the one closest to the ballroom doors)
-    const g = level.ballroomDoor, ps = level.find('P').sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z));
-    return ps[0] && { x: ps[0].x + 0.5, z: ps[0].z + 0.1 };
-  })();
+  // the middle of all tiles with these letters, at a height above their floor
+  const mid = (letters, y) => { const t = [...letters].flatMap(level.find), n = t.length; return n ? { f: t[0].f, x: t.reduce((a, b) => a + b.x, 0) / n + 0.5, y: FLOORS[t[0].f].y + y, z: t.reduce((a, b) => a + b.z, 0) / n + 0.5 } : null; };
+  const door = mid('W', 1.2);
   const LIST = [
-    { id: 'door', at: () => doorAt, y: 1.2, range: 7, when: () => events.flags.entrance === 'done' },
-    { id: 'reception', at: () => level.bell, y: 1.1, range: 3.5 },
-    { id: 'poster', at: () => poster, y: 1.6, range: 4 },
-    { id: 'clock', at: () => clockAt, y: 1.6, range: 4 },
-    { id: 'bar', at: () => barAt, y: 1.1, range: 6 },
-    { id: 'ballroom', at: () => level.audience, y: 1.3, range: 12 },
-  ].filter((s) => s.at());
+    { id: 'door', at: door && { ...door, z: door.z - 0.6 }, range: 7, when: () => events.flags.entrance === 'done' }, // its inner side
+    { id: 'reception', at: level.bell, range: 3.5 },
+    { id: 'clock', at: mid('g', 1.6), range: 4 },
+    { id: 'bar', at: mid('b', 1.1), range: 6 },
+    { id: 'base', at: SPOTS.base, range: 5 },      // on the way there the ballroom gates open (scene gates_open)
+    { id: 'ballroom', at: mid('mMC', 1.3), range: 12 }, // the middle of the dolls
+  ].filter((s) => s.at);
   const done = {}; // id → in-game clock when it was filmed (the order of LIST is the order of the tasks)
   let tracking = null, progress = 0;
   const fwd = new THREE.Vector3(), to = new THREE.Vector3(), eye = new THREE.Vector3();
@@ -51,8 +49,8 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
         camera.getWorldPosition(eye);
         for (const s of LIST) {
           if (done[s.id] !== undefined || (s.when && !s.when())) continue;
-          const a = s.at();
-          to.set(a.x - eye.x, s.y - eye.y, a.z - eye.z);
+          const a = s.at;
+          to.set(a.x - eye.x, a.y - eye.y, a.z - eye.z);
           const d = to.length();
           if (d > s.range || d < 0.3) continue;
           const c = to.divideScalar(d).dot(fwd);
