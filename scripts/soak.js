@@ -1,17 +1,15 @@
 // npm run soak: 20 minutes of play at fast-forward on an emulated phone (844×390, touch), then asserts that
 // nothing grows: GPU geometries and textures, game-clock jobs, audio connections; no console errors; < 100 draw calls.
-// Route each "minute": walk every room of the ground floor, the demo scenes, pause/resume, save/load,
-// into the ballroom and out. Browser: CHROME_PATH or Chromium from `npx playwright-core install chromium`.
+// Route each "minute": walk every room of every floor (doors open and shut in turn), the demo scenes, pause/resume,
+// save/load, into the ballroom and out. Browser: CHROME_PATH or Chromium from `npx playwright-core install chromium`.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
 const MINUTES = +(process.env.SOAK_MINUTES || 20);
 const server = await preview({ preview: { port: 4174 } });
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || undefined,
-  channel: process.env.CHROME_PATH ? undefined : 'chromium',
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
+const browser = await chromium.launch(process.env.CHROME_PATH // the same as in check.js: software drawing in the cloud, the graphics card at home
+  ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }
+  : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 // Count live audio connections (node → node and node → parameter, e.g. a wobble on a note's pitch);
 // finished one-shot sounds must unhook themselves
@@ -55,13 +53,17 @@ for (let minute = 0; minute < MINUTES; minute++) {
     G.pause(true); // the test drives the game clock itself (60 steps/s), the loop keeps drawing
     G.setClock(21, 40 + (minute % 10)); // the night never reaches its ending during the soak
     G.cooldown = 0; // scares may fire again
+    for (const d of ['gates', 'balcony', 'wardrobe']) G.setFlag(d, minute % 2 === 0);
     for (const r of G.level.rooms) { // walk around every room: forward, turn, run sideways
-      G.teleport(r.x, r.z, minute + r.x);
+      G.teleport(r.x, r.z, minute + r.x, 0, r.f);
       G.tick(2, { moveY: 1, lookX: 0.03 });
       G.tick(1.5, { moveX: 1, run: true });
     }
   }, minute);
-  await look();
+  for (let f = 0; f < 5; f++) { // see every floor: its geometry goes to the graphics card
+    await page.evaluate((f) => { const G = window.__game, r = G.level.rooms.find((o) => o.f === f); G.teleport(r.x, r.z, f, 0, f); }, f);
+    await look();
+  }
   // demo scenes (the entrance first, then "Też to słyszysz?" with either answer, the guestbook at the desk)
   scenesRun += await page.evaluate((minute) => {
     const G = window.__game;
@@ -77,7 +79,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
     return ran ? 1 : 0;
   }, minute);
   // ballroom in and out
-  ballroomVisits += await page.evaluate(() => { const G = window.__game, b = G.level.rooms.find((r) => /balow/i.test(r.name)); G.teleport(b.x, b.z, 0); G.tick(3, { moveY: 1 }); const inside = G.zone(G.pos().x, G.pos().z) === b.name; G.teleport(21.5, 24.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
+  ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
   await look();
   // pause and resume with real taps, save and load
   await page.evaluate(() => { window.__game.pause(false); window.__game.action('pause'); });
