@@ -38,7 +38,8 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [ ] **v0.8 Nowy hotel, wariant C** (plan: `ETAP-HOTEL.md`; układ: `HOTEL.md`):
   - [x] cz. 1 **Dokumenty** (22.12.2026): układ, sceny, decyzje, plan zmian w kodzie.
   - [x] cz. 2 **Szara bryła** (22.12.2026, gałąź `etap-v0.8`, niescalona)**:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
-  - [ ] cz. 3 **Wygląd Hotelu X:** złoto, zasłony, sadza, taśmy, kolory pięter, meble; porównanie z `hotel-projekt-C/widoki/`; tag v0.8.
+  - [x] cz. 3 **Wygląd Hotelu X** (22.12.2026, gałąź `etap-v0.8`, niescalona)**:** złoto, zasłony, sadza, taśmy, kolory pięter, meble, stany wrót; porównane z `hotel-projekt-C/widoki/`.
+  - [ ] Scalenie do `main`, tag v0.8, wdrożenie (po zgodzie Szymona).
 - [ ] **v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
 - [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
 

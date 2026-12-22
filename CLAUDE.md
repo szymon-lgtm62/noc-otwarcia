@@ -51,8 +51,10 @@ index.html
 src/
   main.js          # start, pętla gry, stany (menu, gra, pauza, koniec)
   render.js        # renderer, niska rozdzielczość, efekt VHS
-  textures.js      # tekstury rysowane w kodzie (2 atlasy canvas 512 px)
-  props.js         # meble i rekwizyty z prostych brył
+  textures.js      # tekstury rysowane w kodzie (3 atlasy canvas 512 px)
+  light.js         # światło nieruchome (księżyc, wyjście, monitor) policzone raz przy starcie
+  props.js         # meble i rekwizyty z prostych brył (litery z map)
+  dress.js         # wystrój budynku: szczyt wrót, scena, kurtyny, winda, belki, rury
   debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka

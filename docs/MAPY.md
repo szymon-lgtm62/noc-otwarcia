@@ -9,21 +9,21 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 - Sufit jest tam, gdzie piętro wyżej ma podłogę albo ścianę. Pod pustką (`o`) sufitu nie ma, dlatego hol ma 3 kondygnacje, a sala balowa 2.
 - Mapa kończy się na **pierwszej pustej linii**. Pod nią jest lista nazw pomieszczeń.
 - Znak spoza legendy (literówka, spacja, tabulator) staje się ścianą, a gra zgłasza błąd z numerem kolumny i wiersza.
-- Po zmianie uruchom `node scripts/check-map.js` (2 sekundy, bez przeglądarki) albo `npm run check`. Test pilnuje, że układ jest taki jak w projekcie C, więc po **celowej** zmianie ściany zmień ten sam znak w `docs/hotel-projekt-C/mapy/`.
+- Po zmianie uruchom `node scripts/check-map.js` (ok. 10 sekund, bez przeglądarki) albo `npm run check`. Test pilnuje, że układ jest taki jak w projekcie C, więc po **celowej** zmianie ściany zmień ten sam znak w `docs/hotel-projekt-C/mapy/`.
 
 ## Podłogi (decydują też o ścianach wokół i o dźwięku kroków)
 | Znak | Gdzie | Uwagi |
 |---|---|---|
-| `,` | hol, wiatrołap | marmurowa szachownica, bordowe ściany |
-| `.` | piętro 1, piętro 2, szatnia, balkon | parkiet, zielone ściany (osobne kolory pięter w cz. 3) |
-| `:` | sala balowa | parkiet w jodełkę |
-| `;` | jadalnia z barem | ciemne deski |
-| `_` | kuchnia | terakota, kafle |
-| `~` | baza za recepcją | czerwony dywan |
-| `-` | klatka służbowa, piwnica | beton |
+| `,` | hol, wiatrołap | marmurowa szachownica, bordowe ściany ze złotem (w holu aż po dach) |
+| `.` | piętro 1, piętro 2, szatnia, balkon | dywan w złote romby; kolor zależy od piętra: szatnia bordo, piętro 1 zieleń, piętro 2 fiolet. Balkon jest osmalony jak sala |
+| `:` | sala balowa | parkiet i ściany w sadzy |
+| `;` | jadalnia z barem | ciemne deski, brązowa tapeta |
+| `_` | kuchnia | terakota, kafle do 2 m |
+| `~` | baza za recepcją | brązowy dywan w romby, żółtawa tapeta |
+| `-` | klatka służbowa, piwnica | beton; w piwnicy ściany z wilgocią i grzybem |
 | `d` | strych | deski |
-| `u` | tunel | beton |
-| `U` | bunkier | beton |
+| `u` | tunel | surowy beton |
+| `U` | bunkier | surowy beton |
 
 ## Schody i wysokości
 | Znak | Co to |
@@ -65,6 +65,18 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | `N` | szafa w piwnicy, za nią tunel i bunkier | `wardrobe` | na razie tylko z panelu debug |
 | `W` | drzwi główne | `front` | otwarte od początku; wyjść się nie da |
 
+**Wygląd wrót** zmienia flaga `gates_look`, zawsze wtedy, gdy gracz na nie nie patrzy:
+| Wartość | Co widać | Kiedy (`SCENY.md`) |
+|---|---|---|
+| `sealed` | zamknięte, taśma na krzyż (tak jest na początku) | sceny 1–5 |
+| `torn` | jeden pas taśmy wisi urwany | po scenie 6 |
+| `knob` | co kilka sekund klamka rusza się od środka | scena 7 |
+| `paper` | gazeta wysunięta spod wrót | scena 8 |
+| `shut` | zamknięte, bez gazety | sceny 9–12 |
+| `doll` | (razem z `gates: true`) lalka stoi w holu, w sali jest o jedną mniej | po scenie 20 |
+
+Otwarte wrota (`gates: true`) mają zerwaną taśmę i ślady małych dłoni od środka przy każdej wartości. Przykład kroku: `{ set: { gates_look: 'torn' } }`. W panelu debug: przycisk „Wygląd wrót”.
+
 W scenie drzwi otwiera krok `{ set: { gates: true } }`, a zamyka `{ set: { gates: false } }`.
 
 ## Meble i lalki (nie da się przez nie przejść)
@@ -81,13 +93,20 @@ W scenie drzwi otwiera krok `{ set: { gates: true } }`, a zamyka `{ set: { gates
 | `c` | kolumna |
 | `s` / `f` | kanapa / fotel pod prześcieradłem |
 | `k` / `p` | blat / piec kuchenny |
+| `e` | łóżko: dwie litery obok siebie = jedno łóżko (na piętrze 1 dziecięce, z plecakiem i pustym workiem po kostiumie) |
+| `y` | szafa |
+| `x` | stół albo biurko; kilka liter w rzędzie = jeden długi blat |
+| `r` | skrzynie |
+| `j` | krzesła ułożone jedno na drugim |
+| `H` | wieszak z kurtkami dzieci (szatnia) |
+| `i` | kocioł: prostokąt z liter = jeden kocioł |
 
 ## Znaczniki (podłoga pod nimi jest taka jak wokół)
 | Znak | Co to |
 |---|---|
 | `S` | start gracza (tylko parter) |
 | `*` | żyrandol pod sufitem |
-| `T` / `P` | tablica z kluczami / plakat na sąsiedniej ścianie |
+| `T` / `P` | tablica z kluczami / portret na sąsiedniej ścianie |
 | `0`–`9` | punkt pomieszczenia: nazwa z listy pod mapą, przycisk w panelu debug, strefa dla scen (`enter: 'Baza'`). Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi, na tym samym piętrze. |
 
 ## Lista pomieszczeń (pod mapą, po pustej linii)

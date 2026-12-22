@@ -1,6 +1,29 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.8 cz. 2 „szara bryła” gotowa na gałęzi `etap-v0.8`, wypchnięta, NIESCALONA** (polecenie Szymona). Na stronie gry jest nadal v0.7. Następny krok: v0.8 cz. 3 „wygląd” według `ETAP-HOTEL.md` rozdz. j, na tej samej gałęzi.
+Ostatnia aktualizacja: 22.12.2026. **v0.8 cz. 3 „wygląd” gotowa na gałęzi `etap-v0.8`, wypchnięta, NIESCALONA** (polecenie Szymona). Na stronie gry jest nadal v0.7. Następny krok: test Szymona na telefonie, potem scalenie do `main`, tag `v0.8` i wdrożenie.
+
+## v0.8 cz. 3 „Wygląd” (22.12.2026, gałąź `etap-v0.8`)
+- **Hol:** bordowe wrota 5 m ze złotym szczytem, zegarem (23:58) i okrągłymi klamkami, dwa biegi schodów z czerwonym chodnikiem, żyrandol z kryształami, złote balustrady, kolumny, recepcja ze złotymi ramami. **Wrota widać od progu**, z 20 m.
+- **Sala balowa:** sadza, parkiet, długi stół z talerzami, scena z kurtyną, w szparze zielona poświata wyjścia, balkon, 20 lalek w miejscach z planu (zastępniki), chłopiec z czerwonym balonem na osi.
+- **Piętra po kolorze:** parter bordo, piętro 1 zieleń, piętro 2 fiolet. Umeblowane: pokoje dzieci (20 łóżek), pokój 104, apartamenty, baza z dwoma ekranami, szatnia z kurtkami, jadalnia, kuchnia, piwnica z szafą, kotłownia, strych. Bunkier pusty.
+- **Stany wrót** na fladze `gates_look` (tabela w `MAPY.md`). Zmieniają się tylko wtedy, gdy gracz nie patrzy. Żadna scena jeszcze ich nie włącza (v0.11–v0.12), do obejrzenia jest przycisk „Wygląd wrót” w panelu debug.
+- **Porównanie z projektem:** `node scripts/views.js` robi pary „projekt | gra” z miejsc `widoki/01–05` i `08–10`. Trzy rundy poprawek (jasność i latarka, kurtyna i skrzydła wrót, przepalone złoto).
+- **Wydajność:** hol z otwartymi wrotami **40 wywołań rysowania** (ok. 67 tys. trójkątów), najgorsze miejsce 51 (klatka na parterze), limit 100. Trójkątów jest około dwa razy więcej niż w cz. 2.
+- **Testy:** `npm run check` przechodzi (201 asercji: 23 map, 178 w grze), `npm run soak` przechodzi (20 min gry: geometrie 60, tekstury 8, bez wzrostu). Po niezależnym przeglądzie poprawione: zmiana mebli na mapie nie zatrzymuje już startu gry (sprawdza to `check-map.js`), start na iOS 15.0–15.3, wrota i lalka nie zmieniają się nawet na brzegu ekranu, otwierające się skrzydło nie odrzuca gracza, grafika sali przygotowana przed startem (bez przycięcia przy otwieraniu wrót).
+
+### Test na telefonie (gałąź nie jest wdrożona, więc przez komputer)
+Na komputerze w folderze gry: `git switch etap-v0.8`, `npm install`, `npm run dev -- --host`. Telefon w tej samej sieci Wi-Fi otwiera adres „Network” z okna terminala.
+1. Nowa taśma, zgaś światło w pokoju. Czy od progu widzisz, że na wprost są wielkie wrota?
+2. Przejdź się: jadalnia, piętro 1 (pokoje dzieci), piętro 2, piwnica. Czy gdzieś jest za ciemno, żeby iść?
+3. Wejdź do bazy i wróć do holu: wrota są otwarte. Stań na środku holu przodem do nich i przeczytaj FPS w panelu debug (3 stuknięcia w lewy górny róg). Wpisz go do `PLAYTEST.md`.
+4. Wejdź do sali. Czy chłopiec w szparze kurtyny przyciąga wzrok?
+5. W panelu debug, stojąc w holu, stukaj „Wygląd wrót” i obejrzyj wszystkie stany.
+
+### Znane problemy cz. 3
+- FPS i jasność na prawdziwym telefonie niesprawdzone. Jasność reguluje się w `src/tuning.js`: `ambient`, `flashlight`, `fog`, `baked`.
+- Monitor w bazie tylko stoi (obraz z kamer w v0.9). Lalki to zastępniki bez strojów (v0.10).
+- Przy patrzeniu w dół klatki ze strychu poręcz zasłania środek obrazu mocniej niż na widoku 09.
+- Światło księżyca nie zmienia się po otwarciu wrót (jest policzone przy zamkniętych).
 
 ## v0.8 cz. 2 „Piętra i schody: szara bryła” (22.12.2026, gałąź `etap-v0.8`)
 - **Cały nowy hotel do przejścia:** piwnica, parter, piętro 1, piętro 2, strych, za szafą tunel i bunkier. Na wprost wejścia wielkie wrota sali między dwoma biegami schodów. Tekstury są stare, bez złota i świateł.
@@ -12,19 +35,8 @@ Ostatnia aktualizacja: 22.12.2026. **v0.8 cz. 2 „szara bryła” gotowa na ga�
 - **Panel debug** (3 stuknięcia w lewy górny róg): lista pięter, mapa piętra (stuknięcie = teleport), pomieszczenia, przyciski drzwi, „jasno”.
 - **Testy:** `npm run check` przechodzi (190 asercji, ok. 80 s), `npm run soak` przechodzi (20 min gry: geometrie 31, tekstury 6, dźwięk 31–36 połączeń, bez wzrostu). Najwyżej 34 wywołania rysowania (klatka na parterze). Po niezależnym przeglądzie poprawione: Akt I bez końca na starej kasecie sprzed pierwszych kroków, wrota blokowane przez nieodebrane radio, start na iOS 15.
 
-### Test na telefonie (gałąź nie jest wdrożona, więc przez komputer)
-Na komputerze w folderze gry: `git switch etap-v0.8`, `npm install`, `npm run dev -- --host`. Telefon w tej samej sieci Wi-Fi otwiera adres „Network” z okna terminala.
-1. Nowa taśma. Drzwi za tobą zostają otwarte. Wejdź do holu, na wprost są wrota, po bokach schody.
-2. Wejdź schodami głównymi na piętro 2, potem klatką służbową (z holu w lewo) z piwnicy na strych. Czy obraz nie szarpie i nie kręci się w głowie?
-3. Idź za zadaniami do końca: recepcja, zegar, bar w jadalni, baza, sala. Po bazie wrota mają być otwarte.
-4. Na piętrze 2 zamknij kartę, otwórz grę i stuknij „▶ KONTYNUUJ”: to samo miejsce.
-5. Stań w holu przy otwartych wrotach i przeczytaj FPS w panelu debug. Wpisz go do `PLAYTEST.md`.
-
 ### Znane problemy cz. 2
-- **Jest bardzo ciemno**, wrót prawie nie widać od progu. To zadanie cz. 3 (pas księżyca, złote krawędzie). Do sprawdzania układu użyj „jasno” w panelu debug.
-- Piętra mają te same kolory, a pokoje, strych i piwnica są puste. Wszystko w cz. 3.
 - Dźwięk z innego piętra jest cichszy, ale nie stłumiony.
-- FPS na prawdziwym telefonie niesprawdzony.
 
 ## v0.8 cz. 1 „Nowy hotel: dokumenty” (22.12.2026, prosto na `main`, bez tagu)
 - Hotel w wariancie C opisany w `HOTEL.md` (układ, kamery, nowe obrazy); stare rzuty oznaczone jako nieaktualne. `SCENY.md`: nowe miejsca i tabela stanów wrót.
@@ -77,9 +89,9 @@ Na komputerze w folderze gry: `git switch etap-v0.8`, `npm install`, `npm run de
 5. Gdy coś się wysypie: wejdź do gry, 3 stuknięcia w lewy górny róg → „Dziennik” → „Kopiuj raport” i wklej do `PLAYTEST.md` (instrukcja tamże).
 
 ## Gdzie jesteśmy
-- **Wdrożone:** v0.7 (krótkofalówka, zadania, ekipa): https://szymon-lgtm62.github.io/noc-otwarcia/. **Na gałęzi `etap-v0.8`:** nowy hotel, treść jak w v0.7.
+- **Wdrożone:** v0.7 (krótkofalówka, zadania, ekipa): https://szymon-lgtm62.github.io/noc-otwarcia/. **Na gałęzi `etap-v0.8`:** nowy hotel z wyglądem, treść jak w v0.7.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: v0.8 „Nowy hotel” cz. 3, wygląd** (`ETAP-HOTEL.md`). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
+- **Następny etap: v0.9 monitor kamer** (po scaleniu v0.8). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
 
 ## Co zrobiło A2
 - `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
@@ -127,8 +139,9 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
-- **v0.8:** cztery pytania o hotel, najlepiej przed cz. 3 (cz. 2 zbudowana według ★): bunkier pod salą, K2 na strych, liczba pokoi, kolor piętra 2 (`DO-DECYZJI.md` nr 32–35).
+- **v0.8:** czy scalić gałąź `etap-v0.8` i wdrożyć (najlepiej po teście na telefonie)?
+- **v0.8:** czy kurtki dzieci w szatni oraz plecaki i puste worki po kostiumach w pokojach 101–103 zostają? Na razie są.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 cz. 1 dokumenty ✓ → v0.8 cz. 2 szara bryła ✓ (gałąź) → **teraz: v0.8 cz. 3 wygląd**, scalenie i tag → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 cz. 1 dokumenty ✓ → v0.8 cz. 2 szara bryła ✓ (gałąź) → v0.8 cz. 3 wygląd ✓ (gałąź) → **teraz: test na telefonie, scalenie i tag v0.8** → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

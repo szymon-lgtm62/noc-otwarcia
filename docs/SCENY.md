@@ -43,6 +43,8 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 | od sceny 13 | otwarte na oścież (skrzydła do holu), w środku ciemno; po wewnętrznej stronie skrzydeł ślady małych dłoni w sadzy |
 | po scenie 20 | w holu stoi lalka, a w sali jest o jedną mniej |
 
+Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_look` = `sealed`, `torn`, `knob`, `paper`, `shut`, `doll` (opis: `MAPY.md`, „Drzwi”). Od sceny 13 dochodzi `gates: true`.
+
 ---
 
 # PROLOG (8–10 min) [ustalone: szkielet; szczegóły otwarte]

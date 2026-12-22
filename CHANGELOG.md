@@ -10,6 +10,13 @@
   - Zapis w wersji 5 pamięta piętro; starsze kasety zaczynają w holu nowego hotelu.
   - Rysowane jest tylko to, co widać. Panel debug: wybór piętra, drzwi.
   - Testy: `check-map.js` bez przeglądarki (2 s), `check.js` w częściach naraz.
+- Cz. 3 (2026-12-22), „wygląd”, gałąź `etap-v0.8`:
+  - Hol: bordowe wrota 5 m ze złotym szczytem i zegarem, okrągłe złote klamki, dwa biegi schodów z czerwonym chodnikiem, żyrandol z kryształami, złote balustrady, kolumny, recepcja. Wrota widać od progu.
+  - Sala balowa: sadza, parkiet, długi stół z talerzami, scena z kurtyną i zieloną poświatą wyjścia w szparze, 20 lalek w miejscach z planu, chłopiec z czerwonym balonem.
+  - Piętra w swoich kolorach (bordo, zieleń, fiolet), umeblowane pokoje, baza z monitorem, szatnia, jadalnia, kuchnia, klatka, piwnica z szafą, kotłownia, strych; bunkier pusty.
+  - Stany wrót na fladze `gates_look`: taśma, urwany pas, ruszająca się klamka, gazeta, lalka w holu. Zmieniają się tylko, gdy gracz nie patrzy. Przycisk w panelu debug.
+  - Światło nieruchome liczone raz przy starcie. `node scripts/views.js` robi pary „projekt | gra”.
+  - Po przeglądzie: zmiana mebli na mapie nie zatrzymuje startu gry, start na iOS 15.0–15.3, skrzydło wrót nie odrzuca gracza, bez przycięcia przy pierwszym otwarciu wrót.
 
 ## [v0.7] 2026-12-22: Krótkofalówka, zadania, prowadzenie, ekipa
 - Krótkofalówka przy pasku: sygnał i migający 📻, „▶ Posłuchaj” / „🎙 Odpowiedz”, odpowiedzi zmieniają dalszy ciąg, ważne wiadomości odzywają się same. Jedna kolejka kwestii: nigdy nie mówią dwie osoby naraz.

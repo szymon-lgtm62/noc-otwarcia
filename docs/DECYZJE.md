@@ -2,6 +2,24 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.8 cz. 3: wygląd)
+
+**Światło nieruchome (księżyc, zielone wyjście, monitor w bazie) jest policzone raz przy starcie i zapisane w ścianach.** Dlaczego: prawdziwe światła kosztują telefon w każdej klatce, a to nie kosztuje nic; start gry wydłuża się o ułamek sekundy. Jak cofnąć: `T.baked` w `src/tuning.js` (0 = bez tego światła), lista świateł w `src/light.js`.
+
+**Wrota widać od progu dzięki trzem rzeczom:** pas księżyca na osi, chodnik i złote krawędzie bez mgły, złoto świecące ledwo samo z siebie. Dlaczego: 20 m to dalej niż sięga latarka. Jak cofnąć: `strip` i `gates` w `T.baked`.
+
+**Latarka mocniejsza (22 → 36), mgła rzadsza (0,10 → 0,07), poświata otoczenia 1,9 → 2,6.** Dlaczego: nowe tekstury są ciemniejsze (bordo, fiolet, sadza) i bez tego pokoje były czarne. Gra jest nadal wyraźnie ciemniejsza niż obrazy projektu. Jak cofnąć: `flashlight`, `fog`, `ambient` w `src/tuning.js`.
+
+**Stany wrót to jedna flaga `gates_look`, a nie warunki w scenach.** Zmiana następuje tylko wtedy, gdy gracz nie patrzy na wrota; po wczytaniu kasety od razu. Żadna scena jeszcze jej nie ustawia: sceny przychodzą w v0.11–v0.12. Treść stanów to nadal [propozycja]. Jak cofnąć: `dressGates` w `src/level.js`.
+
+**Otwarte skrzydła wrót stoją w holu pod kątem ok. 96° i nie da się przez nie przejść** (wcześniej leżały płasko na ścianie). Dlaczego: tak jest na widoku 03, a od środka widać wtedy ślady dłoni. Jak cofnąć: `hinge`, `swing`, `blocks` przy wrotach w `src/level.js`.
+
+**Lalki to nadal zastępniki:** te same sylwetki, tylko w różnych odcieniach i w miejscach z planu: 9 przy stole (jedno krzesło puste), 10 na parkiecie, chłopiec z czerwonym balonem na scenie. Modele i stroje są w v0.10. Jak cofnąć: `POSES` w `src/dolls.js`.
+
+**Znaki na ścianach w apartamencie 203 pominięte.** Dlaczego: należą do scen Aktu II (v0.12), a ich wygląd nie jest ustalony. Kurtki w szatni, plecaki i puste worki po kostiumach w pokojach są dopisane [propozycja]. Jak cofnąć: litery `H` i `e` na mapach.
+
+**Plakat „Cyrk Nocy” usunięty z gry**, litera `P` to teraz portret. Dlaczego: to stara fabuła. Jak cofnąć: historia gita.
+
 ## 22.12.2026 (decyzje Szymona: hotel, nr 32–35)
 
 **[ustalone] 32A, 33A, 34A, 35A** (`DO-DECYZJI.md`): bunkier dokładnie pod salą balową; kamera K2 trafia w scenie 23 na strych; trzy pokoje dzieci (101–103) i pokój wychowawczyni 104, na piętrze 2 apartamenty 201 i 203 bez 202; piętro 2 fiolet i ciemne drewno. Dlaczego: tak jest już zbudowana mapa, a obrazy wariantu C to pokazują. Jak cofnąć: nowa decyzja Szymona i Darii; zmieniają się mapy, kolory i opisy scen, nie silnik.

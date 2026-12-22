@@ -1,6 +1,6 @@
 # Etap v0.8 „Nowy hotel” (wariant C): plan
 
-Stan: **cz. 1 (dokumenty) i cz. 2 (szara bryła) wykonane 22.12.2026**, cz. 2 na gałęzi `etap-v0.8`, jeszcze niescalona. **Cz. 3 (wygląd) do zrobienia.** Co wyszło inaczej niż w planie: rozdz. n). Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
+Stan: **wszystkie trzy części wykonane 22.12.2026**, cz. 2 i 3 na gałęzi `etap-v0.8`, jeszcze niescalone. Co wyszło inaczej niż w planie: rozdz. n) i o). Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
 
 **Cel:** gracz chodzi po całym Hotelu X (piwnica, parter, piętro 1, piętro 2, strych) po prawdziwych schodach, od wejścia widzi wielkie wrota sali balowej, a strzałka prowadzi go także między piętrami.
 
@@ -222,3 +222,16 @@ Pozycje biorą się z cyfr pomieszczeń i `SPOTS`, nie z liczb (dziś ponad 30 m
 | słabsze bujanie na biegach | bujanie bez zmian, wygładzona wysokość | do oceny na telefonie |
 | ujęcie „plakat” odpada (5 ujęć) | w jego miejsce „baza” (6 ujęć) | po drodze do bazy otwierają się wrota, więc sala jest osiągalna w Akcie I |
 | `check.js` po kolei | części naraz, na karcie graficznej | ok. 75 s zamiast prawie 3 minut |
+
+## o) Cz. 3: co wyszło inaczej niż w planie (22.12.2026)
+
+| Plan | Jest | Dlaczego |
+|---|---|---|
+| pas księżyca namalowany na podłodze | światło policzone przy starcie w narożnikach brył (`src/light.js`) | jedna metoda dla księżyca, zielonego wyjścia i monitora, bez kosztu w klatce |
+| tylko złote krawędzie wrót bez mgły | bez mgły także skrzydła wrót, chodnik, podłoga na osi i kurtyna | inaczej oko nie dochodziło do wrót, a z holu nie było widać sceny |
+| stany wrót: taśma, urwany pas, ślady dłoni | wszystkie z tabeli w `SCENY.md`, na jednej fladze | polecenie Szymona |
+| stopnie przez `InstancedMesh` | scalone ze schodami | mniej wywołań rysowania; instancje mają tralki, kryształy, krzesła, stoły i lalki |
+| wystrój w `props.js` | meble (litery z map) w `props.js`, wystrój budynku w `src/dress.js` | dwa krótsze pliki |
+| dźwięk z innego piętra przez filtr | bez zmian | najpierw test na telefonie |
+
+**Pary „projekt | gra”:** `npx vite build`, potem `node scripts/views.js` (albo z numerami: `01 04`). Obrazy trafiają do `screenshots/pairs/`.
