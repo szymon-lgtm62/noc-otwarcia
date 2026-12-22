@@ -133,6 +133,7 @@ export function loadLevel(texts, scene) {
   const [wallMap, wallGlow] = atlas.wall.maps, [floorMap, floorGlow] = atlas.floor.maps;
   const mat = (m, glow) => new THREE.MeshLambertMaterial({ map: m, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: T.moonlight, vertexColors: true });
   const wallMat = mat(wallMap, wallGlow), floorMat = mat(floorMap, floorGlow);
+  rails(map, at);
 
   const root = new THREE.Group(), groups = {};
   for (const [name, p] of Object.entries(parts)) {
@@ -189,4 +190,31 @@ function flight(buf, map, F, f, x0, z0) {
   const [yn, ys] = south ? [foot, foot + rise] : [foot + rise, foot];
   if (hung) buf.down(x0, x1, z0, z1, yn - SLAB - step / 2, F.ceiling1, 0.6, 0, ys - SLAB - step / 2);
   else for (let x = x0; x < x1; x++) buf.face(x, dir < 0 ? z0 : z1 - 1, 0, dir, Y, foot + rise, F.darkWood, 0.6, 0.8); // the high end, closed
+}
+
+// Railings wherever the floor ends at a drop, and along the sides of flights: exactly the edges reach() does not let anyone over
+function rails(map, at) {
+  const turned = new THREE.Matrix4().makeRotationY(Math.PI / 2);
+  const put = (f, x, z, m) => (at(f, x, z).inst.rail ??= []).push(m);
+  FLOORS.forEach((_, f) => {
+    for (let z = 0; z < map.h; z++)
+      for (let x = 0; x < map.w; x++) {
+        const c = map.at(f, x, z), y = map.heightAt(f, x, z);
+        if (y === null) continue;
+        if (RUNS.includes(c)) { // sheared along the slope
+          const k = map.heightAt(f, x, z, z + 1) - map.heightAt(f, x, z, z);
+          for (const s of [-1, 1]) {
+            const n = map.shape(f, x + s, z);
+            if (n === c || WALLS.includes(n)) continue;
+            put(f, x, z, new THREE.Matrix4().set(1, 0, 0, x + 0.5 + s * 0.46, 0, 1, k, y, 0, 0, 1, z + 0.5, 0, 0, 0, 1).multiply(turned));
+          }
+          continue;
+        }
+        for (const [dx, dz] of DIRS) {
+          if (!(VOID + 'q').includes(map.shape(f, x + dx, z + dz)) || map.reach({ f, y, x: x + 0.5, z: z + 0.5 }, x + dx, z + dz)) continue;
+          const m = dx ? turned.clone() : new THREE.Matrix4();
+          put(f, x, z, m.setPosition(x + 0.5 + dx * 0.46, y, z + 0.5 + dz * 0.46));
+        }
+      }
+  });
 }
