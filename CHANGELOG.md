@@ -1,8 +1,8 @@
 # Changelog
 
-## [v0.8, w trakcie]
+## [v0.8] 2026-12-22: Nowy hotel
 - Cz. 1 (2026-12-22), tylko dokumenty: hotel w wariancie C z wielkimi wrotami sali na wprost wejścia, sceny dopasowane do nowego układu, plan zmian w kodzie (`docs/ETAP-HOTEL.md`). Gra bez zmian.
-- Cz. 2 (2026-12-22), „szara bryła”, gałąź `etap-v0.8`:
+- Cz. 2 (2026-12-22), „szara bryła”:
   - Cały hotel do przejścia: piwnica, parter, piętro 1, piętro 2, strych, bunkier. Schody główne w holu i klatka służbowa od piwnicy po strych, barierki przy pustkach, scena w sali.
   - Wielkie wrota sali na wprost wejścia; wrota, balkon, szafa i drzwi główne chodzą na flagi. Drzwi główne nie zatrzaskują się po wejściu. Winda zamknięta.
   - Ekipa chodzi po schodach (Tomek schodzi z galerii). Strzałka prowadzi do najbliższych schodów z napisem „w górę” / „w dół”; ma nowy kształt, bo równy trójkąt obrócony o 30° wyglądał, jakby pokazywał w drugą stronę.
@@ -10,13 +10,17 @@
   - Zapis w wersji 5 pamięta piętro; starsze kasety zaczynają w holu nowego hotelu.
   - Rysowane jest tylko to, co widać. Panel debug: wybór piętra, drzwi.
   - Testy: `check-map.js` bez przeglądarki (2 s), `check.js` w częściach naraz.
-- Cz. 3 (2026-12-22), „wygląd”, gałąź `etap-v0.8`:
+- Cz. 3 (2026-12-22), „wygląd”:
   - Hol: bordowe wrota 5 m ze złotym szczytem i zegarem, okrągłe złote klamki, dwa biegi schodów z czerwonym chodnikiem, żyrandol z kryształami, złote balustrady, kolumny, recepcja. Wrota widać od progu.
   - Sala balowa: sadza, parkiet, długi stół z talerzami, scena z kurtyną i zieloną poświatą wyjścia w szparze, 20 lalek w miejscach z planu, chłopiec z czerwonym balonem.
   - Piętra w swoich kolorach (bordo, zieleń, fiolet), umeblowane pokoje, baza z monitorem, szatnia, jadalnia, kuchnia, klatka, piwnica z szafą, kotłownia, strych; bunkier pusty.
   - Stany wrót na fladze `gates_look`: taśma, urwany pas, ruszająca się klamka, gazeta, lalka w holu. Zmieniają się tylko, gdy gracz nie patrzy. Przycisk w panelu debug.
   - Światło nieruchome liczone raz przy starcie. `node scripts/views.js` robi pary „projekt | gra”.
   - Po przeglądzie: zmiana mebli na mapie nie zatrzymuje startu gry, start na iOS 15.0–15.3, skrzydło wrót nie odrzuca gracza, bez przycięcia przy pierwszym otwarciu wrót.
+- Cz. 4 (2026-12-22), „poprawki i scalenie”:
+  - Jasność: z progu sali widać chłopca i czerwony balon, najbliższe lalki są czytelne; jaśniejsze pokoje 101–103, piwnica i strych. Reszta hotelu bez zmian.
+  - Po przeglądzie: „Też to słyszysz?” przed otwarciem wrót, łóżka dorosłych w 104 i apartamentach (plecaków równo 20), uszkodzona kaseta nie zatrzymuje startu, pauza puszcza joystick, zamykane drzwi wypychają gracza prosto, pokój 203 zamiast 214 w radiu, data na kamerze 14.01.2000, usunięty martwy kod.
+  - `node scripts/route.js`: symulowany gracz przechodzi sceny 1–29 (12:39 marszu, najdłuższy odcinek 57 s). `views.js` robi zdjęcia kilka razy szybciej i umie „przed | po”.
 
 ## [v0.7] 2026-12-22: Krótkofalówka, zadania, prowadzenie, ekipa
 - Krótkofalówka przy pasku: sygnał i migający 📻, „▶ Posłuchaj” / „🎙 Odpowiedz”, odpowiedzi zmieniają dalszy ciąg, ważne wiadomości odzywają się same. Jedna kolejka kwestii: nigdy nie mówią dwie osoby naraz.

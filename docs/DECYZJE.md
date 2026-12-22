@@ -12,6 +12,10 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Chłopiec i balon są rysowani bez mgły, balon jest trochę większy, a zielone wyjście ciemniejsze.** Dlaczego: z progu (14 m) mgła zabierała im ponad połowę koloru i zieleń wygrywała. Jak cofnąć: `fog: false` przy balonie w `src/dolls.js`, `exit` w `T.baked`, znak `exit` w `src/textures.js`.
 
+**„Też to słyszysz?” rusza już 12 m od wrót i tylko, gdy są zamknięte.** Dlaczego: muzyka ma dobiegać zza zamkniętych wrót, a gracz idący za zadaniami podchodził do nich dopiero po ich otwarciu. Jak cofnąć: wyzwalacz sceny `hear` w `src/content/scenes.js`.
+
+**W radiu o 23:39 jest „dwieście trzy”, a na kamerze data 14.01.2000.** Dlaczego: pokoju 214 nie ma w hotelu, a akcja dzieje się ok. 14.01.2000 [ustalone]. Jak cofnąć: `room214` i `date` w `src/content/pl.js`.
+
 ## 22.12.2026 (v0.8 cz. 3: wygląd)
 
 **Światło nieruchome (księżyc, zielone wyjście, monitor w bazie) jest policzone raz przy starcie i zapisane w ścianach.** Dlaczego: prawdziwe światła kosztują telefon w każdej klatce, a to nie kosztuje nic; start gry wydłuża się o ułamek sekundy. Jak cofnąć: `T.baked` w `src/tuning.js` (0 = bez tego światła), lista świateł w `src/light.js`.

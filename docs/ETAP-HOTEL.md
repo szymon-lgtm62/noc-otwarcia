@@ -1,6 +1,6 @@
 # Etap v0.8 „Nowy hotel” (wariant C): plan
 
-Stan: **wszystkie trzy części wykonane 22.12.2026**, cz. 2 i 3 na gałęzi `etap-v0.8`, jeszcze niescalone. Co wyszło inaczej niż w planie: rozdz. n) i o). Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
+Stan: **wszystkie trzy części wykonane 22.12.2026**, poprawki i scalenie do `main` (tag `v0.8`) tego samego dnia. Co wyszło inaczej niż w planie: rozdz. n) i o). Źródła: `SCENARIUSZ-ROBOCZY.md`, `hotel-projekt-C/PLAN-HOTELU-C.md`, `HOTEL.md`, `SCENY.md`, `STRACH.md`, `DO-DECYZJI.md` nr 24 i 32–35.
 
 **Cel:** gracz chodzi po całym Hotelu X (piwnica, parter, piętro 1, piętro 2, strych) po prawdziwych schodach, od wejścia widzi wielkie wrota sali balowej, a strzałka prowadzi go także między piętrami.
 

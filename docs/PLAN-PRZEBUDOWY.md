@@ -71,12 +71,12 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - Ekipa: 3 proste modele z daleka, chodzenie do punktu i za graczem, role; skład 1–2–3 na stałe (wybór ekipy dopiero w prologu).
 - **Gotowe, gdy:** w teście na obecnym parterze gracz dostaje zadanie, strzałka prowadzi go do celu z każdego miejsca, ekipa dochodzi do wskazanych punktów, wiadomość przez radio da się odsłuchać i odpowiedzieć wyborem; check: strzałka wskazuje cel, NPC dochodzi do punktu, odpowiedź radiowa ustawia flagę.
 
-#### v0.8 · Nowy hotel (wariant C): piętra, schody, wielkie wrota
+#### v0.8 ✓ · Nowy hotel (wariant C): piętra, schody, wielkie wrota (tag `v0.8`, 22.12.2026)
 > Szczegółowy plan: **`ETAP-HOTEL.md`**. Układ: `HOTEL.md`, źródło: `hotel-projekt-C/PLAN-HOTELU-C.md`. [ustalone] są wrota sali na wprost wejścia, reszta układu to [propozycja] (`DO-DECYZJI.md` nr 32–35).
 
 - **Cz. 1, dokumenty** ✓ (22.12.2026).
-- **Cz. 2, szara bryła** ✓ (22.12.2026, gałąź `etap-v0.8`)**:** mapy `cellar.txt`, `ground.txt` (nowy), `floor1.txt`, `floor2.txt`, `attic.txt` z `hotel-projekt-C/mapy/`; nowa legenda w `MAPY.md`; wysokość podłogi, schody główne i pionowa klatka; hol na 3 kondygnacje, sala na 2; wrota szerokie na 5 m otwierane flagą; zapis z piętrem; ekipa chodzi po schodach; strzałka „w górę / w dół”. Winda stoi (jazda w scenie 22).
-- **Cz. 3, wygląd Hotelu X** ✓ (22.12.2026, gałąź `etap-v0.8`)**:** złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony, sadza, taśmy policyjne, kolory pięter (drugi atlas); porównanie z `hotel-projekt-C/widoki/`.
+- **Cz. 2, szara bryła** ✓ (22.12.2026)**:** mapy `cellar.txt`, `ground.txt` (nowy), `floor1.txt`, `floor2.txt`, `attic.txt` z `hotel-projekt-C/mapy/`; nowa legenda w `MAPY.md`; wysokość podłogi, schody główne i pionowa klatka; hol na 3 kondygnacje, sala na 2; wrota szerokie na 5 m otwierane flagą; zapis z piętrem; ekipa chodzi po schodach; strzałka „w górę / w dół”. Winda stoi (jazda w scenie 22).
+- **Cz. 3, wygląd Hotelu X** ✓ (22.12.2026)**:** złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony, sadza, taśmy policyjne, kolory pięter (drugi atlas); porównanie z `hotel-projekt-C/widoki/`.
 - Rysowanie tylko pięter, które naprawdę widać.
 - **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty z miejsc `widoki/01`–`05` i `08`–`10`; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
 

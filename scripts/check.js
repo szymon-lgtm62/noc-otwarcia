@@ -745,7 +745,7 @@ suite('desktop', async () => {
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
     const k = await desk.evaluate(() => ({ scene: window.__game.scene, heard: window.__game.sceneFlags.heard }));
-    await desk.evaluate(() => { const G = window.__game; G.tick(10); G.teleport(36.8, 35.5, -Math.PI / 2); G.tick(0.1); });
+    await desk.evaluate(() => { const G = window.__game; G.tick(10); G.drain(); G.teleport(36.8, 35.5, -Math.PI / 2); G.tick(0.1); }); // drain: ✋ waits while the crew talks on the radio
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-07-hand.png', animations: 'disabled' });
     await desk.keyboard.press('KeyE');
