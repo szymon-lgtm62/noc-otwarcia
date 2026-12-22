@@ -347,6 +347,33 @@ export function createAudio(camera, scene) {
     o.stop(t + 0.45);
   }
 
+  // The tape running back or forward: a fluttering hiss, on while the button is held
+  let reel = null;
+  function tape(on) {
+    if (!reel) {
+      if (!on) return;
+      const n = noise(), wow = osc('square', 17), depth = gain(0.05);
+      reel = gain(0);
+      chain(wow, depth);
+      const flutter = gain(0.06);
+      depth.connect(flutter.gain);
+      chain(n, filter('bandpass', 2600, 1.5), flutter, reel, out);
+      n.start(); wow.start();
+    }
+    reel.gain.setTargetAtTime(on ? 1 : 0, now(), 0.03);
+  }
+  // A door that creaks where somebody holds a radio
+  function radioCreak() {
+    const t = now(), o = osc('sawtooth', 34), bp = filter('bandpass', 700, 6), g = gain(0);
+    ramp(o.frequency, 19, t + 1.7);
+    ramp(bp.frequency, 1150, t + 1.7);
+    env(g, t, 0.3, 0.5, 1.6);
+    chain(o, bp, g, radioBus);
+    o.start(t);
+    o.stop(t + 2);
+    radioCrackle(0.4);
+  }
+
   function beep(times = 1, freq = 1900) {
     for (let i = 0; i < times; i++) {
       const t = now() + i * 0.12, o = osc('sine', freq), g = gain(0);
@@ -395,7 +422,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, radioCrackle, radioVoice, radioStop,
+    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

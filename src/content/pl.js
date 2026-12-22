@@ -59,6 +59,8 @@ export const PL = {
     cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA' },
     dates: ['14.01.2000', '15.01.2000'], // before and after midnight
     off: 'BRAK SYGNAŁU', dead: 'BRAK OBRAZU',
+    live: '● TERAZ', play: '▶ NAGRANIE', back: '◀◀ COFANIE', forward: '▶▶ DALEJ', now: 'TERAZ',
+    rewind: 'Cofnij', ahead: 'Do przodu', // read aloud by phones, for the ◀◀ ▶▶ buttons
   },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },

@@ -11,3 +11,16 @@ export const CAMS = {
   k4: { at: [1.35, -1, 34.55], to: [9.4, -2.6, 28.4], fov: 72, f: 0, sees: [0], lamp: 34, dark: 1.6, gain: 1.35 },
   k2_attic: { at: [2, 8.9, 36], to: [18, 7.6, 32], fov: 60, f: 4, sees: [4], lamp: 26, dark: 2.5, gain: 1.35 }, // K2 from scene 23 (flag k2_attic)
 };
+
+// What the monitor shows when the tape is rewound. A clip = a short list of changes in time, drawn anew in front of one camera;
+// nothing is filmed and nothing really moves. A scene puts it on the tape with { clip: 'name' } (the moment it happens).
+//   cam: which camera; seconds: how long it lasts
+//   gates / room101 (any door): [second, how far open: 0 shut … 1 wide open], in between it moves evenly
+//   baza / piwnica / pietro (the crew), doll: [second, x, z] places on the map, in between they walk; [second] alone = not there
+// Before the first line everything looks as in the first line; after the clip as it really is.
+// The crew is on a rewound picture only where a clip says so.
+export const CLIPS = {
+  pietro_comes: { cam: 'k3', seconds: 9, pietro: [[0, 13.5, 33], [6, 7.5, 33.5]] },                        // scene 4
+  kids_door: { cam: 'k3', seconds: 9, room101: [[0, 0], [1, 0], [5.3, 0.35]], pietro: [[0, 7.5, 33.5]] },  // scene 5
+  gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },                                 // scene 13
+};

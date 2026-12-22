@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
-import { CAMS } from './content/cameras.js';
-import { GROUND } from './legend.js';
+import { CAMS, CLIPS } from './content/cameras.js';
+import { FLOORS, GROUND } from './legend.js';
 import { night } from './clock.js';
 
 // The monitor of the four cameras in the base (docs/ETAP-MONITOR.md). Its state is kept in the flags of the scenes:
@@ -12,35 +12,47 @@ import { night } from './clock.js';
 // Each camera is drawn once a second, one at a time, and only while the player is in the base.
 // The four pictures are on the screen in the room; sitting down in front of it (✋) shows them on the whole phone: tap a field to
 // enlarge it, tap again for all four. The hotel is not drawn meanwhile, but the night goes on: radio, scenes and pause work.
+// ◀◀ held rewinds the whole monitor, let go it plays from there. Nothing is filmed: what was different then is in the clips that
+// scenes put on the tape (CLIPS in content/cameras.js); a rewound picture is drawn anew with them, then all is put back.
+// For the triggers of scenes: flags sees_k1 … sees_k4 (the camera is in view right now) and seen_<clip> (watched to its end).
 export const FIELDS = ['k1', 'k2', 'k3', 'k4']; // left to right, top to bottom
 
 const SCREEN = `
 uniform sampler2D map;
 uniform vec4 field, state;
-uniform float time;
+uniform float time, tape; // tape: 0 live, 1 playing, 2 winding forward, -2 back
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
-  vec2 uv = field.xy + vUv * field.zw, side = step(0.5, uv), px = 0.5 / vec2(${T.monitor.width * 2}.0, ${T.monitor.height * 2}.0);
+  vec2 uv = field.xy + vUv * field.zw, px = 0.5 / vec2(${T.monitor.width * 2}.0, ${T.monitor.height * 2}.0);
+  float line = floor(vUv.y * 120.0), bar = 0.0;
+  if (tape != 0.0) { // torn lines, and bars of noise rolling over the picture while it winds
+    float fast = step(1.5, abs(tape)), roll = fract(vUv.y * 2.5 + time * 1.7 * sign(tape));
+    bar = mix(smoothstep(0.94, 0.97, 1.0 - vUv.y) * 0.8, smoothstep(0.7, 0.78, roll) * smoothstep(1.0, 0.92, roll), fast);
+    uv.x += (hash(vec2(line, floor(time * 20.0))) - 0.5) * (0.004 + 0.012 * fast + 0.05 * bar) * field.z;
+    uv = clamp(uv, field.xy + px, field.xy + field.zw - px);
+  }
+  vec2 side = step(0.5, uv);
   float s = side.y > 0.5 ? (side.x > 0.5 ? state.y : state.x) : (side.x > 0.5 ? state.w : state.z);
   vec3 c = texture2D(map, clamp(uv, side * 0.5 + px, side * 0.5 + 0.5 - px)).rgb;
   float n = hash(floor(uv / px * 0.5) + fract(time * 7.1) * 91.0);
   if (s < 0.5) c = vec3(0.05, 0.08, 0.3) + n * 0.03;   // no signal: an empty blue field
   else if (s > 2.5) c = vec3(0.015) + n * 0.02;        // dead: black
-  else if (s > 1.5) c = mix(c * 0.4, vec3(n), 0.55 + 0.25 * hash(vec2(floor(uv.y * 60.0), floor(time * 12.0)))); // snow: hardly anything through the noise
+  else if (s > 1.5) c = mix(c * 0.4, vec3(n), 0.42 + 0.25 * hash(vec2(floor(uv.y * 60.0), floor(time * 12.0)))); // snow: hardly anything through the noise
+  c = mix(c, vec3(n * 0.8 + 0.1), bar * 0.8);
   if (field.z > 0.9) c *= step(0.004, min(abs(uv.x - 0.5), abs(uv.y - 0.5))); // black lines between the four
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
 }`;
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
-export function createMonitor({ scene, level, player, ambient, audio, film, vhs, flags, zoneOf, onSit }) {
+export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit }) {
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
   const wall = new THREE.WebGLRenderTarget(M.width * 2, M.height * 2, { depthBuffer: false }); // the four pictures
   const eye = new THREE.PerspectiveCamera(60, M.width / M.height, 0.05, 40), shots = [0, 0, 0, 0];
   let turn = 0, wait = 0, fresh = 4; // fresh = pictures to draw at once, one a frame (you have just come in)
 
   // ---------- the screens in the room, and the big one in front of the player (one more scene with nothing else in it) ----------
-  const shared = { map: { value: wall.texture }, state: { value: new THREE.Vector4() }, time: { value: 0 } };
+  const shared = { map: { value: wall.texture }, state: { value: new THREE.Vector4() }, time: { value: 0 }, tape: { value: 0 } };
   const picture = (w = 1, h = 1) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SCREEN, uniforms: { ...shared, field: { value: new THREE.Vector4(0, 0, 1, 1) } } }));
   const { monitor: big, terminal: small } = level.screens, hang = (mesh, s) => { mesh.position.set(s.x, s.y, s.z); mesh.rotation.y = Math.PI; level.groups[GROUND].add(mesh); return mesh; };
   const tube = hang(picture(big.w, big.h), big), cell = level.terminal, letters = new THREE.PlaneGeometry(small.w, small.h), uv = letters.attributes.uv;
@@ -51,24 +63,42 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
 
   // ---------- on the phone: the frame, captions, buttons (index.html: #monitor) ----------
   const L = PL.monitor, el = document.getElementById('monitor');
-  el.innerHTML = `<div class="glass">${FIELDS.map((_, i) => `<div class="f f${i}"><b></b><i></i><u></u></div>`).join('')}</div><button class="up">${L.up}</button>`;
-  const glass = el.querySelector('.glass'), fields = [...el.querySelectorAll('.f')];
+  el.innerHTML = `<div class="glass">${FIELDS.map((_, i) => `<div class="f f${i}"><b></b><i></i><u></u></div>`).join('')}<em></em></div><button class="up">${L.up}</button>
+    <button class="w back" aria-label="${L.rewind}">◀◀</button><button class="w ahead" aria-label="${L.ahead}">▶▶</button><button class="now">${L.now}</button>`;
+  const glass = el.querySelector('.glass'), fields = [...el.querySelectorAll('.f')], tag = el.querySelector('em'), toNow = el.querySelector('.now');
   let sitting = false, one = -1, heard = '', words = ''; // one = the enlarged field, -1 = all four
   // like every button of the game: counts when the finger is lifted on it (no click comes while another finger is down)
   const on = (e, sel) => { const b = e.target.closest?.(sel); return b && document.elementFromPoint(e.clientX, e.clientY)?.closest(sel) === b ? b : null; };
   el.addEventListener('pointerup', (e) => {
+    if (e.pointerId === finger) return release(e);
     if (on(e, '.up')) return api.stand();
+    if (on(e, '.now')) { back = 0; fresh = 4; return press(0); }
     const f = on(e, '.f');
     if (f) api.enlarge(fields.indexOf(f));
   });
+  // ◀◀ ▶▶ work while they are held, with any finger (the others may use the radio meanwhile)
+  let finger = null;
+  const release = (e) => { if (e.pointerId === finger) { finger = null; press(0); } };
+  el.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest?.('.w');
+    if (!b || finger !== null) return;
+    finger = e.pointerId;
+    try { b.setPointerCapture(e.pointerId); } catch {}
+    press(b.classList.contains('back') ? -1 : 1);
+  });
+  for (const k of ['pointercancel', 'lostpointercapture']) el.addEventListener(k, release);
+  addEventListener('blur', () => { finger = null; press(0); });
   function captions() {
-    const clock = `${night.time >= 86400 ? L.dates[1] : L.dates[0]} ${String(Math.floor((night.time / 3600) % 24)).padStart(2, '0')}:${String(Math.floor((night.time / 60) % 60)).padStart(2, '0')}`;
-    const key = [clock, one, ...FIELDS.map((k) => flags[k])].join();
+    const t = night.time - back * T.night.speed, clock = `${t >= 86400 ? L.dates[1] : L.dates[0]} ${String(Math.floor((t / 3600) % 24)).padStart(2, '0')}:${String(Math.floor((t / 60) % 60)).padStart(2, '0')}`;
+    const mode = wind ? (wind < 0 ? 'back' : 'forward') : back ? 'play' : 'live', key = [clock, one, mode, ...FIELDS.map((k) => flags[k])].join();
     if (key === words) return;
     words = key;
+    tag.textContent = L[mode];
+    tag.className = mode;
+    toNow.hidden = !back;
     fields.forEach((f, i) => {
       const [name, state, time] = f.children, s = flags[FIELDS[i]];
-      name.textContent = L.cams[FIELDS[i]];
+      name.textContent = L.cams[placeOf(i)];
       state.textContent = s === 'dead' ? L.dead : s ? '' : L.off;
       time.textContent = s ? clock : '';
       f.hidden = one >= 0 && one !== i;
@@ -77,14 +107,59 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
   }
 
   const inBase = () => zoneOf(player.state) === BASE;
-  const placeOf = (i) => CAMS[FIELDS[i]];
+  const placeOf = (i) => FIELDS[i];
+
+  // ---------- the tape: seconds of play since the start of the night; back = how far it is rewound, 0 = now ----------
+  let time = 0, since = null, tape = [], back = 0, wind = 0, held = 0; // wind: -1 back, 1 forward; held = seconds the button is down
+  const furthest = () => Math.min(time - (since ?? time), Math.max(M.back, ...tape.map((c) => time - c.at + M.lead)));
+  function press(dir) { if (dir === wind) return; wind = dir; held = 0; audio.tape(!!dir); if (dir) step(-dir * M.step); else fresh = 4; }
+  function step(d) {
+    const was = back;
+    back = Math.max(0, Math.min(furthest(), back + d));
+    if (d > 0) for (const c of tape) { // back past something that happened: stop just before it
+      const stop = Math.min(furthest(), time - c.at + M.lead);
+      if (was < stop - 0.5 && back >= stop) { back = stop; return press(0); }
+    }
+    if (!back && was) press(0);
+  }
+  // what the clips say about a thing at this moment of the tape: the first one of this camera that is not over yet
+  function past(cam, what) {
+    const at = time - back, c = tape.filter((c) => CLIPS[c.id].cam === cam && CLIPS[c.id][what] && at < c.at + CLIPS[c.id].seconds).sort((a, b) => a.at - b.at)[0];
+    if (!c) return undefined;
+    const keys = CLIPS[c.id][what], s = Math.max(keys[0][0], at - c.at);
+    let i = 0;
+    while (keys[i + 1]?.[0] <= s) i++;
+    const a = keys[i], b = keys[i + 1];
+    if (!b || b.length !== a.length) return { v: a.slice(1) };
+    return { v: a.slice(1).map((v, k) => v + ((b[k + 1] - v) * (s - a[0])) / (b[0] - a[0])), to: b.slice(1), from: a.slice(1) };
+  }
+  // Put the hotel as it was in front of this camera (only its looks: nothing really moves)
+  function rewound(cam) {
+    const c = CAMS[cam], who = {}, doll = past(cam, 'doll');
+    const place = (p) => { // someone at a spot: turned the way they walk, or to the camera
+      if (!p?.v.length) return null;
+      const [x, z] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
+      return { x, z, f: c.f, y: FLOORS[c.f].y, yaw: Math.atan2(-dx, -dz) };
+    };
+    for (const role in T.crew.people) {
+      const p = past(cam, role), real = crew.list.find((q) => q.role === role);
+      const listed = tape.some((q) => CLIPS[q.id].cam === cam && CLIPS[q.id][role]); // after the last clip with them: where they are now
+      who[role] = p ? place(p) : listed && real.visible ? real : null;
+    }
+    crew.pose(who);
+    if (doll) dolls.pose(place(doll));
+    for (const d of Object.values(level.doors)) { const p = past(cam, d.id); if (p) level.pose(d.id, p.v[0] * d.swing); }
+  }
 
   // One picture. The player's flashlight becomes the lamp of the camera (light without shadows goes through walls),
   // the floors it sees are switched on; then everything is as it was, whatever happens.
   function shoot(i, t) {
-    const c = placeOf(i), L = player.light, P = L.position.clone(), aim = L.target.position.clone(), fog = scene.fog, density = fog?.density;
+    const cam = placeOf(i), c = CAMS[cam], L = player.light, P = L.position.clone(), aim = L.target.position.clone(), fog = scene.fog, density = fog?.density;
     const { intensity, distance, angle, penumbra, decay } = L, light = ambient.intensity;
+    const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
+      if (back) rewound(cam);
+      crew.lit(c.color ? 0 : M.people);
       eye.position.set(...c.at); eye.lookAt(...c.to); eye.fov = c.fov; eye.updateProjectionMatrix();
       Object.assign(L, M.lamp, { intensity: c.lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...c.to); // brightness only: switching the light off would rebuild every shader
       ambient.intensity = T.ambient.intensity * c.dark;
@@ -93,6 +168,8 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
       film(scene, eye, wall, [(i % 2) * M.width, i < 2 ? M.height : 0], t, { nv: c.color ? 0 : 1, gamma: c.gain });
       shots[i]++;
     } finally {
+      if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); crew.pose(); dolls.pose(); }
+      crew.lit(0);
       Object.assign(L, { intensity, distance, angle, penumbra, decay }); L.position.copy(P); L.target.position.copy(aim);
       ambient.intensity = light;
       if (fog) fog.density = density;
@@ -104,6 +181,11 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
     shots, wall, room, view,
     get sitting() { return sitting; },
     get one() { return one; },
+    get back() { return back; },
+    get tape() { return tape.map((c) => ({ ...c })); },
+    // something happens in front of a camera right now: remember it on the tape
+    record(id) { if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
+    wind: press,
     sit() {
       sitting = true; one = -1; fresh = 4; words = '';
       el.hidden = false;
@@ -113,7 +195,7 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
       onSit?.();
     },
     stand() {
-      sitting = false; one = -1;
+      sitting = false; one = -1; back = 0; press(0);
       el.hidden = true;
       document.body.classList.remove('sitting');
       vhs.vignette.value = 1.2;
@@ -124,15 +206,31 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
       if (!sitting) return false;
       const n = /^Digit([1-4])$/.exec(code)?.[1];
       if (n) { if (down) api.enlarge(n - 1); return true; }
+      if (code === 'ArrowLeft' || code === 'ArrowRight') { press(down ? (code === 'ArrowLeft' ? -1 : 1) : 0); return true; }
       if (code === 'Escape' || code === 'KeyE') { if (down) api.stand(); return true; }
       return false;
     },
-    load() { api.stand(); heard = null; api.update(0); },
+    // Saving: the clock of the tape and what is on it (the cameras are flags); a cassette without it starts with an empty tape
+    save: () => ({ time, since, tape: api.tape }),
+    load(d) {
+      ({ time, since, tape } = { time: 0, since: null, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
+      tape = tape.filter((c) => CLIPS[c.id]);
+      api.stand(); heard = null; api.update(0);
+    },
     update(dt) {
       wait += dt;
+      time += dt;
+      if (flags.monitor_on) since ??= time;
+      if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
+      for (const c of tape) { // watched, also live: most of it, up to its end
+        const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(k.cam);
+        if (!sitting || wind || at < 0 || at > k.seconds || !(one < 0 || one === i) || flags[k.cam] !== 'live') continue;
+        if ((c.watched += dt) > k.seconds / 2 && at > k.seconds - 0.5) flags['seen_' + c.id] = true;
+      }
+      shared.tape.value = wind ? wind * 2 : back ? 1 : 0;
       FIELDS.forEach((k, i) => {
         shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k])));
-        const seen = sitting && flags[k] === 'live' && (one < 0 || one === i);
+        const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });
       green.visible = !!flags.computer;
@@ -157,7 +255,7 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
       if (!flags.monitor_on || !inBase()) { fresh = 4; return; }
       if (fresh) fresh--; else if (wait < M.every / 4) return;
       wait %= M.every / 4;
-      const i = turn++ % 4;
+      const i = wind && one >= 0 ? one : turn++ % 4; // winding: only the enlarged one, four times as often
       if (['live', 'snow'].includes(flags[FIELDS[i]])) shoot(i, t);
     },
   };

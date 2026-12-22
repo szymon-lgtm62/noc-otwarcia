@@ -16,6 +16,7 @@ export const SOUNDS = {
   scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, y: p.y, z: p.z + 0.8 }, { x: p.x + 1.5, y: p.y, z: p.z + 0.8 }, 4),
   bell: (audio, p) => audio.bell(p),
   knock: (audio, p) => audio.knock(p),
+  creak: (audio) => audio.radioCreak(), // a door, heard over the radio
 };
 
 export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, checkpoint }) {
@@ -65,6 +66,8 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
         crew.walk(st.walk, st.to, st.from, st.wait ? () => current === sc && run() : null);
         if (st.wait) return;
       }
+      if (st.wave) crew.wave(st.wave, st.at, st.seconds);
+      if (st.clip) desk()?.record(st.clip);
       if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }

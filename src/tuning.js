@@ -79,7 +79,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, speed: 1.5, slam: 9, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door, room 101 opening by itself; push = how close (m) you push a door ajar open
+  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 9, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -118,9 +118,10 @@ export const T = {
     width: 160, height: 120, // pixels of one camera picture
     every: 1,             // seconds between two pictures of the same camera
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
+    people: 0.09,         // how much people stand out in it
     lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
     wind: 6,              // ◀ / ▶ held: seconds of the tape per second, faster the longer you hold
-    windEvery: 0.25,      // …and seconds between pictures of an enlarged camera meanwhile
+    step: 2,              // seconds a single tap moves it
     back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
     lead: 3,              // rewinding stops this many seconds before a recorded event
   },

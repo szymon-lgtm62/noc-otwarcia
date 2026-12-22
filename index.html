@@ -87,6 +87,13 @@
     #monitor .one .f u { right: 16px; bottom: 12px; }
     #monitor button { position: absolute; width: 106px; height: 52px; padding: 0; background: #000a; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: bold 15px monospace; touch-action: none; -webkit-tap-highlight-color: transparent; }
     #monitor .up { left: var(--l); top: max(10px, env(safe-area-inset-top)); }
+    #monitor .w { right: calc(var(--r) + 56px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; font-size: 17px; }
+    #monitor .ahead { right: var(--r); }
+    #monitor .w:active { background: #e8c07055; border-color: #e8c070; }
+    #monitor .now { right: var(--r); bottom: max(12px, env(safe-area-inset-bottom)); width: 108px; }
+    #monitor em { position: absolute; right: 12px; top: 9px; font-style: normal; text-shadow: 1px 1px 0 #000, 0 0 3px #000; pointer-events: none; }
+    #monitor .one em { right: 16px; top: 12px; font-size: 15px; }
+    #monitor em.back, #monitor em.forward, #monitor em.play { color: #ffd27a; }
     .sitting #guide, .sitting #guide-way, .sitting #hint { display: none; }
     .sitting #task { left: max(10px, env(safe-area-inset-left)); top: 74px; transform: none; width: 106px; padding: 5px 6px; font-size: 12px; text-align: left; }
     .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }

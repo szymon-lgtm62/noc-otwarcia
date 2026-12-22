@@ -67,7 +67,7 @@ sights = createSights({ level, camera, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
-const monitor = createMonitor({ scene, level, player, ambient, audio, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
+const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
   onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
 sights.onSeen = () => { radio.say('firstLook'); autosave(); };
 
@@ -85,7 +85,7 @@ const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
+  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
@@ -98,7 +98,7 @@ function restore(d) {
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
-  monitor.load();
+  monitor.load(d.monitor);
   vhs.disturbance.value = 0.6; // the tape settles
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
@@ -256,6 +256,8 @@ function update(dt, inp) {
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
   level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
+  const kids = level.doors.room101, at = player.state;
+  if (kids?.open && kids.want !== true && at.f === kids.f && Math.hypot(at.x - kids.x, at.z - kids.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
