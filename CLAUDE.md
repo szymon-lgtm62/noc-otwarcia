@@ -56,8 +56,10 @@ src/
   debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
-  level.js         # budowanie poziomu z mapy tekstowej, scalanie geometrii
-  levels/*.txt     # mapy pięter (ASCII), łatwe do edycji przez Szymona
+  map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
+  level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać
+  legend.js        # znaki na mapach i piętra (opis: docs/MAPY.md)
+  levels/*.txt     # mapy 5 pięter (ASCII), łatwe do edycji przez Szymona
   scenes.js        # scenki z wyborami, flagi (dane w content/scenes.js)
   monitor.js       # 4 kamery statyczne, monitor 2×2, przewijanie
   crew.js          # ekipa: role, chodzenie, znikanie

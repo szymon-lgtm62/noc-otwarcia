@@ -2,6 +2,14 @@
 
 ## [v0.8, w trakcie]
 - Cz. 1 (2026-12-22), tylko dokumenty: hotel w wariancie C z wielkimi wrotami sali na wprost wejścia, sceny dopasowane do nowego układu, plan zmian w kodzie (`docs/ETAP-HOTEL.md`). Gra bez zmian.
+- Cz. 2 (2026-12-22), „szara bryła”, gałąź `etap-v0.8`:
+  - Cały hotel do przejścia: piwnica, parter, piętro 1, piętro 2, strych, bunkier. Schody główne w holu i klatka służbowa od piwnicy po strych, barierki przy pustkach, scena w sali.
+  - Wielkie wrota sali na wprost wejścia; wrota, balkon, szafa i drzwi główne chodzą na flagi. Drzwi główne nie zatrzaskują się po wejściu. Winda zamknięta.
+  - Ekipa chodzi po schodach (Tomek schodzi z galerii). Strzałka prowadzi do najbliższych schodów z napisem „w górę” / „w dół”; ma nowy kształt, bo równy trójkąt obrócony o 30° wyglądał, jakby pokazywał w drugą stronę.
+  - Akt I i demo w nowych miejscach (bar w jadalni, ujęcie „baza” zamiast plakatu).
+  - Zapis w wersji 5 pamięta piętro; starsze kasety zaczynają w holu nowego hotelu.
+  - Rysowane jest tylko to, co widać. Panel debug: wybór piętra, drzwi.
+  - Testy: `check-map.js` bez przeglądarki (2 s), `check.js` w częściach naraz.
 
 ## [v0.7] 2026-12-22: Krótkofalówka, zadania, prowadzenie, ekipa
 - Krótkofalówka przy pasku: sygnał i migający 📻, „▶ Posłuchaj” / „🎙 Odpowiedz”, odpowiedzi zmieniają dalszy ciąg, ważne wiadomości odzywają się same. Jedna kolejka kwestii: nigdy nie mówią dwie osoby naraz.

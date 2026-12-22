@@ -37,7 +37,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.7 Krótkofalówka, zadania, prowadzenie, ekipa (tag v0.7, 22.12.2026; plan: `ETAP-RADIO-ZADANIA.md`):** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
 - [ ] **v0.8 Nowy hotel, wariant C** (plan: `ETAP-HOTEL.md`; układ: `HOTEL.md`):
   - [x] cz. 1 **Dokumenty** (22.12.2026): układ, sceny, decyzje, plan zmian w kodzie.
-  - [ ] cz. 2 **Szara bryła:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
+  - [x] cz. 2 **Szara bryła** (22.12.2026, gałąź `etap-v0.8`, niescalona)**:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
   - [ ] cz. 3 **Wygląd Hotelu X:** złoto, zasłony, sadza, taśmy, kolory pięter, meble; porównanie z `hotel-projekt-C/widoki/`; tag v0.8.
 - [ ] **v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
 - [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.

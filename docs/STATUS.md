@@ -1,6 +1,30 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag `v0.7`): krótkofalówka 2.0, zadania i prowadzenie, ekipa i demo. **v0.8 cz. 1 (dokumenty nowego hotelu) gotowa, kod gry bez zmian.** Następny krok: v0.8 cz. 2 „szara bryła” według `ETAP-HOTEL.md`.
+Ostatnia aktualizacja: 22.12.2026. **v0.8 cz. 2 „szara bryła” gotowa na gałęzi `etap-v0.8`, wypchnięta, NIESCALONA** (polecenie Szymona). Na stronie gry jest nadal v0.7. Następny krok: v0.8 cz. 3 „wygląd” według `ETAP-HOTEL.md` rozdz. j, na tej samej gałęzi.
+
+## v0.8 cz. 2 „Piętra i schody: szara bryła” (22.12.2026, gałąź `etap-v0.8`)
+- **Cały nowy hotel do przejścia:** piwnica, parter, piętro 1, piętro 2, strych, za szafą tunel i bunkier. Na wprost wejścia wielkie wrota sali między dwoma biegami schodów. Tekstury są stare, bez złota i świateł.
+- **Schody i barierki:** gracz chodzi po prawdziwych schodach, przy pustkach stoją barierki, spaść się nie da. Jedna reguła dla gracza, ekipy i testów (`src/map.js`).
+- **Drzwi na flagi:** `gates` (wrota), `balcony`, `wardrobe` (szafa), `front` (główne). Wrota otwierają się po wejściu do bazy, balkon po wejściu do sali, szafa tylko z panelu debug. Główne stoją otworem i się nie zatrzaskują. Winda zamknięta.
+- **Prowadzenie:** gdy cel jest na innym piętrze, strzałka pokazuje najbliższe schody i pisze „w górę” albo „w dół”. Ekipa chodzi po schodach.
+- **Akt I i demo** przeniesione: recepcja, zegar, bar w jadalni, baza, sala. Da się przejść pieszo samymi zadaniami (test).
+- **Zapis** (wersja 5) pamięta piętro. Stare kasety zaczynają w holu.
+- **Panel debug** (3 stuknięcia w lewy górny róg): lista pięter, mapa piętra (stuknięcie = teleport), pomieszczenia, przyciski drzwi, „jasno”.
+- **Testy:** `npm run check` przechodzi (188 asercji, ok. 80 s), `npm run soak` przechodzi (20 min gry: geometrie 31, tekstury 6, dźwięk 31–36 połączeń, bez wzrostu). Najwyżej 34 wywołania rysowania (klatka na parterze). Niezależny przegląd kodu jeszcze trwał w chwili wypchnięcia.
+
+### Test na telefonie (gałąź nie jest wdrożona, więc przez komputer)
+Na komputerze w folderze gry: `git switch etap-v0.8`, `npm install`, `npm run dev -- --host`. Telefon w tej samej sieci Wi-Fi otwiera adres „Network” z okna terminala.
+1. Nowa taśma. Drzwi za tobą zostają otwarte. Wejdź do holu, na wprost są wrota, po bokach schody.
+2. Wejdź schodami głównymi na piętro 2, potem klatką służbową (z holu w lewo) z piwnicy na strych. Czy obraz nie szarpie i nie kręci się w głowie?
+3. Idź za zadaniami do końca: recepcja, zegar, bar w jadalni, baza, sala. Po bazie wrota mają być otwarte.
+4. Na piętrze 2 zamknij kartę, otwórz grę i stuknij „▶ KONTYNUUJ”: to samo miejsce.
+5. Stań w holu przy otwartych wrotach i przeczytaj FPS w panelu debug. Wpisz go do `PLAYTEST.md`.
+
+### Znane problemy cz. 2
+- **Jest bardzo ciemno**, wrót prawie nie widać od progu. To zadanie cz. 3 (pas księżyca, złote krawędzie). Do sprawdzania układu użyj „jasno” w panelu debug.
+- Piętra mają te same kolory, a pokoje, strych i piwnica są puste. Wszystko w cz. 3.
+- Dźwięk z innego piętra jest cichszy, ale nie stłumiony.
+- FPS na prawdziwym telefonie niesprawdzony.
 
 ## v0.8 cz. 1 „Nowy hotel: dokumenty” (22.12.2026, prosto na `main`, bez tagu)
 - Hotel w wariancie C opisany w `HOTEL.md` (układ, kamery, nowe obrazy); stare rzuty oznaczone jako nieaktualne. `SCENY.md`: nowe miejsca i tabela stanów wrót.
@@ -53,9 +77,9 @@ Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag
 5. Gdy coś się wysypie: wejdź do gry, 3 stuknięcia w lewy górny róg → „Dziennik” → „Kopiuj raport” i wklej do `PLAYTEST.md` (instrukcja tamże).
 
 ## Gdzie jesteśmy
-- **Kod:** v0.7 (krótkofalówka, zadania, ekipa), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
+- **Wdrożone:** v0.7 (krótkofalówka, zadania, ekipa): https://szymon-lgtm62.github.io/noc-otwarcia/. **Na gałęzi `etap-v0.8`:** nowy hotel, treść jak w v0.7.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: v0.8 „Nowy hotel” cz. 2** (`ETAP-HOTEL.md`). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
+- **Następny etap: v0.8 „Nowy hotel” cz. 3, wygląd** (`ETAP-HOTEL.md`). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
 
 ## Co zrobiło A2
 - `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
@@ -89,22 +113,22 @@ Uwagi wpisz do `docs/PLAYTEST.md`.
 ```js
 bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', where: 'Gdzie jesteś? Nie widzę cię na żadnej kamerze.' },
 ```
-3. Kto mówi: `ty`, `boss`, `baza`, `pietro`, `piwnica` (imiona w `PL.names`). Nowy punkt na mapie (dla ✋, dźwięku albo „patrz na”) dopisz do `SPOTS` (x = kolumna, z = wiersz w `ground.txt`, plus 0,5).
+3. Kto mówi: `ty`, `boss`, `baza`, `pietro`, `piwnica` (imiona w `PL.names`). Nowy punkt na mapie (dla ✋, dźwięku albo „patrz na”) dopisz do `SPOTS` (x = kolumna, z = wiersz mapy, plus 0,5; `f` = piętro, bez niego parter).
 4. Uruchom `npm run check`: pierwsza linia powie, czego brakuje (tekstu, imienia, punktu, sceny). W grze z `?debug` scenę odpalisz od razu przyciskiem „▶ Scena”.
 
 ## Znane problemy
 - Wszystko sprawdzone tylko w emulacji (także dotyk dwoma palcami); ostateczny test na telefonie.
 - Kwestie scen nie mają jeszcze nagranego głosu (tylko szum radia); krok „akcja” (`do`), `repeat` i wyzwalacz `event` czekają na etap, który ich potrzebuje.
 - Nagrania głosu (gdy powstaną) mają nowe nazwy plików: `<wiadomość>_<klucz>.mp3` (np. `bell_bell.mp3`); `GLOSY.md` jest jeszcze ze starą ekipą v0.4.
-- Strzałki nie ma, gdy cel jest w kadrze, ale za ścianą (decyzja niżej). Przy podniesionej kamerze prawa strzałka może lekko zachodzić na REC / NV (przyciski działają).
+- Strzałki nie ma, gdy cel jest w kadrze, ale za ścianą (decyzja niżej).
 - Ręczna kamera zostaje tymczasowo (decyzja do potwierdzenia, `DECYZJE.md`).
-- Lalki to zastępniki; treść to wciąż stara fabuła parteru (plakat „Cyrk Nocy”, 23:40).
+- Lalki to zastępniki; treść to wciąż stara fabuła (ujęcia, 23:40).
 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
-- **v0.8:** cztery pytania o hotel, najlepiej przed cz. 2: bunkier pod salą, K2 na strych, liczba pokoi, kolor piętra 2 (`DO-DECYZJI.md` nr 32–35).
+- **v0.8:** cztery pytania o hotel, najlepiej przed cz. 3 (cz. 2 zbudowana według ★): bunkier pod salą, K2 na strych, liczba pokoi, kolor piętra 2 (`DO-DECYZJI.md` nr 32–35).
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 cz. 1 dokumenty ✓ → **teraz: v0.8 cz. 2 szara bryła** → v0.8 cz. 3 wygląd → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 cz. 1 dokumenty ✓ → v0.8 cz. 2 szara bryła ✓ (gałąź) → **teraz: v0.8 cz. 3 wygląd**, scalenie i tag → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

@@ -117,4 +117,4 @@ Ze znaczników na mapach, przy chodzie 1,2 m/s: wejście → baza ok. 25 s, baza
 
 ## 5. Mapy
 
-`hotel-projekt-C/mapy/*.txt`: 5 pięter po 59 × 43 znaki, 1 znak = 1 m, te same współrzędne na każdym piętrze. Znaczenie znaków: plan, rozdz. 6. Do gry trafią w etapie v0.8 cz. 2 (`ETAP-HOTEL.md`); do tego czasu gra ma stary parter (`MAPY.md`).
+`hotel-projekt-C/mapy/*.txt`: 5 pięter po 59 × 43 znaki, 1 znak = 1 m, te same współrzędne na każdym piętrze. Znaczenie znaków: plan, rozdz. 6. W grze są od v0.8 cz. 2 jako `src/levels/*.txt`, z dopisanym startem, nazwami pomieszczeń i kilkoma meblami; pięć liter jest innych (`MAPY.md`). Układ pilnuje test.

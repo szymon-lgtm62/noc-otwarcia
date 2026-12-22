@@ -2,6 +2,28 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.8 cz. 2: szara bryła)
+
+**Drzwi główne stoją otworem i nie zatrzaskują się po wejściu** (polecenie Szymona). Wyjść się nie da: za progiem jest namalowana noc. Dlaczego: „Zamknięci” to dopiero scena 10, a ulica przyjdzie z prologiem (v0.13). Jak cofnąć: krok `{ set: { front: false } }` w dowolnej scenie zatrzaskuje drzwi.
+
+**Stare kasety zaczynają na środku holu, twarzą do wrót** (polecenie Szymona). Odpowiedzi, przeczytana księga, ujęcia i godzina zostają. Zadanie, scena w toku i miejsce ekipy znikają, a demo z Tomkiem zaczyna się od nowa, bo dawnego baru nie ma. To samo spotyka kasetę z miejscem poza mapą. Jak cofnąć: krok 4 → 5 w `src/save.js`.
+
+**Do v0.12 wrota otwierają się po wejściu do bazy, a balkon po wejściu do sali.** Szafa ma na razie tylko przycisk w panelu debug. Dlaczego: ta sama reguła co w scenie 13, więc sala jest dostępna w Akcie I, a kod zostanie. Jak cofnąć: sceny `gates_open` i `balcony_open` w `src/content/scenes.js`.
+
+**Ujęcie „baza” zamiast plakatu „Cyrk Nocy”.** Dlaczego: plakatu nie ma w nowym hotelu, a zadanie w bazie prowadzi gracza tam, gdzie otwierają się wrota. Jak cofnąć: lista `LIST` w `src/shots.js`.
+
+**Tomek stoi na galerii piętra 1 i schodzi głównymi schodami.** Pojawia się tylko wtedy, gdy gracz nie patrzy na galerię. Jak cofnąć: punkt `upstairs` i sceny `demo_upstairs`, `demo_meet`.
+
+**Liczenie map jest w osobnym pliku `src/map.js`, bez grafiki.** Dlaczego: gracz, ekipa, strzałka i testy mają jedną regułę podłogi, a test sprawdza ją w 2 sekundy bez przeglądarki. Jak cofnąć: przenieść do `level.js`.
+
+**Do map z projektu dopisane są tylko znaczniki i meble stojące na podłodze** (start, nazwy, bar, stoły, zegar, długi stół, lalki). Ściany, drzwi i schody są takie same; pilnuje tego test. Pięć liter zmienionych, bo były zajęte (`MAPY.md`). Jak cofnąć: skopiować mapy z `hotel-projekt-C/mapy/`.
+
+**Dźwięki z innego piętra są na razie tylko cichsze.** Stłumienie filtrem dopiero, gdy na telefonie kierunek będzie mylił. Jak cofnąć: `place()` w `src/audio.js`.
+
+**Strzałka przy podniesionej kamerze stoi nad kolumną REC / NV.** Dlaczego: przedtem zachodziła na przyciski. Jak cofnąć: `y` w `src/objectives.js`.
+
+**Testy rysują obraz kartą graficzną i idą częściami naraz** (w chmurze nadal programowo). Dlaczego: szybciej i bez przeciążania komputera. Jak cofnąć: `chromium.launch` i `AT_ONCE` w `scripts/check.js`.
+
 ## 22.12.2026 (v0.8 cz. 1: dokumenty nowego hotelu, wariant C)
 
 **Budujemy hotel w wariancie C.** [ustalone] są tylko wielkie wrota sali na wprost wejścia, reszta układu to [propozycja]. Dlaczego: jedna oś (wejście, wrota, chłopiec z balonem) i trzy proste kierunki z holu, więc gracz się nie gubi, a cel strachu ma przed oczami od pierwszej minuty. Jak cofnąć: poprzedni układ jest w historii gita (`HOTEL.md` sprzed 22.12.2026) i na rzutach w `docs/hotel-projekt/`, oznaczonych jako nieaktualne.
