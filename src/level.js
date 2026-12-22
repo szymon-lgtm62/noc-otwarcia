@@ -168,8 +168,8 @@ export function loadLevel(texts, scene) {
   const [floorMap, floorGlow] = atlas.floor.maps;
   const mat = ([m, glow], opts) => withBaked(new THREE.MeshLambertMaterial({ map: m, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: T.moonlight, vertexColors: true, ...opts }));
   const gilded = (opts) => withBaked(new THREE.MeshPhongMaterial({ map: floorMap, specular: 0x7a5420, shininess: 24, vertexColors: true, ...opts })); // gold glints in the flashlight
-  const wallMats = atlas.wall.maps.map((m) => mat(m)), floorMat = mat(atlas.floor.maps), farMat = mat(atlas.floor.maps, {}), goldMat = gilded(), farGoldMat = gilded({});
-  const gateMat = mat(atlas.wall.maps[0], {});
+  const wallMats = atlas.wall.maps.map((m) => mat(m)), floorMat = mat(atlas.floor.maps), farMat = mat(atlas.floor.maps, { fog: false }), goldMat = gilded(), farGoldMat = gilded({ fog: false });
+  const gateMat = mat(atlas.wall.maps[0], { fog: false });
   const mats = [...wallMats, gateMat, floorMat, farMat, goldMat, farGoldMat], shapeMat = { rail: goldMat };
   const bake = createBaker(map), SHINE = Array(3).fill(T.baked.gates);
 

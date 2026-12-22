@@ -1596,6 +1596,35 @@ suite('saves', async () => {
   }
   await noErrors(phone);
 });
+// ---------- v0.8 part 3: the look: gates readable from the front door, their states, cost of the hall ----------
+suite('look', async () => {
+  const phone = await open('phone-look', 844, 390, true);
+  await startGame(phone, true);
+  await nightUnderWay(phone);
+  // average brightness (0–255) of rectangles of the world seen by a level camera at (31.5, 1.6, z) looking north: [x0, y0, x1, y1] at depth zAt
+  const bright = async (z, zAt, rects) => {
+    await phone.evaluate((z) => { const G = window.__game; G.teleport(31.5, z, 0, 0, 1); G.tick(1); G.view({ from: [31.5, 1.6, z], to: [31.5, 1.6, z - 5], fov: 60 }); }, z);
+    await frames(phone);
+    const png = (await phone.screenshot({ animations: 'disabled' })).toString('base64');
+    return phone.evaluate(async ([png, rects, d]) => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + png; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const k = img.height / 2 / Math.tan(Math.PI / 6) / d, X = (x) => Math.round(img.width / 2 + (x - 31.5) * k), Y = (y) => Math.round(img.height / 2 - (y - 1.6) * k);
+      return rects.map(([x0, y0, x1, y1]) => {
+        const p = g.getImageData(X(x0), Y(y1), Math.max(1, X(x1) - X(x0)), Math.max(1, Y(y0) - Y(y1))).data;
+        let s = 0;
+        for (let i = 0; i < p.length; i += 4) s += p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11;
+        return +(s / (p.length / 4)).toFixed(1);
+      });
+    }, [png, rects, z - zAt]);
+  };
+  {
+    const [lintel, leaves, floor] = await bright(39.5, 20, [[29.2, 3.65, 33.8, 4.2], [29.6, 1.6, 33.4, 2.0], [29.2, -0.1, 33.8, 0]]);
+    ok(lintel > 20 && lintel > leaves * 1.6, `the gilded portal of the gates shows from the front door, 20 m away (brightness ${lintel}, the leaves ${leaves}, the floor before them ${floor})`);
+  }
+  await noErrors(phone);
+});
 suite('panel, clock, ending', async () => {
   const phone = await open('phone-panel', 844, 390, true);
   await startGame(phone, true);
