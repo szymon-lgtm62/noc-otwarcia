@@ -16,6 +16,7 @@ import { createScenes } from './scenes.js';
 import { createSights } from './sights.js';
 import { createObjectives } from './objectives.js';
 import { createCrew } from './crew.js';
+import { createMonitor } from './monitor.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
@@ -34,7 +35,7 @@ scene.background = new THREE.Color(T.fog.color);
 scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
 const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
 scene.add(camera); // the audio listener rides on the camera
-const { renderer, vhs, render, warm } = createRenderer(camera);
+const { renderer, vhs, render, film, warm } = createRenderer(camera);
 
 const maps = { cellar, ground, floor1, floor2, attic };
 const level = loadLevel(FLOORS.map((f) => maps[f.id]), scene);
@@ -66,6 +67,7 @@ sights = createSights({ level, camera, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
+const monitor = createMonitor({ scene, level, player, ambient, film, flags: scenes.flags, zoneOf: events.zoneOf });
 sights.onSeen = () => { radio.say('firstLook'); autosave(); };
 
 // May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
@@ -74,7 +76,7 @@ const seesGates = (...looks) => {
   const spots = dolls.spots(...looks), p = player.state;
   return [...GATE_POINTS, ...spots].some((at) => objectives.inView(at) && level.lineOfSight(camera.position, at)) || spots.some((at) => Math.hypot(at.x - p.x, at.z - p.z) < 1.5);
 };
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, radio, sights, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, radio, sights, objectives, crew, monitor, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
@@ -257,6 +259,7 @@ function update(dt, inp) {
   sights.update(dt);
   objectives.update(dt);
   crew.update(dt);
+  monitor.update(dt);
   audio.update(dt);
 
   const p = player.state;
@@ -300,6 +303,7 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
+  try { monitor.draw(t); } catch (e) { logError('monitor', e); }
   level.show(player.state);
   render(scene, t);
   game.rendered++;

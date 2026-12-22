@@ -66,7 +66,7 @@ export const T = {
   // VHS picture
   vhs: {
     base: 0.15,           // noise/colour bleed over the whole picture
-    nvAmbient: 6,         // night vision (the monitor) makes the dark this many times brighter
+    nvAmbient: 6,         // debug pictures in night vision: makes the dark this many times brighter
     brightness: 1,        // default brightness (players calibrate it on the start screen)
   },
 
@@ -79,7 +79,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, speed: 1.5, slam: 9 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door
+  doors: { gates: 0.9, speed: 1.5, slam: 9, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door, room 101 opening by itself; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -112,6 +112,17 @@ export const T = {
     soundFar: 6,          // …only when farther than this many metres
     hintShow: 6,          // seconds the hint stays on screen
     top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
+  },
+  // The monitor in the base (monitor.js; the cameras: content/cameras.js)
+  monitor: {
+    width: 160, height: 120, // pixels of one camera picture
+    every: 1,             // seconds between two pictures of the same camera
+    fog: 0.04,            // the cameras see farther than you (T.fog.density)
+    lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
+    wind: 6,              // ◀ / ▶ held: seconds of the tape per second, faster the longer you hold
+    windEvery: 0.25,      // …and seconds between pictures of an enlarged camera meanwhile
+    back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
+    lead: 3,              // rewinding stops this many seconds before a recorded event
   },
   // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
   crew: {

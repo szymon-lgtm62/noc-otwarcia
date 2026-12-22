@@ -769,13 +769,12 @@ const LIT = {
     g.fillStyle = '#4be080';
     for (const [y, a, b] of [[6, 22, 10], [16, 10, 20], [23, 14, 26], [30, 14, 26], [37, 14, 26], [44, 14, 26], [54, 26, 3]]) { for (let x = 5; x < 5 + a; x += 3) g.fillRect(x, y, 2, 3); for (let x = 5 + a + 4; x < 5 + a + 4 + b; x += 3) g.fillRect(x, y, 2, 3); }
   },
-  monitor(g, w, h, r, glow) { // the big one, four pictures (from v0.9): on, but no signal yet
-    g.fillStyle = glow ? '#0a100e' : '#10181a';
+  glass(g, w, h, r, glow) { // a screen that is off
+    g.fillStyle = glow ? '#000' : '#141a1a';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = glow ? '#1a2a24' : '#26302e';
-    for (let i = 0; i < 260; i++) g.fillRect((r() * w) | 0, (r() * h) | 0, 2, 1);
-    g.fillStyle = '#000';
-    g.fillRect(w / 2 - 1, 0, 2, h); g.fillRect(0, h / 2 - 1, w, 2);
+    if (glow) return;
+    g.fillStyle = '#2a3332';
+    g.beginPath(); g.moveTo(w * 0.1, h * 0.1); g.lineTo(w * 0.45, h * 0.1); g.lineTo(w * 0.15, h * 0.7); g.fill(); // a pale reflection
   },
 };
 

@@ -9,7 +9,7 @@ const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = `
 uniform sampler2D tScene;
 uniform vec2 res;
-uniform float time, strength, disturbance, nv, gamma;
+uniform float time, strength, disturbance, nv, gamma, vignette;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -33,7 +33,7 @@ void main() {
   c += band * (0.03 + 0.1 * d);
   c *= 0.92 + 0.08 * mod(gl_FragCoord.y, 2.0);           // scanlines
   vec2 q = vUv - 0.5;
-  c *= 1.0 - dot(q, q) * 1.2;                            // vignette
+  c *= 1.0 - dot(q, q) * vignette;
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -49,11 +49,12 @@ export function createRenderer(camera) {
 
   const target = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   target.texture.colorSpace = THREE.SRGBColorSpace; // 8-bit sRGB storage: no banding in the dark
-  const uniforms = {
-    tScene: { value: target.texture }, res: { value: new THREE.Vector2() }, time: { value: 0 },
-    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness },
-  };
-  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false }));
+  const tape = (from, w = 1, h = 1) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false, uniforms: {
+    tScene: { value: from.texture }, res: { value: new THREE.Vector2(w, h) }, time: { value: 0 },
+    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, vignette: { value: 1.2 },
+  } });
+  const screen = tape(target), uniforms = screen.uniforms;
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), screen);
   post.frustumCulled = false;
   const postScene = new THREE.Scene().add(post), postCam = new THREE.Camera();
 
@@ -69,15 +70,37 @@ export function createRenderer(camera) {
   window.visualViewport?.addEventListener('resize', resize); // iOS reports late sizes after rotation
   resize();
 
+  // one picture of a camera of the monitor: the scene in a small target, through the same tape shader, onto a field [x, y] of a bigger one
+  const M = T.monitor, small = new THREE.WebGLRenderTarget(M.width, M.height, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  small.texture.colorSpace = THREE.SRGBColorSpace;
+  const film = tape(small, M.width, M.height);
+  let counting = false; // draw calls of this frame are being counted already (a camera was drawn before the game's own picture)
+  const count = () => { if (!counting) renderer.info.reset(); counting = true; };
+
   return {
     renderer,
-    vhs: uniforms, // strength, disturbance, gamma: set from the game; nv: for the monitor (v0.9 part 2) and debug pictures
+    film(scene, cam, onto, [x, y], t, { nv, gamma }) {
+      count();
+      renderer.setRenderTarget(small);
+      renderer.render(scene, cam);
+      Object.entries({ nv, gamma, time: (t / 1000) % 1000 }).forEach(([k, v]) => (film.uniforms[k].value = v));
+      onto.viewport.set(x, y, M.width, M.height);
+      onto.scissor.copy(onto.viewport);
+      onto.scissorTest = true;
+      renderer.setRenderTarget(onto);
+      post.material = film;
+      renderer.render(postScene, postCam);
+      post.material = screen;
+      renderer.setRenderTarget(null);
+    },
+    vhs: uniforms, // strength, disturbance, gamma, vignette: set from the game; nv: debug pictures
     // build every shader now, also those of rooms not seen yet: no hitch when the gates open
     warm(scene) { renderer.setRenderTarget(target); renderer.compile(scene, camera); renderer.setRenderTarget(null); },
-    render(scene, t) {
-      renderer.info.reset();
+    render(scene, t, eye = camera) {
+      count();
+      counting = false;
       renderer.setRenderTarget(target);
-      renderer.render(scene, camera);
+      renderer.render(scene, eye);
       renderer.setRenderTarget(null);
       uniforms.time.value = (t / 1000) % 1000; // keep the sin-hash precise on mobile GPUs
       renderer.render(postScene, postCam);

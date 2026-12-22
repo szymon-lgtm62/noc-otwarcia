@@ -19,6 +19,7 @@ function drape(w, h, cell, tint) {
 }
 
 export function buildDress(map, F, put) {
+  const kids = kidsDoor(map), screens = {}; // the two screens in the base, switched on by monitor.js: { x, y, z, w, h } (middle, size), facing north
   const Y = (f) => FLOORS[f].y, half = Math.PI / 2;
   // a map without the letters a decoration needs loses that decoration, not the game
   const dress = (fn) => { try { fn(); } catch (e) { console.error(`Dressing skipped: ${e.message}`); } };
@@ -98,7 +99,7 @@ export function buildDress(map, F, put) {
 
   // ---------- doors standing open in the rooms upstairs: the leaf lies against the side of the doorway, its round knob shows ----------
   for (const { f, x, z } of map.find('D')) {
-    if (!roomDoor(map, f, x, z)) continue;
+    if (!roomDoor(map, f, x, z) || (kids && kids.f === f && kids.x === x && kids.z === z)) continue; // the one that moves has its knob in the picture
     const across = map.hides(f, x - 1, z), hall = across && (map.hides(f, x, z + 3) || map.at(f, x, z + 3) === 'D') ? 0.88 : 0.12; // the corridor side (two tiles wide), away from the hinges
     const [kx, kz] = across ? [x + 0.86, z + hall] : [x + hall, z + 0.86];
     put('gold', f, x, z, ball(0.05, F.gold, { x: kx, y: Y(f) + 1.05, z: kz }));
@@ -131,15 +132,19 @@ export function buildDress(map, F, put) {
   // ---------- the base: what the crew brought from work, on the desk ----------
   dress(() => {
     const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X[X.length - 1].x + 1) / 2, CREAM = '#c8bfa4';
-    const crt = (x, s, cell) => merge([box(s * 1.24, s, s * 0.35, F.sheet, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.sheet, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, cell, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]);
-    put('props', f, X[0].x, z, merge([crt(cx - 0.3, 0.9, F.monitor), crt(cx + 1.35, 0.6, F.terminal), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
+    const crt = (id, x, s) => { screens[id] = { f, x, y: 0.78 + s * 0.54, z: z + 0.285 - s * 0.175, w: s, h: s * 0.76 }; return merge([box(s * 1.24, s, s * 0.35, F.sheet, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.sheet, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, F.glass, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]); };
+    put('props', f, X[0].x, z, merge([crt('monitor', cx - 0.3, 0.9), crt('terminal', cx + 1.35, 0.6), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
   });
+  return screens;
 }
 
 // Is this doorway a hotel room (a single door on floors 1 and 2)?
 export function roomDoor(map, f, x, z) {
   return FLOORS[f].y >= WALL_H && map.at(f, x, z) === 'D' && map.styleAt(f, x, z) === 'corridor' && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => map.at(f, x + a, z + b) === 'D');
 }
+
+// The door of the first children's room (101): the only one of these that moves (scene 5)
+export const kidsDoor = (map) => map.find('D').find((t) => roomDoor(map, t.f, t.x, t.z));
 
 // The gold on one leaf of the gates, in the space of the leaf (hinge at x = 0, the leaf goes to dir × 2.5): panels, discs, round knobs
 export function gateTrim(F, dir, len) {

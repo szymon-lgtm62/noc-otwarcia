@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAtlases, mulberry32 } from './textures.js';
 import { buildProps, box, plane } from './props.js';
-import { buildDress, roomDoor, gateTrim, gateKnob } from './dress.js';
+import { buildDress, roomDoor, kidsDoor, gateTrim, gateKnob } from './dress.js';
 import { createBaker, withBaked } from './light.js';
 import { createMap } from './map.js';
 import { T } from './tuning.js';
@@ -100,6 +100,8 @@ export function loadLevel(texts, scene) {
   // the way from the front door to the gates: drawn without fog, so that it leads the eye from the threshold
   const onAxis = (f, x, z) => f === GROUND && x >= 29 && x <= 33 && z >= 19;
 
+  const kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
+
   FLOORS.forEach(({ y: Y, below }, f) => {
     const top = Y + WALL_H;
     for (let z = 0; z < h; z++)
@@ -138,7 +140,7 @@ export function loadLevel(texts, scene) {
             if (ny < y && c !== 'q') out.floors.face(x, z, dx, dz, hung || y === Y ? Math.max(ny, y - SLAB) : Math.max(ny, Y), y, 'hall soot'.includes(walls) && b !== '^' && b !== 'z' ? F.gold : F.darkWood, walls === 'hall' ? 0.5 : 0.35);
           }
         }
-        if (c === 'D' && roomDoor(map, f, x, z)) { // a cream door standing open against the side of the doorway
+        if (c === 'D' && roomDoor(map, f, x, z) && !isKids(f, x, z)) { // a cream door standing open against the side of the doorway
           const leaf = slice(W.room, 0, DOOR_H / WALL_H), y1 = Y + DOOR_H - 0.03;
           if (isWall(f, x - 1, z)) wall(f, x, z, leaf).quad([x + 0.91, Y, z], [x + 0.91, Y, z + 1], [x + 0.91, y1, z + 1], [x + 0.91, y1, z], [-1, 0, 0], leaf, 0.9);
           else wall(f, x, z, leaf).quad([x, Y, z + 0.91], [x + 1, Y, z + 0.91], [x + 1, y1, z + 0.91], [x, y1, z + 0.91], [0, 0, -1], leaf, 0.9);
@@ -162,7 +164,7 @@ export function loadLevel(texts, scene) {
   }
 
   const props = buildProps(map, F, at);
-  buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  const screens = buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
   rails(map, at, partAt);
 
   // ---------- materials: the building uses two wall atlases and one of floors and furniture, lit by light.js and the flashlight ----------
@@ -195,7 +197,7 @@ export function loadLevel(texts, scene) {
   scene.add(root);
 
   // ---------- doors: each follows its flag (scenes.flags), so a scene, the debug panel or a cassette can move it ----------
-  const door = (id, char, look) => buildDoor(map, W, wallMats, bake, groups, id, map.find(char), look);
+  const door = (id, tiles, look) => buildDoor(map, W, wallMats, bake, groups, id, typeof tiles === 'string' ? map.find(tiles) : tiles, look);
   const G = map.find('G'), g0 = G[0], g1 = G[G.length - 1];
   const doors = {
     // the leaves stand open into the hall, their inner side towards whoever comes along the carpet; the two tiles they stand on cannot be crossed
@@ -203,13 +205,15 @@ export function loadLevel(texts, scene) {
     balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
     wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed }),
     front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open from the start; nobody walks out (the street comes with the prologue)
+    // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
+    ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
   };
   const gateLook = dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
   const night = nightOutside(doors.front);
   groups[GROUND].add(night);
   const gates = doors.gates;
   Object.assign(map, {
-    doors, groups,
+    doors, groups, screens, terminal: F.terminal, floorMaps: atlas.floor.maps,
     bell: props.bell,
     ballroomDoor: { f: GROUND, x: gates.x, y: 1.6, z: gates.z }, // where the ballroom is heard from
   });
@@ -218,29 +222,32 @@ export function loadLevel(texts, scene) {
   map.update = (dt, flags, moved, watching) => {
     gateLook.update(dt, flags.gates_look, watching);
     for (const d of Object.values(doors)) {
-      const open = flags[d.id] ?? d.start;
-      if (open !== d.open) { d.set(open); moved?.(d); }
+      const want = flags[d.id] ?? d.start;
+      if (want !== d.want) { d.set(want); moved?.(d); }
       d.update(dt);
     }
     night.visible = doors.front.angle > 0;
   };
   map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(flags.gates_look); };
   map.bake = bake;
+  // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after
+  map.pose = (id, angle) => { doors[id].angle = angle; doors[id].turn(angle); gateLook.show(); };
   Object.defineProperty(map, 'gatesLook', { get: () => gateLook.look });
   Object.defineProperty(map, 'gatesSeen', { get: () => gateLook.seen });
 
   // ---------- drawing only what can be seen ----------
+  // floors = the ones to draw instead (a camera of the monitor, monitor.js).
   // From the service stairs you may see any floor (doors on every landing, the open shaft); from a floor only the ones
   // that share the hall. The ballroom: only from inside, or once one of its doors has moved.
   const SEES = [[0], [1, 2, 3], [1, 2, 3], [1, 2, 3], [4]];
   let shown = '';
-  map.show = (p) => {
-    const here = partAt(p.f, Math.floor(p.x), Math.floor(p.z)), all = here === 'stairs';
-    const ball = here === 'ballroom' || ((all || SEES[p.f].includes(GROUND)) && (gates.angle > 0 || doors.balcony.angle > 0));
-    const key = `${all}${p.f}${ball}`;
+  map.show = (p, floors) => {
+    const here = partAt(p.f, Math.floor(p.x), Math.floor(p.z)), list = floors || (here === 'stairs' ? FLOORS.map((_, f) => f) : SEES[p.f]);
+    const ball = here === 'ballroom' || (list.includes(GROUND) && (gates.angle > 0 || doors.balcony.angle > 0));
+    const key = `${list}|${ball}`;
     if (key === shown) return;
     shown = key;
-    FLOORS.forEach((_, f) => { groups[f].visible = all || SEES[p.f].includes(f); });
+    FLOORS.forEach((_, f) => { groups[f].visible = list.includes(f); });
     groups.ballroom.visible = ball;
   };
 
@@ -312,8 +319,9 @@ function rails(map, at, partAt) {
 
 // A door across a row of equal tiles: one leaf for one tile, two leaves for more. It swings to the side `into` (+1 south,
 // -1 north) and can be walked through once it is mostly open.
-// back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open.
-function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, open = false, way = true, blocks = [] }) {
+// back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open;
+// creep = speed when it is only set ajar (a number instead of true).
+function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, blocks = [] }) {
   const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y;
   const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
     const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06).toNonIndexed(), uv = geo.attributes.uv, N = geo.attributes.normal;
@@ -330,17 +338,21 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
     groups[f].add(mesh);
     return { mesh, side, len };
   });
-  const d = { id, f, tiles, leaves, x: x0 + n / 2, y: Y + 1.5, z: z + 0.5, start: open, open: false, angle: 0 };
+  const d = { id, f, tiles, leaves, x: x0 + n / 2, y: Y + 1.5, z: z + 0.5, start: open, want: false, open: false, angle: 0 };
+  // how it looks at an angle, and nothing else (also used by the recordings of the monitor)
+  d.turn = (angle) => { for (const l of leaves) l.mesh.rotation.y = l.side * angle * into; };
+  d.swing = swing;
   const apply = () => {
-    for (const l of leaves) l.mesh.rotation.y = l.side * d.angle * into;
+    d.turn(d.angle);
     const free = way && d.open && d.angle > swing * 0.5;
     if (free === map.isSolid(f, x0, z)) { map.setOpen(tiles, free); if (blocks.length) map.setOpen(blocks, !free); }
   };
-  d.set = (on, snap) => { d.open = on; if (snap) d.angle = on ? swing : 0; apply(); };
+  const target = () => swing * +(d.want || 0); // want: true, false, or a part of the way (0.35 = ajar)
+  d.set = (want, snap) => { d.want = want; d.open = !!want; if (snap) d.angle = target(); apply(); };
   d.update = (dt) => {
-    const to = d.open ? swing : 0;
+    const to = target(), v = dt * (d.want === true ? speed : creep);
     if (d.angle === to) return;
-    d.angle = d.angle < to ? Math.min(to, d.angle + dt * speed) : Math.max(to, d.angle - dt * speed);
+    d.angle = d.angle < to ? Math.min(to, d.angle + v) : Math.max(to, d.angle - v);
     apply();
   };
   d.set(open, true);

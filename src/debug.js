@@ -276,6 +276,9 @@ export function createDebug(game) {
       }
       return { ...player.state };
     },
+    get monitor() { const m = game.monitor; return { shots: [...m.shots], lamp: player.light.intensity, ambient: game.ambient.intensity }; },
+    // the picture of camera i as it is in the big texture: { w, h, data } (RGBA, the bottom row first)
+    monitorPicture(i) { const { width: w, height: h } = T.monitor, data = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(game.monitor.wall, (i % 2) * w, i < 2 ? h : 0, w, h, data); return { w, h, data }; },
     audioSpots: () => game.audio.spots(),
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, jobs: pending() }),
     report: () => report(),
