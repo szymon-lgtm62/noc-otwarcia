@@ -8,7 +8,8 @@ Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 zrobiona na gałęzi `etap-v0.9`
 - **Stare kasety działają:** godzina, miejsce i radio zostają, nagrane ujęcia liczą się jako obejrzane.
 - **Plan monitora** w `ETAP-MONITOR.md`. Kadry wszystkich kamer sprawdzone w grze: wrota i korytarz widać świetnie, K1 w holu i K4 w piwnicy trzeba rozjaśnić w cz. 2.
 - **Testy:** `npm run check` przechodzi (206 asercji), najwięcej 51 wywołań rysowania (bez zmian), build 733 kB (gzip 203 kB). Naprawiony test starych kaset: część z nich nie wczytywała się naprawdę, więc test przechodził bez sprawdzania.
-- **Nie zrobione w tej części:** `npm run soak` i niezależny przegląd kodu. Będą przed scaleniem (cz. 3).
+- `npm run soak` (20 min gry) przechodzi.
+- **Nie zrobione w tej części:** niezależny przegląd kodu. Będzie przed scaleniem (cz. 3).
 
 ### Jak sprawdzić
 Na telefonie dopiero po scaleniu, bo strona pokazuje `main`. Wtedy:
