@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from './textures.js';
-import { WALLS, WALL_H, DOOR_H, SEATS } from './legend.js';
+import { FLOORS, WALLS, WALL_H, DOOR_H } from './legend.js';
 
 // Furniture built from simple shapes. Local space: origin = tile centre on the floor,
 // +z = the back of the prop (towards the wall it stands against), -z = its front.
@@ -47,12 +47,15 @@ const sheetBox = (w, h, d, cell, at, seed) => {
 
 const merge = (parts) => mergeGeometries(parts);
 
-export function buildProps(map, F) {
-  const stageDone = new Set();
-  const { w, h, at } = map;
+// Adds the furniture of every floor to the part of the hotel it is drawn with: part(f, x, z) = { props: [geometry], inst: { shape: [matrix] } }.
+// Returns the shapes of the repeated ones and where the reception bell is.
+export function buildProps(map, F, part) {
+  const { w, h } = map;
   const r = mulberry32(31);
-  const out = [];
-  const columns = [], tables = [], chairs = [], stools = [];
+  let f = 0; // the floor being furnished; everything below works in its own coordinates (floor = 0)
+  const at = (x, z) => map.at(f, x, z);
+  const add = (x, z, geo) => { if (geo) part(f, x, z).props.push(geo.translate(0, FLOORS[f].y, 0)); };
+  const repeat = (shape, x, z, m) => (part(f, x, z).inst[shape] ??= []).push(m.premultiply(new THREE.Matrix4().makeTranslation(0, FLOORS[f].y, 0)));
   const m4 = (x, y, z, ry, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1));
 
   const wallDir = (x, z) => DIRS.find(([dx, dz]) => WALLS.includes(at(x + dx, z + dz)));
@@ -67,7 +70,7 @@ export function buildProps(map, F) {
     } else if (opts.alongZ) ry = Math.PI / 2;
     geo.rotateY(ry);
     geo.translate(x + 0.5 + ox, 0, z + 0.5 + oz);
-    out.push(geo);
+    add(x, z, geo);
   };
   const runAlongZ = (x, z, c) => at(x, z - 1) === c || at(x, z + 1) === c;
   // Flat decoration hung on the wall next to tile (x,z)
@@ -76,11 +79,11 @@ export function buildProps(map, F) {
     if (!d) return;
     const g = plane(width, height, cell, { rz: tilt, ry: Math.atan2(-d[0], -d[1]) });
     g.translate(x + 0.5 + d[0] * 0.49, y, z + 0.5 + d[1] * 0.49);
-    out.push(g);
+    add(x, z, g);
   };
 
   // Shared shapes for instanced props
-  const columnGeo = merge([cyl(0.26, 0.28, 2.6, 8, F.column, { y: 1.5 }), box(0.62, 0.2, 0.62, F.column, { y: 0.1 }), box(0.66, 0.2, 0.66, F.column, { y: 2.9 })]);
+  const columnGeo = merge([cyl(0.26, 0.28, WALL_H - 0.4, 8, F.column, { y: WALL_H / 2 }), box(0.62, 0.2, 0.62, F.column, { y: 0.1 }), box(0.66, 0.2, 0.66, F.column, { y: WALL_H - 0.1 })]);
   const tableGeo = merge([
     box(0.94, 0.2, 0.94, F.cloth, { y: 0.68 }),
     ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => box(0.05, 0.6, 0.05, F.darkWood, { x: a * 0.38, y: 0.3, z: b * 0.38 })),
@@ -92,24 +95,28 @@ export function buildProps(map, F) {
   ]);
   const stoolGeo = merge([cyl(0.18, 0.18, 0.07, 8, F.leather, { y: 0.74 }), cyl(0.03, 0.03, 0.72, 5, F.metal, { y: 0.36 }), cyl(0.2, 0.2, 0.03, 8, F.metal, { y: 0.015 })]);
 
-  const done = new Set();
-  const counters = { R: [] };
+  const railGeo = merge([ // one metre of railing along x
+    box(1, 0.06, 0.08, F.brass, { y: 1 }), box(1, 0.05, 0.05, F.darkWood, { y: 0.1 }),
+    ...[-0.375, -0.125, 0.125, 0.375].map((x) => box(0.04, 0.9, 0.04, F.darkWood, { x, y: 0.55 })),
+  ]);
+  const counter = map.find('R');
 
-  for (let z = 0; z < h; z++)
+  for (f = 0; f < FLOORS.length; f++) for (let z = 0; z < h; z++)
     for (let x = 0; x < w; x++) {
       const c = at(x, z), cx = x + 0.5, cz = z + 0.5, seed = x * 31 + z * 17;
       switch (c) {
-        case 'c': columns.push(m4(cx, 0, cz, 0)); break;
-        case 'h': stools.push(m4(cx, 0, cz, r() * 6)); break;
-        case 'm': case 'n': case 'Y': chairs.push(m4(cx, 0, cz + 0.05, (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break; // audience chairs face the stage (north)
+        case 'c': repeat('columns', x, z, m4(cx, 0, cz, 0)); break;
+        case 'h': repeat('stools', x, z, m4(cx, 0, cz, r() * 6)); break;
+        case 'm': case 'n': case 'Y': repeat('chairs', x, z, m4(cx, 0, cz, seatYaw(map, f, x, z) + (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break;
+        case 'l': add(x, z, box(1, 0.78, 1, F.cloth, { x: cx, y: 0.39, z: cz })); break; // long table under a cloth down to the floor
         case 't': {
-          tables.push(m4(cx, 0, cz, (r() - 0.5) * 0.2));
+          repeat('tables', x, z, m4(cx, 0, cz, (r() - 0.5) * 0.2));
           for (const [ox, oz] of [[0, -0.6], [0.6, 0], [0, 0.6], [-0.6, 0]]) {
             const roll = r();
             if (roll < 0.15) continue; // missing chair
             const jx = (r() - 0.5) * 0.12, jz = (r() - 0.5) * 0.12;
-            if (roll < 0.3) chairs.push(m4(cx + ox * 1.5 + jx, 0.21, cz + oz * 1.5 + jz, r() * 6, Math.PI / 2)); // knocked over
-            else chairs.push(m4(cx + ox + jx, 0, cz + oz + jz, Math.atan2(ox, oz) + (r() - 0.5) * 0.5));
+            if (roll < 0.3) repeat('chairs', x, z, m4(cx + ox * 1.5 + jx, 0.21, cz + oz * 1.5 + jz, r() * 6, Math.PI / 2)); // knocked over
+            else repeat('chairs', x, z, m4(cx + ox + jx, 0, cz + oz + jz, Math.atan2(ox, oz) + (r() - 0.5) * 0.5));
           }
           break;
         }
@@ -125,8 +132,7 @@ export function buildProps(map, F) {
           ]), x, z, 0.8, { free: !wallDir(x, z), ry: r() * 6 });
           break;
         case 'R': // reception counter
-          counters.R.push([x, z]);
-          put(merge([box(1.0, 1.02, 0.55, F.darkWood, { y: 0.51 }), box(1.04, 0.05, 0.72, F.wood, { y: 1.045, z: -0.06 })]), x, z, 0.72, { alongZ: runAlongZ(x, z, 'R') });
+          put(merge([box(1.0, 1.02, 0.55, F.darkWood, { y: 0.51 }), box(1.04, 0.05, 0.72, F.wood, { y: 1.045, z: -0.06 })]), x, z, 0.72, { free: true, alongZ: runAlongZ(x, z, 'R') });
           break;
         case 'b': { // bar counter with a few bottles
           const parts = [box(1.0, 1.02, 0.5, F.darkWood, { y: 0.51 }), box(1.02, 0.05, 0.66, F.wood, { y: 1.045 })];
@@ -159,18 +165,22 @@ export function buildProps(map, F) {
           break;
         case 'P': onWall(x, z, 0.66, 1.0, 1.62, F.poster, 0.03); break;
         case 'T': onWall(x, z, 0.85, 0.6, 1.62, F.keys); break;
-        case '*': out.push(chandelier(cx, cz, F, map.ceilingAt(x, z))); break;
-        case '^': if (!stageDone.has(x + ',' + z)) out.push(stage(x, z, at, stageDone, F)); break;
-        case 'D': out.push(doorFrame(x, z, at, F)); break;
-        case '=':
-          if (!done.has(x + ',' + z)) out.push(stairs(x, z, at, done, F));
+        case '*': { // hangs from the real ceiling, however many floors up
+          let top = f;
+          while (map.openAbove(top, x, z)) top = FLOORS.findIndex((u) => u.below === top);
+          add(x, z, chandelier(cx, cz, F, FLOORS[top].y + WALL_H - FLOORS[f].y));
           break;
+        }
+        case '^': if (at(x - 1, z) !== '^' && at(x, z - 1) !== '^') add(x, z, curtain(x, z, at, F)); break;
+        case 'D': add(x, z, doorFrame(x, z, at, F)); break;
       }
     }
 
   // Bell and guest book on the middle of the reception counter
-  if (counters.R.length) {
-    const [x, z] = counters.R[counters.R.length >> 1];
+  const bell = counter[counter.length >> 1];
+  if (bell) {
+    const { x, z } = bell;
+    f = bell.f;
     const along = runAlongZ(x, z, 'R');
     const g = merge([
       cyl(0.05, 0.05, 0.015, 8, F.brass, { x: 0.25, y: 1.08 }),
@@ -181,21 +191,18 @@ export function buildProps(map, F) {
     ]);
     if (along) g.rotateY(Math.PI / 2);
     g.translate(x + 0.5, 0, z + 0.5);
-    out.push(g);
+    add(x, z, g);
   }
 
-  out.push(...gallery(map, F));
-  const bellTile = counters.R[counters.R.length >> 1];
   return {
-    static: out,
-    bell: bellTile && { x: bellTile[0] + 0.5, z: bellTile[1] + 0.5, y: 1.1 },
-    instanced: [
-      { name: 'columns', geometry: columnGeo, matrices: columns },
-      { name: 'tables', geometry: tableGeo, matrices: tables },
-      { name: 'chairs', geometry: chairGeo, matrices: chairs },
-      { name: 'stools', geometry: stoolGeo, matrices: stools },
-    ],
+    shapes: { columns: columnGeo, tables: tableGeo, chairs: chairGeo, stools: stoolGeo, rail: railGeo },
+    bell: bell && { f: bell.f, x: bell.x + 0.5, y: FLOORS[bell.f].y + 1.1, z: bell.z + 0.5 },
   };
+}
+
+// Which way a seat faces: the long table next to it, otherwise the stage (north). Yaw 0 = north.
+export function seatYaw(map, f, x, z) {
+  return map.at(f, x + 1, z) === 'l' ? -Math.PI / 2 : map.at(f, x - 1, z) === 'l' ? Math.PI / 2 : 0;
 }
 
 function chandelier(x, z, F, top = WALL_H) {
@@ -214,79 +221,25 @@ function chandelier(x, z, F, top = WALL_H) {
   return merge([g, cyl(0.015, 0.015, top - ring, 4, F.brass, { x, y: (top + ring) / 2, z })]);
 }
 
-// Stage: a raised platform over the block of '^' tiles, closed red curtain along its back wall
-function stage(x0, z0, at, done, F) {
-  const stack = [[x0, z0]];
-  let minX = x0, maxX = x0, minZ = z0, maxZ = z0;
-  while (stack.length) {
-    const [x, z] = stack.pop();
-    if (done.has(x + ',' + z) || at(x, z) !== '^') continue;
-    done.add(x + ',' + z);
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
-    stack.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+// Curtain of the stage (the block of '^' tiles): half closed, a gap in the middle that you can walk through
+function curtain(x0, z0, at, F) {
+  let x1 = x0, z1 = z0;
+  while (at(x1, z0) === '^') x1++;
+  while (at(x0, z1) === '^') z1++;
+  const parts = [], z = z0 + 2.5, mid = (x0 + x1) / 2, gap = 0.7, H = 5.2;
+  for (const [a, b] of [[x0, mid - gap], [mid + gap, x1]]) {
+    const cloth = new THREE.PlaneGeometry(b - a, H, Math.round((b - a) * 8), 1), p = cloth.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.08 + (p.getY(i) < 0 ? Math.sin(p.getX(i) * 5) * 0.05 : 0)); // wavy folds
+    cloth.computeVertexNormals();
+    const back = cloth.clone().rotateY(Math.PI); // seen from the emergency exit too
+    for (const g of [cloth, back]) parts.push(place(skin(g, F.curtain), { x: (a + b) / 2, y: 1 + H / 2, z }));
   }
-  const w = maxX - minX + 1, d = maxZ - minZ + 1, cx = minX + w / 2, H = 0.8;
-  const parts = [box(w, H, d, F.stage, { x: cx, y: H / 2, z: minZ + d / 2 }), box(w, H - 0.1, 0.04, F.curtain, { x: cx, y: (H - 0.1) / 2, z: maxZ + 1.02 })];
-  // curtain: wavy folds, hanging from 5.6 m to the stage floor
-  const cur = new THREE.PlaneGeometry(w, 5.6 - H, w * 8, 1);
-  const p = cur.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 9) * 0.08 + (p.getY(i) < 0 ? Math.sin(p.getX(i) * 5) * 0.05 : 0));
-  cur.computeVertexNormals();
-  parts.push(place(skin(cur, F.curtain), { x: cx, y: H + (5.6 - H) / 2, z: minZ + 0.6 }));
-  parts.push(box(w, 0.6, 0.1, F.curtain, { x: cx, y: 5.4, z: minZ + 0.75 })); // valance
+  parts.push(box(x1 - x0, 0.6, 0.1, F.curtain, { x: mid, y: 1 + H - 0.1, z: z + 0.15 })); // valance
   return merge(parts);
 }
 
-// Audience gallery: a balcony along the side walls of tall rooms, out of reach (no stairs to it yet)
-function gallery(map, F) {
-  const parts = [], Y = 3.0;
-  for (let z = 0; z < map.h; z++)
-    for (let x = 0; x < map.w; x++) {
-      if (map.ceilingAt(x, z) <= WALL_H || map.isSolid(x, z) && map.at(x, z) !== 'm' && map.at(x, z) !== 'n') continue;
-      if (map.at(x, z - 1) === '^' || map.at(x, z) === '^') continue;
-      for (const s of [-1, 1]) {
-        if (!WALLS.includes(map.at(x + s, z))) continue;
-        const wall = x + 0.5 + s * 0.5, edge = wall - s * 1.5; // balcony sticks out 1.5 m from the wall
-        parts.push(box(1.5, 0.22, 1, F.darkWood, { x: wall - s * 0.75, y: Y + 0.11, z: z + 0.5 }));
-        parts.push(box(0.06, 0.08, 1, F.brass, { x: edge, y: Y + 1.0, z: z + 0.5 }));
-        for (let k = 0; k < 4; k++) parts.push(box(0.04, 0.78, 0.04, F.darkWood, { x: edge, y: Y + 0.6, z: z + 0.125 + k * 0.25 }));
-        parts.push(box(0.05, 0.3, 1, F.curtain, { x: edge, y: Y - 0.1, z: z + 0.5 })); // red drape under the edge
-      }
-    }
-  return parts;
+function doorFrame(x, z, at, F) { // jambs against the walls at the sides of the opening (none between the tiles of a wide one)
+  const parts = DIRS.filter(([dx, dz]) => WALLS.includes(at(x + dx, z + dz)))
+    .map(([dx, dz]) => box(dx ? 0.07 : 1.04, DOOR_H, dx ? 1.04 : 0.07, F.darkWood, { x: x + 0.5 + dx * 0.465, y: DOOR_H / 2, z: z + 0.5 + dz * 0.465 }));
+  return parts.length ? merge(parts) : null;
 }
-
-function doorFrame(x, z, at, F) {
-  const ew = WALLS.includes(at(x - 1, z)) && WALLS.includes(at(x + 1, z));
-  const parts = [-1, 1].map((s) => box(0.07, DOOR_H, 1.04, F.darkWood, { x: s * 0.465, y: DOOR_H / 2 }));
-  const g = merge(parts);
-  if (!ew) g.rotateY(Math.PI / 2); // jambs sit against the walls on both sides of the opening
-  g.translate(x + 0.5, 0, z + 0.5);
-  return g;
-}
-
-// One staircase per connected block of '=' tiles. Steps rise towards the top of the map
-// and disappear into the dark ceiling opening; boards nailed across the bottom.
-function stairs(x0, z0, at, done, F) {
-  const stack = [[x0, z0]];
-  let minX = x0, maxX = x0, minZ = z0, maxZ = z0;
-  while (stack.length) {
-    const [x, z] = stack.pop();
-    if (done.has(x + ',' + z) || at(x, z) !== '=') continue;
-    done.add(x + ',' + z);
-    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
-    stack.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
-  }
-  const width = maxX - minX + 1, depth = maxZ - minZ + 1, n = Math.round(depth * 3), d = depth / n, rise = WALL_H / n;
-  const cx = minX + width / 2, front = maxZ + 1;
-  const parts = [];
-  for (let i = 0; i < n; i++) {
-    const top = (i + 1) * rise;
-    parts.push(box(width, top, d, F.darkWood, { x: cx, y: top / 2, z: front - (i + 0.5) * d }));
-    parts.push(box(width * 0.6, 0.01, d, F.runner, { x: cx, y: top + 0.005, z: front - (i + 0.5) * d }));
-  }
-  for (const [y, a] of [[0.7, 0.32], [1.0, -0.3], [1.45, 0.05]]) parts.push(box(width + 0.2, 0.17, 0.03, F.planks, { x: cx, y, z: front + 0.05, rz: a }));
-  for (const s of [-1, 1]) parts.push(box(0.09, 1.7, 0.09, F.planks, { x: cx + s * (width / 2 - 0.05), y: 0.85, z: front + 0.08 }));
-  return merge(parts);
-}
-

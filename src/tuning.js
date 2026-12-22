@@ -14,6 +14,7 @@ export const T = {
   runRamp: 0.45,          // seconds: walk → run (and back) blends over about 2–3× this, never in one jump
   playerRadius: 0.3,      // metres, body size for collisions
   eyeHeight: 1.6,         // metres
+  eyeSmooth: 0.1,         // seconds: how softly the view follows the feet up and down (stairs, the stage)
   bobHeight: 0.03,        // head bob up/down while walking (metres)
   bobSide: 0.02,          // head bob left/right
   stepLength: 0.7,        // metres per step (speed of the bob)
@@ -65,7 +66,7 @@ export const T = {
     creakEvery: [12, 35], // seconds between random building creaks (min, max)
   },
 
-  doors: { openDistance: 3 }, // metres: the ballroom doors start to open when you are this close
+  doors: { gates: 0.9, speed: 1.5, slam: 9 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -93,6 +94,7 @@ export const T = {
     inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
     scareQuiet: 10,       // seconds after a strong scare without the arrow
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
+    wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
     soundEvery: 20,       // seconds between guiding sounds from the target (tasks with sound)…
     soundFar: 6,          // …only when farther than this many metres
     hintShow: 6,          // seconds the hint stays on screen
@@ -128,9 +130,9 @@ export const T = {
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
-  // First entrance scene (seconds after the door slams)
+  // First entrance scene (seconds after the first steps into the hotel; the front door stays open)
   entrance: {
-    triggerSteps: 0.9,    // metres walked forward from the start (or back to the door) before the door slams
+    triggerSteps: 0.9,    // metres walked forward from the start before it begins
     musicAt: 2.5,
     musicLength: 15,
     scratchAt: 19,

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { seatYaw } from './props.js';
 
 // Rag dolls in burnt carnival costumes (SWIAT.md): for now stand-ins that never move (A1).
 // One simple child-sized model, standing or seated, all in two InstancedMeshes. Front of a model = local -z.
@@ -32,20 +33,20 @@ function model(seated) {
   ]);
 }
 
-export function createDolls({ scene, level }) {
+export function createDolls({ level }) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const list = [
-    ...['m', 'Y'].flatMap((c) => level.find(c).map((t) => ({ x: t.x + 0.5, z: t.z + 0.55, yaw: 0, seated: true }))),
-    ...level.find('C').map((t) => ({ x: t.x + 0.5, z: t.z + 0.5, yaw: Math.PI, seated: false })),
-    ...level.find('M').map((t) => ({ x: t.x + 0.5, z: t.z + 0.5, yaw: 0, seated: false })),
-  ];
+    ...['m', 'Y'].flatMap((c) => level.find(c).map((t) => ({ ...t, yaw: seatYaw(level, t.f, t.x, t.z), seated: true }))),
+    ...level.find('C').map((t) => ({ ...t, yaw: Math.PI, seated: false })),
+    ...level.find('M').map((t) => ({ ...t, yaw: 0, seated: false })),
+  ].map((t) => ({ ...t, x: t.x + 0.5, y: level.levelAt(t.f, t.x, t.z), z: t.z + 0.5 }));
   for (const seated of [true, false]) {
     const mine = list.filter((d) => d.seated === seated);
     if (!mine.length) continue;
     const im = new THREE.InstancedMesh(model(seated), mat, mine.length);
-    mine.forEach((d, i) => im.setMatrixAt(i, new THREE.Matrix4().makeRotationY(d.yaw).setPosition(d.x, 0, d.z)));
+    mine.forEach((d, i) => im.setMatrixAt(i, new THREE.Matrix4().makeRotationY(d.yaw).setPosition(d.x, d.y, d.z)));
     im.computeBoundingSphere();
-    scene.add(im);
+    level.groups.ballroom.add(im); // drawn (or not) together with the ballroom
   }
   return { list };
 }
