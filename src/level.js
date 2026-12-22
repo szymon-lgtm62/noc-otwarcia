@@ -149,12 +149,38 @@ export function loadLevel(texts, scene) {
   }
   scene.add(root);
 
-  Object.assign(map, { groups, bell: props.bell });
+  // ---------- doors: each follows its flag (scenes.flags), so a scene, the debug panel or a cassette can move it ----------
+  const door = (id, char, look) => buildDoor(map, W, wallMat, groups, id, map.find(char), look);
+  const doors = {
+    gates: door('gates', 'G', { cell: 'ballroom', height: WALL_H - 0.06, into: 1, hinge: 1.05, swing: 3.05, speed: T.doors.gates }), // flat against the hall wall: the inside of the leaves faces the hall
+    balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
+    wardrobe: door('wardrobe', 'N', { cell: 'door', into: 1, hinge: 1.05, swing: 3.05, speed: T.doors.speed }),
+    front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open from the start; nobody walks out (the street comes with the prologue)
+  };
+  const night = nightOutside(doors.front);
+  groups[GROUND].add(night);
+  const gates = doors.gates;
+  Object.assign(map, {
+    doors, groups,
+    bell: props.bell,
+    ballroomDoor: { f: GROUND, x: gates.x, y: 1.6, z: gates.z }, // where the ballroom is heard from
+  });
+  // Doors follow the flags; moved(door) = one has just started to open or close; snap = at once (loading a cassette)
+  map.update = (dt, flags, moved) => {
+    for (const d of Object.values(doors)) {
+      const open = flags[d.id] ?? d.start;
+      if (open !== d.open) { d.set(open); moved?.(d); }
+      d.update(dt);
+    }
+    night.visible = doors.front.angle > 0;
+  };
+  map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); };
 
   map.dispose = () => {
     scene.remove(root);
     root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); });
     for (const m of [wallMat, floorMat]) { m.map.dispose(); m.emissiveMap.dispose(); m.dispose(); }
+    night.material.map.dispose(); night.material.dispose();
   };
   return map;
 }
@@ -217,4 +243,52 @@ function rails(map, at) {
         }
       }
   });
+}
+
+// A door across a row of equal tiles: one leaf for one tile, two leaves for more. It swings to the side `into` (+1 south,
+// -1 north) and can be walked through once it is mostly open.
+function buildDoor(map, W, wallMat, groups, id, tiles, { cell, height = DOOR_H, into, hinge, swing, speed, open = false, way = true }) {
+  const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y, c = slice(W[cell], 0, 0.77); // the painted door without the panel above it
+  const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
+    const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06), uv = geo.attributes.uv;
+    const half = cell === 'ballroom' ? (c.u1 - c.u0) / 2 : 0, u0 = c.u0 + (side > 0 ? half : 0), u1 = half ? u0 + half : c.u1;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), c.v0 + uv.getY(i) * (c.v1 - c.v0));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(0.85), 3));
+    geo.translate((-side * len) / 2, height / 2, 0);
+    const mesh = new THREE.Mesh(geo, wallMat);
+    mesh.position.set(side < 0 ? x0 : x0 + n, Y, z + hinge);
+    groups[f].add(mesh);
+    return { mesh, side };
+  });
+  const d = { id, f, tiles, x: x0 + n / 2, y: Y + 1.5, z: z + 0.5, start: open, open: false, angle: 0 };
+  const apply = () => {
+    for (const l of leaves) l.mesh.rotation.y = l.side * d.angle * into;
+    const free = way && d.open && d.angle > swing * 0.5;
+    if (free === map.isSolid(f, x0, z)) map.setOpen(tiles, free);
+  };
+  d.set = (on, snap) => { d.open = on; if (snap) d.angle = on ? swing : 0; apply(); };
+  d.update = (dt) => {
+    const to = d.open ? swing : 0;
+    if (d.angle === to) return;
+    d.angle = d.angle < to ? Math.min(to, d.angle + dt * speed) : Math.max(to, d.angle - dt * speed);
+    apply();
+  };
+  d.set(open, true);
+  return d;
+}
+
+// Night outside: painted backdrop just beyond the front door
+function nightOutside(front) {
+  const cv = Object.assign(document.createElement('canvas'), { width: 96, height: 64 });
+  const g = cv.getContext('2d'), grd = g.createLinearGradient(0, 0, 0, 64);
+  grd.addColorStop(0, '#0c1424'); grd.addColorStop(0.55, '#22324a'); grd.addColorStop(0.62, '#0a0d12'); grd.addColorStop(1, '#050608');
+  g.fillStyle = grd; g.fillRect(0, 0, 96, 64);
+  g.fillStyle = '#c8a050'; g.fillRect(70, 30, 2, 2); // a distant street lamp
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  const night = new THREE.Mesh(new THREE.PlaneGeometry(front.tiles.length, DOOR_H), new THREE.MeshBasicMaterial({ map: tex }));
+  night.position.set(front.x, FLOORS[front.f].y + DOOR_H / 2, front.z + 0.48);
+  night.rotation.y = Math.PI; // faces back into the building
+  return night;
 }
