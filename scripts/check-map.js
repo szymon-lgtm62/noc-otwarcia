@@ -148,6 +148,8 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
   m.setOpen(N, false);
   p.update(1 / 60, { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 });
   ok(!m.isSolid(p.state.f, Math.floor(p.state.x), Math.floor(p.state.z)), 'a door that closes on the player puts them next to it, not inside');
+  const G = m.find('G'), sides = [19.2, 19.8].map((z) => { m.setOpen(G, true); p.teleport(31.5, z, 0, 0, 1); m.setOpen(G, false); p.update(1 / 60, { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 }); return Math.abs(p.state.z - z) < 1.5 && Math.abs(p.state.x - 31.5) < 0.1 && (p.state.z > 19.5) === (z > 19.5); });
+  ok(sides.every(Boolean), '…on the side they were nearer to, straight out of the doorway');
 }
 
 // ---------- sight between floors; spots of the scenes ----------
@@ -163,6 +165,14 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
   ok(!lost.length && !rooms.length, `every spot can be reached and every room in a trigger exists${lost.length + rooms.length ? ': ' + [...lost, ...rooms] : ''}`);
 }
 
+// ---------- 20 children = 20 dolls: every child's bed is in rooms 101–103, the teacher and the suites have other beds ----------
+{
+  const inRoom = { 'Pokój 101': 0, 'Pokój 102': 0, 'Pokój 103': 0 }, where = (t) => (t.f !== 2 ? 'elsewhere' : t.z < 31 ? (t.x < 7 ? 'Pokój 101' : 'Pokój 102') : t.x < 7 ? 'Pokój 103' : 'elsewhere');
+  for (const t of map.find('e')) inRoom[where(t)] = (inRoom[where(t)] || 0) + 0.5;
+  const dolls = ['m', 'Y', 'C', 'M'].reduce((n, c) => n + map.find(c).length, 0);
+  ok(Object.values(inRoom).reduce((a, b) => a + b) === 20 && !inRoom.elsewhere && dolls === 20, `20 children's beds, all in rooms 101–103, and 20 dolls (${JSON.stringify(inRoom)}, ${dolls})`);
+}
+
 // ---------- the building can be put together from any map somebody edits (the canvas is a stand-in: only shapes are checked) ----------
 {
   const brush = new Proxy(() => brush, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : brush), set: () => true }), any = () => brush;
@@ -176,7 +186,7 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
   ok(!plain && quiet, `the hotel is built without a complaint${plain || said.length ? ': ' + (plain || said[0]) : ''}`);
   const EDITS = {
     ...Object.fromEntries([...'xqEAOKLDmC'].map((c) => [`no ${c}`, (rows) => rows.replaceAll(c, 'EOKL'.includes(c) ? '#' : c === 'q' ? 'o' : ',')])),
-    'no furniture': (rows) => rows.replace(/[csrieyjH*PTtbnlMRkpg]/g, ','),
+    'no furniture': (rows) => rows.replace(/[csrieayjH*PTtbnlMRkpg]/g, ','),
     'the dancer moved': (rows, f) => put(1, 28, 15, 'M')(put(1, 29, 15, ':')(rows, f), f), 'the boy moved': (rows, f) => put(1, 32, 5, 'C')(put(1, 31, 5, '^')(rows, f), f),
     'a window in solid wall': put(1, 5, 5, 'O'), 'a window in the attic': put(4, 0, 30, 'O'), 'a window on floor 2': put(3, 50, 29, 'O'), 'bars in the kitchen': put(1, 58, 35, 'K'), 'carpet in the cellar': put(0, 4, 30, '.'), 'carpet in the attic': put(4, 4, 30, '.'),
   };

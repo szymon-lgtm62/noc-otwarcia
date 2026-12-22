@@ -65,6 +65,19 @@ import { createPlayer } from '../src/player.js';
   if (bad.length) process.exitCode = 1;
 }
 
+// ---------- v0.8: cassettes of the wrong shape count as empty, also the ones from old versions (no browser) ----------
+{
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const { readSlot, slotInfo, playingSlot } = await import('../src/save.js'), bad = [];
+  const BROKEN = [{ version: 4, data: { scenes: { done: {} } } }, { version: 4, data: { scenes: { done: [7] } } }, { version: 2, data: { flags: null } }, { version: 1, data: { radio: {} } }, { version: 5 }, { version: 99, data: {} }, 'x', 7];
+  store['noc-otwarcia.playing'] = '1';
+  for (const b of BROKEN) { store['noc-otwarcia.tape.1'] = JSON.stringify(b); try { if (readSlot(1) || slotInfo(1) || playingSlot()) bad.push(JSON.stringify(b) + ' is not empty'); } catch (e) { bad.push(JSON.stringify(b) + ': ' + e.message); } }
+  delete globalThis.localStorage;
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${BROKEN.length} cassettes of the wrong shape: empty, the game starts${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
 // ---------- v0.6.1: game time = real time on every screen (no browser) ----------
 const FLAT = { start: { x: 0, y: 0, z: 0, f: 1, yaw: 0 }, reach: () => ({ f: 1, y: 0 }), heightAt: () => 0 }; // an endless flat floor
 // Fake requestAnimationFrame at 60/90/120/144 Hz with ±1.5 ms jitter for 20 s, through the real
@@ -347,8 +360,8 @@ suite('act 1', async () => {
     G.pause(true);
     G.tick(1.5, { moveY: 1 }); G.tick(40); // the entrance scene
     G.drain();
-    const first = G.task?.text, talk = () => { if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); };
-    let gates = null;
+    const first = G.task?.text, talk = () => { if (G.sceneFlags.gates && heard === null) heard = G.scenesDone.includes('hear'); if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); };
+    let gates = null, heard = null; // heard: was "Też to słyszysz?" over before the gates opened?
     for (let i = 0; i < 10 && G.task; i++) {
       const t = G.task, at = t.at;
       let spot = null;
@@ -372,8 +385,9 @@ suite('act 1', async () => {
     const count = Object.keys(G.shots).length, zone = G.zone(), clock = G.camcorder.clock;
     G.setClock(23, 50);
     for (let i = 0; i < 40 && !G.ended; i++) { G.tick(0.5); G.drain(); }
-    return { first, order, count, gates, zone, clock, ended: G.ended };
+    return { first, order, count, gates, zone, clock, heard, ended: G.ended };
   });
+  ok(r.heard === true, `Act I: "Też to słyszysz?" happens before the gates open, for a player who follows the tasks (${r.heard})`);
   ok(r.first?.startsWith('Nagraj:') && r.count === 6 && r.order.length === 6 && r.gates && r.zone === 'Sala balowa' && r.ended, `Act I can be walked with the tasks alone: ${r.order.join(' → ')} → ending (${JSON.stringify(r)})`);
   await noErrors(a1);
 });
@@ -1713,6 +1727,7 @@ suite('panel, clock, ending', async () => {
   await phone.evaluate(() => window.__game.debugPanel(true));
   await frames(phone, 20);
   await shot(phone, 'phone-13-debug-panel', 31.5, 31.5, 31.5, 20);
+  await phone.evaluate(() => { const G = window.__game; G.tick(0.5); G.drain(); }); // so near the gates "Też to słyszysz?" begins: finish it first
   // v0.6.1: event log tab and "Kopiuj raport" (text for Claude)
   {
     await phone.tap('#debug [data-tab="log"]');

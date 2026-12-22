@@ -200,11 +200,11 @@ export function buildProps(map, F, part) {
           add(x, z, merge(wax));
           break;
         }
-        case 'e': { // a child's iron bed: two tiles, the head at the wall; backpack beside it, an empty costume bag on the wall
-          const along = at(x + 1, z) === 'e' && at(x - 1, z) !== 'e' ? 'x' : at(x, z + 1) === 'e' && at(x, z - 1) !== 'e' && at(x - 1, z) !== 'e' && at(x + 1, z) !== 'e' ? 'z' : null;
+        case 'e': case 'a': { // an iron bed: two tiles, the head at the wall. e = a child's: a backpack beside it, an empty costume bag on the wall; a = an adult's
+          const along = at(x + 1, z) === c && at(x - 1, z) !== c ? 'x' : at(x, z + 1) === c && at(x, z - 1) !== c && at(x - 1, z) !== c && at(x + 1, z) !== c ? 'z' : null;
           if (!along) break;
           const wall = (a, b) => WALLS.includes(at(a, b)), head = along === 'x' ? (wall(x - 1, z) ? 1 : -1) : (wall(x, z - 1) ? 1 : -1); // which way the feet point
-          const kids = f === 2, w2 = kids ? 0.78 : 0.96, blanket = pickOf(r, kids ? ['#b05c50', '#6088ac', '#b89c55', '#76a06c', '#a878a0'] : ['#5a2a68', '#4a2458']);
+          const kids = c === 'e', w2 = kids ? 0.78 : 0.96, blanket = pickOf(r, kids ? ['#b05c50', '#6088ac', '#b89c55', '#76a06c', '#a878a0'] : ['#5a2a68', '#4a2458']);
           const parts = [
             box(1.8, 0.16, w2, F.sheet, { y: 0.42 }), box(1.25, 0.06, w2 + 0.06, F.sheet, { x: 0.28, y: 0.51 }, blanket), box(0.4, 0.1, w2 - 0.2, F.sheet, { x: -0.65, y: 0.54, rz: 0.1 }, 1.2),
             ...[[-0.93, 0.95], [0.93, 0.7]].flatMap(([a, hh]) => [box(0.04, 0.05, w2, F.iron, { x: a, y: hh }, 1.6), ...[-0.5, -0.17, 0.17, 0.5].map((b) => box(0.03, hh, 0.03, F.iron, { x: a, y: hh / 2, z: b * (w2 - 0.04) }, 1.6))]),

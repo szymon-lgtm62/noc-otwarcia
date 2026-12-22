@@ -93,7 +93,8 @@ W scenie drzwi otwiera krok `{ set: { gates: true } }`, a zamyka `{ set: { gates
 | `c` | kolumna |
 | `s` / `f` | kanapa / fotel pod prześcieradłem |
 | `k` / `p` | blat / piec kuchenny |
-| `e` | łóżko: dwie litery obok siebie = jedno łóżko (na piętrze 1 dziecięce, z plecakiem i pustym workiem po kostiumie) |
+| `e` | łóżko dziecka: dwie litery obok siebie = jedno łóżko, z plecakiem i pustym workiem po kostiumie (20 sztuk, tyle co lalek) |
+| `a` | łóżko dorosłego (pokój wychowawczyni 104, apartamenty): też dwie litery |
 | `y` | szafa |
 | `x` | stół albo biurko; kilka liter w rzędzie = jeden długi blat |
 | `r` | skrzynie |

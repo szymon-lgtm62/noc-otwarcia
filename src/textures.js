@@ -7,7 +7,7 @@ import { PL } from './content/pl.js';
 // Everything is seeded, so the hotel looks the same on every load.
 
 const SIZE = 512;
-export const PX = 48;          // wall texture pixels per metre (vertically)
+const PX = 48;          // wall texture pixels per metre (vertically)
 const WAIN = PX;               // wainscot height: 1 m
 
 export function mulberry32(a) {
@@ -25,7 +25,7 @@ const rgba = (hex, a = 1) => {
 };
 const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
-export class Atlas {
+class Atlas {
   constructor(cw, ch, seed) {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
     this.r = mulberry32(seed);
@@ -583,13 +583,6 @@ const PROPS = {
     g.fillStyle = '#7a6232';
     g.fillRect(0, 0, w, h);
     blotches(g, w, h, r, 6, '#2d3a22', 0.5, 10);
-  },
-  column(g, w, h, r) {
-    g.fillStyle = '#8b8473';
-    g.fillRect(0, 0, w, h);
-    for (let x = 4; x < w; x += 8) { g.fillStyle = rgba('#000000', 0.25); g.fillRect(x, 0, 2, h); }
-    blotches(g, w, h, r, 4, '#2a2016', 0.4, 12);
-    streaks(g, w, h, r, 2, '#2a2016', 0.3);
   },
   runner(g, w, h, r) { // stair carpet: the gilded rod lies at the front edge of every step
     g.fillStyle = '#7e1422';

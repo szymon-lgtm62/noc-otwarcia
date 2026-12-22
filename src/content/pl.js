@@ -102,7 +102,7 @@ export const PL = {
       rat: 'Aha. To pewnie szczur z talentem.',
     },
     footsteps: { steps: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.' },
-    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście czternaście, pali się światło. Ktoś tam jest. Słyszę telewiz' },
+    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
     after2340: { how: 'Jak idzie? Ile masz?' },
     midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.' },
     wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
@@ -111,7 +111,7 @@ export const PL = {
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
   cam: {
-    date: 'GRU 17 1999',
+    date: 'STY 14 2000',
     camera: 'Kamera',
     rec: 'REC',
     nv: 'NV',

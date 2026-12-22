@@ -16,7 +16,7 @@ export function createShots({ level, camera, camcorder, events, audio, hud }) {
     { id: 'reception', at: level.bell, range: 3.5 },
     { id: 'clock', at: mid('g', 1.6), range: 4 },
     { id: 'bar', at: mid('b', 1.1), range: 6 },
-    { id: 'base', at: SPOTS.base, range: 5 },      // on the way there the ballroom gates open (scene gates_open)
+    { id: 'base', at: SPOTS.base, range: 5 },      // on the way there the ballroom gates open (events.js)
     { id: 'ballroom', at: mid('mMC', 1.3), range: 12 }, // the middle of the dolls
   ].filter((s) => s.at);
   const done = {}; // id → in-game clock when it was filmed (the order of LIST is the order of the tasks)

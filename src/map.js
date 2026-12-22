@@ -93,11 +93,16 @@ export function createMap(texts) {
     return null;
   }
 
-  // The walkable tile nearest to a place on its floor (a spot may sit on furniture, e.g. the reception desk); null = none within 3 m
+  // The walkable tile nearest to a place on its floor (its own, when it is free) (a spot may sit on furniture, e.g. the reception desk); null = none within 3 m
   function near({ x, z, f = GROUND }) {
     const tx = Math.floor(x), tz = Math.floor(z);
-    for (let r = 0; r < 4; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (!isSolid(f, tx + dx, tz + dz)) return tile(f, tx + dx, tz + dz);
-    return null;
+    let best = null, d = Infinity;
+    for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+      if (isSolid(f, tx + dx, tz + dz)) continue;
+      const k = Math.hypot(tx + dx + 0.5 - x, tz + dz + 0.5 - z);
+      if (k < d) { d = k; best = tile(f, tx + dx, tz + dz); }
+    }
+    return best;
   }
   const tile = (f, x, z) => ({ f, x: x + 0.5, z: z + 0.5, y: heightAt(f, x, z) });
 

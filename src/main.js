@@ -44,7 +44,7 @@ scene.add(ambient);
 const player = createPlayer(camera, level, scene);
 const audio = createAudio(camera, scene);
 const camcorder = createCamcorder({ audio, vhs });
-const fx = { shake: 0, flicker: 0, bright: false };
+const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
 const settings = loadSettings();
 const applySettings = (st) => {
@@ -61,7 +61,7 @@ const hud = createHud({
 const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
 let shots = null;
 const events = createEvents({
-  level, player, audio, camcorder, fx, radio,
+  level, player, audio, camcorder, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
@@ -99,7 +99,6 @@ function restore(d) {
   crew.load(d.crew);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
-  Object.assign(fx, { flicker: 0, shake: 0 });
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
 // Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
@@ -219,6 +218,7 @@ lost.addEventListener('click', () => {
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
+  input.reset();
   audio.pause(true);
   try { document.exitPointerLock?.(); } catch {}
   hud.showPause();
@@ -251,16 +251,10 @@ function update(dt, inp) {
   clockTick(dt);
   if ((sinceSave += dt) >= T.autosaveEvery) autosave();
   player.update(dt, inp);
-  // the camera's final view for this frame (zoom, shake)
+  // the camera's final view for this frame (zoom)
   const cs = camcorder.state;
   const fov = cs.raised ? T.camera.fovRaised : T.fov;
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
-  fx.shake = Math.max(0, fx.shake - dt);
-  if (fx.shake > 0) {
-    camera.position.x += (Math.random() - 0.5) * fx.shake * 0.12;
-    camera.position.y += (Math.random() - 0.5) * fx.shake * 0.12;
-    camera.rotation.z += (Math.random() - 0.5) * fx.shake * 0.05;
-  }
   camcorder.update(dt);
   level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
   dolls.update();
@@ -281,8 +275,6 @@ function update(dt, inp) {
     audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run);
   }
   ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (cs.nv ? T.camera.nvAmbient : 1);
-  fx.flicker = Math.max(0, fx.flicker - dt);
-  player.light.intensity = T.flashlight.intensity * (fx.flicker > 0 ? (Math.random() < 0.45 ? 0.05 : 0.8) : 1);
 }
 
 // Rewind = load the last save of this cassette

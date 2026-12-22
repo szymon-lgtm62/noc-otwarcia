@@ -171,7 +171,7 @@ export function loadLevel(texts, scene) {
   const gilded = (opts) => withBaked(new THREE.MeshPhongMaterial({ map: floorMap, specular: 0x7a5420, shininess: 24, vertexColors: true, ...opts })); // gold glints in the flashlight
   const wallMats = atlas.wall.maps.map((m) => mat(m)), floorMat = mat(atlas.floor.maps), farMat = mat(atlas.floor.maps, { fog: false }), goldMat = gilded(), farGoldMat = gilded({ fog: false });
   const gateMat = mat(atlas.wall.maps[0], { fog: false });
-  const mats = [...wallMats, gateMat, floorMat, farMat, goldMat, farGoldMat], shapeMat = { rail: goldMat };
+  const shapeMat = { rail: goldMat };
   const bake = createBaker(map), SHINE = Array(3).fill(T.baked.gates);
 
   const root = new THREE.Group(), groups = {};
@@ -244,12 +244,6 @@ export function loadLevel(texts, scene) {
     groups.ballroom.visible = ball;
   };
 
-  map.dispose = () => {
-    scene.remove(root);
-    root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); o.material?.dispose(); });
-    for (const m of mats) { m.map.dispose(); m.emissiveMap?.dispose(); m.dispose(); }
-    night.material.map.dispose(); night.material.dispose();
-  };
   return map;
 }
 

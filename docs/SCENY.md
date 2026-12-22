@@ -259,7 +259,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 ### 14 · Sala balowa: lalki
 `id: ballroom_dolls` · [ustalone]
 - **Miejsce:** sala balowa, zatrzymana w trakcie balu. Wchodzi się przez otwarte wrota, na osi hotelu.
-- **Kompozycja [propozycja]:** `hotel-projekt-C/widoki/03` i `04`: chłopiec na końcu osi, lalki po bokach, środek pusty. Od wrót do chłopca jest 14 m, latarka ledwo go dosięga; celem jest zielona poświata wyjścia ewakuacyjnego w szparze kurtyny.
+- **Kompozycja [propozycja]:** `hotel-projekt-C/widoki/03` i `04`: chłopiec na końcu osi, lalki po bokach, środek pusty. Od wrót do chłopca jest 14 m, latarka ledwo go dosięga. **Celem dla oka jest chłopiec z czerwonym balonem** [ustalone 22.12.2026], w słabym świetle księżyca przez dziurę w spalonym dachu [propozycja]; zielona poświata wyjścia ewakuacyjnego w szparze kurtyny jest za nim i świeci słabiej.
 - **Wyzwalacz:** wejście do sali.
 - **Obraz:** lalki szmaciane w nadpalonych strojach karnawałowych (te same stroje co na zdjęciu z gazety): na parkiecie w pozach tańca i zabawy, przy długim stole przy talerzach z zastygłym, zakurzonym jedzeniem [propozycja: jedzenie], na scenie z przodu **chłopiec-lalka z balonem**. [propozycja] W miejscu dziecka, które na zdjęciu patrzyło w obiektyw, stoi lalka zwrócona w stronę gracza. Puste krzesło z kartką imienną [otwarte: czyje imię].
 - **Mówią:** krótka scenka szoku, przekleństwa z niedowierzania („Co tu się, kurwa, dzieje?”). Pierwszy etap prawdziwej grozy.

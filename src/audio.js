@@ -382,7 +382,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    creak, step, slam, knock, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
+    step, slam, knock, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

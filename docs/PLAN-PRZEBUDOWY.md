@@ -30,7 +30,7 @@ Zasada kolejności: **najpierw fundament (systemy), potem treść.** Po każdym 
 | Modele klaunów → **lalki** | `clowns.js` (budowa brył), `textures.js` (atlas klaunów) | zostaje sposób (instancje + atlas strojów), zmienia się wygląd: lalka szmaciana, 20 strojów |
 | Straszaki starej fabuły (dzwonek, manekin w holu, 23 → 24, 23:40, apartament 214) | `events.js`, `pl.js` | nowa fabuła; sam mechanizm stref, cooldownu i odwróceń zostaje |
 | **Trzaśnięcie drzwi przy wejściu** | `events.js` (scena wejścia) | drzwi nie zamykają się od razu [ustalone]; trzask wróci w scenie 10 |
-| Mapa `ground.txt` ✓ i plakat „starej” historii (z mapy usunięty, został w `textures.js`) | `src/levels/`, `textures.js` | nowy układ z `HOTEL.md` |
+| Mapa `ground.txt` ✓ i plakat „starej” historii (usunięty w v0.8) | `src/levels/`, `textures.js` | nowy układ z `HOTEL.md` |
 | Zegar nocy 10× i koniec o 23:59 | `camera-rec.js`, `events.js` | czas płynie scenami, nie zegarem |
 
 Logika „widziany / niewidziany” z `clowns.js` (stożek widzenia + promienie) **nie znika**: przeniesiemy ją do lalek (obrót głowy, nowe miejsce, gdy nikt nie patrzy; `DO-DECYZJI.md` nr 11).

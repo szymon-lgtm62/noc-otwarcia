@@ -4,7 +4,7 @@ import { WALLS, DOORS, VOID, GROUND } from './legend.js';
 // Scripted moments and scares (GDD 6.6, FABULA.md ch. 5).
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
-export function createEvents({ level, player, audio, camcorder, fx, ui, radio }) {
+export function createEvents({ level, player, audio, camcorder, ui, radio }) {
   const E = T.entrance, S = T.scares, door = level.doors.front;
   const flags = { entrance: 'waiting', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
   let t = 0, cues = [], outside = null;

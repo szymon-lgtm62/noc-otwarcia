@@ -75,7 +75,7 @@ for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s
 
 export const SCENES = [
   {
-    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true }, near: 'G', distance: 6 },
+    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined }, near: 'G', distance: 12 }, // from behind the shut gates: heard on the way to the clock, never once they have opened
     steps: [
       { sound: 'music', at: 'G' },
       { wait: 2 },

@@ -11,7 +11,9 @@ const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { local
 
 export const SLOTS = [1, 2, 3];
 
-function migrate(s) {
+// a cassette whose pieces have the wrong shape counts as empty: it must not stop the game (the menu reads all three at the start)
+function migrate(s) { try { return upgrade(s); } catch { return null; } }
+function upgrade(s) {
   if (!s?.data || typeof s.data !== 'object') return null;
   if (s.version === 1) { // v0.4 → A1: batteries and clowns are gone, everything else stays
     const { pickups, clowns, ...data } = s.data;
