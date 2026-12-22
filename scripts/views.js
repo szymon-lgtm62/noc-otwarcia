@@ -57,6 +57,6 @@ const all = await page.evaluate(async (sheet) => { // two columns; a pair takes 
   return cv.toDataURL();
 }, sheet);
 writeFileSync(`${out}/sheet.png`, Buffer.from(all.split(',')[1], 'base64'));
-await browser.close();
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3000))]); // sometimes hangs for a minute on Windows; Playwright stops its browser on exit anyway
 server.httpServer.close();
 process.exit(0);

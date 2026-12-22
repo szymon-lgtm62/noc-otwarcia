@@ -1786,7 +1786,7 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
 }));
 ok(maxCalls > 0 && maxCalls < 100, `draw calls under budget (max ${maxCalls} < 100)`);
 
-await browser.close();
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3000))]); // sometimes hangs for a minute on Windows; Playwright stops its browser on exit anyway
 server.httpServer.close();
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

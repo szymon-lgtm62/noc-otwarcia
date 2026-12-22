@@ -124,7 +124,7 @@ ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: a demo sc
 ok(!errors.length, `no console errors${errors.length ? ' — ' + [...new Set(errors)].slice(0, 5).join(' | ') : ''}`);
 console.log(`     ${MINUTES} min of play in ${Math.round((Date.now() - t0) / 1000)} s real time`);
 
-await browser.close();
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3000))]); // sometimes hangs for a minute on Windows; Playwright stops its browser on exit anyway
 server.httpServer.close();
 console.log(failures ? `\n${failures} soak check(s) FAILED` : '\nSoak passed');
 process.exit(failures ? 1 : 0);
