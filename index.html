@@ -21,27 +21,8 @@
       position: fixed; inset: 0; width: 100%; height: 100%;
       image-rendering: pixelated; touch-action: none; display: block;
     }
-    /* Camcorder viewfinder (VHS look itself is a shader in render.js) */
-    #cam { position: fixed; inset: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; color: #e8e8e0; font: bold 15px/1.2 monospace; text-shadow: 1px 1px 0 #000a; }
-    #cam .c { position: absolute; width: 26px; height: 20px; border: 2px solid #e8e8e0aa; }
-    #cam .tl { left: 0; top: 0; border-right: 0; border-bottom: 0; } #cam .tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
-    #cam .bl { left: 0; bottom: 0; border-right: 0; border-top: 0; } #cam .br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-    #cam-rec { position: absolute; left: 34px; top: 4px; opacity: .35; }
-    #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
-    #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
-    #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
-    #cam-date { position: absolute; left: 34px; bottom: 4px; }
-    #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
-    #cam-msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    #msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
     @keyframes blink { 50% { opacity: 0; } }
-    /* Touch buttons: right side, clear of the edge and the notch */
-    #buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(54px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }
-    #buttons button { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff5; background: #0006; color: #ddd; font: bold 13px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    #buttons #btn-cam { font-size: 26px; }
-    #buttons button.on { border-color: #e44c; color: #f66; }
-    #buttons #btn-nv.on { border-color: #6f6c; color: #8f8; }
-    #buttons[hidden], #buttons button[hidden] { display: none; }
-    @media (pointer: fine) { #buttons { display: none; } }
     /* Start screen: VCR on-screen display */
     #menu { position: fixed; inset: 0; z-index: 8; background: #000; color: #e6e6e6; font: bold 18px/1.4 monospace; display: flex; align-items: center; justify-content: center; text-align: center; text-shadow: 2px 2px 0 #222; }
     #menu[hidden] { display: none; }
@@ -54,7 +35,7 @@
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
-    /* scene choices: right half (the left thumb walks), left of the camera buttons, above the subtitles */
+    /* scene choices: right half (the left thumb walks), left of the guide arrow, above the subtitles */
     #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(140px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
     #choices button { pointer-events: auto; }
     #choices kbd { display: none; font: 12px monospace; color: #e8c070; }
@@ -80,9 +61,6 @@
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
     body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    /* viewfinder: target brackets that fill up while a shot is being recorded */
-    #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
-    #cam-focus::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: calc(var(--p, 0) * 100%); background: #e02020; }
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
     #task { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 420px); width: max-content; z-index: 3;
       padding: 5px 12px; box-sizing: border-box; background: #0008; border: 1px solid #e8c07040; border-radius: 4px; color: #ece6d0; font: 14px/1.3 monospace; text-align: center; text-shadow: 1px 1px 0 #000; pointer-events: none; }
@@ -95,6 +73,39 @@
     #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: #e8c070; font: 15px/20px monospace; text-shadow: 0 0 5px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
     #guide-way.l { left: max(10px, env(safe-area-inset-left)); } #guide-way.r { right: max(10px, env(safe-area-inset-right)); } /* under the arrow: the choices are next to it */
     #task[hidden], #guide[hidden], #guide-way[hidden], #top button[hidden] { display: none; }
+    /* sitting in front of the monitor: the picture 4:3 in the middle (drawn on the canvas under the "glass"), a thumb's column on each side */
+    #monitor { --side: 128px; --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); position: fixed; inset: 0; z-index: 2; touch-action: none; font: bold 12px/1.2 monospace; color: #e6efe6; }
+    #monitor[hidden], #monitor [hidden] { display: none; }
+    #monitor .glass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 4 / 3; border-radius: 14px;
+      height: min(calc(100% - 26px), calc((100vw - 2 * var(--side) - env(safe-area-inset-left) - env(safe-area-inset-right)) * 0.75));
+      box-shadow: 0 0 0 12px #26231d, 0 0 0 13px #4a4538, inset 0 0 26px #000c; }
+    #monitor .f { position: absolute; width: 50%; height: 50%; box-sizing: border-box; padding: 9px 11px; cursor: pointer; text-shadow: 1px 1px 0 #000, 0 0 3px #000; -webkit-tap-highlight-color: transparent; }
+    #monitor .f1, #monitor .f3 { left: 50%; } #monitor .f2, #monitor .f3 { top: 50%; }
+    #monitor .one .f { left: 0; top: 0; width: 100%; height: 100%; font-size: 15px; padding: 12px 16px; }
+    #monitor .f i { position: absolute; left: 0; right: 0; top: 50%; margin-top: -8px; text-align: center; font-style: normal; letter-spacing: 1px; }
+    #monitor .f u { position: absolute; right: 11px; bottom: 9px; text-decoration: none; }
+    #monitor .one .f u { right: 16px; bottom: 12px; }
+    #monitor button { position: absolute; width: 106px; height: 52px; padding: 0; background: #000a; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: bold 15px monospace; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    #monitor .up { left: var(--l); top: max(10px, env(safe-area-inset-top)); }
+    #monitor .w { right: calc(var(--r) + 56px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; font-size: 17px; }
+    #monitor .ahead { right: var(--r); }
+    #monitor .w:active { background: #e8c07055; border-color: #e8c070; }
+    #monitor .now { right: var(--r); bottom: max(12px, env(safe-area-inset-bottom)); width: 108px; }
+    #monitor em { position: absolute; right: 12px; top: 9px; font-style: normal; text-shadow: 1px 1px 0 #000, 0 0 3px #000; pointer-events: none; }
+    #monitor .glass:not(.one) em { right: 50%; top: 50%; transform: translate(50%, -50%); padding: 3px 7px; background: #000c; border-radius: 3px; } /* all four: in the middle, it belongs to none of them */
+    #monitor .one em { right: 16px; top: 12px; font-size: 15px; }
+    #monitor em.back, #monitor em.forward, #monitor em.play { color: #ffd27a; }
+    .sitting #guide, .sitting #guide-way, .sitting #hint { display: none; }
+    .sitting #task { left: max(10px, env(safe-area-inset-left)); top: 74px; transform: none; width: 106px; padding: 5px 6px; font-size: 12px; text-align: left; }
+    .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }
+    .sitting #walkie { left: calc(max(10px, env(safe-area-inset-left)) + 53px); }
+    .sitting #subs, .sitting #msg { z-index: 3; }
+    .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 34px; }
+    .sitting #choices { left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
+    .sitting.four #choices { bottom: calc(50% + 16px); } /* all four: over the upper pictures, so that whoever stands on K3 is not covered */
+    .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
+    .sitting #choices:not([hidden]) ~ #subs { bottom: 104px; }
+    .sitting.four #choices ~ #subs { bottom: 34px; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
@@ -145,10 +156,7 @@
   </style>
 </head>
 <body>
-  <div id="cam" hidden><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
-    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
-  <div id="cam-msg"></div>
-  <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
+  <div id="msg"></div>
   <div id="walkie" hidden><i></i></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
   <div id="task" hidden></div>
@@ -157,8 +165,9 @@
   <div id="pause" hidden></div>
   <div id="ending" hidden></div>
   <div id="lost" hidden></div>
-  <div id="subs"></div>
+  <div id="monitor" hidden></div>
   <div id="choices" hidden></div>
+  <div id="subs"></div>
   <div id="menu"></div>
   <div id="joy"><div></div></div>
   <div id="hint"></div>

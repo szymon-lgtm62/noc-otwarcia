@@ -2,6 +2,50 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.9 cz. 3: sprawdzenie i scalenie)
+
+**Scalenie i wdrożenie v0.9 bez wcześniejszego testu na telefonie** (zgoda Szymona). Jak cofnąć: `git revert -m 1` na scaleniu v0.9, strona wraca do v0.8.
+
+**Wiadomość ze scenki, której nikt nie odbierze przez 20 s, mówi sama** [propozycja]. Dlaczego: scenka czekała na odebranie bez końca i zatrzymywała Akt I. Zwykłe wiadomości dalej czekają na pasku. Jak cofnąć: `patience` w `T.radio` (`src/tuning.js`).
+
+**Kamery rysują się tylko, gdy gracz widzi monitor.** Dlaczego: przedtem telefon rysował je też za plecami gracza. Jak cofnąć: `looked` w `src/monitor.js`.
+
+## 22.12.2026 (v0.9 cz. 2: monitor, przewijanie, scenki)
+
+**Stan monitora to zwykłe flagi scen** (`k1: 'live'`, `k2_attic: true`), bez osobnych kroków i wyzwalaczy z planu. Dlaczego: mniej kodu, zapis działa sam. Jak cofnąć: nie ma potrzeby.
+
+**◀◀ zatrzymuje się 3 s przed ostatnim zdarzeniem** [propozycja]. Dlaczego: na telefonie trudno trafić palcem w sekundę. Jak cofnąć: `lead` w `T.monitor` (`src/tuning.js`).
+
+**Droga Aktu I: pokój → komputer → kamery → drzwi na K3 → Tomek przy recepcji → powrót do bazy → wrota** [propozycja]. Spotkanie przy recepcji wyprowadza gracza z bazy, żeby wrota mogły otworzyć się dopiero po powrocie. Jak cofnąć: scena `meet_pietro` w `src/content/scenes.js`.
+
+**Kamery zgłaszają na razie stałe osoby:** Ewa K1, Magda K2 i K4, Tomek K3 [propozycja, z `SCENY.md` 2]. Rozdzielanie przez gracza: v0.11.
+
+**Drzwi pokoju 101 są zamknięte do sceny 5, potem uchylone na stałe; po podejściu otwierają się** [propozycja]. Dlaczego: na K3 musi być widać zmianę, a pokój ma zostać dostępny. Jak cofnąć: flaga `room101`.
+
+**Zegar nocy czeka na 23:20, dopóki wrota są zamknięte, a po obejrzeniu wszystkiego biegnie szybciej.** Dlaczego: noc nie może skończyć się przed salą balową ani kazać czekać bez zadania. Jak cofnąć: `hold` i `rush` w `T.night`.
+
+**Nagrania można nie oglądać:** wejście do sali kończy zadanie. Dlaczego: bez blokad. Jak cofnąć: scena `gates_skipped`.
+
+**Stare kasety:** jeśli gracz był już w sali balowej, sceny monitora liczą się jako zakończone; jeśli nie, wrota są znowu zamknięte i idzie nową drogą. Jak cofnąć: krok 5 → 6 w `src/save.js`.
+
+## 22.12.2026 (v0.9 cz. 1: plan monitora, koniec kamery w ręku)
+
+**[ustalone] Gracz nie ma kamery w ręku** (decyzja Szymona): zniknęły REC, noktowizja, wizjer, nagrywanie ujęć i ich dźwięki. Dlaczego: w scenariuszu kamery są tylko statyczne. Jak cofnąć: `git revert` commita v0.9 cz. 1 (razem z nim wraca zapis w wersji 5).
+
+**[ustalone] Obraz na monitorze: K1 hol w kolorze, K2, K3 i K4 w zielonej noktowizji** (decyzja Szymona, `DO-DECYZJI.md` nr 5C). Jak cofnąć: zanim powstanie monitor, wystarczy zmiana w `ETAP-MONITOR.md`.
+
+**Zadania Aktu I to „podejdź i popatrz”:** 3–6 m od celu (zależnie od rzeczy), najwyżej 20° od środka obrazu, przez 1 s. Dlaczego: bez kamery nie ma czego wciskać, a sekunda wystarcza, żeby nie zaliczało się przypadkiem. Przedtem było 12° i 3 s, bo celowało się wizjerem. Jak cofnąć: `T.sights` w `src/tuning.js`, odległości `near` w `src/sights.js`.
+
+**Liczy się tylko bieżące zadanie.** Przedtem można było nagrać dowolny cel w dowolnej kolejności. Dlaczego: przy samym patrzeniu cele zaliczałyby się po drodze i zadania znikałyby bez powodu. Jak cofnąć: `update` w `src/sights.js`.
+
+**Zegar nocy jest w `clock.js`.** Reszta działa jak dotąd (start 21:30, 10 razy szybciej). Jak cofnąć: nie ma potrzeby.
+
+**Zapis w wersji 6.** Stare kasety się wczytują: godzina, miejsce i radio zostają, a nagrane ujęcia liczą się jako obejrzane. Kaseta bez godziny zaczyna o 21:30. Jak cofnąć: krok 5 → 6 w `src/save.js`.
+
+**Zmienione kwestie:** Ewa nie mówi już „kręć swoje”, tylko „rozejrzyj się”; przy muzyce zza wrót „Postawimy pod wrotami kamerę”. Dlaczego: gracz niczego nie nagrywa. Jak cofnąć: `src/content/pl.js`.
+
+**Nagrania na monitorze będą zapisem położeń, a nie obrazów** [propozycja, cz. 3]. Dlaczego: minuta obrazu z 4 kamer to za dużo pamięci dla telefonu. Szczegóły: `ETAP-MONITOR.md` b.
+
 ## 22.12.2026 (v0.8 cz. 4: poprawki i scalenie)
 
 **[ustalone] Kurtki dzieci w szatni oraz plecaki i puste worki po kostiumach w pokojach 101–103 zostają** (decyzja Szymona). Jak cofnąć: litery `H` i `e` na mapach.

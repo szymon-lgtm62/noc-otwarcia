@@ -45,7 +45,7 @@ let maxCalls = 0;
 const look = async () => { await frames(3); maxCalls = Math.max(maxCalls, await page.evaluate(() => window.__game.stats().calls)); };
 
 const samples = [];
-let scenesRun = 0, ballroomVisits = 0;
+let scenesRun = 0, ballroomVisits = 0, shots = [0];
 const t0 = Date.now();
 for (let minute = 0; minute < MINUTES; minute++) {
   await page.evaluate((minute) => {
@@ -81,6 +81,13 @@ for (let minute = 0; minute < MINUTES; minute++) {
   // ballroom in and out
   ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
   await look();
+  // the monitor: all four cameras drawn in the room and sitting, a tape rewound (v0.9)
+  await page.evaluate(() => { const G = window.__game; for (const k of ['computer', 'monitor_on']) G.setFlag(k, true); for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live'); G.teleport(45.3, 38.4, Math.PI); });
+  const cameras = () => page.evaluate(async () => { const G = window.__game; for (let i = 0; i < 6; i++) { G.tick(0.26); await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); } });
+  await cameras(); await look();
+  await page.evaluate(() => { const G = window.__game; G.sit(); G.record('gates_open'); G.tick(12); G.wind(-1); G.tick(2); });
+  await cameras(); await look();
+  shots = await page.evaluate(() => { const G = window.__game; G.wind(0); G.stand(); return G.monitor.shots; });
   // pause and resume with real taps, save and load
   await page.evaluate(() => { window.__game.pause(false); window.__game.action('pause'); });
   await page.tap('#pause [data-go="resume"]');
@@ -102,6 +109,25 @@ for (let minute = 0; minute < MINUTES; minute++) {
   if (process.env.SOAK_DEBUG && (minute === 2 || minute === MINUTES - 1)) console.log('     kinds:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
   console.log(`     minute ${minute + 1}/${MINUTES}: geometries ${s.geometries}, textures ${s.textures}, clock jobs ${s.jobs}, audio links ${s.audio}, draw calls ${s.calls} (${s.state})`);
 }
+// v0.9: 5 more minutes sitting in front of the monitor: every camera drawn once a second of play, enlarging, the tape back and forth
+const memory = () => page.evaluate(async () => { const G = window.__game; await new Promise((d) => setTimeout(d, 300)); const s = G.stats(); return { geometries: s.geometries, textures: s.textures, jobs: s.jobs, audio: window.__audioLinks() }; });
+await page.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.setClock(21, 40); G.teleport(45.3, 38.4, Math.PI); G.tick(1); G.sit(); });
+const sat = [];
+for (let minute = 0; minute < 5; minute++) {
+  await page.evaluate(async (minute) => {
+    const G = window.__game;
+    G.setClock(21, 40); G.record('gates_open'); G.enlarge(minute % 2 ? 1 : -1);
+    for (let i = 0; i < 240; i++) { // 60 s of play, a drawn frame every quarter of a second
+      if (i === 80) G.wind(-1); if (i === 100) G.wind(0); if (i === 180) G.wind(1); if (i === 190) G.wind(0);
+      G.tick(0.25); if (!G.monitor.sitting) G.sit();
+      const n = G.rendered; await new Promise((d) => { const f = () => (G.rendered > n ? d() : requestAnimationFrame(f)); f(); }); // the game draws 30 a second, the browser 60
+    }
+  }, minute);
+  await look();
+  sat.push(await memory());
+  console.log(`     monitor ${minute + 1}/5: ${JSON.stringify(sat[minute])}`);
+}
+const satShots = await page.evaluate(() => { const G = window.__game, n = G.monitor.shots; G.drain(); G.stand(); return n; });
 await page.evaluate(() => window.__game.pause(false));
 await frames(10);
 
@@ -121,6 +147,8 @@ ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time
 const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
 ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: a demo scene ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
+ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);
 ok(!errors.length, `no console errors${errors.length ? ' — ' + [...new Set(errors)].slice(0, 5).join(' | ') : ''}`);
 console.log(`     ${MINUTES} min of play in ${Math.round((Date.now() - t0) / 1000)} s real time`);
 

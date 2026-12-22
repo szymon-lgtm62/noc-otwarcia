@@ -16,11 +16,12 @@ export const SOUNDS = {
   scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, y: p.y, z: p.z + 0.8 }, { x: p.x + 1.5, y: p.y, z: p.z + 0.8 }, 4),
   bell: (audio, p) => audio.bell(p),
   knock: (audio, p) => audio.knock(p),
+  creak: (audio) => audio.radioCreak(), // a door, heard over the radio
 };
 
-export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, checkpoint }) {
+export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
-  let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
+  let current = null, steps = [], queue = [], choice = null, until = null, hand = null, offer = null;
   const done = new Set(), flags = {}, waited = {};
   const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
   const spot = (at) => (at === 'player' ? { ...player.state, y: player.state.y + 1.2 } : SPOTS[at]);
@@ -65,18 +66,21 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
         crew.walk(st.walk, st.to, st.from, st.wait ? () => current === sc && run() : null);
         if (st.wait) return;
       }
+      if (st.wave) crew.wave(st.wave, st.at, st.seconds);
+      if (st.clip) desk()?.record(st.clip);
       if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
       if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) { hand = st; return; }
+      if (st.until && !matches(st.until)) { until = st.until; return; }
       if (st.say) return say(st);
       if (st.wait && !st.walk) return later(st.wait, run);
-      if (st.choose) { choice = st.choose; shown = null; hud.choices(api.choice, st.radio); return; }
+      if (st.choose) { choice = st.choose; hud.choices(api.choice, st.radio); return; }
     }
   }
   function finish(next) {
     Object.assign(flags, current.sets);
     done.add(current.id);
-    current = choice = hand = shown = null;
+    current = choice = hand = until = null;
     if (!radio.owns) hud.choices(null); // the radio may be showing its own buttons
     if (next) start(next);
   }
@@ -91,6 +95,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
   const api = {
     get busy() { return !!current || queue.length > 0; },
     get current() { return current?.id || null; },
+    get waitsFor() { return until; }, // flags an "until" step waits for
     get choice() { return choice && choice.map((o) => PL.scenes[current.id]?.[o.text] ?? o.text); },
     done,
     flags,
@@ -113,7 +118,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       for (const k in waited) delete waited[k];
       done.clear();
       d.done.forEach((id) => done.add(id));
-      current = choice = hand = offer = shown = null;
+      current = choice = hand = until = offer = null;
       hud.choices(null);
       steps = [];
       queue = d.current ? [d.current] : [];
@@ -122,18 +127,21 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     useHand() { const o = offer; offer = null; o?.go(); return !!o; },
     update(dt = 0) {
       for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
+      if (until && matches(until)) { until = null; run(); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
       }
-      if (radio.owns) { offer = null; shown = undefined; return; } // the radio's buttons are up: ✋ comes back after
+      if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
         const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
-      const label = offer?.label || null;
-      if (!choice && label !== shown) { shown = label; hud.hand(label); }
+      const d = desk(); // the monitor: sit down in front of it when nothing else is at hand
+      if (d?.sitting) offer = null;
+      else if (!offer && d && flags.monitor_on && reach({ hand: 'monitor' })) offer = { label: PL.monitor.sit, go: d.sit };
+      if (!choice) hud.hand(offer?.label || null);
     },
   };
   return api;

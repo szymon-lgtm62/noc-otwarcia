@@ -1,10 +1,11 @@
 import { T } from './tuning.js';
 import { WALLS, DOORS, VOID, GROUND } from './legend.js';
+import { night } from './clock.js';
 
 // Scripted moments and scares (GDD 6.6, FABULA.md ch. 5).
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
-export function createEvents({ level, player, audio, camcorder, ui, radio }) {
+export function createEvents({ level, player, audio, ui, radio }) {
   const E = T.entrance, S = T.scares, door = level.doors.front;
   const flags = { entrance: 'waiting', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
   let t = 0, cues = [], outside = null;
@@ -21,7 +22,7 @@ export function createEvents({ level, player, audio, camcorder, ui, radio }) {
     }
   }
   const zoneOf = ({ x, z, f = GROUND }) => zone.get(f + ',' + Math.floor(x) + ',' + Math.floor(z)) || null;
-  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1'), BASE = room('7');
+  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1');
 
   // ---------- helpers ----------
   const fwd = () => ({ x: -Math.sin(player.state.yaw), z: -Math.cos(player.state.yaw) });
@@ -76,7 +77,6 @@ export function createEvents({ level, player, audio, camcorder, ui, radio }) {
       const p = player.state, here = zoneOf(p);
       const air = door.open && here === VESTIBULE; // the wind comes in through the open front door
       if (air !== outside) audio.outdoor((outside = air));
-      if (here === BASE) ui.flag('gates', true); // until scene 13 (v0.12): the ballroom gates open while you are in the base, whatever else goes on
       if (flags.entrance === 'waiting') {
         flags.played += dt;
         // also from the hall: an old cassette starts there, and a fast player may be there already
@@ -100,6 +100,7 @@ export function createEvents({ level, player, audio, camcorder, ui, radio }) {
       }
       lastYaw = p.yaw;
 
+      if (!level.doors.gates.open) night.time = Math.min(night.time, T.night.hold * 3600); // the end of the night waits until the gates have opened (scene 13); also during scenes
       if (ui.sceneBusy()) return; // a scene is on: no radio beats, small talk or scares until it ends
 
       // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
@@ -111,7 +112,8 @@ export function createEvents({ level, player, audio, camcorder, ui, radio }) {
       }
 
       // ---------- the night goes on (in-game clock) ----------
-      const clock = camcorder.state.clock, at = (h, m) => clock >= h * 3600 + m * 60;
+      const at = (h, m) => night.time >= h * 3600 + m * 60;
+      if (level.doors.gates.open && ui.sightsDone() && !at(23, 38)) night.time += dt * (T.night.rush - T.night.speed); // nothing left to do: the hours pass faster
       if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
       if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
         flags.silence2340 = true;
@@ -120,7 +122,7 @@ export function createEvents({ level, player, audio, camcorder, ui, radio }) {
         ui.checkpoint();
       }
       if (at(23, 50)) radio.say('midnight');
-      if (!flags.ended && ((at(23, 50) && ui.shotsDone()) || at(23, 59))) { // Act I is over (for now)
+      if (!flags.ended && ((at(23, 50) && ui.sightsDone()) || at(23, 59))) { // Act I is over (for now)
         if (radio.say('wrapUp')) flags.wrapAt = flags.time;
         // let the last messages finish (or give up after a while / at 23:59)
         if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }

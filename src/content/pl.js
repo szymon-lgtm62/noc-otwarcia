@@ -8,12 +8,45 @@ export const PL = {
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
   scenes: {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
-    hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
+    hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+    // v0.9: the monitor in the base (SCENY.md 3, 4, 5 and a test of 13)
+    computer_on: { hand: 'Włącz komputer' },
+    program_on: { hand: 'Uruchom program' },
+    cams_online: {
+      k1: 'Jedynka stoi. Powinieneś widzieć hol.',
+      k2: 'Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.',
+      k4: 'Czwórka też stoi. Piwnica jak piwnica.',
+      k3: 'Trójka wisi. Pierwsze piętro, korytarz z pokojami.',
+      visible: 'Sprawdź, czy mnie widać.',
+      see: 'Widzę cię.', wave: 'Pomachaj.',
+      good: 'To dobrze. Głupio tu tak stać samemu.',
+      waving: 'Macham. Jak na weselu u kuzyna.',
+      watch: 'Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.',
+    },
+    first_unease: {
+      saw: 'Widziałeś? Te drzwi obok mnie. Ja tu nie zostaję.',
+      draught: 'Przeciąg. Stary hotel.',
+      back: 'To przeciąg, wracaj.', stay: 'Zostań jeszcze chwilę, nagrywa się.', nothing: 'Nic nie widziałem.',
+      coming: 'Wracam. Podejdź do recepcji, dobrze?',
+      staying: 'Dobra. Chwilę. Tylko mów coś do mnie.',
+      enough: 'Wystarczy. Schodzę. Podejdź do recepcji, dobrze?',
+      ajar: 'Nie? Przecież stoją otworem. Schodzę. Podejdź do recepcji, dobrze?',
+    },
+    meet_pietro: {
+      locked: 'Te drzwi były zamknięte. Ciągnąłem za klamkę, jak wieszałem kamerę.',
+      pushed: 'A ty kazałeś mi tam stać.',
+      mics: 'Pewnie masz rację, stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.',
+    },
+    ballroom_open: {
+      open: 'Drzwi od sali balowej są otwarte! Przed chwilą były zamknięte!',
+      rewind: 'Nikogo z nas tam nie ma. Cofnij nagranie z dwójki, zobacz, kto to był.',
+    },
+    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', hinges: 'Stare zawiasy. Jak już są otwarte, to zajrzyj do środka.' },
     // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
     demo_meet: { down: 'Schodzę, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
     demo_bar: {
-      power: 'W jadalni, za barem, buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty kręć dalej.',
+      power: 'W jadalni, za barem, buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty rozglądaj się dalej.',
       glasses: 'Jestem przy barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
       back: 'Wracaj do recepcji.',
       wait: 'Czekaj, idę do ciebie.',
@@ -51,31 +84,45 @@ export const PL = {
     empty: 'pusta',
     ended: 'koniec Aktu I',
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
-    slotInfo: (clock, shots) => `${clock} · ujęcia ${shots}`,
+    slotInfo: (clock, sights) => `${clock} · obejrzane ${sights}`,
+  },
+  // The monitor of the four cameras (monitor.js)
+  monitor: {
+    sit: 'Usiądź przed monitorem', up: 'WSTAŃ',
+    cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA', k2_attic: 'K2 STRYCH' },
+    dates: ['14.01.2000', '15.01.2000'], // before and after midnight
+    off: 'BRAK SYGNAŁU', dead: 'BRAK OBRAZU',
+    live: '● TERAZ', play: '▶ NAGRANIE', back: '◀◀ COFANIE', forward: '▶▶ DALEJ', now: 'TERAZ',
+    rewind: 'Cofnij', ahead: 'Do przodu', // read aloud by phones, for the ◀◀ ▶▶ buttons
   },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
-  ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Ujęcia: ${s}`, menu: '⏏ MENU' },
+  ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Obejrzane miejsca: ${s}`, menu: '⏏ MENU' },
   // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
   tasks: {
-    shot: (title) => `Nagraj: ${title.charAt(0).toLowerCase()}${title.slice(1)}`,
-    shotDone: '✓ UJĘCIE:',
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
+    computer: { text: 'Włącz komputer w bazie', hint: 'Komputer to mały ekran na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
+    program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
+    monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
+    watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju za recepcją i popatrz na wszystkie cztery obrazy.' },
+    meet: { text: 'Spotkaj się z Tomkiem przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. Tomek schodzi z pierwszego piętra, zaczekaj na niego przy ladzie.' },
+    back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
+    rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
     demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Tomek stoi przy niej z latarką.' },
     demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z jadalni. Stań przy recepcji, w holu po prawej od wejścia.' },
     demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. Tomek puka w ladę.' },
     demo_back: { text: 'Wróć z Tomkiem do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. Tomek idzie za tobą.' },
   },
-  // Shots of Act I (they come one by one as tasks)
-  shots: {
-    door: { title: 'Drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu i nagraj drzwi od środka: podnieś kamerę 🎥, włącz REC i trzymaj je w środku kadru.' },
-    reception: { title: 'Recepcja i księga gości', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Nagraj dzwonek i księgę.' },
-    clock: { title: 'Zegar stojący w holu', hint: 'Zegar stoi w holu przy lewej ścianie, za lewymi schodami.' },
-    bar: { title: 'Bar', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją.' },
-    base: { title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Można też wejść od kuchni: z jadalni na prawo. Nagraj stół, stanie na nim monitor.' },
-    ballroom: { title: 'Sala balowa', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Wejdź i nagraj lalki na środku sali.' },
+  // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
+  sights: {
+    door: { task: 'Obejrzyj drzwi wejściowe od środka', title: 'Drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu, podejdź do drzwi i chwilę na nie popatrz.' },
+    reception: { task: 'Obejrzyj recepcję', title: 'Recepcja', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Podejdź i popatrz na dzwonek na ladzie.' },
+    clock: { task: 'Obejrzyj zegar w holu', title: 'Zegar w holu', hint: 'Zegar stoi w holu przy lewej ścianie, za lewymi schodami. Podejdź i popatrz na tarczę.' },
+    bar: { task: 'Obejrzyj bar w jadalni', title: 'Bar', hint: 'Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. Podejdź do lady baru i popatrz na nią.' },
+    base: { task: 'Obejrzyj pokój za recepcją', title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Można też wejść od kuchni: z jadalni na prawo. Podejdź do stołu z monitorem.' },
+    ballroom: { task: 'Zajrzyj do sali balowej', title: 'Sala balowa', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Wejdź i popatrz na lalki na środku sali.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
   // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
@@ -84,7 +131,7 @@ export const PL = {
     listen: '▶ Posłuchaj',
     answer: '🎙 Odpowiedz',
     afterEntrance: {
-      inside: 'Jesteś w środku? Dobra. My jeszcze nosimy sprzęt z vana. Kręć swoje, na nas nie czekaj.',
+      inside: 'Jesteś w środku? Dobra. My jeszcze nosimy sprzęt z vana. Rozejrzyj się, na nas nie czekaj.',
       cables: 'Czterdzieści metrów kabla i ani jednego gniazdka. Uwielbiam tę robotę.',
       hello: 'Halo? Słychać mnie? Jestem na pierwszym piętrze, na galerii nad holem. Rozkładam mikrofony. Zimno tu jak w kościele.',
       come_down: 'Zejdź do holu. Nie łaź tam sam.',
@@ -92,7 +139,7 @@ export const PL = {
       later: 'Dobra, tylko skończę tutaj. Dziesięć minut.',
       ok: 'Jasne. Jakby co, jestem na kanale.',
     },
-    firstShot: { first: 'Masz pierwsze ujęcie? Dobra. Bez biegania, mamy całą noc.' },
+    firstLook: { first: 'I jak tam na dole? Tylko bez biegania, mamy całą noc.' },
     ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
     bell: {
       bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
@@ -103,21 +150,15 @@ export const PL = {
     },
     footsteps: { steps: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.' },
     cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
-    after2340: { how: 'Jak idzie? Ile masz?' },
+    after2340: { how: 'Jak idzie? Dużo ci zostało?' },
     midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.' },
     wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
-    idle2: { daylight: 'Kto wymyślił kręcić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
+    idle2: { daylight: 'Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
-  cam: {
-    date: 'STY 14 2000',
-    camera: 'Kamera',
-    rec: 'REC',
-    nv: 'NV',
-  },
   hintTouch: 'Lewy kciuk: chodzenie · Prawy kciuk: rozglądanie',
-  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja · R: radio · H: podpowiedź · P: pauza',
+  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · E: ręka · 1–3: odpowiedzi · R: radio · H: podpowiedź · P: pauza',
   debug: {
     fog: 'Mgła',
     flashlight: 'Latarka',
@@ -136,6 +177,7 @@ export const PL = {
     clock: 'Zegar +10 min',
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
     gatesLook: (look) => `Wygląd wrót: ${look}`,
-    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne' },
+    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101' },
+    monitor: 'Monitor', attic: 'K2 na strych', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,
   },
 };

@@ -40,4 +40,10 @@ export const VIEWS = [
   { name: '47-boiler-door', from: [7.5, -1.9, 32], to: [7.5, -2, 40], fov: 62, stand: [7.5, 32], f: 0 },
   { name: '48-attic-landing', from: [19.5, 8.6, 34], to: [10, 8.4, 34], fov: 62, stand: [19.5, 34], f: 4 },
   { name: '49-attic-back', from: [4, 8.6, 40], to: [9, 8.4, 28], fov: 62, stand: [4, 40], f: 4 },
+  // the four cameras of the monitor (v0.9, HOTEL.md ch. 3): K1 in colour, the others in night vision; K2 stands in the attic from scene 23
+  { name: '50-k1', from: [37.8, 5.6, 33.1], to: [27.6, 0.9, 32.6], fov: 80, stand: [37.8, 33.5], f: 2 },
+  { name: '51-k2', from: [34.3, 1.9, 29.3], to: [31.2, 1.75, 20], fov: 60, stand: [33.5, 29.5], f: 1, nv: true },
+  { name: '52-k3', from: [1.35, 5.75, 33], to: [17, 4.7, 33], fov: 58, stand: [1.5, 33], f: 2, nv: true },
+  { name: '53-k4', from: [1.35, -1.0, 34.55], to: [9.4, -2.6, 28.4], fov: 72, stand: [1.5, 34.4], f: 0, nv: true },
+  { name: '54-k2-attic', from: [2, 8.9, 36], to: [18, 7.6, 32], fov: 60, stand: [2.5, 36], f: 4, nv: true },
 ];

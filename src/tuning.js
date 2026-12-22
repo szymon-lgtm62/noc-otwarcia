@@ -57,18 +57,18 @@ export const T = {
   },
   fog: { color: 0x07090d, density: 0.07 },
 
-  // Camcorder
-  camera: {
-    fovRaised: 50,        // field of view through the viewfinder (zoom)
-    nvAmbient: 6,         // night vision makes the dark this many times brighter
-    clockStart: 21.5,     // in-game clock at the start (21:30)
-    clockSpeed: 10,       // in-game seconds per real second
+  // The time of the night
+  night: {
+    start: 21.5,          // 21:30
+    speed: 10,            // seconds of the night per real second
+    hold: 23.33,          // …but not past 23:20 until the ballroom gates have opened
+    rush: 40,             // …and this fast when everything in Act I has been seen
   },
 
   // VHS picture
   vhs: {
-    base: 0.15,           // noise/colour bleed with the camera lowered
-    raised: 0.3,          // ...and through the viewfinder
+    base: 0.15,           // noise/colour bleed over the whole picture
+    nvAmbient: 6,         // debug pictures in night vision: makes the dark this many times brighter
     brightness: 1,        // default brightness (players calibrate it on the start screen)
   },
 
@@ -81,7 +81,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, speed: 1.5, slam: 9 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door
+  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 9, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -97,10 +97,10 @@ export const T = {
   save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
   autosaveEvery: 30,      // seconds of play between autosaves anywhere (also saved when the page is hidden or closed)
 
-  // Reportage (v0.4)
-  shots: {
-    seconds: 3,           // seconds of recording a target to get the shot
-    centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
+  // Tasks of Act I: go up to a thing and look at it (how close: sights.js)
+  sights: {
+    seconds: 1,           // seconds it has to stay in the middle of the view
+    angle: 20,            // degrees: how far from the middle it may be
   },
   // Tasks and guidance (objectives.js)
   hintAfter: 120,         // seconds without progress (a new task or getting closer) before "?" shows up
@@ -114,6 +114,18 @@ export const T = {
     soundFar: 6,          // …only when farther than this many metres
     hintShow: 6,          // seconds the hint stays on screen
     top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
+  },
+  // The monitor in the base (monitor.js; the cameras: content/cameras.js)
+  monitor: {
+    width: 160, height: 120, // pixels of one camera picture
+    every: 1,             // seconds between two pictures of the same camera
+    fog: 0.04,            // the cameras see farther than you (T.fog.density)
+    people: 0.09,         // how much people stand out in it
+    lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
+    wind: 6,              // ◀ / ▶ held: seconds of the tape per second, faster the longer you hold
+    step: 2,              // seconds a single tap moves it
+    back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
+    lead: 3,              // rewinding stops this many seconds before a recorded event
   },
   // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
   crew: {
@@ -141,6 +153,7 @@ export const T = {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
     signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds
+    patience: 20,         // s: a message of a scene that nobody picks up speaks by itself (a scene must not hold the game up)
     lowerAfter: 3,        // seconds after the last line before the radio goes back on the belt
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },

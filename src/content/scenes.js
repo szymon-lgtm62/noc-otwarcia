@@ -20,9 +20,15 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { walk: 'pietro', to: 'bar' }           someone from the crew walks to a spot (from: 'spot' = appears there first);
 //                                           wait: true = the scene goes on when they arrive
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
+//   { wave: 'pietro', at: 'k3_cam', seconds: 12 }   turns to a spot and waves
+//   { clip: 'kids_door' }                   puts a recording on the tape of the monitor, from this moment (CLIPS in cameras.js)
+//   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
 //   { set: { flag: value } }                set a flag
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
-// Doors follow flags of the same name: { set: { gates: true } } opens the ballroom gates (also: balcony, wardrobe, front).
+// Doors follow flags of the same name: { set: { gates: true } } opens the ballroom gates (also: balcony, wardrobe, front, room101);
+// a number = slowly, by itself: gates: 1 wide open, room101: 0.35 ajar.
+// The monitor follows flags too: computer, monitor_on: true; k1 … k4: 'live', 'snow', 'dead'; k2_attic: true. It sets: sitting,
+// sees_k1 … sees_k4 (the player sees this camera now), seen_<clip> (watched to the end). saw_<id> = a sight of Act I was seen.
 // Triggers (all given parts must be true): enter: 'room' (name under the map), near: 'spot' + distance (m, same floor), flag: { … }, after: 'scene id',
 // hand: 'spot' + label (the scene starts from ✋), delay: seconds after the flags are set, unseen: 'spot' (only while the
 // player cannot see that spot: use it when someone appears there with walk … from). sets: { … } = flags set when the scene ends. place = a label only.
@@ -42,7 +48,7 @@ export const RADIO = {
       { text: 'stay', set: { pietro_down: false }, then: [['pietro', 'ok']] },
     ],
   },
-  firstShot: { lines: [['baza', 'first']] },
+  firstLook: { lines: [['baza', 'first']] },
   ballroomEnter: { lines: [['pietro', 'clapping']] },
   bell: {
     lines: [['piwnica', 'bell']],
@@ -69,13 +75,17 @@ export const SPOTS = {
   bell: { x: 38.5, z: 35.5, y: 1.0 },    // reception desk: the bell and the guestbook
   bar: { x: 53.5, z: 26.5, y: 1.1 },     // in front of the bar counter in the dining room
   base: { x: 45, z: 40.2, y: 1.1 },      // the desk with the monitor in the room behind the reception
+  monitor: { x: 45.2, z: 40.1, y: 1.2 }, // the big screen on that desk…
+  computer: { x: 46.85, z: 40.1, y: 1.1 }, // …and the small one, the computer
+  k3: { x: 7.5, z: 33.5, f: 2 },         // floor 1, the corridor in front of camera 3…
+  k3_cam: { x: 1.35, z: 33, f: 2 },      // …and the camera itself
   upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: Tomek with his microphones
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
 export const SCENES = [
   {
-    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined }, near: 'G', distance: 12 }, // from behind the shut gates: heard on the way to the clock, never once they have opened
+    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
     steps: [
       { sound: 'music', at: 'G' },
       { wait: 2 },
@@ -112,12 +122,112 @@ export const SCENES = [
     ],
     sets: { read_book: true },
   },
-  // ---------- the ballroom, until its own scenes (v0.12); its gates open when you enter the base (events.js) ----------
-  { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
-  // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down) ----------
-  { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view
+  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.11 ----------
+  // The way: look at the room → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
+  // reception → back in the base the gates open → rewind K2 → the ballroom.
+  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } }, // setup: from now on the demo with Tomek does not begin and take the task away
   {
-    id: 'demo_meet', place: 'Hol', trigger: { after: 'demo_upstairs', flag: { pietro_down: true }, enter: 'Hol', delay: 8 }, // he needs a moment
+    id: 'computer_on', place: 'Baza', trigger: { hand: 'computer', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
+    steps: [
+      { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
+      { task: 'program', at: 'computer' },
+      { walk: 'pietro', to: 'k3' },
+      { wait: 2 },
+    ],
+  },
+  { id: 'program_on', place: 'Baza', trigger: { after: 'computer_on', hand: 'computer', label: 'hand' }, steps: [{ set: { monitor_on: true } }, { task: 'monitor', at: 'monitor' }] },
+  {
+    id: 'cams_online', place: 'Baza', trigger: { after: 'program_on', flag: { sitting: true } },
+    steps: [
+      { task: 'monitor', at: 'monitor' }, // again after loading a cassette
+      { until: { sitting: true } },
+      { done: 'monitor' },
+      { task: 'watch', at: 'monitor' },
+      { wait: 2 },
+      { say: 'baza', line: 'k1', radio: true, important: true },
+      { set: { k1: 'live' } },
+      { wait: 2.5 },
+      { say: 'piwnica', line: 'k2', radio: true, important: true },
+      { set: { k2: 'live' } },
+      { wait: 2.5 },
+      { say: 'piwnica', line: 'k4', radio: true, important: true },
+      { set: { k4: 'live' } },
+      { walk: 'pietro', to: 'k3', wait: true },
+      { wait: 1.5 },
+      { say: 'pietro', line: 'k3', radio: true, important: true },
+      { wave: 'pietro', at: 'k3_cam', seconds: 14 },
+      { set: { k3: 'live' } },
+      { say: 'pietro', line: 'visible', radio: true, important: true },
+      { choose: [
+        { text: 'see', then: [{ say: 'pietro', line: 'good', radio: true, important: true }] },
+        { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 12 }, { say: 'pietro', line: 'waving', radio: true, important: true }] },
+      ], radio: true },
+      { say: 'baza', line: 'watch', radio: true, important: true },
+    ],
+    sets: { cams_done: true },
+  },
+  {
+    id: 'first_unease', place: 'Baza', trigger: { after: 'cams_online', flag: { cams_done: true, sees_k3: true }, delay: 12 },
+    steps: [
+      { task: 'watch', at: 'monitor' },
+      { until: { sees_k3: true } },
+      { if: { room101: undefined }, clip: 'kids_door' }, // not again after loading a cassette: the tape would lie
+      { wait: 1 },
+      { sound: 'creak', at: 'player' }, // from the radio, not from the monitor
+      { set: { room101: 0.35 } },       // it stays like this for the rest of the night
+      { wait: 7 },
+      { done: 'watch' },
+      { say: 'pietro', line: 'saw', radio: true, important: true },
+      { say: 'baza', line: 'draught', radio: true, important: true },
+      { choose: [
+        { text: 'back', then: [{ say: 'pietro', line: 'coming', radio: true, important: true }] },
+        { text: 'stay', set: { pushed_pietro: true }, then: [{ say: 'pietro', line: 'staying', radio: true, important: true }, { wait: 5 }, { say: 'pietro', line: 'enough', radio: true, important: true }] },
+        { text: 'nothing', set: { lied: true }, then: [{ say: 'pietro', line: 'ajar', radio: true, important: true }] },
+      ], radio: true },
+      { walk: 'pietro', to: 'bell' },
+      { task: 'meet', at: 'bell' },
+    ],
+  },
+  {
+    id: 'meet_pietro', place: 'Hol', trigger: { after: 'first_unease', near: 'bell', distance: 3.5 },
+    steps: [
+      { walk: 'pietro', to: 'bell', wait: true },
+      { done: 'meet' },
+      { say: 'pietro', line: 'locked' },
+      { if: { pushed_pietro: true }, say: 'pietro', line: 'pushed' },
+      { say: 'pietro', line: 'mics' },
+      { walk: 'pietro', to: 'upstairs' },
+      { task: 'back_base', at: 'base' },
+    ],
+  },
+  {
+    id: 'ballroom_open', place: 'Baza', trigger: { after: 'meet_pietro', enter: 'Baza' }, // only now, so nobody sees them open before the monitor shows it
+    steps: [
+      { task: 'monitor', at: 'monitor' },
+      { if: { gates: undefined }, clip: 'gates_open' },
+      { wait: 3 },
+      { set: { gates: 1 } },
+      { wait: 7 },
+      { say: 'pietro', line: 'open', radio: true, important: true },
+      { say: 'baza', line: 'rewind', radio: true, important: true },
+      { task: 'rewind', at: 'monitor' },
+    ],
+  },
+  {
+    id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true } },
+    steps: [
+      { done: 'rewind' },
+      { say: 'ty', line: 'nobody' },
+      { say: 'baza', line: 'hinges', radio: true, important: true },
+    ],
+  },
+  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
+  // ---------- the ballroom, until its own scenes (v0.12) ----------
+  { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
+  // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down; until the computer is on: setup) ----------
+  { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true, setup: undefined }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view
+  {
+    id: 'demo_meet', place: 'Hol', trigger: { after: 'demo_upstairs', flag: { pietro_down: true, setup: undefined }, enter: 'Hol', delay: 8 }, // he needs a moment
     steps: [
       { walk: 'pietro', to: 'bell' },
       { say: 'pietro', line: 'down', radio: true },
@@ -125,7 +235,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'demo_bar', place: 'Hol', trigger: { after: 'demo_meet', near: 'bell', distance: 3.5 },
+    id: 'demo_bar', place: 'Hol', trigger: { after: 'demo_meet', flag: { setup: undefined }, near: 'bell', distance: 3.5 },
     steps: [
       { done: 'demo_reception' },
       { say: 'pietro', line: 'power' },
@@ -148,7 +258,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'demo_follow', place: 'Jadalnia z barem', trigger: { after: 'demo_bar', flag: { tomek_back: false }, near: 'bar', distance: 3 },
+    id: 'demo_follow', place: 'Jadalnia z barem', trigger: { after: 'demo_bar', flag: { tomek_back: false, setup: undefined }, near: 'bar', distance: 3 },
     steps: [
       { done: 'demo_bar' },
       { say: 'pietro', line: 'see' },
@@ -157,7 +267,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'demo_end', place: 'Hol', trigger: { after: 'demo_follow', near: 'bell', distance: 3.5 },
+    id: 'demo_end', place: 'Hol', trigger: { after: 'demo_follow', flag: { setup: undefined }, near: 'bell', distance: 3.5 },
     steps: [
       { done: 'demo_back' },
       { say: 'pietro', line: 'stay' },

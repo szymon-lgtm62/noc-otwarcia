@@ -319,15 +319,61 @@ export function createAudio(camera, scene) {
   }
   function radioStop() { radioNodes.forEach((x) => { try { x.stop(); } catch {} }); radioNodes = []; }
 
-  // Camcorder sounds
-  function motor(up) {
-    const t = now(), o = osc('sawtooth', up ? 140 : 220), g = gain(0);
-    ramp(o.frequency, up ? 220 : 140, t + 0.35);
-    env(g, t, 0.05, 0.06, 0.35);
-    play(chain(o, filter('bandpass', 900, 2), g), null, 0);
-    o.start(t);
-    o.stop(t + 0.5);
+  // The computer and the monitor in the base: a low hum, with the monitor also a thin whine. n = 0 off, 1 the computer, 2 both
+  let tube = null;
+  function crt(n, pos) {
+    if (!tube) {
+      if (!n) return;
+      const spot = place(makeSpot(), pos), hum = osc('sawtooth', 50), whine = osc('sine', 7800);
+      spot.setRefDistance(0.7);
+      tube = { hum: gain(0), whine: gain(0) };
+      chain(hum, filter('lowpass', 170), tube.hum, spot.getOutput());
+      chain(whine, tube.whine, spot.getOutput());
+      hum.start(); whine.start();
+    }
+    tube.hum.gain.setTargetAtTime(n ? 0.3 : 0, now(), 0.4);
+    tube.whine.gain.setTargetAtTime(n > 1 ? 0.012 : 0, now(), 0.8);
   }
+  // A picture comes on (or changes): the click of a switch and a short rising whistle
+  function zap(pos) {
+    const t = now(), spot = place(pool[poolIndex++ % pool.length], pos), n = noise(false), g = gain(0), o = osc('sine', 300), og = gain(0);
+    env(g, t, 0.002, 0.5, 0.05);
+    play(chain(n, filter('bandpass', 1400, 1.2), g), pos, 0.1, spot);
+    n.start(t, rnd(0, 1.5), 0.1);
+    ramp(o.frequency, 5200, t + 0.35, true);
+    env(og, t, 0.03, 0.05, 0.35);
+    play(chain(o, og), pos, 0, spot);
+    o.start(t);
+    o.stop(t + 0.45);
+  }
+
+  // The tape running back or forward: a fluttering hiss, on while the button is held
+  let reel = null;
+  function tape(on) {
+    if (!reel) {
+      if (!on) return;
+      const n = noise(), wow = osc('square', 17), depth = gain(0.05);
+      reel = gain(0);
+      chain(wow, depth);
+      const flutter = gain(0.06);
+      depth.connect(flutter.gain);
+      chain(n, filter('bandpass', 2600, 1.5), flutter, reel, out);
+      n.start(); wow.start();
+    }
+    reel.gain.setTargetAtTime(on ? 1 : 0, now(), 0.03);
+  }
+  // A door that creaks where somebody holds a radio
+  function radioCreak() {
+    const t = now(), o = osc('sawtooth', 34), bp = filter('bandpass', 700, 6), g = gain(0);
+    ramp(o.frequency, 19, t + 1.7);
+    ramp(bp.frequency, 1150, t + 1.7);
+    env(g, t, 0.3, 0.5, 1.6);
+    chain(o, bp, g, radioBus);
+    o.start(t);
+    o.stop(t + 2);
+    radioCrackle(0.4);
+  }
+
   function beep(times = 1, freq = 1900) {
     for (let i = 0; i < times; i++) {
       const t = now() + i * 0.12, o = osc('sine', freq), g = gain(0);
@@ -336,12 +382,6 @@ export function createAudio(camera, scene) {
       o.start(t);
       o.stop(t + 0.1);
     }
-  }
-  function click() {
-    const t = now(), n = noise(false), g = gain(0);
-    env(g, t, 0.001, 0.25, 0.03);
-    play(chain(n, filter('highpass', 3000), g), null, 0);
-    n.start(t, 0, 0.06);
   }
 
   // Tab in background: stop all sound
@@ -382,7 +422,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    step, slam, knock, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
+    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

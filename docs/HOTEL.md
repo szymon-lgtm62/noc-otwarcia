@@ -110,7 +110,8 @@ Współrzędne = kolumna / wiersz mapy, wysokość nad podłogą danego piętra.
 | **K4 piwnica** | róg składziku: 1,4 / 34,4; 2,5 m | północny wschód | wyjście z klatki i szafę | | {PIWNICA} | 6, 27, 28 |
 
 - **Wniosek dla scen 25 i 27:** ranny musi leżeć na podeście klatki, na wprost korytarza (wiersze 32–33), inaczej K3 go nie pokaże.
-- Obraz: K1 w kolorze, reszta w noktowizji [otwarte, `DO-DECYZJI.md` nr 5].
+- Obraz: K1 w kolorze, K2, K3 i K4 w zielonej noktowizji **[ustalone]** (`DO-DECYZJI.md` nr 5C). K2 na strychu też w noktowizji.
+- Kadry z tych miejsc sprawdzone w grze 22.12.2026 (`node scripts/views.js 50 51 52 53 54`) i zgodne z `widoki/07`. Jak to działa: `ETAP-MONITOR.md`.
 
 ## 4. Odległości
 

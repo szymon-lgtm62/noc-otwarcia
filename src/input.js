@@ -2,7 +2,7 @@ import { T } from './tuning.js';
 
 // Touch: left half = joystick that appears under the thumb, right half = look around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
-export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }) {
+export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }, grab = () => false) {
   let hadLock = false;
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];
   const keys = new Set();
@@ -13,8 +13,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
   canvas.addEventListener('pointerdown', (e) => {
     used = true;
     if (e.pointerType === 'mouse') {
-      if (document.pointerLockElement === canvas) onAction(e.button === 2 ? 'camera' : e.button === 0 ? 'rec' : '');
-      else try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
+      if (document.pointerLockElement !== canvas) try { canvas.requestPointerLock()?.catch?.(() => {}); } catch {}
       return;
     }
     if (e.clientX < 90 && e.clientY < 90) { // triple tap in the top-left corner = debug
@@ -79,21 +78,17 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, select')) return; // typing in the debug panel
+    if (grab(e.code, true, e.repeat)) return; // sitting in front of the monitor: some keys belong to it
     keys.add(e.code);
     used = true;
     if (e.repeat) return;
     if (e.code === 'Backquote') onSecretTap();
-    if (e.code === 'KeyC') onAction('camera');
-    if (e.code === 'KeyN') onAction('nv');
     if (e.code === 'KeyR') onAction('radio');
     if (e.code === 'KeyH') onAction('hint');
     if (e.code === 'KeyP' || e.code === 'Escape') onAction('pause');
     if (/^Digit[123]$/.test(e.code)) onAction('choose' + (e.code[5] - 1)); // scene choices
     if (e.code === 'KeyE') onAction('hand');
   });
-  // On-screen camera buttons (react on touch-down, not on click, so they feel instant)
-  for (const [id, action] of [['btn-cam', 'camera'], ['btn-rec', 'rec'], ['btn-nv', 'nv']])
-    document.getElementById(id)?.addEventListener('pointerdown', (e) => { e.preventDefault(); used = true; onAction(action); });
   // the top buttons sit where the right thumb looks around: they react only when the finger is lifted on the
   // button itself, so a thumb brushing one does nothing
   for (const [id, action] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) {
@@ -101,7 +96,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     b?.addEventListener('pointerdown', (e) => e.preventDefault());
     b?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#' + id)) { used = true; onAction(action); } });
   }
-  addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('keyup', (e) => { grab(e.code, false); keys.delete(e.code); });
 
   return {
     get used() { return used; },

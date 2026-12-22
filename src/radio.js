@@ -181,6 +181,7 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
         else if (m && held && flowing && !waitsForAnswer) { ask = null; start(m); } // the talk goes on
         else if (m && held) { if (!waitsForAnswer) ask = 'listen'; }
         else if (m) { // a message waits on the belt
+          if (m.scene && (m.waited = (m.waited || 0) + dt) > T.radio.patience) m.important = true;
           if ((signalT -= dt) <= 0) { signalT = T.radio.signalEvery; signals++; audio.radioCrackle(0.25); audio.beep(2, 1700); }
         }
         if (held && !current && !(sceneOn() && flowing && !asking()) && (lowerT -= dt) <= 0) lower(); // back on the belt (stays up through a scene's talk)

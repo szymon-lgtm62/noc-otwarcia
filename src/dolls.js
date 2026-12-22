@@ -71,12 +71,16 @@ export function createDolls({ level }) {
 
   // one of the dancers leaves the ballroom for the hall
   const gone = list.find((d) => d.tile.x === 29 && d.tile.z === 15), i = byKind[1].indexOf(gone), home = { ...gone };
-  if (!gone) { level.bake.done(); return { list, update() {}, spots: () => [] }; } // moved on the map: nobody leaves
+  if (!gone) { level.bake.done(); return { list, update() {}, pose() {}, drawn: () => [], spots: () => [] }; } // moved on the map: nobody leaves
   const hall = add([{ ...gone, ...HALL, y: FLOORS[gone.f].y }], model(false), level.groups[gone.f]), place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
   hall.visible = false;
+  hall.frustumCulled = false; // a recording may put it elsewhere
   level.bake.done();
   return {
     list,
+    // for a moment, on a recording of the monitor: a doll at { x, y, z, yaw }, null = none; without an argument as it really is
+    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; hall.setMatrixAt(0, at(d || { ...HALL, y: FLOORS[gone.f].y })); hall.instanceMatrix.needsUpdate = true; },
+    drawn: () => [hall.visible, ...hall.instanceMatrix.array], // tests
     drawnInside: () => { const m = new THREE.Matrix4(); return byKind[1].filter((_, k) => { standing.getMatrixAt(k, m); return m.elements[0] || m.elements[2]; }).length; }, // tests
     // where it is and where it will be: neither may be in view when the look of the gates changes to or from "doll"
     spots: (...looks) => (looks.includes('doll') ? [home, { ...HALL, y: FLOORS[gone.f].y }].map((d) => ({ x: d.x, y: d.y + 0.7, z: d.z })) : []),

@@ -20,12 +20,17 @@ function body() {
     part(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 6), skin, [0, 1.52, 0]),                    // neck
     part(new THREE.SphereGeometry(0.11, 8, 6).scale(0.9, 1.1, 1), skin, [0, 1.64, 0]),            // head, no face
     part(new THREE.SphereGeometry(0.118, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(0.92, 1.1, 1.04), hair, [0, 1.655, 0.012]), // hair: a person, not a mannequin
-    part(limb(0.055, 0.6), jacket, [-0.25, 1.43, 0], [-0.27, 0.86, 0.02]),                         // left arm hangs
     part(limb(0.055, 0.3), jacket, [0.25, 1.43, 0], [0.26, 1.15, -0.04]),                          // right arm holds the torch
     part(limb(0.05, 0.28), jacket, [0.26, 1.15, -0.04], [0.24, 1.12, -0.31]),
     part(new THREE.CylinderGeometry(0.03, 0.035, 0.2, 6), lamp, [0.24, 1.12, -0.28], [0.23, 1.08, -0.48]),
   ]);
 }
+// The left arm, hanging from its shoulder (0, 0, 0): on its own, so that it can wave
+const SHOULDER = [-0.25, 1.43, 0];
+const arm = () => mergeGeometries([
+  part(new THREE.CylinderGeometry(0.055, 0.06, 0.57, 6), 0x6c6c6c, [0, 0, 0], [-0.02, -0.57, 0.02]),
+  part(new THREE.SphereGeometry(0.06, 6, 5), 0xb89a84, [-0.02, -0.62, 0.02]),
+]);
 // The beam: a narrow cone from the torch, bright at the lamp and fading out (added light, no real lamp: phone budget)
 // (the picture lifts dark tones a lot: a small value here is already a clearly visible beam)
 const C_BEAM = 0.03;
@@ -42,12 +47,13 @@ export function createCrew({ scene, level, player, audio }) {
   const C = T.crew, roles = Object.keys(C.people);
   const bodies = new THREE.InstancedMesh(body(), new THREE.MeshLambertMaterial({ vertexColors: true }), roles.length);
   // no fog on the beams: fog would add its own colour to added light and turn them into solid wedges
+  const arms = new THREE.InstancedMesh(arm(), bodies.material, roles.length);
   const beams = new THREE.InstancedMesh(beam(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), roles.length);
-  roles.forEach((r, i) => bodies.setColorAt(i, new THREE.Color(C.people[r].jacket)));
-  for (const m of [bodies, beams]) { m.frustumCulled = false; scene.add(m); } // members move: no stale bounding sphere
-  const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, step: 0, repath: 0 }));
+  roles.forEach((r, i) => [bodies, arms].forEach((m) => m.setColorAt(i, new THREE.Color(C.people[r].jacket))));
+  for (const m of [bodies, arms, beams]) { m.frustumCulled = false; scene.add(m); } // members move: no stale bounding sphere
+  const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, step: 0, repath: 0, waving: 0 }));
   const by = Object.fromEntries(people.map((p) => [p.role, p]));
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3(), a4 = new THREE.Matrix4(), out = new Set(); // out = who is drawn
 
   const isDoor = (p) => 'DGBNW'.includes(level.at(p.f, Math.floor(p.x), Math.floor(p.z)));
   const put = (p, t) => Object.assign(p, { x: t.x, y: t.y, z: t.z, f: t.f });
@@ -57,8 +63,10 @@ export function createCrew({ scene, level, player, audio }) {
     m4.compose(pos.set(p.x, p.y + bob, p.z), q.setFromAxisAngle(up, p.yaw), scl.set(s, s, s));
     bodies.setMatrixAt(p.i, m4);
     beams.setMatrixAt(p.i, m4);
-    bodies.instanceMatrix.needsUpdate = beams.instanceMatrix.needsUpdate = true;
-    bodies.visible = beams.visible = people.some((o) => o.visible); // nobody out: no draw calls at all
+    arms.setMatrixAt(p.i, m4.multiply(a4.makeRotationZ(p.waving > 0 ? -2.6 - 0.45 * Math.sin(p.waving * 4.6) : 0).setPosition(...SHOULDER)));
+    for (const m of [bodies, arms, beams]) m.instanceMatrix.needsUpdate = true;
+    out[p.visible ? 'add' : 'delete'](p.i);
+    bodies.visible = arms.visible = beams.visible = out.size > 0; // nobody out: no draw calls at all
   }
   people.forEach((p) => draw(p));
 
@@ -76,12 +84,18 @@ export function createCrew({ scene, level, player, audio }) {
     },
     follow(role) { const p = by[role]; p.visible = true; p.follow = true; p.goal = null; p.done = null; p.repath = 0; },
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
+    // stand facing a spot and wave
+    wave(role, at, seconds = 20) { const p = by[role], s = SPOTS[at]; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; draw(p); },
+    // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
+    pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
+    drawn: () => [...bodies.instanceMatrix.array, bodies.visible, bodies.material.emissive.r], // tests: what is really drawn
+    lit(k) { bodies.material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)
     save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
     load(d = {}) {
       for (const p of people) {
-        Object.assign(p, { visible: false, follow: false, goal: null, path: [], done: null }, d[p.role] || {});
+        Object.assign(p, { visible: false, follow: false, waving: 0, goal: null, path: [], done: null }, d[p.role] || {});
         if (p.goal) p.path = level.route(p, p.goal) || [];
         draw(p);
       }
@@ -90,6 +104,7 @@ export function createCrew({ scene, level, player, audio }) {
       const pl = player.state;
       for (const p of people) {
         if (!p.visible) continue;
+        if (p.waving > 0) { p.waving -= dt; draw(p); }
         const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length || Infinity : 0); // on another floor: the way there, not the straight line
         if (p.follow) { // keep 2–3 m behind the player; never stop in a doorway
           if ((p.repath -= dt) <= 0) {

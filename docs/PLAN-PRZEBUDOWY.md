@@ -23,15 +23,15 @@ Zasada kolejności: **najpierw fundament (systemy), potem treść.** Po każdym 
 
 | Co | Gdzie | Dlaczego |
 |---|---|---|
-| **Kamera w ręku**: podnoszenie, REC, noktowizja gracza, wizjer, bateria | `camera-rec.js`, przyciski 🎥 REC NV w `index.html`, część `main.js` | kamery są tylko statyczne [ustalone] |
+| **Kamera w ręku** ✓ (usunięta w v0.9): podnoszenie, REC, noktowizja gracza, wizjer, bateria | `camera-rec.js`, przyciski 🎥 REC NV w `index.html`, część `main.js` | kamery są tylko statyczne [ustalone] |
 | **Baterie do zbierania** (`+` na mapie) | `level.js`, `main.js`, `camera-rec.js` | brak ekwipunku [ustalone] |
-| **Lista ujęć i notes** | `shots.js`, przycisk 📓 | zastępują je zadania i prowadzenie gracza |
+| **Lista ujęć i notes** ✓ | `shots.js`, przycisk 📓 | zastępują je zadania i prowadzenie gracza; do v0.11 Akt I to „podejdź i popatrz” (`sights.js`) |
 | **Klauny**: ruch, polowanie, atak, „KONIEC TAŚMY” po ataku | `clowns.js` (355 linii), `main.js` (attack, dying) | lalki na razie stoją; śmierć: `DO-DECYZJI.md` nr 4 |
 | Modele klaunów → **lalki** | `clowns.js` (budowa brył), `textures.js` (atlas klaunów) | zostaje sposób (instancje + atlas strojów), zmienia się wygląd: lalka szmaciana, 20 strojów |
 | Straszaki starej fabuły (dzwonek, manekin w holu, 23 → 24, 23:40, apartament 214) | `events.js`, `pl.js` | nowa fabuła; sam mechanizm stref, cooldownu i odwróceń zostaje |
 | **Trzaśnięcie drzwi przy wejściu** | `events.js` (scena wejścia) | drzwi nie zamykają się od razu [ustalone]; trzask wróci w scenie 10 |
 | Mapa `ground.txt` ✓ i plakat „starej” historii (usunięty w v0.8) | `src/levels/`, `textures.js` | nowy układ z `HOTEL.md` |
-| Zegar nocy 10× i koniec o 23:59 | `camera-rec.js`, `events.js` | czas płynie scenami, nie zegarem |
+| Zegar nocy 10× i koniec o 23:59 | `clock.js` (od v0.9), `events.js` | czas płynie scenami, nie zegarem |
 
 Logika „widziany / niewidziany” z `clowns.js` (stożek widzenia + promienie) **nie znika**: przeniesiemy ją do lalek (obrót głowy, nowe miejsce, gdy nikt nie patrzy; `DO-DECYZJI.md` nr 11).
 
@@ -81,6 +81,8 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty z miejsc `widoki/01`–`05` i `08`–`10`; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
 
 #### v0.9 · Setup i monitor 4 kamer
+> Szczegółowy plan: **`ETAP-MONITOR.md`**. Cz. 1 ✓ (22.12.2026): plan i usunięcie kamery z ręki. Cz. 2 ✓: monitor, przewijanie i scenki. Cz. 3 ✓: przegląd, scalenie.
+
 - Kamery K1–K4 w miejscach z `HOTEL.md`; render 1 kl./s do małych tekstur; ekran monitora w bazie (2 × 2, powiększenie), noktowizja.
 - Przewijanie klipów (◀ / ▶), kamera gasnąca, kamera śnieżąca.
 - Scenka testowa: zdarzenie nagrane na K2, obejrzane po przewinięciu.

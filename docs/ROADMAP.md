@@ -40,8 +40,11 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 2 **Szara bryła** (22.12.2026)**:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
   - [x] cz. 3 **Wygląd Hotelu X** (22.12.2026)**:** złoto, zasłony, sadza, taśmy, kolory pięter, meble, stany wrót; porównane z `hotel-projekt-C/widoki/`.
   - [x] cz. 4 **Poprawki i scalenie** (22.12.2026)**:** jasność sali, pokoi, piwnicy i strychu, niezależny przegląd, zmierzona trasa scen 1–29, wdrożenie.
-- [ ] **← następny: v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
-- [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
+- [x] **v0.9 Setup i monitor 4 kamer** (22.12.2026, tag `v0.9`; plan: `ETAP-MONITOR.md`):
+  - [x] cz. 1 **Plan i koniec kamery w ręku** (22.12.2026)**:** „podejdź i popatrz” zamiast ujęć, zegar nocy osobno, zapis v6.
+  - [x] cz. 2 **Monitor, przewijanie i scenki** (22.12.2026)**:** 4 kamery 1 kl./s, ekran w bazie, siadanie i powiększenie, stany kamer, ◀◀ / ▶▶ z klipów, sceny 3, 4, 5 i test 13.
+  - [x] cz. 3 **Przegląd i scalenie** (22.12.2026)**:** poprawki z niezależnego przeglądu, pomiary, tag `v0.9`. Test na telefonie: Szymon.
+- [ ] **← teraz: v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
 
 ### Treść
 - [ ] **v0.11 Akt I: Rozstawienie** (sceny 1–9).

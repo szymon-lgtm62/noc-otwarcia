@@ -2,12 +2,14 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 5;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 6;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
 const read = (k) => { if (k in memory) return copy(memory[k]); try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
 const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+export const forget = () => { for (const k in memory) delete memory[k]; }; // tests: read the cassettes from the storage again
 
 export const SLOTS = [1, 2, 3];
 
@@ -36,6 +38,19 @@ function upgrade(s) {
     // What was seen, heard, filmed and answered stays.
     const { player, crew, tasks, level, ...data } = s.data, sc = data.scenes || {};
     s = { ...s, version: 5, data: { ...data, scenes: { flags: sc.flags || {}, done: (sc.done || []).filter((id) => !id.startsWith('demo_')), current: null } } };
+  }
+  if (s.version === 5) { // v0.9: no camera in the player's hand. The time of the night was kept in it; what was filmed counts as seen
+    const { cam, shots, radio, ...data } = s.data, { shots: count, ...info } = s.info || {};
+    // The gates used to open when you entered the base; now the scenes of the monitor open them. Not in the ballroom yet: they are
+    // shut again and the scenes come. Been there: everything about the monitor counts as done
+    const sc = data.scenes, been = data.events?.flags?.ballroomVisited || sc?.flags?.balcony || (data.player?.f === 1 && data.player.z < 20); // z < 20: inside the ballroom right now
+    if (sc?.flags?.gates) {
+      const { gates, ...flags } = sc.flags;
+      data.scenes = been ? { ...sc, flags: { ...sc.flags, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', room101: 0.35 },
+        done: [...sc.done, 'setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'meet_pietro', 'ballroom_open', 'gates_seen'] } : { ...sc, flags };
+    }
+    const beats = (list) => (list || []).map((b) => (b === 'firstShot' ? 'firstLook' : b));
+    s = { ...s, version: 6, info: s.info && { ...info, sights: count }, data: { ...data, clock: cam?.clock, sights: shots || {}, radio: { played: beats(radio?.played), waiting: beats(radio?.waiting), open: beats(radio?.open) } } };
   }
   return s.version === VERSION ? s : null;
 }
