@@ -1,95 +1,101 @@
 # Mapy pięter: jak je czytać i edytować
 
-> **Uwaga (11.12.2026):** ten plik opisuje mapę i legendę **obecnego kodu (v0.4, poprzedni kierunek)**. Nowe mapy 5 pięter (wariant C) są gotowe w `docs/hotel-projekt-C/mapy/`, ich legenda w `docs/hotel-projekt-C/PLAN-HOTELU-C.md` rozdz. 6. Gra dostanie je w etapie v0.8 cz. 2 (`ETAP-HOTEL.md`), wtedy zmieni się też ten plik. Znaki starych przeciwników, baterii i plakatu znikną.
-
-Każde piętro to zwykły plik tekstowy w `src/levels/` (parter: `src/levels/ground.txt`). Możesz go otworzyć w dowolnym edytorze (nawet na GitHubie: plik → ikona ołówka), zmienić znaki i zapisać. Po wdrożeniu hotel zbuduje się według nowej mapy.
+Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwnica), `ground.txt` (parter), `floor1.txt` (piętro 1), `floor2.txt` (piętro 2, nad wschodem), `attic.txt` (strych, nad zachodem). Układ pochodzi z projektu, wariant C (`hotel-projekt-C/PLAN-HOTELU-C.md`, opis: `HOTEL.md`). Możesz otworzyć je w dowolnym edytorze (nawet na GitHubie: plik → ikona ołówka), zmienić znaki i zapisać. Po wdrożeniu hotel zbuduje się według nowej mapy.
 
 ## Zasady
-- **1 znak = 1 metr.** Góra pliku to północ. Gracz na starcie patrzy w górę mapy.
-- Ściany mają 3 m wysokości, przejścia (`D`) 2,2 m.
-- Wszystkie wiersze najlepiej trzymać tej samej długości. Brakujące znaki na końcu wiersza gra traktuje jak ścianę.
+- **1 znak = 1 metr.** Góra pliku to północ. Gracz na starcie patrzy w górę mapy, prosto na wrota sali.
+- **Ten sam wiersz i kolumna = to samo miejsce na każdym piętrze.** Wszystkie mapy mają 59 × 43 znaki.
+- Piętro ma 3,5 m wysokości. Podłogi: piwnica −3,5 m, parter 0, piętro 1 +3,5 m, piętro 2 i strych +7 m.
+- Sufit jest tam, gdzie piętro wyżej ma podłogę albo ścianę. Pod pustką (`o`) sufitu nie ma, dlatego hol ma 3 kondygnacje, a sala balowa 2.
 - Mapa kończy się na **pierwszej pustej linii**. Pod nią jest lista nazw pomieszczeń.
-- Znak spoza legendy (literówka, spacja, tabulator) gra zamienia w ścianę i zgłasza błąd z numerem kolumny i wiersza (widać go w `npm run check`).
-- Brzeg mapy powinien być ścianą (`#`, `O`, `Z`), żeby nie dało się wyjść w pustkę.
-- Po zmianie mapy warto uruchomić `npm run check`: test sprawdzi, czy da się dojść do każdego ponumerowanego pomieszczenia.
+- Znak spoza legendy (literówka, spacja, tabulator) staje się ścianą, a gra zgłasza błąd z numerem kolumny i wiersza.
+- Po zmianie uruchom `node scripts/check-map.js` (2 sekundy, bez przeglądarki) albo `npm run check`. Test pilnuje, że układ jest taki jak w projekcie C, więc po **celowej** zmianie ściany zmień ten sam znak w `docs/hotel-projekt-C/mapy/`.
 
-## Legenda
-
-### Podłogi (decydują też o wyglądzie ścian pomieszczenia)
-| Znak | Podłoga | Ściany wokół |
+## Podłogi (decydują też o ścianach wokół i o dźwięku kroków)
+| Znak | Gdzie | Uwagi |
 |---|---|---|
-| `,` | marmurowa szachownica | bordowa tapeta ze wzorem + boazeria (hol, wiatrołap) |
-| `.` | parkiet | zielona tapeta w paski + boazeria (jadalnia, korytarze, pokoje) |
-| `;` | ciemne deski | drewniana boazeria do sufitu (bar) |
-| `_` | terakota | białe kafle do 2 m (kuchnia, toalety) |
-| `-` | beton | lamperia olejna, wybielone ściany (zaplecze, magazyny) |
-| `~` | wytarty czerwony dywan | jak przy parkiecie (korytarz służbowy, biuro) |
+| `,` | hol, wiatrołap | marmurowa szachownica, bordowe ściany |
+| `.` | piętro 1, piętro 2, szatnia, balkon | parkiet, zielone ściany (osobne kolory pięter w cz. 3) |
+| `:` | sala balowa | parkiet w jodełkę |
+| `;` | jadalnia z barem | ciemne deski |
+| `_` | kuchnia | terakota, kafle |
+| `~` | baza za recepcją | czerwony dywan |
+| `-` | klatka służbowa, piwnica | beton |
+| `d` | strych | deski |
+| `u` | tunel | beton |
+| `U` | bunkier | beton |
 
-Podłoga decyduje też o dźwięku kroków: parkiet i deski stukają, marmur i kafle klikają, beton chrzęści, dywan tłumi.
-
-### Ściany i drzwi
-| Znak | Co to | Przejście |
-|---|---|---|
-| `#` | ściana | nie |
-| `O` | okno (świeci księżycem; część jest zabita deskami, losowo) | nie |
-| `D` | otwarte przejście z framugą | **tak** |
-| `Z` | drzwi zamknięte (piwnica) | nie |
-| `W` | drzwi wejściowe: na starcie otwarte (widać noc), zatrzaskują się w scenie pierwszego wejścia; jedne na mapę | nie |
-| `B` | drzwi sali balowej (3 pola obok siebie: środek = drzwi z łańcuchem, boki = pilastry) | nie |
-| `E` | winda (nieczynna) | nie |
-| `=` | schody główne (wchodzą w górę mapy, zabite deskami od dołu) | nie |
-
-### Meble i rekwizyty
-| Znak | Co to | Przejście |
-|---|---|---|
-| `R` | lada recepcji (na środkowym polu dzwonek i księga gości) | nie |
-| `T` | tablica z kluczami (wisi na sąsiedniej ścianie) | tak |
-| `P` | plakat „Cyrk Nocy” (wisi na sąsiedniej ścianie) | tak |
-| `g` | zegar stojący (zatrzymany na 23:58) | nie |
-| `c` | kolumna | nie |
-| `*` | żyrandol (zgaszony, pod sufitem) | tak |
-| `s` | kanapa pod prześcieradłem (kilka `s` obok siebie = dłuższa kanapa) | nie |
-| `f` | fotel pod prześcieradłem | nie |
-| `t` | stół z obrusem i krzesłami (część krzeseł przewrócona) | nie |
-| `b` | lada baru (z butelkami) | nie |
-| `h` | stołek barowy | nie |
-| `k` | blat kuchenny | nie |
-| `p` | piec kuchenny z rurą do sufitu | nie |
-
-Meble stojące przy ścianie same się do niej obracają plecami. Meble na środku pokoju (fotele, kanapy) dostają losowy obrót, jakby ktoś je przesunął.
-Rzeczy wiszące (`P`, `T`) szukają ściany w kolejności: północ, wschód, południe, zachód.
-
-### Sala balowa i lalki
-| Znak | Co to | Przejście |
-|---|---|---|
-| `:` | podłoga sali balowej (parkiet w jodełkę; pomieszczenie ma 6 m wysokości i galerię wzdłuż bocznych ścian) | tak |
-| `^` | scena (podest 0,8 m, z tyłu czerwona kurtyna) | nie |
-| `G` | drzwi sali balowej: otwierają się, gdy podejdziesz | po otwarciu |
-| `m` | krzesło widowni z lalką (siedzi twarzą do sceny, nie rusza się) | nie |
-| `n` | puste krzesło widowni | nie |
-| `Y` | krzesło widowni z lalką (jak `m`; dawne miejsce „Bez tabliczki”) | nie |
-| `C` | stojąca lalka, odwrócona tyłem do góry mapy | nie |
-| `M` | stojąca lalka, przodem do góry mapy | nie |
-
-### Punkty specjalne
+## Schody i wysokości
 | Znak | Co to |
 |---|---|
-| `S` | start gracza (jeden na mapę) |
-| `0`–`9` | punkt pomieszczenia: teleport w trybie debug, strefa dla straszaków; nazwa z listy pod mapą. Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi. |
+| `A` | schody główne: całe piętro na 7 polach, wznoszą się w górę mapy |
+| `/` | klatka: pół piętra, w górę mapy |
+| `%` | klatka: półpiętro (+1,75 m) |
+| `\` | klatka: drugie pół piętra, w dół mapy |
+| `v` | klatka na strychu: zejście (bieg należy do mapy piętra 1) |
+| `^` | scena, 1 m wyżej |
+| `z` | schodki na scenę, 0,5 m wyżej |
 
-Podłoga pod meblami, `S`, cyframi i `D` przyjmuje styl najczęstszej podłogi dookoła.
+**Reguła chodzenia** (gracz i ekipa): z pola na pole przechodzi się, gdy wysokość różni się najwyżej o 0,6 m. Na bieg schodów wchodzi się tylko z jego końców. Wszędzie indziej przy krawędzi stoi barierka, więc nie da się spaść. Barierki rysują się same.
+
+## Pustki
+| Znak | Co to |
+|---|---|
+| `o` | pustka: widać piętro niżej, przy brzegu barierka |
+| `q` | szyb klatki przykryty deskami (piętro 1), nie da się wejść |
+
+## Ściany, okna, zamknięte drzwi
+| Znak | Co to |
+|---|---|
+| `#` | ściana |
+| `O` | okno (świeci księżycem) |
+| `K` | okno z kratą, zabite |
+| `F` | okno z drabiną na końcu korytarza piętra 1 |
+| `E` | wyjście ewakuacyjne za sceną |
+| `X` | drzwi dostaw w kuchni |
+| `Z` | zamknięte skrzydło (piętro 1) |
+| `L` | drzwi windy; `w` = kabina (na razie zamknięta) |
+
+## Drzwi
+| Znak | Co to | Flaga | Kiedy się otwierają |
+|---|---|---|---|
+| `D` | otwarte przejście z framugą | | zawsze otwarte |
+| `G` | wielkie wrota sali balowej (5 pól, jedne drzwi) | `gates` | gdy gracz wejdzie do bazy |
+| `B` | drzwi balkonu nad salą | `balcony` | gdy gracz wejdzie do sali balowej |
+| `N` | szafa w piwnicy, za nią tunel i bunkier | `wardrobe` | na razie tylko z panelu debug |
+| `W` | drzwi główne | `front` | otwarte od początku; wyjść się nie da |
+
+W scenie drzwi otwiera krok `{ set: { gates: true } }`, a zamyka `{ set: { gates: false } }`.
+
+## Meble i lalki (nie da się przez nie przejść)
+| Znak | Co to |
+|---|---|
+| `R` | lada recepcji (na środku dzwonek i księga gości) |
+| `g` | zegar stojący (zatrzymany na 23:58) |
+| `b` / `h` | lada baru / stołek barowy |
+| `t` | stół z obrusem i krzesłami |
+| `l` | długi stół w sali balowej |
+| `m` | krzesło z lalką, twarzą do stołu |
+| `n` / `Y` | puste krzesło / krzesło z lalką |
+| `C` / `M` | stojąca lalka: przodem do dołu / do góry mapy |
+| `c` | kolumna |
+| `s` / `f` | kanapa / fotel pod prześcieradłem |
+| `k` / `p` | blat / piec kuchenny |
+
+## Znaczniki (podłoga pod nimi jest taka jak wokół)
+| Znak | Co to |
+|---|---|
+| `S` | start gracza (tylko parter) |
+| `*` | żyrandol pod sufitem |
+| `T` / `P` | tablica z kluczami / plakat na sąsiedniej ścianie |
+| `0`–`9` | punkt pomieszczenia: nazwa z listy pod mapą, przycisk w panelu debug, strefa dla scen (`enter: 'Baza'`). Strefa = wszystkie pola połączone z cyfrą bez przechodzenia przez drzwi, na tym samym piętrze. |
 
 ## Lista pomieszczeń (pod mapą, po pustej linii)
 ```
 1 Wiatrołap
 2 Hol
 ```
-Cyfra, spacja, nazwa. Nazwy pojawiają się jako przyciski teleportu w trybie debug.
+Cyfra, spacja, nazwa. Najwyżej 10 na piętro. Nazwy nie mogą się powtarzać między piętrami, bo po nazwie szukają ich sceny.
 
-## Parter (stan v0.1)
-- **Wiatrołap** (start) → **Hol** z recepcją, kolumnami, żyrandolem, zegarem i zabitymi schodami.
-- Z holu: **jadalnia** (zachód) → **kuchnia** → **zaplecze** z drzwiami do piwnicy → z powrotem do holu (pętla).
-- Z jadalni: **bar** → **toalety** → hol (druga pętla).
-- Za recepcją: drzwi do **korytarza służbowego** (długi, wąski, ciemny), z którego wchodzi się do biura, portierni i magazynu, a na końcu do **przechowalni bagażu** i z powrotem do holu.
-- **Sala balowa** (północ holu, drzwi `G`): scena z kurtyną, 4 rzędy krzeseł, 23 „widzów”, galeria.
-- Zamknięte: drzwi wejściowe, drzwi do piwnicy, winda, schody.
+## Inne litery niż w projekcie
+W `hotel-projekt-C/mapy/` pięć znaków ma inne litery, bo w grze były już zajęte: `t` → `u` (tunel), `b` → `U` (bunkier), `s` → `z` (schodki na scenę), `p` → `q` (szyb pod deskami), `S` → `N` (szafa).
