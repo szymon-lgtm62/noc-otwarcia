@@ -8,6 +8,7 @@ import { night } from './clock.js';
 // The monitor of the four cameras in the base (docs/ETAP-MONITOR.md). Its state is kept in the flags of the scenes:
 //   computer: true     the computer is on (green letters on the small screen)
 //   monitor_on: true   the program runs (scene 3)
+//   k2_attic: true     camera 2 stands in the attic (scene 23)
 //   k1 … k4            'live', 'snow' (hardly visible), 'dead' (went dark); nothing = no signal
 // Each camera is drawn once a second, one at a time, and only while the player is in the base.
 // The four pictures are on the screen in the room; sitting down in front of it (✋) shows them on the whole phone: tap a field to
@@ -90,7 +91,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   addEventListener('blur', () => { finger = null; press(0); });
   function captions() {
     const t = night.time - back * T.night.speed, clock = `${t >= 86400 ? L.dates[1] : L.dates[0]} ${String(Math.floor((t / 3600) % 24)).padStart(2, '0')}:${String(Math.floor((t / 60) % 60)).padStart(2, '0')}`;
-    const mode = wind ? (wind < 0 ? 'back' : 'forward') : back ? 'play' : 'live', key = [clock, one, mode, ...FIELDS.map((k) => flags[k])].join();
+    const mode = wind ? (wind < 0 ? 'back' : 'forward') : back ? 'play' : 'live', key = [clock, one, mode, flags.k2_attic, ...FIELDS.map((k) => flags[k])].join();
     if (key === words) return;
     words = key;
     tag.textContent = L[mode];
@@ -107,7 +108,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   }
 
   const inBase = () => zoneOf(player.state) === BASE;
-  const placeOf = (i) => FIELDS[i];
+  const placeOf = (i) => (FIELDS[i] === 'k2' && flags.k2_attic ? 'k2_attic' : FIELDS[i]);
 
   // ---------- the tape: seconds of play since the start of the night; back = how far it is rewound, 0 = now ----------
   let time = 0, since = null, tape = [], back = 0, wind = 0, held = 0; // wind: -1 back, 1 forward; held = seconds the button is down

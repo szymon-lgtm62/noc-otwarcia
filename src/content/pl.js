@@ -56,7 +56,7 @@ export const PL = {
   // The monitor of the four cameras (monitor.js)
   monitor: {
     sit: 'Usiądź przed monitorem', up: 'WSTAŃ',
-    cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA' },
+    cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA', k2_attic: 'K2 STRYCH' },
     dates: ['14.01.2000', '15.01.2000'], // before and after midnight
     off: 'BRAK SYGNAŁU', dead: 'BRAK OBRAZU',
     live: '● TERAZ', play: '▶ NAGRANIE', back: '◀◀ COFANIE', forward: '▶▶ DALEJ', now: 'TERAZ',
@@ -138,6 +138,6 @@ export const PL = {
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
     gatesLook: (look) => `Wygląd wrót: ${look}`,
     doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101' },
-    monitor: 'Monitor', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,
+    monitor: 'Monitor', attic: 'K2 na strych', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,
   },
 };

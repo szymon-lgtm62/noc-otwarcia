@@ -80,6 +80,7 @@ export function createDebug(game) {
   const flags = game.scenes.flags, camName = (k) => PL.debug.cam(k, flags[k]), cams = [];
   button(PL.debug.monitor, () => { const on = !flags.monitor_on; flags.computer = flags.monitor_on = on; FIELDS.forEach((k, i) => { flags[k] = on ? 'live' : undefined; cams[i].textContent = camName(k); }); });
   for (const k of FIELDS) cams.push(button(camName(k), (b) => { flags[k] = STATES[(STATES.indexOf(flags[k]) + 1) % STATES.length]; b.textContent = camName(k); }));
+  button(PL.debug.attic, () => { flags.k2_attic = !flags.k2_attic; });
   // the next look of the gates, at once, also while you are watching them
   button(PL.debug.gatesLook(level.gatesLook), (b) => {
     const f = game.scenes.flags;
