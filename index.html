@@ -73,6 +73,29 @@
     #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: #e8c070; font: 15px/20px monospace; text-shadow: 0 0 5px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
     #guide-way.l { left: max(10px, env(safe-area-inset-left)); } #guide-way.r { right: max(10px, env(safe-area-inset-right)); } /* under the arrow: the choices are next to it */
     #task[hidden], #guide[hidden], #guide-way[hidden], #top button[hidden] { display: none; }
+    /* sitting in front of the monitor: the picture 4:3 in the middle (drawn on the canvas under the "glass"), a thumb's column on each side */
+    #monitor { --side: 128px; --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); position: fixed; inset: 0; z-index: 2; touch-action: none; font: bold 12px/1.2 monospace; color: #e6efe6; }
+    #monitor[hidden], #monitor [hidden] { display: none; }
+    #monitor .glass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 4 / 3; border-radius: 14px;
+      height: min(calc(100% - 26px), calc((100vw - 2 * var(--side) - env(safe-area-inset-left) - env(safe-area-inset-right)) * 0.75));
+      box-shadow: 0 0 0 12px #26231d, 0 0 0 13px #4a4538, inset 0 0 26px #000c; }
+    #monitor .f { position: absolute; width: 50%; height: 50%; box-sizing: border-box; padding: 9px 11px; cursor: pointer; text-shadow: 1px 1px 0 #000, 0 0 3px #000; -webkit-tap-highlight-color: transparent; }
+    #monitor .f1, #monitor .f3 { left: 50%; } #monitor .f2, #monitor .f3 { top: 50%; }
+    #monitor .one .f { left: 0; top: 0; width: 100%; height: 100%; font-size: 15px; padding: 12px 16px; }
+    #monitor .f i { position: absolute; left: 0; right: 0; top: 50%; margin-top: -8px; text-align: center; font-style: normal; letter-spacing: 1px; }
+    #monitor .f u { position: absolute; right: 11px; bottom: 9px; text-decoration: none; }
+    #monitor .one .f u { right: 16px; bottom: 12px; }
+    #monitor button { position: absolute; width: 106px; height: 52px; padding: 0; background: #000a; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: bold 15px monospace; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    #monitor .up { left: var(--l); top: max(10px, env(safe-area-inset-top)); }
+    .sitting #guide, .sitting #guide-way, .sitting #hint { display: none; }
+    .sitting #task { left: max(10px, env(safe-area-inset-left)); top: 74px; transform: none; width: 106px; padding: 5px 6px; font-size: 12px; text-align: left; }
+    .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }
+    .sitting #walkie { left: calc(max(10px, env(safe-area-inset-left)) + 53px); }
+    .sitting #subs, .sitting #msg { z-index: 3; }
+    .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 34px; }
+    .sitting #choices { left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
+    .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
+    .sitting #choices:not([hidden]) ~ #subs { bottom: 104px; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
@@ -132,8 +155,9 @@
   <div id="pause" hidden></div>
   <div id="ending" hidden></div>
   <div id="lost" hidden></div>
-  <div id="subs"></div>
+  <div id="monitor" hidden></div>
   <div id="choices" hidden></div>
+  <div id="subs"></div>
   <div id="menu"></div>
   <div id="joy"><div></div></div>
   <div id="hint"></div>

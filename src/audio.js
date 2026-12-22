@@ -319,6 +319,34 @@ export function createAudio(camera, scene) {
   }
   function radioStop() { radioNodes.forEach((x) => { try { x.stop(); } catch {} }); radioNodes = []; }
 
+  // The computer and the monitor in the base: a low hum, with the monitor also a thin whine. n = 0 off, 1 the computer, 2 both
+  let tube = null;
+  function crt(n, pos) {
+    if (!tube) {
+      if (!n) return;
+      const spot = place(makeSpot(), pos), hum = osc('sawtooth', 50), whine = osc('sine', 7800);
+      spot.setRefDistance(0.7);
+      tube = { hum: gain(0), whine: gain(0) };
+      chain(hum, filter('lowpass', 170), tube.hum, spot.getOutput());
+      chain(whine, tube.whine, spot.getOutput());
+      hum.start(); whine.start();
+    }
+    tube.hum.gain.setTargetAtTime(n ? 0.3 : 0, now(), 0.4);
+    tube.whine.gain.setTargetAtTime(n > 1 ? 0.012 : 0, now(), 0.8);
+  }
+  // A picture comes on (or changes): the click of a switch and a short rising whistle
+  function zap(pos) {
+    const t = now(), spot = place(pool[poolIndex++ % pool.length], pos), n = noise(false), g = gain(0), o = osc('sine', 300), og = gain(0);
+    env(g, t, 0.002, 0.5, 0.05);
+    play(chain(n, filter('bandpass', 1400, 1.2), g), pos, 0.1, spot);
+    n.start(t, rnd(0, 1.5), 0.1);
+    ramp(o.frequency, 5200, t + 0.35, true);
+    env(og, t, 0.03, 0.05, 0.35);
+    play(chain(o, og), pos, 0, spot);
+    o.start(t);
+    o.stop(t + 0.45);
+  }
+
   function beep(times = 1, freq = 1900) {
     for (let i = 0; i < times; i++) {
       const t = now() + i * 0.12, o = osc('sine', freq), g = gain(0);
@@ -367,7 +395,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, radioCrackle, radioVoice, radioStop,
+    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

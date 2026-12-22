@@ -66,8 +66,9 @@ const events = createEvents({
 sights = createSights({ level, camera, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
-const monitor = createMonitor({ scene, level, player, ambient, film, flags: scenes.flags, zoneOf: events.zoneOf });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
+const monitor = createMonitor({ scene, level, player, ambient, audio, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
+  onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
 sights.onSeen = () => { radio.say('firstLook'); autosave(); };
 
 // May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
@@ -97,6 +98,7 @@ function restore(d) {
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
+  monitor.load();
   vhs.disturbance.value = 0.6; // the tape settles
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
@@ -134,11 +136,12 @@ const actions = {
 game.actions = actions;
 // the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
 function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
-const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
+const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings,
+  (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor.sitting && code.startsWith('Arrow') : monitor.key(code, down)));
 for (const [id, k] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();
 // desktop: losing the mouse (Esc) pauses the game
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock && !monitor.sitting) pauseGame(); });
 
 // "Back" (iPhone: swipe from the left edge, Android: from either edge or the back button) must not leave
 // the game: one extra history entry, added in the tap that starts the game. "Back" from it pauses the game and
@@ -244,10 +247,12 @@ document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug,
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
+const STILL = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 }; // in front of the monitor
 function update(dt, inp) {
   if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
   clockTick(dt);
   if ((sinceSave += dt) >= T.autosaveEvery) autosave();
+  if (monitor.sitting) inp = STILL;
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
   level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
@@ -304,8 +309,8 @@ renderer.setAnimationLoop((t) => {
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
   try { monitor.draw(t); } catch (e) { logError('monitor', e); }
-  level.show(player.state);
-  render(scene, t);
+  if (monitor.sitting) render(monitor.room, t, monitor.view);
+  else { level.show(player.state); render(scene, t); }
   game.rendered++;
   debug?.frame(dt);
 });

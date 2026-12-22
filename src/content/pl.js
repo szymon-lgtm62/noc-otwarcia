@@ -53,6 +53,13 @@ export const PL = {
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
     slotInfo: (clock, sights) => `${clock} · obejrzane ${sights}`,
   },
+  // The monitor of the four cameras (monitor.js)
+  monitor: {
+    sit: 'Usiądź przed monitorem', up: 'WSTAŃ',
+    cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA' },
+    dates: ['14.01.2000', '15.01.2000'], // before and after midnight
+    off: 'BRAK SYGNAŁU',
+  },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },

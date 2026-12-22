@@ -69,6 +69,8 @@ export const SPOTS = {
   bell: { x: 38.5, z: 35.5, y: 1.0 },    // reception desk: the bell and the guestbook
   bar: { x: 53.5, z: 26.5, y: 1.1 },     // in front of the bar counter in the dining room
   base: { x: 45, z: 40.2, y: 1.1 },      // the desk with the monitor in the room behind the reception
+  monitor: { x: 45.2, z: 40.1, y: 1.2 }, // the big screen on that desk…
+  computer: { x: 46.85, z: 40.1, y: 1.1 }, // …and the small one, the computer
   upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: Tomek with his microphones
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world

@@ -18,7 +18,7 @@ export const SOUNDS = {
   knock: (audio, p) => audio.knock(p),
 };
 
-export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, checkpoint }) {
+export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
   const done = new Set(), flags = {}, waited = {};
@@ -132,6 +132,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
         const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
+      const d = desk(); // the monitor: sit down in front of it when nothing else is at hand
+      if (d?.sitting) offer = null;
+      else if (!offer && d && flags.monitor_on && reach({ hand: 'monitor' })) offer = { label: PL.monitor.sit, go: d.sit };
       const label = offer?.label || null;
       if (!choice && label !== shown) { shown = label; hud.hand(label); }
     },

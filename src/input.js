@@ -2,7 +2,7 @@ import { T } from './tuning.js';
 
 // Touch: left half = joystick that appears under the thumb, right half = look around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
-export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }) {
+export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }, grab = () => false) {
   let hadLock = false;
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];
   const keys = new Set();
@@ -78,6 +78,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, select')) return; // typing in the debug panel
+    if (grab(e.code, true, e.repeat)) return; // sitting in front of the monitor: some keys belong to it
     keys.add(e.code);
     used = true;
     if (e.repeat) return;
@@ -95,7 +96,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     b?.addEventListener('pointerdown', (e) => e.preventDefault());
     b?.addEventListener('pointerup', (e) => { if (document.elementFromPoint(e.clientX, e.clientY)?.closest('#' + id)) { used = true; onAction(action); } });
   }
-  addEventListener('keyup', (e) => keys.delete(e.code));
+  addEventListener('keyup', (e) => { grab(e.code, false); keys.delete(e.code); });
 
   return {
     get used() { return used; },
