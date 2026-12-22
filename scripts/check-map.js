@@ -33,7 +33,7 @@ const newPlayer = (m) => createPlayer(new THREE.PerspectiveCamera(), m, new THRE
   const sealed = () => { const s = new Set(); FLOORS.forEach((_, f) => { for (let z = 0; z < m.h; z++) for (let x = 0; x < m.w; x++) if (!m.isSolid(f, x, z) && !m.route(m.start, { f, x: x + 0.5, z: z + 0.5 })) s.add(m.styleAt(f, x, z) + f); }); return [...s].sort().join(', '); };
   const closed = lost(), closedTiles = sealed();
   ok(closed === 'Balkon nad salą, Bunkier, Sala balowa, Tunel', `doors closed: only the ballroom, its balcony and the bunker (with its tunnel) cannot be reached (${closed})`);
-  ok(closedTiles === 'ballroom1, corridor2, plaster0', `…and no other tile either (${closedTiles})`);
+  ok(closedTiles === 'ballroom1, bunker0, corridor2', `…and no other tile either (${closedTiles})`);
   m.setOpen(m.find('G'), true);
   ok(lost() === 'Balkon nad salą, Bunkier, Tunel', `gates open: the ballroom can be reached, the stage too (${!!m.route(m.start, { f: GROUND, x: 27.5, z: 2.5 })})`);
   m.setOpen(m.find('B'), true);

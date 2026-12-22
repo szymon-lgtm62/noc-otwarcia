@@ -32,7 +32,7 @@ export const PL = {
   },
   lost: 'Obraz zgasł. Gra jest zapisana.\nDotknij, żeby wrócić',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
-  poster: { title: 'CYRK NOCY', subtitle: 'WIELKIE OTWARCIE', date: '31.12.1989', place: 'GRAND HOTEL MEWA · SZTORMOWO' },
+  signs: { exit: 'WYJŚCIE', police: 'POLICJA' }, // painted on things (textures.js)
   menu: {
     title: 'NOC OTWARCIA',
     insert: 'WŁÓŻ KASETĘ',

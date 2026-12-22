@@ -33,16 +33,25 @@ export const T = {
   // Light and fog
   flashlight: {
     color: 0xffd6a0,
-    intensity: 22,
+    intensity: 36,
     distance: 18,         // metres
     angle: 0.5,           // cone half-angle, radians
     penumbra: 0.55,       // soft edge 0..1
     decay: 1.4,
     lag: 9,               // how fast the beam follows the camera (lower = lazier)
   },
-  ambient: { color: 0x2a3550, intensity: 1.9 },
-  moonlight: 1.0,         // brightness of windows and moonlit floor
-  fog: { color: 0x07090d, density: 0.1 },
+  ambient: { color: 0x2a3550, intensity: 2.6 },
+  moonlight: 1.0,         // brightness of windows, the exit sign and the screens
+  // Light painted on the building at the start (light.js); 0 = none. Changing it costs nothing in speed
+  baked: {
+    moon: 1.1,            // moonlight in the hall, by the windows, in the attic
+    strip: 0.4,           // the moonlit strip on the floor, front door → ballroom gates
+    ballroom: 1.6,        // the faint light over the ballroom
+    exit: 1.8,            // green light of the emergency exit
+    screen: 0.6,          // green light of the computer in the base
+    gates: 0.16,          // how much the gilded edges of the gates shine by themselves (seen from the front door)
+  },
+  fog: { color: 0x07090d, density: 0.07 },
 
   // Camcorder
   camera: {
@@ -67,6 +76,7 @@ export const T = {
     creakEvery: [12, 35], // seconds between random building creaks (min, max)
   },
 
+  gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
   doors: { gates: 0.9, speed: 1.5, slam: 9 }, // how fast doors swing (radians a second): ballroom gates, balcony and wardrobe, front door
 
   // Scares (FABULA.md ch. 5)

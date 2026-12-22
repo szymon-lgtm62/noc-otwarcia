@@ -154,7 +154,7 @@ export function createMap(texts) {
   const s = find('S').find((t) => t.f === GROUND);
   if (!s) throw new Error('Map ground has no start tile S');
   return {
-    w, h, at, find, base: baseAt, styleAt, isSolid, heightAt, levelAt, reach, near, route, lineOfSight, shape, openAbove, rooms,
+    w, h, at, find, base: baseAt, styleAt, isSolid, hides, heightAt, levelAt, reach, near, route, lineOfSight, shape, openAbove, rooms,
     start: { ...tile(GROUND, s.x, s.z), yaw: 0 }, // faces up the map (north)
     hall: rooms.find((r) => r.f === GROUND && r.id === '2'), // where a player with no valid place is put
     setOpen(tiles, open) {

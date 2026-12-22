@@ -16,11 +16,10 @@ export const DOORS = 'GBNW';                          // doors opened by a flag:
 export const VOID = 'ov';                             // nothing to stand on: the hall and the ballroom seen from above, the stairwell shaft
 export const RUNS = 'A/\\';                           // flights of stairs: main (up north), service up north, service up south
 export const RISE = { '^': 1, z: 0.5, '%': WALL_H / 2 }; // floors higher than the rest of their map: stage, its steps, half-landing
-export const FURNITURE = 'Rbkpcsfthglmn' + 'YMC';     // the player walks around these (m, Y, M, C: dolls)
+export const FURNITURE = 'Rbkpcsfthglmn' + 'erjxyiH' + 'YMC'; // the player walks around these (m, Y, M, C: dolls)
 export const BLOCKING = WALLS + DOORS + VOID + 'q' + FURNITURE; // tiles nobody can stand on (q = the shaft under boards)
-export const FLOOR_STYLE = { ',': 'hall', '.': 'corridor', ';': 'bar', '_': 'tiles', '-': 'plaster', '~': 'carpet', ':': 'ballroom', d: 'bar', u: 'plaster', U: 'plaster', '^': 'ballroom', z: 'ballroom', '%': 'plaster', '/': 'plaster', '\\': 'plaster', A: 'hall', q: 'plaster' };
-export const WALL_STYLE = { carpet: 'corridor', ballroom: 'hall' }; // floor styles that borrow another style's walls
+export const FLOOR_STYLE = { ',': 'hall', '.': 'corridor', ';': 'bar', '_': 'tiles', '-': 'plaster', '~': 'carpet', ':': 'ballroom', d: 'attic', u: 'bunker', U: 'bunker', '^': 'ballroom', z: 'ballroom', '%': 'plaster', '/': 'plaster', '\\': 'plaster', A: 'hall', q: 'plaster' };
 export const OPEN = 'SDTP*0123456789';                // walkable markers: the floor under them is the one around them
 export const KNOWN = BLOCKING + OPEN + Object.keys(FLOOR_STYLE).join('');
 // Footstep sound per floor style
-export const SURFACE = { hall: 'stone', corridor: 'wood', bar: 'wood', tiles: 'tile', plaster: 'concrete', carpet: 'carpet', ballroom: 'wood' };
+export const SURFACE = { hall: 'stone', corridor: 'carpet', bar: 'wood', tiles: 'tile', plaster: 'concrete', carpet: 'carpet', ballroom: 'wood', attic: 'wood', bunker: 'concrete' };
