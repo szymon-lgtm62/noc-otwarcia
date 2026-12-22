@@ -135,6 +135,7 @@ export const PL = {
     flag: 'Ustaw flagę',
     clock: 'Zegar +10 min',
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
+    gatesLook: (look) => `Wygląd wrót: ${look}`,
     doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne' },
   },
 };

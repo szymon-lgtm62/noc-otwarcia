@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { SURFACE, FLOORS } from './legend.js';
+import { SPOTS } from './content/scenes.js';
 import { createRenderer } from './render.js';
 import { loadLevel } from './level.js';
 import { createPlayer } from './player.js';
@@ -69,6 +70,7 @@ const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
+const seesGates = () => objectives.inView(SPOTS.G) && level.lineOfSight(camera.position, SPOTS.G);
 const game = { state: 'menu', slot: 1, camera, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
@@ -82,6 +84,7 @@ function snapshot() {
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
   level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
+  dolls.update();
   player.load(d.player);
   camcorder.load(d.cam);
   shots.load(d.shots);
@@ -254,7 +257,8 @@ function update(dt, inp) {
     camera.rotation.z += (Math.random() - 0.5) * fx.shake * 0.05;
   }
   camcorder.update(dt);
-  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)));
+  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
+  dolls.update();
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);

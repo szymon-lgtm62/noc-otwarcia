@@ -215,7 +215,7 @@ export function loadLevel(texts, scene) {
   // Doors follow the flags; moved(door) = one has just started to open or close; snap = at once (loading a cassette).
   // The details of the gates follow the flag gates_look, but never while the player is watching them.
   map.update = (dt, flags, moved, watching) => {
-    gateLook.update(dt);
+    gateLook.update(dt, flags.gates_look, watching);
     for (const d of Object.values(doors)) {
       const open = flags[d.id] ?? d.start;
       if (open !== d.open) { d.set(open); moved?.(d); }
@@ -223,7 +223,7 @@ export function loadLevel(texts, scene) {
     }
     night.visible = doors.front.angle > 0;
   };
-  map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); };
+  map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(flags.gates_look); };
   map.bake = bake;
   Object.defineProperty(map, 'gatesLook', { get: () => gateLook.look });
 

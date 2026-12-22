@@ -1,6 +1,7 @@
 import { PL } from './content/pl.js';
 import { T } from './tuning.js';
 import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
+import { GATE_LOOKS } from './level.js';
 import { SCENES } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
 import { pending } from './clock.js';
@@ -73,6 +74,14 @@ export function createDebug(game) {
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
+  // the next look of the gates, at once, also while you are watching them
+  button(PL.debug.gatesLook(level.gatesLook), (b) => {
+    const f = game.scenes.flags;
+    f.gates_look = GATE_LOOKS[(GATE_LOOKS.indexOf(level.gatesLook) + 1) % GATE_LOOKS.length];
+    f.gates = f.gates_look === 'doll';
+    level.load(f);
+    b.textContent = PL.debug.gatesLook(level.gatesLook);
+  });
   // scenes: jump to a scene, answer the open choice, set a flag ("name=value")
   const pick = document.createElement('select');
   pick.innerHTML = SCENES.map((s) => `<option>${s.id}</option>`).join('');
@@ -182,6 +191,7 @@ export function createDebug(game) {
     get fpsCap() { return game.fpsCap; },
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
+    get gatesLook() { return level.gatesLook; },
     set cooldown(v) { game.events.cooldown = v; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),

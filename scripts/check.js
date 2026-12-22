@@ -1623,6 +1623,37 @@ suite('look', async () => {
     const [lintel, leaves, floor] = await bright(39.5, 20, [[29.2, 3.65, 33.8, 4.2], [29.6, 1.6, 33.4, 2.0], [29.2, -0.1, 33.8, 0]]);
     ok(lintel > 20 && lintel > leaves * 1.6, `the gilded portal of the gates shows from the front door, 20 m away (brightness ${lintel}, the leaves ${leaves}, the floor before them ${floor})`);
   }
+  {
+    const r = await phone.evaluate(() => {
+      const G = window.__game, out = {}, look = (want, yaw, open = false) => { G.setFlag('gates_look', want); G.setFlag('gates', open); G.teleport(31.5, 26, yaw, 0, 1); G.tick(5); return G.gatesLook; };
+      out.start = G.gatesLook;
+      out.watched = look('torn', 0); // looking at the gates: nothing changes…
+      out.away = look('torn', Math.PI); // …until you turn away
+      out.all = ['sealed', 'torn', 'knob', 'paper', 'shut'].every((k) => look(k, Math.PI) === k);
+      out.junk = look('nonsense', Math.PI);
+      const before = G.dolls;
+      out.doll = look('doll', Math.PI, true);
+      const after = G.dolls, moved = after.filter((d, i) => d.x !== before[i].x || d.z !== before[i].z);
+      out.moved = moved.length; out.inHall = moved[0]?.z > 20; out.count = after.length;
+      out.blocked = G.level.isSolid(1, Math.floor(moved[0].x), Math.floor(moved[0].z)); // you cannot walk through it
+      out.leaves = [28, 34].every((x) => G.level.isSolid(1, x, 21)); // nor through the open leaves
+      const d = G.snapshot();
+      look('sealed', Math.PI);
+      out.back = G.dolls.every((q, i) => q.x === before[i].x && q.z === before[i].z) && ![28, 34].some((x) => G.level.isSolid(1, x, 21));
+      G.restoreSnapshot(d); // a cassette brings the look back at once, whichever way you look
+      out.cassette = G.gatesLook === 'doll' && G.dolls.some((q) => q.z > 20) && G.doors.gates.open;
+      return out;
+    });
+    ok(r.start === 'sealed' && r.watched === 'sealed' && r.away === 'torn' && r.all && r.junk === 'shut', `the gates change by the flag gates_look, only while the player is not looking at them (${JSON.stringify(r)})`);
+    ok(r.doll === 'doll' && r.count === 20 && r.moved === 1 && r.inHall && r.blocked, 'after scene 20: one doll stands in the hall, one fewer in the ballroom');
+    ok(r.leaves && r.back, 'the open leaves of the gates cannot be walked through, shut again they leave the way free');
+    ok(r.cassette, 'the look of the gates comes back with the cassette');
+  }
+  for (const [file, look, gates, z] of [['look-01-sealed', 'sealed', false, 30], ['look-02-torn', 'torn', false, 26], ['look-03-paper', 'paper', false, 24], ['look-04-open', 'shut', true, 30], ['look-05-doll', 'doll', true, 34]]) {
+    await phone.evaluate(([look, gates]) => { const G = window.__game; G.setFlag('gates_look', look); G.setFlag('gates', gates); G.teleport(31.5, 30, Math.PI, 0, 1); G.tick(5); }, [look, gates]);
+    await shot(phone, file, 31.5, z, 31.5, 20, 0.03);
+    if (gates && look === 'shut') { const s = await phone.evaluate(() => window.__game.stats()); ok(s.calls < 60, `the hall with the gates open: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles`); }
+  }
   await noErrors(phone);
 });
 suite('panel, clock, ending', async () => {
