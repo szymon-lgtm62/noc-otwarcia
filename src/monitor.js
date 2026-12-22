@@ -26,10 +26,12 @@ void main() {
   vec3 c = texture2D(map, clamp(uv, side * 0.5 + px, side * 0.5 + 0.5 - px)).rgb;
   float n = hash(floor(uv / px * 0.5) + fract(time * 7.1) * 91.0);
   if (s < 0.5) c = vec3(0.05, 0.08, 0.3) + n * 0.03;   // no signal: an empty blue field
+  else if (s > 2.5) c = vec3(0.015) + n * 0.02;        // dead: black
+  else if (s > 1.5) c = mix(c * 0.4, vec3(n), 0.55 + 0.25 * hash(vec2(floor(uv.y * 60.0), floor(time * 12.0)))); // snow: hardly anything through the noise
   if (field.z > 0.9) c *= step(0.004, min(abs(uv.x - 0.5), abs(uv.y - 0.5))); // black lines between the four
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
 }`;
-const STATES = [undefined, 'live'];
+export const STATES = [undefined, 'live', 'snow', 'dead'];
 
 export function createMonitor({ scene, level, player, ambient, audio, film, vhs, flags, zoneOf, onSit }) {
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
@@ -67,7 +69,7 @@ export function createMonitor({ scene, level, player, ambient, audio, film, vhs,
     fields.forEach((f, i) => {
       const [name, state, time] = f.children, s = flags[FIELDS[i]];
       name.textContent = L.cams[FIELDS[i]];
-      state.textContent = s ? '' : L.off;
+      state.textContent = s === 'dead' ? L.dead : s ? '' : L.off;
       time.textContent = s ? clock : '';
       f.hidden = one >= 0 && one !== i;
     });

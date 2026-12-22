@@ -6,6 +6,7 @@ import { SCENES } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
 import { pending, night } from './clock.js';
 import { forget } from './save.js';
+import { FIELDS, STATES } from './monitor.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
 // FPS (average and worst of the last 10 s), draw calls, GPU memory, floor picker with the map from above (tap = teleport) and
@@ -75,6 +76,10 @@ export function createDebug(game) {
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
+  // the monitor: on with all four cameras, or off; each camera through its states
+  const flags = game.scenes.flags, camName = (k) => PL.debug.cam(k, flags[k]), cams = [];
+  button(PL.debug.monitor, () => { const on = !flags.monitor_on; flags.computer = flags.monitor_on = on; FIELDS.forEach((k, i) => { flags[k] = on ? 'live' : undefined; cams[i].textContent = camName(k); }); });
+  for (const k of FIELDS) cams.push(button(camName(k), (b) => { flags[k] = STATES[(STATES.indexOf(flags[k]) + 1) % STATES.length]; b.textContent = camName(k); }));
   // the next look of the gates, at once, also while you are watching them
   button(PL.debug.gatesLook(level.gatesLook), (b) => {
     const f = game.scenes.flags;

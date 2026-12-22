@@ -58,7 +58,7 @@ export const PL = {
     sit: 'Usiądź przed monitorem', up: 'WSTAŃ',
     cams: { k1: 'K1 HOL', k2: 'K2 WROTA', k3: 'K3 PIĘTRO 1', k4: 'K4 PIWNICA' },
     dates: ['14.01.2000', '15.01.2000'], // before and after midnight
-    off: 'BRAK SYGNAŁU',
+    off: 'BRAK SYGNAŁU', dead: 'BRAK OBRAZU',
   },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
@@ -135,6 +135,7 @@ export const PL = {
     clock: 'Zegar +10 min',
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
     gatesLook: (look) => `Wygląd wrót: ${look}`,
-    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne' },
+    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101' },
+    monitor: 'Monitor', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,
   },
 };
