@@ -133,6 +133,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;
+  let drawn; // the label of ✋ on the screen now
   const choices = document.getElementById('choices'), walkie = document.getElementById('walkie'), radioBtn = document.getElementById('btn-radio');
   // a choice counts when the finger is lifted on the same button (not on click: phones send no click
   // while the other thumb holds the joystick); sliding off the button cancels it
@@ -156,6 +157,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     },
     // Scene choices: big buttons with the number key for the keyboard; null hides them
     choices(list, radio) {
+      drawn = undefined; // whatever was in this place is gone: hand() draws it again
       choices.hidden = !list;
       choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
     },
@@ -168,6 +170,8 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     },
     // The ✋ button (same place as the choices: they never show at once); null hides it
     hand(label) {
+      if (label === drawn) return;
+      drawn = label;
       choices.hidden = !label;
       choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },

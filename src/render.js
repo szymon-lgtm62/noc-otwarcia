@@ -79,11 +79,12 @@ export function createRenderer(camera) {
 
   return {
     renderer,
+    // strength -0.3: colours less than half a pixel apart, on a picture this small a whole one is a smear (the big screen adds its own)
     film(scene, cam, onto, [x, y], t, { nv, gamma }) {
       count();
       renderer.setRenderTarget(small);
       renderer.render(scene, cam);
-      Object.entries({ nv, gamma, time: (t / 1000) % 1000 }).forEach(([k, v]) => (film.uniforms[k].value = v));
+      Object.entries({ nv, gamma, strength: -0.3, time: (t / 1000) % 1000 }).forEach(([k, v]) => (film.uniforms[k].value = v));
       onto.viewport.set(x, y, M.width, M.height);
       onto.scissor.copy(onto.viewport);
       onto.scissorTest = true;

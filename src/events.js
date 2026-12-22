@@ -22,7 +22,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
     }
   }
   const zoneOf = ({ x, z, f = GROUND }) => zone.get(f + ',' + Math.floor(x) + ',' + Math.floor(z)) || null;
-  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1'), BASE = room('7');
+  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1');
 
   // ---------- helpers ----------
   const fwd = () => ({ x: -Math.sin(player.state.yaw), z: -Math.cos(player.state.yaw) });
@@ -77,7 +77,6 @@ export function createEvents({ level, player, audio, ui, radio }) {
       const p = player.state, here = zoneOf(p);
       const air = door.open && here === VESTIBULE; // the wind comes in through the open front door
       if (air !== outside) audio.outdoor((outside = air));
-      if (here === BASE) ui.flag('gates', true); // until scene 13 (v0.12): the ballroom gates open while you are in the base, whatever else goes on
       if (flags.entrance === 'waiting') {
         flags.played += dt;
         // also from the hall: an old cassette starts there, and a fast player may be there already
@@ -113,6 +112,8 @@ export function createEvents({ level, player, audio, ui, radio }) {
 
       // ---------- the night goes on (in-game clock) ----------
       const at = (h, m) => night.time >= h * 3600 + m * 60;
+      if (!level.doors.gates.open) night.time = Math.min(night.time, T.night.hold * 3600); // the end of the night waits until the gates have opened (scene 13)
+      else if (ui.sightsDone() && !at(23, 38)) night.time += dt * (T.night.rush - T.night.speed); // nothing left to do: the hours pass faster
       if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
       if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
         flags.silence2340 = true;

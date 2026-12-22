@@ -226,14 +226,16 @@ export function createDebug(game) {
     // pick the radio up and listen to the waiting message (tests, soak)
     // finish every talk and scene (listen to everything, first answer / choice), radio back on the belt
     drain() {
-      const r = game.radio, sc = game.scenes;
+      const r = game.radio, sc = game.scenes, stood = !game.monitor.sitting;
       for (let i = 0; i < 600 && (r.busy || sc.busy || r.ask); i++) {
+        if (sc.waitsFor) game.monitor.sit(); // a scene waits for you in front of the monitor
         if (sc.choice) sc.choose(0);
         else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask === 'replies') r.choose(2) || r.choose(1); // the last answer (after the entrance: Tomek stays upstairs, no demo)
         else if (r.ask) r.choose(r.ask === 'listen' ? 0 : 1);
         this.tick(0.5);
       }
       if (r.held) r.reach();
+      if (stood) game.monitor.stand();
       return !r.busy && !sc.busy;
     },
     // the current task and its guidance as the player sees it
@@ -282,7 +284,9 @@ export function createDebug(game) {
       }
       return { ...player.state };
     },
-    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, tape: m.tape, shots: [...m.shots], lamp: player.light.intensity, ambient: game.ambient.intensity }; },
+    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], 
+      // everything a camera borrows for its picture: must be the same before and after
+      world: JSON.stringify([[...'intensity distance angle penumbra decay'.split(' ').map((k) => player.light[k])], player.light.position, player.light.target.position, game.ambient.intensity, scene.fog?.density, this.visible(), Object.values(level.doors).map((d) => [d.angle, d.leaves[0].mesh.rotation.y]), level.gatesSeen, game.crew.drawn(), game.dolls.drawn()]) }; },
     sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip),
     // the picture of camera i as it is in the big texture: { w, h, data } (RGBA, the bottom row first)
     monitorPicture(i) { const { width: w, height: h } = T.monitor, data = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(game.monitor.wall, (i % 2) * w, i < 2 ? h : 0, w, h, data); return { w, h, data }; },

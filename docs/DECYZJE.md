@@ -2,6 +2,24 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.9 cz. 2: monitor, przewijanie, scenki)
+
+**Stan monitora to zwykłe flagi scen** (`k1: 'live'`, `k2_attic: true`), bez osobnych kroków i wyzwalaczy z planu. Dlaczego: mniej kodu, zapis działa sam. Jak cofnąć: nie ma potrzeby.
+
+**◀◀ zatrzymuje się 3 s przed ostatnim zdarzeniem** [propozycja]. Dlaczego: na telefonie trudno trafić palcem w sekundę. Jak cofnąć: `lead` w `T.monitor` (`src/tuning.js`).
+
+**Droga Aktu I: pokój → komputer → kamery → drzwi na K3 → Tomek przy recepcji → powrót do bazy → wrota** [propozycja]. Spotkanie przy recepcji wyprowadza gracza z bazy, żeby wrota mogły otworzyć się dopiero po powrocie. Jak cofnąć: scena `meet_pietro` w `src/content/scenes.js`.
+
+**Kamery zgłaszają na razie stałe osoby:** Ewa K1, Magda K2 i K4, Tomek K3 [propozycja, z `SCENY.md` 2]. Rozdzielanie przez gracza: v0.11.
+
+**Drzwi pokoju 101 są zamknięte do sceny 5, potem uchylone na stałe; po podejściu otwierają się** [propozycja]. Dlaczego: na K3 musi być widać zmianę, a pokój ma zostać dostępny. Jak cofnąć: flaga `room101`.
+
+**Zegar nocy czeka na 23:20, dopóki wrota są zamknięte, a po obejrzeniu wszystkiego biegnie szybciej.** Dlaczego: noc nie może skończyć się przed salą balową ani kazać czekać bez zadania. Jak cofnąć: `hold` i `rush` w `T.night`.
+
+**Nagrania można nie oglądać:** wejście do sali kończy zadanie. Dlaczego: bez blokad. Jak cofnąć: scena `gates_skipped`.
+
+**Stare kasety:** jeśli gracz był już w sali balowej, sceny monitora liczą się jako zakończone; jeśli nie, wrota są znowu zamknięte i idzie nową drogą. Jak cofnąć: krok 5 → 6 w `src/save.js`.
+
 ## 22.12.2026 (v0.9 cz. 1: plan monitora, koniec kamery w ręku)
 
 **[ustalone] Gracz nie ma kamery w ręku** (decyzja Szymona): zniknęły REC, noktowizja, wizjer, nagrywanie ujęć i ich dźwięki. Dlaczego: w scenariuszu kamery są tylko statyczne. Jak cofnąć: `git revert` commita v0.9 cz. 1 (razem z nim wraca zapis w wersji 5).

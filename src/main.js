@@ -69,7 +69,7 @@ const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
   onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
-sights.onSeen = () => { radio.say('firstLook'); autosave(); };
+sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
 // May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
 const GATE_POINTS = [-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d }));
@@ -94,6 +94,7 @@ function restore(d) {
   player.load(d.player);
   night.load(d.clock);
   sights.load(d.sights);
+  for (const id in sights.done) scenes.flags['saw_' + id] = true;
   radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
   objectives.load(d.tasks);

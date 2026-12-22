@@ -5,7 +5,7 @@
 // color: true = colour, otherwise green night vision; lamp = its own infrared light, dark = how much brighter it sees
 // the dark, gain = brightness of the picture. Places from docs/HOTEL.md ch. 3.
 export const CAMS = {
-  k1: { at: [37.8, 5.6, 33.1], to: [27.6, 0.9, 32.6], fov: 80, f: 2, sees: [1, 2, 3], color: true, lamp: 0, dark: 2.2, gain: 1.5 },
+  k1: { at: [37.8, 5.6, 33.1], to: [27.6, 0.9, 32.6], fov: 80, f: 2, sees: [1, 2, 3], color: true, lamp: 0, dark: 2.6, gain: 1.9 },
   k2: { at: [34.3, 1.9, 29.3], to: [31.2, 1.75, 20], fov: 60, f: 1, sees: [1, 2, 3], lamp: 16, dark: 4, gain: 1 },
   k3: { at: [1.35, 5.75, 33], to: [17, 4.7, 33], fov: 58, f: 2, sees: [2], lamp: 16, dark: 4, gain: 1.2 },
   k4: { at: [1.35, -1, 34.55], to: [9.4, -2.6, 28.4], fov: 72, f: 0, sees: [0], lamp: 34, dark: 1.6, gain: 1.35 },
@@ -18,9 +18,8 @@ export const CAMS = {
 //   gates / room101 (any door): [second, how far open: 0 shut … 1 wide open], in between it moves evenly
 //   baza / piwnica / pietro (the crew), doll: [second, x, z] places on the map, in between they walk; [second] alone = not there
 // Before the first line everything looks as in the first line; after the clip as it really is.
-// The crew is on a rewound picture only where a clip says so.
+// Of the crew, someone who stands still now stands there on the tape too, unless a clip says otherwise; someone who walks is not on it.
 export const CLIPS = {
-  pietro_comes: { cam: 'k3', seconds: 9, pietro: [[0, 13.5, 33], [6, 7.5, 33.5]] },                        // scene 4
   kids_door: { cam: 'k3', seconds: 9, room101: [[0, 0], [1, 0], [5.3, 0.35]], pietro: [[0, 7.5, 33.5]] },  // scene 5
   gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },                                 // scene 13
 };

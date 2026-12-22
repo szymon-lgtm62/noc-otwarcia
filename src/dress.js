@@ -132,7 +132,7 @@ export function buildDress(map, F, put) {
   // ---------- the base: what the crew brought from work, on the desk ----------
   dress(() => {
     const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X[X.length - 1].x + 1) / 2, CREAM = '#c8bfa4';
-    const crt = (id, x, s) => { screens[id] = { f, x, y: 0.78 + s * 0.54, z: z + 0.285 - s * 0.175, w: s, h: s * 0.76 }; return merge([box(s * 1.24, s, s * 0.35, F.sheet, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.sheet, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, F.glass, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]); };
+    const crt = (id, x, s) => { screens[id] = { f, x, y: 0.78 + s * 0.54, z: z + 0.285 - s * 0.175, w: s, h: s * 0.76 }; return merge([box(s * 1.24, s, s * 0.35, F.metal, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.metal, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, F.glass, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]); };
     put('props', f, X[0].x, z, merge([crt('monitor', cx - 0.3, 0.9), crt('terminal', cx + 1.35, 0.6), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
   });
   return screens;

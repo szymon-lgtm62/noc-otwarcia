@@ -17,8 +17,8 @@ export function createSights({ level, camera, events, audio, hud }) {
     { id: 'reception', at: level.bell, near: 3 },
     { id: 'clock', at: mid('g', 1.6), near: 3 },
     { id: 'bar', at: mid('b', 1.1), near: 4 },
-    { id: 'base', at: SPOTS.base, near: 3 },      // on the way there the ballroom gates open (events.js)
-    { id: 'ballroom', at: mid('mMC', 1.3), near: 6 }, // the middle of the dolls
+    { id: 'base', at: SPOTS.base, near: 3 },      // then the scenes of the monitor go on (content/scenes.js)
+    { id: 'ballroom', at: mid('mMC', 1.3), near: 6, when: () => level.doors.gates.open }, // the middle of the dolls
   ].filter((s) => s.at);
   const done = {}; // id → time of the night when it was seen (the order of LIST is the order of the tasks)
   let looking = 0; // seconds the current one has been in the middle of the view

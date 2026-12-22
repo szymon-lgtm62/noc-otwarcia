@@ -1,6 +1,6 @@
 # Etap v0.9 „Setup i monitor 4 kamer”: plan
 
-Stan: **cz. 1 wykonana 22.12.2026** (plan i usunięcie kamery z ręki). Gałąź: `etap-v0.9`. Źródła: `SCENARIUSZ-ROBOCZY.md` 4a i 4d, `SCENY.md` 3, 4, 5, 13, 20, 27, 28, `HOTEL.md` rozdz. 3, `GDD.md` 6.4, `STRACH.md`, `hotel-projekt-C/widoki/06, 07, 08, 10`.
+Stan: **cz. 1 i 2 wykonane 22.12.2026** (kamera z ręki usunięta; monitor, przewijanie i scenki 3, 4, 5 i 13). Zostaje cz. 3: przegląd, scalenie, telefon. Gałąź: `etap-v0.9`. Źródła: `SCENARIUSZ-ROBOCZY.md` 4a i 4d, `SCENY.md` 3, 4, 5, 13, 20, 27, 28, `HOTEL.md` rozdz. 3, `GDD.md` 6.4, `STRACH.md`, `hotel-projekt-C/widoki/06, 07, 08, 10`.
 
 **Cel:** gracz siada w bazie przed monitorem, widzi 4 miejsca hotelu naraz, powiększa jedno i cofa nagranie, żeby zobaczyć, co się stało, gdy nie patrzył.
 
@@ -13,10 +13,10 @@ Reszta tego planu to [propozycja].
 | Część | Co | Gotowe, gdy |
 |---|---|---|
 | **1 ✓** | plan, decyzje, kamera z ręki usunięta, „podejdź i popatrz” | Akt I da się przejść, `npm run check` przechodzi |
-| **2** | obraz z 4 kamer, ekran w bazie, siadanie przed monitorem, powiększenie, stany kamer | monitor czytelny na 844×390, obraz zmienia się raz na sekundę, mniej niż 100 wywołań rysowania |
-| **3** | przewijanie, kroki scen, scenka testowa, przegląd, scalenie, tag `v0.9` | po cofnięciu widać stan sprzed zdarzenia |
+| **2 ✓** | obraz z 4 kamer, ekran w bazie, siadanie, powiększenie, stany kamer, przewijanie, scenki 3, 4, 5 i test 13 (Szymon połączył to w jedną część) | monitor czytelny na 844×390, obraz zmienia się raz na sekundę, mniej niż 100 wywołań rysowania |
+| **3** | niezależny przegląd, scalenie, tag `v0.9`, test na telefonie | przegląd bez blokad, strona pokazuje v0.9 |
 
-**Poza zakresem:** pełne sceny 3–6 (v0.11), 13 (v0.12), 20, 27 i 28 (dalej); prawdziwe lalki (v0.10); znaki okultystów na kamerze (scena 21, [otwarte]).
+**Poza zakresem:** rozdzielanie kamer między ekipę i pełne sceny 2–6 (v0.11), 13 (v0.12), 20, 27 i 28 (dalej); prawdziwe lalki (v0.10); znaki okultystów na kamerze (scena 21, [otwarte]).
 
 ---
 
@@ -53,70 +53,74 @@ Miejsca z `HOTEL.md` rozdz. 3. Kadry sprawdzone w grze 22.12.2026 (`node scripts
 
 ### Układ na telefonie (844×390)
 - Obraz 4:3 na całą wysokość, pośrodku (520×390 px), jedno pole ma ok. 260×195 px. Po bokach zostaje po 162 px na przyciski, poza obrazem i z zachowaniem safe area.
-- **Lewa strona:** „WSTAŃ”. **Prawa strona:** ◀ i ▶ (co najmniej 56 px), wyżej 📻 i pauza tam, gdzie zawsze.
-- Stuknięcie w pole powiększa je na cały obraz, drugie wraca do siatki. Klawiatura: 1–4 pole, strzałki przewijanie, E wstań.
+- **Lewa strona:** „WSTAŃ”, pod nim zadanie. **Prawa strona:** ◀◀ i ▶▶ (co najmniej 48 px), pod nimi „TERAZ” podczas oglądania taśmy, wyżej 📻 i pauza.
+- Stuknięcie w pole powiększa je na cały obraz, drugie wraca do siatki. Klawiatura: 1–4 pole, strzałki przewijanie, Esc wstań.
 - Podpisy jak na widoku 07 (`K1 HOL`, `K2 WROTA`, `K3 PIĘTRO 1`, `K4 PIWNICA`, czerwona kropka, data i godzina) są w HTML, nie w teksturze: ostre i czytelne przy 160×120.
-- Napisy rozmów na dole. Zadanie u góry zostaje, strzałka znika.
+- Napisy rozmów na dole. Strzałka znika.
 - Świat się nie zatrzymuje: radio woła, drzwi za plecami mogą skrzypnąć. Pauza zatrzymuje też monitor (jeden zegar gry).
 
 ### Stany kamer
-`off` („BRAK SYGNAŁU”) · `live` · `snow` (śnieży, obraz ledwo widać) · `dead` (gaśnie do czerni). Do tego K2 może stać na strychu, a K4 może być obrócona (scena 28).
-- Zapis: `monitor: { on, cams, k2, k4 }`. Pole jest nieobowiązkowe: gdy go brak, monitor jest w stanie początkowym. Wersja zapisu zostaje 6.
-- Panel debug: włącz monitor, stan każdej kamery, K2 na strych.
+Trzymają je zwykłe flagi scen, więc scena ustawia je krokiem `set`, a kaseta zapisuje je sama:
+
+| Flaga | Wartość |
+|---|---|
+| `computer`, `monitor_on` | `true`: komputer włączony, program uruchomiony |
+| `k1`, `k2`, `k3`, `k4` | brak = „BRAK SYGNAŁU”, `'live'` działa, `'snow'` śnieży, `'dead'` „BRAK OBRAZU” |
+| `k2_attic` | `true`: K2 stoi na strychu (na razie tylko z panelu debug) |
+
+Monitor sam ustawia flagi, na które sceny mogą czekać: `sitting` (gracz siedzi), `sees_k1`…`sees_k4` (gracz widzi teraz tę kamerę), `seen_<klip>` (obejrzał nagranie do końca).
+Obrót K4 (scena 28) dojdzie razem ze sceną.
 
 ### Dźwięk
 Z kodu, jak reszta: buczenie i pisk kineskopu z miejsca biurka, trzask przy zapaleniu pola, przewijanie taśmy, szum przy `snow`.
 
 ---
 
-## b) Przewijanie (cz. 3)
+## b) Przewijanie (zrobione w cz. 2)
 
-**Nie zapisujemy obrazów.** Minuta z 4 kamer to 240 obrazków w pamięci telefonu. Zamiast tego jest krótki **klip**: lista „co gdzie było” w kolejnych sekundach, a kamera rysuje to od nowa.
+**Nie zapisujemy obrazów.** Minuta z 4 kamer to 240 obrazków w pamięci telefonu. Zamiast tego jest krótki **klip**: lista „co gdzie było” w kolejnych sekundach, a kamera rysuje to od nowa. Klipy są w `src/content/cameras.js`:
 
 ```js
-// src/content/clips.js
 export const CLIPS = {
-  gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [4, 0], [10, 1]] },        // [sekunda, otwarcie 0–1]
-  hall_doll:  { cam: 'k1', seconds: 10, doll: [[0, null], [6, { x: 31.5, z: 27 }]] }, // null = nie ma jej
+  kids_door:  { cam: 'k3', seconds: 9, room101: [[0, 0], [1, 0], [5.3, 0.35]], pietro: [[0, 7.5, 33.5]] },
+  gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },
 };
 ```
+Drzwi: `[sekunda, otwarcie od 0 do 1]`. Ekipa i `doll`: `[sekunda, x, z]`, a samo `[sekunda]` = nie ma jej.
 
-- Scena wstawia klip na taśmę (`{ clip: 'gates_open' }`). Zapamiętuje się, o której godzinie się wydarzył.
-- **◀ cofa, ▶ przewija do przodu**, krokiem 1 s; przytrzymanie = szybciej. Najdalej `T.monitor.back` (60 s). Na końcu taśmy obraz wraca do „teraz”.
-- Cofa się cały monitor naraz, wszystkie 4 pola. Na obrazie pasek „◀◀” i godzina z taśmy.
-- Rysowanie cofniętej klatki: ustaw wrota, drzwi, lalkę i ekipę jak w klipie → narysuj → **przywróć w tej samej klatce**, także gdy rysowanie rzuci błąd (`try/finally`). Zmienia się tylko wygląd, nie kolizje ani flagi.
-- **Czego nie ma w klipie, tego nie ma na taśmie.** Ekipa jest na cofniętym obrazie tylko wtedy, gdy klip ją wymienia. Inaczej ktoś, kto stoi w holu teraz, stałby tam też przed minutą.
-- Zegar nocy biegnie 10 razy szybciej niż gra, więc na obrazie pokazujemy godzinę i minutę, bez sekund.
-- Zapis: `tape: [{ clip, at }]`.
+- Scena wstawia klip na taśmę krokiem `{ clip: 'gates_open' }` w chwili, gdy to się zaczyna.
+- **◀◀ przytrzymane cofa coraz szybciej i samo zatrzymuje się 3 s przed ostatnim zdarzeniem.** Po puszczeniu taśma gra od tego miejsca. ▶▶ przewija do „teraz”, „TERAZ” wraca od razu. Najdalej 60 s, chyba że zdarzenie było dawniej: wtedy do niego.
+- Cofa się cały monitor naraz. Na obrazie paski, szum, „◀◀ COFANIE” i godzina z taśmy.
+- Klip zmienia tylko wygląd na czas jednej klatki kamery, potem wszystko wraca (`try/finally`). Kolizje i flagi się nie ruszają.
+- **Ekipa na taśmie:** kto teraz stoi, stoi tam też na nagraniu, chyba że klip mówi inaczej. Kto teraz idzie, tego na nagraniu nie ma.
 
 ---
 
-## c) Scenki
+## c) Scenki (cz. 2)
 
-Nowe kroki i wyzwalacze silnika (`scenes.js`), tyle, ile potrzebują sceny z listy:
+Osobne kroki `cam` i wyzwalacze `watch` / `seen` z planu nie były potrzebne: wystarczyły flagi. Nowe kroki: `{ clip }`, `{ wave: 'pietro', at, seconds }` (macha) i `{ until: { flaga: wartość } }` (scena czeka na gracza).
 
-| Zapis | Znaczenie | Sceny |
+**Jedna droga Aktu I** (`src/content/scenes.js`):
+
+| Zadanie | Co się dzieje | Scena |
 |---|---|---|
-| `{ cam: 'k1', is: 'live' }` | stan kamery (`off`, `live`, `snow`, `dead`, `attic`, `turned`) | 4, 6, 23, 28 |
-| `{ clip: 'gates_open' }` | klip na taśmę | 13, 20, 27 |
-| wyzwalacz `watch: 'k2'` | gracz widzi to pole (siatka albo powiększenie) | 4, 5 |
-| wyzwalacz `seen: 'gates_open'` | gracz obejrzał klip do końca | 13, 20, 27 |
+| drzwi → recepcja → zegar → bar → pokój za recepcją | podejdź i popatrz, jak w cz. 1 | – |
+| Włącz komputer → Uruchom program | ✋ dwa razy, cztery pola „BRAK SYGNAŁU”; Tomek idzie na piętro | 3 |
+| Usiądź przed monitorem | K1, K2, K4 i K3 zapalają się po zgłoszeniach; „Sprawdź, czy mnie widać”, Tomek macha; wybór | 4 |
+| Obserwuj kamery | drzwi pokoju 101 uchylają się na K3 i tak zostają, także w hotelu; rozmowa i wybór | 5 |
+| Spotkaj się z Tomkiem przy recepcji → Wróć do monitora | „Te drzwi były zamknięte”; gracz wychodzi z bazy i do niej wraca | 5 |
+| Cofnij nagranie z kamery K2 | wrota otwierają się, gdy gracz jest już w bazie; Tomek woła przez radio; na taśmie nikogo przy nich nie ma | 13 (test) |
+| Zajrzyj do sali balowej | jak dotąd, potem koniec Aktu I | – |
 
-Co z tego wyniknie w scenach (treść w v0.11 i dalej):
+- Cofnięcia nie trzeba robić: kto od razu wejdzie do sali, idzie dalej.
+- Zegar nocy czeka na 23:20, dopóki wrota są zamknięte; inaczej noc skończyłaby się komuś, kto chodzi po swojemu.
+- Kaseta w środku sceny zaczyna ją od początku; jeśli gracz siedział, zadanie prosi go, żeby usiadł znowu.
+- Gdy komputer jest włączony, stare demo z Tomkiem (bar) już się nie zaczyna: Tomek jest potrzebny na górze.
 
-- **3 Setup:** ✋ „Włącz komputer” → ✋ „Uruchom program” → cztery pola `off`.
-- **4 Kamery po kolei:** K1, K2, K4, K3 zapalają się po zgłoszeniach przez radio; {PIĘTRO} macha na K3.
-- **5 Pierwszy niepokój:** drzwi pokoju na K3 uchylają się i tak zostają. Dziś drzwi pokoi stoją otworem na stałe, więc potrzebne będzie jedno ruchome skrzydło (v0.11).
-- **13 Wrota otwarte:** klip `gates_open`. Wrota otwierają się w grze dokładnie wtedy, gdy gracz wchodzi do bazy, czyli to już działa.
-- **20 Lalka w holu:** klip `hall_doll`; na „teraz” lalka stoi dalej.
-- **27 Nagrania:** K2 na strychu, K3, K1, na końcu twarz lalki na K4.
-- **28 Lalka przed kamerą:** K4 `turned`.
-
-**Scenka testowa v0.9 (cz. 3)** zastępuje zadanie „Obejrzyj pokój za recepcją”: gracz wchodzi do bazy, wrota się otwierają, zadanie „Usiądź przed monitorem”, na K2 wrota stoją otworem, zadanie „Cofnij nagranie”, widać, jak otwierają się same. Potem jak dziś: „Zajrzyj do sali balowej”. Akt I ma się dać przejść także bez cofania (strzałka i „?” prowadzą dalej).
+Dalsze sceny: **20** lalka w holu (klip z `doll` na K1), **27** nagrania (K2 na strychu, K3, K1, K4), **28** obrócona K4.
 
 **Strach (`STRACH.md`):**
 - Gracz siedzi tyłem do ciemnego holu. Monitor daje wiedzę i zabiera plecy.
-- Rzadkie odświeżanie działa dla nas: między dwiema klatkami coś może się pojawić.
 - Nie więcej niż jedna zmiana na monitorze naraz. Cztery pola to dużo na małym ekranie.
 - Kamery nie kłamią: na „teraz” zawsze jest to, co gracz zastanie na miejscu.
 
@@ -126,20 +130,14 @@ Co z tego wyniknie w scenach (treść w v0.11 i dalej):
 
 **Cz. 1 (w `scripts/check.js`, zrobione):** nie ma przycisków, wizjera ani klawiszy kamery; cel zalicza się po ok. 1 s patrzenia z bliska, a nie z boku, z daleka ani po dwóch zerknięciach; liczy się tylko bieżące zadanie; każdy z 6 celów da się obejrzeć; Akt I przechodzi się samymi zadaniami do zakończenia; kaseta z v0.8 zachowuje miejsce, godzinę, obejrzane rzeczy i radio, a kaseta bez zegara zaczyna o 21:30.
 
-**Cz. 2:**
-1. Obraz każdej kamery zmienia się raz na sekundę gry; w pauzie i poza bazą wcale.
-2. W jednej klatce rysuje się najwyżej jedna kamera; w bazie i przed monitorem mniej niż 100 wywołań łącznie z kamerą.
-3. K1 jest kolorowa, K2–K4 zielone (średni kolor pola).
-4. Po narysowaniu kamery latarka, otoczenie i widoczne piętra są takie jak przed nim.
-5. Na 844×390 nic się nie nakłada, przyciski mają co najmniej 56 px, stuknięcie powiększa właściwe pole.
-6. Stany kamer przeżywają zapis i wczytanie; kaseta bez pola `monitor` działa.
-7. `npm run soak`: geometrie i tekstury nie rosną.
-
-**Cz. 3:**
-1. Klip `gates_open`: przed zdarzeniem wrota na K2 zamknięte, po nim otwarte, choć w grze cały czas są otwarte.
-2. Po cofaniu i wstaniu wrota, lalka i ekipa stoją tak jak przed siadaniem.
-3. ▶ dochodzi do „teraz”; cofanie zatrzymuje się na `T.monitor.back`.
-4. Akt I przechodzi się z cofaniem i bez.
+**Cz. 2 (zrobione, zestawy `monitor`, `monitor saves` i `act 1`):**
+1. Obraz każdej kamery zmienia się raz na sekundę i nie częściej; najwyżej jedna kamera na klatkę; poza bazą i przy wyłączonym monitorze żadna.
+2. K1 kolorowa, K2–K4 zielone. Po narysowaniu kamery piętra, latarka, otoczenie, mgła, drzwi, ekipa i lalki są takie jak przed nim, także przy cofniętej taśmie.
+3. Cofnięta K2 pokazuje wrota zamknięte, „teraz” otwarte; w hotelu są otwarte cały czas.
+4. Drzwi pokoju 101 zostają uchylone w prawdziwym hotelu.
+5. Zapis i wczytanie w środku każdej sceny monitora; kaseta bez danych monitora działa.
+6. Układ 844×390, stukanie, dwa palce naraz (◀◀ i radio), pauza, klawiatura.
+7. Cały Akt I samymi zadaniami, z cofaniem i bez.
 
 **Telefon (Szymon):** FPS w bazie i przed monitorem, czytelność pól, wygoda ◀ / ▶.
 

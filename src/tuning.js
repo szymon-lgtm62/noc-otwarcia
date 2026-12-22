@@ -61,6 +61,8 @@ export const T = {
   night: {
     start: 21.5,          // 21:30
     speed: 10,            // seconds of the night per real second
+    hold: 23.33,          // …but not past 23:20 until the ballroom gates have opened
+    rush: 40,             // …and this fast when everything in Act I has been seen
   },
 
   // VHS picture

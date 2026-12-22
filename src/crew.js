@@ -88,6 +88,7 @@ export function createCrew({ scene, level, player, audio }) {
     wave(role, at, seconds = 20) { const p = by[role], s = SPOTS[at]; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; draw(p); },
     // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
     pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
+    drawn: () => [...bodies.instanceMatrix.array, bodies.visible, bodies.material.emissive.r], // tests: what is really drawn
     lit(k) { bodies.material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)

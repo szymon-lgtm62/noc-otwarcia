@@ -10,6 +10,39 @@ export const PL = {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+    // v0.9: the monitor in the base (SCENY.md 3, 4, 5 and a test of 13)
+    computer_on: { hand: 'Włącz komputer' },
+    program_on: { hand: 'Uruchom program' },
+    cams_online: {
+      k1: 'Jedynka stoi. Powinieneś widzieć hol.',
+      k2: 'Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.',
+      k4: 'Czwórka też stoi. Piwnica jak piwnica.',
+      k3: 'Trójka wisi. Pierwsze piętro, korytarz z pokojami.',
+      visible: 'Sprawdź, czy mnie widać.',
+      see: 'Widzę cię.', wave: 'Pomachaj.',
+      good: 'To dobrze. Głupio tu tak stać samemu.',
+      waving: 'Macham. Jak na weselu u kuzyna.',
+      watch: 'Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.',
+    },
+    first_unease: {
+      saw: 'Widziałeś? Te drzwi obok mnie. Ja tu nie zostaję.',
+      draught: 'Przeciąg. Stary hotel.',
+      back: 'To przeciąg, wracaj.', stay: 'Zostań jeszcze chwilę, nagrywa się.', nothing: 'Nic nie widziałem.',
+      coming: 'Wracam. Podejdź do recepcji, dobrze?',
+      staying: 'Dobra. Chwilę. Tylko mów coś do mnie.',
+      enough: 'Wystarczy. Schodzę. Podejdź do recepcji, dobrze?',
+      ajar: 'Nie? Przecież stoją otworem. Schodzę. Podejdź do recepcji, dobrze?',
+    },
+    meet_pietro: {
+      locked: 'Te drzwi były zamknięte. Ciągnąłem za klamkę, jak wieszałem kamerę.',
+      pushed: 'A ty kazałeś mi tam stać.',
+      mics: 'Pewnie masz rację, stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.',
+    },
+    ballroom_open: {
+      open: 'Drzwi od sali balowej są otwarte! Przed chwilą były zamknięte!',
+      rewind: 'Nikogo z nas tam nie ma. Cofnij nagranie z dwójki, zobacz, kto to był.',
+    },
+    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', hinges: 'Stare zawiasy. Jak już są otwarte, to zajrzyj do środka.' },
     // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
     demo_meet: { down: 'Schodzę, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
     demo_bar: {
@@ -70,6 +103,13 @@ export const PL = {
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
   tasks: {
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
+    computer: { text: 'Włącz komputer w bazie', hint: 'Komputer to mały ekran na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
+    program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
+    monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
+    watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju za recepcją i popatrz na wszystkie cztery obrazy.' },
+    meet: { text: 'Spotkaj się z Tomkiem przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. Tomek schodzi z pierwszego piętra, zaczekaj na niego przy ladzie.' },
+    back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
+    rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
     demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Tomek stoi przy niej z latarką.' },
     demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z jadalni. Stań przy recepcji, w holu po prawej od wejścia.' },
     demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. Tomek puka w ladę.' },

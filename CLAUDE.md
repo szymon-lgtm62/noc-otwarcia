@@ -75,6 +75,7 @@ src/
   ui.js            # HUD, napisy, wybory, menu-magnetowid
   save.js
   content/pl.js
+  content/cameras.js  # miejsca 4 kamer i klipy do przewijania
   tuning.js        # wszystkie liczby do strojenia (prędkości, czasy, kamery)
 public/assets/     # modele .glb, dźwięki .mp3/.ogg, tekstury
 docs/

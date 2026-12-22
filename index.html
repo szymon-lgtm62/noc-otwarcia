@@ -92,6 +92,7 @@
     #monitor .w:active { background: #e8c07055; border-color: #e8c070; }
     #monitor .now { right: var(--r); bottom: max(12px, env(safe-area-inset-bottom)); width: 108px; }
     #monitor em { position: absolute; right: 12px; top: 9px; font-style: normal; text-shadow: 1px 1px 0 #000, 0 0 3px #000; pointer-events: none; }
+    #monitor .glass:not(.one) em { right: 50%; top: 50%; transform: translate(50%, -50%); padding: 3px 7px; background: #000c; border-radius: 3px; } /* all four: in the middle, it belongs to none of them */
     #monitor .one em { right: 16px; top: 12px; font-size: 15px; }
     #monitor em.back, #monitor em.forward, #monitor em.play { color: #ffd27a; }
     .sitting #guide, .sitting #guide-way, .sitting #hint { display: none; }
@@ -101,8 +102,10 @@
     .sitting #subs, .sitting #msg { z-index: 3; }
     .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 34px; }
     .sitting #choices { left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
+    .sitting.four #choices { bottom: calc(50% + 16px); } /* all four: over the upper pictures, so that whoever stands on K3 is not covered */
     .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
     .sitting #choices:not([hidden]) ~ #subs { bottom: 104px; }
+    .sitting.four #choices ~ #subs { bottom: 34px; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }

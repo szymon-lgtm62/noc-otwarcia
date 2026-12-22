@@ -15,7 +15,7 @@ import { night } from './clock.js';
 // enlarge it, tap again for all four. The hotel is not drawn meanwhile, but the night goes on: radio, scenes and pause work.
 // ◀◀ held rewinds the whole monitor, let go it plays from there. Nothing is filmed: what was different then is in the clips that
 // scenes put on the tape (CLIPS in content/cameras.js); a rewound picture is drawn anew with them, then all is put back.
-// For the triggers of scenes: flags sees_k1 … sees_k4 (the camera is in view right now) and seen_<clip> (watched to its end).
+// For the triggers of scenes: flags sitting, sees_k1 … sees_k4 (the camera is in view right now) and seen_<clip> (watched to its end).
 export const FIELDS = ['k1', 'k2', 'k3', 'k4']; // left to right, top to bottom
 
 const SCREEN = `
@@ -105,21 +105,22 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       f.hidden = one >= 0 && one !== i;
     });
     glass.classList.toggle('one', one >= 0);
+    document.body.classList.toggle('four', one < 0);
   }
 
   const inBase = () => zoneOf(player.state) === BASE;
   const placeOf = (i) => (FIELDS[i] === 'k2' && flags.k2_attic ? 'k2_attic' : FIELDS[i]);
 
-  // ---------- the tape: seconds of play since the start of the night; back = how far it is rewound, 0 = now ----------
-  let time = 0, since = null, tape = [], back = 0, wind = 0, held = 0; // wind: -1 back, 1 forward; held = seconds the button is down
-  const furthest = () => Math.min(time - (since ?? time), Math.max(M.back, ...tape.map((c) => time - c.at + M.lead)));
-  function press(dir) { if (dir === wind) return; wind = dir; held = 0; audio.tape(!!dir); if (dir) step(-dir * M.step); else fresh = 4; }
+  // ---------- the tape: seconds of play since the start of the night; since = when the last camera came on (nothing older on it); back = how far it is rewound, 0 = now ----------
+  let time = 0, since = 0, tape = [], back = 0, wind = 0, held = 0, from = 0; // wind: -1 back, 1 forward; held = seconds the button is down, from = where that began
+  const furthest = () => Math.min(time - since, Math.max(M.back, ...tape.map((c) => time - c.at + M.lead)));
+  function press(dir) { if (dir === wind) return; wind = dir; held = 0; from = back; audio.tape(!!dir); if (dir) step(-dir * M.step); else fresh = 4; }
   function step(d) {
     const was = back;
     back = Math.max(0, Math.min(furthest(), back + d));
     if (d > 0) for (const c of tape) { // back past something that happened: stop just before it
       const stop = Math.min(furthest(), time - c.at + M.lead);
-      if (was < stop - 0.5 && back >= stop) { back = stop; return press(0); }
+      if (from < stop - 0.5 && was < stop && back >= stop) { back = stop; return press(0); }
     }
     if (!back && was) press(0);
   }
@@ -144,8 +145,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     };
     for (const role in T.crew.people) {
       const p = past(cam, role), real = crew.list.find((q) => q.role === role);
-      const listed = tape.some((q) => CLIPS[q.id].cam === cam && CLIPS[q.id][role]); // after the last clip with them: where they are now
-      who[role] = p ? place(p) : listed && real.visible ? real : null;
+      who[role] = p ? place(p) : real.visible && !real.moving ? real : null;
     }
     crew.pose(who);
     if (doll) dolls.pose(place(doll));
@@ -183,9 +183,10 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     get sitting() { return sitting; },
     get one() { return one; },
     get back() { return back; },
+    get winding() { return wind; },
     get tape() { return tape.map((c) => ({ ...c })); },
     // something happens in front of a camera right now: remember it on the tape
-    record(id) { if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
+    record(id) { tape = tape.filter((c) => c.id !== id); if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
     wind: press,
     sit() {
       sitting = true; one = -1; fresh = 4; words = '';
@@ -214,16 +215,15 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     // Saving: the clock of the tape and what is on it (the cameras are flags); a cassette without it starts with an empty tape
     save: () => ({ time, since, tape: api.tape }),
     load(d) {
-      ({ time, since, tape } = { time: 0, since: null, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
+      ({ time, since, tape } = { time: 0, since: 0, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
       tape = tape.filter((c) => CLIPS[c.id]);
       api.stand(); heard = null; api.update(0);
     },
     update(dt) {
       wait += dt;
       time += dt;
-      if (flags.monitor_on) since ??= time;
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
-      for (const c of tape) { // watched, also live: most of it, up to its end
+      if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
         const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(k.cam);
         if (!sitting || wind || at < 0 || at > k.seconds || !(one < 0 || one === i) || flags[k.cam] !== 'live') continue;
         if ((c.watched += dt) > k.seconds / 2 && at > k.seconds - 0.5) flags['seen_' + c.id] = true;
@@ -234,12 +234,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });
+      if (sitting) flags.sitting = true; else delete flags.sitting;
       green.visible = !!flags.computer;
       tube.visible = !!flags.monitor_on;
       const now = [flags.computer, flags.monitor_on, ...FIELDS.map((k) => flags[k])].join();
       if (now !== heard) { // something was switched on or changed
         audio.crt(flags.monitor_on ? 2 : flags.computer ? 1 : 0, big);
-        if (heard !== null) audio.zap(big);
+        if (heard !== null) { audio.zap(big); if (heard.split('live').length < now.split('live').length) since = time; }
         heard = now;
       }
       if (sitting) captions();

@@ -1,6 +1,26 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 zrobiona na gałęzi `etap-v0.9`, wypchnięta, NIE scalona.** Na stronie jest nadal v0.8. Następny krok: **v0.9 cz. 2, obraz z 4 kamer** (`ETAP-MONITOR.md`, punkt a). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 i 2 zrobione na gałęzi `etap-v0.9`, wypchnięte, NIE scalone.** Na stronie jest nadal v0.8. Następny krok: **v0.9 cz. 3: niezależny przegląd kodu cz. 1 i 2, scalenie, tag, telefon** (`ETAP-MONITOR.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.9 cz. 2 „Monitor, przewijanie i scenki” (22.12.2026, gałąź `etap-v0.9`)
+- **Monitor w bazie:** 4 kamery, każda odświeża się raz na sekundę, tylko gdy gracz jest w bazie. K1 w kolorze, K2–K4 w zielonej noktowizji, z podpisem, datą i godziną.
+- **Siadanie:** ✋ „Usiądź przed monitorem”. Stuknięcie w pole powiększa kamerę, drugie wraca do czterech. „WSTAŃ” działa zawsze. Radio i pauza też. Komputer: 1–4, strzałki, Esc.
+- **Przewijanie:** przytrzymaj ◀◀. Taśma sama zatrzymuje się 3 s przed ostatnim zdarzeniem i po puszczeniu gra. „TERAZ” wraca na żywo.
+- **Sceny 3, 4, 5 i test 13** w jednej drodze ze starymi zadaniami Aktu I (tabela w `ETAP-MONITOR.md` c). Drzwi pokoju 101 są teraz ruchome: zamknięte do sceny 5, potem uchylone, po podejściu otwierają się.
+- **Panel debug:** Monitor, stany K1–K4, K2 na strych.
+- **Naprawione przy okazji:** przycisk ✋ potrafił zniknąć na dobre po rozmowie przez radio albo wyborze.
+- **Testy:** `npm run check` przechodzi, najwięcej 51 wywołań rysowania. Nowe zestawy: `monitor`, `monitor saves`; Akt I przechodzony samymi zadaniami.
+- **Nie zrobione:** niezależny przegląd kodu cz. 1 i 2 (przed scaleniem), test na prawdziwym telefonie.
+
+### Jak sprawdzić (po scaleniu)
+1. Idź za zadaniami do pokoju za recepcją i stuknij ✋ przy komputerze, potem przy monitorze. Czy cztery obrazy są czytelne bez powiększania?
+2. Zaczekaj, aż Tomek pomacha na K3, i odpowiedz mu. Czy zauważyłeś, że drzwi same się uchylają?
+3. Po „Drzwi od sali balowej są otwarte!” stuknij K2 i przytrzymaj ◀◀. Czy wiadomo, kiedy puścić?
+4. Czy gra nie przycina się, gdy stoisz w bazie i patrzysz na monitor?
+
+### Znane problemy
+- Zielony ekran komputera świeci w bazie także, zanim go włączysz (poświata jest policzona na stałe).
+- Kto zapisze grę w środku sceny z monitorem, usłyszy ją po wczytaniu od początku.
 
 ## v0.9 cz. 1 „Plan monitora i koniec kamery w ręku” (22.12.2026, gałąź `etap-v0.9`)
 - **Kamera z ręki usunięta w całości:** przyciski 🎥 REC NV, wizjer, klawisze C i N, dźwięki, teksty, liczby. Efekt VHS na obrazie zostaje taki sam. Noktowizja czeka w `render.js` na monitor.
@@ -178,4 +198,4 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 nowy hotel ✓ → **teraz: v0.9 setup i monitor 4 kamer (cz. 1 ✓, następna cz. 2)** → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 nowy hotel ✓ → **teraz: v0.9 setup i monitor 4 kamer (cz. 1 i 2 ✓, następna cz. 3: przegląd i scalenie)** → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

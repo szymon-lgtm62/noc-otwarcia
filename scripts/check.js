@@ -9,6 +9,7 @@ import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
 import { SCENES, SPOTS, RADIO } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
+import { CAMS, CLIPS } from '../src/content/cameras.js';
 import * as THREE from 'three';
 import { createLimiter } from '../src/clock.js';
 import { createPlayer } from '../src/player.js';
@@ -25,7 +26,7 @@ import { createPlayer } from '../src/player.js';
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -34,7 +35,9 @@ import { createPlayer } from '../src/player.js';
       if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
       if (st.sound || st.task) spot(sc.id, st.at);
       if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
-      for (const r of [st.walk, st.follow, st.stay].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
+      if (st.clip) CLIPS[st.clip] || bad.push(`${sc.id}: no clip ${st.clip}`);
+      if (st.wave) spot(sc.id, st.at);
+      for (const r of [st.walk, st.follow, st.stay, st.wave].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
       for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
@@ -154,6 +157,41 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       }
       return !!path;
     };
+    // play Act I like a player who does what the task says, until there is no task: walk, look, ✋, sit, rewind.
+    // each() after every step of a walk or a wait; returns the tasks in order ("id: what went wrong" at the end)
+    window.__tasks = (each = () => {}, max = 40) => {
+      const G = window.__game, L = G.level, order = [], face = (at) => { const p = G.pos(); G.teleport(p.x, p.z, Math.atan2(p.x - at.x, p.z - at.z), Math.atan2(at.y - p.y - 1.6, Math.hypot(at.x - p.x, at.z - p.z)), p.f); };
+      const until = (cond, s = 90) => { for (let i = 0; i < s * 5 && !cond(); i++) { G.tick(0.2); each(); } return cond(); };
+      const quiet = () => until(() => !G.scene && !G.radio.busy && !G.radio.ask, 120);
+      for (let i = 0; i < max && until(() => G.task, 30) && !G.ended; i++) {
+        const { id, at } = G.task, next = () => G.task?.id !== id;
+        order.push(id);
+        if (['monitor', 'watch', 'rewind'].includes(id) && G.monitor.sitting) {
+          if (id === 'rewind') { G.enlarge(1); G.wind(-1); until(() => !G.monitor.wind, 20); G.wind(0); }
+          if (!until(next)) { order.push(id + ': nothing happens'); break; }
+          continue;
+        }
+        if (G.monitor.sitting) G.stand();
+        let spot = null;
+        for (const d of [1.3, 2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
+          const a = (k / 16) * Math.PI * 2, x = Math.floor(at.x + Math.cos(a) * d), z = Math.floor(at.z + Math.sin(a) * d), c = { x: x + 0.5, z: z + 0.5, f: at.f ?? 1 }; // the middle of a tile: where the walk ends
+          if (d === 1.3 && id.startsWith('look:')) continue;
+          if (L.heightAt(c.f, x, z) === 0 && Math.hypot(c.x - at.x, c.z - at.z) < 4.2 && L.route(G.pos(), c) && L.lineOfSight({ x: c.x, y: 1.6, z: c.z }, at)) spot = c;
+        }
+        if (!spot) { order.push(id + ': no spot'); break; }
+        if (!window.__walk(spot, { each })) { order.push(id + ': no way'); break; }
+        if (next()) continue;
+        if (id.startsWith('look:')) quiet();
+        face(at); G.tick(1.3); each();
+        if (['computer', 'program', 'monitor', 'watch', 'rewind'].includes(id)) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
+        if (!until(next)) { order.push(id + ': nothing happens'); break; }
+        if (id.startsWith('look:')) quiet();
+      }
+      quiet();
+      return order;
+    };
+    // answer and listen like a player: for each()
+    window.__talk = (answer = 0) => { const G = window.__game; if (G.choice) G.choose(Math.min(answer, G.choice.length - 1)); if (G.radio.state === 'signal') G.pickUp(); else if (G.radio.ask === 'after') G.action('choose1'); else if (G.radio.ask === 'replies') G.action('choose1'); else if (G.radio.held && !G.radio.busy && !G.radio.ask) G.reach(); };
   });
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -284,29 +322,29 @@ suite('hotel', async () => {
     return { up, down: { zone: G.zone(), scene: G.scene } };
   });
   ok(z.up.zone === 'Galeria: piętro 1' && z.up.scene !== 'hear' && !z.up.done.includes('hear') && z.down.zone === 'Hol' && z.down.scene === 'hear', `a scene in the hall does not start from the gallery above it (${JSON.stringify(z)})`);
-  // from the kitchen into the base: the gates open while you are inside, without entering the hall
+  // from the kitchen into the base without entering the hall: scene 13 opens the gates there, seen on the monitor first
   const k = await h.evaluate(() => {
     const G = window.__game;
     G.drain(); for (const n of ['gates', 'balcony', 'wardrobe']) G.setFlag(n, false);
-    G.restoreSnapshot({ ...G.snapshot(), scenes: { flags: { entrance: true }, done: ['hear', 'demo_upstairs'], current: null } });
+    G.restoreSnapshot({ ...G.snapshot(), scenes: { flags: { entrance: true, setup: true, computer: true, monitor_on: true }, done: ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'meet_pietro'], current: null } });
     G.to('Kuchnia', 0); const before = G.doors.gates.open, zones = new Set();
     const there = window.__walk(G.level.rooms.find((r) => r.name === 'Baza'), { each: () => zones.add(G.zone()) });
-    G.tick(3);
-    return { there, before, after: G.doors.gates.open, zones: [...zones] };
+    const early = G.doors.gates.passable; for (let i = 0; i < 12 && G.zone() === 'Baza'; i++) G.tick(1);
+    return { there, before: before || early, after: G.doors.gates.open, zones: [...zones] };
   });
-  ok(k.there && !k.before && k.after && !k.zones.includes('Hol'), `from the kitchen the player walks straight into the base and the gates open meanwhile (${JSON.stringify(k)})`);
-  // the same while another scene waits for an answer: the gates open anyway (no dead end in Act I)
+  ok(k.there && !k.before && k.after && !k.zones.includes('Hol'), `from the kitchen the player walks straight into the base, and only there scene 13 opens the gates (${JSON.stringify(k)})`);
+  // the base looked at while another scene waits for an answer: the scenes of the monitor come after it (no dead end in Act I)
   const late = await h.evaluate(() => {
     const G = window.__game, b = G.sightTargets().base, seen = { door: 1, reception: 1, clock: 1, bar: 1 };
     for (const n of ['gates', 'balcony', 'wardrobe']) G.setFlag(n, false);
     G.restoreSnapshot({ ...G.snapshot(), sights: seen, scenes: { flags: { entrance: true }, done: ['demo_upstairs'], current: null } });
     G.teleport(31.5, 25, 0); G.startScene('hear'); for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
     G.teleport(b.x, b.z - 2, Math.PI, Math.atan2(b.y - 1.6, 2)); G.tick(4);
-    const inBase = { seen: 'base' in G.sights, gates: G.doors.gates.open, choice: !!G.choice };
-    G.teleport(31.5, 30.5, 0); G.choose(0); G.drain(); G.tick(4);
-    return { inBase, after: G.doors.gates.passable };
+    const inBase = { seen: 'base' in G.sights, task: G.task?.id, choice: !!G.choice };
+    G.teleport(31.5, 30.5, 0); G.choose(0); G.drain(); G.to('Baza', 0); G.tick(4);
+    return { inBase, after: G.task?.id };
   });
-  ok(late.inBase.seen && late.inBase.choice && late.inBase.gates && late.after, `the gates open while you are in the base even if a scene waits for an answer (${JSON.stringify(late)})`);
+  ok(late.inBase.seen && late.inBase.choice && late.inBase.task !== 'computer' && late.after === 'computer', `the room looked at while a scene waits for an answer: the task with the computer comes right after it (${JSON.stringify(late)})`);
   // debug panel: pick a floor, tap its map and a room
   const dbg = await h.evaluate(async () => {
     const G = window.__game, sel = document.querySelector('#debug select.floor'), cv = document.querySelector('#debug .tab-tools canvas');
@@ -352,42 +390,245 @@ suite('hotel', async () => {
 });
 
 // ---------- v0.7: Act I with nothing but the tasks: a new night, walk to each target (v0.8: on foot, through doors and rooms), look at it, until the ending ----------
+const STORY = ['computer', 'program', 'monitor', 'watch', 'meet', 'back_base', 'monitor', 'rewind']; // the tasks of the monitor (v0.9)
 suite('act 1', async () => {
   const a1 = await open('phone-act1-tasks', 844, 390, true);
   await startGame(a1, true);
   const r = await a1.evaluate(() => {
-    const G = window.__game, L = G.level, order = [];
+    const G = window.__game;
     G.pause(true);
     G.tick(1.5, { moveY: 1 }); G.tick(40); // the entrance scene
     G.drain();
-    const first = G.task?.text, talk = () => { if (G.sceneFlags.gates && heard === null) heard = G.scenesDone.includes('hear'); if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); };
-    let gates = null, heard = null; // heard: was "Też to słyszysz?" over before the gates opened?
-    for (let i = 0; i < 10 && G.task; i++) {
-      const t = G.task, at = t.at;
-      let spot = null;
-      for (const d of [2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
-        const a = (k / 16) * Math.PI * 2, x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d;
-        const c = { x: Math.floor(x) + 0.5, z: Math.floor(z) + 0.5, f: 1 }; // the middle of a tile: where the walk ends
-        if (L.heightAt(1, Math.floor(x), Math.floor(z)) === 0 && L.route(G.pos(), c) && L.lineOfSight({ x: c.x, y: 1.6, z: c.z }, at)) spot = c;
-      }
-      if (!spot) { order.push(t.id + ': no spot'); break; }
-      if (!window.__walk(spot, { each: talk })) { order.push(t.id + ': no way'); break; }
-      G.drain();
-      const p = G.pos();
-      G.teleport(p.x, p.z, Math.atan2(-(at.x - p.x), -(at.z - p.z)), Math.atan2(at.y - 1.6, Math.hypot(at.x - p.x, at.z - p.z)));
-      G.tick(1.3);
-      order.push(t.id);
-      if (t.id === 'look:base') gates = G.doors.gates.open;
-      G.drain();
-    }
-    const count = Object.keys(G.sights).length, zone = G.zone(), clock = G.clock;
-    G.setClock(23, 50);
-    for (let i = 0; i < 40 && !G.ended; i++) { G.tick(0.5); G.drain(); }
-    return { first, order, count, gates, zone, clock, heard, ended: G.ended };
+    const first = G.task?.text;
+    let heard = null, opened = null, early = false; // heard: was "Też to słyszysz?" over before the gates opened? opened: where the player was then
+    const order = window.__tasks(() => {
+      if (G.doors.gates.open && opened === null) { opened = G.zone(); heard = G.scenesDone.includes('hear'); early = !G.scenesDone.includes('meet_pietro'); }
+      window.__talk();
+    });
+    const t0 = G.clock, count = Object.keys(G.sights).length, zone = G.zone(), flags = G.sceneFlags;
+    let waited = 0;
+    for (; waited < 400 && !G.ended; waited += 0.5) { G.tick(0.5); window.__talk(); }
+    return { first, order, count, zone, t0, heard, opened, early, waited, ended: G.ended, room: flags.room101, seen: flags.seen_gates_open };
   });
+  const want = ['look:door', 'look:reception', 'look:clock', 'look:bar', 'look:base', ...STORY, 'look:ballroom'];
   ok(r.heard === true, `Act I: "Też to słyszysz?" happens before the gates open, for a player who follows the tasks (${r.heard})`);
-  ok(r.first?.startsWith('Obejrzyj') && r.count === 6 && r.order.length === 6 && r.gates && r.zone === 'Sala balowa' && r.ended, `Act I can be walked with the tasks alone: ${r.order.join(' → ')} → ending (${JSON.stringify(r)})`);
+  ok(r.first?.startsWith('Obejrzyj') && r.count === 6 && r.order.filter((o, i, all) => o !== all[i - 1]).join() === want.join() && r.zone === 'Sala balowa', `Act I can be walked with the tasks alone: ${r.order.join(' → ')} (${JSON.stringify(r)})`);
+  ok(r.opened === 'Baza' && !r.early && r.seen && r.room === 0.35, `the gates open only when the player is back in the base after scenes 3–5; the rewound picture was watched; room 101 stays ajar (${r.opened})`);
+  ok(r.ended && r.waited < 200, `…and with nothing left to do the night runs to its end by itself (${r.waited} s)`);
   await noErrors(a1);
+});
+
+// ---------- v0.9: the same way, saved and loaded in the middle of every scene of the monitor, with other answers and without rewinding ----------
+suite('monitor saves', async () => {
+  const ms = await open('phone-monitor-saves', 844, 390, true);
+  await startGame(ms, true);
+  await nightUnderWay(ms);
+  const r = await ms.evaluate(() => {
+    const G = window.__game, loaded = [], bad = [];
+    let last = null, t = 0;
+    G.teleport(44.5, 36.5, Math.PI); G.tick(4); const early = G.doors.gates.open; // in the base before the scenes: the gates stay shut
+    const each = () => {
+      const s = G.scene;
+      if (s !== last) { last = s; t = 0; } else t++;
+      if (s && !loaded.includes(s) && t === (s.endsWith('_on') ? 1 : 5)) { // well inside (turning the computer on takes 2 s) the scene
+        loaded.push(s);
+        const f = JSON.stringify([G.sceneFlags.k1, G.sceneFlags.k3, G.sceneFlags.computer, G.sceneFlags.monitor_on, G.sceneFlags.room101, G.sceneFlags.gates]), sat = G.monitor.sitting;
+        G.restoreSnapshot(JSON.parse(JSON.stringify(G.snapshot())));
+        if (f !== JSON.stringify([G.sceneFlags.k1, G.sceneFlags.k3, G.sceneFlags.computer, G.sceneFlags.monitor_on, G.sceneFlags.room101, G.sceneFlags.gates])) bad.push(s + ': flags');
+        if (G.monitor.sitting) bad.push(s + ': still sitting');
+        G.tick(0.2);
+        if (sat && G.task && ['monitor', 'watch', 'rewind'].includes(G.task.id)) { G.sit(); } // sits down again, as the task says
+      }
+      window.__talk(1);
+    };
+    for (const id of ['door', 'reception', 'clock', 'bar']) { const d = G.snapshot(); d.sights[id] = d.clock; G.restoreSnapshot(d); }
+    const order = window.__tasks(each);
+    const f = G.sceneFlags;
+    return { early, order, loaded, bad, pushed: f.pushed_pietro, room: f.room101, angle: G.doors.room101.angle, count: Object.keys(G.sights).length, done: G.scenesDone };
+  });
+  const all = ['computer_on', 'cams_online', 'first_unease', 'meet_pietro', 'ballroom_open'];
+  ok(!r.early, 'the gates do not open when the player walks into the base before scenes 3–5');
+  ok(all.every((s) => r.loaded.includes(s)) && !r.bad.length, `saved and loaded inside every scene of the monitor: ${r.loaded.join(', ')}${r.bad.length ? ' — ' + r.bad : ''}`);
+  ok(r.count === 6 && !r.order.some((o) => o.includes(': ')) && r.done.includes('gates_seen'), `…and Act I still goes on to the ballroom (${r.order.join(' → ')})`);
+  ok(r.pushed === true && Math.abs(r.angle - 0.35 * 1.48) < 0.01, `the second answer sets pushed_pietro; the door of room 101 stays ajar in the hotel too (${r.angle.toFixed(2)} rad)`);
+  // without rewinding: into the ballroom straight away; and room 101 can be pushed open
+  const s = await ms.evaluate(() => {
+    const G = window.__game, d = G.snapshot();
+    d.scenes.done = d.scenes.done.filter((x) => !['gates_seen', 'gates_skipped'].includes(x)); delete d.scenes.flags.seen_gates_open; d.scenes.current = null; delete d.sights.ballroom; d.clock = 22 * 3600;
+    d.tasks = { task: { id: 'rewind', at: 'monitor' } }; d.player = { x: 31.5, z: 24.5, f: 1, yaw: 0, pitch: 0 };
+    G.restoreSnapshot(d); G.tick(0.3);
+    const way = window.__walk({ x: 31.5, z: 16.5, f: 1 }, { each: () => window.__talk() }); for (let i = 0; i < 60 && G.task?.id === 'rewind'; i++) { G.tick(0.5); window.__talk(); } const task = G.task?.id;
+    G.teleport(7.5, 33, Math.PI / 2, 0, 2); G.tick(0.5); const far = G.doors.room101.passable;
+    G.teleport(4.5, 32.6, 0, 0, 2); G.tick(2); const near = G.doors.room101.passable; G.tick(2, { moveY: 1 });
+    return { way, task, left: G.scenesDone.includes('gates_skipped'), far, near, zone: G.zone() };
+  });
+  ok(s.way && s.left && s.task !== 'rewind', `a player who does not rewind can go straight into the ballroom (task ${s.task})`);
+  ok(!s.far && s.near && s.zone === 'Pokój 101', `room 101: ajar until you walk up to it, then it opens and you go in (${JSON.stringify(s)})`);
+  await noErrors(ms);
+});
+
+// ---------- v0.9: the monitor itself: four pictures, taps, the tape (own night, cameras switched on by hand) ----------
+suite('monitor', async () => {
+  const m = await open('phone-monitor', 844, 390, true);
+  await startGame(m, true);
+  await nightUnderWay(m);
+  await m.evaluate(() => {
+    const G = window.__game;
+    for (const f of ['setup', 'computer', 'monitor_on', 'cams_done']) G.setFlag(f, true);
+    for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live');
+    G.setFlag('gates', false);
+    const d = G.snapshot(); d.scenes.done.push('setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'meet_pietro', 'ballroom_open', 'hear'); G.restoreSnapshot(d);
+    G.crewWalk('pietro', 'k3', 'k3'); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(8);
+    window.__frame = () => new Promise((done) => { const n = G.rendered, f = () => (G.rendered > n ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    window.__pics = async () => { for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
+    window.__mean = (d) => [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); });
+    // how different two pictures are around the gates (the middle of K2), 0–255
+    window.__far = (a, b) => { let s = 0, n = 0; for (let y = 45; y < 80; y++) for (let x = 60; x < 112; x++) { s += Math.abs(a[(y * 160 + x) * 4 + 1] - b[(y * 160 + x) * 4 + 1]); n++; } return s / n; };
+  });
+  // once a second, one at a time, only in the base
+  const rate = await m.evaluate(async () => {
+    const G = window.__game, sum = (i) => { const d = G.monitorPicture(i).data; let s = 0; for (let k = 0; k < d.length; k += 28) s = (s * 31 + d[k + 1]) % 1e9; return s; };
+    await window.__pics();
+    G.pause(false);
+    const from = G.monitor.shots, t0 = G.clock; let last = from, pics = [0, 1, 2, 3].map(sum), most = 0, wrong = 0, calls = 0;
+    while (G.clock - t0 < 50) { // 5 s of play
+      await window.__frame();
+      const now = G.monitor.shots, next = [0, 1, 2, 3].map(sum), d = now.map((n, i) => n - last[i]);
+      most = Math.max(most, d.reduce((a, b) => a + b));
+      d.forEach((n, i) => { if ((n > 0) !== (next[i] !== pics[i])) wrong++; });
+      calls = Math.max(calls, G.stats().calls);
+      last = now; pics = next;
+    }
+    G.pause(true);
+    const drawn = last.map((n, i) => n - from[i]);
+    const out = []; // out of the base, and with the monitor off: nothing is drawn
+    for (const go of [() => G.to('Hol', 0), () => G.to('Kuchnia', 0), () => { G.to('Baza', Math.PI); G.setFlag('monitor_on', false); G.tick(0.1); }]) { go(); const a = G.monitor.shots.join(); for (let i = 0; i < 6; i++) { G.tick(0.3); await window.__frame(); } out.push(G.monitor.shots.join() === a); }
+    G.setFlag('monitor_on', true); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(0.1);
+    return { drawn, most, wrong, calls, out };
+  });
+  maxCalls = Math.max(maxCalls, rate.calls);
+  ok(rate.drawn.every((n) => n >= 4 && n <= 6) && !rate.wrong, `each camera's picture changes once a second and not in between (${rate.drawn} times in 5 s)`);
+  ok(rate.most === 1 && rate.calls < 100, `never more than one camera in a frame; the base with the monitor: ${rate.calls} draw calls`);
+  ok(rate.out.every(Boolean), `outside the base, or with the monitor off, no camera is drawn (hall, kitchen, off: ${rate.out})`);
+  // the pictures: colours, and the hotel as it was after each one; the tape shows the gates shut, "now" shows them open
+  const tape = await m.evaluate(async () => {
+    const G = window.__game, out = {}, same = async () => { G.tick(0.26); const a = G.monitor.world, n = G.monitor.shots.join(); await window.__frame(); return n !== G.monitor.shots.join() && a === G.monitor.world; };
+    const shut = await window.__pics();
+    out.means = shut.map((d) => window.__mean(d).map(Math.round));
+    out.standing = [await same(), await same(), await same(), await same()];
+    G.sit(); G.record('kids_door'); G.tick(1); G.setFlag('room101', 0.35); G.tick(12);
+    G.record('gates_open'); G.tick(3); G.setFlag('gates', 1); G.tick(12);
+    const open = await window.__pics(); out.calls = G.stats().calls;
+    out.real = [G.doors.gates.angle > 1.6, G.doors.gates.passable];
+    G.enlarge(1); G.wind(-1);
+    out.winding = [await same(), await same()];
+    for (let i = 0; i < 40 && G.monitor.wind; i++) G.tick(0.1);
+    const lead = () => { const t = G.snapshot().monitor; return t.tape.at(-1).at - (t.time - G.monitor.back); }; // seconds of the tape before the last thing that happened
+    out.back = lead(); G.wind(0);
+    const past = (await window.__pics())[1];
+    out.sameBack = [await same(), await same(), await same(), await same()];
+    out.stays = [G.doors.gates.angle > 1.6, G.doors.gates.passable, G.sceneFlags.gates]; // really they are open all the time
+    out.seenEarly = !!G.sceneFlags.seen_gates_open;
+    G.tick(12); out.seen = !!G.sceneFlags.seen_gates_open; // played up to its end
+    G.wind(1); for (let i = 0; i < 60 && G.monitor.wind; i++) G.tick(0.1); G.wind(0); out.now = G.monitor.back;
+    const again = (await window.__pics())[1];
+    out.far = { shutOpen: window.__far(shut[1], open[1]), pastShut: window.__far(past, shut[1]), pastOpen: window.__far(past, open[1]), nowOpen: window.__far(again, open[1]) };
+    G.tick(80); G.wind(-1); for (let i = 0; i < 200 && G.monitor.wind; i++) G.tick(0.1); out.lead = lead(); G.wind(0); out.stop = G.monitor.back; // much later: back to what happened, farther than T.monitor.back
+    G.stand(); out.stood = G.monitor.back; out.room101 = [G.doors.room101.angle, G.sceneFlags.room101];
+    G.tick(0.5); out.after = [await same(), await same()];
+    return out;
+  });
+  const [c1, ...green] = tape.means;
+  ok(green.every(([r, g, b]) => g > 25 && g > r * 1.8 && g > b * 1.8) && c1[0] > 20 && c1[1] < c1[0] * 1.3, `K1 is in colour, K2, K3 and K4 in green night vision (mean colours ${JSON.stringify(tape.means)})`);
+  ok([...tape.standing, ...tape.winding, ...tape.sameBack, ...tape.after].every(Boolean), `after a camera is drawn the floors, the flashlight, the light, the doors, the crew and the dolls are as before, also on a rewound tape (${[tape.standing, tape.winding, tape.sameBack, tape.after].join(' | ')})`);
+  ok(tape.far.pastShut < tape.far.shutOpen * 0.6 && tape.far.pastOpen > tape.far.shutOpen * 0.7 && tape.far.nowOpen < tape.far.shutOpen * 0.6, `rewound K2 shows the gates shut, "now" shows them open (differences ${JSON.stringify(Object.fromEntries(Object.entries(tape.far).map(([k, v]) => [k, +v.toFixed(1)])))})`);
+  ok(tape.real.every(Boolean) && tape.stays.every(Boolean) && tape.now === 0 && tape.stood === 0, 'the gates in the hotel stay open all the time; ▶▶ ends at "now", getting up too');
+  ok(!tape.seenEarly && tape.seen && [tape.back, tape.lead].every((s) => Math.abs(s - T.monitor.lead) < 0.2) && tape.stop > T.monitor.back, `◀◀ stops ${T.monitor.lead} s before what happened, also a long time after (${tape.back.toFixed(1)} s, ${tape.lead.toFixed(1)} s before it, ${tape.stop.toFixed(0)} s back); watched to the end = seen`);
+  ok(Math.abs(tape.room101[0] - 0.518) < 0.01 && tape.room101[1] === 0.35, 'the door of room 101 stays ajar in the hotel after the tape');
+  // ✋ comes back after the buttons of a choice or of the radio took its place
+  const again = await m.evaluate(() => {
+    const G = window.__game, c = document.getElementById('choices'), up = () => !c.hidden && !!c.querySelector('[data-hand]');
+    G.drain(); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(0.3); const first = up();
+    G.say('bell'); G.tick(0.3); G.reach(); for (let i = 0; i < 200 && !G.radio.ask; i++) G.tick(0.1);
+    const asked = G.radio.ask, hidden = !up();
+    G.drain(); G.tick(0.3);
+    return { first, asked, hidden, after: up() };
+  });
+  ok(again.first && again.asked && again.hidden && again.after, `✋ comes back after the radio's buttons (${JSON.stringify(again)})`);
+  // on the phone: real taps
+  await m.evaluate(() => { const G = window.__game; G.drain(); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(0.3); G.pause(false); });
+  await frames(m, 50);
+  await m.screenshot({ path: 'screenshots/phone-50-monitor-room.png', animations: 'disabled' });
+  await m.tap('#choices button');
+  await frames(m, 50);
+  await m.screenshot({ path: 'screenshots/phone-51-monitor-grid.png', animations: 'disabled' });
+  const lay = await m.evaluate(() => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.className, x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const all = [...document.querySelectorAll('#monitor button:not([hidden]), #top button:not([hidden])')].map(box), glass = box(document.querySelector('#monitor .glass')), hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
+    return { small: all.filter((b) => b.w < 48 || b.h < 48).map((b) => b.id), out: all.filter((b) => b.x < 0 || b.y < 0 || b.r > innerWidth || b.b > innerHeight).map((b) => b.id), over: all.flatMap((a, i) => [...all.slice(i + 1), glass].filter((b) => hit(a, b)).map((b) => a.id + '/' + b.id)), glass: [glass.w, glass.h], n: all.length, sitting: window.__game.monitor.sitting };
+  });
+  ok(lay.sitting && !lay.small.length && !lay.out.length && !lay.over.length && lay.glass[1] > 340, `sitting at 844×390: ${lay.n} buttons of at least 48 px, inside the screen, none over another or over the picture of ${lay.glass.map(Math.round).join('×')} (${JSON.stringify(lay)})`);
+  const names = [];
+  for (let i = 0; i < 4; i++) {
+    await m.tap(`#monitor .f${i}`); await frames(m, 34);
+    names.push(await m.evaluate(() => [window.__game.monitor.one, [...document.querySelectorAll('#monitor .f')].filter((f) => !f.hidden).map((f) => f.textContent).join('|')].join(' ')));
+    await m.screenshot({ path: `screenshots/phone-52-monitor-k${i + 1}.png`, animations: 'disabled' });
+    await m.tap(`#monitor .f${i}`);
+  }
+  const four = await m.evaluate(() => window.__game.monitor.one);
+  ok(four === -1 && names.every((n, i) => n.startsWith(`${i} K${i + 1} `) && /1[45]\.01\.2000 \d\d:\d\d/.test(n)), `a tap enlarges a field, another tap brings back all four; name, date and hour on it (${names.join('; ')})`);
+  // two fingers: one holds ◀◀, the other takes the radio and enlarges; the player does not walk
+  const multi = await m.evaluate(async () => {
+    const G = window.__game, at = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const ev = (type, id, [x, y]) => (document.elementFromPoint(x, y) || document.body).dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const p = JSON.stringify(G.pos()), b = at('#monitor .back'), radio = at('#btn-radio');
+    ev('pointerdown', 21, b); for (let i = 0; i < 5; i++) await window.__frame();
+    const mid = G.monitor;
+    ev('pointerdown', 22, radio); ev('pointerup', 22, radio); const held = G.radio.held;
+    ev('pointerdown', 23, at('#monitor .f1')); ev('pointerup', 23, at('#monitor .f1')); const one = G.monitor.one;
+    for (let i = 0; i < 5; i++) await window.__frame();
+    const still = G.monitor;
+    ev('pointerup', 21, b); await window.__frame(); const end = G.monitor;
+    ev('pointerdown', 24, [100, 250]); ev('pointermove', 24, [100, 180]); for (let i = 0; i < 5; i++) await window.__frame(); ev('pointerup', 24, [100, 180]);
+    if (G.radio.held) G.reach();
+    return { wind: [mid.wind, still.wind, end.wind], back: still.back > mid.back && end.back > 0, held, one, moved: JSON.stringify(G.pos()) !== p };
+  });
+  ok(multi.wind.join() === '-1,-1,0' && multi.back && multi.held && multi.one === 1 && !multi.moved, `two fingers: ◀◀ keeps rewinding while the other one takes the radio and enlarges K2; nobody walks away from the monitor (${JSON.stringify(multi)})`);
+  await m.evaluate(() => { const G = window.__game; G.record('gates_open'); G.pause(true); G.tick(14); G.wind(-1); G.tick(0.2); G.pause(false); });
+  await frames(m, 5); await m.screenshot({ path: 'screenshots/phone-53-monitor-rewinding.png', animations: 'disabled' });
+  await m.evaluate(() => { const G = window.__game; G.pause(true); for (let i = 0; i < 60 && G.monitor.wind; i++) G.tick(0.1); G.wind(0); G.tick(9); G.pause(false); });
+  await frames(m, 40); await m.screenshot({ path: 'screenshots/phone-54-monitor-tape.png', animations: 'disabled' });
+  // pause in front of the monitor: the tape waits too
+  await m.tap('#btn-pause'); await frames(m, 3);
+  const p0 = await m.evaluate(() => [window.__game.state, window.__game.monitor.back, window.__game.monitor.shots.join()].join());
+  await m.waitForTimeout(700);
+  const p1 = await m.evaluate(() => [window.__game.state, window.__game.monitor.back, window.__game.monitor.shots.join()].join());
+  await m.tap('#pause [data-go="resume"]'); await frames(m, 3);
+  ok(p0.startsWith('paused') && p0 === p1 && await m.evaluate(() => window.__game.state === 'play' && window.__game.monitor.sitting), 'the pause works in front of the monitor and stops it; after it the player still sits there');
+  await m.tap('#monitor .now'); await m.tap('#monitor .up'); await frames(m, 3);
+  ok(await m.evaluate(() => { const g = window.__game.monitor; return !g.sitting && g.back === 0 && document.getElementById('monitor').hidden; }), 'WSTAŃ: back on your feet, the tape at "now"');
+  // keyboard
+  const key = async (k, hold = 0) => { await m.keyboard.down(k); await frames(m, 2 + hold); await m.keyboard.up(k); await frames(m, 2); return m.evaluate(() => { const g = window.__game.monitor; return [g.sitting, g.one, g.back > 0, window.__game.state].join(); }); };
+  await m.evaluate(() => { const G = window.__game; G.teleport(45.3, 38.4, Math.PI, -0.1); }); await frames(m, 4);
+  const keys = [await key('KeyE'), await key('Digit4'), await key('Digit4'), await key('Digit2'), await key('ArrowLeft', 8), await key('ArrowRight', 30), await key('Escape')];
+  ok(keys.join(' ') === 'true,-1,false,play true,3,false,play true,-1,false,play true,1,false,play true,1,true,play true,1,false,play false,-1,false,play', `keyboard: E sits down, 1–4 cameras, arrows the tape, Esc gets up without a pause (${keys.join(' ')})`);
+  // the states of a camera; K2 in the attic; a cassette without anything about the monitor
+  const st = await m.evaluate(async () => {
+    const G = window.__game; G.pause(true); G.sit();
+    const text = (i) => document.querySelectorAll('#monitor .f')[i].textContent, before = (await window.__pics())[1];
+    G.setFlag('k1', undefined); G.setFlag('k3', 'snow'); G.setFlag('k4', 'dead'); G.setFlag('k2_attic', true); G.tick(0.1); const n = G.monitor.shots, attic = (await window.__pics())[1], k = G.monitor.shots;
+    const out = { off: text(0), attic: text(1), dead: text(3), drawn: k.map((v, i) => v > n[i]), far: window.__far(before, attic), sees: ['k1', 'k2', 'k3', 'k4'].map((c) => !!G.sceneFlags['sees_' + c]) };
+    const s = JSON.parse(JSON.stringify(G.snapshot())); G.setFlag('k4', 'live'); G.setFlag('k2_attic', false); G.restoreSnapshot(s); G.tick(0.1);
+    out.loaded = [G.sceneFlags.k3, G.sceneFlags.k4, G.sceneFlags.k2_attic, G.monitor.tape.length > 0, G.monitor.sitting].join();
+    delete s.monitor; G.restoreSnapshot(s); G.tick(0.1); out.bare = G.monitor.tape.length;
+    G.pause(false); return out;
+  });
+  await m.evaluate(() => window.__game.sit()); await frames(m, 40);
+  await m.screenshot({ path: 'screenshots/phone-55-monitor-states.png', animations: 'disabled' });
+  ok(st.off.includes(PL.monitor.off) && st.dead.includes(PL.monitor.dead) && st.drawn.join() === 'false,true,true,false' && st.sees.join() === 'false,true,false,false', `states of a camera: no signal, works, snow, dead; the dark ones are not drawn (${JSON.stringify(st)})`);
+  ok(st.attic.startsWith(PL.monitor.cams.k2_attic) && st.far > 15, `the flag k2_attic moves camera 2 to the attic (${st.far.toFixed(0)})`);
+  ok(st.loaded === 'snow,dead,true,true,false' && st.bare === 0, `the cameras and the tape are on the cassette; one without them loads too (${st.loaded})`);
+  await noErrors(m);
 });
 
 // ---------- v0.7 review: talks, answers and scenes at the same time (own night) ----------
@@ -1063,7 +1304,7 @@ suite('phone', async () => {
     ok(back.done && back.read === true, 'the guestbook scene ends and sets read_book');
   }
 
-  // ---------- v0.3: ballroom and dolls (A1: stand-ins that never move); v0.8: behind the gates, which open while you are in the base ----------
+  // ---------- v0.3: ballroom and dolls (A1: stand-ins that never move); v0.8: behind the gates ----------
   {
     const r = await phone.evaluate(() => {
       const G = window.__game;
@@ -1071,14 +1312,14 @@ suite('phone', async () => {
       G.teleport(31.5, 23, 0);
       const shut = G.tick(4, { moveY: 1 }); // straight at the closed gates
       const before = G.doors.gates;
-      G.to('Baza', 0); G.tick(4);
+      G.to('Baza', 0); G.setFlag('gates', true); G.tick(4);
       const opened = G.doors.gates;
       G.teleport(31.5, 23, 0);
       G.tick(4, { moveY: 1, run: true });
       return { shut: shut.z, before, opened, zone: G.zone(), z: G.pos().z, dolls: G.dolls.length, seated: G.dolls.filter((d) => d.seated).length };
     });
     ok(!r.before.open && !r.before.passable && Math.abs(r.shut - (20 + T.playerRadius)) < 0.02, `the ballroom gates are shut and hold (z ${r.shut.toFixed(2)})`);
-    ok(r.opened.open && r.opened.passable, 'the gates open while you are in the base (flag "gates")');
+    ok(r.opened.open && r.opened.passable, 'the flag "gates" opens them');
     ok(r.zone === 'Sala balowa', `…and you can walk into the ballroom (${r.zone}, z ${r.z.toFixed(1)})`);
     ok(r.dolls === 20 && r.seated === 9, `20 dolls in the ballroom, 9 of them seated at the long table, one chair empty (${r.dolls}, ${r.seated})`);
   }
@@ -1453,6 +1694,7 @@ suite('radio, tasks, crew', async () => {
     const r = await phone.evaluate(() => {
       const G = window.__game;
       G.pause(true); G.drain();
+      G.setFlag('gates', true); // until they open the night waits at 23:20
       G.setClock(23, 39); G.tick(0.3);
       const talking = G.radio.current?.id;
       G.setClock(23, 40); G.tick(0.2);
@@ -1576,6 +1818,8 @@ suite('saves', async () => {
         G.save(3); five.saved = JSON.parse(localStorage.getItem('noc-otwarcia.tape.3')).version;
         put(5, v08({ tape: 33, clock: null })); five.noClock = G.clock;
         put(5, v08(undefined)); five.noCam = G.clock;
+        const gates = (visited) => { const o = v08({ tape: 33, clock: 82800 }); o.scenes = { flags: { entrance: true, gates: true }, done: ['hear'], current: null }; o.events = { ...s.events, flags: { ...s.events.flags, ballroomVisited: visited } }; put(5, o); G.tick(3); return [G.doors.gates.open, !!G.sceneFlags.monitor_on, G.scenesDone.includes('ballroom_open')].join(); };
+        five.gates = [gates(false), gates(true)].join(' ');
         G.pause(false);
         return { old, early, hole, broken, five };
       });
@@ -1583,6 +1827,7 @@ suite('saves', async () => {
       ok(v4.early.entrance === 'done' && v4.early.hall, `a version 4 cassette from before the first steps: the entrance scene comes in the hall (${JSON.stringify(v4.early)})`);
       const five = v4.five, start = (t) => Math.abs(t - 21.5 * 3600) < 60;
       ok(five.near && five.clock && five.sights.join() === 'door,reception' && five.radio.played.includes('firstLook') && !JSON.stringify(five.radio).includes('firstShot') && five.saved === 6, `a version 5 cassette (v0.8): the same place, hour, seen things and radio, saved as version 6 (${JSON.stringify(five)})`);
+      ok(five.gates === 'false,false,false true,true,true', `a version 5 cassette with the gates open: shut again before the ballroom was seen (the monitor's scenes come), after it they stay open and the monitor works (${five.gates})`);
       ok(start(five.noClock) && start(five.noCam), 'a version 5 cassette without a clock starts at 21:30 instead of stopping the game');
     ok(v4.hole && v4.broken, 'a cassette with a place outside the maps starts in the hall');
       await p5.close();
@@ -1595,11 +1840,11 @@ suite('saves', async () => {
     await p2.waitForFunction(() => !document.getElementById('lost').hidden);
     const lostR = await p2.evaluate(() => ({ text: document.getElementById('lost').textContent, state: window.__game.state }));
     ok(lostR.state === 'lost' && lostR.text === PL.lost, `after webglcontextlost: "${lostR.text}" (${lostR.state})`);
-    await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' });
     // a tap right away waits for the picture to come back; after 3 s it reloads (last resort)
     await p2.tap('#lost');
     const waited = await p2.evaluate(() => window.__game.state === 'lost');
     ok(waited, 'a tap on the black screen in the first 3 s waits for the picture instead of reloading');
+    await p2.screenshot({ path: 'screenshots/phone-26-context-lost.png', animations: 'disabled' }); // after the tap: on a busy computer it takes longer than those 3 s
     await p2.waitForTimeout(3100);
     await Promise.all([p2.waitForEvent('load'), p2.tap('#lost')]);
     await p2.waitForFunction(() => window.__game?.ready);
@@ -1762,6 +2007,7 @@ suite('panel, clock, ending', async () => {
     const r = await phone.evaluate(() => {
       const G = window.__game, d = G.snapshot();
       for (const id in G.sightTargets()) d.sights[id] = d.clock;
+      d.scenes.flags.gates = true;
       d.clock = 23 * 3600 + 50 * 60;
       G.debugPanel(false);
       G.restoreSnapshot(d);
