@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // One simple child-sized model, standing or seated, all in two InstancedMeshes. Front of a model = local -z.
 // Real models and the 20 costumes come in the dolls stage.
 
-function part(geo, color, [ax, ay, az], [bx, by, bz] = [ax, ay, az]) { // shape centred between a and b, tinted
+export function part(geo, color, [ax, ay, az], [bx, by, bz] = [ax, ay, az]) { // shape centred between a and b, tinted
   if (by !== ay || bz !== az || bx !== ax) {
     const dir = new THREE.Vector3(bx - ax, by - ay, bz - az);
     geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()));

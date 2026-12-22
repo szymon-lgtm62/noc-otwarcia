@@ -1,6 +1,32 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 13.12.2026. v0.6.1 „Stabilność” scalone i wdrożone (tag v0.6.1). **v0.7 przygotowane, następny krok: wykonanie cz. 1** (krótkofalówka 2.0 i ekipa: postacie i kwestie; plan: `docs/ETAP-RADIO-ZADANIA.md`).
+Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag `v0.7`): krótkofalówka 2.0, zadania i prowadzenie, ekipa i demo. Następny krok: test na telefonie (niżej), potem v0.8 nowy hotel.
+
+## v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa” (tag `v0.7`, scalone 22.12.2026)
+- **Po niezależnym przeglądzie (22.12.2026):** naprawiona blokada gry (odpowiedź przez radio w trakcie sceny), pytanie bez odpowiedzi nie przepada, rozmowa po wejściu nie ginie przy zapisie, ważne wiadomości nie czekają za nieodebranymi, scena nie wcina się w rozmowę, Tomek nie pojawia się na oczach gracza (szczegóły: `DECYZJE.md`). `npm run check`: 153 asercje, wszystkie przechodzą; `npm run soak` (20 min) po poprawkach przechodzi (geometrie 14, tekstury 5, najwyżej 14 wywołań rysowania).
+- **Cz. 2, zadania i prowadzenie:** jedno zdanie zadania u góry; strzałka przy krawędzi ekranu tylko wtedy, gdy celu nie widać (znika przy celu, po straszaku i w „patrz na”); dźwięk z kierunku celu; „?” z podpowiedzią po 2 min bez postępu. Notes 📓 usunięty: ujęcia Aktu I przychodzą po kolei jako zadania, a Akt I przechodzi się samymi zadaniami (test).
+- **Cz. 3, ekipa i demo:** Ewa, Magda i Tomek jako zwykłe sylwetki z latarkami (2 wywołania rysowania na całą trójkę), chodzą po mapie do punktu i za graczem, ich kroki słychać z ich miejsca, położenie jest w zapisie. Demo z Tomkiem (bar, dwie szklanki herbaty) używa naraz zadania ze strzałką, radia z odpowiedzią zmieniającą dalszy ciąg, chodzenia i podpowiedzi.
+- Liczby: przed przeglądem `npm run check` 142 asercje; `npm run soak` przechodzi (20 min gry: geometrie 14, tekstury 5, dźwięk 31–36 połączeń, najwyżej 14 wywołań rysowania); build 660 kB (gzip 180 kB).
+
+### Test na telefonie (v0.7)
+1. Nowa taśma, wejście: po trzaśnięciu drzwi radio samo się podnosi; na końcu stuknij „🎙 Odpowiedz” → „Zejdź do holu”.
+2. Wejdź do holu: u góry „Podejdź do Tomka przy recepcji”. Odwróć się: przy krawędzi pojawi się mała strzałka. Tomek z latarką idzie od schodów do recepcji (przychodzi ok. 20 s po rozmowie i tylko wtedy, gdy nie patrzysz na schody).
+3. Przy recepcji Tomek idzie do baru. Gdy 📻 zacznie migać, stuknij go (trzymając joystick), „▶ Posłuchaj”, potem wybierz odpowiedź. „Czekaj, idę do ciebie”: idź na pukanie do baru, a Tomek pójdzie za tobą z powrotem.
+4. Postój 2 minuty bez ruchu przy jakimś zadaniu: pojawi się „?”, stuknij go.
+5. Sprawdź, czy u góry ekranu nic się nie nakłada (zadanie, przyciski, strzałka) i czy napisy nie wchodzą pod kciuki.
+
+## v0.7 cz. 1 „Krótkofalówka 2.0” (w tej samej gałęzi)
+- Plan etapu: `docs/ETAP-RADIO-ZADANIA.md` (cz. 1 radio ✓, cz. 2 zadania i prowadzenie, cz. 3 ekipa i demo).
+- **Krótkofalówka przy pasku:** wiadomość = trzask + sygnał co 6 s i migający 📻, bez napisu. 📻 (albo R) = radio w ręku (rysunek na dole ekranu) z przyciskami „▶ Posłuchaj” i „🎙 Odpowiedz”. Odpowiedzi ustawiają flagi. Ważne wiadomości odzywają się same. Nieodebrana wiadomość czeka (także po zapisie i wczytaniu).
+- **Jedna kolejka kwestii** (`radio.js`): sceny mówią przez nią, więc nigdy nie mówią dwie osoby naraz (znany problem z v0.6 rozwiązany).
+- **Ekipa:** postacie 1–3 jako Ewa ({BAZA}), Magda ({PIWNICA}), Tomek ({PIĘTRO}); imiona robocze w jednym miejscu (`PL.crew` w `pl.js`). Wszystkie kwestie radia przepisane pod charaktery; wiadomości jako dane `RADIO` w `src/content/scenes.js` (ściąga na górze pliku).
+- Zapis w wersji 4 (migracja v3 → v4). `npm run check`: 125 asercji, wszystkie przechodzą; `SOAK_MINUTES=5 npm run soak` przechodzi.
+
+### Test na telefonie (v0.7 cz. 1, po scaleniu albo lokalnie)
+1. Nowa taśma, przejdź scenę wejścia: po trzaśnięciu drzwi radio samo podnosi się i mówią Ewa, Magda i Tomek. Na końcu wybierz „🎙 Odpowiedz”, potem jedną z odpowiedzi.
+2. Obróć się kilka razy w holu, aż zadzwoni dzwonek: po chwili 📻 miga i trzeszczy co kilka sekund, napisu nie ma.
+3. Trzymając joystick lewym kciukiem, stuknij 📻 prawym: radio pojawia się na dole. „▶ Posłuchaj” → mówi Magda. „🎙 Odpowiedz” → „To ja” / „Nie ja”.
+4. Podejdź pod drzwi sali balowej: „Też to słyszysz?” leci samo, wybór działa jak dawniej.
 
 ## v0.6.1 „Stabilność” (tag v0.6.1, scalone 13.12.2026)
 - Audyt: `docs/AUDYT-STABILNOSC.md`.
@@ -21,9 +47,9 @@ Ostatnia aktualizacja: 13.12.2026. v0.6.1 „Stabilność” scalone i wdrożone
 5. Gdy coś się wysypie: wejdź do gry, 3 stuknięcia w lewy górny róg → „Dziennik” → „Kopiuj raport” i wklej do `PLAYTEST.md` (instrukcja tamże).
 
 ## Gdzie jesteśmy
-- **Kod:** v0.6.1 („Stabilność”, na A2 „Silnik scenek”), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
+- **Kod:** v0.7 (krótkofalówka, zadania, ekipa), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”**: plan `ETAP-RADIO-ZADANIA.md` (3 części: radio / zadania i prowadzenie / ekipa i demo). Plan A2: `ETAP-SCENY.md`.
+- **Następny etap: v0.8 „Nowy hotel”** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
 
 ## Co zrobiło A2
 - `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
@@ -63,14 +89,15 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 ## Znane problemy
 - Wszystko sprawdzone tylko w emulacji (także dotyk dwoma palcami); ostateczny test na telefonie.
 - Kwestie scen nie mają jeszcze nagranego głosu (tylko szum radia); krok „akcja” (`do`), `repeat` i wyzwalacz `event` czekają na etap, który ich potrzebuje.
-- Komunikat radia wywołany w trakcie sceny (np. po ujęciu kamerą) może nałożyć się na kwestię sceny; poprawka z krótkofalówką 2.0 (v0.7).
+- Nagrania głosu (gdy powstaną) mają nowe nazwy plików: `<wiadomość>_<klucz>.mp3` (np. `bell_bell.mp3`); `GLOSY.md` jest jeszcze ze starą ekipą v0.4.
+- Strzałki nie ma, gdy cel jest w kadrze, ale za ścianą (decyzja niżej). Przy podniesionej kamerze prawa strzałka może lekko zachodzić na REC / NV (przyciski działają).
 - Ręczna kamera zostaje tymczasowo (decyzja do potwierdzenia, `DECYZJE.md`).
 - Lalki to zastępniki; treść to wciąż stara fabuła parteru (plakat „Cyrk Nocy”, 23:40).
 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
-- **v0.7:** robocze imiona ekipy **Ewa, Magda, Tomek** (`DO-DECYZJI.md` nr 31). Do zmiany jedną linijką w `pl.js`.
+- **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-**Teraz: v0.7 krótkofalówka, zadania, prowadzenie, ekipa** → v0.8 nowy hotel → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → **teraz: v0.8 nowy hotel** → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

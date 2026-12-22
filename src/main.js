@@ -14,6 +14,8 @@ import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createShots } from './shots.js';
+import { createObjectives } from './objectives.js';
+import { createCrew } from './crew.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
@@ -47,34 +49,40 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && scenes.choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
+  onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
-const radio = createRadio({ audio, hud, settings });
+// the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
+const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
 let shots = null;
 const events = createEvents({
   level, player, audio, camcorder, fx, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
-const scenes = createScenes({ hud, audio, radio, player, zoneOf: events.zoneOf, checkpoint: () => autosave() });
+const objectives = createObjectives({ camera, player, audio, hud, shots, events });
+const crew = createCrew({ scene, level, player, audio });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(player.state, at), checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
-const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
-// Every module saves and loads its own state; main.js only puts the pieces together (save version 3)
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 4; a module
+// missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save() };
+  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
 }
 function restore(d) {
   player.load(d.player);
   camcorder.load(d.cam);
   shots.load(d.shots);
   scenes.load(d.scenes); // before events: events may set a scene flag while loading
+  radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
-  radio.load(d.radio);
+  objectives.load(d.tasks);
+  crew.load(d.crew);
   level.load(d.level);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
@@ -110,15 +118,15 @@ const showDebug = () => {
 };
 const actions = {
   camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
-  radio: () => radio.replay(), notes: () => shots.toggleNotes(), pause: () => pauseGame(),
-  hand: () => scenes.useHand(), choose0: () => scenes.choose(0), choose1: () => scenes.choose(1), choose2: () => scenes.choose(2),
+  radio: () => radio.reach(), hint: () => objectives.hint(), pause: () => pauseGame(),
+  hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
 game.actions = actions;
+// the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
+function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings);
-for (const [id, k] of [['btn-radio', 'radio'], ['btn-notes', 'notes'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
+for (const [id, k] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();
-// close the notebook with a tap (ignore the click that iOS sends right after the tap that opened it)
-document.getElementById('notes').addEventListener('click', () => { if (performance.now() - shots.openedAt > 350) shots.toggleNotes(false); });
 // desktop: losing the mouse (Esc) pauses the game
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock) pauseGame(); });
 
@@ -221,7 +229,7 @@ function ending() {
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause, #notes')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause')) e.preventDefault(); }, { passive: false });
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
@@ -244,8 +252,10 @@ function update(dt, inp) {
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
-  scenes.update();
+  scenes.update(dt);
   shots.update(dt);
+  objectives.update(dt);
+  crew.update(dt);
   audio.update(dt);
 
   const p = player.state;

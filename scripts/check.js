@@ -7,7 +7,7 @@ import { preview } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
-import { SCENES, SPOTS } from '../src/content/scenes.js';
+import { SCENES, SPOTS, RADIO } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
 import * as THREE from 'three';
 import { createLimiter } from '../src/clock.js';
@@ -23,15 +23,19 @@ import { createPlayer } from '../src/player.js';
     const t = sc.trigger || {};
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
+    if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
       if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
-      if (st.sound) spot(sc.id, st.at);
+      if (st.sound || st.task) spot(sc.id, st.at);
+      if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
+      for (const r of [st.walk, st.follow, st.stay].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
+      for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
       if (st.choose) {
@@ -41,6 +45,23 @@ import { createPlayer } from '../src/player.js';
     }
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.7: radio data (no browser): every line has a text and a speaker, answers 2–3 ----------
+{
+  const bad = [];
+  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ['baza', 'piwnica', 'pietro'].includes(who) && PL.names[who] || bad.push(`${id}: no speaker ${who}`); };
+  for (const [id, m] of Object.entries(RADIO)) {
+    for (const k in m) ['lines', 'important', 'replies'].includes(k) || bad.push(`${id}: unknown field ${k}`);
+    if (!m.lines?.length) bad.push(`${id}: no lines`);
+    (m.lines || []).forEach((l) => line(id, l));
+    if (m.replies) {
+      if (m.replies.length < 2 || m.replies.length > 3) bad.push(`${id}: answers need 2–3 options`);
+      for (const o of m.replies) { PL.radio[id]?.[o.text] || bad.push(`${id}: no text ${o.text}`); (o.then || []).forEach((l) => line(id, l)); }
+    }
+  }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} radio data: texts, speakers and answers exist (${Object.keys(RADIO).length} messages)${bad.length ? ' — ' + bad.join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -323,11 +344,13 @@ await shot(phone, 'phone-14-viewfinder-rec', 19.5, 24.5, 27.5, 19.5);
 {
   const r = await phone.evaluate(() => {
     const tc = document.getElementById('cam-tc').getBoundingClientRect();
-    return ['btn-radio', 'btn-notes', 'btn-pause'].map((id) => {
+    document.getElementById('btn-hint').hidden = false; // shows up after 2 min without progress; measured here
+    return ['btn-radio', 'btn-hint', 'btn-pause'].map((id) => {
       const b = document.getElementById(id).getBoundingClientRect();
       return { id, big: b.width >= 48 && b.height >= 48, clear: b.bottom <= tc.top || b.top >= tc.bottom || b.right <= tc.left || b.left >= tc.right };
     });
   });
+  await phone.evaluate(() => { document.getElementById('btn-hint').hidden = true; });
   ok(r.every((b) => b.big && b.clear), `top buttons are at least 48 px and do not cover the tape counter${r.filter((b) => !b.big || !b.clear).map((b) => ' ' + b.id)}`);
 }
 await phone.evaluate(() => window.__game.action('nv'));
@@ -415,6 +438,7 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
 {
   await phone.evaluate(() => {
     const G = window.__game;
+    G.drain(); // the first talk of the crew after the entrance: a scene never starts in the middle of it
     G.teleport(21.5, 21, 0);
     G.startScene('hear');
     for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
@@ -435,7 +459,7 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
   });
   ok(lay.n === 2 && lay.inside, 'choice buttons: 2, at least 48 px, on the right half, inside the screen at 844×390');
   ok(lay.free, 'choice buttons do not cover the camera buttons or the subtitles');
-  ok(/^📻 Dźwiękowiec: /.test(lay.sub), `subtitle starts with the speaker's name (${lay.sub.slice(0, 30)}…)`);
+  ok(/^📻 Tomek: /.test(lay.sub), `subtitle starts with the speaker's name (${lay.sub.slice(0, 30)}…)`);
   // left thumb holds the joystick, right thumb taps the choice: the view does not turn, the walk goes on
   const t = await phone.evaluate(() => {
     const G = window.__game, c = document.querySelector('canvas');
@@ -559,7 +583,8 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
-    // the reception bell: turn around a few times in the hall
+    // the reception bell: turn around a few times in the hall (no scene or talk going on)
+    G.drain();
     G.cooldown = 0;
     G.teleport(15.5, 22.5, 0);
     for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
@@ -582,10 +607,10 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
     G.teleport(x, z, yaw);
     G.tick(3.5);
     G.action('rec');
-    return { offCentre, done: 'clock' in G.shots, notes: document.querySelectorAll('#notes li.done').length };
+    return { offCentre, done: 'clock' in G.shots, msg: document.getElementById('cam-msg').textContent };
   });
   ok(!r.offCentre, 'a shot does not count when the target is not in the middle of the frame');
-  ok(r.done && r.notes >= 1, 'recording the stopped clock for 3 s counts as a shot and is ticked in the notebook');
+  ok(r.done && r.msg.includes('UJĘCIE'), `recording the stopped clock for 3 s counts as a shot (${r.msg})`);
 }
 {
   // every required shot can actually be filmed: stand where the target is visible and record it
@@ -610,37 +635,485 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
   const missing = Object.entries(r).filter(([, v]) => v !== true).map(([k, v]) => k + (v === false ? '' : ': ' + v));
   ok(!missing.length, `every required shot can be filmed${missing.length ? ' — failed: ' + missing : ''}`);
 }
-await phone.evaluate(() => { window.__game.action('notes'); });
-await phone.screenshot({ path: 'screenshots/phone-24-notebook.png', animations: 'disabled' });
-await phone.evaluate(() => window.__game.action('notes'));
+// ---------- v0.7: walkie-talkie 2.0 ----------
 {
   const r = await phone.evaluate(() => {
-    const G = window.__game;
-    G.say('afterEntrance', true);
-    const queued = G.radio.queue.length;
-    G.tick(0.1);
-    const first = G.radio.current, sub = document.getElementById('subs').textContent;
-    for (let i = 0; i < 60 && (G.radio.current || G.radio.queue.length); i++) G.tick(1);
-    const drained = !G.radio.current && !G.radio.queue.length;
-    G.replay(); G.tick(0.1);
-    const again = G.radio.current?.id;
-    for (let i = 0; i < 20 && G.radio.current; i++) G.tick(1);
-    return { queued, first, sub, drained, again };
+    const G = window.__game, sub = () => document.getElementById('subs').textContent, btn = document.getElementById('btn-radio');
+    G.pause(true); // the test steps the game itself
+    const quiet = G.drain();
+    // a message: signal + blinking, no subtitle until the player reaches
+    G.say('bell', true); G.tick(0.2);
+    const sig = { state: G.radio.state, call: btn.classList.contains('call'), sub: sub(), n: G.radio.signals };
+    G.tick(20); // nobody picks up: it waits and signals again
+    const waited = { state: G.radio.state, more: G.radio.signals - sig.n, sub: sub(), queue: G.radio.queue };
+    return { quiet, sig, waited };
   });
-  ok(r.queued === 3 && r.first?.role === 'Realizatorka' && r.sub.startsWith('Realizatorka:'), `radio: messages queue up and play one by one with subtitles (${r.queued})`);
-  ok(r.drained && r.again === 'c3_upstairs', `radio: the replay button repeats the last message (${r.again})`);
+  ok(r.quiet && r.sig.state === 'signal' && r.sig.call && !r.sig.sub.includes('Magda') && r.sig.n >= 1, `radio: a message gives a signal and a blinking 📻, no subtitle before reaching (${JSON.stringify(r.sig)})`);
+  ok(r.waited.state === 'signal' && r.waited.more >= 3 && !r.waited.sub.includes('Magda') && r.waited.queue.includes('bell_bell'), `radio: an unanswered message waits and the signal repeats (${r.waited.more} more in 20 s)`);
+  // the pause stops the radio
+  await phone.evaluate(() => window.__game.action('pause'));
+  const ps = await phone.evaluate(() => { const G = window.__game, n = G.radio.signals; G.tick(15); return { n, after: G.radio.signals, state: G.state }; });
+  await phone.tap('#pause [data-go="resume"]');
+  ok(ps.state === 'paused' && ps.after === ps.n, `radio: the pause stops it (signals ${ps.n} → ${ps.after})`);
+  // save and load during the signal: the message is still waiting
+  const sl = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.save(3); G.drain(); G.load(3); G.tick(0.2); return { state: G.radio.state, queue: G.radio.queue }; });
+  ok(sl.state === 'signal' && sl.queue.includes('bell_bell'), `radio: save and load during the signal keep the message (${JSON.stringify(sl)})`);
+  // reach: the radio in hand, "Posłuchaj" + "Odpowiedz" as choice buttons; listen → subtitle with the name
+  const h = await phone.evaluate(() => {
+    const G = window.__game, labels = () => [...document.querySelectorAll('#choices button')].map((b) => b.textContent);
+    G.reach(); G.tick(0.1);
+    const up = { held: G.radio.held, drawn: !document.getElementById('walkie').hidden, labels: labels() };
+    G.action('choose0'); G.tick(0.2);
+    const sub = document.getElementById('subs').textContent;
+    for (let i = 0; i < 40 && G.radio.talking; i++) G.tick(0.25);
+    const after = labels();
+    G.action('choose1'); G.tick(0.1); // Odpowiedz
+    const answers = labels();
+    G.action('choose0'); G.tick(0.2); // "To ja."
+    return { up, sub, after, answers, flag: G.sceneFlags.bell_lie, reply: G.radio.current?.id };
+  });
+  await phone.screenshot({ path: 'screenshots/phone-31-radio-in-hand.png', animations: 'disabled' });
+  ok(r && h.up.held && h.up.drawn && h.up.labels.length === 2 && /Posłuchaj/.test(h.up.labels[0]) && /Odpowiedz/.test(h.up.labels[1]), `radio: reaching shows it in hand with "Posłuchaj" / "Odpowiedz" (${h.up.labels.join(' | ')})`);
+  ok(/^📻 Magda: /.test(h.sub), `radio: "Posłuchaj" plays the message with the speaker's name (${h.sub.slice(0, 24)}…)`);
+  ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
+  // an important message speaks by itself
+  const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
+  ok(im.held && im.talking === 'wrapUp_wrap' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);
+  // one voice at a time: a scene and radio messages together for 2 minutes of play
+  const one = await phone.evaluate(() => {
+    const G = window.__game;
+    G.drain();
+    G.teleport(21.5, 21, 0);
+    G.startScene('hear');
+    G.say('footsteps', true); G.say('idle1', true); G.say('bell', true);
+    let both = 0, sceneLines = 0, radioLines = 0, subs = new Set();
+    for (let i = 0; i < 1200; i++) { // 120 s in steps of 0.1 s
+      if (G.choice && i % 20 === 0) G.choose(1);
+      if (G.radio.state === 'signal' && i % 30 === 0) G.pickUp();
+      if (G.radio.ask === 'after' && i % 30 === 0) G.reach(); // no answer this time: back on the belt
+      G.tick(0.1);
+      const c = G.radio.current;
+      if (c && G.scene && !c.scene) both++; // a radio message while a scene talks
+      if (c) { if (c.scene) sceneLines++; else radioLines++; subs.add(c.id); }
+    }
+    G.drain();
+    return { both, sceneLines, radioLines, n: subs.size };
+  });
+  ok(one.both === 0 && one.sceneLines > 0 && one.radioLines > 0, `radio: a scene line and a radio message never play at once (${one.n} lines in 2 min, overlaps ${one.both})`);
+  await phone.evaluate(() => window.__game.pause(false));
+}
+{
+  // two thumbs: the left holds the joystick, the right taps 📻 (real touch through CDP)
+  const cdp = await phone.context().newCDPSession(phone);
+  const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map((p) => ({ x: p.x, y: p.y, id: p.id, radiusX: 5, radiusY: 5, force: 1 })) });
+  const b = await phone.evaluate(() => { const G = window.__game; G.say('idle2', true); const r = document.getElementById('btn-radio').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, right: r.right, top: r.top, half: r.left > innerWidth / 2 }; });
+  const joy = { x: 150, y: 300, id: 1 }, tap = { x: b.x, y: b.y, id: 2 };
+  await touch('touchStart', [joy]);
+  await touch('touchMove', [{ ...joy, y: 250 }]);
+  await touch('touchStart', [{ ...joy, y: 250 }, tap]);
+  await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held (as in the A2 choice test)
+  const held = await phone.evaluate(() => window.__game.radio.held);
+  await touch('touchEnd', [{ ...joy, y: 250 }]);
+  await phone.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.pause(false); });
+  ok(held && b.w >= 48 && b.half && b.right <= 844 && b.top >= 0, `radio: the 📻 button (${Math.round(b.w)} px, right half) works while the other thumb holds the joystick`);
+}
+// ---------- v0.7 review: talks, answers and scenes at the same time (own night) ----------
+{
+  const rv = await open('phone-radio-review', 844, 390, true);
+  await startGame(rv, true);
+  const r = await rv.evaluate(() => {
+    const G = window.__game, out = {};
+    const until = (cond, s = 60) => { for (let i = 0; i < s * 10 && !cond(); i++) G.tick(0.1); return !!cond(); };
+    const labels = () => (document.getElementById('choices').hidden ? [] : [...document.querySelectorAll('#choices button')].map((b) => b.textContent));
+    G.pause(true);
+    const night = G.snapshot(); // nothing has happened yet
+    // the entrance scene saved half way: after loading the crew still speaks up (and asks)
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 });
+    G.tick(5);
+    out.running = G.flags.entrance;
+    const half = G.snapshot(); G.restoreSnapshot(half);
+    out.entranceTalk = until(() => G.radio.ask === 'after', 60);
+    // the ballroom doors scene does not cut into that talk
+    G.restoreSnapshot(half);
+    G.teleport(21.5, 19, 0);
+    const order = [];
+    for (let i = 0; i < 700 && G.radio.ask !== 'after'; i++) { G.tick(0.1); const c = G.radio.current; if (c && order[order.length - 1] !== c.id) order.push(c.id); }
+    out.order = order;
+    // Tomek takes a while, and does not appear in front of your eyes
+    G.action('choose1'); G.action('choose0');
+    G.teleport(25.5, 24, Math.atan2(10, 6.5)); // the hall, facing the stairs
+    const facing = () => G.teleport(25.5, 24, Math.atan2(10, 6.5));
+    let t = 0; for (; t < 300 && G.scene !== 'demo_meet'; t++) { facing(); if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); G.tick(0.1); }
+    out.watched = G.scenesDone.includes('demo_meet') || G.scene === 'demo_meet';
+    G.teleport(25.5, 24, Math.atan2(10, 6.5) + Math.PI);
+    out.turned = until(() => G.scene === 'demo_meet', 10);
+    // a question open while a scene with a radio line starts: answering must not lock the game
+    G.restoreSnapshot(night); G.setFlag('entrance', false);
+    const heard = () => { G.say('bell', true); G.tick(0.2); G.pickUp(); until(() => G.radio.ask === 'after', 30); };
+    heard();
+    G.startScene('hear'); G.tick(3);
+    out.openInScene = labels().length;
+    G.action('choose1'); G.action('choose0');
+    let reply = false;
+    out.unlocked = until(() => { reply ||= G.radio.current?.id === 'bell_calm'; if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); return G.scenesDone.includes('hear_yes') && !G.scene && !G.radio.talking; }, 90);
+    out.reply = reply;
+    // no answer in time: the question stays, reaching brings "Odpowiedz" back, also after a save
+    G.restoreSnapshot(night);
+    heard(); G.tick(20);
+    const belt = G.radio.held;
+    G.reach(); G.tick(0.1);
+    out.kept = { belt, labels: labels().length };
+    const s = G.snapshot(); G.restoreSnapshot(s); G.tick(0.3);
+    out.afterLoad = { state: G.radio.state, queue: G.radio.queue };
+    G.pickUp(); until(() => G.radio.ask === 'after', 30); G.action('choose1'); G.action('choose1'); G.tick(0.1);
+    out.answered = G.sceneFlags.bell_lie;
+    until(() => !G.radio.busy, 20); G.tick(5);
+    G.reach(); G.tick(0.1); out.closed = labels().length; G.reach();
+    // answering, then saving during the reply: the message is not repeated
+    G.restoreSnapshot(night);
+    heard(); G.action('choose1'); G.action('choose0'); G.tick(0.3);
+    const d = G.snapshot(); G.restoreSnapshot(d); G.tick(0.3);
+    out.noRepeat = { state: G.radio.state, queue: G.radio.queue };
+    // an important message does not wait behind one nobody picked up
+    G.restoreSnapshot(night);
+    G.say('footsteps', true); G.tick(1); G.say('midnight', true); G.say('wrapUp', true); G.tick(0.3);
+    out.important = []; for (let i = 0; i < 400 && G.radio.current?.id !== 'footsteps_steps' && out.important.length < 3; i++) { const c = G.radio.current?.id; if (c && !out.important.includes(c)) out.important.push(c); G.tick(0.1); }
+    // answering while the question is being repeated closes it for good
+    G.restoreSnapshot(night);
+    heard(); G.action('choose0'); G.tick(0.3); G.reach(); G.reach(); G.action('choose1'); G.action('choose0');
+    until(() => !G.radio.busy, 30);
+    out.once = { ask: G.radio.ask, open: G.snapshot().radio.open.length };
+    // a face-to-face scene ending under the radio's buttons leaves them on the screen
+    G.restoreSnapshot(night);
+    heard();
+    G.startScene('demo_end');
+    until(() => !G.scene, 30); G.tick(0.1);
+    out.buttons = { ask: G.radio.ask, labels: labels().length };
+    G.pause(false);
+    return out;
+  });
+  ok(r.running === 'running' && r.entranceTalk, 'radio: a night saved during the entrance scene still gets the crew talk and its question');
+  ok(r.order.join() === 'afterEntrance_stuck,afterEntrance_window,afterEntrance_hello', `radio: a scene does not cut into the crew's first talk (${r.order})`);
+  ok(!r.watched && r.turned, `demo: Tomek appears only when you do not look at the stairs (watching ${r.watched}, turned away ${r.turned})`);
+  ok(r.openInScene === 2 && r.unlocked && r.reply, `radio: answering while a scene waits with a radio line does not lock the game (scene ends ${r.unlocked}, reply ${r.reply})`);
+  ok(!r.kept.belt && r.kept.labels === 2 && r.answered === false && r.closed === 1, `radio: a question without an answer stays open until answered (${JSON.stringify(r.kept)}, then ${r.closed} button)`);
+  ok(r.afterLoad.state === 'signal' && r.afterLoad.queue.join() === 'bell_bell', `radio: the open question signals again after loading (${JSON.stringify(r.afterLoad)})`);
+  ok(r.noRepeat.state === 'quiet' && !r.noRepeat.queue.length, `radio: a save during the reply does not repeat the message (${JSON.stringify(r.noRepeat)})`);
+  ok(r.once.ask === null && r.once.open === 0, `radio: a question answered during its repeat does not open again (${JSON.stringify(r.once)})`);
+  ok(r.important.join() === 'midnight_ten,midnight_midnight,wrapUp_wrap', `radio: an important message goes before one nobody picked up (${r.important})`);
+  ok(r.buttons.ask === 'after' && r.buttons.labels === 2, `radio: a scene that ends leaves the radio's answer buttons (${JSON.stringify(r.buttons)})`);
+  ok(!rv.errors.length, `radio review: no console errors${rv.errors.length ? ' ' + rv.errors : ''}`);
+  await rv.context().close();
+}
+// ---------- v0.7: tasks and guidance ----------
+{
+  // the arrow points at the target from several places on the ground floor (±15°), on the side it is on
+  const r = await phone.evaluate(() => {
+    const G = window.__game;
+    G.pause(true); G.drain(); G.tick(11); // no scare a moment ago
+    G.setTask('test_reception', 'bell'); G.tick(0.1);
+    const t = G.task.at, out = [];
+    // [x, z, turn]: turn = where the target is relative to the view (deg; 0 = ahead)
+    for (const [x, z, turn] of [[15.5, 22.5, 90], [13.5, 18.5, -100], [5.5, 20.5, 150], [5.5, 28.5, -170], [21.5, 28.5, 120], [24.5, 17.5, -70]]) {
+      const toT = Math.atan2(-(t.x - x), -(t.z - z)); // yaw that looks straight at the target
+      G.teleport(x, z, toT - (turn * Math.PI) / 180); G.tick(0.05);
+      const p = G.pos(), dx = t.x - p.x, dz = t.z - p.z, f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
+      const want = (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI;
+      const a = G.task.arrow, el = document.getElementById('guide').getBoundingClientRect();
+      const off = a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999;
+      out.push({ at: `${x},${z}`, want: Math.round(want), got: a?.angle, ok: !!a && off <= 15 && (want > 0) === (el.left > innerWidth / 2) });
+    }
+    // the target in the frame: no arrow; right next to it: none either
+    G.teleport(15.5, 22.5, Math.atan2(-(t.x - 15.5), -(t.z - 22.5))); G.tick(0.05);
+    const inView = G.task.arrow;
+    G.teleport(t.x - 1.2, t.z, -Math.PI / 2); G.tick(0.05);
+    const near = G.task.arrow;
+    // a scare: the arrow keeps quiet for a while
+    G.teleport(15.5, 22.5, 0); G.tick(0.05);
+    const before = !!G.task.arrow;
+    G.scareNow(); G.tick(0.1);
+    const during = G.task.arrow;
+    G.tick(11);
+    const after = !!G.task.arrow;
+    return { out, inView, near, before, during, after };
+  });
+  const bad = r.out.filter((o) => !o.ok);
+  ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+  ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
+  ok(r.before && !r.during && r.after, `no arrow during a scare, back afterwards (${r.before} → ${!!r.during} → ${r.after})`);
+  await phone.evaluate(() => window.__game.teleport(5.5, 20.5, 0));
+  await frames(phone, 4);
+  await phone.screenshot({ path: 'screenshots/phone-32-task-arrow.png', animations: 'disabled' });
+  // "?" after T.hintAfter s without progress; tap = the hint; gone after progress
+  const h = await phone.evaluate((after) => {
+    const G = window.__game, msg = () => document.getElementById('cam-msg').textContent;
+    G.setClock(21, 30); // long waits move the night's clock 10× faster: keep it far from the ending
+    G.teleport(5.5, 20.5, 0); G.setTask('test_bar', 'bell'); G.tick(0.1);
+    G.tick(after - 5);
+    const early = G.task.hint;
+    G.tick(6);
+    const shown = G.task.hint;
+    G.action('hint');
+    const said = msg(), gone = !G.task.hint;
+    G.setClock(21, 30);
+    G.tick(after + 1);
+    const again = G.task.hint;
+    G.teleport(15.5, 20.5, 0); G.tick(0.1); // 10 m closer: progress
+    return { early, shown, said, gone, again, progress: !G.task.hint };
+  }, T.hintAfter);
+  ok(!h.early && h.shown && h.said && h.gone, `"?" shows after ${T.hintAfter} s without progress and gives a hint ("${h.said}")`);
+  ok(h.again && h.progress, '"?" goes away after progress (getting closer)');
+  // save and load keep the current task; { done } ends it
+  const sv = await phone.evaluate(() => {
+    const G = window.__game;
+    G.setTask('test_saved', 'G'); G.save(3);
+    G.setTask('test_other', 'bell'); G.load(3); G.tick(0.1);
+    const loaded = G.task.id;
+    G.doneTask('test_saved'); G.tick(0.1);
+    const after = G.task?.id ?? null;
+    G.pause(false);
+    return { loaded, after };
+  });
+  ok(sv.loaded === 'test_saved' && sv.after !== 'test_saved', `save and load keep the current task (${sv.loaded}); "done" ends it (next: ${sv.after})`);
+}
+{
+  // Act I with nothing but the tasks: a new night, follow each task to its target, film it, until the ending
+  const a1 = await open('phone-act1-tasks', 844, 390, true);
+  await startGame(a1, true);
+  const r = await a1.evaluate(() => {
+    const G = window.__game, L = G.level, order = [];
+    G.pause(true);
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 }); G.tick(40); // the entrance scene
+    G.drain();
+    const first = G.task?.text;
+    for (let i = 0; i < 10 && G.task; i++) {
+      const t = G.task, at = t.at, y = at.y ?? 1.2;
+      let spot = null;
+      for (const d of [2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
+        const a = (k / 16) * Math.PI * 2, x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d;
+        if ([[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([ox, oz]) => !L.isSolid(Math.floor(x + ox), Math.floor(z + oz))) && L.lineOfSight({ x, y: 1.6, z }, at)) spot = { x, z, d };
+      }
+      if (!spot) { order.push(t.id + ': no spot'); break; }
+      G.teleport(spot.x, spot.z, Math.atan2(-(at.x - spot.x), -(at.z - spot.z)), Math.atan2(y - 1.6, spot.d));
+      if (!G.camcorder.raised) G.action('camera');
+      G.action('rec'); G.tick(3.6); G.action('rec');
+      order.push(t.id);
+      G.drain();
+    }
+    if (G.camcorder.raised) G.action('camera');
+    const count = Object.keys(G.shots).length;
+    G.setClock(23, 50);
+    for (let i = 0; i < 40 && !G.ended; i++) { G.tick(0.5); G.drain(); }
+    return { first, order, count, ended: G.ended };
+  });
+  ok(r.first?.startsWith('Nagraj:') && r.count === 6 && r.order.length === 6 && r.ended, `Act I can be played with the tasks alone: ${r.order.join(' → ')} → ending (${r.ended})`);
+  ok(!a1.errors.length, `Act I through tasks: no console errors${a1.errors.length ? ' ' + a1.errors : ''}`);
+  await a1.context().close();
+}
+{
+  // nothing overlaps at 844×390: task, arrow, "?", top buttons, camera button, radio in hand, its buttons, subtitles, joystick
+  const lay = await phone.evaluate((after) => {
+    const G = window.__game;
+    G.pause(true); G.drain();
+    G.setClock(21, 30);
+    G.setTask('test_reception', 'bell'); G.teleport(5.5, 20.5, 0); G.tick(0.1);
+    G.tick(after + 1); // "?" up
+    G.setClock(21, 40);
+    G.say('bell', true); G.tick(0.1); G.reach(); G.action('choose0'); G.tick(0.3); // radio in hand, Magda talks
+    for (let i = 0; i < 40 && G.radio.talking; i++) G.tick(0.25);
+    G.tick(0.1); // worst case: her subtitle still up and the answer buttons already there
+    const c = document.querySelector('canvas'), ev = (type, x, y) => c.dispatchEvent(new PointerEvent(type, { pointerId: 21, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    ev('pointerdown', 120, 300); ev('pointermove', 120, 280); // the left thumb on the joystick
+    return true;
+  }, T.hintAfter).catch((e) => e.message);
+  await frames(phone, 3);
+  const L = await phone.evaluate(() => {
+    const rect = (el) => { const r = el.getBoundingClientRect(); return r.width && getComputedStyle(el).display !== 'none' ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+    const subs = document.getElementById('subs'), range = document.createRange(); range.selectNodeContents(subs);
+    const sr = range.getBoundingClientRect();
+    const items = {
+      task: rect(document.getElementById('task')), arrow: rect(document.getElementById('guide')), hint: rect(document.getElementById('btn-hint')),
+      radioBtn: rect(document.getElementById('btn-radio')), pause: rect(document.getElementById('btn-pause')), cam: rect(document.getElementById('btn-cam')),
+      walkie: rect(document.getElementById('walkie')), joy: rect(document.getElementById('joy')),
+      subs: sr.width ? { l: sr.left, t: sr.top, r: sr.right, b: sr.bottom } : null,
+    };
+    [...document.querySelectorAll('#choices button')].forEach((b, i) => (items['choice' + i] = rect(b)));
+    const names = Object.keys(items).filter((k) => items[k]), hits = [];
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      const a = items[names[i]], b = items[names[j]];
+      if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) hits.push(names[i] + '×' + names[j]);
+    }
+    const inside = names.filter((k) => k !== 'walkie' /* drawn rising from the bottom edge, as if held */).every((k) => items[k].l >= 0 && items[k].t >= 0 && items[k].r <= innerWidth && items[k].b <= innerHeight);
+    return { names, hits, inside };
+  });
+  await phone.screenshot({ path: 'screenshots/phone-33-layout.png', animations: 'disabled' });
+  await phone.evaluate(() => { const c = document.querySelector('canvas'); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21, pointerType: 'touch', clientX: 120, clientY: 280, bubbles: true })); const G = window.__game; G.drain(); G.doneTask('test_reception'); G.pause(false); });
+  ok(lay === true && !L.hits.length && L.inside && L.names.length >= 11, `at 844×390 nothing overlaps (${L.names.join(', ')}; inside ${L.inside})${L.hits.length ? ' — overlaps: ' + L.hits.join(', ') : ''}`);
+}
+// ---------- v0.7: the crew ----------
+{
+  // walking to a spot from several places, never inside a wall
+  const w = await phone.evaluate(() => {
+    const G = window.__game, L = G.level, out = [];
+    G.pause(true); G.drain();
+    for (const to of ['bar', 'bell']) for (const [x, z] of [[15.5, 22.5], [5.5, 20.5], [5.5, 28.5], [25.5, 24.5], [21.5, 28.5]]) {
+      G.crewWalk('baza', to, { x, z });
+      let wall = 0, i = 0;
+      for (; i < 900 && G.crew[0].moving; i++) { G.tick(0.1); const c = G.crew[0]; if (L.isSolid(Math.floor(c.x), Math.floor(c.z))) wall++; }
+      const c = G.crew[0], t = to === 'bar' ? { x: 6.5, z: 27.5 } : { x: 27.5, z: 20.5 };
+      out.push({ from: `${x},${z}`, to, wall, d: +Math.hypot(c.x - t.x, c.z - t.z).toFixed(1), s: +(i / 10).toFixed(1) });
+    }
+    return out;
+  });
+  const bad = w.filter((o) => o.wall || o.d > 1.6);
+  ok(!bad.length, `someone from the crew reaches the spot from 5 places, never inside a wall (${w.map((o) => o.s + ' s').join(', ')})${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+  // following: keeps 2–4 m behind through 3 rooms, never in a wall, does not stop in a doorway
+  const f = await phone.evaluate(() => {
+    const G = window.__game, L = G.level;
+    const walkTo = (pts, check) => { // the player walks (about 2 m/s) along the points
+      for (let k = 1; k < pts.length; k++) {
+        const [ax, az] = pts[k - 1], [bx, bz] = pts[k], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+        for (let i = 1; i <= n; i++) { G.teleport(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, Math.atan2(-(bx - ax), -(bz - az))); G.tick(0.12); check?.(); }
+      }
+    };
+    G.crewWalk('pietro', { x: 20.5, z: 24.5 }, { x: 20.5, z: 24.5 }); G.tick(0.1);
+    G.crewFollow('pietro');
+    let wall = 0;
+    const tom = () => G.crew.find((c) => c.role === 'pietro'), check = () => { const c = tom(); if (L.isSolid(Math.floor(c.x), Math.floor(c.z))) wall++; };
+    walkTo([[20.5, 22.5], [13.5, 20.5], [9.5, 20.5]], check); // hall → through the dining room door
+    G.tick(6); check();
+    const p1 = G.pos(), c1 = tom();
+    walkTo([[9.5, 20.5], [5.5, 22.5], [5.5, 25.5], [5.5, 27.5]], check); // dining room → bar
+    G.tick(8); check();
+    const p2 = G.pos(), c2 = tom();
+    return { wall, d1: Math.hypot(c1.x - p1.x, c1.z - p1.z), d2: Math.hypot(c2.x - p2.x, c2.z - p2.z), tile1: [Math.floor(c1.x), Math.floor(c1.z)] };
+  });
+  const tile = await phone.evaluate(([x, z]) => window.__game.mapAt(x, z), f.tile1);
+  ok(!f.wall && f.d1 >= 1.8 && f.d1 <= 4 && f.d2 >= 1.8 && f.d2 <= 4 && !'DGW'.includes(tile), `"follow me": 2–4 m behind through 3 rooms, never in a wall, not in a doorway (${f.d1.toFixed(1)} m on '${tile}', ${f.d2.toFixed(1)} m)`);
+  await phone.evaluate(() => { // turn around and look at Tomek walking after you
+    const G = window.__game, p = G.pos(), t = G.crew.find((c) => c.role === 'pietro');
+    G.teleport(p.x, p.z, Math.atan2(-(t.x - p.x), -(t.z - p.z)), -0.05); G.tick(0.05);
+  });
+  await phone.evaluate(() => window.__game.pause(false));
+  await frames(phone, 6);
+  await phone.screenshot({ path: 'screenshots/phone-35-crew-follow.png', animations: 'disabled' });
+  // the whole crew in the frame, from afar in the hall: draw calls
+  const dc = await phone.evaluate(async () => {
+    const G = window.__game, n = (k) => new Promise((done) => { const f = () => (--k ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); });
+    G.pause(true);
+    for (const r of ['baza', 'piwnica', 'pietro']) G.crewStay(r);
+    G.crewWalk('baza', { x: 19.5, z: 19.5 }, { x: 19.5, z: 19.5 }); G.crewWalk('piwnica', { x: 23, z: 18.5 }, { x: 23, z: 18.5 }); G.crewWalk('pietro', { x: 21.2, z: 17.6 }, { x: 21.2, z: 17.6 });
+    G.teleport(21.5, 24.5, 0, 0.02); G.tick(0.1);
+    G.pause(false); await n(6);
+    const withCrew = G.stats().calls;
+    return withCrew;
+  });
+  await phone.screenshot({ path: 'screenshots/phone-34-crew-far.png', animations: 'disabled' });
+  const dc0 = await phone.evaluate(async () => {
+    const G = window.__game, n = (k) => new Promise((done) => { const f = () => (--k ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); });
+    G.pause(true); for (const r of ['baza', 'piwnica', 'pietro']) G.crewHide(r); G.pause(false); await n(6);
+    return G.stats().calls;
+  });
+  ok(dc <= 100 && dc - dc0 <= 3, `the whole crew in the frame: ${dc} draw calls (${dc - dc0} for the crew, at most 3)`);
+  // save and load keep where they are
+  const sl = await phone.evaluate(() => {
+    const G = window.__game;
+    G.pause(true);
+    G.crewWalk('piwnica', { x: 13.5, z: 23.5 }, { x: 13.5, z: 23.5 }); G.tick(0.1);
+    G.save(3);
+    G.crewWalk('piwnica', 'bar'); G.tick(4);
+    const moved = G.crew.find((c) => c.role === 'piwnica');
+    G.load(3); G.tick(0.1);
+    const back = G.crew.find((c) => c.role === 'piwnica');
+    G.crewHide('piwnica'); G.pause(false);
+    return { moved: Math.hypot(moved.x - 13.5, moved.z - 23.5), back: Math.hypot(back.x - 13.5, back.z - 23.5), visible: back.visible };
+  });
+  ok(sl.moved > 1 && sl.back < 0.05 && sl.visible, `save and load keep where the crew stands (${sl.moved.toFixed(1)} m away → ${sl.back.toFixed(2)} m)`);
+}
+{
+  // the demo on a new night: Tomek comes down (answer after the entrance), the bar call with both answers
+  const dm = await open('phone-demo', 844, 390, true);
+  await startGame(dm, true);
+  await dm.evaluate(() => window.__game.debugPanel(false));
+  const r = await dm.evaluate((hintAfter) => {
+    const G = window.__game, tom = () => G.crew.find((c) => c.role === 'pietro');
+    const until = (cond, s = 60) => { for (let i = 0; i < s * 10 && !cond(); i++) G.tick(0.1); return cond(); };
+    const walkTo = (pts) => {
+      for (let k = 1; k < pts.length; k++) {
+        const [ax, az] = pts[k - 1], [bx, bz] = pts[k], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+        for (let i = 1; i <= n; i++) {
+          G.teleport(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, Math.atan2(-(bx - ax), -(bz - az))); G.tick(0.12);
+          if (keepUp) { if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); } // other scenes on the way ("Też to słyszysz?")
+        }
+      }
+    };
+    let keepUp = false;
+    const listen = () => until(() => G.radio.state === 'signal' || G.choice, 40) && (G.radio.state !== 'signal' || G.pickUp());
+    G.pause(true);
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 });
+    until(() => G.radio.ask === 'after', 60); // the entrance, then Ewa, Magda, Tomek over the radio
+    G.action('choose1'); G.action('choose0'); // 🎙 Odpowiedz → "Zejdź do holu"
+    until(() => !G.radio.busy, 30); if (G.radio.held) G.reach();
+    walkTo([[21.5, 27], [21.5, 23.5], [25.5, 23.5]]); // into the hall, looking away from the stairs: Tomek comes down
+    const met = until(() => G.scene === 'demo_meet', 30);
+    listen(); until(() => G.task?.id === 'demo_reception', 20);
+    G.teleport(16, 24, Math.PI / 2); G.tick(0.1); // looking away from the reception: the arrow shows the way
+    const meet = { met, task: G.task?.text, arrow: !!G.task?.arrow, tomek: tom().visible };
+    walkTo([[16, 24], [25.5, 21]]);
+    until(() => G.scene === 'demo_bar', 5);
+    until(() => G.radio.state === 'signal', 60); G.pickUp();
+    until(() => !!G.choice, 30);
+    const choice = G.choice;
+    G.save(2);
+    // A: "Wracaj do recepcji" → he walks back by himself
+    G.choose(0);
+    until(() => !G.scene && !G.radio.busy, 90);
+    const a = { back: G.sceneFlags.tomek_back, done: G.scenesDone.includes('demo_bar'), follow: G.scenesDone.includes('demo_follow'), d: Math.hypot(tom().x - 26.5, tom().z - 19.5), task: G.task?.id };
+    // B: (load) "Czekaj, idę do ciebie" → go to the bar (knocking), he follows you back
+    G.load(2);
+    until(() => G.radio.state === 'signal' || !!G.choice, 60); if (G.radio.state === 'signal') G.pickUp();
+    until(() => !!G.choice, 30);
+    G.choose(1);
+    until(() => G.task?.id === 'demo_bar', 30);
+    G.setClock(21, 40);
+    G.tick(hintAfter + 1); // standing still: "?" helps
+    const b0 = { task: G.task?.id, hint: G.task?.hint, arrow: !!G.task?.arrow };
+    keepUp = true;
+    walkTo([[25.5, 21], [13.5, 20.5], [9.5, 20.5], [5.5, 23], [5.5, 25.5]]);
+    until(() => { if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); return G.scene === 'demo_follow' || G.scenesDone.includes('demo_follow'); }, 60);
+    until(() => G.task?.id === 'demo_back', 30);
+    walkTo([[5.5, 25.5], [5.5, 23], [9.5, 20.5], [13.5, 20.5], [25.5, 21]]);
+    until(() => G.scenesDone.includes('demo_end'), 30);
+    const p = G.pos(), behind = Math.hypot(tom().x - p.x, tom().z - p.z); // how far behind he was
+    until(() => !G.radio.busy && !tom().moving, 30);
+    const b = { bar: b0, done: G.scenesDone, tom: tom(), back: G.sceneFlags.tomek_back, end: G.scenesDone.includes('demo_end'), follow: G.scenesDone.includes('demo_follow'), behind, d: Math.hypot(tom().x - 26.5, tom().z - 19.5), task: G.task?.id };
+    G.pause(false);
+    return { meet, choice, a, b };
+  }, T.hintAfter);
+  await frames(dm, 4);
+  ok(r.meet.met && r.meet.task?.includes('Tomka') && r.meet.arrow && r.meet.tomek, `demo: told to come down, Tomek appears and the task "${r.meet.task}" has an arrow`);
+  ok(r.a.back === true && r.a.done && !r.a.follow && r.a.d < 2 && !String(r.a.task).startsWith('demo'), `demo, "${r.choice?.[0]}": Tomek walks back to the reception by himself (${r.a.d.toFixed(1)} m from it)`);
+  ok(r.b.bar.task === 'demo_bar' && r.b.bar.hint && r.b.bar.arrow && r.b.back === false && r.b.follow && r.b.end && r.b.behind < 9 && r.b.d < 2 && !String(r.b.task).startsWith('demo'), `demo, "${r.choice?.[1]}": go to the bar ("?" after ${T.hintAfter} s), Tomek follows you back (${r.b.behind.toFixed(1)} m behind at the end) and stays at the reception${r.b.end && r.b.d < 2 ? '' : ' — ' + JSON.stringify(r.b)}`);
+  ok(!dm.errors.length, `demo: no console errors${dm.errors.length ? ' ' + dm.errors : ''}`);
+  // the demo with the radio in hand and the arrow (for the eye)
+  await dm.evaluate(() => { const G = window.__game; G.pause(true); G.setTask('demo_bar', 'bar'); G.teleport(25.5, 21, 0); G.say('idle3', true); G.tick(0.2); G.reach(); G.tick(0.1); G.pause(false); });
+  await frames(dm, 4);
+  await dm.screenshot({ path: 'screenshots/phone-36-demo-radio-arrow.png', animations: 'disabled' });
+  await dm.context().close();
 }
 {
   const r = await phone.evaluate(() => {
     const G = window.__game;
+    G.pause(true); G.drain();
     G.setClock(23, 39); G.tick(0.3);
     const talking = G.radio.current?.id;
     G.setClock(23, 40); G.tick(0.2);
     const dead = G.radio.silent && !G.radio.current;
     G.tick(10.5);
+    G.pause(false);
     return { talking, dead, back: !G.radio.silent };
   });
-  ok(r.talking === 'c3_room214' && r.dead && r.back, '23:40: the radio goes dead mid-sentence for 10 s, then carries on');
+  ok(r.talking === 'cut2339_room214' && r.dead && r.back, `23:40: the radio goes dead mid-sentence for 10 s, then carries on (${JSON.stringify(r)})`);
 }
 {
   const r = await phone.evaluate(() => {
@@ -654,7 +1127,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     G.load(3);
     const b = G.snapshot();
     const same = (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]);
-    return { a, ok: ['player', 'cam', 'shots', 'radio', 'events', 'level', 'scenes'].filter((k) => !same(k)), flags: true };
+    return { a, ok: ['player', 'cam', 'shots', 'radio', 'events', 'level', 'scenes', 'tasks'].filter((k) => !same(k)), flags: true };
   });
   ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
   // a brand new page loads cassette 3 from the start menu
@@ -670,7 +1143,7 @@ await phone.evaluate(() => window.__game.action('notes'));
   // A1: a cassette from v0.4 (save version 1, with batteries and clowns) still loads; a broken one shows as empty
   await p2.evaluate(() => {
     const s = window.__game.snapshot(); // turned back into the v0.4 shape (save version 1)
-    const d = { player: s.player, shots: s.shots, flags: s.events.flags, scares: s.events.scares, radio: s.radio, ballroomOpen: s.level.ballroomOpen };
+    const d = { player: s.player, shots: s.shots, flags: s.events.flags, scares: s.events.scares, radio: s.radio.played, ballroomOpen: s.level.ballroomOpen };
     d.cam = { ...s.cam, battery: 0.4, spares: 1, dead: false };
     d.pickups = [true, false];
     d.clowns = { keys: { bombel: { x: 16.5, z: 12.5, state: 'hunter' } }, extra: false, act2: false };
@@ -696,7 +1169,7 @@ await phone.evaluate(() => window.__game.action('notes'));
     });
     ok(list.two.includes('22:10') && Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01, `a version 1 cassette loads after migration (${list.two}; x ${v.x}, z ${v.z})`);
     ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
-    ok(v.version === 3 && v.clean, 'after the next save it is version 3 without battery and clown fields');
+    ok(v.version === 4 && v.clean, 'after the next save it is version 4 without battery and clown fields');
     ok(list.oneOff, 'a cassette with broken data shows as empty');
     ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
     await p4.close();
@@ -704,7 +1177,7 @@ await phone.evaluate(() => window.__game.action('notes'));
   // A2: a cassette from v0.5 (save version 2) loads after migration
   await p2.evaluate(() => {
     const s = window.__game.snapshot();
-    const d = { player: { x: 5.5, z: 20.5, yaw: 1, pitch: 0 }, cam: s.cam, shots: s.shots, flags: { ...s.events.flags, entrance: 'done' }, scares: s.events.scares, radio: s.radio, ballroomOpen: true };
+    const d = { player: { x: 5.5, z: 20.5, yaw: 1, pitch: 0 }, cam: s.cam, shots: s.shots, flags: { ...s.events.flags, entrance: 'done' }, scares: s.events.scares, radio: s.radio.played, ballroomOpen: true };
     localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 2, savedAt: Date.now(), info: { clock: '22:20', shots: '3/6' }, data: d }));
   });
   {
@@ -717,8 +1190,18 @@ await phone.evaluate(() => window.__game.action('notes'));
       G.save(1);
       return { x: p.x, z: p.z, entrance: f.entrance, open, version: JSON.parse(localStorage.getItem('noc-otwarcia.tape.1')).version };
     });
-    ok(Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01 && v.entrance === true && v.open && v.version === 3, `a version 2 cassette loads after migration and saves as version 3 (${JSON.stringify(v)})`);
+    ok(Math.hypot(v.x - 5.5, v.z - 20.5) < 0.01 && v.entrance === true && v.open && v.version === 4, `a version 2 cassette loads after migration and saves as version 4 (${JSON.stringify(v)})`);
     ok(!p5.errors.length, `v2 cassette: no console errors${p5.errors.length ? ' ' + p5.errors : ''}`);
+    // v0.7: a cassette from v0.6 (save version 3, radio = list of heard messages) loads; the radio keeps what was heard
+    const v3 = await p5.evaluate(() => {
+      const s = window.__game.snapshot();
+      const d = { ...s, radio: ['afterEntrance', 'bell'] };
+      localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify({ version: 3, savedAt: Date.now(), info: { clock: '22:40', shots: '1/6' }, data: d }));
+      const G = window.__game; G.load(2);
+      const r = G.snapshot().radio; G.save(2);
+      return { r, version: JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')).version, state: G.radio.state };
+    });
+    ok(v3.version === 4 && v3.r.played.includes('bell') && Array.isArray(v3.r.waiting) && v3.state === 'quiet', `a version 3 cassette loads after migration (radio ${JSON.stringify(v3.r)}) and saves as version 4`);
     await p5.close();
   }
   // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette
@@ -754,7 +1237,7 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
   const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
   await phone.tap('#debug [data-tab="tools"]');
-  ok(/start: v0\.6\.1 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+  ok(/start: v0\.7 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
   ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
   ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
 }
@@ -886,16 +1369,16 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
       ev('pointerdown', cx, cy); ev('pointerup', slide ? cx - 200 : cx, slide ? cy + 150 : cy);
       return Math.round(r.width);
     };
-    const notesOpen = () => !document.getElementById('notes').hidden;
-    press('btn-notes', true); const notesBrushed = notesOpen();
-    press('btn-notes'); const notesTapped = notesOpen();
-    window.__game.action('notes'); // shut it again
+    const held = () => window.__game.radio.held;
+    press('btn-radio', true); const notesBrushed = held();
+    press('btn-radio'); const notesTapped = held();
+    window.__game.reach(); // back on the belt
     const size = press('btn-pause', true); // brushed and slid off: nothing
     const slid = window.__game.state;
     press('btn-pause');
     return { slid, tapped: window.__game.state, size, notesBrushed, notesTapped };
   });
-  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻/📓) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
+  ok(pz.slid === 'play' && pz.tapped === 'paused' && pz.size >= 48 && !pz.notesBrushed && pz.notesTapped, `pause (and 📻) only when the finger is lifted on the button (${JSON.stringify(pz)})`);
   await ex.tap('#pause [data-go="quit"]');
   const q = await ex.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#pause [data-go="quit"]').textContent }));
   await ex.screenshot({ path: 'screenshots/phone-29-quit-sure.png', animations: 'disabled' });
@@ -949,9 +1432,9 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   // a scene step that throws ends the scene (an open scene would hold back the radio, scares and the ending)
   const bs = await ex.evaluate(() => {
     const G = window.__game;
-    G.pause(true);
-    G.breakLine();
-    G.startScene('hear');
+    G.pause(true); G.drain();
+    G.breakStep();
+    G.startScene('guestbook');
     G.tick(3);
     const r = { scene: G.scene, state: G.state, logged: JSON.parse(localStorage.getItem('noc-otwarcia.log') || '[]').some((e) => e.text.includes('test: broken scene')) };
     G.pause(false);
@@ -1007,6 +1490,13 @@ await shot(desk, 'desktop-04-ballroom-dolls', 25.5, 13.5, 25.5, 4);
   const e = await desk.evaluate(() => window.__game.scene);
   ok(e === 'guestbook', `computer: E uses ✋ (${e})`);
   ok(k.scene === 'hear_no' && k.heard === false, `computer: key 2 picks the second choice (${k.scene})`);
+  // R reaches for the radio, 1 listens
+  await desk.evaluate(() => { const G = window.__game; G.drain(); G.say('idle3', true); G.tick(0.2); });
+  await desk.keyboard.press('KeyR');
+  const rh = await desk.evaluate(() => ({ held: window.__game.radio.held, ask: window.__game.radio.ask }));
+  await desk.keyboard.press('Digit1');
+  const rl = await desk.evaluate(() => { const G = window.__game; G.tick(0.2); const id = G.radio.current?.id; G.drain(); return id; });
+  ok(rh.held && rh.ask === 'listen' && rl === 'idle3_mum', `computer: R takes the radio, 1 listens (${rl})`);
   await desk.evaluate(() => window.__game.pause(false));
 }
 await desk.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());

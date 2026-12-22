@@ -2,9 +2,51 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.7: przegląd i scalenie)
+
+**Imiona Ewa, Magda, Tomek zaakceptowane przez Szymona** (`DO-DECYZJI.md` nr 31).
+
+**Pytanie przez radio, na które gracz nie odpowiedział, zostaje otwarte:** po sięgnięciu znowu jest „Odpowiedz”, a po wczytaniu kasety pytanie sygnalizuje jeszcze raz. Dlaczego: 15 s bez reakcji zamykało demo na zawsze. Jak cofnąć: `open` w `src/radio.js`.
+
+**Scena nie zaczyna się w środku rozmowy przez radio** (ktoś mówi, gracz wybiera odpowiedź, czeka ważna wiadomość). W trakcie sceny działa to, o co gracz sam poprosił (powtórzenie, reakcja na odpowiedź). Dlaczego: odpowiedź w trakcie sceny potrafiła zablokować grę na stałe. Jak cofnąć: `engaged` i `asked` w `src/radio.js`.
+
+**Tomek przychodzi 20 s po rozmowie i tylko, gdy gracz nie patrzy na schody** (nowe wyzwalacze scen `delay` i `unseen`). Dlaczego: mówił „dziesięć minut” i pojawiał się od razu, na oczach gracza. Jak stroić: scena `demo_meet` w `src/content/scenes.js`.
+
+**Ważna wiadomość wchodzi przed nieodebrane** (nie przerywa trwającej rozmowy); wiadomość o północy (`midnight`) też jest ważna, żeby Akt I kończył się słowami Ewy. **Strzałka zostaje widoczna przy radiu w ręku** (plan mówił, że znika): nie zasłania przycisków, a gracz może iść dalej w trakcie rozmowy. **W `CLAUDE.md` dopisane nowe skille i plugin** (`level-design`, dwa od horroru, `chrome-devtools-mcp`).
+
+## 13.12.2026 (v0.7 cz. 3: ekipa jako postacie i demo, gałąź etap-v0.7)
+
+**Ekipa w `src/crew.js`: zwykłe sylwetki z brył, bez twarzy, z włosami, w ciemnych kurtkach w 3 kolorach** (Ewa brązowoczerwony płaszcz, Magda oliwkowa parka, Tomek szaroniebieska kurtka), wzrost 1,66 / 1,62 / 1,84 m. Ciała to jedna `InstancedMesh`, snopy latarek druga: **2 wywołania rysowania na całą ekipę** (0, gdy nikogo nie widać). Snop to słaby, zanikający stożek bez mgły (mgła dodawała swój kolor i robiła z niego pełny klin), skierowany w podłogę, jak niesie się latarkę (wprost na gracza robił z postaci bladego manekina). Postać jest niewidoczna, dopóki scena jej nie postawi (scenariusz rozdz. 6: głównie ich słyszymy). Jak stroić: `T.crew`.
+
+**Ruch: BFS po kafelkach mapy w 8 kierunkach** (po skosie tylko, gdy oba boki są wolne), cel na meblu = najbliższy wolny kafelek; bez przenikania przez ściany i zamknięte drzwi sali. „Za graczem”: staje 2,5 m za graczem, rusza, gdy jest dalej niż 3,5 m, przyspiesza powyżej 6 m, nie zatrzymuje się w drzwiach (staje przed nimi). Gracz przechodzi przez postać (bez kolizji): nikt nie zablokuje przejścia. Kroki ekipy słychać z ich miejsca. Bez wykrywania utknięcia: droga z BFS zawsze prowadzi po wolnych kafelkach, a nic innego się nie rusza.
+
+**Demo gra Tomek, a włącza je odpowiedź „Zejdź do holu” po scenie wejścia** (zamiast Ewy ze szkicu planu: w starej treści Ewa i Magda są przed zatrzaśniętymi drzwiami). „Rozkładaj dalej” = Tomek zostaje na piętrze i demo się nie zaczyna. Szczegóły: `ETAP-RADIO-ZADANIA.md` e). Jak wyłączyć: usunąć sceny `demo_*` z `src/content/scenes.js`.
+
+**Krok sceny `{ walk, to, wait: true }`** czeka, aż postać dojdzie; `{ follow }` / `{ stay }`. Położenie ekipy w zapisie (moduł `crew`, opcjonalny: starsze kasety zaczynają bez ekipy w hotelu).
+
+## 13.12.2026 (v0.7 cz. 2: zadania i prowadzenie, gałąź etap-v0.7)
+
+**Zadania i prowadzenie w jednym małym module `src/objectives.js`** (nazwa ze struktury w `CLAUDE.md`): zdanie u góry, kroki sceny `{ task, at, sound }` i `{ done }`, strzałka, dźwięk z celu, „?”. Bez zadania sceny zadaniem jest następne nienagrane ujęcie Aktu I (kolejność: drzwi, recepcja, plakat, zegar, bar, sala balowa). Jak cofnąć: `objectives.js`.
+
+**Notes 📓 usunięty** (przycisk, ekran, klawisze J/Tab, teksty notatek). Na jego miejscu „?”, który pojawia się dopiero po `T.hintAfter` (120 s) bez postępu. **Postęp = nowe zadanie albo podejście do celu o 2 m** (`T.guide.progress`); stanie w miejscu albo krążenie daleko od celu nie zeruje licznika. Podpowiedź to jedno zdanie na środku ekranu przez 6 s. Komputer: H.
+
+**Strzałka to mały bursztynowy trójkąt przy lewej albo prawej krawędzi**, obracany jak kompas (w górę = przed tobą, w bok = obok, w dół = za plecami); wyżej dla celów z przodu, niżej dla celów z tyłu, nigdy przy zadaniu u góry ani przy napisach na dole. Pokazuje się tylko, gdy cel jest poza kadrem (85% połowy szerokości ekranu) i dalej niż 2,5 m; znika na 10 s po mocnym straszaku, w scenie wejścia i w trakcie „patrz na”. Zasłonięcie ścianą nie liczy się jako „poza widokiem” (strzałka nie wskazuje przez ścianę na coś, co jest w kadrze). Jak stroić: `T.guide`.
+
+**Napisy przesunięte: od 22% do 90% szerokości** (było 10–90%), przyciski wyborów kończą się 140 px nad dołem (było 116). Dlaczego: napisy nie wchodzą pod joystick lewego kciuka, a dwulinijkowy napis przy radiu w ręku nie wchodzi pod przyciski odpowiedzi (sprawdza to test układu 844×390).
+
+## 13.12.2026 (v0.7 cz. 1: krótkofalówka 2.0, gałąź etap-v0.7)
+
+**Kwestia sceny przez radio czeka, aż gracz sięgnie po krótkofalówkę, i do tego czasu scena trwa** (bez straszaków i beatów radia, jak przy każdej scenie). Sygnał co 6 s przypomina. Dlaczego: [ustalone] „gracz musi po nią sięgnąć”; scena 4 („sprawdź, czy mnie widać”) tak działa. Jak zmienić: `important: true` na kroku sceny.
+
+**Demo „Też to słyszysz?”: pierwsza kwestia Tomka jest ważna (odzywa się sama)**, bo pada w chwili, gdy gra muzyka zza drzwi. Odpowiedź (wybór) i dalsze kwestie lecą w tej samej rozmowie, radio zostaje w ręku do końca sceny. Jak cofnąć: `important` w scenie `hear` (`src/content/scenes.js`).
+
+**Ważne wiadomości: wejście (Ewa, Magda, Tomek po trzaśnięciu drzwi), ucięcie 23:39, koniec Aktu I.** Reszta czeka na sięgnięcie. Odpowiedzi w części 1: Tomek z piętra („Zejdź do holu” / „Rozkładaj dalej”, flaga `pietro_down`) i Magda przy dzwonku („To ja” / „Nie ja”, flaga `bell_lie`).
+
+**Napisy wszystkich kwestii w jednym tempie (`T.radio.minLength`, `perChar`)**; `T.scenes.lineMin` i `perChar` usunięte (te same liczby). Nagrania głosu mają nowe nazwy plików `<wiadomość>_<klucz>` (np. `bell_bell.mp3`); nagrań jeszcze nie ma.
+
 ## 13.12.2026 (etap v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”: przygotowanie; plan: `ETAP-RADIO-ZADANIA.md`)
 
-**Skład ekipy w hotelu na stałe 1–2–3, role według charakteru:** postać 1 = {BAZA}, postać 2 = {PIWNICA}, postać 3 = {PIĘTRO} (★ `DO-DECYZJI.md` nr 25 A). Dlaczego: wybór ekipy przyjdzie z prologiem (v0.13), a sceny piszemy pod role. Jak cofnąć: mapa ról w `src/content/scenes.js` (`CREW`).
+**Skład ekipy w hotelu na stałe 1–2–3, role według charakteru:** postać 1 = {BAZA}, postać 2 = {PIWNICA}, postać 3 = {PIĘTRO} (★ `DO-DECYZJI.md` nr 25 A). Dlaczego: wybór ekipy przyjdzie z prologiem (v0.13), a sceny piszemy pod role. Jak cofnąć: `PL.names` w `src/content/pl.js` (rola → postać).
 
 **Robocze imiona: Ewa, Magda, Tomek** ([propozycja], `DO-DECYZJI.md` nr 31). Dlaczego: napisy przy krótkofalówce potrzebują imion; nazwy ról („Realizatorka”) brzmiały jak ze starej ekipy v0.4. Jak cofnąć: `PL.crew` w `src/content/pl.js`.
 

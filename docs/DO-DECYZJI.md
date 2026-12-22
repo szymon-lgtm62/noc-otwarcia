@@ -183,4 +183,4 @@ Rekomendacja: A.
 Robocze imiona są potrzebne już w v0.7 (napisy „Imię: tekst” przy krótkofalówce). Zmiana to jedna linijka w `src/content/pl.js` (`PL.crew`).
 - **A.** ★ **Ewa** (postać 1, matka, rocznik ok. 1967), **Magda** (postać 2, ok. 1974), **Tomek** (postać 3, ok. 1971). Zwykłe imiona tamtych roczników, różne w brzmieniu i na pierwszą literę.
 - **B.** Inne imiona od Szymona i Darii.
-Rekomendacja: A (do czasu nagrań głosu można zmienić bez kosztów).
+**[ustalone] Decyzja Szymona z 22.12.2026: A.** (Do czasu nagrań głosu można jeszcze zmienić bez kosztów.)

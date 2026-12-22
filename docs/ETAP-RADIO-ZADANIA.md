@@ -1,6 +1,6 @@
 # Etap v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”: plan
 
-Stan: **przygotowane 13.12.2026, do wykonania w 3 częściach.** Gałąź: `etap-v0.7`. Źródła: `SCENARIUSZ-ROBOCZY.md` (rozdz. 1, 4a, 6, 8), `GDD.md` 6.3, 6.5, 6.6, `POSTACIE.md`, `SCENY.md` 1–5, `STRACH.md`, `DO-DECYZJI.md` nr 1 i 25.
+Stan: **wykonane 13.12.2026 (cz. 1–3), sprawdzone i scalone 22.12.2026 (tag `v0.7`).** Gałąź: `etap-v0.7`. Źródła: `SCENARIUSZ-ROBOCZY.md` (rozdz. 1, 4a, 6, 8), `GDD.md` 6.3, 6.5, 6.6, `POSTACIE.md`, `SCENY.md` 1–5, `STRACH.md`, `DO-DECYZJI.md` nr 1 i 25.
 
 **Cel:** gracz słyszy ekipę przez krótkofalówkę i sam po nią sięga, zawsze wie, dokąd iść (zadanie + strzałka), a ekipa to trzy postacie z kart 1–3, które widać z daleka i które chodzą po hotelu.
 
@@ -93,7 +93,7 @@ export const RADIO = {
 ## d) Ekipa: postacie i kwestie (część 1)
 
 - Stara ekipa v0.4 (Realizatorka c1, Dźwiękowiec c3, Kierowca c6 w `pl.js`) znika. Zastępują ją **postacie 1–3 z `POSTACIE.md`** w rolach {BAZA}, {PIWNICA}, {PIĘTRO} (domyślnie 1–2–3).
-- **Imiona [propozycja, do akceptacji Szymona; `DO-DECYZJI.md` nr 31]:** postać 1 **Ewa** (rocznik ok. 1967), postać 2 **Magda** (ok. 1974), postać 3 **Tomek** (ok. 1971). Zwykłe imiona tamtych roczników, łatwe do odróżnienia w napisach i w głosie. W kodzie w jednym miejscu: `PL.crew` w `pl.js` (rola → imię wylicza się z niego).
+- **Imiona [ustalone 22.12.2026; `DO-DECYZJI.md` nr 31]:** postać 1 **Ewa** (rocznik ok. 1967), postać 2 **Magda** (ok. 1974), postać 3 **Tomek** (ok. 1971). Zwykłe imiona tamtych roczników, łatwe do odróżnienia w napisach i w głosie. W kodzie w jednym miejscu: `PL.crew` w `pl.js` (rola → imię wylicza się z niego).
 - **Kwestie** przepisane pod charaktery (ton z `POSTACIE.md`, bez cukierkowości, **wszyscy sceptyczni** [ustalone]):
   - Ewa ({BAZA}): rzeczowo, krótko, rozkazuje i racjonalizuje („stary zamek, przeciąg”).
   - Magda ({PIWNICA}): czarny humor, obojętność, żarty z własnej trzeźwości, nic jej nie rusza.
@@ -119,12 +119,15 @@ export const RADIO = {
 
 ## e) Demo na obecnym parterze (część 3)
 
-Trzy krótkie scenki po scenie wejścia (zastępują `hear`; księga gości zostaje):
-1. **`demo_reception`** (wyzwalacz: koniec sceny wejścia). Ewa pojawia się w wiatrołapie (`walk … from`) i idzie do recepcji. Zadanie: „Podejdź do recepcji” ze strzałką.
-2. **`demo_bar`** (wyzwalacz: `near: 'bell'`). Ewa twarzą w twarz: „Tomek poszedł do baru sprawdzić prąd i nie odpowiada.” Zadanie „Sprawdź bar”, dźwięk z baru. Po chwili sygnał radia: Tomek (sięgnij → posłuchaj): „Jestem w barze. Tu coś stoi na ladzie. Przyjdziesz?”. Odpowiedz: „Wracaj do recepcji” (`tomek_back`) → Tomek idzie do recepcji, zadanie „Wróć do recepcji” / „Czekaj, idę” → zadanie „Idź do baru”, Tomek czeka.
-3. **`demo_follow`** (wyzwalacz: `near: 'bar'` i `tomek_back: false`). Tomek: „Chodź, pokażę ci.” → `{ follow: 'pietro' }` → idzie za graczem do recepcji. Koniec: `{ done }`, powrót do listy ujęć.
-- **Podpowiedź:** jeśli gracz błądzi 2 min z zadaniem „Sprawdź bar”, pojawia się „?” („Bar jest na lewo od holu, za kolumnami.”).
-- Teksty demo piszemy w tonie postaci; Szymon może je potem przepisać w `pl.js`.
+**Wykonane inaczej niż w pierwszym szkicu** (`DECYZJE.md`, 13.12.2026): w starej treści Ewa i Magda stoją przed zatrzaśniętymi drzwiami, więc w środku jest tylko Tomek. Demo gra więc Tomek, a włącza je odpowiedź przez radio po scenie wejścia. Scenka „Też to słyszysz?” i księga gości zostają.
+1. **Po scenie wejścia** Tomek mówi przez radio, że jest na piętrze. „🎙 Odpowiedz”: „Zejdź do holu” (`pietro_down`) włącza demo; „Rozkładaj dalej” = Tomek zostaje na górze, demo się nie zaczyna (też skutek wyboru).
+2. **`demo_meet`** (wejście do holu): Tomek schodzi po schodach i idzie do recepcji, przez radio: „Zszedłem, jak mówiłeś”. Zadanie „Podejdź do Tomka przy recepcji” ze strzałką.
+3. **`demo_bar`** (przy recepcji): twarzą w twarz „W barze buczy lodówka, czyli gdzieś jest prąd”; Tomek idzie do baru (słychać jego kroki, widać latarkę). Z baru przez radio (sygnał, sięgnij, posłuchaj): dwie szklanki letniej herbaty, „pewnie stróż tu nocuje. Wracać, czy przyjdziesz?”. Odpowiedź:
+   - „Wracaj do recepcji” (`tomek_back`): Tomek sam wraca, zadanie „Zaczekaj na Tomka przy recepcji”;
+   - „Czekaj, idę do ciebie”: zadanie „Idź do Tomka do baru” ze strzałką i pukaniem w ladę co 20 s (dźwięk z kierunku celu).
+4. **`demo_follow`** (przy barze): „Ktoś tu siedział przed nami, pewnie stróż na obchodzie. Chodź, wracamy.” Tomek idzie za graczem, zadanie „Wróć z Tomkiem do recepcji”.
+5. **`demo_end`** (przy recepcji): „Zostanę przy recepcji. Jakby co, jestem na kanale.” Tomek idzie do lady; dalej wracają ujęcia Aktu I.
+- **Podpowiedź:** każde zadanie demo ma zdanie pod „?” (np. „Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu. Tomek puka w ladę.”).
 
 ---
 

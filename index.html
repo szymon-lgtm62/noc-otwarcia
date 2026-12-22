@@ -32,7 +32,7 @@
     #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
     #cam-date { position: absolute; left: 34px; bottom: 4px; }
     #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
-    #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    #cam-msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
     @keyframes blink { 50% { opacity: 0; } }
     /* Touch buttons: right side, clear of the edge and the notch */
     #buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(54px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }
@@ -55,7 +55,7 @@
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
     /* scene choices: right half (the left thumb walks), left of the camera buttons, above the subtitles */
-    #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(116px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
+    #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(140px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
     #choices button { pointer-events: auto; }
     #choices kbd { display: none; font: 12px monospace; color: #e8c070; }
     @media (pointer: fine) { #choices kbd { display: inline; } }
@@ -64,21 +64,33 @@
     #choices button { min-height: 52px; padding: 6px 12px; text-align: left; background: #000b; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: 15px/1.25 serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     #choices button b { font: bold 13px monospace; color: #e8c070; margin-right: 6px; }
     #subs b { font-style: normal; color: #e8c070; }
-    #subs { position: fixed; left: 10%; right: 10%; bottom: max(64px, env(safe-area-inset-bottom)); text-align: center; color: #ece6d0; font: italic var(--subs, 17px)/1.3 serif; text-shadow: 0 0 4px #000, 1px 1px 0 #000; pointer-events: none; }
-    #pause[hidden], #ending[hidden], #notes[hidden], #top[hidden] { display: none; }
-    /* top-right: radio replay, notebook, pause */
+    #subs { position: fixed; left: 22%; right: 10%; bottom: max(64px, env(safe-area-inset-bottom)); text-align: center; color: #ece6d0; font: italic var(--subs, 17px)/1.3 serif; text-shadow: 0 0 4px #000, 1px 1px 0 #000; pointer-events: none; }
+    #pause[hidden], #ending[hidden], #top[hidden] { display: none; }
+    /* top-right: radio, hint (after 2 min without progress), pause */
     #top { position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 10px; z-index: 4; }
+    /* walkie-talkie: the 📻 button blinks while a message waits; in hand it is drawn at the bottom (CSS only) */
+    @keyframes call { 50% { background: #e8c07070; border-color: #e8c070; } }
+    #top #btn-radio.call { animation: call 0.9s steps(2) infinite; }
+    #walkie { position: fixed; left: 50%; bottom: 0; width: 58px; height: 84px; margin-left: -29px; transform: translateY(26px); z-index: 3; pointer-events: none;
+      border-radius: 9px 9px 3px 3px; background: linear-gradient(90deg, #1b1b18, #2e2d28 45%, #171714); border: 2px solid #3b3a33; box-shadow: 0 0 14px #000; }
+    #walkie[hidden] { display: none; }
+    #walkie::before { content: ''; position: absolute; left: 8px; top: -20px; width: 6px; height: 21px; border-radius: 3px 3px 0 0; background: #1d1d1a; border: 1px solid #3b3a33; border-bottom: 0; }
+    #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
+    #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
+    #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
+    body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* viewfinder: target brackets that fill up while a shot is being recorded */
     #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
     #cam-focus::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: calc(var(--p, 0) * 100%); background: #e02020; }
-    /* notebook: paper, ruled lines, red margin, handwriting */
-    #notes { position: fixed; inset: 0; z-index: 6; background: #0008; display: flex; align-items: center; justify-content: center; }
-    #notes .page { width: min(560px, 86vw); max-height: 86vh; overflow: auto; padding: 14px 18px 14px 44px; box-sizing: border-box; color: #2a2a5a; transform: rotate(-1deg);
-      font: 17px/26px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
-      background: linear-gradient(90deg, transparent 32px, #c0505080 32px 34px, transparent 34px), repeating-linear-gradient(#e9dfc2 0 25px, #9ab0d0 25px 26px); box-shadow: 0 6px 30px #000; }
-    #notes h2 { font-size: 20px; margin: 0; } #notes p { margin: 0; color: #5a4a3a; } #notes ul { list-style: none; margin: 0 0 4px; padding: 0; }
-    #notes li.done { color: #4a4a4a; } #notes li small { color: #8a3a2a; }
+    /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
+    #task { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 420px); width: max-content; z-index: 3;
+      padding: 5px 12px; box-sizing: border-box; background: #0008; border: 1px solid #e8c07040; border-radius: 4px; color: #ece6d0; font: 14px/1.3 monospace; text-align: center; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+    #task::before { content: '▸ '; color: #e8c070; }
+    #guide { position: fixed; z-index: 3; width: 28px; height: 28px; margin-top: -14px; color: #e8c070; opacity: .7; font: 22px/28px monospace; text-align: center; text-shadow: 0 0 5px #000, 0 0 2px #000; pointer-events: none; }
+    #guide::before { content: '▲'; }
+    #guide.l { left: max(18px, env(safe-area-inset-left)); } #guide.r { right: max(18px, env(safe-area-inset-right)); }
+    #task[hidden], #guide[hidden], #top button[hidden] { display: none; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
@@ -133,8 +145,10 @@
     <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
   <div id="cam-msg"></div>
   <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
-  <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-notes">📓</button><button id="btn-pause">❚❚</button></div>
-  <div id="notes" hidden><div class="page"></div></div>
+  <div id="walkie" hidden><i></i></div>
+  <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
+  <div id="task" hidden></div>
+  <div id="guide" hidden></div>
   <div id="pause" hidden></div>
   <div id="ending" hidden></div>
   <div id="lost" hidden></div>

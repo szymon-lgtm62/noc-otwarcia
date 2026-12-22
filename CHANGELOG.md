@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.7] 2026-12-22: Krótkofalówka, zadania, prowadzenie, ekipa
+- Krótkofalówka przy pasku: sygnał i migający 📻, „▶ Posłuchaj” / „🎙 Odpowiedz”, odpowiedzi zmieniają dalszy ciąg, ważne wiadomości odzywają się same. Jedna kolejka kwestii: nigdy nie mówią dwie osoby naraz.
+- Zadania zamiast notesu 📓: jedno zdanie u góry, strzałka przy krawędzi, dźwięk z kierunku celu, „?” po 2 minutach bez postępu. Ujęcia Aktu I przychodzą po kolei jako zadania.
+- Ekipa: Ewa, Magda, Tomek; sylwetki z latarkami chodzą do punktu i za graczem. Demo z Tomkiem (recepcja, bar).
+- Zapis w wersji 4 z migracją starszych kaset.
+- Po przeglądzie: odpowiedź przez radio w trakcie sceny nie blokuje gry, pytanie bez odpowiedzi czeka (także po zapisie), zapis w scenie wejścia nie gubi rozmowy ekipy, ważne wiadomości nie czekają za nieodebranymi.
+
 ## [v0.6.1] 2026-12-13: Stabilność
 - Ruch: limit klatek nie liczy czasu podwójnie (gra nie biegnie za szybko); chód 1,2 m/s, bieg dalej na joysticku z histerezą.
 - Mniej wyrzucania z gry: zapis co 30 s i przy wyjściu z karty, „▶ KONTYNUUJ” po przeładowaniu, „wstecz” i pion pauzują, utrata obrazu bez przeładowania, błąd w klatce nie zatrzymuje gry, zakończenie zapisywane.

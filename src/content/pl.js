@@ -1,13 +1,28 @@
 // All in-game Polish text lives here.
 export const PL = {
   rotate: 'Obróć telefon',
-  // Who speaks in scenes (subtitle "Name: text"); crew roles from POSTACIE.md, for now the v0.4 crew
-  names: { ty: 'Ty', boss: 'Szef', baza: 'Realizatorka', pietro: 'Dźwiękowiec', piwnica: 'Kierowca' },
+  // The crew: characters 1–3 from POSTACIE.md. Working names [propozycja, DO-DECYZJI.md nr 31]: change them only here.
+  crew: { p1: 'Ewa', p2: 'Magda', p3: 'Tomek' },
+  // Who speaks (subtitle "Name: text"): roles in the hotel, fixed 1–2–3 for now (DECYZJE.md): baza = 1, piwnica = 2, pietro = 3
+  get names() { return { ty: 'Ty', boss: 'Szef', baza: this.crew.p1, piwnica: this.crew.p2, pietro: this.crew.p3 }; },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
   scenes: {
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'To nagraj. Jak coś tam gra, chcę to mieć na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
+    // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
+    demo_meet: { down: 'Zszedłem, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
+    demo_bar: {
+      power: 'W barze buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty kręć dalej.',
+      glasses: 'Jestem w barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
+      back: 'Wracaj do recepcji.',
+      wait: 'Czekaj, idę do ciebie.',
+      coming: 'Dobra, wracam. Szklanki zostawiam, niech stróż ma.',
+      here: 'Jestem. Nikogo tam nie było. Tylko te szklanki.',
+      knocking: 'Czekam. Będę pukał w ladę, idź na dźwięk.',
+    },
+    demo_follow: { see: 'Widzisz? Dwie szklanki. Ktoś tu siedział przed nami, pewnie stróż na obchodzie. Chodź, wracamy.' },
+    demo_end: { stay: 'Zostanę przy recepcji. Jakby co, jestem na kanale.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
@@ -38,67 +53,61 @@ export const PL = {
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
     slotInfo: (clock, shots) => `${clock} · ujęcia ${shots}`,
   },
-  labels: { radio: 'Krótkofalówka', notes: 'Notes', pause: 'Pauza' },
+  labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
   ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Ujęcia: ${s}`, menu: '⏏ MENU' },
-  notes: {
-    title: 'Reportaż: Grand Hotel Mewa',
-    sub: 'Lista ujęć, Akt I (parter)',
-    done: 'UJĘCIE:',
+  // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
+  // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
+  tasks: {
+    shot: (title) => `Nagraj: ${title.charAt(0).toLowerCase()}${title.slice(1)}`,
+    shotDone: '✓ UJĘCIE:',
+    demo_reception: { text: 'Podejdź do Tomka przy recepcji', hint: 'Recepcja to długa lada po prawej stronie holu. Tomek stoi przy niej z latarką.' },
+    demo_wait: { text: 'Zaczekaj na Tomka przy recepcji', hint: 'Tomek wraca z baru. Stań przy recepcji, po prawej stronie holu.' },
+    demo_bar: { text: 'Idź do Tomka do baru', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu. Tomek puka w ladę.' },
+    demo_back: { text: 'Wróć z Tomkiem do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. Tomek idzie za tobą.' },
   },
-  // Shot list (GDD 6.2). note = what the reporter scribbles next to it once filmed.
+  // Shots of Act I (they come one by one as tasks)
   shots: {
-    door: { title: 'Zamknięte drzwi wejściowe', note: 'same się zatrzasnęły. „Przeciąg”.' },
-    reception: { title: 'Recepcja i księga gości', note: 'ostatni wpis: 31.12.1999' },
-    poster: { title: 'Plakat Wielkiego Otwarcia', note: '„Cyrk Nocy”, 31.12.1989' },
-    clock: { title: 'Zegar stojący w holu', note: 'stanął na 23:58' },
-    bar: { title: 'Bar', note: 'butelki wciąż na ladzie' },
-    ballroom: { title: 'Sala balowa', note: 'lalki na krzesłach czekają na przedstawienie' },
+    door: { title: 'Zamknięte drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu i nagraj drzwi od środka: podnieś kamerę 🎥, włącz REC i trzymaj je w środku kadru.' },
+    reception: { title: 'Recepcja i księga gości', hint: 'Recepcja to długa lada po prawej stronie holu, przy dzwonku.' },
+    poster: { title: 'Plakat Wielkiego Otwarcia', hint: 'Plakat wisi w holu, na ścianie obok dużych drzwi sali balowej.' },
+    clock: { title: 'Zegar stojący w holu', hint: 'Zegar stoi w rogu holu, po prawej, blisko wejścia.' },
+    bar: { title: 'Bar', hint: 'Bar jest za jadalnią: z holu w lewo, przez jadalnię i drzwi w jej rogu.' },
+    ballroom: { title: 'Sala balowa', hint: 'Sala balowa jest za dużymi drzwiami na końcu holu. Wejdź i nagraj lalki na krzesłach.' },
   },
+  // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
+  // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
+  // Tomek = {PIĘTRO} quiet, polite, explains everything away, does not want to be here. Nobody believes in ghosts.
   radio: {
-    replay: 'Powtórz ostatnią wiadomość',
-    // The crew (SWIAT.md ch. 3): no stats, only character. Default squad until the prologue: #1, #3, #6.
-    crew: { c1: 'Realizatorka', c3: 'Dźwiękowiec', c6: 'Kierowca' },
-    squad: { lead: 'c1', inside: 'c3', bus: 'c6' }, // roles in the story → character id
-    // Beats: who speaks, in order. Each line is written per character id so the squad can change later.
-    beats: {
-      afterEntrance: [['lead', 'stuck'], ['bus', 'notGoingIn'], ['inside', 'upstairs']],
-      firstShot: [['lead', 'firstShot']],
-      ballroomEnter: [['inside', 'clapping']],
-      bell: [['bus', 'bell']],
-      footsteps: [['inside', 'footsteps']],
-      cut2339: [['inside', 'room214']],
-      after2340: [['lead', 'howManyShots']],
-      midnight: [['lead', 'tenToMidnight'], ['bus', 'midnight']],
-      wrapUp: [['lead', 'wrapUp']],
-      idle1: [['bus', 'idleKid']],
-      idle2: [['lead', 'idleSon']],
-      idle3: [['inside', 'idleMum']],
+    listen: '▶ Posłuchaj',
+    answer: '🎙 Odpowiedz',
+    afterEntrance: {
+      stuck: 'Słyszałeś ten huk? Drzwi się zatrzasnęły i nie puszczają. Stary zamek, przeciąg. Szarpiemy dalej, ty kręć swoje.',
+      window: 'Jak nie puszczą, wejdziemy oknem. Pierwszy raz wchodzę do hotelu oknem na trzeźwo.',
+      hello: 'Halo? Słychać mnie? Wszedłem od kuchni, zanim się zatrzasnęło. Jestem na pierwszym piętrze, rozkładam mikrofony. Zimno tu jak w kościele.',
+      come_down: 'Zejdź do holu. Nie łaź tam sam.',
+      stay: 'Dobra. Rozkładaj dalej.',
+      later: 'Dobra, tylko skończę tutaj. Dziesięć minut.',
+      ok: 'Jasne. Jakby co, jestem na kanale.',
     },
-    lines: {
-      stuck: {
-        c1: 'Słyszałeś ten huk? Drzwi się zatrzasnęły i nie chcą puścić. Stary budynek, przeciąg. Szarpiemy dalej. Ty rób swoje, listę ujęć masz w notesie.',
-      },
-      notGoingIn: {
-        c6: 'Ja tam nie wchodzę. Mówiłem w busie: złe miejsce. Moja babka by tu nawet nie splunęła.',
-      },
-      upstairs: {
-        c3: 'Halo? Halo, słychać? Wszedłem tylnym wejściem od kuchni, zanim się zatrzasnęło. Jestem na pierwszym piętrze, rozkładam mikrofony. Zimno tu jak… jak nie wiem co.',
-      },
-      firstShot: { c1: 'Jest pierwsze ujęcie? Dobrze. Spokojnie, bez biegania. Mamy całą noc.' },
-      clapping: { c3: 'Słyszysz to? Ktoś na dole klaszcze. Jedna osoba. Powoli. To u ciebie?' },
-      bell: { c6: 'Coś dzwoniło? Przez twoje radio słyszałem dzwonek. Taki jak w recepcji… Hotel jest pusty, prawda?' },
-      footsteps: { c3: 'Pod podłogą coś chodzi. Ciężko. Jakby ktoś bardzo gruby w za dużych butach. Jesteś w kuchni?' },
-      room214: { c3: 'Słuchaj… tu na górze, pod drzwiami dwieście czternaście, jest jasno. Ktoś tam jest. Słyszę telewiz' },
-      howManyShots: { c1: 'Jak idzie? Ile masz ujęć?' },
-      tenToMidnight: { c1: 'Za dziesięć północ. Kończ ujęcia i wracaj do holu, do recepcji.' },
-      midnight: { c6: 'O północy w takich miejscach się nie chodzi. Mój stary zawsze mówił: o północy nie liczy się do trzech.' },
-      wrapUp: { c1: 'Mamy wszystko. Wracaj do holu. Spróbujemy jeszcze raz z tymi drzwiami.' },
-      idleKid: { c6: 'Obiecałem młodemu, że będę na śniadanie. Trzeci raz w tym miesiącu obiecuję.' },
-      idleSon: { c1: 'Mój syn by się teraz z nas śmiał. Dorośli ludzie, a boją się lalek.' },
-      idleMum: { c3: 'Mama mówiła, żebym nie brał tej roboty. Ale za noc płacą podwójnie, no to…' },
+    firstShot: { first: 'Masz pierwsze ujęcie? Dobra. Bez biegania, mamy całą noc.' },
+    ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
+    bell: {
+      bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
+      me: 'To ja. Zahaczyłem o ladę.',
+      not_me: 'Nie ja. Byłem po drugiej stronie holu.',
+      calm: 'No i super. Bo już miałam się zacząć bać.',
+      rat: 'Aha. To pewnie szczur z talentem.',
     },
+    footsteps: { steps: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.' },
+    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście czternaście, pali się światło. Ktoś tam jest. Słyszę telewiz' },
+    after2340: { how: 'Jak idzie? Ile masz?' },
+    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.' },
+    wrapUp: { wrap: 'Mamy dość. Wracaj do holu, jeszcze raz spróbujemy z tymi drzwiami.' },
+    idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
+    idle2: { daylight: 'Kto wymyślił kręcić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
+    idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
   cam: {
     date: 'GRU 17 1999',
@@ -107,7 +116,7 @@ export const PL = {
     nv: 'NV',
   },
   hintTouch: 'Lewy kciuk: chodzenie · Prawy kciuk: rozglądanie',
-  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja · J: notes · R: radio · P: pauza',
+  hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · C / prawy przycisk: kamera · lewy: REC · N: noktowizja · R: radio · H: podpowiedź · P: pauza',
   debug: {
     fog: 'Mgła',
     flashlight: 'Latarka',

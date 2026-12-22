@@ -133,7 +133,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
   ending.querySelector('button').addEventListener('click', onEndingMenu);
   let subT = null, msgT = null;
-  const choices = document.getElementById('choices');
+  const choices = document.getElementById('choices'), walkie = document.getElementById('walkie'), radioBtn = document.getElementById('btn-radio');
   // a choice counts when the finger is lifted on the same button (not on click: phones send no click
   // while the other thumb holds the joystick); sliding off the button cancels it
   choices.addEventListener('pointerup', (e) => {
@@ -158,6 +158,13 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     choices(list, radio) {
       choices.hidden = !list;
       choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
+    },
+    // Walkie-talkie: in hand (drawn at the bottom), a message waiting (📻 blinks), someone talking (red light)
+    walkie(held, calling, talking) {
+      walkie.hidden = !held;
+      walkie.classList.toggle('talk', talking);
+      document.body.classList.toggle('held', held);
+      radioBtn.classList.toggle('call', calling);
     },
     // The ✋ button (same place as the choices: they never show at once); null hides it
     hand(label) {

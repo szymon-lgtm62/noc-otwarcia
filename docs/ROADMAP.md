@@ -34,7 +34,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **A1 Porządki (tag v0.5, 11.12.2026):** bez baterii i ruchu klaunów, nieruchome lalki-zastępniki, jeden zegar gry, limit klatek, utrata kontekstu WebGL, zapis v2 z migracją. Ręczna kamera tymczasowo zostaje. Szczegóły: `ETAP-PORZADKI.md`.
 - [x] **A2 Silnik scenek (tag v0.6, 11.12.2026; plan: `ETAP-SCENY.md`):** scenki z wyborami jako dane, flagi, autozapis na początku sceny, interakcja „ręka”, zapis per moduł; demo z 2 scenkami na obecnym parterze.
 - [x] **v0.6.1 Stabilność (tag v0.6.1, 13.12.2026; audyt: `AUDYT-STABILNOSC.md`):** ruch bez podwójnego czasu, mniej wyrzucania z gry, dziennik zdarzeń i „Kopiuj raport” w panelu debug, `npm run soak` (20 min gry), naprawiony wyciek dźwięku, sterowanie po podniesieniu palca.
-- [ ] **v0.7 Krótkofalówka, zadania, prowadzenie, ekipa:** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
+- [x] **v0.7 Krótkofalówka, zadania, prowadzenie, ekipa (tag v0.7, 22.12.2026; plan: `ETAP-RADIO-ZADANIA.md`):** sięgnij / posłuchaj / odpowiedz; zadanie, strzałka, dźwięk z kierunku celu, podpowiedź; ekipa jako proste modele z rolami.
 - [ ] **v0.8 Nowy hotel:** mapy piwnicy, parteru, pięter 1–2 i strychu wg `HOTEL.md`; schody, pionowa klatka, winda; wygląd Hotelu X.
 - [ ] **v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
 - [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.

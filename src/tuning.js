@@ -86,10 +86,36 @@ export const T = {
     seconds: 3,           // seconds of recording a target to get the shot
     centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
   },
-  // Scenes (docs/ETAP-SCENY.md)
+  // Tasks and guidance (objectives.js)
+  hintAfter: 120,         // seconds without progress (a new task or getting closer) before "?" shows up
+  guide: {
+    near: 2.5,            // metres: no arrow this close to the target
+    inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
+    scareQuiet: 10,       // seconds after a strong scare without the arrow
+    progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
+    soundEvery: 20,       // seconds between guiding sounds from the target (tasks with sound)…
+    soundFar: 6,          // …only when farther than this many metres
+    hintShow: 6,          // seconds the hint stays on screen
+    top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
+  },
+  // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
+  crew: {
+    people: {
+      baza: { height: 1.66, jacket: 0x6a4236 },    // Ewa: brown-red winter coat
+      piwnica: { height: 1.62, jacket: 0x4a5436 }, // Magda: olive parka
+      pietro: { height: 1.84, jacket: 0x343c4a },  // Tomek: grey-blue jacket
+    },
+    walk: 1.1,            // m/s
+    run: 2.2,             // m/s when following and the player is far ahead
+    catchUp: 6,           // metres from the player before they hurry
+    followNear: 2.5,      // following: stop this close to the player…
+    followFar: 3.5,       // …and set off again when farther than this
+    repath: 1,            // seconds between new routes while following
+    stride: 0.7,          // metres per footstep
+    beam: 3,              // length of the flashlight beam (m)
+  },
+  // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
-    lineMin: 2.5,         // seconds every scene line stays on screen at least…
-    perChar: 0.065,       // …plus this per character
     lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back
     lookTurn: 0.12,       // how fast the view turns there (seconds; about 3× this to arrive)
     handDistance: 2.2,    // metres: the ✋ button shows this close to its spot (and only when you face it)
@@ -97,6 +123,9 @@ export const T = {
   radio: {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
+    signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds
+    lowerAfter: 3,        // seconds after the last line before the radio goes back on the belt
+    putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
   // First entrance scene (seconds after the door slams)

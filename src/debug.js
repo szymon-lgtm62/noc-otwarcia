@@ -181,8 +181,8 @@ export function createDebug(game) {
     pause: (on) => { game.paused = on; },
     // the next game step throws once (test: one broken frame must not stop the game)
     breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
-    // the next subtitle throws once (test: a broken scene step ends the scene, the game goes on)
-    breakLine: () => { const s = game.hud.subtitle; game.hud.subtitle = () => { game.hud.subtitle = s; throw new Error('test: broken scene'); }; },
+    // the next "look at" step throws once (test: a broken scene step ends the scene, the game goes on)
+    breakStep: () => { const l = player.lookAt; player.lookAt = () => { player.lookAt = l; throw new Error('test: broken scene'); }; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
     snapshot: () => game.snapshot(),
@@ -190,9 +190,37 @@ export function createDebug(game) {
     get shots() { return { ...game.shots.done }; },
     shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
     get shotList() { return game.shots.list.map((s) => s.id); },
-    get radio() { return { current: game.radio.current, queue: game.radio.queue, silent: game.radio.silent }; },
+    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
-    replay: () => game.radio.replay(),
+    reach: () => game.radio.reach(),
+    // pick the radio up and listen to the waiting message (tests, soak)
+    // finish every talk and scene (listen to everything, first answer / choice), radio back on the belt
+    drain() {
+      const r = game.radio, sc = game.scenes;
+      for (let i = 0; i < 600 && (r.busy || sc.busy || r.ask); i++) {
+        if (sc.choice) sc.choose(0);
+        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask === 'replies') r.choose(2) || r.choose(1); // the last answer (after the entrance: Tomek stays upstairs, no demo)
+        else if (r.ask) r.choose(r.ask === 'listen' ? 0 : 1);
+        this.tick(0.5);
+      }
+      if (r.held) r.reach();
+      return !r.busy && !sc.busy;
+    },
+    // the current task and its guidance as the player sees it
+    get task() {
+      const t = game.objectives.current, a = document.getElementById('guide');
+      return t && { ...t, arrow: a.hidden ? null : { angle: +a.dataset.angle, side: a.className }, hint: !document.getElementById('btn-hint').hidden };
+    },
+    setTask: (id, at, sound) => game.objectives.set(id, at, sound),
+    get crew() { return game.crew.list; },
+    crewWalk: (role, to, from) => game.crew.walk(role, to, from),
+    crewFollow: (role) => game.crew.follow(role),
+    crewStay: (role) => game.crew.stay(role),
+    crewHide: (role) => game.crew.hide(role),
+    mapAt: (x, z) => level.at(x, z),
+    doneTask: (id) => game.objectives.done(id),
+    scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
+    pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
     setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
     get ended() { return !document.getElementById('ending').hidden; },
     action: (name) => game.actions[name](),
@@ -202,7 +230,7 @@ export function createDebug(game) {
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
-    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, openable: (x, z) => level.at(x, z) === 'G' },
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, radius: T.playerRadius, isSolid: level.isSolid, lineOfSight: level.lineOfSight, openable: (x, z) => level.at(x, z) === 'G' },
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch) => player.teleport(x, z, yaw, pitch),
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step
