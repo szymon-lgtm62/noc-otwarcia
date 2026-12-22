@@ -93,6 +93,10 @@ Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
 - `threejs-postprocessing` / `threejs-shaders`: efekt VHS, zakłócenia na monitorze kamer.
 - `threejs-lighting`, `threejs-materials`, `threejs-textures`, `threejs-geometry`, `threejs-fundamentals`: scena, latarka, mgła, tekstury canvas.
 - `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-asset-pipeline`: lalki, wejście, modele .glb.
+- `level-design` (od 22.12.2026): układ pięter, tempo, prowadzenie gracza (v0.8). Przykłady kodu są pod Godot: bierz metodę, nie kod.
+- `worldview-game-horror-experience-rhythm` (od 22.12.2026): rytm strachu w scenach i aktach (v0.11–v0.13), razem z `docs/STRACH.md`.
+- `worldview-game-observation-gated-stalker` (od 22.12.2026): tylko sprawdzanie „czy gracz albo kamera widzi lalkę” (v0.10). Bez pościgów i ataków: lalki stoją, zmieniają się poza wzrokiem (`DO-DECYZJI.md` nr 11).
+- Plugin `chrome-devtools-mcp` (od 22.12.2026): przycięcia i wycieki pamięci w Chrome na komputerze. Nie zastępuje `npm run check` ani testu na telefonie.
 - Nie używaj `threejs-react-three-fiber` (bez Reacta). Nasze zasady z tego pliku (stack, budżet, brak cieni, telefon najpierw) mają pierwszeństwo przed radami skilli.
 - W sesji w chmurze skilli może nie być: wtedy pracuj bez nich.
 

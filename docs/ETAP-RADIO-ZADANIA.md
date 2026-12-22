@@ -1,6 +1,6 @@
 # Etap v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa”: plan
 
-Stan: **wykonane 13.12.2026 (cz. 1–3), czeka na sprawdzenie i scalenie.** Gałąź: `etap-v0.7`. Źródła: `SCENARIUSZ-ROBOCZY.md` (rozdz. 1, 4a, 6, 8), `GDD.md` 6.3, 6.5, 6.6, `POSTACIE.md`, `SCENY.md` 1–5, `STRACH.md`, `DO-DECYZJI.md` nr 1 i 25.
+Stan: **wykonane 13.12.2026 (cz. 1–3), sprawdzone i scalone 22.12.2026 (tag `v0.7`).** Gałąź: `etap-v0.7`. Źródła: `SCENARIUSZ-ROBOCZY.md` (rozdz. 1, 4a, 6, 8), `GDD.md` 6.3, 6.5, 6.6, `POSTACIE.md`, `SCENY.md` 1–5, `STRACH.md`, `DO-DECYZJI.md` nr 1 i 25.
 
 **Cel:** gracz słyszy ekipę przez krótkofalówkę i sam po nią sięga, zawsze wie, dokąd iść (zadanie + strzałka), a ekipa to trzy postacie z kart 1–3, które widać z daleka i które chodzą po hotelu.
 
@@ -93,7 +93,7 @@ export const RADIO = {
 ## d) Ekipa: postacie i kwestie (część 1)
 
 - Stara ekipa v0.4 (Realizatorka c1, Dźwiękowiec c3, Kierowca c6 w `pl.js`) znika. Zastępują ją **postacie 1–3 z `POSTACIE.md`** w rolach {BAZA}, {PIWNICA}, {PIĘTRO} (domyślnie 1–2–3).
-- **Imiona [propozycja, do akceptacji Szymona; `DO-DECYZJI.md` nr 31]:** postać 1 **Ewa** (rocznik ok. 1967), postać 2 **Magda** (ok. 1974), postać 3 **Tomek** (ok. 1971). Zwykłe imiona tamtych roczników, łatwe do odróżnienia w napisach i w głosie. W kodzie w jednym miejscu: `PL.crew` w `pl.js` (rola → imię wylicza się z niego).
+- **Imiona [ustalone 22.12.2026; `DO-DECYZJI.md` nr 31]:** postać 1 **Ewa** (rocznik ok. 1967), postać 2 **Magda** (ok. 1974), postać 3 **Tomek** (ok. 1971). Zwykłe imiona tamtych roczników, łatwe do odróżnienia w napisach i w głosie. W kodzie w jednym miejscu: `PL.crew` w `pl.js` (rola → imię wylicza się z niego).
 - **Kwestie** przepisane pod charaktery (ton z `POSTACIE.md`, bez cukierkowości, **wszyscy sceptyczni** [ustalone]):
   - Ewa ({BAZA}): rzeczowo, krótko, rozkazuje i racjonalizuje („stary zamek, przeciąg”).
   - Magda ({PIWNICA}): czarny humor, obojętność, żarty z własnej trzeźwości, nic jej nie rusza.

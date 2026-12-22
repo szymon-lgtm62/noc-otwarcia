@@ -2,6 +2,18 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.7: przegląd i scalenie)
+
+**Imiona Ewa, Magda, Tomek zaakceptowane przez Szymona** (`DO-DECYZJI.md` nr 31).
+
+**Pytanie przez radio, na które gracz nie odpowiedział, zostaje otwarte:** po sięgnięciu znowu jest „Odpowiedz”, a po wczytaniu kasety pytanie sygnalizuje jeszcze raz. Dlaczego: 15 s bez reakcji zamykało demo na zawsze. Jak cofnąć: `open` w `src/radio.js`.
+
+**Scena nie zaczyna się w środku rozmowy przez radio** (ktoś mówi, gracz wybiera odpowiedź, czeka ważna wiadomość). W trakcie sceny działa to, o co gracz sam poprosił (powtórzenie, reakcja na odpowiedź). Dlaczego: odpowiedź w trakcie sceny potrafiła zablokować grę na stałe. Jak cofnąć: `engaged` i `asked` w `src/radio.js`.
+
+**Tomek przychodzi 20 s po rozmowie i tylko, gdy gracz nie patrzy na schody** (nowe wyzwalacze scen `delay` i `unseen`). Dlaczego: mówił „dziesięć minut” i pojawiał się od razu, na oczach gracza. Jak stroić: scena `demo_meet` w `src/content/scenes.js`.
+
+**Ważna wiadomość wchodzi przed nieodebrane** (nie przerywa trwającej rozmowy); wiadomość o północy (`midnight`) też jest ważna, żeby Akt I kończył się słowami Ewy. **Strzałka zostaje widoczna przy radiu w ręku** (plan mówił, że znika): nie zasłania przycisków, a gracz może iść dalej w trakcie rozmowy. **W `CLAUDE.md` dopisane nowe skille i plugin** (`level-design`, dwa od horroru, `chrome-devtools-mcp`).
+
 ## 13.12.2026 (v0.7 cz. 3: ekipa jako postacie i demo, gałąź etap-v0.7)
 
 **Ekipa w `src/crew.js`: zwykłe sylwetki z brył, bez twarzy, z włosami, w ciemnych kurtkach w 3 kolorach** (Ewa brązowoczerwony płaszcz, Magda oliwkowa parka, Tomek szaroniebieska kurtka), wzrost 1,66 / 1,62 / 1,84 m. Ciała to jedna `InstancedMesh`, snopy latarek druga: **2 wywołania rysowania na całą ekipę** (0, gdy nikogo nie widać). Snop to słaby, zanikający stożek bez mgły (mgła dodawała swój kolor i robiła z niego pełny klin), skierowany w podłogę, jak niesie się latarkę (wprost na gracza robił z postaci bladego manekina). Postać jest niewidoczna, dopóki scena jej nie postawi (scenariusz rozdz. 6: głównie ich słyszymy). Jak stroić: `T.crew`.
