@@ -42,7 +42,7 @@ export const RADIO = {
       { text: 'stay', set: { pietro_down: false }, then: [['pietro', 'ok']] },
     ],
   },
-  firstShot: { lines: [['baza', 'first']] },
+  firstLook: { lines: [['baza', 'first']] },
   ballroomEnter: { lines: [['pietro', 'clapping']] },
   bell: {
     lines: [['piwnica', 'bell']],

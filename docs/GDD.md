@@ -18,7 +18,7 @@ Jesteś kierownikiem działu w telewizji TV.pl. W styczniu 2000 roku z trzyosobo
 ## 3. Platforma i forma
 
 - Przeglądarka: telefon w poziomie (główny cel) i komputer.
-- Widok z oczu postaci (FPP), styl lat 90./PS1: niska rozdzielczość, ziarno. [otwarte] Ile efektu VHS na widoku gracza, skoro nie nosimy kamery (`DO-DECYZJI.md`).
+- Widok z oczu postaci (FPP), styl lat 90./PS1: niska rozdzielczość, ziarno. Delikatny efekt VHS na całym obrazie zostaje [ustalone].
 - **Długość: 30–60 minut** [ustalone]. Pierwsza połowa (prolog + akty I i II) ok. 30 minut.
 - Język: polski.
 
@@ -66,7 +66,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 ### 6.4 Setup i monitor 4 kamer [ustalone]
 - Kamery są **tylko statyczne**: rozstawia je ekipa w scenie 2–4 (K1 hol, K2 drzwi sali balowej, K3 korytarz piętra 1 na klatkę, K4 róg piwnicy; `HOTEL.md`). Nikt nie nosi kamery w ręku.
 - **Setup** w bazie (pokój za recepcją): proste czynności: włącz komputer, uruchom program, stuknij.
-- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Obraz odświeżany ok. 1 kl./s (szarpany jak monitoring i tani dla telefonu). [otwarte] Obraz zwykły czy w noktowizji; [propozycja] K1 kolor, reszta noktowizja.
+- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Obraz odświeżany ok. 1 kl./s (szarpany jak monitoring i tani dla telefonu). **[ustalone]** K1 w kolorze, K2, K3 i K4 w zielonej noktowizji. Budowa: `ETAP-MONITOR.md`.
 - **Przewijanie:** ◀ cofa nagranie (na telefonie przycisk), ▶ wraca do „teraz”. Coś się dzieje, ktoś woła przez radio („widziałem coś, chodźcie szybko!”), idziemy do bazy i oglądamy. [propozycja] Technicznie przewija się zapisane „klipy” zdarzeń (`PLAN-PRZEBUDOWY.md`).
 - [propozycja] Coś przestawia kamery (obrócona do ściany, obrócona na lalkę), więc trzeba iść i je poprawić.
 
@@ -75,6 +75,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 - **Dźwięk** z kierunku celu (wołanie ekipy, muzyczka zza drzwi), **światło** (zapalające się kinkiety, żarówka nad wejściem), lalki zwrócone w stronę celu, ślady widoczne na kamerach w noktowizji.
 - **Podpowiedź** po ok. 2 minutach błądzenia (przycisk „?”).
 - **Drzwi otwiera fabuła** (zdarzenie, wołanie ekipy, wybór), a nie klucze.
+- **„Podejdź i popatrz”** (od v0.9): zadanie zalicza się samo, gdy gracz stoi blisko celu i ma go ok. 1 s w środku kadru. Bez przycisku i bez nagrywania.
 
 ### 6.6 Ekipa [ustalone]
 - 3 osoby wybrane z 7 (albo 5, [otwarte]) w prologu. Bez statystyk i zdolności.

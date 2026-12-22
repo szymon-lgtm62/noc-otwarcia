@@ -35,6 +35,7 @@ Rekomendacja: A (`STRACH.md` zasada 11).
 - **B.** Wszystkie w noktowizji.
 - **C.** ★ **K1 hol w kolorze**, K2–K4 w noktowizji (propozycja ze scenariusza: tanie, straszne, w zielonym świecą oczy lalek; kamery z lat 90. naprawdę miały tryb nocny).
 Rekomendacja: C.
+**[ustalone] Decyzja Szymona z 22.12.2026: C.** Jak to działa na monitorze: `ETAP-MONITOR.md`.
 
 ## Fabuła
 
@@ -158,6 +159,7 @@ Rekomendacja: A (wybór ma ciężar, a scen nie trzeba pisać w kilkunastu waria
 - **B.** Pełny VHS wszędzie, jakby całą grę ktoś nagrywał.
 - **C.** Czysty obraz bez efektów.
 Rekomendacja: A.
+**[ustalone] Szymon, 22.12.2026:** efekt VHS na całym obrazie gracza zostaje taki, jaki jest (delikatny). Noktowizja jest tylko na monitorze.
 
 ### 27. Papierowa mapa na ulicy
 - **A.** ★ Rezygnujemy: drogę prowadzi ekipa, a w hotelu wisi plan ewakuacyjny do obejrzenia (bez zbierania).

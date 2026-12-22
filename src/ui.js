@@ -42,7 +42,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : M.slotInfo(info.clock, info.shots)}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : M.slotInfo(info.clock, info.sights)}</button>`;
     }).join('');
     show('slots');
   }
@@ -103,7 +103,7 @@ function bindSettings(root, settings, onSettings) {
 
 // In-game overlays: subtitles, short messages, pause menu, ending
 export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onChoose, onHand }) {
-  const subs = document.getElementById('subs'), msg = document.getElementById('cam-msg');
+  const subs = document.getElementById('subs'), msg = document.getElementById('msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
     <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>

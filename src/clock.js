@@ -1,6 +1,14 @@
 // The game clock: delayed actions that only run while the game is being played, so they stop in the pause.
 // Use later() instead of setTimeout for anything in gameplay; main.js calls tick(dt) once per game step.
 import { logError } from './log.js';
+import { T } from './tuning.js';
+
+// The time of the night (seconds since midnight; past midnight it goes on above 86400): radio beats and the end of Act I
+// follow it, the cassette menu shows it, and the monitor of the four cameras will.
+export const night = {
+  time: T.night.start * 3600,
+  load(t) { night.time = Number.isFinite(t) ? t : T.night.start * 3600; },
+};
 
 let jobs = [];
 export const later = (seconds, fn) => { const job = { t: seconds, fn }; jobs.push(job); return job; };
@@ -8,6 +16,7 @@ export const clear = () => { jobs = []; }; // loading a cassette: nothing planne
 export const pending = () => jobs.length; // for the debug panel and the soak test
 export const cancel = (job) => { jobs = jobs.filter((j) => j !== job); };
 export function tick(dt) {
+  night.time += dt * T.night.speed;
   if (!jobs.length) return;
   const due = jobs.filter((j) => (j.t -= dt) <= 0);
   if (!due.length) return;

@@ -67,6 +67,8 @@ src/
   crew.js          # ekipa: role, chodzenie, znikanie
   dolls.js         # lalki: modele, stroje, zmiany poza wzrokiem
   objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
+  sights.js        # Akt I: „podejdź i popatrz” (do v0.11)
+  clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
   audio.js

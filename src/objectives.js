@@ -12,16 +12,16 @@ import { RUNS } from './legend.js';
 //   the stairs are in view (seeing them does not tell you to climb them);
 // - an optional sound from the target every T.guide.soundEvery s;
 // - "?" after T.hintAfter s without progress (a new task or getting closer), tap = one sentence of help.
-// A scene sets a task ({ task, at, sound }) and ends it ({ done }); with no scene task, the next shot of Act I is the task.
-export function createObjectives({ camera, level, player, audio, hud, shots, events }) {
+// A scene sets a task ({ task, at, sound }) and ends it ({ done }); with no scene task, the next sight of Act I is the task.
+export function createObjectives({ camera, level, player, audio, hud, sights, events }) {
   const G = T.guide;
   let scene = null, key = null, since = 0, best = Infinity, soundT = 0, look = '', way = null, wayT = 0;
-  const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint'), rec = document.getElementById('btn-rec');
+  const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
     if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: t.text || scene.id, hint: t.hint, at: SPOTS[scene.at], sound: scene.sound }; }
-    const s = shots.next;
-    return s ? { id: 'shot:' + s.id, text: PL.tasks.shot(PL.shots[s.id].title), hint: PL.shots[s.id].hint, at: s.at } : null;
+    const s = sights.next;
+    return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
   }
   // horizontal angle from where you look to the target: 0 ahead, + to the right, ±π behind
   function angleTo(at) {
@@ -86,7 +86,7 @@ export function createObjectives({ camera, level, player, audio, hud, shots, eve
       }
       // the arrow sits on the left or right edge: higher for targets in front, lower for ones behind you
       const deg = Math.round((a * 180) / Math.PI), side = deg >= 0 ? 1 : -1;
-      const y = side > 0 && !rec.hidden ? G.top : Math.min(innerHeight - G.bottom, // camera up: above its column of buttons
+      const y = Math.min(innerHeight - G.bottom,
         Math.max(G.top, innerHeight / 2 + ((Math.abs(deg) - 90) / 90) * (innerHeight / 2 - G.bottom)));
       const now = show ? `${side}|${deg}|${Math.round(y)}|${label}` : '';
       if (now !== look) {

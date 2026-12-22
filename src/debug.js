@@ -4,7 +4,8 @@ import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
 import { GATE_LOOKS } from './level.js';
 import { SCENES } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
-import { pending } from './clock.js';
+import { pending, night } from './clock.js';
+import { forget } from './save.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
 // FPS (average and worst of the last 10 s), draw calls, GPU memory, floor picker with the map from above (tap = teleport) and
@@ -72,7 +73,7 @@ export function createDebug(game) {
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
-  button(PL.debug.clock, () => { game.camcorder.state.clock += 600; });
+  button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
   // the next look of the gates, at once, also while you are watching them
   button(PL.debug.gatesLook(level.gatesLook), (b) => {
@@ -173,10 +174,11 @@ export function createDebug(game) {
   }
 
   // Test hooks
+  let viewed = false;
   window.__game = {
     ready: true,
     get state() { return game.state; },
-    get camcorder() { return { ...game.camcorder.state }; },
+    get clock() { return night.time; },
     get flags() { return { ...game.events.flags }; },
     get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, passable: !level.isSolid(d.f, d.tiles[0].x, d.tiles[0].z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
     get audioState() { return game.audio.ctx.state; },
@@ -202,16 +204,16 @@ export function createDebug(game) {
     zone: (p = player.state) => game.events.zoneOf(p),
     pause: (on) => { game.paused = on; },
     // the next game step throws once (test: one broken frame must not stop the game)
-    breakFrame: () => { const u = game.shots.update; game.shots.update = () => { game.shots.update = u; throw new Error('test: broken frame'); }; },
+    breakFrame: () => { const u = game.sights.update; game.sights.update = () => { game.sights.update = u; throw new Error('test: broken frame'); }; },
     // the next "look at" step throws once (test: a broken scene step ends the scene, the game goes on)
     breakStep: () => { const l = player.lookAt; player.lookAt = () => { player.lookAt = l; throw new Error('test: broken scene'); }; },
     save: (slot) => { const old = game.slot; game.slot = slot; const r = game.autosave(); game.slot = old; return r; },
     load: (slot) => { game.slot = slot; game.rewind(); },
+    forget, // after a test has put a cassette into localStorage by hand
     snapshot: () => game.snapshot(),
     restoreSnapshot: (d) => { game.clearClock(); game.restore(d); }, // like loading a cassette
-    get shots() { return { ...game.shots.done }; },
-    shotTargets: () => Object.fromEntries(game.shots.list.map((s) => [s.id, { ...s.at }])),
-    get shotList() { return game.shots.list.map((s) => s.id); },
+    get sights() { return { ...game.sights.done }; },
+    sightTargets: () => Object.fromEntries(game.sights.list.map((s) => [s.id, { ...s.at, near: s.near }])),
     get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
     reach: () => game.radio.reach(),
@@ -242,12 +244,13 @@ export function createDebug(game) {
     doneTask: (id) => game.objectives.done(id),
     scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
-    setClock: (h, m) => { game.camcorder.state.clock = h * 3600 + m * 60; },
+    setClock: (h, m) => { night.time = h * 3600 + m * 60; },
     get ended() { return !document.getElementById('ending').hidden; },
     action: (name) => game.actions[name](),
-    // Full game step (player, camcorder, events, sound) with a fixed input, 60 steps/s
+    // Full game step (player, events, sound) with a fixed input, 60 steps/s
     tick(seconds, input = {}) {
       const inp = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0, ...input };
+      if (viewed) { viewed = false; game.vhs.nv.value = 0; game.camera.fov = T.fov; game.camera.updateProjectionMatrix(); } // the end of view()
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
@@ -255,12 +258,13 @@ export function createDebug(game) {
     visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible).map((k) => FLOORS[k]?.id ?? k), // parts of the hotel being drawn
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch, f) => player.teleport(x, z, yaw, pitch, f),
-    // look from anywhere ({ from, to: [x, y, z], fov, nv }) until the next game step: pictures from the places of the design (scripts/views.js)
+    // look from anywhere ({ from, to: [x, y, z], fov, nv }) until the next tick(): pictures from the places of the design (scripts/views.js)
     view({ from, to, fov, nv }) {
       const { camera, ambient, vhs } = game, light = player.light;
+      viewed = true;
       camera.position.set(...from); camera.lookAt(...to); camera.fov = fov; camera.updateProjectionMatrix();
       light.position.set(from[0] + 0.15, from[1] - 0.2, from[2]); light.target.position.set(...to);
-      vhs.nv.value = nv ? 1 : 0; ambient.intensity = T.ambient.intensity * (nv ? T.camera.nvAmbient : 1);
+      vhs.nv.value = nv ? 1 : 0; ambient.intensity = T.ambient.intensity * (nv ? T.vhs.nvAmbient : 1);
     },
     to: (name, yaw, pitch) => { const r = level.rooms.find((o) => o.name === name); player.teleport(r.x, r.z, yaw, pitch, r.f); }, // by the name under the map
     // Run the player with a fixed input for `seconds` at 60 steps/s; onStep(pos) after each step

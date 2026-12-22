@@ -40,7 +40,10 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 2 **Szara bryła** (22.12.2026)**:** 5 pięter, schody i pionowa klatka, wielkie wrota na wprost wejścia, zapis z piętrem, ekipa i strzałka między piętrami, testy.
   - [x] cz. 3 **Wygląd Hotelu X** (22.12.2026)**:** złoto, zasłony, sadza, taśmy, kolory pięter, meble, stany wrót; porównane z `hotel-projekt-C/widoki/`.
   - [x] cz. 4 **Poprawki i scalenie** (22.12.2026)**:** jasność sali, pokoi, piwnicy i strychu, niezależny przegląd, zmierzona trasa scen 1–29, wdrożenie.
-- [ ] **← następny: v0.9 Setup i monitor 4 kamer:** render 1 kl./s, monitor 2 × 2, noktowizja, przewijanie.
+- [ ] **← teraz: v0.9 Setup i monitor 4 kamer** (plan: `ETAP-MONITOR.md`):
+  - [x] cz. 1 **Plan i koniec kamery w ręku** (22.12.2026)**:** „podejdź i popatrz” zamiast ujęć, zegar nocy osobno, zapis v6.
+  - [ ] cz. 2 **Monitor:** obraz z 4 kamer 1 kl./s, ekran w bazie, siadanie i powiększenie, noktowizja, stany kamer.
+  - [ ] cz. 3 **Przewijanie i scenki:** ◀ / ▶, klipy, scenka testowa na K2, przegląd, scalenie.
 - [ ] **v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
 
 ### Treść

@@ -57,18 +57,16 @@ export const T = {
   },
   fog: { color: 0x07090d, density: 0.07 },
 
-  // Camcorder
-  camera: {
-    fovRaised: 50,        // field of view through the viewfinder (zoom)
-    nvAmbient: 6,         // night vision makes the dark this many times brighter
-    clockStart: 21.5,     // in-game clock at the start (21:30)
-    clockSpeed: 10,       // in-game seconds per real second
+  // The time of the night
+  night: {
+    start: 21.5,          // 21:30
+    speed: 10,            // seconds of the night per real second
   },
 
   // VHS picture
   vhs: {
-    base: 0.15,           // noise/colour bleed with the camera lowered
-    raised: 0.3,          // ...and through the viewfinder
+    base: 0.15,           // noise/colour bleed over the whole picture
+    nvAmbient: 6,         // night vision (the monitor) makes the dark this many times brighter
     brightness: 1,        // default brightness (players calibrate it on the start screen)
   },
 
@@ -97,10 +95,10 @@ export const T = {
   save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
   autosaveEvery: 30,      // seconds of play between autosaves anywhere (also saved when the page is hidden or closed)
 
-  // Reportage (v0.4)
-  shots: {
-    seconds: 3,           // seconds of recording a target to get the shot
-    centerAngle: 12,      // degrees: how close to the middle of the frame the target must be
+  // Tasks of Act I: go up to a thing and look at it (how close: sights.js)
+  sights: {
+    seconds: 1,           // seconds it has to stay in the middle of the view
+    angle: 20,            // degrees: how far from the middle it may be
   },
   // Tasks and guidance (objectives.js)
   hintAfter: 120,         // seconds without progress (a new task or getting closer) before "?" shows up

@@ -1,6 +1,20 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.8 „Nowy hotel” scalone do `main`, tag `v0.8`, wdrożone na stronie.** Następny krok: **v0.9 Setup i monitor 4 kamer** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Przed startem przeczytaj `PLAYTEST.md`: Szymon testuje v0.8 na telefonie dopiero po wdrożeniu.
+Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 zrobiona na gałęzi `etap-v0.9`, wypchnięta, NIE scalona.** Na stronie jest nadal v0.8. Następny krok: **v0.9 cz. 2, obraz z 4 kamer** (`ETAP-MONITOR.md`, punkt a). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.9 cz. 1 „Plan monitora i koniec kamery w ręku” (22.12.2026, gałąź `etap-v0.9`)
+- **Kamera z ręki usunięta w całości:** przyciski 🎥 REC NV, wizjer, klawisze C i N, dźwięki, teksty, liczby. Efekt VHS na obrazie zostaje taki sam. Noktowizja czeka w `render.js` na monitor.
+- **Akt I to „podejdź i popatrz”:** drzwi, recepcja, zegar, bar, pokój za recepcją, sala balowa. Podejdź blisko, popatrz sekundę, pojawia się „✓”. Liczy się tylko bieżące zadanie.
+- **Stare kasety działają:** godzina, miejsce i radio zostają, nagrane ujęcia liczą się jako obejrzane.
+- **Plan monitora** w `ETAP-MONITOR.md`. Kadry wszystkich kamer sprawdzone w grze: wrota i korytarz widać świetnie, K1 w holu i K4 w piwnicy trzeba rozjaśnić w cz. 2.
+- **Testy:** `npm run check` przechodzi (206 asercji), najwięcej 51 wywołań rysowania (bez zmian), build 733 kB (gzip 203 kB). Naprawiony test starych kaset: część z nich nie wczytywała się naprawdę, więc test przechodził bez sprawdzania.
+- **Nie zrobione w tej części:** `npm run soak` i niezależny przegląd kodu. Będą przed scaleniem (cz. 3).
+
+### Jak sprawdzić
+Na telefonie dopiero po scaleniu, bo strona pokazuje `main`. Wtedy:
+1. „Nowa taśma”: na ekranie są tylko 📻 i pauza (czasem „?”), nie ma przycisków kamery.
+2. Idź za zadaniami. Czy „✓” pojawia się, gdy naturalnie podejdziesz i spojrzysz, bez szukania właściwego miejsca?
+3. Wczytaj kasetę sprzed zmiany: ta sama godzina i miejsce.
 
 ## v0.8 cz. 4 „Poprawki, sprawdzenie, scalenie” (22.12.2026)
 - **Jaśniej, ale tylko w czterech miejscach.** Sala balowa: z progu (14 m) widać chłopca i czerwony balon mocniej niż zielone wyjście, najbliższe lalki są czytelne, brzegi w mroku. Pokoje 101–103: łóżka i plecaki. Piwnica i strych: widać ściany i przejścia. Reszta hotelu bez zmian. Regulacja: `boy`, `ballroom`, `rooms`, `cellar`, `attic` w `T.baked` (`src/tuning.js`).
@@ -156,13 +170,11 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 - Kwestie scen nie mają jeszcze nagranego głosu (tylko szum radia); krok „akcja” (`do`), `repeat` i wyzwalacz `event` czekają na etap, który ich potrzebuje.
 - Nagrania głosu (gdy powstaną) mają nowe nazwy plików: `<wiadomość>_<klucz>.mp3` (np. `bell_bell.mp3`); `GLOSY.md` jest jeszcze ze starą ekipą v0.4.
 - Strzałki nie ma, gdy cel jest w kadrze, ale za ścianą (decyzja niżej).
-- Ręczna kamera zostaje tymczasowo (decyzja do potwierdzenia, `DECYZJE.md`).
-- Lalki to zastępniki; treść to wciąż stara fabuła (ujęcia, 23:40).
+- Lalki to zastępniki; treść to wciąż stara fabuła (oglądanie miejsc po kolei, 23:40).
 
 ## Do decyzji Szymona
-- **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 nowy hotel ✓ → **teraz: v0.9 setup i monitor 4 kamer** → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 nowy hotel ✓ → **teraz: v0.9 setup i monitor 4 kamer (cz. 1 ✓, następna cz. 2)** → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

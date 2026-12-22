@@ -8,18 +8,17 @@ import { loadLevel } from './level.js';
 import { createPlayer } from './player.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createCamcorder } from './camera-rec.js';
 import { createEvents } from './events.js';
 import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
-import { createShots } from './shots.js';
+import { createSights } from './sights.js';
 import { createObjectives } from './objectives.js';
 import { createCrew } from './crew.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
 import { createDebug } from './debug.js';
-import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
+import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
 import cellar from './levels/cellar.txt?raw';
 import ground from './levels/ground.txt?raw';
@@ -43,7 +42,6 @@ const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 const player = createPlayer(camera, level, scene);
 const audio = createAudio(camera, scene);
-const camcorder = createCamcorder({ audio, vhs });
 const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
 const settings = loadSettings();
@@ -59,16 +57,16 @@ const hud = createHud({
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
 const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
-let shots = null;
+let sights = null;
 const events = createEvents({
-  level, player, audio, camcorder, radio,
-  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
+  level, player, audio, radio,
+  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
 });
-shots = createShots({ level, camera, camcorder, events, audio, hud });
-const objectives = createObjectives({ camera, level, player, audio, hud, shots, events });
+sights = createSights({ level, camera, events, audio, hud });
+const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
-shots.onShot = () => { radio.say('firstShot'); autosave(); };
+sights.onSeen = () => { radio.say('firstLook'); autosave(); };
 
 // May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
 const GATE_POINTS = [-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d }));
@@ -76,29 +74,28 @@ const seesGates = (...looks) => {
   const spots = dolls.spots(...looks), p = player.state;
   return [...GATE_POINTS, ...spots].some((at) => objectives.inView(at) && level.lineOfSight(camera.position, at)) || spots.some((at) => Math.hypot(at.x - p.x, at.z - p.z) < 1.5);
 };
-const game = { state: 'menu', slot: 1, camera, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, radio, sights, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
-// Every module saves and loads its own state; main.js only puts the pieces together (save version 5; a module
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
+  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
   level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
   dolls.update();
   player.load(d.player);
-  camcorder.load(d.cam);
-  shots.load(d.shots);
+  night.load(d.clock);
+  sights.load(d.sights);
   radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
-  camera.fov = T.fov;
-  camera.updateProjectionMatrix();
+  vhs.disturbance.value = 0.6; // the tape settles
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
 // Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
@@ -107,9 +104,9 @@ function autosave() {
   if (game.state !== 'play' && game.state !== 'paused') return false;
   sinceSave = 0;
   try {
-    const d = snapshot(), clock = d.cam.clock % 86400;
+    const d = snapshot(), clock = d.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
-    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, shots: shots.counts.main, ended: !!events.flags.ended });
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count, ended: !!events.flags.ended });
     log('save', `kaseta ${game.slot}`);
     return true;
   } catch (e) { logError('save', e); return false; }
@@ -129,7 +126,6 @@ const showDebug = () => {
   debug.setVisible(true);
 };
 const actions = {
-  camera: () => camcorder.toggleRaise(), rec: () => camcorder.toggleRec(), nv: () => camcorder.toggleNv(),
   radio: () => radio.reach(), hint: () => objectives.hint(), pause: () => pauseGame(),
   hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
@@ -163,7 +159,7 @@ function begin() {
   audio.musicBox(false);
   audio.startAmbience();
   game.state = 'play';
-  for (const id of ['buttons', 'top']) document.getElementById(id).hidden = false;
+  document.getElementById('top').hidden = false;
   hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
   later(8, () => hint.classList.add('hide'));
 }
@@ -237,7 +233,7 @@ function ending() {
   hud.subtitle('');
   game.state = 'ended';
   try { document.exitPointerLock?.(); } catch {}
-  hud.showEnding(PL.ending.stats(shots.counts.main));
+  hud.showEnding(PL.ending.stats(sights.count));
 }
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
@@ -251,18 +247,14 @@ function update(dt, inp) {
   clockTick(dt);
   if ((sinceSave += dt) >= T.autosaveEvery) autosave();
   player.update(dt, inp);
-  // the camera's final view for this frame (zoom)
-  const cs = camcorder.state;
-  const fov = cs.raised ? T.camera.fovRaised : T.fov;
-  if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
-  camcorder.update(dt);
+  vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
   level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
   dolls.update();
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
   scenes.update(dt);
-  shots.update(dt);
+  sights.update(dt);
   objectives.update(dt);
   crew.update(dt);
   audio.update(dt);
@@ -274,7 +266,7 @@ function update(dt, inp) {
     stepCount = steps;
     audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run);
   }
-  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (cs.nv ? T.camera.nvAmbient : 1);
+  ambient.intensity = fx.bright ? 3 : T.ambient.intensity;
 }
 
 // Rewind = load the last save of this cassette

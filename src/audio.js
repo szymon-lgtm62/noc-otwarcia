@@ -319,15 +319,6 @@ export function createAudio(camera, scene) {
   }
   function radioStop() { radioNodes.forEach((x) => { try { x.stop(); } catch {} }); radioNodes = []; }
 
-  // Camcorder sounds
-  function motor(up) {
-    const t = now(), o = osc('sawtooth', up ? 140 : 220), g = gain(0);
-    ramp(o.frequency, up ? 220 : 140, t + 0.35);
-    env(g, t, 0.05, 0.06, 0.35);
-    play(chain(o, filter('bandpass', 900, 2), g), null, 0);
-    o.start(t);
-    o.stop(t + 0.5);
-  }
   function beep(times = 1, freq = 1900) {
     for (let i = 0; i < times; i++) {
       const t = now() + i * 0.12, o = osc('sine', freq), g = gain(0);
@@ -336,12 +327,6 @@ export function createAudio(camera, scene) {
       o.start(t);
       o.stop(t + 0.1);
     }
-  }
-  function click() {
-    const t = now(), n = noise(false), g = gain(0);
-    env(g, t, 0.001, 0.25, 0.03);
-    play(chain(n, filter('highpass', 3000), g), null, 0);
-    n.start(t, 0, 0.06);
   }
 
   // Tab in background: stop all sound
@@ -382,7 +367,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    step, slam, knock, music, musicBox, scratch, motor, beep, click, bell, doorCreak, radioCrackle, radioVoice, radioStop,
+    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.

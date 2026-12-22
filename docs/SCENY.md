@@ -148,7 +148,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Mówią:** przez krótkofalówkę, kolejno: „K1 stoi” ({BAZA}, potem wraca do bazy i staje w drzwiach), „K2 stoi”, „K4 stoi, piwnica jak piwnica” ({PIWNICA}), na końcu {PIĘTRO}: „Sprawdź, czy mnie widać”.
 - **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie).
 - **Dźwięk:** trzask + sygnał przy każdym zgłoszeniu.
-- **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 wrota sali z taśmą, K4 spokojny składzik, K3 długi korytarz z {PIĘTRO} na końcu [otwarte: obraz zwykły czy noktowizja].
+- **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 wrota sali z taśmą, K4 spokojny składzik, K3 długi korytarz z {PIĘTRO} na końcu (K2, K3 i K4 w zielonej noktowizji [ustalone]).
 - **Strach:** ciepło i spokój, które potem stracimy.
 - **Dalej:** scena 5 po ok. 20 s.
 

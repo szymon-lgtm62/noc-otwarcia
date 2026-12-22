@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.9] w trakcie: Setup i monitor 4 kamer
+- Cz. 1 (2026-12-22), „plan i koniec kamery w ręku”:
+  - Usunięta kamera gracza: REC, noktowizja, wizjer, nagrywanie ujęć, przyciski i klawisze C / N.
+  - Zadania Aktu I: podejdź do rzeczy i popatrz na nią przez sekundę. Nowe teksty zadań i podpowiedzi, poprawione kwestie o filmowaniu.
+  - Zegar nocy w `clock.js`. Zapis w wersji 6, starsze kasety się wczytują.
+  - Plan monitora: `docs/ETAP-MONITOR.md`. `views.js` umie zdjęcia z miejsc wszystkich kamer (50–54).
+
 ## [v0.8] 2026-12-22: Nowy hotel
 - Cz. 1 (2026-12-22), tylko dokumenty: hotel w wariancie C z wielkimi wrotami sali na wprost wejścia, sceny dopasowane do nowego układu, plan zmian w kodzie (`docs/ETAP-HOTEL.md`). Gra bez zmian.
 - Cz. 2 (2026-12-22), „szara bryła”:

@@ -8,7 +8,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Początek opiera się na scenkach z wyborami. W wielu scenkach nadal można chodzić joystickiem.
 - **Intuicyjność:** gracz zawsze wie, dokąd iść (strzałka, podpowiedź).
 - Gra trwa 30–60 minut.
-- [propozycja] Prowadzenie gracza: strzałka w wizjerze do następnego ujęcia, dźwięk z kierunku celu, zapalające się kinkiety, lalki zwrócone w stronę celu, ślady w noktowizji, przycisk podpowiedzi po ~2 min błądzenia.
+- [propozycja] Prowadzenie gracza: strzałka do następnego celu, dźwięk z kierunku celu, zapalające się kinkiety, lalki zwrócone w stronę celu, ślady w noktowizji na monitorze, przycisk podpowiedzi po ~2 min błądzenia.
 - [propozycja] Drzwi otwiera fabuła (zdarzenie, wołanie ekipy, wybór), a nie klucze.
 
 ## 2. Tło [ustalone]
@@ -63,7 +63,8 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - **Kamery pojawiają się po kolei:** ktoś mówi przez krótkofalówkę „kamera stoi”, a na monitorze zapala się kolejny obraz. Jedna osoba wraca do pokoju z setupem. Ostatnia prosi przez radio: „sprawdź, czy mnie widać”. Gracz widzi ją na ekranie.
 - **Pierwszy niepokój:** na obrazie delikatnie ruszają się drzwi albo drzwi szafy. Ekipa racjonalizuje: „przeciąg, stary hotel”. Zwykła, ludzka rozmowa.
 - **Postać 3 (wierzący) boi się najbardziej**, bo nie chciał tu iść. Inna osoba go uspokaja („to przeciąg”).
-- [otwarte] Obraz kamer: zwykły, z lampkami czy w noktowizji.
+- **[ustalone, 22.12.2026] Obraz kamer:** K1 (hol) w kolorze, K2, K3 i K4 w zielonej noktowizji.
+- **[ustalone, 22.12.2026] Gracz nie ma kamery w ręku:** bez REC, noktowizji, wizjera i nagrywania ujęć. Rzeczy ogląda się z bliska.
 
 ### [propozycja] Rozstawienie 4 kamer
 - **[ustalone wstępnie] Pokój z setupem (baza): pokój za recepcją** albo inny oczywisty pokój przy wejściu. [otwarte] Czy recepcja jest otwarta, czy zamknięta.
@@ -74,7 +75,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - **K2: drzwi spalonej sali balowej** z taśmą policyjną. „Rana” hotelu.
 - **K3: korytarz piętra 1** z pokojami dzieci z wycieczki (galeria nad salą).
 - **K4: zejście do piwnicy / kotłownia** (ewentualnie korytarz piętra 2). Zapowiedź finału.
-- Obraz: hol lekko oświetlony (księżyc, latarki ekipy) w normalnym kolorze; pozostałe w **noktowizji**, bo to tanie i straszne (w zielonym obrazie świecą oczy lalek). Kamery z lat 90. naprawdę miały tryb nocny.
+- Obraz [ustalone]: hol lekko oświetlony (księżyc, latarki ekipy) w normalnym kolorze; pozostałe w **noktowizji**, bo to tanie i straszne (w zielonym obrazie świecą oczy lalek). Kamery z lat 90. naprawdę miały tryb nocny.
 - Jeśli skład nie ma postaci 3, wątek strachu przy pierwszej kamerze przejmuje najbardziej lękliwa osoba z wybranych.
 
 ### [propozycja] Rozbudowa: 2 kierunki do dyskusji
@@ -174,7 +175,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Przed odwróceniem: cisza w sali przerwana jednym dźwiękiem (pisk gumy balonu albo dziecięcy chichot), który gracz słyszy z tyłu.
 - Lalki przy stole mają przed sobą talerze z zastygłym, zakurzonym jedzeniem i jedno puste krzesło z kartką imienną. [otwarte] Czyje to imię (dziecka z ekipy? bohatera?).
 - Za drugim spojrzeniem na salę jedna z lalek tańczących na parkiecie ma głowę zwróconą w stronę gracza.
-- Na kamerze ręcznej/w NV balon jest widoczny, a chłopca na scenie przez sekundę nie ma.
+- Na kamerze (gdyby któraś patrzyła na salę) balon jest widoczny, a chłopca na scenie przez sekundę nie ma.
 
 ## 5. Hotel [ustalone: wg propozycji]
 - Hol w centrum z **głównymi schodami i windą** widocznymi z każdego piętra (otwarta klatka z galeriami).

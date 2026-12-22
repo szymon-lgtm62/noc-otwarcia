@@ -21,27 +21,8 @@
       position: fixed; inset: 0; width: 100%; height: 100%;
       image-rendering: pixelated; touch-action: none; display: block;
     }
-    /* Camcorder viewfinder (VHS look itself is a shader in render.js) */
-    #cam { position: fixed; inset: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; color: #e8e8e0; font: bold 15px/1.2 monospace; text-shadow: 1px 1px 0 #000a; }
-    #cam .c { position: absolute; width: 26px; height: 20px; border: 2px solid #e8e8e0aa; }
-    #cam .tl { left: 0; top: 0; border-right: 0; border-bottom: 0; } #cam .tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
-    #cam .bl { left: 0; bottom: 0; border-right: 0; border-top: 0; } #cam .br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-    #cam-rec { position: absolute; left: 34px; top: 4px; opacity: .35; }
-    #cam-rec::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #e02020; vertical-align: -1px; }
-    #cam-rec.on { opacity: 1; animation: blink 1s steps(2) infinite; }
-    #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
-    #cam-date { position: absolute; left: 34px; bottom: 4px; }
-    #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
-    #cam-msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    #msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
     @keyframes blink { 50% { opacity: 0; } }
-    /* Touch buttons: right side, clear of the edge and the notch */
-    #buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(54px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }
-    #buttons button { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff5; background: #0006; color: #ddd; font: bold 13px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    #buttons #btn-cam { font-size: 26px; }
-    #buttons button.on { border-color: #e44c; color: #f66; }
-    #buttons #btn-nv.on { border-color: #6f6c; color: #8f8; }
-    #buttons[hidden], #buttons button[hidden] { display: none; }
-    @media (pointer: fine) { #buttons { display: none; } }
     /* Start screen: VCR on-screen display */
     #menu { position: fixed; inset: 0; z-index: 8; background: #000; color: #e6e6e6; font: bold 18px/1.4 monospace; display: flex; align-items: center; justify-content: center; text-align: center; text-shadow: 2px 2px 0 #222; }
     #menu[hidden] { display: none; }
@@ -54,7 +35,7 @@
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
-    /* scene choices: right half (the left thumb walks), left of the camera buttons, above the subtitles */
+    /* scene choices: right half (the left thumb walks), left of the guide arrow, above the subtitles */
     #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(140px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
     #choices button { pointer-events: auto; }
     #choices kbd { display: none; font: 12px monospace; color: #e8c070; }
@@ -80,9 +61,6 @@
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
     body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
-    /* viewfinder: target brackets that fill up while a shot is being recorded */
-    #cam-focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; margin: -24px -32px; border: 2px dashed #e8e8e0aa; }
-    #cam-focus::after { content: ""; position: absolute; left: 0; bottom: -8px; height: 3px; width: calc(var(--p, 0) * 100%); background: #e02020; }
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
     #task { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 420px); width: max-content; z-index: 3;
       padding: 5px 12px; box-sizing: border-box; background: #0008; border: 1px solid #e8c07040; border-radius: 4px; color: #ece6d0; font: 14px/1.3 monospace; text-align: center; text-shadow: 1px 1px 0 #000; pointer-events: none; }
@@ -145,10 +123,7 @@
   </style>
 </head>
 <body>
-  <div id="cam" hidden><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
-    <div id="cam-focus" hidden></div><div id="cam-rec">REC</div><div id="cam-nv" hidden>NV</div><div id="cam-tc"></div><div id="cam-date"></div></div>
-  <div id="cam-msg"></div>
-  <div id="buttons" hidden><button id="btn-cam" aria-label="Kamera">🎥</button><button id="btn-rec" hidden>REC</button><button id="btn-nv" hidden>NV</button></div>
+  <div id="msg"></div>
   <div id="walkie" hidden><i></i></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
   <div id="task" hidden></div>

@@ -71,7 +71,7 @@ export function createRenderer(camera) {
 
   return {
     renderer,
-    vhs: uniforms, // strength, disturbance, nv, gamma: set from the game
+    vhs: uniforms, // strength, disturbance, gamma: set from the game; nv: for the monitor (v0.9 part 2) and debug pictures
     // build every shader now, also those of rooms not seen yet: no hitch when the gates open
     warm(scene) { renderer.setRenderTarget(target); renderer.compile(scene, camera); renderer.setRenderTarget(null); },
     render(scene, t) {
