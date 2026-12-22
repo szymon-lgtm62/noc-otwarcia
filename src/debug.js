@@ -190,7 +190,7 @@ export function createDebug(game) {
     get shots() { return { ...game.shots.done }; },
     shotTargets: () => Object.fromEntries(game.shots.list.filter((s) => s.at && s.at()).map((s) => [s.id, { x: s.at().x, z: s.at().z, y: s.y }])),
     get shotList() { return game.shots.list.map((s) => s.id); },
-    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking }; },
+    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
     reach: () => game.radio.reach(),
     // pick the radio up and listen to the waiting message (tests, soak)

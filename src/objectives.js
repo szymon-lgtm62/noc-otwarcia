@@ -26,7 +26,10 @@ export function createObjectives({ camera, player, audio, hud, shots, events }) 
     return Math.atan2(dx * c - dz * s, -dx * s - dz * c);
   }
 
+  const halfView = () => Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect); // half the horizontal field of view
+
   const api = {
+    inView: (at) => Math.abs(angleTo(at)) < halfView() + 0.15, // on screen, or just off its edge
     get current() { const t = current(); return t && { id: t.id, text: t.text, at: t.at }; },
     get scaring() { return events.scaring || player.looking; },
     set(id, at, sound) { scene = { id, at, sound }; },
@@ -60,8 +63,7 @@ export function createObjectives({ camera, player, audio, hud, shots, events }) 
         else if ((since += dt) > T.hintAfter) help.hidden = false;
         if (t.sound && d > G.soundFar && (soundT -= dt) <= 0) { soundT = G.soundEvery; SOUNDS[t.sound](audio, t.at); }
         a = angleTo(t.at);
-        const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect); // half the horizontal field of view
-        show = d > G.near && Math.abs(a) > half * G.inView && !api.scaring;
+        show = d > G.near && Math.abs(a) > halfView() * G.inView && !api.scaring;
       }
       // the arrow sits on the left or right edge: higher for targets in front, lower for ones behind you
       const deg = Math.round((a * 180) / Math.PI), side = deg >= 0 ? 1 : -1;

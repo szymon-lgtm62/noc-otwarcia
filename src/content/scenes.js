@@ -21,7 +21,8 @@
 //   { set: { flag: value } }                set a flag
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
 // Triggers (all given parts must be true): enter: 'room', near: 'spot' + distance (m), flag: { … }, after: 'scene id',
-// hand: 'spot' + label (the scene starts from ✋). sets: { … } = flags set when the scene ends. place = a label only.
+// hand: 'spot' + label (the scene starts from ✋), delay: seconds after the flags are set, unseen: 'spot' (only while the
+// player cannot see that spot: use it when someone appears there with walk … from). sets: { … } = flags set when the scene ends. place = a label only.
 // Check after editing: npm run check (says which text, name, spot or scene is missing).
 
 // Radio messages (walkie-talkie, GDD 6.3): id → who speaks (role: baza, piwnica, pietro), in order.
@@ -50,7 +51,7 @@ export const RADIO = {
   footsteps: { lines: [['pietro', 'steps']] },
   cut2339: { lines: [['pietro', 'room214']], important: true }, // cut off by 23:40 mid-word
   after2340: { lines: [['baza', 'how']] },
-  midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']] },
+  midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']], important: true }, // together with wrapUp: both speak by themselves, in this order
   wrapUp: { lines: [['baza', 'wrap']], important: true }, // the end of Act I waits for it
   idle1: { lines: [['piwnica', 'sober']] },
   idle2: { lines: [['baza', 'daylight']] },
@@ -107,7 +108,7 @@ export const SCENES = [
   },
   // ---------- v0.7 demo: Tomek comes down (only if told to over the radio after the entrance: pietro_down) ----------
   {
-    id: 'demo_meet', place: 'Hol', trigger: { flag: { pietro_down: true }, enter: 'Hol' },
+    id: 'demo_meet', place: 'Hol', trigger: { flag: { pietro_down: true }, enter: 'Hol', delay: 20, unseen: 'stairs' }, // he needs a moment, and never pops up in view
     steps: [
       { walk: 'pietro', from: 'stairs', to: 'bell' },
       { say: 'pietro', line: 'down', radio: true },

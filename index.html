@@ -32,7 +32,7 @@
     #cam-tc { position: absolute; right: 34px; top: 52px; } /* below the top buttons */
     #cam-date { position: absolute; left: 34px; bottom: 4px; }
     #cam-nv { position: absolute; left: 34px; top: 24px; color: #8f8; }
-    #cam-msg { position: fixed; left: 0; right: 0; top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    #cam-msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
     @keyframes blink { 50% { opacity: 0; } }
     /* Touch buttons: right side, clear of the edge and the notch */
     #buttons { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(54px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 12px; }

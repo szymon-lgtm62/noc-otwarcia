@@ -8,12 +8,14 @@ import { RADIO } from './content/scenes.js';
 //         → in hand (📻 / R): drawing at the bottom, "▶ Posłuchaj" and, if it wants an answer, "🎙 Odpowiedz"
 //         → talking (subtitle "📻 Name: text") → answers → back on the belt after T.radio.lowerAfter s
 //   important messages pick the radio up by themselves. While it is in hand, the next lines of the talk follow at once.
-// During a scene its own lines go first; other messages wait (without a signal) until it ends.
+// During a scene its own lines go first; other messages wait (without a signal) until it ends, except what the
+// player asked for on the radio (listen again, the reply to an answer).
+// A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
 export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = () => false, onReply = () => {} }) {
   const base = import.meta.env?.BASE_URL ?? '/';
   let voices = new Set(), queue = [], current = null, last = null, mutedFor = 0, later = [];
-  let held = false, flowing = false, ask = null, replies = null, signalT = 0, lowerT = 0, signals = 0, shown = null, look = '';
+  let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '';
   const played = new Set();
   fetch(base + 'assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((ids) => { voices = new Set(ids); }).catch(() => {});
 
@@ -24,8 +26,11 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     if (out.length && m.replies) out[out.length - 1].replies = m.replies.map((o) => ({ ...o, beat: id }));
     return out;
   }
-  // the next line allowed to play: during a scene only the scene's own
-  const next = () => (queue[0] && (!sceneOn() || queue[0].scene) ? queue[0] : null);
+  // the next line allowed to play: during a scene only the scene's own and what the player asked for
+  const next = () => (sceneOn() ? queue.find((m) => m.scene || m.asked) : queue[0]) || null;
+  const asking = () => ask === 'after' || ask === 'replies'; // the player is choosing: nobody talks over it
+  const question = () => open[open.length - 1]; // the newest line still waiting for an answer
+  const keep = (m) => { if (m?.replies) open = [...open.filter((q) => q.beat !== m.beat), m]; };
   const name = (m) => `${m.radio ? '📻 ' : ''}${PL.names[m.who] || m.who}`;
 
   function start(m) {
@@ -49,20 +54,24 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     if (c.radio) audio.radioCrackle(0.2);
     stop();
     if (c.radio) last = c;
-    if (c.replies) { replies = c.replies; ask = 'after'; }
+    keep(c);
+    if (c.replies && held) ask = 'after';
     lowerT = c.replies ? T.radio.putAway : T.radio.lowerAfter;
     c.done?.();
   }
-  function lower() { held = flowing = false; ask = replies = null; }
+  function lower() { held = flowing = false; ask = null; }
   function pickUp() { held = true; flowing = false; lowerT = T.radio.putAway; }
+
+  // the line of this message that wants an answer (if any is still to come)
+  const answerable = (m) => m?.beat && queue.find((x) => x.beat === m.beat && x.replies);
 
   // the buttons the radio shows right now (null: none)
   function options() {
     if (!held) return null;
-    if (ask === 'listen') return [PL.radio.listen, ...(RADIO[next()?.beat]?.replies ? [PL.radio.answer] : [])];
+    if (ask === 'listen') return [PL.radio.listen, ...(answerable(next()) ? [PL.radio.answer] : [])];
     if (ask === 'after') return [PL.radio.listen, PL.radio.answer];
     if (ask === 'replay') return [PL.radio.listen];
-    if (ask === 'replies') return replies.map((o) => PL.radio[o.beat]?.[o.text] ?? o.text);
+    if (ask === 'replies') return question().replies.map((o) => PL.radio[o.beat]?.[o.text] ?? o.text);
     return null;
   }
   function render() {
@@ -76,6 +85,8 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
   const api = {
     get busy() { return !!current || queue.length > 0; },
     get talking() { return !!current; },
+    // a talk that a new scene must not cut into: someone speaks, the player is answering, or more lines follow at once
+    get engaged() { return !!current || (held && (asking() || (flowing && queue.length > 0))) || queue.some((m) => m.important && !m.scene); },
     get held() { return held; },
     get owns() { return !!shown; }, // the choice buttons belong to the radio
     get state() { return current ? 'talking' : held ? 'held' : next()?.radio ? 'signal' : 'quiet'; },
@@ -90,8 +101,11 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
       if (played.has(id) && !force) return false;
       played.add(id);
       const m = messages(id);
-      if (now) { if (current && !current.scene) stop(); m.forEach((x) => (x.important = true)); queue.unshift(...m); }
-      else queue.push(...m);
+      if (now) { if (current && !current.scene) { keep(current); stop(); } m.forEach((x) => (x.important = true)); queue.unshift(...m); }
+      else { // an important message does not wait behind ones nobody has picked up (but lets the talk going on finish)
+        const i = m[0]?.important ? queue.findIndex((x) => !x.scene && !x.important && !x.asked && x.beat !== current?.beat) : -1;
+        queue.splice(i < 0 ? queue.length : i, 0, ...m);
+      }
       return true;
     },
     // a message after a delay in game time (pauses with the game, forgotten on rewind)
@@ -105,7 +119,7 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     reach() {
       if (held) { lower(); render(); return true; }
       pickUp();
-      ask = next()?.radio ? 'listen' : last ? 'replay' : null;
+      ask = next()?.radio ? 'listen' : question() ? 'after' : last ? 'replay' : null;
       if (!ask) lowerT = T.radio.lowerAfter;
       render();
       return true;
@@ -115,18 +129,19 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
       if (!o || i >= o.length) return false;
       lowerT = T.radio.putAway;
       if (ask === 'replies') {
-        const r = replies[i];
+        const r = open.pop().replies[i];
+        if (current?.beat === r.beat) current.replies = null; // answered while it was being repeated: do not ask again
         onReply(r.set || {});
-        queue.unshift(...lines(r.beat, r.then || []));
-        ask = replies = null;
+        queue.unshift(...lines(r.beat, r.then || [], { asked: true, again: true }));
+        ask = null;
         flowing = true;
         lowerT = T.radio.lowerAfter;
       } else if (i === 1) { // answer (before listening: the message is skipped)
-        if (ask === 'listen') { const b = next().beat; const ms = messages(b); replies = ms[ms.length - 1].replies; queue = queue.filter((m) => m.beat !== b || m.scene); }
+        if (ask === 'listen') { const q = answerable(next()); keep(q); queue = queue.filter((m) => m.beat !== q.beat || m.scene); }
         ask = 'replies';
       } else { // listen (again)
-        if (ask !== 'listen') queue.unshift({ ...last, scene: false, done: null, replies: ask === 'after' ? replies : null });
-        ask = replies = null;
+        if (ask !== 'listen') queue.unshift({ ...(ask === 'after' ? question() : { ...last, replies: null }), scene: false, done: null, asked: true, again: true });
+        ask = null;
         flowing = true;
       }
       render();
@@ -134,19 +149,23 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     },
     // The radio goes dead (cuts the current message, nothing for `seconds`); a cut scene line is said again afterwards
     silence(seconds) {
-      if (current) { if (current.scene) queue.unshift({ ...current }); stop(); hud.subtitle('', 0); }
+      if (current) { if (current.scene) queue.unshift({ ...current }); keep(current); stop(); hud.subtitle('', 0); }
       mutedFor = seconds;
     },
-    // Saving: messages heard, and the ones still waiting (a scene starts again after loading, its lines with it)
+    // Saving: messages heard, the ones still waiting and the questions without an answer (a scene starts again
+    // after loading, its lines with it). again = said before (a repeat or a reply): not a waiting message
     save() {
-      const waiting = [...new Set([current, ...queue].filter((m) => m && !m.scene).map((m) => m.beat))];
-      return { played: [...played], waiting };
+      const left = [current, ...queue].filter((m) => m && !m.scene), beats = (list) => [...new Set(list.map((m) => m.beat))];
+      const waiting = beats(left.filter((m) => !m.again));
+      return { played: [...played], waiting, open: beats([...open, ...left.filter((m) => m.again && m.replies)]).filter((b) => !waiting.includes(b)) };
     },
     load(d) {
       const o = Array.isArray(d) ? { played: d, waiting: [] } : d || {};
       played.clear(); (o.played || []).forEach((b) => played.add(b));
-      queue = []; later = []; last = null; mutedFor = 0; stop(); lower();
+      queue = []; later = []; open = []; last = null; mutedFor = 0; stop(); lower();
       (o.waiting || []).forEach((b) => queue.push(...messages(b)));
+      // an open question signals again: only its last line, waiting on the belt
+      (o.open || []).forEach((b) => queue.push(...messages(b).slice(-1).map((m) => ({ ...m, important: false, again: true }))));
       hud.subtitle('');
       render();
     },
@@ -156,7 +175,7 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
       if (mutedFor > 0) mutedFor -= dt;
       else if (current) { if ((current.t += dt) >= current.length) end(); }
       else {
-        const m = next(), waitsForAnswer = ask === 'after' || ask === 'replies';
+        const m = next(), waitsForAnswer = asking();
         if (m && !m.radio) start(m); // face to face
         else if (m && m.important && !waitsForAnswer) { if (!held) pickUp(); ask = null; start(m); }
         else if (m && held && flowing && !waitsForAnswer) { ask = null; start(m); } // the talk goes on
@@ -164,7 +183,7 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
         else if (m) { // a message waits on the belt
           if ((signalT -= dt) <= 0) { signalT = T.radio.signalEvery; signals++; audio.radioCrackle(0.25); audio.beep(2, 1700); }
         }
-        if (held && !current && !(sceneOn() && flowing) && (lowerT -= dt) <= 0) lower(); // back on the belt (stays up through a scene's talk)
+        if (held && !current && !(sceneOn() && flowing && !asking()) && (lowerT -= dt) <= 0) lower(); // back on the belt (stays up through a scene's talk)
         if (!m) signalT = 0; // the next message signals at once
       }
       render();

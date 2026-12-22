@@ -61,7 +61,7 @@ const events = createEvents({
 shots = createShots({ level, camera, camcorder, events, audio, hud });
 const objectives = createObjectives({ camera, player, audio, hud, shots, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(player.state, at), checkpoint: () => autosave() });
 shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
@@ -79,8 +79,8 @@ function restore(d) {
   camcorder.load(d.cam);
   shots.load(d.shots);
   scenes.load(d.scenes); // before events: events may set a scene flag while loading
+  radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
-  radio.load(d.radio);
   objectives.load(d.tasks);
   crew.load(d.crew);
   level.load(d.level);
@@ -252,7 +252,7 @@ function update(dt, inp) {
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
-  scenes.update();
+  scenes.update(dt);
   shots.update(dt);
   objectives.update(dt);
   crew.update(dt);

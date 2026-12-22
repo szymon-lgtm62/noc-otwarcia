@@ -6,8 +6,9 @@ import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
-// Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button.
-// Scenes start when nobody talks. Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
+// Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button; delay = seconds
+// after its flags are set, unseen = only while the player cannot see a spot (someone appears there).
+// Scenes start when no talk is going on (radio.engaged). Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
 // Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
 export const SOUNDS = {
   music: (audio, p) => audio.music({ ...p, y: 1.6 }, 8),
@@ -16,16 +17,16 @@ export const SOUNDS = {
   knock: (audio, p) => audio.knock({ ...p, y: 1.2 }),
 };
 
-export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, checkpoint }) {
+export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, hand = null, offer = null, shown = null;
-  const done = new Set(), flags = {};
+  const done = new Set(), flags = {}, waited = {};
   const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
   const spot = (at) => (at === 'player' ? player.state : SPOTS[at]);
   const dist = (at) => Math.hypot(SPOTS[at].x - player.state.x, SPOTS[at].z - player.state.z);
   const fires = (t) => {
     const p = player.state;
-    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after));
+    return (!t.enter || zoneOf(p.x, p.z) === t.enter) && (!t.near || dist(t.near) < (t.distance ?? 5)) && (!t.flag || matches(t.flag)) && (!t.after || done.has(t.after)) && !(t.unseen && sees(SPOTS[t.unseen]));
   };
   // ✋ shows only close to its spot and when you face it (±45°)
   const reach = (h) => {
@@ -74,7 +75,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     Object.assign(flags, current.sets);
     done.add(current.id);
     current = choice = hand = shown = null;
-    hud.choices(null);
+    if (!radio.owns) hud.choices(null); // the radio may be showing its own buttons
     if (next) start(next);
   }
   function start(id) {
@@ -107,6 +108,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);
+      for (const k in waited) delete waited[k];
       done.clear();
       d.done.forEach((id) => done.add(id));
       current = choice = hand = offer = shown = null;
@@ -116,15 +118,16 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     },
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
     useHand() { const o = offer; offer = null; o?.go(); return !!o; },
-    update() {
-      if (!current && !radio.talking) { // a message waiting on the belt does not hold scenes back
-        if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && fires(s.trigger)); if (s) queue.push(s.id); }
+    update(dt = 0) {
+      for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
+      if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
+        if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
       }
       if (radio.owns) { offer = null; shown = undefined; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
-        const s = !radio.talking && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
+        const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
       const label = offer?.label || null;

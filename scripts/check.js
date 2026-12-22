@@ -23,8 +23,9 @@ import { createPlayer } from '../src/player.js';
     const t = sc.trigger || {};
     for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
+    if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -437,6 +438,7 @@ await shot(phone, 'phone-17-entrance-closed', 21.5, 29.2, 21.5, 32);
 {
   await phone.evaluate(() => {
     const G = window.__game;
+    G.drain(); // the first talk of the crew after the entrance: a scene never starts in the middle of it
     G.teleport(21.5, 21, 0);
     G.startScene('hear');
     for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
@@ -715,6 +717,94 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
   await phone.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.pause(false); });
   ok(held && b.w >= 48 && b.half && b.right <= 844 && b.top >= 0, `radio: the 📻 button (${Math.round(b.w)} px, right half) works while the other thumb holds the joystick`);
 }
+// ---------- v0.7 review: talks, answers and scenes at the same time (own night) ----------
+{
+  const rv = await open('phone-radio-review', 844, 390, true);
+  await startGame(rv, true);
+  const r = await rv.evaluate(() => {
+    const G = window.__game, out = {};
+    const until = (cond, s = 60) => { for (let i = 0; i < s * 10 && !cond(); i++) G.tick(0.1); return !!cond(); };
+    const labels = () => (document.getElementById('choices').hidden ? [] : [...document.querySelectorAll('#choices button')].map((b) => b.textContent));
+    G.pause(true);
+    const night = G.snapshot(); // nothing has happened yet
+    // the entrance scene saved half way: after loading the crew still speaks up (and asks)
+    G.teleport(G.level.start.x, G.level.start.z, 0); G.tick(1.5, { moveY: 1 });
+    G.tick(5);
+    out.running = G.flags.entrance;
+    const half = G.snapshot(); G.restoreSnapshot(half);
+    out.entranceTalk = until(() => G.radio.ask === 'after', 60);
+    // the ballroom doors scene does not cut into that talk
+    G.restoreSnapshot(half);
+    G.teleport(21.5, 19, 0);
+    const order = [];
+    for (let i = 0; i < 700 && G.radio.ask !== 'after'; i++) { G.tick(0.1); const c = G.radio.current; if (c && order[order.length - 1] !== c.id) order.push(c.id); }
+    out.order = order;
+    // Tomek takes a while, and does not appear in front of your eyes
+    G.action('choose1'); G.action('choose0');
+    G.teleport(25.5, 24, Math.atan2(10, 6.5)); // the hall, facing the stairs
+    const facing = () => G.teleport(25.5, 24, Math.atan2(10, 6.5));
+    let t = 0; for (; t < 300 && G.scene !== 'demo_meet'; t++) { facing(); if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); G.tick(0.1); }
+    out.watched = G.scenesDone.includes('demo_meet') || G.scene === 'demo_meet';
+    G.teleport(25.5, 24, Math.atan2(10, 6.5) + Math.PI);
+    out.turned = until(() => G.scene === 'demo_meet', 10);
+    // a question open while a scene with a radio line starts: answering must not lock the game
+    G.restoreSnapshot(night); G.setFlag('entrance', false);
+    const heard = () => { G.say('bell', true); G.tick(0.2); G.pickUp(); until(() => G.radio.ask === 'after', 30); };
+    heard();
+    G.startScene('hear'); G.tick(3);
+    out.openInScene = labels().length;
+    G.action('choose1'); G.action('choose0');
+    let reply = false;
+    out.unlocked = until(() => { reply ||= G.radio.current?.id === 'bell_calm'; if (G.choice) G.choose(0); if (G.radio.state === 'signal') G.pickUp(); return G.scenesDone.includes('hear_yes') && !G.scene && !G.radio.talking; }, 90);
+    out.reply = reply;
+    // no answer in time: the question stays, reaching brings "Odpowiedz" back, also after a save
+    G.restoreSnapshot(night);
+    heard(); G.tick(20);
+    const belt = G.radio.held;
+    G.reach(); G.tick(0.1);
+    out.kept = { belt, labels: labels().length };
+    const s = G.snapshot(); G.restoreSnapshot(s); G.tick(0.3);
+    out.afterLoad = { state: G.radio.state, queue: G.radio.queue };
+    G.pickUp(); until(() => G.radio.ask === 'after', 30); G.action('choose1'); G.action('choose1'); G.tick(0.1);
+    out.answered = G.sceneFlags.bell_lie;
+    until(() => !G.radio.busy, 20); G.tick(5);
+    G.reach(); G.tick(0.1); out.closed = labels().length; G.reach();
+    // answering, then saving during the reply: the message is not repeated
+    G.restoreSnapshot(night);
+    heard(); G.action('choose1'); G.action('choose0'); G.tick(0.3);
+    const d = G.snapshot(); G.restoreSnapshot(d); G.tick(0.3);
+    out.noRepeat = { state: G.radio.state, queue: G.radio.queue };
+    // an important message does not wait behind one nobody picked up
+    G.restoreSnapshot(night);
+    G.say('footsteps', true); G.tick(1); G.say('midnight', true); G.say('wrapUp', true); G.tick(0.3);
+    out.important = []; for (let i = 0; i < 400 && G.radio.current?.id !== 'footsteps_steps' && out.important.length < 3; i++) { const c = G.radio.current?.id; if (c && !out.important.includes(c)) out.important.push(c); G.tick(0.1); }
+    // answering while the question is being repeated closes it for good
+    G.restoreSnapshot(night);
+    heard(); G.action('choose0'); G.tick(0.3); G.reach(); G.reach(); G.action('choose1'); G.action('choose0');
+    until(() => !G.radio.busy, 30);
+    out.once = { ask: G.radio.ask, open: G.snapshot().radio.open.length };
+    // a face-to-face scene ending under the radio's buttons leaves them on the screen
+    G.restoreSnapshot(night);
+    heard();
+    G.startScene('demo_end');
+    until(() => !G.scene, 30); G.tick(0.1);
+    out.buttons = { ask: G.radio.ask, labels: labels().length };
+    G.pause(false);
+    return out;
+  });
+  ok(r.running === 'running' && r.entranceTalk, 'radio: a night saved during the entrance scene still gets the crew talk and its question');
+  ok(r.order.join() === 'afterEntrance_stuck,afterEntrance_window,afterEntrance_hello', `radio: a scene does not cut into the crew's first talk (${r.order})`);
+  ok(!r.watched && r.turned, `demo: Tomek appears only when you do not look at the stairs (watching ${r.watched}, turned away ${r.turned})`);
+  ok(r.openInScene === 2 && r.unlocked && r.reply, `radio: answering while a scene waits with a radio line does not lock the game (scene ends ${r.unlocked}, reply ${r.reply})`);
+  ok(!r.kept.belt && r.kept.labels === 2 && r.answered === false && r.closed === 1, `radio: a question without an answer stays open until answered (${JSON.stringify(r.kept)}, then ${r.closed} button)`);
+  ok(r.afterLoad.state === 'signal' && r.afterLoad.queue.join() === 'bell_bell', `radio: the open question signals again after loading (${JSON.stringify(r.afterLoad)})`);
+  ok(r.noRepeat.state === 'quiet' && !r.noRepeat.queue.length, `radio: a save during the reply does not repeat the message (${JSON.stringify(r.noRepeat)})`);
+  ok(r.once.ask === null && r.once.open === 0, `radio: a question answered during its repeat does not open again (${JSON.stringify(r.once)})`);
+  ok(r.important.join() === 'midnight_ten,midnight_midnight,wrapUp_wrap', `radio: an important message goes before one nobody picked up (${r.important})`);
+  ok(r.buttons.ask === 'after' && r.buttons.labels === 2, `radio: a scene that ends leaves the radio's answer buttons (${JSON.stringify(r.buttons)})`);
+  ok(!rv.errors.length, `radio review: no console errors${rv.errors.length ? ' ' + rv.errors : ''}`);
+  await rv.context().close();
+}
 // ---------- v0.7: tasks and guidance ----------
 {
   // the arrow points at the target from several places on the ground floor (±15°), on the side it is on
@@ -964,8 +1054,8 @@ await shot(phone, 'phone-22-hall-doll', 20.5, 22.0, 19.5, 19.5);
     until(() => G.radio.ask === 'after', 60); // the entrance, then Ewa, Magda, Tomek over the radio
     G.action('choose1'); G.action('choose0'); // 🎙 Odpowiedz → "Zejdź do holu"
     until(() => !G.radio.busy, 30); if (G.radio.held) G.reach();
-    walkTo([[21.5, 27], [21.5, 23.5]]); // into the hall: Tomek comes down the stairs
-    const met = until(() => G.scene === 'demo_meet', 5);
+    walkTo([[21.5, 27], [21.5, 23.5], [25.5, 23.5]]); // into the hall, looking away from the stairs: Tomek comes down
+    const met = until(() => G.scene === 'demo_meet', 30);
     listen(); until(() => G.task?.id === 'demo_reception', 20);
     G.teleport(16, 24, Math.PI / 2); G.tick(0.1); // looking away from the reception: the arrow shows the way
     const meet = { met, task: G.task?.text, arrow: !!G.task?.arrow, tomek: tom().visible };
@@ -1147,7 +1237,7 @@ await shot(phone, 'phone-13-debug-panel', 21.5, 23.5, 21.5, 16);
   await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
   const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
   await phone.tap('#debug [data-tab="tools"]');
-  ok(/start: v0\.6\.1 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+  ok(/start: v0\.7 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
   ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
   ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
 }

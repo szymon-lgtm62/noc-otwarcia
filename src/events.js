@@ -49,7 +49,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
         audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
       }],
       [E.silenceAt, () => audio.silence(E.silenceLength)],
-      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); ui.checkpoint(); radio.say('afterEntrance'); }],
+      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); radio.say('afterEntrance'); ui.checkpoint(); }] /* the save must already hold the message */,
     ];
   }
 
