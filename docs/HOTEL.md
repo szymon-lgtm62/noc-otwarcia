@@ -61,7 +61,7 @@ Wysokości podłóg: piwnica −3,5 m; parter 0; piętro 1 +3,5; piętro 2 i str
 | **Sala balowa** (19 × 18 m, 7 m wysokości) | patrz niżej; wrota szerokie na 5 m | 14–16 |
 | Jadalnia z barem | jedno pomieszczenie, okna z kratami | 12 |
 | Kuchnia | połączona z zapleczem, drzwi dostaw na łańcuchu | 12 |
-| Szatnia | kurtki dzieci na wieszakach, tuż obok wrót | (klimat) |
+| Szatnia | kurtki dzieci na wieszakach, tuż obok wrót [ustalone] | (klimat) |
 | Winda | naprzeciw szatni, drzwi na każdym piętrze | 22 |
 | Klatka służbowa | na lewo od holu: **lewy bieg w górę, prawy w dół**, szyb w środku | 6, 23–26 |
 
@@ -78,7 +78,7 @@ Stany wrót scena po scenie: `SCENY.md`, rozdział „Wrota sali balowej”.
 ### Piętro 1 (butelkowa zieleń)
 | Pomieszczenie | Co tam jest | Sceny |
 |---|---|---|
-| Pokoje dzieci **101, 102, 103** [ustalone] | po 6–7 łóżek (razem 20 dzieci = 20 lalek), plecaki, puste pokrowce | 5, 18, 19 |
+| Pokoje dzieci **101, 102, 103** [ustalone] | po 6–7 łóżek (razem 20 dzieci = 20 lalek), plecaki i puste worki po kostiumach [ustalone] | 5, 18, 19 |
 | **104** | pokój wychowawczyni | 18 |
 | Korytarz | na zachodnim końcu okno z drabiną pożarową, zawsze zamknięte | 5, 17, 18 |
 | Klatka | szyb na tym poziomie przykryty deskami | 24–26 |

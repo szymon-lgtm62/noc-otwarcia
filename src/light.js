@@ -16,8 +16,16 @@ const LIGHTS = [
   { at: [31.5, 3.2, 1.5], r: 4.5, c: GREEN, k: 'exit', i: 1, box: [25, 0, 38, 3.1] }, // behind the curtain
   { at: [31.5, 2.6, 1.4], r: 15, c: GREEN, k: 'exit', i: 0.55, to: [31.5, 0.4, 9], cos: 0.97, box: [25, 3, 38, 19] }, // through the gap, along the axis
   { at: [31.5, 5.6, 10], r: 13, c: DUST, k: 'ballroom', i: 0.5 },       // ballroom: just enough to tell the curtain and the dolls from the dark
+  { at: [31.5, 3.8, 15], r: 8, c: DUST, k: 'ballroom', i: 0.8 },         // …the middle of the floor: the nearest dancers stand out, the walls do not
+  { at: [31.5, 6.7, 8], r: 20, c: DUST, k: 'boy', i: 11, to: [31.5, 1.7, 5.3], cos: 0.95, box: [25, 3, 38, 19] }, // moon through a hole burnt in the roof: the boy with the balloon
   { at: [46.6, 1.3, 39.6], r: 5, c: GREEN, k: 'screen', i: 0.5 },       // the computer in the base
-  { at: [7, 10, 33], r: 9, c: MOON, k: 'moon', i: 0.16 },               // attic: cracks in the roof
+  ...[[4, 28.2], [11, 28.2], [4, 39.2]].map(([x, z]) => ({ at: [x, 6.2, z], r: 7, c: DUST, k: 'rooms', i: 0.5 })), // the children's rooms: beds and backpacks beside the beam
+  { at: [7.5, -0.6, 30.5], r: 12, c: DUST, k: 'cellar', i: 0.6 },       // cellar: where the walls end and the ways out are
+  { at: [17.5, -0.6, 33.8], r: 7, c: DUST, k: 'cellar', i: 0.5 },
+  { at: [7.5, -0.6, 38.5], r: 8, c: DUST, k: 'cellar', i: 0.6 },
+  ...[[8, 20], [8, 12.5], [16, 11.8], [31.5, 11.5]].map(([x, z]) => ({ at: [x, -0.6, z], r: x > 25 ? 11 : 8, c: DUST, k: 'cellar', i: 0.4 })), // tunnel, bunker
+  { at: [7, 10, 33], r: 13, c: MOON, k: 'attic', i: 1.3 },              // attic: cracks in the roof
+  { at: [9.5, 10.2, 33.5], r: 20, c: MOON, k: 'attic', i: 3, to: [9.5, 7, 33.5], cos: 0.9 }, // …a patch of moon on the boards ahead of the door
   { at: [18, 9.8, 30], r: 7, c: MOON, k: 'moon', i: 0.14 },             // top of the service stairs
 ];
 // The moonlit strip on the floor along the axis, front door → gates: brighter towards the gates, soft at the sides
@@ -32,6 +40,7 @@ export function createBaker(map) {
   }
   for (const l of lights) {
     l.rgb = new THREE.Color(l.c).multiplyScalar(l.i * T.baked[l.k]).toArray();
+    l.max = Math.max(...l.rgb);
     if (l.to) { const d = l.to.map((v, i) => v - l.at[i]), n = Math.hypot(...d); l.dir = d.map((v) => v / n); }
   }
   const moon = new THREE.Color(MOON).multiplyScalar(T.baked.strip).toArray();
@@ -46,6 +55,7 @@ export function createBaker(map) {
       if (facing <= 0) continue;
       let k = facing * (1 - d / l.r) ** 2;
       if (l.dir) { const c = -(dx * l.dir[0] + dy * l.dir[1] + dz * l.dir[2]) / d; if (c < l.cos) continue; k *= (c - l.cos) / (1 - l.cos); }
+      if (k * l.max < 0.004) continue; // too weak to see: spare the start of the game the look through the walls
       a.x = x + nx * 0.2; a.y = y + ny * 0.2; a.z = z + nz * 0.2;
       const key = (Math.round(a.x * 5) * 512 + Math.round(a.z * 5)) * 512 + Math.round((a.y + 4) * 5); // neighbours share their corners
       let s = l.seen.get(key);

@@ -29,4 +29,15 @@ export const VIEWS = [
   { name: '35-paper', from: [31.5, 1.65, 23.6], to: [31.8, 0.5, 19.5], fov: 62, stand: [31.5, 23.6], f: 1, look: 'paper' },
   { name: '36-doll', from: [31.5, 1.65, 31], to: [31.2, 1.4, 19], fov: 62, stand: [31.5, 31], f: 1, look: 'doll', open: true },
   { name: '37-lift', from: [37.5, 1.65, 22.5], to: [41, 1.5, 21.3], fov: 70, stand: [37.5, 22.5], f: 1 },
+  // brightness (v0.8 part 4): what a player sees standing there, straight ahead, with the game's own field of view
+  { name: '40-threshold', from: [31.5, 1.6, 19.4], to: [31.5, 1.6, 5], fov: 62, stand: [31.5, 19.4], f: 1, open: true },
+  { name: '41-ballroom-middle', from: [31.5, 1.6, 12.5], to: [31.5, 1.7, 5], fov: 62, stand: [31.5, 12.5], f: 1, open: true },
+  { name: '42-ballroom-side', from: [27.5, 1.6, 17.5], to: [36, 1.5, 9], fov: 62, stand: [27.5, 17.5], f: 1, open: true },
+  { name: '43-room102', from: [11.5, 5.1, 30.5], to: [10.5, 4.3, 24], fov: 62, stand: [11.5, 30.5], f: 2 },
+  { name: '44-room103', from: [4.5, 5.1, 35.6], to: [3.5, 4.3, 42], fov: 62, stand: [4.5, 35.6], f: 2 },
+  { name: '45-cellar-landing', from: [19.5, -1.9, 34], to: [12, -2.1, 33.5], fov: 62, stand: [19.5, 34], f: 0 },
+  { name: '46-cellar-store', from: [12.8, -1.9, 33.5], to: [3, -2.1, 28], fov: 62, stand: [12.8, 33.5], f: 0 },
+  { name: '47-boiler-door', from: [7.5, -1.9, 32], to: [7.5, -2, 40], fov: 62, stand: [7.5, 32], f: 0 },
+  { name: '48-attic-landing', from: [19.5, 8.6, 34], to: [10, 8.4, 34], fov: 62, stand: [19.5, 34], f: 4 },
+  { name: '49-attic-back', from: [4, 8.6, 40], to: [9, 8.4, 28], fov: 62, stand: [4, 40], f: 4 },
 ];

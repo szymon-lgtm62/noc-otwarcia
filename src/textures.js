@@ -765,9 +765,9 @@ const PROPS = {
 // Things that shine in the dark: colour map and light map are painted by the same function
 const LIT = {
   exit(g, w, h, r, glow) { // the emergency exit sign, still on its battery
-    g.fillStyle = glow ? '#1c8a48' : '#0c2a18';
+    g.fillStyle = glow ? '#0e4a26' : '#0c2a18';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = glow ? '#b8ffcc' : '#8ab89a';
+    g.fillStyle = glow ? '#6cc088' : '#8ab89a';
     g.save(); g.translate(5, h * 0.72); g.scale(1, 2.6); g.font = 'bold 15px sans-serif'; g.fillText(PL.signs.exit, 0, 0, w - 10); g.restore();
   },
   terminal(g, w, h, r, glow) { // the computer in the base: green letters

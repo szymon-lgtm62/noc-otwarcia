@@ -204,15 +204,15 @@ export function buildProps(map, F, part) {
           const along = at(x + 1, z) === 'e' && at(x - 1, z) !== 'e' ? 'x' : at(x, z + 1) === 'e' && at(x, z - 1) !== 'e' && at(x - 1, z) !== 'e' && at(x + 1, z) !== 'e' ? 'z' : null;
           if (!along) break;
           const wall = (a, b) => WALLS.includes(at(a, b)), head = along === 'x' ? (wall(x - 1, z) ? 1 : -1) : (wall(x, z - 1) ? 1 : -1); // which way the feet point
-          const kids = f === 2, w2 = kids ? 0.78 : 0.96, blanket = pickOf(r, kids ? ['#6a3a34', '#3f5a70', '#7a6a3a', '#4e6a48', '#70506a'] : ['#5a2a68', '#4a2458']);
+          const kids = f === 2, w2 = kids ? 0.78 : 0.96, blanket = pickOf(r, kids ? ['#b05c50', '#6088ac', '#b89c55', '#76a06c', '#a878a0'] : ['#5a2a68', '#4a2458']);
           const parts = [
             box(1.8, 0.16, w2, F.sheet, { y: 0.42 }), box(1.25, 0.06, w2 + 0.06, F.sheet, { x: 0.28, y: 0.51 }, blanket), box(0.4, 0.1, w2 - 0.2, F.sheet, { x: -0.65, y: 0.54, rz: 0.1 }, 1.2),
             ...[[-0.93, 0.95], [0.93, 0.7]].flatMap(([a, hh]) => [box(0.04, 0.05, w2, F.iron, { x: a, y: hh }, 1.6), ...[-0.5, -0.17, 0.17, 0.5].map((b) => box(0.03, hh, 0.03, F.iron, { x: a, y: hh / 2, z: b * (w2 - 0.04) }, 1.6))]),
           ];
           if (kids) {
-            const pack = pickOf(r, ['#7a2f2a', '#2f4a7a', '#7a6a2a', '#3a6a3a']);
+            const pack = pickOf(r, ['#d84c40', '#4c7cd0', '#d8b444', '#58b458']);
             parts.push(box(0.24, 0.36, 0.3, F.sheet, { x: 0.5 + r() * 0.3, y: 0.18, z: 0.75, ry: r() * 2 }, pack), box(0.08, 0.2, 0.24, F.sheet, { x: -0.55, y: 0.1, z: 0.8, ry: 0.4 }, pack));
-            parts.push(box(0.05, 1.15, 0.5, F.sheet, { x: -0.96, y: 1.45, z: 0.95 }, '#3a3836'), box(0.06, 0.03, 0.3, F.iron, { x: -0.95, y: 2.06, z: 0.95 })); // the bag the costume came in, empty
+            parts.push(box(0.05, 1.15, 0.5, F.sheet, { x: -0.96, y: 1.45, z: 0.95 }, '#6c6862'), box(0.06, 0.03, 0.3, F.iron, { x: -0.95, y: 2.06, z: 0.95 })); // the bag the costume came in, empty
           }
           const g = merge(parts);
           if (along === 'x') { if (head < 0) g.scale(-1, 1, 1); flip(g, head < 0); g.translate(x + 1, 0, cz); } else { if (head < 0) g.scale(-1, 1, 1); flip(g, head < 0); g.rotateY(-Math.PI / 2); g.translate(cx, 0, z + 1); }

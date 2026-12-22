@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.8 cz. 4: poprawki i scalenie)
+
+**[ustalone] Kurtki dzieci w szatni oraz plecaki i puste worki po kostiumach w pokojach 101–103 zostają** (decyzja Szymona). Jak cofnąć: litery `H` i `e` na mapach.
+
+**Scalenie i wdrożenie v0.8 bez wcześniejszego testu na telefonie** (zgoda Szymona): sprawdzi po wdrożeniu. Jak cofnąć: `git revert -m 1` na scaleniu v0.8, strona wraca do v0.7.
+
+**Jaśniej tylko w sali, pokojach 101–103, piwnicy i na strychu.** Doszło światło policzone przy starcie (nic nie kosztuje w trakcie gry), a koce i plecaki mają jaśniejsze kolory. Latarka, mgła i reszta hotelu są bez zmian. Jak cofnąć: `boy`, `rooms`, `cellar`, `attic` w `T.baked` (`src/tuning.js`; 0 = jak przedtem).
+
+**Chłopiec i balon są rysowani bez mgły, balon jest trochę większy, a zielone wyjście ciemniejsze.** Dlaczego: z progu (14 m) mgła zabierała im ponad połowę koloru i zieleń wygrywała. Jak cofnąć: `fog: false` przy balonie w `src/dolls.js`, `exit` w `T.baked`, znak `exit` w `src/textures.js`.
+
 ## 22.12.2026 (v0.8 cz. 3: wygląd)
 
 **Światło nieruchome (księżyc, zielone wyjście, monitor w bazie) jest policzone raz przy starcie i zapisane w ścianach.** Dlaczego: prawdziwe światła kosztują telefon w każdej klatce, a to nie kosztuje nic; start gry wydłuża się o ułamek sekundy. Jak cofnąć: `T.baked` w `src/tuning.js` (0 = bez tego światła), lista świateł w `src/light.js`.
@@ -16,7 +26,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Lalki to nadal zastępniki:** te same sylwetki, tylko w różnych odcieniach i w miejscach z planu: 9 przy stole (jedno krzesło puste), 10 na parkiecie, chłopiec z czerwonym balonem na scenie. Modele i stroje są w v0.10. Jak cofnąć: `POSES` w `src/dolls.js`.
 
-**Znaki na ścianach w apartamencie 203 pominięte.** Dlaczego: należą do scen Aktu II (v0.12), a ich wygląd nie jest ustalony. Kurtki w szatni, plecaki i puste worki po kostiumach w pokojach są dopisane [propozycja]. Jak cofnąć: litery `H` i `e` na mapach.
+**Znaki na ścianach w apartamencie 203 pominięte.** Dlaczego: należą do scen Aktu II (v0.12), a ich wygląd nie jest ustalony. Kurtki w szatni, plecaki i puste worki po kostiumach w pokojach są dopisane [ustalone, decyzja Szymona z 22.12.2026]. Jak cofnąć: litery `H` i `e` na mapach.
 
 **Plakat „Cyrk Nocy” usunięty z gry**, litera `P` to teraz portret. Dlaczego: to stara fabuła. Jak cofnąć: historia gita.
 

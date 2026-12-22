@@ -58,16 +58,16 @@ export function createDolls({ level }) {
     group.add(im);
     return im;
   };
-  const byKind = [true, false].map((seated) => list.filter((d) => d.seated === seated));
+  const boy = list.find((d) => d.tile.x === 31 && d.tile.z === 5);
+  const byKind = [true, false].map((seated) => list.filter((d) => d.seated === seated && d !== boy));
   const [, standing] = byKind.map((dolls, i) => dolls.length && add(dolls, model(!i), level.groups.ballroom)); // drawn (or not) together with the ballroom
 
-  // the boy on the stage holds a red balloon
-  const boy = list.find((d) => d.tile.x === 31 && d.tile.z === 5);
+  // the boy on the stage holds a red balloon; no fog on them: they are the first thing to be seen from the gates, 14 m away
   const red = boy && mergeGeometries([
-    part(new THREE.SphereGeometry(0.2, 12, 9).scale(1, 1.2, 1), 0xb01414, [0.12, 1.95, -0.05]), part(new THREE.ConeGeometry(0.04, 0.05, 6), 0xb01414, [0.12, 1.7, -0.05]),
-    part(new THREE.CylinderGeometry(0.004, 0.004, 1.18, 3), 0xb0a898, [0.21, 0.5, 0], [0.12, 1.68, -0.05]),
+    part(new THREE.SphereGeometry(0.24, 12, 9).scale(1, 1.2, 1), 0xb01414, [0.12, 2, -0.05]), part(new THREE.ConeGeometry(0.04, 0.05, 6), 0xb01414, [0.12, 1.7, -0.05]),
+    part(new THREE.CylinderGeometry(0.004, 0.004, 1.18, 3), 0x6a645a, [0.21, 0.5, 0], [0.12, 1.68, -0.05]),
   ]).applyMatrix4(at(boy));
-  if (boy) level.groups.ballroom.add(new THREE.Mesh(level.bake.geometry(red, [0.08, 0.08, 0.08]), mat)); // it can just be made out in the dark
+  if (boy) level.groups.ballroom.add(new THREE.Mesh(mergeGeometries([level.bake.geometry(red, [0.9, 0.9, 0.9]), level.bake.geometry(model(false).applyMatrix4(at(boy)))]), withBaked(new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }))));
 
   // one of the dancers leaves the ballroom for the hall
   const gone = list.find((d) => d.tile.x === 29 && d.tile.z === 15), i = byKind[1].indexOf(gone), home = { ...gone };

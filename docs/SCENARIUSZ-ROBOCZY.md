@@ -179,7 +179,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 ## 5. Hotel [ustalone: wg propozycji]
 - Hol w centrum z **głównymi schodami i windą** widocznymi z każdego piętra (otwarta klatka z galeriami).
 - **Parter** (czerwień i złoto): hol, recepcja, jadalnia, kuchnia, **spalona sala balowa** (czerń, sadza, taśma policyjna).
-- **Piętro 1** (zieleń): pokoje dzieci z wycieczki (łóżka, plecaki, kostiumy), pokój wychowawczyni, galeria nad spaloną salą.
+- **Piętro 1** (zieleń): pokoje dzieci z wycieczki (łóżka, [ustalone] plecaki i puste worki po kostiumach), pokój wychowawczyni, galeria nad spaloną salą.
 - **Piętro 2** (fiolet i ciemne drewno): apartamenty, ślady okultystów, znaki widoczne w noktowizji.
 - **Piwnica:** kotłownia (tu zaczął się pożar?), szafa, tunel i bunkier.
 - Pętle zamiast ślepych zaułków, 6–8 zapamiętywalnych pomieszczeń na piętro, winda jako scena (staje między piętrami), miejsce na przyszłe wątki (strych, zamknięte skrzydło).

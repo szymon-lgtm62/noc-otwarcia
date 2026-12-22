@@ -305,7 +305,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 ### 18 · Pokoje dzieci
 `id: kids_rooms` · [propozycja na bazie ustaleń]
 - **Miejsce [ustalone]:** piętro 1, pokoje dzieci 101, 102, 103 (po 6–7 łóżek: razem 20 dzieci = 20 lalek), pokój wychowawczyni 104.
-- **Obraz:** plecaki, łóżka, **puste pokrowce po kostiumach na wieszakach** (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
+- **Obraz:** łóżka, **plecaki i puste worki po kostiumach** [ustalone] (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
 - **Mówią:** postać 2 (jeśli jest) widzi dziecko na końcu korytarza; nikt inny go nie widzi („Znowu coś brałaś?”).
 - **Wybory:** *„Wierzę ci”* / *„Uspokój się”* (`believed_2`).
 - **Kamery:** K3 pokazuje ten korytarz z daleka; {BAZA} przez radio: „Widzę was. Tylko was”.
