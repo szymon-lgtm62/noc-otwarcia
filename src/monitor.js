@@ -10,7 +10,7 @@ import { night } from './clock.js';
 //   monitor_on: true   the program runs (scene 3)
 //   k2_attic: true     camera 2 stands in the attic (scene 23)
 //   k1 … k4            'live', 'snow' (hardly visible), 'dead' (went dark); nothing = no signal
-// Each camera is drawn once a second, one at a time, and only while the player is in the base.
+// Each camera is drawn once a second, one at a time, and only while the player is in the base and has the monitor in view.
 // The four pictures are on the screen in the room; sitting down in front of it (✋) shows them on the whole phone: tap a field to
 // enlarge it, tap again for all four. The hotel is not drawn meanwhile, but the night goes on: radio, scenes and pause work.
 // ◀◀ held rewinds the whole monitor, let go it plays from there. Nothing is filmed: what was different then is in the clips that
@@ -50,13 +50,14 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
   const wall = new THREE.WebGLRenderTarget(M.width * 2, M.height * 2, { depthBuffer: false }); // the four pictures
   const eye = new THREE.PerspectiveCamera(60, M.width / M.height, 0.05, 40), shots = [0, 0, 0, 0];
-  let turn = 0, wait = 0, fresh = 4; // fresh = pictures to draw at once, one a frame (you have just come in)
+  let turn = 0, wait = 0, fresh = 0, looked = false; // fresh = pictures to draw at once, one a frame (you have just sat down); looked = the screen in the room was drawn in the last frame
 
   // ---------- the screens in the room, and the big one in front of the player (one more scene with nothing else in it) ----------
   const shared = { map: { value: wall.texture }, state: { value: new THREE.Vector4() }, time: { value: 0 }, tape: { value: 0 } };
   const picture = (w = 1, h = 1) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SCREEN, uniforms: { ...shared, field: { value: new THREE.Vector4(0, 0, 1, 1) } } }));
   const { monitor: big, terminal: small } = level.screens, hang = (mesh, s) => { mesh.position.set(s.x, s.y, s.z); mesh.rotation.y = Math.PI; level.groups[GROUND].add(mesh); return mesh; };
   const tube = hang(picture(big.w, big.h), big), cell = level.terminal, letters = new THREE.PlaneGeometry(small.w, small.h), uv = letters.attributes.uv;
+  tube.onBeforeRender = () => (looked = true);
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? cell.u1 : cell.u0, uv.getY(i) ? cell.v1 : cell.v0);
   const green = hang(new THREE.Mesh(letters, new THREE.MeshBasicMaterial({ map: level.floorMaps[1], fog: false })), small);
   const room = new THREE.Scene(), view = new THREE.OrthographicCamera(0, 1, 0, -1, -1, 1), sheet = picture();
@@ -137,11 +138,11 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   }
   // Put the hotel as it was in front of this camera (only its looks: nothing really moves)
   function rewound(cam) {
-    const c = CAMS[cam], who = {}, doll = past(cam, 'doll');
+    const c = CAMS[cam], f = c.on ?? c.f, who = {}, doll = past(cam, 'doll');
     const place = (p) => { // someone at a spot: turned the way they walk, or to the camera
       if (!p?.v.length) return null;
       const [x, z] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
-      return { x, z, f: c.f, y: FLOORS[c.f].y, yaw: Math.atan2(-dx, -dz) };
+      return { x, z, f, y: FLOORS[f].y, yaw: Math.atan2(-dx, -dz) };
     };
     for (const role in T.crew.people) {
       const p = past(cam, role), real = crew.list.find((q) => q.role === role);
@@ -245,6 +246,12 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       }
       if (sitting) captions();
     },
+    // while the game loads, under the menu: every camera and the frame with its buttons drawn once, so that sitting down is smooth
+    warm() {
+      FIELDS.forEach((_, i) => shoot(i, 0));
+      el.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.hidden = !sitting; }));
+    },
     // once a frame, before the game's own picture: at most one camera
     draw(t) {
       shared.time.value = (t / 1000) % 1000;
@@ -254,7 +261,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         sheet.position.set(r.left + r.width / 2, -r.top - r.height / 2, 0); sheet.scale.set(r.width, r.height, 1);
         sheet.material.uniforms.field.value.set(one < 0 ? 0 : (one % 2) / 2, one < 0 || one > 1 ? 0 : 0.5, one < 0 ? 1 : 0.5, one < 0 ? 1 : 0.5);
       }
-      if (!flags.monitor_on || !inBase()) { fresh = 4; return; }
+      const watched = sitting || looked;
+      looked = false;
+      if (!flags.monitor_on || !watched || !inBase()) return;
       if (fresh) fresh--; else if (wait < M.every / 4) return;
       wait %= M.every / 4;
       const i = wind && one >= 0 ? one : turn++ % 4; // winding: only the enlarged one, four times as often

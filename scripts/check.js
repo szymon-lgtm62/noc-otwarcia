@@ -545,6 +545,23 @@ suite('monitor', async () => {
   ok(tape.real.every(Boolean) && tape.stays.every(Boolean) && tape.now === 0 && tape.stood === 0, 'the gates in the hotel stay open all the time; ▶▶ ends at "now", getting up too');
   ok(!tape.seenEarly && tape.seen && [tape.back, tape.lead].every((s) => Math.abs(s - T.monitor.lead) < 0.2) && tape.stop > T.monitor.back, `◀◀ stops ${T.monitor.lead} s before what happened, also a long time after (${tape.back.toFixed(1)} s, ${tape.lead.toFixed(1)} s before it, ${tape.stop.toFixed(0)} s back); watched to the end = seen`);
   ok(Math.abs(tape.room101[0] - 0.518) < 0.01 && tape.room101[1] === 0.35, 'the door of room 101 stays ajar in the hotel after the tape');
+  // a doll put on the tape by a clip can be seen on every camera, on the floor in front of it (scenes 20 and 27 will need it)
+  const doll = await m.evaluate(async () => {
+    const G = window.__game, out = {}, diff = (a, b) => { let n = 0; for (let i = 1; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 45) n++; return n; };
+    G.sit();
+    for (const [i, x, z] of [[0, 30.5, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
+      G.clips.test = { cam: 'k' + (i + 1), seconds: 40, doll: [[0], [20, x, z]] };
+      G.record('test'); G.tick(41);
+      G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0); G.tick(8);
+      const empty = (await window.__pics())[i]; const again = (await window.__pics())[i]; G.tick(14);
+      const with1 = (await window.__pics())[i];
+      out['k' + (i + 1)] = [diff(empty, again), diff(empty, with1)];
+      G.wind(1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0);
+      window.__dolls = window.__dolls || []; const c = document.createElement('canvas'); c.width = 160; c.height = 120; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(with1), 160, 120), 0, 0); window.__dolls.push(c.toDataURL());
+    }
+    delete G.clips.test; G.stand(); return out;
+  });
+  ok(Object.values(doll).every(([noise, seen]) => seen > noise + 25), `a doll of a clip shows on each of the four cameras (pixels changed without / with it: ${JSON.stringify(doll)})`);
   // ✋ comes back after the buttons of a choice or of the radio took its place
   const again = await m.evaluate(() => {
     const G = window.__game, c = document.getElementById('choices'), up = () => !c.hidden && !!c.querySelector('[data-hand]');

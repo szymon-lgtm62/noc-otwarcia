@@ -301,6 +301,8 @@ game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
 warm(scene);
+monitor.warm();
+render(monitor.room, 0, monitor.view); // the monitor's pictures and its screen, really drawn once: otherwise the first look at it stops the game for 0.1–0.25 s
 renderer.setAnimationLoop((t) => {
   const dt = limiter(t, game.fpsCap);
   if (dt === null) return; // too early: skip this screen refresh

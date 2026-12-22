@@ -186,6 +186,31 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 3. Kto mówi: `ty`, `boss`, `baza`, `pietro`, `piwnica` (imiona w `PL.names`). Nowy punkt na mapie (dla ✋, dźwięku albo „patrz na”) dopisz do `SPOTS` (x = kolumna, z = wiersz mapy, plus 0,5; `f` = piętro, bez niego parter).
 4. Uruchom `npm run check`: pierwsza linia powie, czego brakuje (tekstu, imienia, punktu, sceny). W grze z `?debug` scenę odpalisz od razu przyciskiem „▶ Scena”.
 
+## Jak dodać własne nagranie
+Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.
+
+1. W `src/content/cameras.js` dopisz do `CLIPS` jedną linię. Przykład: pusty hol, a po 6 sekundach stoi w nim lalka:
+```js
+hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 30.5, 32.5]] },
+```
+   - `cam`: kamera (`k1` hol, `k2` wrota, `k3` piętro 1, `k4` piwnica), `seconds`: ile trwa.
+   - `doll` i ekipa (`baza`, `piwnica`, `pietro`): `[sekunda, kolumna mapy, wiersz mapy]`; samo `[sekunda]` = nikogo nie ma. Między dwoma miejscami postać idzie.
+   - drzwi (`gates`, `room101`): `[sekunda, otwarcie]`, od 0 (zamknięte) do 1 (na oścież), np. `gates: [[0, 0], [3, 0], [9, 1]]`.
+2. W `src/content/scenes.js` połóż je na taśmę w chwili, gdy to się zaczyna:
+```js
+{
+  id: 'doll_tape', place: 'Baza', trigger: { after: 'gates_seen', enter: 'Baza' },
+  steps: [
+    { clip: 'hall_doll' },
+    { wait: 12 },
+    { task: 'rewind', at: 'monitor' },
+  ],
+},
+{ id: 'doll_tape_seen', place: 'Baza', trigger: { after: 'doll_tape', flag: { seen_hall_doll: true } }, steps: [{ done: 'rewind' }] },
+```
+   Flaga `seen_<nazwa klipu>` włącza się sama, gdy gracz obejrzy nagranie do końca. Zadanie `rewind` mówi o kamerze K2, więc do innej kamery dopisz własne w `tasks` w `src/content/pl.js`.
+3. Uruchom `npm run check`: pierwsza linia powie, jeśli nazwa klipu, miejsce albo tekst nie istnieje.
+
 ## Znane problemy
 - Wszystko sprawdzone tylko w emulacji (także dotyk dwoma palcami); ostateczny test na telefonie.
 - Kwestie scen nie mają jeszcze nagranego głosu (tylko szum radia); krok „akcja” (`do`), `repeat` i wyzwalacz `event` czekają na etap, który ich potrzebuje.

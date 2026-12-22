@@ -7,6 +7,7 @@ import { logEntries, perf, VERSION } from './log.js';
 import { pending, night } from './clock.js';
 import { forget } from './save.js';
 import { FIELDS, STATES } from './monitor.js';
+import { CLIPS } from './content/cameras.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
 // FPS (average and worst of the last 10 s), draw calls, GPU memory, floor picker with the map from above (tap = teleport) and
@@ -287,7 +288,7 @@ export function createDebug(game) {
     get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], 
       // everything a camera borrows for its picture: must be the same before and after
       world: JSON.stringify([[...'intensity distance angle penumbra decay'.split(' ').map((k) => player.light[k])], player.light.position, player.light.target.position, game.ambient.intensity, scene.fog?.density, this.visible(), Object.values(level.doors).map((d) => [d.angle, d.leaves[0].mesh.rotation.y]), level.gatesSeen, game.crew.drawn(), game.dolls.drawn()]) }; },
-    sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip),
+    sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip), clips: CLIPS,
     // the picture of camera i as it is in the big texture: { w, h, data } (RGBA, the bottom row first)
     monitorPicture(i) { const { width: w, height: h } = T.monitor, data = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(game.monitor.wall, (i % 2) * w, i < 2 ? h : 0, w, h, data); return { w, h, data }; },
     audioSpots: () => game.audio.spots(),

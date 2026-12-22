@@ -65,9 +65,11 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 
 ### 6.4 Setup i monitor 4 kamer [ustalone]
 - Kamery są **tylko statyczne**: rozstawia je ekipa w scenie 2–4 (K1 hol, K2 drzwi sali balowej, K3 korytarz piętra 1 na klatkę, K4 róg piwnicy; `HOTEL.md`). Nikt nie nosi kamery w ręku.
-- **Setup** w bazie (pokój za recepcją): proste czynności: włącz komputer, uruchom program, stuknij.
-- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Obraz odświeżany ok. 1 kl./s (szarpany jak monitoring i tani dla telefonu). **[ustalone]** K1 w kolorze, K2, K3 i K4 w zielonej noktowizji. Budowa: `ETAP-MONITOR.md`.
-- **Przewijanie:** ◀ cofa nagranie (na telefonie przycisk), ▶ wraca do „teraz”. Coś się dzieje, ktoś woła przez radio („widziałem coś, chodźcie szybko!”), idziemy do bazy i oglądamy. [propozycja] Technicznie przewija się zapisane „klipy” zdarzeń (`PLAN-PRZEBUDOWY.md`).
+- **Setup** w bazie (pokój za recepcją): „ręka” ✋ włącza komputer, uruchamia program i sadza gracza przed monitorem. „WSTAŃ” działa zawsze, radio i pauza też.
+- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Obraz odświeżany 1 kl./s (szarpany jak monitoring i tani dla telefonu), tylko gdy gracz jest w bazie i widzi monitor. **[ustalone]** K1 w kolorze, K2, K3 i K4 w zielonej noktowizji. Budowa: `ETAP-MONITOR.md`.
+- **Stany kamery:** brak sygnału, działa, śnieży, brak obrazu. K2 może stać na strychu (od sceny 23).
+- **Kamery nie kłamią:** na „teraz” jest zawsze to, co gracz zastanie na miejscu.
+- **Przewijanie:** przytrzymane ◀◀ cofa cały monitor i samo zatrzymuje się 3 s przed ostatnim zdarzeniem [propozycja]; po puszczeniu nagranie gra. ▶▶ przewija do przodu, „TERAZ” wraca na żywo. Coś się dzieje, ktoś woła przez radio („widziałem coś, chodźcie szybko!”), idziemy do bazy i oglądamy. Technicznie nic się nie nagrywa: scena kładzie na taśmę „klip”, krótką listę zmian w czasie (`src/content/cameras.js`; jak dodać własny: `STATUS.md`).
 - [propozycja] Coś przestawia kamery (obrócona do ściany, obrócona na lalkę), więc trzeba iść i je poprawić.
 
 ### 6.5 Prowadzenie gracza [ustalone: gracz zawsze wie, dokąd iść; środki: propozycja]
