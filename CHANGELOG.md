@@ -1,6 +1,6 @@
 # Changelog
 
-## [v0.9] w trakcie: Setup i monitor 4 kamer
+## [v0.9] 2026-12-22: Setup i monitor 4 kamer
 - Cz. 1 (2026-12-22), „plan i koniec kamery w ręku”:
   - Usunięta kamera gracza: REC, noktowizja, wizjer, nagrywanie ujęć, przyciski i klawisze C / N.
   - Zadania Aktu I: podejdź do rzeczy i popatrz na nią przez sekundę. Nowe teksty zadań i podpowiedzi, poprawione kwestie o filmowaniu.
@@ -11,6 +11,11 @@
   - Przewijanie ◀◀ / ▶▶ z krótkich klipów zamiast nagranego obrazu.
   - Sceny 3, 4, 5 i test sceny 13 w jednej drodze z zadaniami Aktu I. Wrota otwierają się dopiero w scenie 13. Ruchome drzwi pokoju 101. Tomek umie machać.
   - Poprawka: przycisk ✋ nie znika już po rozmowie przez radio albo wyborze.
+- Cz. 3 (2026-12-22), „sprawdzenie i scalenie”:
+  - Poprawki z niezależnego przeglądu: nieodebrane radio nie zatrzymuje gry, zadanie z komputerem nie znika, zegar nie przeskakuje 23:20, taśma jest prawdziwa po wczytaniu, stara kaseta z sali balowej nie zamyka w niej gracza.
+  - Płynne pierwsze wejście do bazy i siadanie; kamery rysują się tylko, gdy widać monitor.
+  - Lalka z klipu działa na każdej kamerze. Instrukcja „Jak dodać własne nagranie” w `STATUS.md`.
+  - Długi test: dodatkowe 5 minut przed monitorem.
 
 ## [v0.8] 2026-12-22: Nowy hotel
 - Cz. 1 (2026-12-22), tylko dokumenty: hotel w wariancie C z wielkimi wrotami sali na wprost wejścia, sceny dopasowane do nowego układu, plan zmian w kodzie (`docs/ETAP-HOTEL.md`). Gra bez zmian.

@@ -1,6 +1,44 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 i 2 zrobione na gałęzi `etap-v0.9`, wypchnięte, NIE scalone.** Na stronie jest nadal v0.8. Następny krok: **v0.9 cz. 3: niezależny przegląd kodu cz. 1 i 2, scalenie, tag, telefon** (`ETAP-MONITOR.md`). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 22.12.2026. **v0.9 gotowa i scalona do `main` (tag `v0.9`).** Następny krok: **v0.10 lalki** (`PLAN-PRZEBUDOWY.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.9 cz. 3 „Sprawdzenie i scalenie” (22.12.2026, tag `v0.9`)
+Scalone za zgodą Szymona bez wcześniejszego testu na telefonie.
+
+**Niezależny przegląd** (38 losowych przejść gry): bez blokad na zwykłej drodze. Poprawione:
+- Nieodebrana wiadomość ze scenki mogła zatrzymać Akt I. Teraz po 20 s mówi sama (`patience` w `T.radio`).
+- Zadanie „Włącz komputer” mogło zniknąć, gdy gracz późno zawołał Tomka na dół.
+- Godzina potrafiła przeskoczyć 23:20 i wrócić. Teraz czeka także w trakcie scen.
+- Kaseta wczytana po ruchu drzwi albo wrót nie fałszuje już taśmy.
+- Stara kaseta zapisana w sali balowej nie zamyka w niej gracza.
+- Na klawiaturze taśma nie przewija się już sama po pauzie.
+- Drobne: Ewa nie obiecuje kamery, która już stoi; naprawiona kamera nie skasuje taśmy; nieaktualne opisy.
+
+**Pomiar bazy z włączonym monitorem** (844×390, limit 30 klatek/s, komputer; „6×” = procesor spowolniony 6 razy, orientacyjnie słabszy telefon):
+
+| | Zwykła klatka | Klatka z kamerą |
+|---|---|---|
+| Wywołania rysowania, patrząc na monitor | 12 | 47 |
+| Wywołania rysowania, siedząc | 2 | 37 |
+| Czas procesora, siedząc (środkowy) | 0,6 ms (6×: ok. 3 ms) | 1,5 ms (6×: ok. 6–12 ms) |
+
+- **Najdłuższa klatka:** pierwsze wejście do bazy 162 → 11 ms pracy, pierwsze siadanie 117 → 34–52 ms. Przy 6× pierwsze siadanie to nadal jedno przycięcie ok. 0,2 s.
+- **Pamięć stoi:** 26 MB, 56 geometrii, 10 tekstur.
+- Kamery nie powodują przycięć częściej niż zwykły hol, więc ich obraz nie był upraszczany. Rysują się tylko, gdy gracz widzi monitor.
+
+**Testy:** `npm run check` 244 asercje, wszystkie przechodzą, najwięcej 51 wywołań rysowania. `npm run soak` przechodzi (20 minut gry i dodatkowe 5 minut przed monitorem, nic nie rośnie). Build 755 kB (gzip 211 kB).
+
+### Test na telefonie (5 kroków)
+1. „Nowa taśma”, idź za zadaniami do pokoju za recepcją. Stuknij ✋ przy małym komputerze (dwa razy), potem przy dużym monitorze. Czy cztery obrazy są czytelne bez powiększania?
+2. Patrz na kamery, aż Tomek pomacha na K3, i odpowiedz mu. Czy zauważasz, że drzwi obok niego same się uchylają?
+3. Spotkaj się z Tomkiem przy recepcji i wróć do monitora. Po „Drzwi od sali balowej są otwarte!” stuknij K2, przytrzymaj ◀◀ i puść, gdy taśma sama stanie. Czy wiadomo, co robić?
+4. Przy monitorze użyj radia i pauzy, powiększ każdą kamerę, trzymaj ◀◀ jednym palcem i stukaj drugim. Czy coś się zacina albo nakłada?
+5. Stuknij 3 razy w lewy górny róg i sprawdź FPS w bazie, patrząc na monitor i siedząc. Wczytaj też starą kasetę.
+
+### Znane problemy
+- Zielony ekran komputera świeci w bazie także, zanim go włączysz (poświata jest policzona na stałe).
+- Kto zapisze grę w środku sceny z monitorem, usłyszy ją po wczytaniu od początku.
+- Lalka na K1 (hol z góry) jest mała i zlewa się z szachownicą. Do rozwiązania w v0.10, przed sceną 20.
 
 ## v0.9 cz. 2 „Monitor, przewijanie i scenki” (22.12.2026, gałąź `etap-v0.9`)
 - **Monitor w bazie:** 4 kamery, każda odświeża się raz na sekundę, tylko gdy gracz jest w bazie. K1 w kolorze, K2–K4 w zielonej noktowizji, z podpisem, datą i godziną.
@@ -10,17 +48,6 @@ Ostatnia aktualizacja: 22.12.2026. **v0.9 cz. 1 i 2 zrobione na gałęzi `etap-v
 - **Panel debug:** Monitor, stany K1–K4, K2 na strych.
 - **Naprawione przy okazji:** przycisk ✋ potrafił zniknąć na dobre po rozmowie przez radio albo wyborze.
 - **Testy:** `npm run check` przechodzi, najwięcej 51 wywołań rysowania. Nowe zestawy: `monitor`, `monitor saves`; Akt I przechodzony samymi zadaniami.
-- **Nie zrobione:** niezależny przegląd kodu cz. 1 i 2 (przed scaleniem), test na prawdziwym telefonie.
-
-### Jak sprawdzić (po scaleniu)
-1. Idź za zadaniami do pokoju za recepcją i stuknij ✋ przy komputerze, potem przy monitorze. Czy cztery obrazy są czytelne bez powiększania?
-2. Zaczekaj, aż Tomek pomacha na K3, i odpowiedz mu. Czy zauważyłeś, że drzwi same się uchylają?
-3. Po „Drzwi od sali balowej są otwarte!” stuknij K2 i przytrzymaj ◀◀. Czy wiadomo, kiedy puścić?
-4. Czy gra nie przycina się, gdy stoisz w bazie i patrzysz na monitor?
-
-### Znane problemy
-- Zielony ekran komputera świeci w bazie także, zanim go włączysz (poświata jest policzona na stałe).
-- Kto zapisze grę w środku sceny z monitorem, usłyszy ją po wczytaniu od początku.
 
 ## v0.9 cz. 1 „Plan monitora i koniec kamery w ręku” (22.12.2026, gałąź `etap-v0.9`)
 - **Kamera z ręki usunięta w całości:** przyciski 🎥 REC NV, wizjer, klawisze C i N, dźwięki, teksty, liczby. Efekt VHS na obrazie zostaje taki sam. Noktowizja czeka w `render.js` na monitor.
@@ -189,9 +216,9 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 ## Jak dodać własne nagranie
 Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.
 
-1. W `src/content/cameras.js` dopisz do `CLIPS` jedną linię. Przykład: pusty hol, a po 6 sekundach stoi w nim lalka:
+1. W `src/content/cameras.js` dopisz do `CLIPS` jedną linię. Przykład: pusty korytarz, a po 6 sekundach stoi w nim lalka:
 ```js
-hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 34, 32.5]] },
+corridor_doll: { cam: 'k3', seconds: 12, doll: [[0], [6, 5.5, 33]] },
 ```
    - `cam`: kamera (`k1` hol, `k2` wrota, `k3` piętro 1, `k4` piwnica), `seconds`: ile trwa.
    - `doll` i ekipa (`baza`, `piwnica`, `pietro`): `[sekunda, kolumna mapy, wiersz mapy]`; samo `[sekunda]` = nikogo nie ma. Między dwoma miejscami postać idzie.
@@ -201,12 +228,12 @@ hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 34, 32.5]] },
 {
   id: 'doll_tape', place: 'Baza', trigger: { after: 'gates_seen', enter: 'Baza' },
   steps: [
-    { clip: 'hall_doll' },
+    { clip: 'corridor_doll' },
     { wait: 12 },
     { task: 'rewind', at: 'monitor' },
   ],
 },
-{ id: 'doll_tape_seen', place: 'Baza', trigger: { after: 'doll_tape', flag: { seen_hall_doll: true } }, steps: [{ done: 'rewind' }] },
+{ id: 'doll_tape_seen', place: 'Baza', trigger: { after: 'doll_tape', flag: { seen_corridor_doll: true } }, steps: [{ done: 'rewind' }] },
 ```
    Flaga `seen_<nazwa klipu>` włącza się sama, gdy gracz obejrzy nagranie do końca. Zadanie `rewind` mówi o kamerze K2, więc do innej kamery dopisz własne w `tasks` w `src/content/pl.js`.
 3. Uruchom `npm run check`: pierwsza linia powie, jeśli nazwa klipu, miejsce albo tekst nie istnieje.
@@ -219,8 +246,11 @@ hall_doll: { cam: 'k1', seconds: 12, doll: [[0], [6, 34, 32.5]] },
 - Lalki to zastępniki; treść to wciąż stara fabuła (oglądanie miejsc po kolei, 23:40).
 
 ## Do decyzji Szymona
+- **v0.9, cofanie:** taśma sama zatrzymuje się 3 s przed zdarzeniem. Zostawić (łatwiej, ★) czy gracz ma szukać sam (trudniej)?
+- **v0.9, spotkanie z Tomkiem przy recepcji** między drzwiami na K3 a wrotami to nasz dodatek [propozycja], żeby gracz wyszedł z bazy i wrócił. Zostawić (★) czy zastąpić innym zadaniem?
+- **v0.9, wiadomości ze scenek** po 20 s bez odebrania mówią same (★). Czy to za szybko?
 - **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 nowy hotel ✓ → **teraz: v0.9 setup i monitor 4 kamer (cz. 1 i 2 ✓, następna cz. 3: przegląd i scalenie)** → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 nowy hotel ✓ → v0.9 setup i monitor 4 kamer ✓ → **teraz: v0.10 lalki** → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

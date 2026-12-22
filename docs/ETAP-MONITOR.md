@@ -1,6 +1,6 @@
 # Etap v0.9 „Setup i monitor 4 kamer”: plan
 
-Stan: **cz. 1 i 2 wykonane 22.12.2026** (kamera z ręki usunięta; monitor, przewijanie i scenki 3, 4, 5 i 13). Zostaje cz. 3: przegląd, scalenie, telefon. Gałąź: `etap-v0.9`. Źródła: `SCENARIUSZ-ROBOCZY.md` 4a i 4d, `SCENY.md` 3, 4, 5, 13, 20, 27, 28, `HOTEL.md` rozdz. 3, `GDD.md` 6.4, `STRACH.md`, `hotel-projekt-C/widoki/06, 07, 08, 10`.
+Stan: **wykonany i scalony 22.12.2026 (tag `v0.9`)**. Zostaje test na telefonie. Pomiary i poprawki z przeglądu: `STATUS.md`. Gałąź: `etap-v0.9`. Źródła: `SCENARIUSZ-ROBOCZY.md` 4a i 4d, `SCENY.md` 3, 4, 5, 13, 20, 27, 28, `HOTEL.md` rozdz. 3, `GDD.md` 6.4, `STRACH.md`, `hotel-projekt-C/widoki/06, 07, 08, 10`.
 
 **Cel:** gracz siada w bazie przed monitorem, widzi 4 miejsca hotelu naraz, powiększa jedno i cofa nagranie, żeby zobaczyć, co się stało, gdy nie patrzył.
 
@@ -14,7 +14,7 @@ Reszta tego planu to [propozycja].
 |---|---|---|
 | **1 ✓** | plan, decyzje, kamera z ręki usunięta, „podejdź i popatrz” | Akt I da się przejść, `npm run check` przechodzi |
 | **2 ✓** | obraz z 4 kamer, ekran w bazie, siadanie, powiększenie, stany kamer, przewijanie, scenki 3, 4, 5 i test 13 (Szymon połączył to w jedną część) | monitor czytelny na 844×390, obraz zmienia się raz na sekundę, mniej niż 100 wywołań rysowania |
-| **3** | niezależny przegląd, scalenie, tag `v0.9`, test na telefonie | przegląd bez blokad, strona pokazuje v0.9 |
+| **3 ✓** | niezależny przegląd, scalenie, tag `v0.9`, test na telefonie | przegląd bez blokad, strona pokazuje v0.9 |
 
 **Poza zakresem:** rozdzielanie kamer między ekipę i pełne sceny 2–6 (v0.11), 13 (v0.12), 20, 27 i 28 (dalej); prawdziwe lalki (v0.10); znaki okultystów na kamerze (scena 21, [otwarte]).
 
@@ -40,7 +40,7 @@ Miejsca z `HOTEL.md` rozdz. 3. Kadry sprawdzone w grze 22.12.2026 (`node scripts
 ### Jak powstaje obraz
 1. **Jedna mała tekstura 320×240** z czterema polami 160×120. Jedna tekstura = ekran w bazie to jedno wywołanie rysowania.
 2. **Co 0,25 s rysuje się jedna kamera**, więc każda odświeża się raz na sekundę i nigdy dwie w tej samej klatce.
-3. **Tylko gdy ktoś patrzy:** gracz jest w bazie albo siedzi przed monitorem. Poza bazą monitor nic nie kosztuje.
+3. **Tylko gdy ktoś patrzy:** gracz jest w bazie i ma monitor w kadrze albo przed nim siedzi. Poza bazą monitor nic nie kosztuje.
 4. Kolejność dla jednej kamery: pokaż piętra widoczne z jej miejsca (`level.show`) → ustaw światło kamery → narysuj scenę → przepuść przez istniejący shader VHS z `nv` 0 albo 1 → przywróć światło. Piętra gracza przywraca główna pętla, bo sama woła `level.show` przed rysowaniem.
 5. **Światło:** latarka gracza to jedyna lampa w grze i nie zatrzymują jej ściany. Na czas rysowania kamery:
    - K2–K4: lampa staje przy kamerze (jak promiennik podczerwieni), otoczenie × `dark` tej kamery (`src/content/cameras.js`);

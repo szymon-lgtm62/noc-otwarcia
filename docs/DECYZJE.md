@@ -2,6 +2,14 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.9 cz. 3: sprawdzenie i scalenie)
+
+**Scalenie i wdrożenie v0.9 bez wcześniejszego testu na telefonie** (zgoda Szymona). Jak cofnąć: `git revert -m 1` na scaleniu v0.9, strona wraca do v0.8.
+
+**Wiadomość ze scenki, której nikt nie odbierze przez 20 s, mówi sama** [propozycja]. Dlaczego: scenka czekała na odebranie bez końca i zatrzymywała Akt I. Zwykłe wiadomości dalej czekają na pasku. Jak cofnąć: `patience` w `T.radio` (`src/tuning.js`).
+
+**Kamery rysują się tylko, gdy gracz widzi monitor.** Dlaczego: przedtem telefon rysował je też za plecami gracza. Jak cofnąć: `looked` w `src/monitor.js`.
+
 ## 22.12.2026 (v0.9 cz. 2: monitor, przewijanie, scenki)
 
 **Stan monitora to zwykłe flagi scen** (`k1: 'live'`, `k2_attic: true`), bez osobnych kroków i wyzwalaczy z planu. Dlaczego: mniej kodu, zapis działa sam. Jak cofnąć: nie ma potrzeby.

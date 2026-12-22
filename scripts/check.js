@@ -594,22 +594,23 @@ suite('monitor', async () => {
   ok(Math.abs(tape.room101[0] - 0.518) < 0.01 && tape.room101[1] === 0.35, 'the door of room 101 stays ajar in the hotel after the tape');
   // a doll put on the tape by a clip can be seen on every camera, on the floor in front of it (scenes 20 and 27 will need it)
   const doll = await m.evaluate(async () => {
-    const G = window.__game, out = {}, diff = (a, b) => { let n = 0; for (let i = 1; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 45) n++; return n; };
+    const G = window.__game, out = {}, diff = (p, a, b) => { let n = 0; for (let i = 1; i < p.length; i += 4) if (Math.abs(p[i] - a[i]) > 35 && Math.abs(p[i] - b[i]) > 35) n++; return n; }; // unlike both empty pictures: torn lines shake the edges, a doll stays
+    const median3 = async (i) => { const p = []; for (let k = 0; k < 3; k++) p.push((await window.__pics())[i]); return p[0].map((v, k) => [v, p[1][k], p[2][k]].sort((a, b) => a - b)[1]); }; // the middle one of three: the band of noise rolls through only one of them
     G.sit();
     for (const [i, x, z] of [[0, 34, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
-      G.clips.test = { cam: 'k' + (i + 1), seconds: 40, doll: [[0], [20, x, z]] };
-      G.record('test'); G.tick(41);
+      G.clips.test = { cam: 'k' + (i + 1), seconds: 50, doll: [[0], [32, x, z]] };
+      G.record('test'); G.tick(51);
       G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0); G.tick(8);
-      const empty = (await window.__pics())[i]; const again = (await window.__pics())[i]; G.tick(14);
-      const with1 = (await window.__pics())[i];
-      out['k' + (i + 1)] = [diff(empty, again), diff(empty, with1)];
+      const empty = await median3(i), again = await median3(i), control = await median3(i); G.tick(8);
+      const with1 = await median3(i);
+      out['k' + (i + 1)] = [diff(control, empty, again), diff(with1, empty, again)];
       G.wind(1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0);
       window.__dolls = window.__dolls || []; const c = document.createElement('canvas'); c.width = 160; c.height = 120; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(with1), 160, 120), 0, 0); window.__dolls.push(c.toDataURL());
     }
     delete G.clips.test; G.record('test'); /* off the tape too */ G.stand(); return out;
   });
   writeFileSync('screenshots/phone-56-doll-k1.png', Buffer.from((await m.evaluate(() => window.__dolls[0])).split(',')[1], 'base64'));
-  ok(Object.values(doll).every(([noise, seen]) => seen > noise + 25), `a doll of a clip shows on each of the four cameras (pixels changed without / with it: ${JSON.stringify(doll)})`);
+  ok(Object.values(doll).every(([noise, seen]) => seen > noise + 15), `a doll of a clip shows on each of the four cameras (pixels changed without / with it: ${JSON.stringify(doll)})`);
   // ✋ comes back after the buttons of a choice or of the radio took its place
   const again = await m.evaluate(() => {
     const G = window.__game, c = document.getElementById('choices'), up = () => !c.hidden && !!c.querySelector('[data-hand]');
