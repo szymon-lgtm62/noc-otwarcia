@@ -1084,7 +1084,7 @@ suite('phone', async () => {
     ok(!r.before.open && !r.before.passable && Math.abs(r.shut - (20 + T.playerRadius)) < 0.02, `the ballroom gates are shut and hold (z ${r.shut.toFixed(2)})`);
     ok(r.opened.open && r.opened.passable, 'the gates open while you are in the base (flag "gates")');
     ok(r.zone === 'Sala balowa', `…and you can walk into the ballroom (${r.zone}, z ${r.z.toFixed(1)})`);
-    ok(r.dolls === 20 && r.seated === 10, `20 dolls in the ballroom, 10 of them seated at the long table (${r.dolls}, ${r.seated})`);
+    ok(r.dolls === 20 && r.seated === 9, `20 dolls in the ballroom, 9 of them seated at the long table, one chair empty (${r.dolls}, ${r.seated})`);
   }
   // A doll from the front: [file, which one, distance, how far down to look]
   const dollShot = async (file, pick, dist, pitch) => {

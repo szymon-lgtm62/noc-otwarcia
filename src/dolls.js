@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seatYaw } from './props.js';
+import { withBaked } from './light.js';
+import { FLOORS } from './legend.js';
 
 // Rag dolls in burnt carnival costumes (SWIAT.md): for now stand-ins that never move (A1).
 // One simple child-sized model, standing or seated, all in two InstancedMeshes. Front of a model = local -z.
@@ -33,20 +35,56 @@ function model(seated) {
   ]);
 }
 
+// Where exactly the standing ones are and which way they turn: "x,z" of the tile → [x, z, yaw] (the ring of dancers of the design).
+// A tile without an entry stands in its middle: C faces down the map, M up.
+const POSES = {
+  '29,15': [29.4, 15.6, 3.74], '28,12': [28.6, 12.6, 4.34], '29,9': [29.3, 9.4, 3.44], '33,16': [33.8, 16.2, 2.64], '35,14': [35.2, 14.2, 1.74],
+  '33,12': [33.6, 12.2, 2.84], '36,11': [36.6, 11.4, 5.54], '34,9': [34.4, 9.3, 2.34], '37,16': [37.2, 16.2, 0.94], '31,5': [31.5, 5.3, Math.PI],
+};
+const TINTS = ['#ffffff', '#d8b0a8', '#a8b8d8', '#d8cc9a', '#b0d0b0', '#c8a8d0'];
+const HALL = { x: 29.5, z: 24.5, yaw: Math.PI }; // where one of them stands after scene 20 (gates_look: doll)
+
 export function createDolls({ level }) {
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = withBaked(new THREE.MeshLambertMaterial({ vertexColors: true })), color = new THREE.Color();
   const list = [
     ...['m', 'Y'].flatMap((c) => level.find(c).map((t) => ({ ...t, yaw: seatYaw(level, t.f, t.x, t.z), seated: true }))),
-    ...level.find('C').map((t) => ({ ...t, yaw: Math.PI, seated: false })),
-    ...level.find('M').map((t) => ({ ...t, yaw: 0, seated: false })),
-  ].map((t) => ({ ...t, x: t.x + 0.5, y: level.levelAt(t.f, t.x, t.z), z: t.z + 0.5 }));
-  for (const seated of [true, false]) {
-    const mine = list.filter((d) => d.seated === seated);
-    if (!mine.length) continue;
-    const im = new THREE.InstancedMesh(model(seated), mat, mine.length);
-    mine.forEach((d, i) => im.setMatrixAt(i, new THREE.Matrix4().makeRotationY(d.yaw).setPosition(d.x, d.y, d.z)));
+    ...['C', 'M'].flatMap((c) => level.find(c).map((t) => ({ ...t, yaw: c === 'C' ? Math.PI : 0, seated: false }))),
+  ].map((t) => { const [x, z, yaw] = POSES[`${t.x},${t.z}`] || [t.x + 0.5, t.z + 0.5, t.yaw]; return { ...t, x, y: level.levelAt(t.f, t.x, t.z), z, yaw, tile: { f: t.f, x: t.x, z: t.z } }; });
+  const at = (d) => new THREE.Matrix4().makeRotationY(d.yaw).setPosition(d.x, d.y, d.z);
+  const add = (dolls, geo, group) => {
+    const im = new THREE.InstancedMesh(level.bake.instances(geo, dolls.map(at)), mat, dolls.length);
+    dolls.forEach((d, i) => { im.setMatrixAt(i, at(d)); im.setColorAt(i, color.set(TINTS[(i * 5 + (d.seated ? 2 : 0)) % TINTS.length])); });
     im.computeBoundingSphere();
-    level.groups.ballroom.add(im); // drawn (or not) together with the ballroom
-  }
-  return { list };
+    group.add(im);
+    return im;
+  };
+  const byKind = [true, false].map((seated) => list.filter((d) => d.seated === seated));
+  const [, standing] = byKind.map((dolls) => add(dolls, model(dolls[0].seated), level.groups.ballroom)); // drawn (or not) together with the ballroom
+
+  // the boy on the stage holds a red balloon
+  const boy = list.find((d) => d.tile.x === 31 && d.tile.z === 5), balloon = at(boy);
+  const red = mergeGeometries([
+    part(new THREE.SphereGeometry(0.2, 12, 9).scale(1, 1.2, 1), 0xb01414, [0.12, 1.95, -0.05]), part(new THREE.ConeGeometry(0.04, 0.05, 6), 0xb01414, [0.12, 1.7, -0.05]),
+    part(new THREE.CylinderGeometry(0.004, 0.004, 1.18, 3), 0xb0a898, [0.21, 0.5, 0], [0.12, 1.68, -0.05]),
+  ]).applyMatrix4(balloon);
+  level.groups.ballroom.add(new THREE.Mesh(level.bake.geometry(red, [0.08, 0.08, 0.08]), mat)); // it can just be made out in the dark
+
+  // one of the dancers leaves the ballroom for the hall
+  const gone = list.find((d) => d.tile.x === 29 && d.tile.z === 15), i = byKind[1].indexOf(gone), home = { ...gone };
+  const hall = add([{ ...gone, ...HALL, y: FLOORS[gone.f].y }], model(false), level.groups[gone.f]), place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
+  hall.visible = false;
+  delete level.bake; // the building and the dolls are lit: its memory of who sees what is not needed in play
+  return {
+    list,
+    update() {
+      const out = level.gatesLook === 'doll';
+      if (out === hall.visible) return;
+      hall.visible = out;
+      standing.setMatrixAt(i, out ? new THREE.Matrix4().makeScale(0, 0, 0) : at(home));
+      standing.instanceMatrix.needsUpdate = true;
+      Object.assign(gone, out ? { ...HALL, y: FLOORS[gone.f].y } : { x: home.x, y: home.y, z: home.z, yaw: home.yaw });
+      level.setOpen([gone.tile], out);
+      level.setOpen([place], !out);
+    },
+  };
 }

@@ -67,6 +67,24 @@ export function buildDress(map, F, put) {
     set('gold', cyl(0.03, 0.03, more(1) || more(-1) ? 1.5 : 2, 6, F.gold, { y: 3.12, rz: half, x: more(1) ? -0.25 : more(-1) ? 0.25 : 0 }));
   }
 
+  // ---------- the stage: panelled front, half-drawn curtain with a gap, valance; behind it the emergency exit ----------
+  {
+    const S = map.find('^').concat(map.find('C').filter((t) => map.base(t.f, t.x, t.z) === '^')), f = S[0].f, xs = S.map((t) => t.x), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z1 = Math.max(...S.map((t) => t.z)) + 1;
+    const mid = (x0 + x1) / 2, w = x1 - x0, gap = 0.6, SOOT = '#8c7070';
+    for (const [a, b] of [[x0, mid - gap], [mid + gap, x1]]) put('far', f, S[0].x, 3, drape(b - a, 4.3, F.curtain, SOOT).translate((a + b) / 2, 5.3, z1 - 3));
+    put('far', f, S[0].x, 3, drape(w, 1.25, F.curtain, SOOT).translate(mid, 5.9, z1 - 0.25));
+    put('gold', f, S[0].x, 3, merge([
+      box(w, 0.09, 0.07, F.gold, { x: mid, y: 4.66, z: z1 - 0.2 }, 0.7), box(w + 0.1, 0.1, 0.12, F.gold, { x: mid, y: 0.98, z: z1 + 0.01 }, 0.8),
+      ...Array.from({ length: Math.round(w) + 1 }, (_, i) => box(0.05, 0.76, 0.05, F.gold, { x: x0 + 0.03 + i * ((w - 0.06) / Math.round(w)), y: 0.5, z: z1 + 0.02 }, 0.6)),
+    ]));
+    const E = map.find('E')[0], ex = E.x + 0.5, ez = E.z + 1;
+    put('far', f, E.x, ez, merge([
+      box(1.75, 2.35, 0.05, F.iron, { x: ex, y: 2.17, z: ez + 0.02 }), box(1.55, 2.2, 0.06, F.metal, { x: ex, y: 2.1, z: ez + 0.05 }, '#7a8a80'), box(0.02, 2.2, 0.07, F.iron, { x: ex, y: 2.1, z: ez + 0.05 }, 0.4),
+      box(1.3, 0.08, 0.1, F.metal, { x: ex, y: 2, z: ez + 0.12 }),
+    ]));
+    put('far', f, E.x, ez, merge([box(1.06, 0.36, 0.06, F.iron, { x: ex, y: 3.55, z: ez + 0.03 }), plane(1, 0.3, F.exit, { x: ex, y: 3.55, z: ez + 0.07 })]));
+  }
+
   // ---------- the lift: a gilded doorway on every floor it stops at ----------
   for (const { f, x, z } of map.find('L')) {
     const y = Y(f), cz = z + 0.5, X = x;
