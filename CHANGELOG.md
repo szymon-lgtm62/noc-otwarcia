@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.8, w trakcie]
+- Cz. 1 (2026-12-22), tylko dokumenty: hotel w wariancie C z wielkimi wrotami sali na wprost wejścia, sceny dopasowane do nowego układu, plan zmian w kodzie (`docs/ETAP-HOTEL.md`). Gra bez zmian.
+
 ## [v0.7] 2026-12-22: Krótkofalówka, zadania, prowadzenie, ekipa
 - Krótkofalówka przy pasku: sygnał i migający 📻, „▶ Posłuchaj” / „🎙 Odpowiedz”, odpowiedzi zmieniają dalszy ciąg, ważne wiadomości odzywają się same. Jedna kolejka kwestii: nigdy nie mówią dwie osoby naraz.
 - Zadania zamiast notesu 📓: jedno zdanie u góry, strzałka przy krawędzi, dźwięk z kierunku celu, „?” po 2 minutach bez postępu. Ujęcia Aktu I przychodzą po kolei jako zadania.

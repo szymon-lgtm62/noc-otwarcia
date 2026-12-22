@@ -50,6 +50,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 6. **Finał:** ukryty pokój w piwnicy. Za szafą w ścianie jest tunel do **bunkra z lat 80.**, pokoju okultystów (worki zwisające do góry nogami, znaki). Gracz dostaje w tył głowy, potem krótka scenka. [otwarte] Co dalej.
 
 ## 4a. Wejście do hotelu i rozstawienie sprzętu [ustalone]
+- **[ustalone] Wielkie wrota sali na wprost wejścia (wariant C).**
 - **Drzwi NIE zamykają się od razu po wejściu.** Zamknięte drzwi to późniejszy wątek: po jakimś wyborze gracz próbuje wyjść, odkrywa, że drzwi są zamknięte, i rozmawia o tym z ekipą (do rozpisania później).
 - **Brak ekwipunku i zbierania przedmiotów** (odchodzimy od wersji z bateriami do podnoszenia).
 - **Latarka zawsze zapalona.**

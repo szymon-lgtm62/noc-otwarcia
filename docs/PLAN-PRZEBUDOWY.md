@@ -1,6 +1,6 @@
 # Plan przebudowy: z wersji v0.4 do nowego kierunku
 
-Stan na 11.12.2026. Kod: wersja v0.4 (ok. 4 500 linii, 19 modułów, 59 asercji w `npm run check`). Kierunek: `SCENARIUSZ-ROBOCZY.md`, sceny: `SCENY.md`, budynek: `HOTEL.md`.
+Stan na 11.12.2026; etap v0.8 zaktualizowany 22.12.2026 (hotel w wariancie C). Kod: wersja v0.4 (ok. 4 500 linii, 19 modułów, 59 asercji w `npm run check`). Kierunek: `SCENARIUSZ-ROBOCZY.md`, sceny: `SCENY.md`, budynek: `HOTEL.md`.
 Zasada kolejności: **najpierw fundament (systemy), potem treść.** Po każdym etapie gra działa na telefonie i jest wdrożona (`CLAUDE.md`).
 
 ## 1. Co zostaje (dobry fundament)
@@ -42,7 +42,7 @@ Logika „widziany / niewidziany” z `clowns.js` (stożek widzenia + promienie)
 3. **Interakcja „ręka”**: przycisk pojawia się przy obiekcie (drzwi, komputer, gazeta, kabel, okno).
 4. **Krótkofalówka 2.0**: sygnał i miganie przycisku, sięgnięcie, posłuchaj / odpowiedz (wybór kwestii), nieodebrane wiadomości.
 5. **Cele i prowadzenie gracza**: zadanie na ekranie, strzałka na krawędzi ekranu (także przez piętra: „w górę / w dół”), dźwięk z kierunku celu, zapalanie kinkietów, podpowiedź po ok. 2 min.
-6. **Wiele pięter**: osobne mapy (piwnica, parter, piętro 1, piętro 2, strych) o tych samych współrzędnych, ułożone jedna nad drugą w jednej scenie; schody jako pochylnia (wysokość podłogi z mapy), winda jako przejście ze scenką; rysujemy tylko piętro gracza i sąsiednie (budżet draw calls); hol i sala balowa otwarte w pionie.
+6. **Wiele pięter**: osobne mapy (piwnica, parter, piętro 1, piętro 2, strych) o tych samych współrzędnych, ułożone jedna nad drugą w jednej scenie; schody jako pochylnia (wysokość podłogi z mapy; reguła 0,6 m w `ETAP-HOTEL.md`), winda jako przejście ze scenką (dopiero scena 22); rysujemy piętro gracza i te, które naprawdę widać (budżet draw calls); hol i sala balowa otwarte w pionie.
 7. **Setup i monitor 4 kamer**: kamery jako punkty na mapie; render każdej do tekstury ok. 160 × 120 raz na sekundę (po kolei, 1 kamera na klatkę); ekran monitora 2 × 2 i powiększenie; noktowizja; **przewijanie**: [propozycja] ważne zdarzenia na kamerach to „klipy” (zapis położeń lalek, drzwi, postaci w czasie), które monitor odtwarza wstecz i w przód, renderując scenę z tej kamery. Taniej i pewniej niż zapamiętywanie obrazów.
 8. **Postacie ekipy**: proste modele z daleka (sylwetka, latarka), chodzenie do punktu i za graczem po siatce, role ({BAZA}, {PIWNICA}, {PIĘTRO}), kwestie per postać (jest w `radio.js`), znikanie i rzeczy po zniknięciu.
 9. **Lalki jako modele**: lalka szmaciana z brył (instancje), 20 strojów w atlasie, pozy (taniec, przy stole, stojąca, z balonem), obrót głowy poza wzrokiem; balon (fizyka „unoszenia” jako prosta animacja).
@@ -71,12 +71,14 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - Ekipa: 3 proste modele z daleka, chodzenie do punktu i za graczem, role; skład 1–2–3 na stałe (wybór ekipy dopiero w prologu).
 - **Gotowe, gdy:** w teście na obecnym parterze gracz dostaje zadanie, strzałka prowadzi go do celu z każdego miejsca, ekipa dochodzi do wskazanych punktów, wiadomość przez radio da się odsłuchać i odpowiedzieć wyborem; check: strzałka wskazuje cel, NPC dochodzi do punktu, odpowiedź radiowa ustawia flagę.
 
-#### v0.8 · Nowy hotel: piętra i klatka schodowa
-- Mapy `cellar.txt`, `ground.txt` (przerysowany), `floor1.txt`, `floor2.txt`, `attic.txt` według `HOTEL.md`; nowa legenda w `MAPY.md`.
-- Wysokość podłogi, schody główne i pionowa klatka (chodzenie po schodach), winda jako przejście, hol otwarty do piętra 2, sala balowa na 2 kondygnacje.
-- Wygląd Hotelu X: złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony, sadza, taśmy policyjne, kolory pięter (drugi atlas).
-- Rysowanie tylko piętra gracza i sąsiednich.
-- **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty: hol (złoto), klatka z góry, sala balowa; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
+#### v0.8 · Nowy hotel (wariant C): piętra, schody, wielkie wrota
+> Szczegółowy plan: **`ETAP-HOTEL.md`**. Układ: `HOTEL.md`, źródło: `hotel-projekt-C/PLAN-HOTELU-C.md`. [ustalone] są wrota sali na wprost wejścia, reszta układu to [propozycja] (`DO-DECYZJI.md` nr 32–35).
+
+- **Cz. 1, dokumenty** ✓ (22.12.2026).
+- **Cz. 2, szara bryła:** mapy `cellar.txt`, `ground.txt` (nowy), `floor1.txt`, `floor2.txt`, `attic.txt` z `hotel-projekt-C/mapy/`; nowa legenda w `MAPY.md`; wysokość podłogi, schody główne i pionowa klatka; hol na 3 kondygnacje, sala na 2; wrota szerokie na 5 m otwierane flagą; zapis z piętrem; ekipa chodzi po schodach; strzałka „w górę / w dół”. Winda stoi (jazda w scenie 22).
+- **Cz. 3, wygląd Hotelu X:** złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony, sadza, taśmy policyjne, kolory pięter (drugi atlas); porównanie z `hotel-projekt-C/widoki/`.
+- Rysowanie tylko pięter, które naprawdę widać.
+- **Gotowe, gdy:** da się przejść z piwnicy na strych klatką i z parteru na piętro 2 schodami głównymi; każde pomieszczenie z `HOTEL.md` osiągalne; zrzuty z miejsc `widoki/01`–`05` i `08`–`10`; poniżej 100 draw calls wszędzie (podać najgorsze miejsce); check: osiągalność, brak przenikania przez ściany i podłogi.
 
 #### v0.9 · Setup i monitor 4 kamer
 - Kamery K1–K4 w miejscach z `HOTEL.md`; render 1 kl./s do małych tekstur; ekran monitora w bazie (2 × 2, powiększenie), noktowizja.
@@ -93,12 +95,12 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 ### Treść
 
 #### v0.11 · Akt I: Rozstawienie (sceny 1–9)
-- Wejście (drzwi otwarte), odprawa z wyborem, setup, kamery po kolei, pierwszy niepokój, piwnica z kablem, dźwięki zza drzwi sali, gazeta w zbliżeniu, strach naprawdę.
+- Wejście (drzwi otwarte), odprawa z wyborem, setup, kamery po kolei, pierwszy niepokój, piwnica z kablem, dźwięki zza wrót sali, gazeta w zbliżeniu, strach naprawdę. Stany wrót według tabeli w `SCENY.md`.
 - Kwestie ekipy 1–3 w `pl.js` i `GLOSY.md`.
 - **Gotowe, gdy:** sceny 1–9 da się przejść na telefonie bez pomocy (prowadzenie działa), ok. 12–15 min; check przechodzi cały akt skryptem (symulowane wybory); zrzuty kluczowych momentów ocenione.
 
 #### v0.12 · Akt II: Zamknięci (sceny 10–16) = koniec pierwszej połowy
-- Drzwi zamknięte, okno z deskami, szukanie wyjścia ze skutkiem wyboru przy płocie (domyślny wariant, zanim powstanie prolog), drzwi sali na K2, sala balowa, drzwi ewakuacyjne, balon, „Ciąg dalszy nastąpi…”.
+- Drzwi zamknięte, okno z deskami, szukanie wyjścia ze skutkiem wyboru przy płocie (domyślny wariant, zanim powstanie prolog), wrota sali na K2 (otwierają się dopiero, gdy gracz wejdzie do bazy), sala balowa, drzwi ewakuacyjne, balon, „Ciąg dalszy nastąpi…”.
 - **Gotowe, gdy:** akt II przechodzi się na telefonie, scena balonu działa (balon znika z ręki tylko poza wzrokiem); check przechodzi akty I–II skryptem.
 
 #### v0.13 · Prolog (P1–P6)

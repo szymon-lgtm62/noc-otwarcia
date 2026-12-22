@@ -8,7 +8,7 @@ Horror 3D w przeglądarce, robiony przede wszystkim z myślą o telefonie. Stycz
 - `CLAUDE.md`: zasady dla Claude Code (kierunek, stack, wydajność, testy)
 - `docs/SCENARIUSZ-ROBOCZY.md`: **źródło prawdy** (Szymon i Daria)
 - `docs/FABULA.md`, `docs/SCENY.md`: fabuła i wszystkie sceny w kolejności
-- `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (+ rzuty w `docs/hotel-projekt/`)
+- `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (+ rzuty w `docs/hotel-projekt-C/plany/`)
 - `docs/GDD.md`, `docs/STRACH.md`, `docs/WIZJA.md`: mechaniki, zasady grozy, życzenia autorów
 - `docs/DO-DECYZJI.md`: otwarte sprawy z rekomendacjami
 - `docs/PLAN-PRZEBUDOWY.md`, `docs/ROADMAP.md`, `docs/STATUS.md`: plan prac i stan

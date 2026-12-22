@@ -23,7 +23,7 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 3. `docs/STATUS.md` i `docs/ROADMAP.md`: gdzie jesteśmy, który etap teraz.
 4. `docs/PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co usunąć, nowe systemy, etapy z kryteriami ukończenia.
 5. `docs/SCENY.md`: wszystkie sceny w kolejności (format gotowy do zakodowania).
-6. `docs/FABULA.md`, `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (z rzutami w `docs/hotel-projekt/`).
+6. `docs/FABULA.md`, `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (z rzutami w `docs/hotel-projekt-C/plany/`).
 7. `docs/GDD.md`: mechaniki. `docs/WIZJA.md`: życzenia Szymona. `docs/STRACH.md`: zasady grozy; sprawdzaj z nimi każdą scenę.
 8. `docs/DO-DECYZJI.md`: otwarte sprawy z rekomendacjami. Bez decyzji Szymona używaj opcji rekomendowanej (★) i zapisz to w `DECYZJE.md`.
 

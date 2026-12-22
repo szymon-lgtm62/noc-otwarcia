@@ -2,6 +2,22 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (v0.8 cz. 1: dokumenty nowego hotelu, wariant C)
+
+**Budujemy hotel w wariancie C.** [ustalone] są tylko wielkie wrota sali na wprost wejścia, reszta układu to [propozycja]. Dlaczego: jedna oś (wejście, wrota, chłopiec z balonem) i trzy proste kierunki z holu, więc gracz się nie gubi, a cel strachu ma przed oczami od pierwszej minuty. Jak cofnąć: poprzedni układ jest w historii gita (`HOTEL.md` sprzed 22.12.2026) i na rzutach w `docs/hotel-projekt/`, oznaczonych jako nieaktualne.
+
+**Cztery sprawy z planu używają na razie opcji ★** (`DO-DECYZJI.md` nr 32–35): bunkier pod salą, K2 na strych w scenie 23, trzy pokoje dzieci bez 202, piętro 2 fioletowe. Jak cofnąć: wybrać inną opcję; zmieniają się mapy, kolory i opisy scen, nie silnik.
+
+**Wrota otwierają się dopiero, gdy gracz wejdzie do bazy, a scena 12 prowadzi do niej przez kuchnię.** Dlaczego: [ustalone] otwarte wrota widać najpierw na kamerze, a z holu i z progu bazy widać je gołym okiem. Jak cofnąć: `SCENY.md` sceny 12–13.
+
+**Ranny ze sceny 25 leży na podeście klatki, nie na deskach w szybie.** Dlaczego: sprawdzone na mapach, K3 widzi z korytarza podest, a desek nie, a w scenie 27 ma być widać, jak ręka go wciąga [ustalone]. Deski zostają jako powód, dla którego przeżył upadek.
+
+**W mapach gry zmienimy 5 liter z planu** (tunel, bunkier, schodki sceny, deski, szafa), bo dziś oznaczają meble i start gracza. Układ się nie zmienia. Tabela: `ETAP-HOTEL.md` b).
+
+**Winda w v0.8 tylko stoi** (zamknięte drzwi na każdym piętrze). Dlaczego: jazda jest potrzebna dopiero w scenie 22. **Stare kasety po cz. 2 zaczną w wiatrołapie:** dawne miejsca nie istnieją w nowym budynku; flagi i ukończone sceny zostają.
+
+**Folder projektu przeniesiony o poziom wyżej** (`docs/hotel-projekt-C/`), bo był zagnieżdżony podwójnie. W `CLAUDE.md`, `AGENTS.md`, `README.md` i `FABULA.md` poprawiona tylko ścieżka do rzutów.
+
 ## 22.12.2026 (v0.7: przegląd i scalenie)
 
 **Imiona Ewa, Magda, Tomek zaakceptowane przez Szymona** (`DO-DECYZJI.md` nr 31).

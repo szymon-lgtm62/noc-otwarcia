@@ -20,7 +20,7 @@ Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 
 ## 3. Przebieg gry w kolejności scen
 
-Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `docs/hotel-projekt/`.
+Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `docs/hotel-projekt-C/plany/`.
 
 ### Prolog (8–10 min)
 - **P1–P2 Biuro TV.pl.** Gracz przy biurku, radio mówi o pożarze. Wchodzi szef (głos AI + napisy), rozmowa z wyborami.

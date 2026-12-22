@@ -1,6 +1,12 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag `v0.7`): krótkofalówka 2.0, zadania i prowadzenie, ekipa i demo. Następny krok: test na telefonie (niżej), potem v0.8 nowy hotel.
+Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag `v0.7`): krótkofalówka 2.0, zadania i prowadzenie, ekipa i demo. **v0.8 cz. 1 (dokumenty nowego hotelu) gotowa, kod gry bez zmian.** Następny krok: v0.8 cz. 2 „szara bryła” według `ETAP-HOTEL.md`.
+
+## v0.8 cz. 1 „Nowy hotel: dokumenty” (22.12.2026, prosto na `main`, bez tagu)
+- Hotel w wariancie C opisany w `HOTEL.md` (układ, kamery, nowe obrazy); stare rzuty oznaczone jako nieaktualne. `SCENY.md`: nowe miejsca i tabela stanów wrót.
+- `ETAP-HOTEL.md`: plan zmian w kodzie, testy, ryzyka, podział na cz. 2 (szara bryła) i cz. 3 (wygląd).
+- Mapy sprawdzone skryptem: schody działają, każde pomieszczenie jest osiągalne, kamery widzą to, co mają (wyjątek: K3 nie widzi desek na szybie, opisane w scenie 25). Wydajność i wygląd sprawdzimy dopiero w kodzie.
+- Do przetestowania na telefonie: nic nowego, w grze jest nadal v0.7.
 
 ## v0.7 „Krótkofalówka, zadania, prowadzenie, ekipa” (tag `v0.7`, scalone 22.12.2026)
 - **Po niezależnym przeglądzie (22.12.2026):** naprawiona blokada gry (odpowiedź przez radio w trakcie sceny), pytanie bez odpowiedzi nie przepada, rozmowa po wejściu nie ginie przy zapisie, ważne wiadomości nie czekają za nieodebranymi, scena nie wcina się w rozmowę, Tomek nie pojawia się na oczach gracza (szczegóły: `DECYZJE.md`). `npm run check`: 153 asercje, wszystkie przechodzą; `npm run soak` (20 min) po poprawkach przechodzi (geometrie 14, tekstury 5, najwyżej 14 wywołań rysowania).
@@ -49,7 +55,7 @@ Ostatnia aktualizacja: 22.12.2026. **v0.7 sprawdzone, scalone i wdrożone** (tag
 ## Gdzie jesteśmy
 - **Kod:** v0.7 (krótkofalówka, zadania, ekipa), wdrożony: https://szymon-lgtm62.github.io/noc-otwarcia/. Treść to wciąż parter z v0.4 z nieruchomymi lalkami, plus 2 scenki demo w holu.
 - **Dokumentacja:** pod `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria). Plan prac: `PLAN-PRZEBUDOWY.md`, `ROADMAP.md`. Plan A1: `ETAP-PORZADKI.md`.
-- **Następny etap: v0.8 „Nowy hotel”** (`PLAN-PRZEBUDOWY.md` rozdz. 4). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
+- **Następny etap: v0.8 „Nowy hotel” cz. 2** (`ETAP-HOTEL.md`). Plan v0.7: `ETAP-RADIO-ZADANIA.md`, plan A2: `ETAP-SCENY.md`.
 
 ## Co zrobiło A2
 - `src/scenes.js`: silnik scen (dane w `src/content/scenes.js`, teksty w `pl.js` pod `scenes`, czasy w `tuning.js` pod `scenes`).
@@ -97,7 +103,8 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 ## Do decyzji Szymona
 - **A1:** czy ręczna kamera (REC, noktowizja, ujęcia) ma zostać na dłużej? Na razie zostaje bez baterii.
 - **v0.7:** czy strzałka ma się pokazywać także wtedy, gdy patrzysz w stronę celu, ale zasłania go ściana? Na razie nie.
+- **v0.8:** cztery pytania o hotel, najlepiej przed cz. 2: bunkier pod salą, K2 na strych, liczba pokoi, kolor piętra 2 (`DO-DECYZJI.md` nr 32–35).
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → **teraz: v0.8 nowy hotel** → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 cz. 1 dokumenty ✓ → **teraz: v0.8 cz. 2 szara bryła** → v0.8 cz. 3 wygląd → v0.9 monitor kamer → v0.10 lalki → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

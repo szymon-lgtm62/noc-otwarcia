@@ -141,7 +141,7 @@ Rekomendacja: A.
 Rekomendacja: A. Liczbę ofiar mówimy w grze najwyżej raz (radio), bez szczegółów.
 
 ### 24. Piętro 2 i strych
-- **A.** ★ Jak w `HOTEL.md`: piętro 2 tylko w korpusie, strych tylko nad skrzydłem (dlatego klatka idzie strych → piętro 1 → parter → piwnica).
+- **A.** ★ Jak w `HOTEL.md`: piętro 2 tylko nad holem i prawą stroną, strych tylko nad lewym skrzydłem (dlatego klatka idzie strych → piętro 1 → parter → piwnica).
 - **B.** Strych nad całym budynkiem, a klatka przechodzi też przez piętro 2.
 Rekomendacja: A.
 
@@ -184,3 +184,29 @@ Robocze imiona są potrzebne już w v0.7 (napisy „Imię: tekst” przy krótko
 - **A.** ★ **Ewa** (postać 1, matka, rocznik ok. 1967), **Magda** (postać 2, ok. 1974), **Tomek** (postać 3, ok. 1971). Zwykłe imiona tamtych roczników, różne w brzmieniu i na pierwszą literę.
 - **B.** Inne imiona od Szymona i Darii.
 **[ustalone] Decyzja Szymona z 22.12.2026: A.** (Do czasu nagrań głosu można jeszcze zmienić bez kosztów.)
+
+## Hotel, wariant C (22.12.2026)
+
+Układ i obrazy: `HOTEL.md`. [ustalone] są tylko wielkie wrota na wprost wejścia. Najtaniej zdecydować przed cz. 2 etapu v0.8 (`ETAP-HOTEL.md`); później to przerabianie map i scen.
+
+### 32. Gdzie jest bunkier
+- **A.** ★ **Dokładnie pod salą balową** (tunel ok. 28 m): rytuał odbywał się pod stopami tańczących dzieci, w tunelu słychać z góry muzyczkę.
+- **B.** Pod ogrodem, jak w poprzednim planie: dalej od hotelu, bez związku z salą.
+Rekomendacja: A. Finał sam łączy się z balem, bez tłumaczenia.
+
+### 33. Czy K2 wędruje na strych w scenie 23
+- **A.** ★ **Tak.** Osoba z rolą {PIĘTRO} zdejmuje K2 spod wrót i stawia na strychu. Kamer jest nadal 4, a popchnięcie ze sceny 24 widać na nagraniu w scenie 27 [ustalone].
+- **B.** Piąta kamera na strychu od początku. Monitor 2 × 2 przestaje wystarczać.
+- **C.** Bez kamery na strychu: K3 pokazuje tylko upadek na podest, a popchnięcie zostaje domysłem.
+Rekomendacja: A. Bez kamery na strychu nie da się pokazać tego, co jest w scenariuszu.
+
+### 34. Ile pokoi na piętrach
+- **A.** ★ **Trzy pokoje dzieci (101, 102, 103) i pokój wychowawczyni 104; na piętrze 2 apartamenty 201 i 203, bez 202.** 6–7 łóżek w pokoju daje 20 dzieci, tyle co lalek.
+- **B.** Pięć pokoi dzieci i 202, jak w poprzednim planie: dłuższy korytarz, więcej podobnych pomieszczeń do urządzenia.
+Rekomendacja: A. Mniej chodzenia po takich samych pokojach.
+
+### 35. Kolor piętra 2
+Scenariusz mówi dwie rzeczy: rozdz. 2a granat [propozycja], rozdz. 5 fiolet (tak też w `SWIAT.md` i `DECYZJE.md` z 11.12.2026).
+- **A.** ★ **Fiolet i ciemne drewno**, jak na obrazach wariantu C.
+- **B.** Granat.
+Rekomendacja: A. Granat w świetle latarki zlewa się z nocą i mgłą; fiolet łatwiej odróżnić od zieleni piętra 1.
