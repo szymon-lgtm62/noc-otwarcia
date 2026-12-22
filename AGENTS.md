@@ -1,0 +1,135 @@
+# AGENTS.md — instrukcje dla Codex
+
+Projekt: **Noc Otwarcia** (tytuł roboczy), horror 3D w przeglądarce, grany głównie na telefonie.
+Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest programistą: tłumacz decyzje w 1–2 zdaniach, bez żargonu.
+
+## Kierunek gry (od 11.12.2026, źródło: `docs/SCENARIUSZ-ROBOCZY.md`)
+
+1. **Hotel X**, post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony). W sylwestra 1999/2000 spłonęła w nim sala balowa z dziećmi z wycieczki na balu karnawałowym; drzwi były zablokowane, za pożarem stali okultyści. Akcja: ok. 14.01.2000.
+2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro, szef z wyborami, wybór ekipy **3 z 7** (bez statystyk), szara ulica, płot.
+3. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
+4. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
+5. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
+6. Gra opiera się na **scenkach z wyborami** (w wielu można chodzić). Gracz **zawsze wie, dokąd iść** (zadanie, strzałka, dźwięk, światło).
+7. Budynek: hol z windą i schodami w centrum, **pionowa klatka** strych → piętro 1 → parter → piwnica, piwnica otwarta od początku, **bunkier** z lat 80. za szafą. Gra trwa 30–60 minut.
+8. Oznaczenia w dokumentach: **[ustalone]**, **[propozycja]**, **[otwarte]**. Zachowuj je przy każdej zmianie.
+
+**Scenariusz ma pierwszeństwo.** `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria) nadpisuje inne dokumenty. Zmiany fabuły i mechanik najpierw w dokumentach (`SCENARIUSZ-ROBOCZY.md`, `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem w kodzie. Nie zamieniaj [propozycji] ani [otwartych] spraw w kod jako ustalonych bez zapisu w `docs/DECYZJE.md`.
+
+## Dokumenty do przeczytania przed pracą
+
+1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST).
+2. `docs/PLAYTEST.md`: najnowsze uwagi z testów na telefonie. Mają pierwszeństwo przed planem.
+3. `docs/STATUS.md` i `docs/ROADMAP.md`: gdzie jesteśmy, który etap teraz.
+4. `docs/PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co usunąć, nowe systemy, etapy z kryteriami ukończenia.
+5. `docs/SCENY.md`: wszystkie sceny w kolejności (format gotowy do zakodowania).
+6. `docs/FABULA.md`, `docs/POSTACIE.md`, `docs/SWIAT.md`, `docs/HOTEL.md` (z rzutami w `docs/hotel-projekt/`).
+7. `docs/GDD.md`: mechaniki. `docs/WIZJA.md`: życzenia Szymona. `docs/STRACH.md`: zasady grozy; sprawdzaj z nimi każdą scenę.
+8. `docs/DO-DECYZJI.md`: otwarte sprawy z rekomendacjami. Bez decyzji Szymona używaj opcji rekomendowanej (★) i zapisz to w `DECYZJE.md`.
+
+## Zasady nadrzędne
+
+- **Telefon najpierw.** Każda funkcja musi działać dotykiem w poziomie na iPhonie (Safari) i Androidzie (Chrome). Klawiatura i mysz to dodatek.
+- **Jeden etap naraz.** Nie rób dwóch etapów jednocześnie. Sposób pracy nad etapem opisuje sekcja „Tryb autonomiczny” niżej (zastępuje dawną zasadę „jeden etap = jedna gałąź = jeden PR”).
+- **Gra ma działać po każdym etapie.** Lepiej mniej, ale grywalnie.
+- **Własne IP.** Gra jest inspirowana klimatem filmów found footage w opuszczonym hotelu, ale nie używa żadnych nazw, postaci, scen ani dialogów z istniejących filmów. Nie używaj słów „Abaddon”, „Hell House” ani nazw postaci z tych filmów. Wszystko wymyślamy od nowa (patrz `docs/FABULA.md`).
+- **Licencje.** Tylko assety CC0 albo zrobione przez nas. Każdy dodany plik z zewnątrz wpisz do `docs/ASSETS.md` (źródło, autor, licencja).
+- **Prosto.** Najkrótsze działające rozwiązanie. Bez frameworków UI, bez TypeScriptu, bez silnika fizyki. Nowa zależność tylko wtedy, gdy oszczędza dużo kodu. Uzasadnij ją w PR.
+
+## Stack (nie zmieniaj bez pytania)
+
+- **Three.js** (npm) + **Vite**, czysty JavaScript (moduły ES).
+- Dźwięk: Web Audio API przez `THREE.AudioListener` i `THREE.PositionalAudio`.
+- Zapis gry: `localStorage` w `try/catch`, gra działa też bez zapisu.
+- Hosting: GitHub Pages przez GitHub Actions (workflow z dokumentacji Vite, `base` = `/<nazwa-repo>/`).
+- Teksty w grze po polsku, w jednym pliku `src/content/pl.js`. Kod, nazwy i komentarze po angielsku.
+
+## Struktura (docelowa, twórz pliki dopiero wtedy, gdy są potrzebne)
+
+```
+index.html
+src/
+  main.js          # start, pętla gry, stany (menu, gra, pauza, koniec)
+  render.js        # renderer, niska rozdzielczość, efekt VHS
+  textures.js      # tekstury rysowane w kodzie (2 atlasy canvas 512 px)
+  props.js         # meble i rekwizyty z prostych brył
+  debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
+  input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
+  player.js        # ruch, kolizje z siatką mapy, latarka
+  level.js         # budowanie poziomu z mapy tekstowej, scalanie geometrii
+  levels/*.txt     # mapy pięter (ASCII), łatwe do edycji przez Szymona
+  scenes.js        # scenki z wyborami, flagi (dane w content/scenes.js)
+  monitor.js       # 4 kamery statyczne, monitor 2×2, przewijanie
+  crew.js          # ekipa: role, chodzenie, znikanie
+  dolls.js         # lalki: modele, stroje, zmiany poza wzrokiem
+  objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
+  radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
+  events.js        # wyzwalacze straszaków i skryptów fabularnych
+  audio.js
+  ui.js            # HUD, napisy, wybory, menu-magnetowid
+  save.js
+  content/pl.js
+  tuning.js        # wszystkie liczby do strojenia (prędkości, czasy, kamery)
+public/assets/     # modele .glb, dźwięki .mp3/.ogg, tekstury
+docs/
+```
+
+## Budżet wydajności (telefon średniej klasy)
+
+- Cel: stabilne **30 FPS** na średnim telefonie, 60 FPS na komputerze.
+- **Renderuj w niskiej rozdzielczości** (np. wysokość 270–360 px) i skaluj do ekranu bez wygładzania (`image-rendering: pixelated`). To styl VHS/PS1 i najważniejsza optymalizacja.
+- `renderer.setPixelRatio(1)` przy renderowaniu do niskiej rozdzielczości, bez antyaliasingu.
+- **Mniej niż 100 wywołań rysowania** (`renderer.info.render.calls`). Ściany jednego piętra scalaj w jedną geometrię, powtarzalne obiekty rób przez `InstancedMesh`.
+- Światła: latarka (`SpotLight`) + słabe światło otoczenia + **mgła**. Bez cieni czasu rzeczywistego, chyba że jako opcja „wysoka jakość”.
+- Tekstury maks. 512 px, filtr `NearestFilter`. Całość gry (pobranie) poniżej 20 MB.
+- Kamery statyczne (podgląd na monitorze) renderuj rzadko: 1 klatka na sekundę, małe tekstury (np. 160×120).
+- Zwalniaj zasoby (`dispose()`) przy zmianie poziomu.
+
+## Skille (zainstalowane globalnie u Szymona, 11.12.2026)
+
+Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
+- `build-mobile-threejs-games`: dotyk, HUD, safe area, budżet wydajności, testy na telefonie.
+- `threejs-performance`: wywołania rysowania, scalanie, instancing, pamięć.
+- `threejs-postprocessing` / `threejs-shaders`: efekt VHS, zakłócenia na monitorze kamer.
+- `threejs-lighting`, `threejs-materials`, `threejs-textures`, `threejs-geometry`, `threejs-fundamentals`: scena, latarka, mgła, tekstury canvas.
+- `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-asset-pipeline`: lalki, wejście, modele .glb.
+- Nie używaj `threejs-react-three-fiber` (bez Reacta). Nasze zasady z tego pliku (stack, budżet, brak cieni, telefon najpierw) mają pierwszeństwo przed radami skilli.
+- W sesji w chmurze skilli może nie być: wtedy pracuj bez nich.
+
+## Pułapki na telefonach
+
+- Dźwięk startuje dopiero po pierwszym dotknięciu: odblokuj `AudioContext` na ekranie startowym („Włóż kasetę”).
+- Pełny ekran i blokada orientacji tylko z obsługi kliknięcia, zawsze w `try/catch` (iOS nie wspiera wszystkiego).
+- Meta viewport: `width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover` + `env(safe-area-inset-*)` dla przycisków.
+- `touch-action: none` na canvasie, Pointer Events z obsługą wielu palców (ruch i rozglądanie jednocześnie).
+- W pionie pokaż prośbę „Obróć telefon”.
+
+## Testowanie (Definition of Done każdego etapu)
+
+1. `npm run build` przechodzi bez błędów.
+2. Uruchom grę i zrób zrzuty ekranu w emulacji telefonu (poziomo 844×390) oraz desktopu. W sesji w chmurze Chrome jest już zainstalowany (zmienna `CHROME_PATH`): użyj pluginu Playwright albo skryptu `playwright-core` z `executablePath: process.env.CHROME_PATH`. Jeśli WebGL nie startuje w trybie headless, dodaj flagi `--use-angle=swiftshader --enable-unsafe-swiftshader`. Lokalnie (bez `CHROME_PATH`) `npm run check` używa Chromium z `npx playwright-core install chromium`. FPS z testu headless (renderowanie programowe) nie jest miarodajny.
+3. Konsola bez błędów. Podaj liczbę wywołań rysowania i orientacyjny FPS.
+4. W `docs/STATUS.md`: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
+5. Ostateczny test robi Szymon na swoim telefonie po wdrożeniu na GitHub Pages. Jego uwagi trafiają do `docs/PLAYTEST.md`.
+
+## Tryb autonomiczny (obowiązuje od v0.1)
+
+Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje techniczne podejmujesz sam, a gra po każdym etapie musi działać na telefonie i być wdrożona.
+
+1. Etap robisz na gałęzi `etap-v0.X` (od aktualnego `main`). Przed startem przeczytaj `docs/STATUS.md` (przekazanie z poprzedniej sesji) i `docs/PLAYTEST.md`.
+2. Na końcu etapu:
+   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu).
+   2. **Otwórz zrzuty ekranu** i oceń wygląd i klimat względem `docs/STRACH.md` i `docs/WIZJA.md`. Jeśli coś odstaje, popraw i powtórz, co najmniej raz.
+   3. Niezależny przegląd kodu przez subagenta: błędy, wydajność na telefonie, zgodność z dokumentacją, iOS Safari. Popraw, co znalazł.
+   4. Scal do `main` (`git merge --no-ff`), push, tag `v0.X` (też push). Sprawdź, czy wdrożenie przeszło: `gh run watch`, a bez `gh` publiczne API GitHuba (`curl -s "https://api.github.com/repos/szymon-lgtm62/noc-otwarcia/actions/runs?per_page=1"`) i adres strony.
+3. **Nie pytaj Szymona o nic.** Decyzje zapisuj w `docs/DECYZJE.md` (data, decyzja, dlaczego, jak cofnąć). Sprawy wymagające jego decyzji wpisz do sekcji „Do decyzji Szymona” w `docs/STATUS.md` i wybierz rozsądną opcję domyślną.
+4. Na końcu etapu zaktualizuj `docs/STATUS.md` (co działa, jak przetestować na telefonie, znane problemy, co dalej). To przekazanie dla następnej sesji. Zaktualizuj też `CHANGELOG.md` i `docs/ROADMAP.md`.
+5. Rób też rzeczy niewymienione w prompcie, jeśli są potrzebne do celu etapu (poprawki, refaktor, testy). Nie rób rzeczy z przyszłych etapów.
+6. Każdy etap dopisuje swoje asercje do `scripts/check.js`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
+
+## Styl współpracy
+
+- Na początku sesji napisz w 2–3 punktach plan etapu i zacznij. W trybie autonomicznym nie pytaj o nic (patrz wyżej).
+- Jeśli coś w dokumentach jest sprzeczne albo nie do zrobienia w budżecie wydajności, zaproponuj prostszą wersję.
+- Zmiany w fabule lub mechanikach najpierw wpisz do dokumentów (scenariusz ma pierwszeństwo; potem `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem koduj.
+- Wartości do strojenia (prędkości, czasy scen, kamery, lalki) trzymaj w jednym pliku `src/tuning.js`, żeby Szymon mógł je zmieniać sam.
