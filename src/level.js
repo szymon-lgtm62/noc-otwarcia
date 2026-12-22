@@ -176,6 +176,21 @@ export function loadLevel(texts, scene) {
   };
   map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); };
 
+  // ---------- drawing only what can be seen ----------
+  // From the service stairs you may see any floor (doors on every landing, the open shaft); from a floor only the ones
+  // that share the hall. The ballroom: only from inside, or once one of its doors has moved.
+  const SEES = [[0], [1, 2, 3], [1, 2, 3], [1, 2, 3], [4]];
+  let shown = '';
+  map.show = (p) => {
+    const here = partAt(p.f, Math.floor(p.x), Math.floor(p.z)), all = here === 'stairs';
+    const ball = here === 'ballroom' || ((all || SEES[p.f].includes(GROUND)) && (gates.angle > 0 || doors.balcony.angle > 0));
+    const key = `${all}${p.f}${ball}`;
+    if (key === shown) return;
+    shown = key;
+    FLOORS.forEach((_, f) => { groups[f].visible = all || SEES[p.f].includes(f); });
+    groups.ballroom.visible = ball;
+  };
+
   map.dispose = () => {
     scene.remove(root);
     root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); });

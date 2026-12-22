@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
-import { SURFACE } from './legend.js';
+import { SURFACE, FLOORS } from './legend.js';
 import { createRenderer } from './render.js';
 import { loadLevel } from './level.js';
 import { createPlayer } from './player.js';
@@ -20,7 +20,11 @@ import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './sa
 import { createDebug } from './debug.js';
 import { later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
-import groundMap from './levels/ground.txt?raw';
+import cellar from './levels/cellar.txt?raw';
+import ground from './levels/ground.txt?raw';
+import floor1 from './levels/floor1.txt?raw';
+import floor2 from './levels/floor2.txt?raw';
+import attic from './levels/attic.txt?raw';
 
 startLog(playingSlot());
 document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
@@ -32,14 +36,15 @@ const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
 scene.add(camera); // the audio listener rides on the camera
 const { renderer, vhs, render } = createRenderer(camera);
 
-const level = loadLevel(groundMap, scene);
+const maps = { cellar, ground, floor1, floor2, attic };
+const level = loadLevel(FLOORS.map((f) => maps[f.id]), scene);
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 const player = createPlayer(camera, level, scene);
 const audio = createAudio(camera, scene);
 const camcorder = createCamcorder({ audio, vhs });
 const fx = { shake: 0, flicker: 0, bright: false };
-const dolls = createDolls({ scene, level });
+const dolls = createDolls({ level });
 const settings = loadSettings();
 const applySettings = (st) => {
   vhs.gamma.value = st.brightness;
@@ -59,31 +64,31 @@ const events = createEvents({
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), shotsDone: () => shots.requiredDone, ending: () => ending() },
 });
 shots = createShots({ level, camera, camcorder, events, audio, hud });
-const objectives = createObjectives({ camera, player, audio, hud, shots, events });
+const objectives = createObjectives({ camera, level, player, audio, hud, shots, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(player.state, at), checkpoint: () => autosave() });
-shots.onShot = () => { radio.say('firstShot'); autosave(); };
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
+shots.onShot = (s) => { scenes.flags['shot_' + s.id] = true; radio.say('firstShot'); autosave(); }; // the flag: for scene triggers
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
-// Every module saves and loads its own state; main.js only puts the pieces together (save version 4; a module
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 5; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), level: level.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
+  return { player: player.save(), cam: camcorder.save(), shots: shots.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save() };
 }
 function restore(d) {
+  scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
+  level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
   player.load(d.player);
   camcorder.load(d.cam);
   shots.load(d.shots);
-  scenes.load(d.scenes); // before events: events may set a scene flag while loading
   radio.load(d.radio); // before events too: events may add a radio message while loading
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
-  level.load(d.level);
   camera.fov = T.fov;
   camera.updateProjectionMatrix();
   Object.assign(fx, { flicker: 0, shake: 0 });
@@ -249,6 +254,7 @@ function update(dt, inp) {
     camera.rotation.z += (Math.random() - 0.5) * fx.shake * 0.05;
   }
   camcorder.update(dt);
+  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)));
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);
@@ -263,7 +269,7 @@ function update(dt, inp) {
   const steps = Math.floor(p.bob / Math.PI);
   if (steps !== stepCount) {
     stepCount = steps;
-    audio.step(SURFACE[level.styleAt(Math.floor(p.x), Math.floor(p.z))], inp.run);
+    audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run);
   }
   ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (cs.nv ? T.camera.nvAmbient : 1);
   fx.flicker = Math.max(0, fx.flicker - dt);
@@ -300,6 +306,7 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
+  level.show(player.state);
   render(scene, t);
   game.rendered++;
   debug?.frame(dt);
