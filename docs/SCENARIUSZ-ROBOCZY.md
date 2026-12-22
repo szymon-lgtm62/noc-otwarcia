@@ -25,7 +25,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Dużo złota i drobiazgów: **złote, okrągłe klamki**, kryształowe żyrandole, **ciężkie, grube, ciemnoczerwone zasłony** (zamsz, welur).
 - [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, zegar z kukułką albo pozłacany, neon z nazwą hotelu nad wejściem (połowa liter nie świeci), recepcja z mosiężnym dzwonkiem.
 - [propozycja] Kontrast: przepych zestawiony z sadzą, zalaną wodą z akcji gaszenia, porzuconymi rzeczami po ewakuacji i policyjnymi taśmami. Złoto w świetle latarki błyszczy, a reszta tonie w ciemności.
-- [propozycja] Piętra różnią się **kolorem dywanu** (parter bordo, piętro 1 butelkowa zieleń, piętro 2 granat), żeby gracz zawsze wiedział, gdzie jest.
+- [ustalone] Piętra różnią się **kolorem** (parter bordo, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno), żeby gracz zawsze wiedział, gdzie jest.
 
 ## 3. Zagrożenie: lalki [ustalone, pomysł Darii]
 - **Lalki szmaciane przypominające dzieci.** NIE klauny: **różne stroje karnawałowe z końca lat 90.**, bez powtórzeń (np. czarownica, lekarz).
@@ -51,6 +51,9 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 
 ## 4a. Wejście do hotelu i rozstawienie sprzętu [ustalone]
 - **[ustalone] Wielkie wrota sali na wprost wejścia (wariant C).**
+- **[ustalone] Bunkier leży dokładnie pod salą balową** (za szafą tunel, ok. 28 m).
+- **[ustalone] Kamera K2 spod wrót trafia na strych** przed upadkiem w klatce (scena 23). Kamer jest nadal 4.
+- **[ustalone] Pokoje:** na piętrze 1 trzy pokoje dzieci (101, 102, 103) i pokój wychowawczyni 104; na piętrze 2 apartamenty 201 i 203, bez 202.
 - **Drzwi NIE zamykają się od razu po wejściu.** Zamknięte drzwi to późniejszy wątek: po jakimś wyborze gracz próbuje wyjść, odkrywa, że drzwi są zamknięte, i rozmawia o tym z ekipą (do rozpisania później).
 - **Brak ekwipunku i zbierania przedmiotów** (odchodzimy od wersji z bateriami do podnoszenia).
 - **Latarka zawsze zapalona.**

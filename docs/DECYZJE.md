@@ -2,6 +2,10 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 22.12.2026 (decyzje Szymona: hotel, nr 32–35)
+
+**[ustalone] 32A, 33A, 34A, 35A** (`DO-DECYZJI.md`): bunkier dokładnie pod salą balową; kamera K2 trafia w scenie 23 na strych; trzy pokoje dzieci (101–103) i pokój wychowawczyni 104, na piętrze 2 apartamenty 201 i 203 bez 202; piętro 2 fiolet i ciemne drewno. Dlaczego: tak jest już zbudowana mapa, a obrazy wariantu C to pokazują. Jak cofnąć: nowa decyzja Szymona i Darii; zmieniają się mapy, kolory i opisy scen, nie silnik.
+
 ## 22.12.2026 (v0.8 cz. 2: szara bryła)
 
 **Drzwi główne stoją otworem i nie zatrzaskują się po wejściu** (polecenie Szymona). Wyjść się nie da: za progiem jest namalowana noc. Dlaczego: „Zamknięci” to dopiero scena 10, a ulica przyjdzie z prologiem (v0.13). Jak cofnąć: krok `{ set: { front: false } }` w dowolnej scenie zatrzaskuje drzwi.
@@ -32,7 +36,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Budujemy hotel w wariancie C.** [ustalone] są tylko wielkie wrota sali na wprost wejścia, reszta układu to [propozycja]. Dlaczego: jedna oś (wejście, wrota, chłopiec z balonem) i trzy proste kierunki z holu, więc gracz się nie gubi, a cel strachu ma przed oczami od pierwszej minuty. Jak cofnąć: poprzedni układ jest w historii gita (`HOTEL.md` sprzed 22.12.2026) i na rzutach w `docs/hotel-projekt/`, oznaczonych jako nieaktualne.
 
-**Cztery sprawy z planu używają na razie opcji ★** (`DO-DECYZJI.md` nr 32–35): bunkier pod salą, K2 na strych w scenie 23, trzy pokoje dzieci bez 202, piętro 2 fioletowe. Jak cofnąć: wybrać inną opcję; zmieniają się mapy, kolory i opisy scen, nie silnik.
+**Cztery sprawy z planu używają na razie opcji ★** (`DO-DECYZJI.md` nr 32–35; tego samego dnia zatwierdzone przez Szymona, [ustalone]): bunkier pod salą, K2 na strych w scenie 23, trzy pokoje dzieci bez 202, piętro 2 fioletowe. Jak cofnąć: wybrać inną opcję; zmieniają się mapy, kolory i opisy scen, nie silnik.
 
 **Wrota otwierają się dopiero, gdy gracz wejdzie do bazy, a scena 12 prowadzi do niej przez kuchnię.** Dlaczego: [ustalone] otwarte wrota widać najpierw na kamerze, a z holu i z progu bazy widać je gołym okiem. Jak cofnąć: `SCENY.md` sceny 12–13.
 

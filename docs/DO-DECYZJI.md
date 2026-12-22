@@ -187,26 +187,26 @@ Robocze imiona są potrzebne już w v0.7 (napisy „Imię: tekst” przy krótko
 
 ## Hotel, wariant C (22.12.2026)
 
-Układ i obrazy: `HOTEL.md`. [ustalone] są tylko wielkie wrota na wprost wejścia. Najtaniej zdecydować przed cz. 2 etapu v0.8 (`ETAP-HOTEL.md`); później to przerabianie map i scen.
+Układ i obrazy: `HOTEL.md`. [ustalone]: wielkie wrota na wprost wejścia i cztery decyzje niżej (Szymon, 22.12.2026: wszędzie A). Zostają tu, bo inne dokumenty odsyłają do numerów.
 
 ### 32. Gdzie jest bunkier
 - **A.** ★ **Dokładnie pod salą balową** (tunel ok. 28 m): rytuał odbywał się pod stopami tańczących dzieci, w tunelu słychać z góry muzyczkę.
 - **B.** Pod ogrodem, jak w poprzednim planie: dalej od hotelu, bez związku z salą.
-Rekomendacja: A. Finał sam łączy się z balem, bez tłumaczenia.
+**[ustalone] Decyzja Szymona z 22.12.2026: A.**
 
 ### 33. Czy K2 wędruje na strych w scenie 23
 - **A.** ★ **Tak.** Osoba z rolą {PIĘTRO} zdejmuje K2 spod wrót i stawia na strychu. Kamer jest nadal 4, a popchnięcie ze sceny 24 widać na nagraniu w scenie 27 [ustalone].
 - **B.** Piąta kamera na strychu od początku. Monitor 2 × 2 przestaje wystarczać.
 - **C.** Bez kamery na strychu: K3 pokazuje tylko upadek na podest, a popchnięcie zostaje domysłem.
-Rekomendacja: A. Bez kamery na strychu nie da się pokazać tego, co jest w scenariuszu.
+**[ustalone] Decyzja Szymona z 22.12.2026: A.**
 
 ### 34. Ile pokoi na piętrach
 - **A.** ★ **Trzy pokoje dzieci (101, 102, 103) i pokój wychowawczyni 104; na piętrze 2 apartamenty 201 i 203, bez 202.** 6–7 łóżek w pokoju daje 20 dzieci, tyle co lalek.
 - **B.** Pięć pokoi dzieci i 202, jak w poprzednim planie: dłuższy korytarz, więcej podobnych pomieszczeń do urządzenia.
-Rekomendacja: A. Mniej chodzenia po takich samych pokojach.
+**[ustalone] Decyzja Szymona z 22.12.2026: A.**
 
 ### 35. Kolor piętra 2
 Scenariusz mówi dwie rzeczy: rozdz. 2a granat [propozycja], rozdz. 5 fiolet (tak też w `SWIAT.md` i `DECYZJE.md` z 11.12.2026).
 - **A.** ★ **Fiolet i ciemne drewno**, jak na obrazach wariantu C.
 - **B.** Granat.
-Rekomendacja: A. Granat w świetle latarki zlewa się z nocą i mgłą; fiolet łatwiej odróżnić od zieleni piętra 1.
+**[ustalone] Decyzja Szymona z 22.12.2026: A.**
