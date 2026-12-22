@@ -92,6 +92,44 @@ export function buildDress(map, F, put) {
     put('props', f, x - 1, z, merge([box(0.05, 2.44, 2, F.metal, { x: X - 0.03, y: y + 1.22, z: cz }, '#b89a5a'), box(0.02, 2.44, 0.03, F.iron, { x: X - 0.06, y: y + 1.22, z: cz }, 0.4), box(0.03, 0.03, 0.3, F.iron, { x: X - 0.15, y: y + 2.78, z: cz - 0.1, rx: 0.7 })]));
   }
 
+  // ---------- doors standing open in the rooms upstairs: the leaf lies against the side of the doorway, its round knob shows ----------
+  for (const { f, x, z } of map.find('D')) {
+    if (!roomDoor(map, f, x, z)) continue;
+    const across = map.hides(f, x - 1, z), hall = across && (map.hides(f, x, z + 3) || map.at(f, x, z + 3) === 'D') ? 0.88 : 0.12; // the corridor side (two tiles wide), away from the hinges
+    const [kx, kz] = across ? [x + 0.86, z + hall] : [x + hall, z + 0.86];
+    put('gold', f, x, z, ball(0.05, F.gold, { x: kx, y: Y(f) + 1.05, z: kz }));
+  }
+
+  // ---------- service stairs: boards over the shaft on floor 1 ----------
+  {
+    const q = map.find('q'), f = q[0].f, x0 = Math.min(...q.map((t) => t.x)), z0 = Math.min(...q.map((t) => t.z)), z1 = Math.max(...q.map((t) => t.z)) + 1, n = 7, d = (z1 - z0) / n;
+    put('props', f, x0, z0, merge(Array.from({ length: n }, (_, i) => box(1.98, 0.07, d - 0.09, F.planks, { x: x0 + 1, y: Y(f) - 0.03 + (i % 3) * 0.012, z: z0 + (i + 0.5) * d, ry: ((i * 7) % 5 - 2) * 0.012 }, 0.8 + ((i * 3) % 4) * 0.08))));
+  }
+
+  // ---------- cellar: the wardrobe around its doors, pipes under the ceiling ----------
+  {
+    const N = map.find('N'), f = N[0].f, y = Y(f), x0 = N[0].x, x1 = N.at(-1).x + 1, z = N[0].z + 1;
+    put('props', f, x0, z, merge([...[x0 - 0.05, x1 + 0.05].map((x) => box(0.12, 2.35, 0.3, F.wood, { x, y: y + 1.17, z: z + 0.02 }, 0.6)), box(x1 - x0 + 0.34, 0.14, 0.36, F.wood, { x: (x0 + x1) / 2, y: y + 2.33, z: z + 0.03 }, 0.7), box(x1 - x0 + 0.2, 0.1, 0.3, F.darkWood, { x: (x0 + x1) / 2, y: y + 0.05, z: z + 0.02 })]));
+    put('props', f, 5, 30, merge([[30.6, 3.05, 0.1], [31.1, 3, 0.07], [38.4, 3.05, 0.1]].map(([pz, py, rad]) => cyl(rad, rad, 13, 8, F.metal, { x: 7.5, y: y + py, z: pz, rz: half }, '#9a7a64'))));
+  }
+
+  // ---------- attic: posts and rafters ----------
+  {
+    const f = FLOORS.length - 1, y = Y(f), parts = [];
+    for (let z = 25.5; z < 42; z += 4) {
+      parts.push(box(13, 0.2, 0.16, F.wood, { x: 7.5, y: y + 2.75, z }, 0.8));
+      for (const s of [-1, 1]) parts.push(box(0.16, 2.75, 0.16, F.wood, { x: 7.5 + s * 3.4, y: y + 1.37, z }, 0.7), box(0.12, 1.3, 0.12, F.wood, { x: 7.5 + s * 2.95, y: y + 2.35, z, rz: -s * 0.8 }, 0.7));
+    }
+    parts.push(box(0.2, 0.2, 17.6, F.wood, { x: 7.5, y: y + 3.1, z: 33 }, 0.7));
+    put('props', f, 7, 33, merge(parts));
+  }
+
+  // ---------- the base: what the crew brought from work, on the desk ----------
+  {
+    const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X.at(-1).x + 1) / 2, CREAM = '#c8bfa4';
+    const crt = (x, s, cell) => merge([box(s * 1.24, s, s * 0.35, F.sheet, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.sheet, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, cell, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]);
+    put('props', f, X[0].x, z, merge([crt(cx - 0.3, 0.9, F.monitor), crt(cx + 1.35, 0.6, F.terminal), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
+  }
 }
 
 // Is this doorway a hotel room (a single door on floors 1 and 2)?

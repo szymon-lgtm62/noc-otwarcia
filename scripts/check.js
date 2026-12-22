@@ -288,7 +288,7 @@ suite('hotel', async () => {
     for (const n of ['gates', 'balcony', 'wardrobe']) G.setFlag(n, false);
     G.restoreSnapshot({ ...G.snapshot(), shots: {}, scenes: { flags: { entrance: true }, done: ['demo_upstairs'], current: null } });
     G.teleport(31.5, 25, 0); G.startScene('hear'); for (let i = 0; i < 40 && !G.choice; i++) G.tick(0.25);
-    G.teleport(b.x - 2, b.z, -Math.PI / 2, Math.atan2(b.y - 1.6, 2)); G.action('camera'); G.action('rec'); G.tick(4); G.action('rec'); G.action('camera');
+    G.teleport(b.x, b.z - 2, Math.PI, Math.atan2(b.y - 1.6, 2)); G.action('camera'); G.action('rec'); G.tick(4); G.action('rec'); G.action('camera');
     const inBase = { filmed: 'base' in G.shots, gates: G.doors.gates.open, choice: !!G.choice };
     G.teleport(31.5, 30.5, 0); G.choose(0); G.drain(); G.tick(4);
     return { inBase, after: G.doors.gates.passable };
@@ -823,7 +823,7 @@ suite('phone', async () => {
     ['04-main-stairs', 27.5, 32.5, 26, 22, 0.15],
     ['05-dining', 43.5, 31, 53, 25],
     ['06-kitchen', 51.5, 33.5, 56, 39],
-    ['07-base', 43.5, 36.5, 48, 35],
+    ['07-base', 43.5, 36, 45.5, 40],
     ['08-service-stairs', 19.5, 34.5, 18, 24, 0.1],
     ['09-gallery-1', 24.2, 34.5, 32, 27, -0.25, 2],
     ['10-corridor-1', 13.5, 33, 1.5, 32.6, 0, 2],
