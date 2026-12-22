@@ -1,9 +1,10 @@
+import { T } from './tuning.js';
 import { FLOORS, GROUND, ATTIC, WALL_H, WALLS, DOORS, VOID, RUNS, RISE, BLOCKING, FLOOR_STYLE, KNOWN } from './legend.js';
 
 // The hotel as numbers: five text maps, floor heights, who can step where, what sees what, ways between places.
-// No three.js here: scripts/check.js runs it in plain Node too. A place is { x, y, z, f }: metres, y = feet, f = index in FLOORS.
+// No three.js here: scripts/check-map.js runs it in plain Node too. A place is { x, y, z, f }: metres, y = feet, f = index in FLOORS.
 
-const STEP = 0.6; // metres: the biggest change of height in one step
+const STEP = T.stepUp;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
@@ -156,6 +157,11 @@ export function createMap(texts) {
     w, h, at, find, base: baseAt, styleAt, isSolid, heightAt, levelAt, reach, near, route, lineOfSight, shape, openAbove, rooms,
     start: { ...tile(GROUND, s.x, s.z), yaw: 0 }, // faces up the map (north)
     hall: rooms.find((r) => r.f === GROUND && r.id === '2'), // where a player with no valid place is put
-    setOpen(tiles, open) { for (const t of tiles) solid[t.f][t.z * w + t.x] = open ? 0 : 1; links = []; },
+    setOpen(tiles, open) {
+      for (const t of tiles) {
+        solid[t.f][t.z * w + t.x] = open ? 0 : 1;
+        for (let f = 0; f < FLOORS.length; f++) for (let z = t.z - 1; z <= t.z + 1; z++) for (let x = t.x - 1; x <= t.x + 1; x++) delete links[(f * h + z) * w + x]; // only the ways around the door
+      }
+    },
   };
 }

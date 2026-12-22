@@ -10,7 +10,7 @@ Ostatnia aktualizacja: 22.12.2026. **v0.8 cz. 2 „szara bryła” gotowa na ga�
 - **Akt I i demo** przeniesione: recepcja, zegar, bar w jadalni, baza, sala. Da się przejść pieszo samymi zadaniami (test).
 - **Zapis** (wersja 5) pamięta piętro. Stare kasety zaczynają w holu.
 - **Panel debug** (3 stuknięcia w lewy górny róg): lista pięter, mapa piętra (stuknięcie = teleport), pomieszczenia, przyciski drzwi, „jasno”.
-- **Testy:** `npm run check` przechodzi (188 asercji, ok. 80 s), `npm run soak` przechodzi (20 min gry: geometrie 31, tekstury 6, dźwięk 31–36 połączeń, bez wzrostu). Najwyżej 34 wywołania rysowania (klatka na parterze). Niezależny przegląd kodu jeszcze trwał w chwili wypchnięcia.
+- **Testy:** `npm run check` przechodzi (190 asercji, ok. 80 s), `npm run soak` przechodzi (20 min gry: geometrie 31, tekstury 6, dźwięk 31–36 połączeń, bez wzrostu). Najwyżej 34 wywołania rysowania (klatka na parterze). Po niezależnym przeglądzie poprawione: Akt I bez końca na starej kasecie sprzed pierwszych kroków, wrota blokowane przez nieodebrane radio, start na iOS 15.
 
 ### Test na telefonie (gałąź nie jest wdrożona, więc przez komputer)
 Na komputerze w folderze gry: `git switch etap-v0.8`, `npm install`, `npm run dev -- --host`. Telefon w tej samej sieci Wi-Fi otwiera adres „Network” z okna terminala.

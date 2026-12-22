@@ -240,7 +240,7 @@ export function createDebug(game) {
       return { ...player.state };
     },
     level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, hall: level.hall, radius: T.playerRadius, at: level.at, find: level.find, isSolid: level.isSolid, heightAt: level.heightAt, reach: level.reach, near: level.near, route: level.route, lineOfSight: level.lineOfSight },
-    visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible), // parts of the hotel being drawn
+    visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible).map((k) => FLOORS[k]?.id ?? k), // parts of the hotel being drawn
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch, f) => player.teleport(x, z, yaw, pitch, f),
     to: (name, yaw, pitch) => { const r = level.rooms.find((o) => o.name === name); player.teleport(r.x, r.z, yaw, pitch, r.f); }, // by the name under the map

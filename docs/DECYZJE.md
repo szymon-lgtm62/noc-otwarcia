@@ -8,7 +8,11 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Stare kasety zaczynają na środku holu, twarzą do wrót** (polecenie Szymona). Odpowiedzi, przeczytana księga, ujęcia i godzina zostają. Zadanie, scena w toku i miejsce ekipy znikają, a demo z Tomkiem zaczyna się od nowa, bo dawnego baru nie ma. To samo spotyka kasetę z miejscem poza mapą. Jak cofnąć: krok 4 → 5 w `src/save.js`.
 
-**Do v0.12 wrota otwierają się po wejściu do bazy, a balkon po wejściu do sali.** Szafa ma na razie tylko przycisk w panelu debug. Dlaczego: ta sama reguła co w scenie 13, więc sala jest dostępna w Akcie I, a kod zostanie. Jak cofnąć: sceny `gates_open` i `balcony_open` w `src/content/scenes.js`.
+**Do v0.12 wrota otwierają się po wejściu do bazy, a balkon po wejściu do sali.** Szafa ma na razie tylko przycisk w panelu debug. Dlaczego: ta sama reguła co w scenie 13, więc sala jest dostępna w Akcie I, a kod zostanie. Wrota otwiera `src/events.js`, a nie scena, żeby trwająca rozmowa nie mogła ich zablokować. Jak cofnąć: linia z `BASE` w `src/events.js` i scena `balcony_open` w `src/content/scenes.js`.
+
+**Scena wejścia rusza także w holu.** Dlaczego: stara kaseta sprzed pierwszych kroków zaczyna w holu, a bez tej sceny Akt I nie miał końca. Jak cofnąć: warunek `here === HALL` w `src/events.js`.
+
+**Gra budowana także dla starszych iPhone'ów (Safari 15).** Dlaczego: biblioteka 3D używa zapisu, którego Safari przed 16.4 nie rozumie. Jak cofnąć: `target` w `vite.config.js`.
 
 **Ujęcie „baza” zamiast plakatu „Cyrk Nocy”.** Dlaczego: plakatu nie ma w nowym hotelu, a zadanie w bazie prowadzi gracza tam, gdzie otwierają się wrota. Jak cofnąć: lista `LIST` w `src/shots.js`.
 

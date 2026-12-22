@@ -112,9 +112,7 @@ export const SCENES = [
     ],
     sets: { read_book: true },
   },
-  // ---------- the ballroom, until its own scenes (v0.12): the same rule as scene 13, the gates open while you are in the base ----------
-  { id: 'gates_open', place: 'Baza', trigger: { enter: 'Baza' }, steps: [{ wait: 1.5 }, { set: { gates: true } }] },
-  { id: 'gates_open_later', place: 'Hol', trigger: { flag: { shot_base: true } }, steps: [{ set: { gates: true } }] }, // the one above never got its turn (another scene or a talk went on all the time)
+  // ---------- the ballroom, until its own scenes (v0.12); its gates open when you enter the base (events.js) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
   // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down) ----------
   { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view

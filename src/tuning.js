@@ -13,6 +13,7 @@ export const T = {
   accel: 8,               // how quickly speed changes (higher = snappier, lower = heavier)
   runRamp: 0.45,          // seconds: walk → run (and back) blends over about 2–3× this, never in one jump
   playerRadius: 0.3,      // metres, body size for collisions
+  stepUp: 0.6,            // metres: the biggest change of height in one step (stairs, the stage); the maps are designed for 0.6
   eyeHeight: 1.6,         // metres
   eyeSmooth: 0.1,         // seconds: how softly the view follows the feet up and down (stairs, the stage)
   bobHeight: 0.03,        // head bob up/down while walking (metres)

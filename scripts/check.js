@@ -191,7 +191,7 @@ const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console err
 suite('hotel', async () => {
   const h = await open('phone-hotel', 844, 390, true);
   await startGame(h, true);
-  await h.evaluate(() => { window.__game.debugPanel(false); window.__game.pause(true); });
+  await nightUnderWay(h);
   // doors: shut at the start, opened by the flag of the same name, kept on the cassette
   const d = await h.evaluate(() => {
     const G = window.__game, L = G.level, pass = () => Object.fromEntries(Object.entries(G.doors).map(([k, v]) => [k, v.passable])), at = (c) => L.find(c)[0];
@@ -241,7 +241,7 @@ suite('hotel', async () => {
   maxCalls = Math.max(maxCalls, top.calls);
   ok(!rooms.lost.length, `save and load on every floor and halfway up the stairs: the same place (${rooms.out.length} places)${rooms.lost.length ? ' — lost: ' + rooms.lost : ''}`);
   ok(top.calls < 100, `draw calls in every room, looking 4 ways: at most ${top.calls} (${top.name}), ${(Math.max(...rooms.out.map((o) => o.tris)) / 1000).toFixed(1)}k triangles`);
-  ok(!seen('Bunkier').includes('ground') && !seen('Kuchnia').includes('floor2') && !seen('Strych').includes('ballroom') && !seen('Pokój 101').includes('cellar') && seen('Sala balowa').includes('ballroom'), `only what can be seen is drawn (bunker: ${seen('Bunkier')}; kitchen: ${seen('Kuchnia')}; attic: ${seen('Strych')}; ballroom: ${seen('Sala balowa')})`);
+  ok(!seen('Bunkier').includes('ground') && !seen('Kuchnia').includes('cellar') && !seen('Kuchnia').includes('attic') && ['ground', 'floor1', 'floor2'].every((k) => seen('Hol').includes(k)) && seen('Klatka: parter').includes('cellar') && seen('Klatka: parter').includes('attic') && !seen('Strych').includes('ballroom') && !seen('Pokój 101').includes('cellar') && seen('Sala balowa').includes('ballroom'), `only what can be seen is drawn (bunker: ${seen('Bunkier')}; kitchen: ${seen('Kuchnia')}; attic: ${seen('Strych')}; ballroom: ${seen('Sala balowa')})`);
   // the arrow on other floors: towards the next stairs, with "up" / "down"
   const ar = await h.evaluate(() => {
     const G = window.__game, L = G.level, run = (n) => 'A/\\'.includes(L.at(n.f, Math.floor(n.x), Math.floor(n.z))), out = [];
@@ -282,7 +282,7 @@ suite('hotel', async () => {
     return { there, before, after: G.doors.gates.open, zones: [...zones] };
   });
   ok(k.there && !k.before && k.after && !k.zones.includes('Hol'), `from the kitchen the player walks straight into the base and the gates open meanwhile (${JSON.stringify(k)})`);
-  // the same while another scene waits for an answer all the time you are in the base: the gates open afterwards (no dead end in Act I)
+  // the same while another scene waits for an answer: the gates open anyway (no dead end in Act I)
   const late = await h.evaluate(() => {
     const G = window.__game, b = G.shotTargets().base;
     for (const n of ['gates', 'balcony', 'wardrobe']) G.setFlag(n, false);
@@ -293,7 +293,7 @@ suite('hotel', async () => {
     G.teleport(31.5, 30.5, 0); G.choose(0); G.drain(); G.tick(4);
     return { inBase, after: G.doors.gates.passable };
   });
-  ok(late.inBase.filmed && late.inBase.choice && !late.inBase.gates && late.after, `the gates open after the base was filmed even if a scene was going on in the meantime (${JSON.stringify(late)})`);
+  ok(late.inBase.filmed && late.inBase.choice && late.inBase.gates && late.after, `the gates open while you are in the base even if a scene waits for an answer (${JSON.stringify(late)})`);
   // debug panel: pick a floor, tap its map and a room
   const dbg = await h.evaluate(async () => {
     const G = window.__game, sel = document.querySelector('#debug select.floor'), cv = document.querySelector('#debug .tab-tools canvas');
@@ -753,7 +753,7 @@ suite('phone', async () => {
   await startGame(phone, true, true);
   const unlocked = await phone.waitForFunction(() => window.__game.audioState === 'running', null, { timeout: 5000 }).then(() => true, () => false); // resume() is async
   ok(unlocked, 'tapping the start screen unlocks the AudioContext');
-  await phone.evaluate(() => window.__game.pause(true)); // tests step the game themselves (tick)
+  await phone.evaluate(() => { window.__game.pause(true); window.__night = window.__game.snapshot(); }); // tests step the game themselves (tick)
 
   {
     const s = await phone.evaluate(() => window.__game.stats());
@@ -890,7 +890,9 @@ suite('phone', async () => {
   // ---------- v0.2: first entrance (v0.8: the front door does not slam, it stays open; nobody walks out through it) ----------
   {
     const r = await phone.evaluate(() => {
-      const G = window.__game, S = G.level.start, before = G.flags.entrance;
+      const G = window.__game, S = G.level.start;
+      G.restoreSnapshot(window.__night); // nothing has happened yet
+      const before = G.flags.entrance;
       G.teleport(S.x, S.z, 0);
       G.tick(3); // standing still at the start: nothing happens
       const idle = G.flags.entrance;
@@ -1555,13 +1557,17 @@ suite('saves', async () => {
         put(4, { ...s, player: { x: 5.5, z: 27.5, yaw: 1, pitch: 0 }, crew: { pietro: { x: 6.5, z: 26.5, yaw: 0, visible: true, follow: true, goal: null } }, tasks: { task: { id: 'demo_back', at: 'bell' } }, level: { ballroomOpen: true },
           scenes: { flags: { entrance: true, pietro_down: true, tomek_back: false, read_book: true }, done: ['hear', 'guestbook', 'demo_meet', 'demo_bar'], current: 'demo_follow' }, shots: { door: 78000, poster: 78100 } });
         const old = { hall: at(), scene: G.scene, done: G.scenesDone, tomek: G.crew.find((c) => c.role === 'pietro').follow, task: G.task?.id, shots: Object.keys(G.shots), book: G.sceneFlags.read_book, gates: G.doors.gates.open };
-        put(5, { ...s, player: { x: 18, z: 28.5, f: 2, yaw: 0, pitch: 0 } }); const hole = at(); // in the shaft of the service stairs
+        // saved before the first steps: the entrance scene must still come, in the hall (without it Act I has no ending)
+      put(4, { ...s, player: { x: 21.5, z: 29.5, yaw: 0, pitch: 0 }, events: { flags: { ...s.events.flags, entrance: 'waiting', played: 0 }, scares: [] }, scenes: { flags: {}, done: [], current: null }, shots: {} });
+      G.tick(45); const early = { entrance: G.flags.entrance, hall: at() };
+      put(5, { ...s, player: { x: 18, z: 28.5, f: 2, yaw: 0, pitch: 0 } }); const hole = at(); // in the shaft of the service stairs
         put(5, { ...s, player: { x: 9999, z: null, f: 77, yaw: 'a', pitch: 0 } }); const broken = at();
         G.pause(false);
-        return { old, hole, broken };
+        return { old, early, hole, broken };
       });
       ok(v4.old.hall && !v4.old.scene?.startsWith('demo_') && !v4.old.done.some((d) => /demo_(meet|bar)/.test(d)) && v4.old.done.includes('guestbook') && !v4.old.tomek && v4.old.task === 'shot:reception' && v4.old.book && !v4.old.gates, `a version 4 cassette from the middle of the demo: the hall, no old scene, task or follower; what was seen and filmed stays (${JSON.stringify(v4.old)})`);
-      ok(v4.hole && v4.broken, 'a cassette with a place outside the maps starts in the hall');
+      ok(v4.early.entrance === 'done' && v4.early.hall, `a version 4 cassette from before the first steps: the entrance scene comes in the hall (${JSON.stringify(v4.early)})`);
+    ok(v4.hole && v4.broken, 'a cassette with a place outside the maps starts in the hall');
       await p5.close();
     }
     // A1: lost WebGL context (iPhone): save, "tap to resume", reload, the next tap loads the same cassette

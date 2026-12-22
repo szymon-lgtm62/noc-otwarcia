@@ -90,7 +90,7 @@ export function createCrew({ scene, level, player, audio }) {
       const pl = player.state;
       for (const p of people) {
         if (!p.visible) continue;
-        const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length : 0); // on another floor: the way there, not the straight line
+        const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length || Infinity : 0); // on another floor: the way there, not the straight line
         if (p.follow) { // keep 2–3 m behind the player; never stop in a doorway
           if ((p.repath -= dt) <= 0) {
             p.repath = C.repath;

@@ -21,7 +21,7 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
     }
   }
   const zoneOf = ({ x, z, f = GROUND }) => zone.get(f + ',' + Math.floor(x) + ',' + Math.floor(z)) || null;
-  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1');
+  const room = (id) => level.rooms.find((r) => r.f === GROUND && r.id === id)?.name, HALL = room('2'), BALLROOM = room('0'), VESTIBULE = room('1'), BASE = room('7');
 
   // ---------- helpers ----------
   const fwd = () => ({ x: -Math.sin(player.state.yaw), z: -Math.cos(player.state.yaw) });
@@ -76,9 +76,11 @@ export function createEvents({ level, player, audio, camcorder, fx, ui, radio })
       const p = player.state, here = zoneOf(p);
       const air = door.open && here === VESTIBULE; // the wind comes in through the open front door
       if (air !== outside) audio.outdoor((outside = air));
+      if (here === BASE) ui.flag('gates', true); // until scene 13 (v0.12): the ballroom gates open while you are in the base, whatever else goes on
       if (flags.entrance === 'waiting') {
         flags.played += dt;
-        if (flags.played > 1 && here === VESTIBULE && p.z < level.start.z - E.triggerSteps) startEntrance();
+        // also from the hall: an old cassette starts there, and a fast player may be there already
+        if (flags.played > 1 && (here === HALL || (here === VESTIBULE && p.z < level.start.z - E.triggerSteps))) startEntrance();
         return;
       }
       if (flags.entrance === 'running') {

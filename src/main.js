@@ -67,7 +67,7 @@ shots = createShots({ level, camera, camcorder, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, shots, events });
 const crew = createCrew({ scene, level, player, audio });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
-shots.onShot = (s) => { scenes.flags['shot_' + s.id] = true; radio.say('firstShot'); autosave(); }; // the flag: for scene triggers
+shots.onShot = () => { radio.say('firstShot'); autosave(); };
 
 const game = { state: 'menu', slot: 1, level, player, audio, camcorder, events, dolls, radio, shots, objectives, crew, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
