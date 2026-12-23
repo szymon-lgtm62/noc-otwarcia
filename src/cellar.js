@@ -12,7 +12,7 @@ const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, cla
 
 export function createCellar({ scene, camera, level, player, audio, eyes, hall, flags, zoneOf }) {
   const C = T.cellar, o = buildCellar(level), S = audio.cellar, CELLAR = 0, HALL = level.rooms.find((r) => r.f === 1 && r.id === '2')?.name;
-  const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 4 === 0), EXIT = { x: 14, z: 33 };
+  const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 4 === 0), EXIT = { x: 14, z: 33 }, DOORS = { x: WARDROBE.x, z: WARDROBE.z1 };
   const LIFE = { drip: [[2.4, 26.6], [12.2, 30.9], [9.2, 32.4], [16.6, 33.2]], pipe: [[1.2, 30.6], [13.8, 30.6], [7, 24.2]], rat: [[11.5, 24.6], [2.5, 25.5], [12.3, 34.3]] }; // [x, z] where it comes from
 
   // ---------- in front of your eyes ----------
@@ -22,7 +22,6 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   hands.fist.rotation.set(...C.fist.turn); hands.open.rotation.set(...C.open.turn); cig.rotation.set(-1.32, 0, 0.12);
 
   let tweens = [], jobs = 0, time = 0, holding = null, unseen = 0, looked = 0, away = 0, breath = 0, life = 3, swing = 0, creak = 0, bulb = 1, fire = 0, lean = 0, tune = null, near = false, tape = true;
-  const f = () => flags;
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
   const dist = (p) => (player.state.f === CELLAR ? Math.hypot(player.state.x - p.x, player.state.z - p.z) : Infinity);
@@ -62,7 +61,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
       const strike = (lit) => { S.flick(lit); tween(0.12, (k) => { hands.fist.rotation.x = F.turn[0] + 0.07 * Math.sin(k * Math.PI); }); };
       plan(K.light, () => { strike(true); flags.marks = true; plan(0.07, () => { fire = 1; lean = 0; }); });
       plan(K.blow, () => { S.blow(ear(1)); tween(0.3, (k) => { lean = ease(k); fire = 1 - 0.65 * k; }, () => { fire = 0; }); });
-      plan(K.spark, () => { strike(false); fire = 0.55; lean = 0.2; plan(0.07, () => { fire = 0; }); });
+      plan(K.spark, () => { strike(false); fire = 0.22; lean = 0.2; plan(0.07, () => { fire = 0; }); });
       plan(K.nothing, () => strike(false));
       plan(K.nothing + 0.7, () => { S.rustle(); tween(0.5, (k) => { hand(1 - ease(k)); cig.position.y = mix(-0.082, -0.26, ease(k)); }, () => { show(hands.fist, false); show(cig, false); }); });
       plan(K.nothing + 0.95, () => tween(0.65, (k) => { player.lowered = 1 - ease(k); }, () => { free(); flags.smoked = true; audio.lull(false); }));
@@ -98,11 +97,11 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     if (fire > 0) { camera.updateMatrixWorld(); flame.getWorldPosition(at); at.lerp(camera.position, 0.3); power[DOOR_LAMP] = C.flame * fire * (0.9 + 0.07 * Math.sin(time * 19) + 0.05 * Math.sin(time * 33)); lamps.lampTint.value.set(1, 0.62, 0.3); }
     else if (glow > 0.01 && here) { at.copy(BULB); power[DOOR_LAMP] = C.bulb.power * glow; lamps.lampTint.value.set(1, 0.68, 0.36); }
     show(flame, fire > 0);
-    if (fire > 0) { const F = C.fist; flame.position.set(hands.fist.position.x + F.wick[0], hands.fist.position.y + F.wick[1], hands.fist.position.z + F.wick[2]); flame.rotation.z = lean * 1.25 + Math.sin(time * 9) * 0.03 * (1 - lean); flame.scale.set(1 - 0.25 * lean, (0.85 + 0.12 * Math.sin(time * 14)) * (0.4 + 0.6 * fire), 1); }
+    if (fire > 0) { const F = C.fist; flame.position.set(hands.fist.position.x + F.wick[0], hands.fist.position.y + F.wick[1], hands.fist.position.z + F.wick[2]); flame.rotation.z = lean * 1.25 + Math.sin(time * 9) * 0.03 * (1 - lean); const s = Math.min(1, fire * 2.5); flame.scale.set((1 - 0.25 * lean) * s, (0.85 + 0.12 * Math.sin(time * 14)) * (0.4 + 0.6 * fire) * s, 1); }
   }
   function sounds(dt) {
     if (player.state.f !== CELLAR) { if (near) { near = false; audio.lull(false); } return; }
-    const d = dist({ x: WARDROBE.x, z: WARDROBE.z1 }), closed = flags.wardrobe === undefined || flags.wardrobe === false, tense = flags.prints_seen && !flags.smoked;
+    const d = dist(DOORS), closed = flags.wardrobe === undefined || flags.wardrobe === false, tense = flags.prints_seen && !flags.smoked;
     const now = tense && (!closed || d < (near ? C.hush + 1 : C.hush)); // the nearer to the wardrobe, the quieter; afterwards until the cigarette is over
     if (now !== near) { near = now; audio.lull(now); }
     if (near && (breath -= dt) <= 0) { breath = 2.9; if (closed || !flags.asked) S.breath(closed ? clamp(1.4 - d / C.hush, 0.35, 1) : 0.9); }
@@ -128,7 +127,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     },
     update(dt) {
       time += dt;
-      for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
+      if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       footprints(dt); song(dt); sounds(dt); light(dt); looks();
       if (swing > 0.01) { swing *= Math.exp(-dt * 0.33); creak += dt * 5.1; const was = o.swing.rotation.x; o.swing.rotation.x = 0.62 * swing * Math.cos(creak); if (was > 0 !== o.swing.rotation.x > 0) S.hanger(o.swing.position, swing); }
     },

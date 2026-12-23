@@ -17,7 +17,7 @@ export const PRINTS = (() => {
   return [...out, [8.09, 24.42, 0.05, 1], [7.93, 24.4, -0.08, -1]];
 })();
 // One bare foot: [across, along (toes at -z), half width, half length] of every spot of water, for a right foot
-const FOOT = [[0.002, 0.082, 0.027, 0.03], [0.012, 0.048, 0.019, 0.026], [0.017, 0.012, 0.017, 0.03], [0.004, -0.03, 0.04, 0.027], [-0.012, -0.045, 0.026, 0.02], [-0.026, -0.089, 0.0135, 0.017], [-0.003, -0.097, 0.0095, 0.0115], [0.0145, -0.092, 0.009, 0.011], [0.029, -0.083, 0.008, 0.01], [0.041, -0.07, 0.0075, 0.009]], SIZE = 1.22;
+const FOOT = [[0.002, 0.082, 0.027, 0.03], [0.009, 0.048, 0.024, 0.028], [0.013, 0.012, 0.0235, 0.032], [0.004, -0.03, 0.04, 0.027], [-0.012, -0.045, 0.026, 0.02], [-0.026, -0.089, 0.0135, 0.017], [-0.003, -0.097, 0.0095, 0.0115], [0.0145, -0.092, 0.009, 0.011], [0.029, -0.083, 0.008, 0.01], [0.041, -0.07, 0.0075, 0.009]], SIZE = 1.3;
 function buildPrints() {
   const P = [], N = [], r = mulberry32(12), rim = 10;
   // a flat drop of water: dark in the middle; its normals lean outwards only at the edge, as on a round one, so that the flashlight always finds a thin glint there

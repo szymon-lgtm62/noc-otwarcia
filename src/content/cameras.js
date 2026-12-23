@@ -24,6 +24,6 @@ export const CAMS = {
 export const CLIPS = {
   // corridor_doll: { cam: 'k3', seconds: 12, doll: [[0], [6, 5.5, 33]] },  // an example: an empty corridor, after 6 s a doll stands there
   kids_door: { cam: 'k3', seconds: 9, room101: [[0, 0], [1, 0], [5.3, 0.35]], pietro: [[0, 7.5, 33.5]] },  // scene 5
-  hall_doll: { cam: 'k1', seconds: 8, snow: [-1, 1.5], doll: [[0], [0.1, 32.4, 32.5]] },                    // before scene 20 (haunt.js): the hall is empty, then it is not
+  hall_doll: { cam: 'k1', seconds: 8, snow: [-1, 1.5], doll: [[0], [0.1, 31.4, 32.5]] },                    // before scene 20 (haunt.js): the hall is empty, then it is not
   gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },                                 // scene 13
 };

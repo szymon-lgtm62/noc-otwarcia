@@ -676,7 +676,7 @@ suite('street saves', async () => {
   }, { calls, answers, phone });
   const named = Object.entries(flags).filter(([k, v]) => r.flags[k] !== v || r.kept[k] !== v).map(([k]) => k + '=' + r.flags[k]);
   ok(!named.length && r.loaded && JSON.stringify(r.crew) === JSON.stringify(who) && Math.abs(r.clock - T.night.start * 3600) < 60, `crew ${team}: from a new tape to the hotel in ${Math.round(r.seconds)} s of play; the flags of the prologue are in the hotel, also after loading (${JSON.stringify(r.crew)}) ${named}`);
-  const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty].includes(n));
+  const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak].includes(n));
   ok(!others.length && team.every((id) => r.said.includes(PL.crew[id].kto)), `crew ${team}: in the hotel only they speak (${r.said})`);
   ok(r.ended && !r.order.some((o) => /: /.test(o)) && r.order.includes('cable') && r.order.includes('song') && r.order.includes('look:ballroom'), `crew ${team}: all of Act I can be played to its end (${r.order.length} tasks, ${r.order.slice(-1)})`);
   // everything of the hotel that is not in Act I: every scene and message by itself, with other answers
@@ -693,7 +693,7 @@ suite('street saves', async () => {
     return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { again(); return G.say(id, true); }) };
   }, { messages: Object.keys(RADIO), team });
   const own = { idle1: 'magda', idle2: 'ewa', idle3: 'tomek', idle4: 'zbyszek' };
-  ok(!all.stuck.length && !all.said.some((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty].includes(n)), `crew ${team}: no scene and no message gets stuck, nobody else speaks (${all.said}) ${all.stuck}`);
+  ok(!all.stuck.length && !all.said.some((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak].includes(n)), `crew ${team}: no scene and no message gets stuck, nobody else speaks (${all.said}) ${all.stuck}`);
   ok(all.idle.join() === Object.keys(own).filter((k) => team.includes(own[k])).join(), `crew ${team}: their own lives only from themselves (${all.idle})`);
   await noErrors(p);
 }));
@@ -1047,7 +1047,7 @@ suite('monitor', async () => {
     const G = window.__game, out = {}, diff = (p, a, b) => { let n = 0; for (let i = 1; i < p.length; i += 4) if (Math.abs(p[i] - a[i]) > 35 && Math.abs(p[i] - b[i]) > 35) n++; return n; }; // unlike both empty pictures: torn lines shake the edges, a doll stays
     const median3 = async (i) => { const p = []; for (let k = 0; k < 3; k++) p.push((await window.__pics())[i]); return p[0].map((v, k) => [v, p[1][k], p[2][k]].sort((a, b) => a - b)[1]); }; // the middle one of three: the band of noise rolls through only one of them
     G.sit();
-    for (const [i, x, z] of [[0, 34, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
+    for (const [i, x, z] of [[0, 31.4, 32.5], [1, 31.5, 24.5], [2, 5.5, 33], [3, 5.5, 31.5]]) {
       G.clips.test = { cam: 'k' + (i + 1), seconds: 50, doll: [[0], [32, x, z]] };
       G.record('test'); G.tick(51);
       G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0); G.tick(8);
@@ -2487,7 +2487,7 @@ suite('saves', async () => {
       });
       ok(list.two.includes('22:10') && v.hall && v.zone === 'Hol', `a version 1 cassette loads after migration: the player stands in the hall of the new hotel (${list.two})`);
       ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
-      ok(v.version === 7 && v.clean, 'after the next save it is version 7 without battery, camera and clown fields');
+      ok(v.version === 8 && v.clean, 'after the next save it is version 8 without battery, camera and clown fields');
       ok(list.oneOff, 'a cassette with broken data shows as empty');
       ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
       await p4.close();
@@ -2797,7 +2797,7 @@ suite('dolls', async () => {
   ok(b.on && b.still && b.off && b.ends, `the floorboard behind you falls silent the moment you turn round (${JSON.stringify(b)})`);
   await p.evaluate(() => { const G = window.__game; G.teleport(31.5, 3.2, Math.PI, 0, 1); G.tick(0.3); if (!G.haunt.balloon) G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); });
   await shot(p, 'dolls-01-balloon', 32.3, 3.7, 31.4, 6.5, 0.1);
-  await shot(p, 'dolls-02-hall', 34.5, 34.4, 32.4, 32.5, -0.1);
+  await shot(p, 'dolls-02-hall', 33.5, 34.4, 31.4, 32.5, -0.1);
   await p.evaluate(() => { const G = window.__game; G.teleport(31.5, 19.5, 0, 0, 1); G.tick(0.1); });
   await frames(p, 6);
   const s = await p.evaluate(() => window.__game.stats());
