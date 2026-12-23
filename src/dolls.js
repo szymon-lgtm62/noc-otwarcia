@@ -140,11 +140,11 @@ export function createDolls({ level }) {
   level.bake.done();
   return Object.assign(core, {
     // for a moment, on a recording of the monitor: a doll at { x, y, z, yaw }, null = none; without an argument as it really is
-    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; out.put(0, d || there, d ? T.dolls.onTape : 1); },
+    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; out.put(0, d || there, d && d.x !== HALL.x ? T.dolls.onTape : 1); /* the clip of the hall runs into the real doll: the same size */ },
     drawn: () => [hall.visible, ...out.bones[0].matrix.elements], // tests
     drawnInside: () => others.filter((_, k) => crowd.bones[k * 2].scale.x > 0).length, // tests
     // where it is and where it will be: neither may be in view when the look of the gates changes to or from "doll"
-    spots: (...looks) => (looks.includes('doll') ? [home, there].map((d) => ({ x: d.x, y: d.y, z: d.z, yaw: d.yaw })) : []),
+    spots: (...looks) => (looks.includes('doll') ? [home, there].map((d) => ({ x: d.x, y: d.y, z: d.z, f: gone.f, yaw: d.yaw })) : []),
     update() {
       const now = level.gatesLook === 'doll';
       if (now === hall.visible) return;

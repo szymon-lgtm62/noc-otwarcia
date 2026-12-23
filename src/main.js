@@ -73,7 +73,7 @@ const monitor = createMonitor({ scene, level, player, ambient, audio, crew, doll
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
-const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, flags: scenes.flags, zoneOf: events.zoneOf });
+const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
 const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
@@ -86,7 +86,7 @@ function snapshot() {
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
-  level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
+  level.load(scenes.flags, d.haunt?.gates); // before anyone is put on the map: a door tile can only be stood on when it is open
   dolls.update();
   player.load(d.player);
   night.load(d.clock);

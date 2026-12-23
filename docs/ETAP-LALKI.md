@@ -1,6 +1,6 @@
 # Etap v0.10 „Lalki”
 
-Gałąź `etap-v0.10`. **Cz. 1 (ta): wygląd.** Zmiany poza wzrokiem (obrót głowy, nowe miejsca, puszczony balon) to następna część.
+Gałąź `etap-v0.10`. Cz. 1: wygląd (rozdz. 1–6). Cz. 2: zachowanie poza wzrokiem (rozdz. 7). Obie gotowe 23.12.2026.
 Pierwszeństwo: `SCENARIUSZ-ROBOCZY.md` rozdz. 3 i 4c, potem `STRACH.md`, potem reszta.
 
 ## 1. Co biorę ze skilli
@@ -143,14 +143,14 @@ Plansza wszystkich lalek: `docs/raport-zrzuty/9-lalki-20.jpg`.
 ### Co bierzemy ze skilli
 - `worldview-game-observation-gated-stalker`: tylko sprawdzanie wzroku. Kilka punktów na lalce zamiast jednego, kąt z zapasem, ściany i piętra, najpierw sprawdzenie, potem zmiana (w tym samym kroku gry), test na powtarzalnych krokach. Bez zbliżania się, ataku i przegranej.
 - `worldview-game-horror-experience-rhythm`: zmiany mają stawiać pytanie („czy ona już tak patrzyła?”), a nie głośniej straszyć. Jedna rzecz naraz, długie przerwy.
-- `threejs-performance`: lalka do zmiany jest wybierana raz, a potem sprawdzana tylko ona; nic nie powstaje co klatkę; żadnych nowych materiałów.
+- `threejs-performance`: lalka do zmiany jest wybierana raz, a potem sprawdzana tylko ona; powrót głowy sprawdzany jest dopiero, gdy przychodzi jego czas; żadnych nowych materiałów.
 
 ### Jedno pytanie: „czy ktoś to widzi?” (`src/eyes.js`)
-- **Gracz:** obraz ze ścianami, drzwiami i piętrami, poszerzony o 9° z każdej strony. Liczy się tylko lewo–prawo, więc patrzenie w sufit nie pomaga lalkom. Wszystko bliżej niż 1,2 m liczy się jako widziane.
+- **Gracz:** obraz ze ścianami, drzwiami i piętrami, poszerzony o 9° z każdej strony. Do tego wszystko, co jest nad i pod obrazem, więc patrzenie w sufit nie pomaga lalkom. Wszystko bliżej niż 1,2 m liczy się jako widziane.
 - **Kamera:** tylko działająca (nie zgasła, nie śnieży).
 - Meble, kurtyny i poręcze niczego nie zasłaniają, czyli w razie wątpliwości „widzi”.
 - **Lalka zmienia się dopiero po 1 s poza wzrokiem.** Spojrzenie w tym czasie zaczyna liczenie od nowa.
-- **Gdy przeszkadza tylko kamera** (K1 patrzy na hol, K2 przez otwarte wrota na chłopca), jej obraz na 2,5 s zamienia się w szum i zmiana dzieje się w szumie [propozycja]. Inaczej przy włączonych kamerach nic by się nie wydarzyło.
+- **Gdy przeszkadza tylko kamera** (K1 patrzy na hol, K2 przez otwarte wrota na chłopca i kilka lalek), jej obraz na 2,5 s zamienia się w szum i zmiana dzieje się w szumie [propozycja]. Inaczej przy włączonych kamerach nic by się nie wydarzyło.
 
 ### Zdarzenia
 
@@ -158,13 +158,14 @@ Plansza wszystkich lalek: `docs/raport-zrzuty/9-lalki-20.jpg`.
 |---|---|---|
 | **Głowa** | pierwszy raz po 40–80 s w sali, potem co 70–140 s; lalka 2–9 m od gracza | jedna lalka patrzy na gracza. Po 25–60 s, też niewidziana, wraca do swojej pozy. Nigdy dwie naraz. Anioł (twarz do ściany) i pirat (śpi na stole) nie biorą udziału. |
 | **Balon** | gracz był za plecami chłopca, a potem przez 1 s na niego nie patrzył | balon wisi nad głową, sznurek lekko się kołysze. Zostaje tak na zawsze. |
-| **Lalka w holu** | flaga `gates_look: 'doll'` (scena 20) | w sali brakuje strażaka, stoi na dywanie w holu. Na K1 szum, potem lalka; klip `hall_doll` jest na taśmie. |
+| **Lalka w holu** | flaga `gates_look: 'doll'` (scena 20) | w sali brakuje strażaka, stoi na dywanie w holu. Na K1 szum, potem lalka; klip `hall_doll` jest na taśmie. Czeka, aż nikt z ekipy nie stoi obok ani nie idzie przez parter. |
 | **Deska** | pierwszy raz po 60–120 s w sali, potem co 180–320 s | skrzyp 2,5–4,5 m za plecami, urywa się przy odwróceniu |
 | **Cisza sali** | zawsze w sali | wiatr przycięty do 15%, budynek nie trzeszczy, szmer kryształów żyrandola. Bez muzyki. |
 
 - Liczby: `T.dolls` i `T.audio` w `src/tuning.js`. Przyciski w panelu debug: „Lalka: głowa / balon / do holu / deska”. Trzy pierwsze czekają, aż przestaniesz patrzeć.
 - Zapis pamięta obróconą głowę, puszczony balon, lalkę w holu i czas do następnych zdarzeń.
 - **Uproszczenie:** na cofniętej taśmie K2 sala wygląda tak jak teraz (bez klipu nie pamięta, że chłopiec trzymał balon). Z tej odległości i w szumie prawie tego nie widać.
+- **Do pamiętania przy scenie 20:** klip powstaje tylko wtedy, gdy K1 działa w chwili zmiany. **Przy scenach 13–14:** uchylone wrota do połowy kąta liczą się jak ściana, więc nic nie zmieniać w sali, gdy się otwierają.
 
 ### Jak to sprawdzamy
 `npm run check`, zestawy „dolls” i „dolls, ten minutes”: 10 minut gry z losowym chodzeniem i rozglądaniem, z włączonymi kamerami. Każda zmiana jest porównywana z prawdziwym obrazem gracza i kamer z ostatniej sekundy, liczonym inaczej niż w grze.

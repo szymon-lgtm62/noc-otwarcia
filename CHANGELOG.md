@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.10] 2026-12-23: Lalki
+- Cz. 1, „wygląd”:
+  - 20 lalek szmacianych w różnych nadpalonych strojach zamiast zastępników: nowe ciała, twarze, pozy i miejsca w sali. Głowa każdej obraca się osobno, balon to osobny obiekt.
+  - Guziki odbijają latarkę z daleka. Sadza pod nogami. Kamera K1 ma wyblakłe kolory, więc lalkę w holu widać na niej bez podświetlania.
+  - Na talerzach zwęglone resztki, ściany sali bardziej osmalone, złota krawędź sceny ciemniejsza.
+- Cz. 2, „zachowanie”:
+  - Lalki zmieniają się tylko wtedy, gdy od sekundy nie widzi ich gracz ani włączona kamera: obrót głowy do gracza, balon puszczony za jego plecami, strażak w holu z klipem na K1.
+  - Sala balowa prawie bez dźwięku: szmer żyrandola i rzadki skrzyp deski, który urywa się przy odwróceniu.
+  - Klipy monitora mogą mieć szum (`snow`). Zapis pamięta stan lalek, starsze kasety się wczytują.
+  - Przyciski zdarzeń w panelu debug. Nowe testy, w tym 10 minut losowego rozglądania.
+
 ## [v0.9] 2026-12-22: Setup i monitor 4 kamer
 - Cz. 1 (2026-12-22), „plan i koniec kamery w ręku”:
   - Usunięta kamera gracza: REC, noktowizja, wizjer, nagrywanie ujęć, przyciski i klawisze C / N.

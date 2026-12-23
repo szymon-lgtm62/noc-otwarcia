@@ -16,6 +16,10 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **W sali balowej budynek nie trzeszczy sam z siebie, a wiatr prawie znika.** Dlaczego: skrzyp deski ma znaczyć coś innego niż zwykłe trzaski. Jak cofnąć: `hush` w `T.audio`.
 
+**Zapis pamięta prawdziwy wygląd wrót, nie tylko to, na co się zanosi.** Dlaczego: po wczytaniu lalka stawała w holu na oczach gracza i bez klipu na taśmie. Jak cofnąć: `gates` w `src/haunt.js`.
+
+**Lalka czeka z wejściem do holu, aż nikt z ekipy tam nie stoi ani nie idzie przez parter.** Dlaczego: stawała w kimś. Jak cofnąć: warunek `crew.list` w `gatesWatched` (`src/haunt.js`).
+
 **Scalenie i wdrożenie v0.10 bez wcześniejszego testu na telefonie** (zgoda Szymona). Jak cofnąć: `git revert -m 1` na scaleniu v0.10, strona wraca do v0.9.
 
 ## 23.12.2026 (v0.10 cz. 1: wygląd lalek)
@@ -28,7 +32,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Ręce w kółku prawie się stykają, ale nie do końca** [propozycja]. Dlaczego: przerwa niepokoi bardziej niż uścisk i nic się nie przenika. Jak cofnąć: `hands` w `src/content/dolls.js`.
 
-**Lalka na kamerze: plama sadzy pod nogami, jaśniejsze płótno, na nagraniu o 30% większa; kolory K1 wyblakłe.** Dlaczego: ginęła w szachownicy, a nie wolno jej podświetlać. Jak cofnąć: `pale` i `onTape` w `T.dolls`, `fade` w `T.monitor` (`src/tuning.js`).
+**Lalka na kamerze: plama sadzy pod nogami, jaśniejsze płótno, na nagraniu o 30% większa (poza holem, gdzie klip przechodzi w prawdziwą lalkę); kolory K1 wyblakłe.** Dlaczego: ginęła w szachownicy, a nie wolno jej podświetlać. Jak cofnąć: `pale` i `onTape` w `T.dolls`, `fade` w `T.monitor` (`src/tuning.js`).
 
 **Guziki z daleka są rysowane trochę większe.** Dlaczego: inaczej z 5 m nie byłoby błysku, który ma być widać przed resztą. Jak cofnąć: `far` w `T.dolls`.
 
