@@ -1,6 +1,6 @@
 // npm run soak: 20 minutes of play at fast-forward on an emulated phone (844×390, touch), then asserts that
 // nothing grows: GPU geometries and textures, game-clock jobs, audio connections; no console errors; < 100 draw calls.
-// Route each "minute": walk every room of every floor (doors open and shut in turn), the entrance hall with a sign painted and somebody else in the cellar each time, pause/resume,
+// Route each "minute": walk every room of every floor (doors open and shut in turn), the entrance hall with a sign painted and somebody else in the cellar each time, the cellar up to the tune behind the gates, pause/resume,
 // save/load, into the ballroom and out. Browser: CHROME_PATH or Chromium from `npx playwright-core install chromium`.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
@@ -46,7 +46,7 @@ let maxCalls = 0;
 const look = async () => { await frames(3); maxCalls = Math.max(maxCalls, await page.evaluate(() => window.__game.stats().calls)); };
 
 const samples = [];
-let scenesRun = 0, ballroomVisits = 0, events = 0, shots = [0];
+let cellarRuns = 0, scenesRun = 0, ballroomVisits = 0, events = 0, shots = [0];
 const t0 = Date.now();
 for (let minute = 0; minute < MINUTES; minute++) {
   await page.evaluate((minute) => {
@@ -83,6 +83,13 @@ for (let minute = 0; minute < MINUTES; minute++) {
     G.drain(); // pick up the radio for whatever waits (scene lines, messages), answer, let the scenes end
     return ran ? 1 : 0;
   }, minute);
+  // the cellar and the tune behind the gates (v0.13.2): the cable, the prints, the wardrobe, the cigarette, the song; the picture is drawn while the flame burns
+  const down = (part) => page.evaluate(([part, minute]) => {
+    const G = window.__game, until = (ok, s = 60, inp) => { for (let t = 0; t < s && !ok(); t += 0.1) { G.tick(0.1, inp); if (G.choice) G.choose(minute % 2); } return ok(); }, at = (x, z, yaw, pitch = 0, f = 0) => { G.teleport(x, z, yaw, pitch, f); G.tick(0.1); };
+    if (part === 0) { G.toHall('cable'); at(2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.prints, 20); at(3, 33.4, -1, -0.3); until(() => G.task?.id === 'prints', 20); at(8, 25.4, 0); G.action('hand'); until(() => G.sceneFlags.asked); at(12.5, 32.4, -1.57); return until(() => G.cellar.fire === 1, 30, { moveY: 1 }); }
+    until(() => G.sceneFlags.smoked, 15); at(23.5, 32.5, -1.4, 0, 1); until(() => G.cellar.song, 10); G.tick(6); at(31.5, 22, 0, 0, 1); const ok = until(() => G.sceneFlags.heard, 90); G.drain(); return !!ok;
+  }, [part, minute]);
+  const lit = await down(0); await look(); cellarRuns += (await down(1)) && lit ? 1 : 0;
   // ballroom in and out
   ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
   await look();
@@ -169,7 +176,7 @@ ok(maxCalls < 100, `draw calls below 100 (max ${maxCalls})`);
 ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time');
 const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
-ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(scenesRun === MINUTES && cellarRuns === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}), the cellar with its fright (${cellarRuns}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
 ok(events === MINUTES, `every minute the balloon, the floorboard and the doll of the hall did their part (${events}/${MINUTES})`);
 ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
 ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);

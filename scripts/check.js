@@ -2654,7 +2654,7 @@ suite('look', async () => {
       const before = G.dolls, inside = G.gatesSeen.inside;
       look('shut', Math.PI, true);
       out.beside = edge('doll', 33, 17, Math.PI / 2); // in the ballroom, the doll that is to leave is right there
-      out.onSpot = edge('doll', 33.3, 32.5, -Math.PI / 2); // standing where it is to appear, with your back to it
+      out.onSpot = edge('doll', 32.3, 32.5, -Math.PI / 2); // standing where it is to appear, with your back to it
       out.doll = look('doll', Math.PI, true);
       out.fewer = inside - G.gatesSeen.inside; out.open = drawn();
       const after = G.dolls, moved = after.filter((d, i) => d.x !== before[i].x || d.z !== before[i].z);

@@ -35,16 +35,16 @@ Gracz pierwszy raz naprawdę się boi, ale nikt mu się nie pokazuje, a ekipa mu
 
 **Dwa niezależne przeglądy** znalazły i pomogły naprawić:
 - *Same zrzuty, napisy i opis dźwięków, oczami kogoś, kto nie zna gry:* zrozumiał wszystko („dziecko albo coś jego wzrostu”, „wciągany w głąb piwnicy”), najbardziej bał się plaśnięć za plecami przy kablu i dmuchnięcia przy uchu, a do piwnicy nie chce wracać. Śmieszyła dłoń z zapalniczką (wyglądała jak stopa), a śladów nie było widać zaraz po odwróceniu. Poprawione: nowa dłoń z zapalniczką i rękawem, ślady bliżej i wyraźniejsze, odciski na ścianie każdy inny i krótsze palce, gałki szafy, jaśniejsza piwnica, druga próba to sama iskra.
-- *Kod:* @@REVIEW@@
+- *Kod:* kto po poprawieniu kabla biegł do wyjścia, patrząc w głąb magazynu, blokował się w progu na zawsze (najpoważniejszy błąd, teraz ma swój test); szafa otwierana z boku otwierała się poza obrazem; po melodii zza wrót hotel zostawał cichy do końca nocy; na kasetach sprzed v0.13 magnetofonu nie było na ladzie; papieros mógł mignąć na jedną klatkę.
 - *Własne testy:* lalka, która później staje w holu, wychodziła z kadru K1; dwa widoki piwnicy w `scripts/views.js` były czarne.
 
 | | v0.13 cz. 1 | v0.13 cz. 2 |
 |---|---|---|
-| Wywołania rysowania, najwięcej | 60 | @@CALLS@@ (piwnica: do 18, papieros: 17, hol: 42; limit 100) |
-| Rozmiar builda | 1030 kB (gzip 311 kB) | @@SIZE@@ |
-| Asercje w `npm run check` | 427 | @@ASSERT@@ |
+| Wywołania rysowania, najwięcej | 60 | 61 (piwnica: do 18, papieros: 17, hol: 42; limit 100) |
+| Rozmiar builda | 1030 kB (gzip 311 kB) | 1060 kB (gzip 328 kB) |
+| Asercje w `npm run check` | 427 | 490 |
 
-**Testy:** `npm run check` (nowe zestawy `cellar …`: 4 składy, każda osoba w piwnicy, oba wybory, ucieczka, bieg, zapis w każdym kroku, stare kasety; ślady nigdy nie pojawiają się na oczach gracza, tunel zamknięty) i `npm run soak` @@TESTS@@ Gdy komputerowi brakuje pamięci: `AT_ONCE=2 npm run check`.
+**Testy:** `npm run check` (nowe zestawy `cellar …`: 4 składy, każda osoba w piwnicy, oba wybory, ucieczka, bieg, zapis w każdym kroku, stare kasety; ślady nigdy nie pojawiają się na oczach gracza, tunel zamknięty) przechodzi: 490 z 490. `npm run soak` przechodzi, od teraz z piwnicą w każdej minucie: po 20 minutach nic nie rośnie. Gdy komputerowi brakuje pamięci: `AT_ONCE=2 npm run check`.
 
 ### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
 1. Panel debug (3 stuknięcia w lewy górny róg) → „K3”. Usiądź przed monitorem i nic nie rób. Czy pół minuty spokoju jest dobre, czy nudzi?

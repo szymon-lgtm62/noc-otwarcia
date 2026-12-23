@@ -30,6 +30,10 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Druga próba zapalniczki to sama iskra: słaba, na ułamek sekundy.** Dlaczego: ścianę ma być widać raz, porządnie, przez ok. 2,4 s.
 
+**W piwnicy widać w ciemności trochę więcej niż gdzie indziej.** Dlaczego: na telefonie magazyn był za ciemny. Jak zmienić: `cellar.eyes` w `src/tuning.js` (0 = tak samo jak w reszcie hotelu).
+
+**Szafa ma dwie okrągłe złote gałki.** Dlaczego: bez nich nie było widać, za co bohater szarpie, a złote gałki to znak tego hotelu.
+
 **Zapis w wersji 8.** **Stare kasety:** kto miał już otwarte wrota, omija nową część; kto zapisał wcześniej, przechodzi ją całą.
 
 ## 23.12.2026 (v0.13 cz. 1: wejście i sprzęt)
