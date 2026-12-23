@@ -86,14 +86,15 @@ export function createBaker(map) {
   };
 }
 
-// Lights that move, but cheaper than real ones: the torches of the three (crew.js) and the night coming in through the open front door
-// (hall.js; it goes out when the door slams). No shadows; the back of a wall stays dark. at, to (a direction), power: one for each, 0 = off
+// Lights that move, but cheaper than real ones: the torches of the three (crew.js) and one more: the night coming in through the open front door
+// (hall.js; it goes out when the door slams), later the bulb over the cellar stairs and the flame of the lighter (cellar.js). No shadows; the back of a wall stays dark. at, to (a direction), power: one for each, 0 = off
 export const LAMPS = 4, DOOR_LAMP = 3;
 const vec = () => Array.from({ length: LAMPS }, () => new THREE.Vector3());
-export const lamps = { lampAt: { value: vec() }, lampTo: { value: vec() }, lampPower: { value: Array(LAMPS).fill(0) } };
+export const lamps = { lampAt: { value: vec() }, lampTo: { value: vec() }, lampPower: { value: Array(LAMPS).fill(0) }, lampTint: { value: new THREE.Vector3(0.36, 0.5, 0.8) } }; // lampTint: the colour of the last one
 const LAMP = `
 uniform vec3 lampAt[${LAMPS}], lampTo[${LAMPS}];
 uniform float lampPower[${LAMPS}];
+uniform vec3 lampTint;
 varying vec3 vBaked, vWorld, vFacing;
 vec3 lampLight() {
   vec3 sum = vec3(0.0), n = normalize(vFacing);
@@ -102,7 +103,7 @@ vec3 lampLight() {
     vec3 d = lampAt[i] - vWorld; float far = max(length(d), 0.6); d /= far;
     float cone = i == ${DOOR_LAMP} ? 0.55 : smoothstep(${Math.cos(T.crew.torch.angle).toFixed(4)}, ${Math.cos(T.crew.torch.angle * 0.45).toFixed(4)}, dot(-d, lampTo[i]));
     if (i != ${DOOR_LAMP}) cone += ${T.crew.torch.spill.toFixed(3)} / (1.0 + far); // …and what the walls throw back: whoever stands near it can be seen
-    sum += (i == ${DOOR_LAMP} ? vec3(0.36, 0.5, 0.8) : vec3(1.0, 0.8, 0.52)) * lampPower[i] * cone * max(dot(n, d) * 0.85 + 0.15, 0.0) * pow(far, -1.4);
+    sum += (i == ${DOOR_LAMP} ? lampTint : vec3(1.0, 0.8, 0.52)) * lampPower[i] * cone * max(dot(n, d) * 0.85 + 0.15, 0.0) * pow(far, -1.4);
   }
   return sum;
 }`;

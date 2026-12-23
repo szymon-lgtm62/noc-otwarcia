@@ -6,9 +6,10 @@ import { night } from './clock.js';
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
 export function createEvents({ level, player, audio, ui, radio }) {
-  const S = T.scares, door = level.doors.front;
+  const S = T.scares, door = level.doors.front, gates = level.doors.gates;
   const flags = { turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
   let outside = null;
+  const hushed = () => ui.flag('cams_done') && !gates.open; // the cameras are up and the gates are still shut: the first fright (cellar.js). No bell, no small talk
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();
@@ -35,7 +36,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
   const scares = [
     { // #4 the reception bell rings by itself — after you have turned around a couple of times in the hall, once the cameras are up
       id: 'bell',
-      when: () => level.bell && ui.flag('cams_done') && zoneOf(player.state) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
+      when: () => level.bell && ui.flag('cams_done') && !hushed() && zoneOf(player.state) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
         && !lookingAt(level.bell.x, level.bell.z, 0.3) && Math.hypot(level.bell.x - player.state.x, level.bell.z - player.state.z) > 4,
       run: () => { audio.bell(level.bell); flags.bell = true; radio.sayLater('bell', 4); },
     },
@@ -101,7 +102,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
         if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
       }
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
-      if (!radio.busy) flags.idle += dt; else flags.idle = 0;
+      if (!radio.busy && !hushed()) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3', 'idle4']) if (radio.say(b)) break; }
       // autosave at the reception (safe point), at most every T.save.every seconds
       if (level.bell && here === HALL && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {

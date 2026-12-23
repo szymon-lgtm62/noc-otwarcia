@@ -173,6 +173,66 @@ Przez krótkofalówkę (trzaski dodaje gra). Kto mówi, zależy od tego, kogo gr
 | `cams_online_k2_zbyszek` | Zbyszek | Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem. | rzeczowo |
 | `cams_online_k4_zbyszek` | Zbyszek | Czwórka też stoi. Kręciłem w gorszych piwnicach. | z piwnicy, lekki pogłos |
 
+## Kwestie: niepokój (v0.13 cz. 2)
+Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Nowakiem przez krótkofalówkę, tylko osoba w bazie mówi do gracza wprost, gdy siedzi obok niego. Kto mówi, zależy od składu i od tego, kto rozstawiał kamerę w piwnicy. Nikt tu nie straszy: im zwyczajniej to brzmi, tym lepiej.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `first_unease_again` | Tomek | Znowu przeciąg? | lekko, pół żartem |
+| `first_unease_again_magda` | Magda | Znowu przeciąg? | lekko, pół żartem |
+| `first_unease_again_zbyszek` | Zbyszek | Znowu przeciąg? | lekko, pół żartem |
+| `first_unease_draught_magda` | Magda | …Pewnie tak. | chwila wahania, pierwszy raz niepewnie |
+| `first_unease_draught` | Ewa | …Pewnie tak. | chwila wahania, pierwszy raz niepewnie |
+| `first_unease_draught_zbyszek` | Zbyszek | …Pewnie tak. | chwila wahania, pierwszy raz niepewnie |
+| `first_unease_coming` | Tomek | Dobra. Idę na galerię, do mikrofonów. | chce już stamtąd iść |
+| `first_unease_coming_magda` | Magda | Już mnie tu nie ma. Idę na galerię, do mikrofonów. | chce już stamtąd iść |
+| `first_unease_coming_zbyszek` | Zbyszek | Idę, szefie. Na galerię, do mikrofonów. | chce już stamtąd iść |
+| `first_unease_staying` | Tomek | Dobra. Chwilę. Tylko mów coś do mnie. | nie jest mu ani jej do śmiechu |
+| `first_unease_staying_magda` | Magda | Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek. | nie jest mu ani jej do śmiechu |
+| `first_unease_staying_zbyszek` | Zbyszek | Dobra, postoję. Ale chwilę, szefie. Nie dłużej. | nie jest mu ani jej do śmiechu |
+| `first_unease_enough` | Tomek | Wystarczy. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `first_unease_enough_magda` | Magda | Starczy tych atrakcji. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `first_unease_enough_zbyszek` | Zbyszek | Starczy tego. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `first_unease_ajar` | Tomek | Nie? Przecież stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
+| `first_unease_ajar_magda` | Magda | Nie? To przetrzyj ekran, stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
+| `first_unease_ajar_zbyszek` | Zbyszek | Nie? To przetrzyj ekran, bo stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
+| `k4_snow_snow_magda` | Magda | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
+| `k4_snow_snow` | Ewa | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
+| `k4_snow_snow_zbyszek` | Zbyszek | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
+| `k4_snow_turn_ewa` | Ewa | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
+| `k4_snow_turn` | Magda | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
+| `k4_snow_turn_tomek` | Tomek | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
+| `k4_snow_turn_zbyszek` | Zbyszek | Ja tam drugi raz nie schodzę. Twoja kolej, szefie. | stanowczo, bez wyjaśnień |
+| `cable_picture_magda` | Magda | Jest obraz. | rzeczowo, zadowolenie |
+| `cable_picture` | Ewa | Jest obraz. | rzeczowo, zadowolenie |
+| `cable_picture_zbyszek` | Zbyszek | Jest obraz. | rzeczowo, zadowolenie |
+| `wardrobe_ask_why_magda` | Magda | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
+| `wardrobe_ask_why` | Ewa | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
+| `wardrobe_ask_why_zbyszek` | Zbyszek | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
+| `wardrobe_ask_what_prints_magda` | Magda | Jakie ślady? Nic nie widzę. | patrzy na monitor, naprawdę nic nie widzi |
+| `wardrobe_ask_what_prints` | Ewa | Jakie ślady? Nic nie widzę. | patrzy na monitor, naprawdę nic nie widzi |
+| `wardrobe_ask_what_prints_zbyszek` | Zbyszek | Jakie ślady? Nic nie widzę. | patrzy na monitor, naprawdę nic nie widzi |
+| `wardrobe_ask_faster_magda` | Magda | Sprawdzaj szybciej. | niecierpliwie |
+| `wardrobe_ask_faster` | Ewa | Sprawdzaj szybciej. | niecierpliwie |
+| `wardrobe_ask_faster_zbyszek` | Zbyszek | Sprawdzaj szybciej. | niecierpliwie |
+| `wardrobe_ask_alone_magda` | Magda | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
+| `wardrobe_ask_alone` | Ewa | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
+| `wardrobe_ask_alone_zbyszek` | Zbyszek | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
+| `hall_song_stop` | Nowak | Wyłącz to. | cicho, zmęczenie, hamuje złość |
+| `hall_song_what_magda` | Magda | Co mam wyłączyć? | szczere zdziwienie |
+| `hall_song_what_zbyszek` | Zbyszek | Co mam wyłączyć? | szczere zdziwienie |
+| `hall_song_recorder` | Nowak | Magnetofon. | przez zęby |
+| `hall_song_counter_magda` | Magda | To nie ja. Leży na ladzie. | krótko; to nie żart |
+| `hall_song_counter_zbyszek` | Zbyszek | To nie ja. Leży na ladzie. | krótko; to nie żart |
+| `hall_song_damn` | Nowak | Co, kurwa… | szeptem, do siebie |
+| `hall_song_too_ewa` | Ewa | Ja też to słyszałam. | cicho, po chwili |
+| `hall_song_too_tomek` | Tomek | Ja też to słyszałem. | cicho, po chwili |
+| `hall_song_pipes_tomek` | Tomek | Przesłyszeliście się. Stary budynek, rury. | pewnym głosem, ucina temat |
+| `hall_song_pipes_magda` | Magda | Przesłyszeliście się. Stary budynek, rury. | pewnym głosem, ucina temat |
+| `tape_look_off` | Nowak | Szpulki stoją. Lampka się nie świeci. | szeptem |
+
+Oddech, dmuchnięcie przy uchu i drapanie są zrobione w kodzie (`src/cellarsound.js`), nie trzeba ich nagrywać.
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

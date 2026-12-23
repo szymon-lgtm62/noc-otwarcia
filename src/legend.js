@@ -16,7 +16,7 @@ export const DOORS = 'GBNW';                          // doors opened by a flag:
 export const VOID = 'ov';                             // nothing to stand on: the hall and the ballroom seen from above, the stairwell shaft
 export const RUNS = 'A/\\';                           // flights of stairs: main (up north), service up north, service up south
 export const RISE = { '^': 1, z: 0.5, '%': WALL_H / 2 }; // floors higher than the rest of their map: stage, its steps, half-landing
-export const FURNITURE = 'Rbkpcsfthglmn' + 'earjxyiH' + 'YMC'; // the player walks around these (m, Y, M, C: dolls)
+export const FURNITURE = 'Rbkpcsfthglmn' + 'earjxyiH' + 'IJQV=' + 'YMC'; // the player walks around these (m, Y, M, C: dolls; I J Q V =: the storage in the cellar)
 export const BLOCKING = WALLS + DOORS + VOID + 'q' + FURNITURE; // tiles nobody can stand on (q = the shaft under boards)
 export const FLOOR_STYLE = { ',': 'hall', '.': 'corridor', ';': 'bar', '_': 'tiles', '-': 'plaster', '~': 'carpet', ':': 'ballroom', d: 'attic', u: 'bunker', U: 'bunker', '^': 'ballroom', z: 'ballroom', '%': 'plaster', '/': 'plaster', '\\': 'plaster', A: 'hall', q: 'plaster' };
 export const OPEN = 'SDTP*0123456789';                // walkable markers: the floor under them is the one around them

@@ -4,6 +4,7 @@ import { later } from './clock.js';
 import { createOfficeSound } from './officesound.js';
 import { createStreetSound } from './streetsound.js';
 import { createHallSound } from './hallsound.js';
+import { createCellarSound } from './cellarsound.js';
 
 // All sound is synthesised with Web Audio (no files, no licences).
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
@@ -111,7 +112,7 @@ export function createAudio(camera, scene) {
   }
 
   let paused = false, unlocked = false, started = false, ambLevel = 1, silentUntil = 0, nextCreak = 8;
-  const ambNow = () => (street ? T.audio.street.wind * streetSound.level : indoors ? T.audio.office.outside : hushed ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
+  const ambNow = () => (street ? T.audio.street.wind * streetSound.level : indoors ? T.audio.office.outside : hushed || lulled ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
   const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
 
   // ---------- one-shot sounds ----------
@@ -145,7 +146,7 @@ export function createAudio(camera, scene) {
   }
 
   // The ballroom: nearly silent (the wind is far away, the building does not creak), only the crystals of the chandelier whisper
-  let crystals = null, hushed = false, tink = 0, indoors = false, street = false, streetWind = 0;
+  let crystals = null, hushed = false, lulled = false, tink = 0, indoors = false, street = false, streetWind = 0;
   function ballroom(on, pos) {
     hushed = on;
     if (now() >= silentUntil) setAmb(ambNow(), 2);
@@ -417,7 +418,7 @@ export function createAudio(camera, scene) {
   }
 
   const kit = { ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
-  const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit);
+  const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit), cellar = createCellarSound({ ...kit, puff: hall.puff, boom: hall.boom });
   const BAND = { street: [90, 9000], hall: [80, 9000], walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
 
   // Tab in background: stop all sound
@@ -458,10 +459,12 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambNow(), 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
+    get lulled() { return lulled; }, // tests
+    lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
     step, board, ballroom, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
-    office, street: streetSound, hall, mouth: hall.mouth,
+    office, street: streetSound, hall, cellar, mouth: hall.mouth,
     // on the street of the prologue: only what is there, no building to creak
     outside(on) { street = on; if (on) { streetSound.start(); outdoor.frequency.setTargetAtTime(3500, now(), 0.3); ambLevel = 1; } else streetSound.stop(); if (started) setAmb(ambNow(), 1); },
     // in the office of the prologue: no creaks of an old building, the street far below
@@ -493,6 +496,7 @@ export function createAudio(camera, scene) {
       if (indoors) { office.update(); return; }
       if (!started || now() < silentUntil) return;
       if (hushed) { if (crystals && (tink -= dt) <= 0) { tink = rnd(...T.audio.clinkEvery); clink(); } return; }
+      if (lulled) return;
       nextCreak -= dt;
       if (nextCreak <= 0) {
         nextCreak = rnd(...T.audio.creakEvery);

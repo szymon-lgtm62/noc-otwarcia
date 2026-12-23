@@ -49,7 +49,7 @@ void main() {
 }`;
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
-export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit }) {
+export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => {} }) {
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
   const wall = new THREE.WebGLRenderTarget(M.width * 2, M.height * 2, { depthBuffer: false }); // the four pictures
   const eye = new THREE.PerspectiveCamera(60, M.width / M.height, 0.05, 40), shots = [0, 0, 0, 0];
@@ -164,7 +164,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
       if (back) rewound(cam);
-      crew.lit(c.color ? 0 : M.people); shine(M.sign);
+      crew.lit(c.color ? 0 : M.people); shine(M.sign); offTape(true);
       eye.position.set(...c.at); eye.lookAt(...c.to); eye.fov = c.fov; eye.updateProjectionMatrix();
       Object.assign(L, M.lamp, { intensity: c.lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...c.to); // brightness only: switching the light off would rebuild every shader
       ambient.intensity = T.ambient.intensity * c.dark;
@@ -174,7 +174,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       shots[i]++;
     } finally {
       if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); crew.pose(); dolls.pose(); }
-      crew.lit(0); shine();
+      crew.lit(0); shine(); offTape(false);
       Object.assign(L, { intensity, distance, angle, penumbra, decay }); L.position.copy(P); L.target.position.copy(aim);
       ambient.intensity = light;
       if (fog) fog.density = density;

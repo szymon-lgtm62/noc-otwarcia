@@ -1,11 +1,11 @@
-// node scripts/hall-shots.js [name …]: pictures of the entrance hall at the beginning of Act I (docs/AKT-1.md ch. 1–4), 844×390 as on a phone, in screenshots/hall/ (OUT=name: another folder there; W, H: another size). Run `vite build` first.
+// node scripts/hall-shots.js [name …]: pictures of Act I (docs/AKT-1.md): 01–21 the entrance hall (ch. 1–4), 30–59 the cellar and the tune behind the gates (ch. 5–7), 844×390 as on a phone, in screenshots/hall/ (OUT=name: another folder there; W, H: another size). Run `vite build` first.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { mkdirSync } from 'node:fs';
 
 const only = process.argv.slice(2), out = `screenshots/${process.env.OUT || 'hall'}`, Z = ['magda', 'tomek', 'zbyszek'];
-// name, where to begin (debug jumps: entrance, bag, split, cameras), what to do, one after another; the picture is taken at the end:
-//   number = let so many seconds go by; { scene, choice: n } = play until this scene is on / it asks, and answer; { at: [x, z, yaw, pitch] } = stand there; { until: text } = until this is said; walk: seconds ahead
+// name, where to begin (debug jumps: PL.debug.hall), what to do, one after another; the picture is taken at the end:
+//   number = let so many seconds go by; { scene, choice: n } = play until this scene is on / it asks, and answer; { at: [x, z, yaw, pitch, floor] } = stand there; { until: text } = until this is said; walk: seconds ahead
 const SHOTS = [
   ['01-in', 'entrance', [0.6]],
   ['02-hall', 'entrance', [{ walk: 1.6 }, 1.5]],
@@ -39,6 +39,41 @@ const SHOTS = [
   ['19b-wave-one', 'cameras', [{ ask: 'cams_online' }, { one: 2 }, { pick: 1 }, 1.6]],
   ['20-k1', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 7, { one: 0 }, 1.5]],
   ['21-kept', 'cameras', [{ at: [44, 38.7, Math.PI - 0.1, -0.35] }, 0.5]],
+  // ch. 5: K3, then K4 with the storage before anything has happened, and in snow
+  ['30-k3', 'k3', [{ sit: 2 }, { until: 'przeciąg' }, 0.6]],
+  ['31-k4', 'k3', [{ sit: 3 }, 1.5]],
+  ['32-snow', 'snow', [{ sit: -1 }, { until: 'Piwnica' }, 0.6]],
+  // ch. 6: the stairs with the bulb, the storage from three sides, the cable
+  ['33-bulb', 'cable', [{ at: [15.8, 26.6, 3.14, -0.45] }, 0.5]],
+  ['33a-bulb-low', 'cable', [{ at: [16, 28.2, 3.3, -0.1, 0] }, 0.3]],
+  ['34-store-door', 'cable', [{ at: [13.4, 32.6, 1.35, -0.12, 0] }, 0.5]],
+  ['35-store-camera', 'cable', [{ at: [1.7, 33.2, -0.75, -0.12, 0] }, 0.5]],
+  ['36-store-wardrobe', 'cable', [{ at: [8, 26, 3.14, -0.12, 0] }, 0.5]],
+  ['36a-store-shelves', 'cable', [{ at: [8.6, 30.6, -0.85, -0.12, 0] }, 0.5]],
+  ['36b-store-beds', 'cable', [{ at: [7.6, 30.4, 0.95, -0.12, 0] }, 0.5]],
+  ['37-cable', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.5]],
+  // the prints, the wardrobe
+  ['40-prints', 'wardrobe', [{ at: [2, 33.4, -0.95, -0.3, 0] }, 0.6]],
+  ['40a-prints-near', 'wardrobe', [{ at: [6.5, 32.4, 0, -0.75, 0] }, 0.6]],
+  ['40b-prints-end', 'wardrobe', [{ at: [7.9, 27.4, 0, -0.45, 0] }, 0.6]],
+  ['41-shut', 'wardrobe', [{ at: [8, 26.3, 0, 0, 0] }, 0.6]],
+  ['42-hand', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 1.25]],
+  ['43-jerk', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 1.58]],
+  ['44-empty', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 2.6]],
+  ['45-ask', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, { ask: 'wardrobe_ask' }]],
+  // the cigarette
+  ['50-hand', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 1.35]],
+  ['51-flame', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 2.6]],
+  ['52-blown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.2]],
+  ['53-out', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.7]],
+  ['54-spark', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 5.45]],
+  ['55-wall', 'song', [{ at: [12.6, 31.3, -1.45, -0.42, 0] }, 0.6]],
+  // ch. 7
+  ['56-hall', 'song', [{ walk: 1.2 }, { at: [24.6, 34.6, -0.6, 0.02] }, 2]],
+  ['57-song', 'song', [{ walk: 1.2 }, { at: [31.5, 27, 0, 0] }, 5]],
+  ['58-tape', 'song', [{ walk: 1.2 }, { at: [31.5, 21.8, 0, 0] }, { until: 'ladzie' }, { at: [37.2, 35.6, -1.75, -0.42] }, 0.6]],
+  ['59-k1', 'k3', [{ sit: -1 }, 2]],
+  ['59a-k1-one', 'k3', [{ sit: 0 }, 1.5]],
 ];
 const server = await preview({ preview: { port: 4178 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -77,7 +112,8 @@ while (todo.length) {
     for (const st of steps) {
       if (typeof st === 'number') G.tick(st);
       else if (st.walk) G.tick(st.walk, { moveY: 1 });
-      else if (st.at) { const [x, z, yaw, pitch] = st.at; G.teleport(x, z, yaw, pitch, 1); G.tick(0.05); }
+      else if (st.at) { const [x, z, yaw, pitch, f = 1] = st.at; G.teleport(x, z, yaw, pitch, f); G.tick(0.05); }
+      else if ('sit' in st) { G.sit(); if (st.sit >= 0) G.enlarge(st.sit); for (let k = 0; k < 12; k++) { G.tick(0.3); await new Promise(requestAnimationFrame); } }
       else if (st.scene) need(wait(() => { follow(); return G.scene === st.scene; }), st.scene);
       else if (st.until) need(wait(() => { follow(); return G.subtitle.includes(st.until); }), st.until);
       else if (st.ask) need(wait(() => { if (st.ask === 'cams_online') desk(); else follow(); return G.scene === st.ask && G.choice; }, 120), st.ask);

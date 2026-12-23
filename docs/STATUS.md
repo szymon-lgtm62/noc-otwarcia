@@ -1,6 +1,68 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 1 „Wejście i sprzęt” gotowa i scalona** (tag `v0.13.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 cz. 2 „Niepokój”** (`AKT-1.md` rozdz. 5–7: drzwi na K3, piwnica i pusta szafa, śpiew zza wrót). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 2 „Niepokój” gotowa i scalona** (tag `v0.13.2`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 cz. 3 „Gazeta, okno, ogień, wrota”** (`AKT-1.md` rozdz. 8–9). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.13 cz. 2 „Niepokój” (23.12.2026, tag `v0.13.2`)
+Gracz pierwszy raz naprawdę się boi, ale nikt mu się nie pokazuje, a ekipa mu nie wierzy. Opis i dialogi: `AKT-1.md` rozdz. 5–7, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
+
+- **K3:** „Znowu przeciąg?”, „…Pewnie tak.” i praca idzie dalej. Spotkanie przy recepcji usunięte. Potem ok. 34 s spokoju i dopiero K4 śnieży.
+- **Piwnica sam na sam:** „Ja tam drugi raz nie schodzę. Twoja kolej.” Żarówka nad schodami gaśnie za plecami.
+- **Magazyn:** krzesła z sali, składane łóżka, walizki, kartony z ozdobami karnawałowymi, dywany, regały, rury.
+- **Mokre ślady bosych stóp dziecka** pojawiają się tylko za plecami i prowadzą do szafy. Szafa jest pusta, jeden wieszak się kołysze. Tunel za nią zostaje zamknięty.
+- **Papieros przy wyjściu:** w świetle zapalniczki widać na ścianie ślady małych dłoni i paznokci, potem ktoś dmucha w płomień. Ślady na ścianie zostają.
+- **Melodia zza wrót:** ta z magnetofonu, wolniejsza. Urywa się 3 m przed wrotami. Magnetofon leży na ladzie i milczy. Wybór zapisuje flagę `heard` (`insist` albo `doubt`) dla części 3.
+- **Kamery nie pokazują śladów** ani na podłodze, ani na ścianie: gracz zostaje z tym sam.
+- **K1:** znak większy, kamera niżej. W siatce 2 × 2 widać gwiazdę.
+- **Dalej jak dotąd:** wrota otwierają się na K2, gdy gracz siedzi przed monitorem, potem sala z lalkami.
+
+**Przebieg w czasie** (idąc spokojnie, porównane z `STRACH.md`):
+
+| Czas | Co się dzieje |
+|---|---|
+| 0:12 | K3: drzwi się uchylają, rozmowa |
+| 0:35–1:08 | spokój, tylko szum monitora |
+| 1:08 | K4 śnieży, „Twoja kolej” |
+| 1:22–2:12 | droga do piwnicy, żarówka gaśnie |
+| 2:14 | kabel, „Jest obraz.”, za plecami ciche plaśnięcia |
+| 2:17–2:30 | ślady, coraz ciszej, oddech |
+| 2:30 | szafa: szarpnięcie i 4 s ciszy |
+| 2:34–2:49 | radio: „Cały czas byłeś tam sam.” |
+| 2:51 | drapanie, 3 s |
+| 2:59–3:07 | papieros, ściana, dmuchnięcie |
+| 3:07–3:31 | spokój, droga na górę |
+| 3:31–3:45 | melodia i cisza w pół nuty |
+| 3:47–4:15 | rozmowa, nikt nie wierzy do końca |
+
+**Dwa niezależne przeglądy** znalazły i pomogły naprawić:
+- *Same zrzuty, napisy i opis dźwięków, oczami kogoś, kto nie zna gry:* zrozumiał wszystko („dziecko albo coś jego wzrostu”, „wciągany w głąb piwnicy”), najbardziej bał się plaśnięć za plecami przy kablu i dmuchnięcia przy uchu, a do piwnicy nie chce wracać. Śmieszyła dłoń z zapalniczką (wyglądała jak stopa), a śladów nie było widać zaraz po odwróceniu. Poprawione: nowa dłoń z zapalniczką i rękawem, ślady bliżej i wyraźniejsze, odciski na ścianie każdy inny i krótsze palce, gałki szafy, jaśniejsza piwnica, druga próba to sama iskra.
+- *Kod:* kto po poprawieniu kabla biegł do wyjścia, patrząc w głąb magazynu, blokował się w progu na zawsze (najpoważniejszy błąd, teraz ma swój test); szafa otwierana z boku otwierała się poza obrazem; po melodii zza wrót hotel zostawał cichy do końca nocy; na kasetach sprzed v0.13 magnetofonu nie było na ladzie; papieros mógł mignąć na jedną klatkę.
+- *Własne testy:* lalka, która później staje w holu, wychodziła z kadru K1; dwa widoki piwnicy w `scripts/views.js` były czarne.
+
+| | v0.13 cz. 1 | v0.13 cz. 2 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 60 | 61 (piwnica: do 18, papieros: 17, hol: 42; limit 100) |
+| Rozmiar builda | 1030 kB (gzip 311 kB) | 1060 kB (gzip 328 kB) |
+| Asercje w `npm run check` | 427 | 490 |
+
+**Testy:** `npm run check` (nowe zestawy `cellar …`: 4 składy, każda osoba w piwnicy, oba wybory, ucieczka, bieg, zapis w każdym kroku, stare kasety; ślady nigdy nie pojawiają się na oczach gracza, tunel zamknięty) przechodzi: 490 z 490. `npm run soak` przechodzi, od teraz z piwnicą w każdej minucie: po 20 minutach nic nie rośnie. Gdy komputerowi brakuje pamięci: `AT_ONCE=2 npm run check`.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Panel debug (3 stuknięcia w lewy górny róg) → „K3”. Usiądź przed monitorem i nic nie rób. Czy pół minuty spokoju jest dobre, czy nudzi?
+2. Zejdź do piwnicy i popraw kabel. Czy słyszysz coś za plecami? Czy po odwróceniu od razu widzisz ślady i wiesz, czyje są?
+3. Otwórz szafę. Czy to największy skok serca w całej grze? Czy wierzysz, że jest pusta?
+4. Idź do wyjścia. Czy widać dłonie na ścianie i czy dmuchnięcie było przy uchu? Czy piwnica nie jest za ciemna?
+5. W holu idź za melodią aż pod wrota, potem popatrz na magnetofon na ladzie. Na koniec przeczytaj FPS w piwnicy i w holu.
+
+### Znane problemy
+- Piwnicy nikt jeszcze nie widział na prawdziwym telefonie: jasność, FPS i głośność cichych dźwięków są nieznane. Jaśniej: `cellar.eyes` w `src/tuning.js`. Safari na iPhonie sprawdzone tylko z kodu.
+- Bez nagrań głosy to pomruk albo trzaski krótkofalówki.
+- Wybór `heard` niczego jeszcze nie zmienia. To przyjdzie w części 3.
+
+### Do decyzji Szymona
+- **Bose stopy czy buciki:** ★ bose, palce od razu mówią, że to dziecko.
+- **Czy kamery mają widzieć ślady:** ★ nie, nikt poza graczem ich nie zobaczy.
+- **„Sprawdzam.” po otwarciu szafy:** oceniający wolałby „Sprawdzałem.”, a zamiast „Przesłyszeliście się” proponuje „Zdawało wam się”. ★ Zostaje słowo w słowo tak, jak w Twoim opisie.
+- **Pół minuty spokoju przed monitorem:** ★ 34 s. Liczba: `delay: 34` przy `k4_snow` w `src/content/scenes.js`.
 
 ## v0.13 cz. 1 „Wejście i sprzęt” (23.12.2026, tag `v0.13.1`)
 Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wyjdzie drzwiami, i w dobrym nastroju rozstawia z ekipą kamery. Opis i dialogi: `AKT-1.md` rozdz. 0–4, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
@@ -448,7 +510,7 @@ street_snow: {
 ## Jak zmienić dialogi w Akcie I
 Teksty są w `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami.
 
-1. Znajdź rozmowę: `enter_hall` (huk drzwi), `door_try` (wyważanie), `window_plan` (okno), `hall_talk` (luksus i dzieci), `tape` (magnetofon i spray), `split` (kto do piwnicy), `cams_online` (kamery i machanie), `first_unease` i `meet_pietro` (drzwi na K3), `ballroom_open` (wrota).
+1. Znajdź rozmowę: `enter_hall` (huk drzwi), `door_try` (wyważanie), `window_plan` (okno), `hall_talk` (luksus i dzieci), `tape` (magnetofon i spray), `split` (kto do piwnicy), `cams_online` (kamery i machanie), `first_unease` (drzwi na K3), `k4_snow` (śnieży piwnica), `cable` („Jest obraz.”), `wardrobe_ask` (po szafie), `hall_song` (melodia zza wrót), `tape_look` (magnetofon na ladzie), `ballroom_open` (wrota).
 2. Jeden tekst w apostrofach = każdy mówi tak samo. `{ tomek: '…', zbyszek: '…' }` = każdy po swojemu. Przykład:
 ```js
 hall_talk: {
@@ -457,8 +519,8 @@ hall_talk: {
 },
 ```
 3. **Kto mówi** ustala `src/content/scenes.js`, przy tej samej nazwie. W holu jest lista, np. `say: ['magda', 'zbyszek']`: mówi pierwsza osoba, która jest w ekipie. Od podziału zadań są tam role: `baza`, `piwnica`, `pietro`.
-4. Tekst pod przyciskiem gracza niech ma do ok. 40 znaków.
-5. Zmień to samo zdanie w `docs/AKT-1.md` i w `docs/GLOSY.md`, potem uruchom `npm run check`. Test porównuje rozdziały 0–4 `AKT-1.md` z grą słowo w słowo i pokaże zdanie, które się nie zgadza.
+4. Tekst pod przyciskiem gracza niech ma do ok. 40 znaków. Gdy kobieta i mężczyzna mówią inaczej, daj obie wersje: `too: { ewa: 'Ja też to słyszałam.', tomek: 'Ja też to słyszałem.' }`.
+5. Zmień to samo zdanie w `docs/AKT-1.md` i w `docs/GLOSY.md`, potem uruchom `npm run check`. Test porównuje rozdziały 0–7 `AKT-1.md` z grą słowo w słowo i pokaże zdanie, które się nie zgadza.
 
 ## Jak dodać własne nagranie
 Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.

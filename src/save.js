@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 7;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 8;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
@@ -52,7 +52,7 @@ function upgrade(s) {
     const beats = (list) => (list || []).map((b) => (b === 'firstShot' ? 'firstLook' : b));
     s = { ...s, version: 6, info: s.info && { ...info, sights: count }, data: { ...data, clock: cam?.clock, sights: shots || {}, radio: { played: beats(radio?.played), waiting: beats(radio?.waiting), open: beats(radio?.open) } } };
   }
-  if (s.version === 6) { // v0.13: Act I begins with the door that slams, the bag and the cameras (AKT-1.md). Whoever has been let into the hotel already
+  if (s.version === 6) { // v0.13.1: Act I begins with the door that slams, the bag and the cameras (AKT-1.md). Whoever has been let into the hotel already
     // (the first scares are over) has all that behind them: the door is shut, everybody is at work. Before that, or in the prologue: nothing changes
     const { data } = s, sc = data.scenes || {}, E = data.events?.flags || {}, inside = E.entrance === 'done' || sc.flags?.entrance === true, gone = (id) => /^(hear|demo_)/.test(id || '');
     const { entrance, pietro_down, tomek_back, heard, ...flags } = sc.flags || {}, { entrance: e, played, ...own } = E, task = data.tasks?.task;
@@ -60,6 +60,14 @@ function upgrade(s) {
       flags: inside ? { ...flags, entrance: true, front: false, packed: true } : flags,
       done: [...(sc.done || []).filter((id) => !gone(id)), ...(inside ? ['arrive', 'enter_hall', 'window_plan', 'hall_talk', 'tape', 'split'] : [])],
       current: gone(sc.current) ? null : sc.current ?? null } } };
+  }
+  if (s.version === 7) { // v0.13.2: between the doors on K3 and the gates that open there is now the cellar (AKT-1.md ch. 5–7) instead of a meeting at the
+    // reception. The gates are open (or about to be): all that is behind them. Before that it all comes; nobody has to meet anybody any more
+    const { data } = s, sc = data.scenes || {}, f = sc.flags || {}, had = sc.done || [], task = data.tasks?.task, past = !!f.gates || had.includes('ballroom_open') || sc.current === 'ballroom_open';
+    const old = (id) => id === 'meet' || id === 'meet_pietro', calm = had.includes('first_unease');
+    s = { ...s, version: 8, data: { ...data, tasks: { task: old(task?.id) || (calm && !past && task?.id === 'back_base') ? { id: 'watch', at: 'monitor' } : task || null }, scenes: {
+      flags: { ...f, ...(calm && { calm: true }), ...(f.packed && { tape_out: true }) }, current: old(sc.current) ? null : sc.current ?? null,
+      done: [...had.filter((id) => !old(id)), ...(past ? ['k4_snow', 'cable', 'wet_prints', 'wardrobe_open', 'wardrobe_ask', 'scratching', 'smoke', 'hall_song'] : [])] } } };
   }
   return s.version === VERSION ? s : null;
 }

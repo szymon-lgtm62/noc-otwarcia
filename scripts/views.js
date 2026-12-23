@@ -22,7 +22,7 @@ await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');
 await page.click('#menu button:text-is("▶ GRAJ")');
 await page.waitForFunction(() => window.__game.state === 'play');
-await page.evaluate(() => window.__game.toHotel()); // past the prologue
+await page.evaluate(() => window.__game.toHall('cameras')); // past the prologue and the entrance: the crew is at work, not in the picture
 const url = (file) => existsSync(file) ? `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${readFileSync(file).toString('base64')}` : null;
 const sheet = [];
 for (const v of todo) {
@@ -32,7 +32,7 @@ for (const v of todo) {
     G.pause(true);
     G.setFlag('gates', !!v.open); G.setFlag('gates_look', v.look || 'sealed'); G.setFlag('balcony', false);
     G.teleport(...v.stand, Math.PI, 0, v.f); G.tick(5); // looking away from the gates: they change only unseen
-    if (!!v.free !== G.haunt.balloon) { G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); }
+    if (!!v.free !== G.haunt.balloon) { G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); G.teleport(...v.stand, Math.PI, 0, v.f); G.tick(0.1); } // back again: only the floor of the player is drawn
     if (v.tape) { // a doll recorded at [camera, x, z], the way it is seen on the monitor
       const [i, x, z] = v.tape;
       for (const k of ['computer', 'monitor_on']) G.setFlag(k, true);

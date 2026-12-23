@@ -32,6 +32,8 @@ import { FLOORS, GROUND } from '../legend.js';
 // In the entrance hall at the beginning (hall.js):
 //   { stage: { crew: 'desk', eyes: 'bag' } } where they stand (PLACES in hall.js) and what their torches rest on (a spot, or 'around')
 //   { act: 'slam' }                         slam, tug, ram, shove, take_tape, play, stop, take_can, put_back, go_paint, divide, dismiss (ACTS in hall.js)
+// In the cellar and with the tune behind the gates (cellar.js):
+//   { act: 'plug' }                         plug, gasp, reach, jerk, scratch, smoke, song (ACTS in cellar.js). What stays is a flag: prints, wardrobe: 0.6 (open and empty), marks, smoked
 // Only in the office of the prologue (office.js); there "look" and ✋ know these spots: door, boss, radio, phone, monitor, window, note
 //   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', cig: true | false, page,
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
@@ -110,6 +112,10 @@ export const SPOTS = {
   k3: { x: 7.5, z: 33.5, f: 2 },         // floor 1, the corridor in front of camera 3…
   k3_cam: { x: 1.35, z: 33, f: 2 },      // …and the camera itself
   upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: the microphones
+  kitchen: { x: 57.3, z: 36 },           // where the one from the cellar goes afterwards: nobody is down there any more
+  cable: { x: 1.2, z: 34.8, y: 1.12, f: 0 },   // the cellar: the plug of camera 4 in the corner…
+  wardrobe: { x: 8, z: 24, y: 1.2, f: 0 },     // …the wardrobe…
+  cellar_exit: { x: 14, z: 33, f: 0 },         // …and the way out of the storage
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
@@ -451,6 +457,10 @@ export const SCENES = [
     ],
   },
   {
+    id: 'tape_look', place: 'Hol', trigger: { after: 'hall_song', hand: 'recorder', label: 'hand' }, // it really lies there and it is off
+    steps: [{ look: 'recorder', seconds: 1.3 }, { wait: 1.3 }, { say: 'ty', line: 'off' }],
+  },
+  {
     id: 'guestbook', place: 'Hol', trigger: { hand: 'bell', label: 'hand', flag: { entrance: true } },
     steps: [
       { look: 'bell', seconds: 1.2 },
@@ -505,6 +515,7 @@ export const SCENES = [
       ], radio: true },
       { if: { fake_signs: true }, say: 'baza', line: 'sign', radio: true, important: true }, // looks at K1
       { say: 'baza', line: 'watch', radio: true, important: true },
+      { walk: 'piwnica', to: 'kitchen' }, // up from the cellar: from now on nobody is down there
     ],
     sets: { cams_done: true },
   },
@@ -518,34 +529,102 @@ export const SCENES = [
       { sound: 'creak', at: 'player' }, // from the radio, not from the monitor
       { set: { room101: 0.35 } },       // it stays like this for the rest of the night
       { wait: 7 },
-      { done: 'watch' },
-      { say: 'pietro', line: 'saw', radio: true, important: true },
+      { say: 'pietro', line: 'again', radio: true, important: true },
+      { wait: 1.2 }, // for the first time the answer does not come at once
       { say: 'baza', line: 'draught', radio: true, important: true },
       { choose: [
         { text: 'back', then: [{ say: 'pietro', line: 'coming', radio: true, important: true }] },
         { text: 'stay', set: { pushed_pietro: true }, then: [{ say: 'pietro', line: 'staying', radio: true, important: true }, { wait: 5 }, { say: 'pietro', line: 'enough', radio: true, important: true }] },
         { text: 'nothing', set: { lied: true }, then: [{ say: 'pietro', line: 'ajar', radio: true, important: true }] },
       ], radio: true },
-      { walk: 'pietro', to: 'bell' },
-      { task: 'meet', at: 'bell' },
+      { walk: 'pietro', to: 'upstairs' }, // the microphones; the task stays "watch the cameras"
+    ],
+    sets: { calm: true }, // from here on nothing happens for as long as the delay below says
+  },
+  // ---------- the first fright (AKT-1.md ch. 5–7): the cellar, alone; what happens there by itself: cellar.js ----------
+  {
+    id: 'k4_snow', place: 'Baza', trigger: { after: 'first_unease', flag: { calm: true }, delay: 34 },
+    steps: [
+      { walk: 'pietro', to: 'upstairs' }, { walk: 'piwnica', to: 'kitchen' }, // again: a cassette from before v0.13.2
+      { task: 'watch', at: 'monitor' },
+      { set: { k4: 'snow' } },
+      { wait: 3.5 },
+      { say: 'baza', line: 'snow', radio: true, important: true },
+      { say: 'piwnica', line: 'turn', radio: true, important: true },
+      { done: 'watch' },
+      { task: 'cable', at: 'cable' },
     ],
   },
   {
-    id: 'meet_pietro', place: 'Hol', trigger: { after: 'first_unease', near: 'bell', distance: 3.5 },
+    id: 'cable', place: 'Piwnica', trigger: { after: 'k4_snow', hand: 'cable', label: 'hand', flag: { k4: 'snow' } },
     steps: [
-      { walk: 'pietro', to: 'bell', wait: true },
-      { done: 'meet' },
-      { say: 'pietro', line: 'locked' },
-      { if: { pushed_pietro: true }, say: 'pietro', line: 'pushed' },
-      { say: 'pietro', line: 'mics' },
-      { walk: 'pietro', to: 'upstairs' },
+      { look: 'cable', seconds: 1.5 },
+      { act: 'plug' },
+      { wait: 1.5 },
+      { look: 'cable', seconds: 0.5 }, // you still have your back to the room
+      { set: { k4: 'live', cable_fixed: true } },
+      { done: 'cable' },
+      { wait: 0.8 },
+      { say: 'baza', line: 'picture', radio: true, important: true },
+      { if: { prints_seen: undefined }, task: 'go_up', at: 'base' }, // you turn round to go…
+    ],
+  },
+  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ act: 'gasp' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
+  {
+    id: 'wardrobe_open', place: 'Piwnica', next: 'wardrobe_ask', trigger: { after: 'wet_prints', hand: 'wardrobe', label: 'hand', flag: { wardrobe: undefined } },
+    steps: [
+      { if: { wardrobe: undefined }, act: 'reach' }, // not again after loading a cassette: it is open already
+      { if: { wardrobe: undefined }, wait: 1.5 },
+      { if: { wardrobe: undefined }, act: 'jerk' },
+      { wait: 4.2 }, // the hangers, then nothing at all. Look behind you
+      { done: 'prints' },
+    ],
+  },
+  {
+    id: 'wardrobe_ask', place: 'Piwnica',
+    steps: [
+      { say: 'baza', line: 'why', radio: true, important: true },
+      { choose: [
+        { text: 'prints', set: { told_prints: true }, then: [{ say: 'baza', line: 'what_prints', radio: true, important: true }] },
+        { text: 'checking', set: { told_prints: false }, then: [{ say: 'baza', line: 'faster', radio: true, important: true }] },
+      ], radio: true },
+      { wait: 0.8 },
+      { say: 'baza', line: 'alone', radio: true, important: true },
+      { task: 'go_up', at: 'base' },
+    ],
+    sets: { asked: true },
+  },
+  { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.4 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4.6 }] },
+  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'smoke' }, { until: { smoked: true } }] }, // nobody leaves before it (cellar.js)
+  {
+    id: 'hall_song', place: 'Hol', trigger: { after: 'wardrobe_ask', enter: 'Hol' },
+    steps: [
+      { done: 'go_up' },
+      { if: { gates: undefined }, set: { gates_look: 'knob' } }, // on K2 somebody tries it from inside; nobody says a word about it
+      { act: 'song' },
+      { if: { song_cut: undefined }, wait: 4 },
+      { if: { song_cut: undefined }, task: 'song', at: 'G' },
+      { until: { song_cut: true } }, // you have come close, or gone away
+      { done: 'song' },
+      { wait: 1.8 },
+      { say: 'nowak', line: 'stop' },
+      { say: ['zbyszek', 'magda'], line: 'what', radio: true, important: true }, // whose tape recorder it is
+      { say: 'nowak', line: 'recorder' },
+      { say: ['zbyszek', 'magda'], line: 'counter', radio: true, important: true },
+      { say: 'nowak', line: 'damn' },
+      { wait: 1.2 },
+      { say: ['ewa', 'tomek'], line: 'too', radio: true, important: true },
+      { say: ['tomek', 'magda'], line: 'pipes', radio: true, important: true },
+      { choose: [{ text: 'insist', set: { heard: 'insist' } }, { text: 'doubt', set: { heard: 'doubt' } }], radio: true },
       { task: 'back_base', at: 'base' },
     ],
   },
   {
-    id: 'ballroom_open', place: 'Baza', trigger: { after: 'meet_pietro', enter: 'Baza' }, // only now, so nobody sees them open before the monitor shows it
+    id: 'ballroom_open', place: 'Baza', trigger: { after: 'hall_song', enter: 'Baza' }, // only now, so nobody sees them open before the monitor shows it
     steps: [
       { task: 'monitor', at: 'monitor' },
+      { until: { sitting: true } },
+      { wait: 7 }, // on K2 the knob is moving
       { if: { gates: undefined }, clip: 'gates_open' },
       { wait: 3 },
       { set: { gates: 1 } },

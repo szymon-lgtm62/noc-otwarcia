@@ -15,7 +15,7 @@ import { T } from './tuning.js';
 // under their feet, and the one that stands in the hall after scene 20.
 
 // who leaves the ballroom (gates_look: doll), and where it stands then: in the middle of the carpet, turned to camera K1 and to whoever comes out of the base
-const HALL = { x: 32.4, z: 32.5, yaw: -1.7 }, LEAVES = 'fireman';
+const HALL = { x: 31.4, z: 32.5, yaw: -1.7 }, LEAVES = 'fireman';
 
 // Cloth is dull, buttons and foil shine; what shines is seen through the fog, before the doll itself. Close to the
 // flashlight the cloth gets no brighter than a cloth would: a white blot has no face. A button far away would be less

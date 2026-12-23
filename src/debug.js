@@ -212,7 +212,7 @@ export function createDebug(game) {
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
-    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
@@ -228,9 +228,9 @@ export function createDebug(game) {
     get haunt() { return game.haunt.state; },
     hauntNow: (what) => game.haunt.now[what](),
     // Is any of these points really in the picture of the player or of a camera that is on? For the tests only: real frustums, apart from eyes.js
-    inPicture(points, eye = game.camera) {
+    inPicture(points, eye = game.camera, cameras = true) {
       const inside = (c) => { c.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); return points.some((q) => f.containsPoint(q) && level.lineOfSight(c.position, q)); };
-      const cams = FIELDS.filter((k) => game.scenes.flags[k] === 'live' && !game.monitor.disturbed(k)).map((k) => { const c = CAMS[k === 'k2' && game.scenes.flags.k2_attic ? 'k2_attic' : k], o = new THREE.PerspectiveCamera(c.fov, T.monitor.width / T.monitor.height, 0.05, 40); o.position.set(...c.at); o.lookAt(...c.to); return o; });
+      const cams = FIELDS.filter((k) => cameras && game.scenes.flags[k] === 'live' && !game.monitor.disturbed(k)).map((k) => { const c = CAMS[k === 'k2' && game.scenes.flags.k2_attic ? 'k2_attic' : k], o = new THREE.PerspectiveCamera(c.fov, T.monitor.width / T.monitor.height, 0.05, 40); o.position.set(...c.at); o.lookAt(...c.to); return o; });
       return [eye, ...cams].some(inside);
     },
     eye: () => game.camera.clone(),
@@ -243,7 +243,7 @@ export function createDebug(game) {
     set cooldown(v) { game.events.cooldown = v; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
-    get silent() { return game.audio.silent; },
+    get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
     silence: (seconds) => game.audio.silence(seconds),
     zone: (p = player.state) => game.events.zoneOf(p),
     pause: (on) => { game.paused = on; },

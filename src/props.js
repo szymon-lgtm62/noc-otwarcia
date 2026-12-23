@@ -236,6 +236,57 @@ export function buildProps(map, F, part) {
           repeat('chairs', x, z, m4(cx - 0.05, 0, cz, r() * 0.5 - 0.25 + (r() < 0.5 ? Math.PI : 0)));
           repeat('chairs', x, z, m4(cx, 0.93, cz + 0.05, r() * 0.6, Math.PI));
           break;
+        // the storage in the cellar (docs/AKT-1.md ch. 6): what was carried out of the hotel and never thrown away
+        case 'I': { // a rack, open on both sides, full of odds and ends; several = a long one
+          const parts = [...[-0.48, 0.48].flatMap((a) => [-0.2, 0.2].map((b) => box(0.035, 1.95, 0.035, F.iron, { x: a, y: 0.975, z: b }, 1.7))), ...[0.1, 0.62, 1.14, 1.66].map((y) => box(1, 0.03, 0.46, F.planks, { y }, 0.7))];
+          for (const y of [0.115, 0.635, 1.155, 1.675]) for (let a = -0.36; a < 0.4;) {
+            const w2 = 0.12 + r() * 0.26, hh = 0.1 + r() * 0.26, kind = r(), X = a + w2 / 2, Z = (r() - 0.5) * 0.12; a += w2 + 0.03 + r() * 0.12;
+            if (X + w2 / 2 > 0.47) break;
+            if (kind < 0.42) parts.push(box(w2, hh, 0.3, F.cloth, { x: X, y: y + hh / 2, z: Z, ry: (r() - 0.5) * 0.2 }, pickOf(r, ['#a8875a', '#8f7148', '#7c6a4c'])));
+            else if (kind < 0.62) for (let i = 0; i < 3; i++) parts.push(cyl(0.045, 0.045, 0.15, 7, i % 2 ? F.bottle : F.glass, { x: X - 0.05 + i * 0.05, y: y + 0.075, z: Z + (i % 2) * 0.1 - 0.05 }, 0.35));
+            else if (kind < 0.8) parts.push(cyl(0.11, 0.13, 0.2, 9, F.metal, { x: X, y: y + 0.1, z: Z }, 1.3));
+            else parts.push(...[0, 1, 2].map((i) => box(w2, 0.045, 0.34, F.sheet, { x: X, y: y + 0.03 + i * 0.05, z: Z, ry: (r() - 0.5) * 0.1 }, pickOf(r, ['#8b8578', '#6d2a30', '#74705f'])))); // folded tablecloths
+          }
+          put(merge(parts), x, z, 0.5, { alongZ: runAlongZ(x, z, 'I') });
+          break;
+        }
+        case 'J': { // a folding bed stood on its edge, the striped mattress still in it
+          const parts = [];
+          for (const s of [-1, 1]) {
+            for (const [b, t] of [[0, '#8d8a7c'], [1, '#4f5a6e'], [2, '#8d8a7c'], [3, '#4f5a6e'], [4, '#8d8a7c']]) parts.push(box(0.155, 1.02, 0.12, F.sheet, { x: -0.31 + b * 0.155, y: 0.67, z: s * 0.085, rx: s * 0.03 }, t));
+            parts.push(...[-0.42, 0.42].map((a) => cyl(0.014, 0.014, 1.2, 5, F.iron, { x: a, y: 0.66, z: s * 0.17, rx: s * 0.03 }, 2)), cyl(0.014, 0.014, 0.84, 5, F.iron, { y: 0.1, z: s * 0.17, rz: Math.PI / 2 }, 2));
+          }
+          parts.push(place(skin(new THREE.CylinderGeometry(0.145, 0.145, 0.775, 10, 1, false, 0, Math.PI), F.sheet, '#77766c'), { y: 1.17, rz: Math.PI / 2 }), ...[-0.42, 0.42].map((a) => cyl(0.05, 0.05, 0.03, 8, F.leather, { x: a, y: 0.05, rz: Math.PI / 2 }, 0.4)));
+          const g = merge(parts); g.rotateY((r() - 0.5) * 0.3); add(x, z, g.translate(cx, 0, cz + (r() - 0.5) * 0.15));
+          break;
+        }
+        case 'Q': { // old suitcases, one on another, the last one on its side
+          const parts = [], one = (w2, hh, d, at2, tint) => { const c = [box(w2, hh, d, F.leather, {}, tint), box(w2 + 0.012, 0.02, d + 0.012, F.metal, {}, 0.9), ...[-0.3, 0.3].map((k) => box(0.05, hh + 0.012, d + 0.014, F.leather, { x: k * w2 }, '#8a6a48')), box(0.14, 0.025, 0.03, F.leather, { z: -d / 2 - 0.02 }, '#3a2a20')]; parts.push(place(merge(c), at2)); };
+          let y = 0;
+          for (let i = 0; i < 2 + (r() < 0.6); i++) { const hh = 0.17 + r() * 0.07; one(0.72 - i * 0.09, hh, 0.46 - i * 0.04, { x: (r() - 0.5) * 0.08, y: y + hh / 2, z: 0.02, ry: (r() - 0.5) * 0.35 }, pickOf(r, ['#c9a070', '#7d8a6c', '#b0705a', '#8d8478'])); y += hh; }
+          if (r() < 0.6) one(0.5, 0.15, 0.36, { x: 0.1, y: y + 0.19, z: 0.05, rx: 1.42, ry: 0.25 }, '#9a8a74');
+          put(merge(parts), x, z, 0.6);
+          break;
+        }
+        case 'V': { // rolled carpets leaning in the corner
+          const parts = [];
+          for (let i = 0; i < 2 + (r() < 0.7); i++) {
+            const R = 0.1 + r() * 0.05, H = 1.75 + r() * 0.5, lean = 0.1 + r() * 0.06, a = -0.32 + i * 0.32, cell = pickOf(r, [F.red0, F.green0, F.violet0, F.base0]), back = pickOf(r, ['#9a8a68', '#84745a', '#8c7f6e']);
+            parts.push(place(merge([cyl(R, R, H, 10, F.cloth, {}, back), box(0.05, H, 0.02, cell, { x: 0.03, z: -R - 0.004, ry: 0.2 }, 0.9), cyl(R + 0.004, R + 0.004, 0.09, 10, cell, { y: H / 2 - 0.05 }, 0.9), cyl(R * 0.98, R * 0.98, 0.012, 10, F.cloth, { y: H / 2 + 0.004 }, 0.7), ring(R * 0.62, 0.012, F.darkWood, { y: H / 2 + 0.01, rx: Math.PI / 2 }), cyl(R * 0.28, R * 0.28, 0.014, 8, F.darkWood, { y: H / 2 + 0.008 }, 0.3), ...[-0.3, 0.32].map((k) => cyl(R + 0.008, R + 0.008, 0.03, 10, F.cloth, { y: k * H }, '#6a5a3c'))]), { x: a, y: H / 2, z: 0.1 - 0, rx: lean, rz: (r() - 0.5) * 0.08 }));
+          }
+          put(merge(parts), x, z, 0.55);
+          break;
+        }
+        case '=': { // cartons with what was left of the carnival balls: paper chains, streamers, pointed hats
+          const parts = [], PAPER = ['#c8463c', '#d8b040', '#4a86b8', '#5a9a58', '#c86a98'], carton = (w2, hh, d, at2) => parts.push(place(merge([box(w2, hh, d, F.cloth, { y: hh / 2 }, '#b08a5a'), box(w2 * 0.86, 0.01, d * 0.86, F.darkWood, { y: hh - 0.01 }, 0.25), ...[-1, 1].flatMap((s) => [box(w2 * 0.96, 0.012, d * 0.42, F.cloth, { y: hh + 0.05, z: s * (d / 2 + 0.13), rx: s * 0.7 }, '#a07c50'), box(w2 * 0.36, 0.012, d * 0.94, F.cloth, { y: hh + 0.02, x: s * (w2 / 2 + 0.11), rz: -s * 0.5 }, '#a07c50')])]), at2));
+          const hh = 0.42 + r() * 0.12, up = r() < 0.5; carton(0.74, hh, 0.66, { x: (r() - 0.5) * 0.1, z: (r() - 0.5) * 0.1, ry: (r() - 0.5) * 0.4 });
+          const top = up ? hh + 0.4 : hh; if (up) { parts.pop(); parts.push(box(0.78, hh, 0.7, F.cloth, { y: hh / 2 }, '#9c7a4e'), box(0.79, 0.012, 0.07, F.paper, { y: hh + 0.002 }, 0.6)); carton(0.6, 0.4, 0.54, { x: 0.04, y: hh, ry: r() - 0.5 }); }
+          for (let i = 0; i < 3; i++) parts.push(cyl(0, 0.075, 0.2, 8, F.sheet, { x: (r() - 0.5) * 0.36, y: top + 0.03 + r() * 0.04, z: (r() - 0.5) * 0.3, rx: (r() - 0.5) * 1.6, rz: (r() - 0.5) * 1.6 }, pickOf(r, PAPER))); // hats
+          for (let i = 0; i < 5; i++) { const s = r() < 0.5 ? -1 : 1, c = pickOf(r, PAPER), a = (r() - 0.5) * 0.4, len = 0.16 + r() * 0.3; parts.push(box(0.022, len, 0.004, F.sheet, { x: a, y: top - len / 2 + 0.03, z: s * (up ? 0.3 : 0.36), rz: (r() - 0.5) * 0.5 }, c), box(0.022, 0.004, 0.24, F.sheet, { x: a, y: top + 0.03, z: s * 0.2, rx: s * 0.2 }, c)); } // streamers over the edge
+          for (let i = 0; i < 9; i++) parts.push(ring(0.035, 0.006, F.sheet, { x: -0.3 + i * 0.075, y: top + 0.05 + Math.sin(i * 1.3) * 0.03, z: -0.12 + Math.cos(i) * 0.03, rx: i % 2 ? 1.4 : 0.2, ry: i * 0.5 }, PAPER[i % 5])); // a paper chain
+          add(x, z, merge(parts).translate(cx, 0, cz));
+          break;
+        }
         case 'H': { // cloakroom: a rail with children's jackets, still there
           const parts = [box(1, 0.04, 0.04, F.metal, { y: 1.55 }), box(0.04, 1.55, 0.04, F.metal, { x: at(x - 1, z) === 'H' ? 0.48 : -0.48, y: 0.78 })];
           for (let i = 0; i < 3; i++) {

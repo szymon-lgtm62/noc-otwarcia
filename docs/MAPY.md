@@ -62,7 +62,7 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | `D` | otwarte przejście z framugą | | zawsze otwarte |
 | `G` | wielkie wrota sali balowej (5 pól, jedne drzwi) | `gates` | gdy gracz wejdzie do bazy |
 | `B` | drzwi balkonu nad salą | `balcony` | gdy gracz wejdzie do sali balowej |
-| `N` | szafa w piwnicy, za jej tyłem ukryty tunel i bunkier | `wardrobe` | przejście: na razie tylko z panelu debug; drzwiczki szafy (pusta w środku) dojdą w v0.13 cz. 2 |
+| `N` | szafa w piwnicy, za jej tyłem ukryty tunel i bunkier | `wardrobe` | `0.6` = szarpnięta i **pusta**, przejścia nie ma (scena `wardrobe_open`); `true` = tył zniknął, jest przejście (na razie tylko z panelu debug) |
 | `W` | drzwi główne | `front` | zatrzaskują się po kilku krokach i zostają zamknięte do końca gry |
 
 **Wygląd wrót** zmienia flaga `gates_look`, zawsze wtedy, gdy gracz na nie nie patrzy:
@@ -98,6 +98,11 @@ W scenie drzwi otwiera krok `{ set: { gates: true } }`, a zamyka `{ set: { gates
 | `y` | szafa |
 | `x` | stół albo biurko; kilka liter w rzędzie = jeden długi blat |
 | `r` | skrzynie |
+| `I` | regał z gratami; kilka liter w rzędzie = jeden długi regał |
+| `J` | łóżka składane, postawione na sztorc; dwie litery obok siebie = jedna para |
+| `Q` | stare walizki, jedna na drugiej |
+| `V` | zwinięte dywany oparte o ścianę |
+| `=` | kartony z ozdobami karnawałowymi |
 | `j` | krzesła ułożone jedno na drugim |
 | `H` | wieszak z kurtkami dzieci (szatnia) |
 | `i` | kocioł: prostokąt z liter = jeden kocioł |

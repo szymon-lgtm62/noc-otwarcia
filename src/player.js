@@ -11,13 +11,14 @@ export function createPlayer(camera, hotel, scene) {
   let level = hotel; // the map one walks on: the hotel, or for a while another place (travel)
   const p = { x: level.start.x, y: level.start.y, z: level.start.z, f: level.start.f, eye: level.start.y, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0, run: 0 };
 
+  let bar = () => false; // tiles you may not step on for the moment, although the map says so: (f, x, z) → true (cellar.js)
   // Push the circle out of every tile it overlaps that cannot be stepped on from the last place (2 passes handle corners)
   function collide(from) {
     const r = T.playerRadius;
     for (let pass = 0; pass < 2; pass++)
       for (let tz = Math.floor(p.z - r); tz <= Math.floor(p.z + r); tz++)
         for (let tx = Math.floor(p.x - r); tx <= Math.floor(p.x + r); tx++) {
-          if (level.reach(from, tx, tz)) continue;
+          if (level.reach(from, tx, tz) && !bar(p.f, tx, tz)) continue;
           const dx = p.x - clamp(p.x, tx, tx + 1), dz = p.z - clamp(p.z, tz, tz + 1);
           const d2 = dx * dx + dz * dz;
           if (d2 >= r * r) continue;
@@ -47,6 +48,7 @@ export function createPlayer(camera, hotel, scene) {
   scene.add(light, light.target);
   const aim = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3();
 
+  let lowered = 0; // 0 = the flashlight follows your eyes … 1 = it hangs from your hand and shines at your heels
   const jolt = { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 }; // moves the picture, not the player (hall.js): metres, radians
   function updateCamera(dt, snap) {
     const sp = Math.hypot(p.vx, p.vz), amp = Math.min(sp / T.walkSpeed, 1.6);
@@ -61,8 +63,9 @@ export function createPlayer(camera, hotel, scene) {
     right.set(c, 0, -s);
     if (snap) aim.copy(fwd);
     else aim.lerp(fwd, 1 - Math.exp(-f.lag * dt)).normalize();
-    light.position.copy(camera.position).addScaledVector(right, 0.15).y -= 0.2;
-    light.target.position.copy(light.position).addScaledVector(aim, 5);
+    light.position.copy(camera.position).addScaledVector(right, 0.15).y -= 0.2 + 0.6 * lowered;
+    light.target.position.copy(light.position).addScaledVector(aim, 5 * (1 - lowered));
+    if (lowered) { light.target.position.y -= 5 * lowered; light.target.position.x += s * 3 * lowered; light.target.position.z += c * 3 * lowered; }
   }
 
   // "Look at" from a scene: turn the view to a spot for a moment (≤ T.scenes.lookMax), then control comes back
@@ -129,7 +132,7 @@ export function createPlayer(camera, hotel, scene) {
   // to another place with a map and a scene of its own (street.js); null = back in the hotel
   function travel(map, to) { level = map || hotel; (to || scene).add(light, light.target); look = null; }
 
-  return { state: p, light, jolt, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
+  return { state: p, light, jolt, set bar(fn) { bar = fn; }, get lowered() { return lowered; }, set lowered(v) { lowered = v; }, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
     // no place at all, or not one on these maps (an older cassette): the middle of the hall, facing the ballroom gates
     load(d) {
       const on = d && [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) && FLOORS[d.f] && level.heightAt(d.f, Math.floor(d.x), Math.floor(d.z)) !== null;

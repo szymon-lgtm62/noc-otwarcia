@@ -1,0 +1,129 @@
+import * as THREE from 'three';
+import { box, cyl, ball, place, skin, merge } from './props.js';
+import { mulberry32 } from './textures.js';
+import { withBaked } from './light.js';
+import { hand } from './officemaker.js';
+
+// Shapes and pictures of the cellar scenes (docs/AKT-1.md ch. 6); what happens with them: cellar.js. Metres, in the world.
+export const Y = -3.5; // the floor of the cellar
+const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- wet footprints of a child: from the middle of the storage, out of nowhere, to the wardrobe ----------
+// [x, z, which way they walk (0 = north), 1 right / -1 left]; the last two stand side by side at its doors
+const PATH = [[5.05, 32.25], [6.2, 31.35], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.36;
+export const PRINTS = (() => {
+  const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, 0, z))), n = Math.round(curve.getLength() / STEP), out = [];
+  for (let i = 0; i <= n; i++) { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * 0.055 * side, p.z + d.x * 0.055 * side, Math.atan2(-d.x, -d.z), side]); }
+  return [...out, [8.09, 24.42, 0.05, 1], [7.93, 24.4, -0.08, -1]];
+})();
+// One bare foot: [across, along (toes at -z), half width, half length] of every spot of water, for a right foot
+const FOOT = [[0.002, 0.082, 0.027, 0.03], [0.009, 0.048, 0.024, 0.028], [0.013, 0.012, 0.0235, 0.032], [0.004, -0.03, 0.04, 0.027], [-0.012, -0.045, 0.026, 0.02], [-0.026, -0.089, 0.0135, 0.017], [-0.003, -0.097, 0.0095, 0.0115], [0.0145, -0.092, 0.009, 0.011], [0.029, -0.083, 0.008, 0.01], [0.041, -0.07, 0.0075, 0.009]], SIZE = 1.3;
+function buildPrints() {
+  const P = [], N = [], r = mulberry32(12), rim = 10;
+  // a flat drop of water: dark in the middle; its normals lean outwards only at the edge, as on a round one, so that the flashlight always finds a thin glint there
+  const drop = (x, z, a, b, ry, h = 0.004) => {
+    const c = Math.cos(ry), s = Math.sin(ry), at = (k, m) => { const q = (k / rim) * PI * 2, w = 0.9 + 0.14 * Math.sin(q * 3 + x * 90), u = Math.cos(q) * a * w, v = Math.sin(q) * b * w; return [[x + (u * c + v * s) * m, Y + 0.002, z + (v * c - u * s) * m], m < 1 ? [0, 1, 0] : [(Math.cos(q) * c + Math.sin(q) * s) * 0.9, 0.44, (-Math.cos(q) * s + Math.sin(q) * c) * 0.9]]; };
+    for (let k = 0; k < rim; k++) { const [p0, n0] = at(k, 1), [p1, n1] = at(k + 1, 1), [q0, m0] = at(k, 0.72), [q1, m1] = at(k + 1, 0.72); P.push(x, Y + h, z, ...q1, ...q0, ...q0, ...q1, ...p1, ...q0, ...p1, ...p0); N.push(0, 1, 0, ...m1, ...m0, ...m0, ...m1, ...n1, ...m0, ...n1, ...n0); }
+  };
+  for (const [x, z, yaw, side] of PRINTS) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+    for (const [u, v, a, b] of FOOT) { const [px, pz] = put(u * side * k, v * k); drop(px, pz, a * k, b * k, yaw); }
+    for (let i = 0; i < 3; i++) { const [px, pz] = put((r() - 0.5) * 0.3, (r() - 0.5) * 0.4), a = 0.003 + r() * 0.006; drop(px, pz, a, a, 0, 0.003); } // drips
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  return g;
+}
+
+// ---------- the wall beside the way out: soot and nails, dragged from the door into the storage, as high as a child reaches ----------
+export const MARKS = { x: 13.985, y: Y + 0.88, z: 30.78, w: 2.3, h: 0.86 };
+function paintMarks() {
+  const W = 480, H = 180, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'), r = mulberry32(31);
+  const spot = (x, y, a, w = 1, h = w) => { g.globalAlpha = Math.min(1, Math.max(0, a)); g.fillRect(Math.round(x), Math.round(y), w, h); };
+  // a thick soft line of soot from one point to another
+  const line = (x0, y0, x1, y1, w, a, tint = '#080605') => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; g.fillStyle = tint; for (let k = 0; k < w * 2.4; k++) { const q = r() * PI * 2, d = Math.sqrt(r()) * w * 0.5; spot(x + Math.cos(q) * d, y + Math.sin(q) * d, a); } } };
+  // One hand: it takes hold with its palm at (x, y), fingers spread towards the door (right), and is torn away to the left over `long` pixels, sinking by `drop`
+  function grab(x, y, long, drop, { turn = 0, k = 1, nails = 1, lens = [1, 1, 1, 1], fan = 1 } = {}) { // lens: how much of each finger has left a print; fan: how far they are spread
+    const at = (u, v) => [x + (u * Math.cos(turn) - v * Math.sin(turn)) * k, y + (u * Math.sin(turn) + v * Math.cos(turn)) * k];
+    const F = [[-10.5, 19, -0.34], [-3.6, 23, -0.1], [3.6, 22, 0.12], [10, 16.5, 0.36]].map(([v, len, a], i) => ({ v, len: len * (0.92 + r() * 0.16), a: a * fan + (r() - 0.5) * 0.16, print: lens[i], end: long * (0.45 + r() * 0.55), wave: r() * 6 })); // short and thick: a child's
+    // what the fingers left while they slid: broad and black at first, then thinner…
+    for (const f of F) {
+      const [sx, sy] = at(8, f.v), path = (d) => sy + drop * (d / long) ** 1.4 + Math.sin(d * 0.04 + f.wave) * 3 + Math.sin(d * 0.013 + f.wave * 2) * 3.5 + f.v * 0.25 * (d / long);
+      for (let d = 0; d < f.end; d++) { const p = d / f.end, w = 4.6 * (1 - p) + 1, y0 = path(d); g.fillStyle = '#080605'; for (let j = 0; j < w * 1.6; j++) spot(sx - d, y0 + (r() - 0.5) * w, 0.55 * (1 - p * 0.75)); }
+      // …and where they bent and the nails went into the plaster: pale, sharp, down to where they broke off
+      if (nails) { const from = f.end * (0.16 + r() * 0.12), to = f.end * (1 + r() * 0.12); for (let d = from; d < to; d++) { const y0 = path(d) + Math.sin(d * 0.6) * 0.4; g.fillStyle = '#efe6d0'; spot(sx - d, y0, 0.95 * nails); g.fillStyle = '#050403'; spot(sx - d, y0 + 1, 0.7 * nails); if (r() < 0.09) { g.fillStyle = '#e4dac2'; spot(sx - d, y0 + (r() < 0.5 ? -1 : 2), 0.8, 2, 1); } } }
+    }
+    // the hand itself, pressed on hard: palm, fingers in three pads, thumb
+    for (const [u, v, w] of [[0, -5, 13], [0, 5, 13], [-6, 0, 15], [6, 0, 13], [4, -8, 8], [4, 8, 8]]) { const [px, py] = at(u, v); line(px, py, px + 0.5, py, w * k, 0.8); }
+    for (const f of F) for (const [p0, p1] of [[0.3, 0.5], [0.58, 0.76], [0.85, 1]]) { if (p0 > f.print) continue; const c = Math.cos(f.a), s = Math.sin(f.a), [ax, ay] = at(6 + f.len * p0 * c, f.v + f.len * p0 * s), [bx, by] = at(6 + f.len * p1 * c, f.v + f.len * p1 * s); line(ax, ay, bx, by, (p0 > 0.8 ? 8 : 6.8) * k, 0.6 + r() * 0.3); }
+    const [ax, ay] = at(-4, 11), [bx, by] = at(6, 20); line(ax, ay, bx, by, 7.4 * k, 0.8);
+  }
+  grab(424, 48, 190, 16, { turn: -0.3, fan: 1.25 });
+  grab(438, 126, 262, 6, { turn: 0.22, lens: [1, 1, 1, 0.6], fan: 0.8 });
+  grab(232, 62, 150, 40, { turn: 0.42, k: 0.94, lens: [0.5, 1, 1, 1] });
+  grab(150, 132, 128, 12, { turn: -0.1, k: 0.96, lens: [1, 1, 0.55, 0.2], fan: 1.5 }); // the last one, and then nothing
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+
+// ---------- the wardrobe: empty, an ordinary back, a few hangers ----------
+export const WARDROBE = { x: 8, z0: 23.42, z1: 24.1, y: Y + 1.86 };
+const hanger = (F) => merge([ // hangs from the middle of its hook, along x
+  cyl(0.004, 0.004, 0.07, 5, F.metal, { y: -0.055 }, 2), cyl(0.004, 0.004, 0.05, 5, F.metal, { x: 0.02, y: -0.004, rz: PI / 2 }, 2),
+  ...[-1, 1].map((s) => box(0.225, 0.026, 0.017, F.wood, { x: s * 0.104, y: -0.122, rz: -s * 0.3 }, 1.7)), cyl(0.006, 0.006, 0.37, 5, F.wood, { y: -0.152, rz: PI / 2 }, 1.5),
+]);
+function buildInside(F, bake) {
+  const { x, z0, z1, y } = WARDROBE, d = z1 - z0, zc = (z0 + z1) / 2, parts = [];
+  for (let i = 0; i < 5; i++) parts.push(box(0.396, 2.16, 0.02, F.wood, { x: x - 0.8 + i * 0.4, y: Y + 1.12, z: z0 - (i % 2) * 0.006 }, 0.34 + ((i * 7) % 5) * 0.035)); // its back: five plain boards
+  for (const s of [-1, 1]) parts.push(box(0.025, 2.2, d, F.wood, { x: x + s * 0.985, y: Y + 1.1, z: zc }, 0.4));
+  parts.push(box(2, 0.06, d, F.wood, { x, y: Y + 0.07, z: zc }, 0.5), box(2, 0.03, d, F.wood, { x, y: Y + 2.02, z: zc }, 0.4), cyl(0.013, 0.013, 1.96, 7, F.metal, { x, y, z: zc, rz: PI / 2 }, 1.8));
+  for (const [dx, a] of [[-0.62, 0.95], [-0.5, 1.25], [0.55, 0.75]]) parts.push(hanger(F).rotateY(a).translate(x + dx, y, zc));
+  return bake.geometry(merge(parts));
+}
+
+// ---------- the bulb over the stairs; the camera K4 in its corner and its cable ----------
+export const BULB = V(15.42, -1.02, 29.35), CABLE = V(1.13, Y + 1.12, 34.86);
+function buildFixtures(F, bake) {
+  const k = V(1.2, -0.98, 34.72), C = CABLE, wire = (a, b, rad = 0.007, tint = 0.35) => { const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b), g = skin(new THREE.CylinderGeometry(rad, rad, len, 5), F.leather, tint); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); return g.translate(m.x, m.y, m.z); };
+  const cam = merge([box(0.1, 0.11, 0.24, F.metal, {}, '#3c3e40'), box(0.085, 0.03, 0.2, F.metal, { y: 0.07 }, '#2a2b2d'), cyl(0.034, 0.038, 0.09, 10, F.metal, { z: -0.155, rx: PI / 2 }, '#1c1d1f'), box(0.05, 0.04, 0.05, F.leather, { y: 0, z: 0.14 }, 0.25)]).rotateX(-0.18).rotateY(-0.9).translate(k.x, k.y, k.z); // looks into the room (content/cameras.js: k4)
+  const sag = [V(k.x - 0.06, k.y - 0.05, k.z + 0.1), V(1.06, Y + 1.95, 34.93), V(1.05, Y + 1.5, 34.95), V(1.1, C.y + 0.1, 34.94)], along = [V(1.14, C.y - 0.09, 34.95), V(1.2, Y + 0.6, 34.96), V(1.5, Y + 0.07, 34.95), V(6.9, Y + 0.03, 34.95)];
+  return bake.geometry(merge([cam, cyl(0.014, 0.014, 0.3, 6, F.metal, { x: k.x - 0.03, y: k.y + 0.16, z: k.z + 0.08, rx: 0.5 }, 1.2), box(0.1, 0.1, 0.02, F.metal, { x: k.x - 0.05, y: k.y + 0.28, z: 34.98 }, 1.2),
+    ...[sag, along].flatMap((l) => l.slice(1).map((b, i) => wire(l[i], b))),
+    box(0.1, 0.13, 0.06, F.metal, { x: C.x, y: C.y, z: 34.96 }, '#b8b2a0'), // the socket on the wall
+    cyl(0.006, 0.006, 0.36, 5, F.iron, { x: BULB.x - 0.2, y: BULB.y + 0.24, z: BULB.z, rz: PI / 2 }, 1.5), box(0.03, 0.12, 0.09, F.metal, { x: 15.02, y: BULB.y + 0.24, z: BULB.z }, 1), cyl(0.004, 0.004, 0.14, 4, F.leather, { x: BULB.x, y: BULB.y + 0.17, z: BULB.z }, 0.3), cyl(0.021, 0.018, 0.055, 8, F.leather, { x: BULB.x, y: BULB.y + 0.07, z: BULB.z }, 0.3),
+  ]));
+}
+
+// ---------- in front of your eyes: a hand that reaches for the doors; the same hand with a lighter; the cigarette in your mouth ----------
+const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
+export const LIGHTER = V(-0.03, 0.15, -0.045); // the top of the lighter in the fist: there the flame stands
+function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
+export function buildHands(F) {
+  const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; };
+  const open = merge([...hand(F.sheet, { curl: [[0.02, 0.12, 0.08], [-0.04, 0.08, 0.08], [0.02, 0.12, 0.08], [0.1, 0.18, 0.12]], spread: [0.1, 0.01, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.012], dir: [0.6, 0.72, -0.35], bend: [0.15, 0.3] }, tint: SKIN, nails: NAIL }), sleeve(F)]);
+  const fist = merge([...hand(F.sheet, { curl: [[0.95, 1.25, 0.7], [1.1, 1.3, 0.75], [1.2, 1.3, 0.8], [1.25, 1.3, 0.8]], spread: [0.04, 0, -0.02, -0.05], thumb: { at: [0.036, 0.042, -0.02], dir: [0.12, 0.82, -0.55], bend: [0.1, 0.35] }, tint: SKIN, nails: NAIL }), sleeve(F),
+    box(0.022, 0.1, 0.036, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.07, z: LIGHTER.z }, '#a9aab0'), box(0.0225, 0.003, 0.0365, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.032, z: LIGHTER.z }, '#4a4b50'), box(0.018, 0.022, 0.028, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.012, z: LIGHTER.z - 0.002 }, '#6b6d72'), cyl(0.008, 0.008, 0.014, 8, F.iron, { x: LIGHTER.x, y: LIGHTER.y - 0.003, z: LIGHTER.z + 0.014, rz: PI / 2 }, 2.4)]);
+  const cig = merge([cyl(0.0042, 0.0042, 0.06, 8, F.sheet, { y: 0.043 }, '#efe8d6'), cyl(0.0043, 0.0043, 0.026, 8, F.sheet, {}, '#b0733a')]);
+  return { open: dark(open), fist: dark(fist), cig: dark(cig) };
+}
+// A soft round spot of light, for the flame and the bulb
+export function glowMap() {
+  const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), g = c.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  for (const [k, a] of [[0, 1], [0.25, 0.62], [0.55, 0.2], [1, 0]]) d.addColorStop(k, `rgba(255,255,255,${a})`);
+  g.fillStyle = d; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
+
+// Everything that lies or hangs in the cellar, in the group of its floor
+export function buildCellar(level) {
+  const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
+  const prints = add(new THREE.Mesh(buildPrints(), new THREE.MeshPhongMaterial({ color: 0x050505, specular: 0xb4bcc2, shininess: 26, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
+  const marks = add(new THREE.Mesh(plane, withBaked(new THREE.MeshLambertMaterial({ map: paintMarks(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+  const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));
+  const swing = add(new THREE.Mesh(bake.geometry(hanger(F).rotateY(0.6).translate(8.12, WARDROBE.y, 23.76)).translate(-8.12, -WARDROBE.y, -23.76), level.floorMat)); swing.position.set(8.12, WARDROBE.y, 23.76);
+  add(new THREE.Mesh(buildFixtures(F, bake), level.floorMat));
+  const map = glowMap(), bulb = add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 9, 7).scale(1, 1.25, 1), new THREE.MeshBasicMaterial({ color: 0x2a2520 }))), halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xffa95a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  bulb.position.copy(BULB); halo.position.copy(BULB); halo.scale.setScalar(0.75);
+  for (const m of [prints, marks, swing]) m.renderOrder = 1;
+  return { prints, marks, inside, swing, bulb, halo, glow: map };
+}
