@@ -73,7 +73,7 @@ Rekomendacja: A.
 - **A.** Lalki zawsze stoją; zmieniają się tylko sceny.
 - **B.** ★ **Między wizytami:** lalki pojawiają się w nowych miejscach i obracają głowy, gdy nikt nie patrzy (gracz ani kamera). Nikt nigdy nie widzi ruchu. Bez pościgów do finału.
 - **C.** Pościgi jak w dawnej wersji (ruch, gdy nie patrzysz).
-Rekomendacja: B (część logiki „widziany/niewidziany” jest już w kodzie).
+**Wybrane: B** (Szymon, 23.12.2026). Zrobione w v0.10: `ETAP-LALKI.md` rozdz. 7.
 
 ### 12. Co dzieje się w piwnicy po scenie z lalką przed kamerą (28) i jak otworzyć przejście za szafą
 - **A.** ★ Lalka stoi przy szafie; gdy gracz się odwróci i spojrzy znowu, szafa jest odsunięta, a lalki nie ma. Za szafą tunel.

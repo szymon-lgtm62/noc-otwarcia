@@ -77,6 +77,8 @@ Wszystkie siedem było dostępnych.
 | `src/dollmaker.js` | bryły: ciało, głowa, ubrania, 20 strojów |
 | `src/dollskins.js` | atlas 512 px (kolor i połysk): 20 twarzy i materiały |
 | `src/dolls.js` | ustawia lalki, światło, głowy, balon, lalkę w holu |
+| `src/eyes.js` | jedno sprawdzenie: czy widzi to gracz albo włączona kamera |
+| `src/haunt.js` | kiedy i co się zmienia, gdy nikt nie patrzy (rozdz. 7) |
 
 - **Wszystkie lalki w sali to jedna siatka ze „szkieletem”** (`SkinnedMesh`): każda lalka ma dwie kości, ciało i głowę. Każdą głowę da się więc obrócić osobno, a nadal jest to jedno wywołanie rysowania.
 - Osobno: chłopiec (bez mgły, widać go z 14 m), balon (osobny obiekt), plamy sadzy, lalka w holu.
@@ -133,3 +135,36 @@ Ocena: niepokój 7/10. Bez uśmiechów, krwi i ran. Najmocniejsze: luka w kręgu
 | K1: lalki trzeba szukać. K4 i noktowizja prześwietlone | lalka w holu stoi na środku dywanu (32,4; 32,5), na jednolitym tle, twarzą do kamery; płótno o trzecią część ciemniejsze niż w rundzie 2 |
 
 Plansza wszystkich lalek: `docs/raport-zrzuty/9-lalki-20.jpg`.
+
+## 7. Zachowanie (cz. 2)
+
+**Zasada nadrzędna [ustalone, Szymon 23.12.2026; `DO-DECYZJI.md` nr 11B]: lalka nigdy nie rusza się na oczach gracza ani włączonej kamery. Widać tylko skutek.** Bez pościgów i ataków.
+
+### Co bierzemy ze skilli
+- `worldview-game-observation-gated-stalker`: tylko sprawdzanie wzroku. Kilka punktów na lalce zamiast jednego, kąt z zapasem, ściany i piętra, najpierw sprawdzenie, potem zmiana (w tym samym kroku gry), test na powtarzalnych krokach. Bez zbliżania się, ataku i przegranej.
+- `worldview-game-horror-experience-rhythm`: zmiany mają stawiać pytanie („czy ona już tak patrzyła?”), a nie głośniej straszyć. Jedna rzecz naraz, długie przerwy.
+- `threejs-performance`: lalka do zmiany jest wybierana raz, a potem sprawdzana tylko ona; nic nie powstaje co klatkę; żadnych nowych materiałów.
+
+### Jedno pytanie: „czy ktoś to widzi?” (`src/eyes.js`)
+- **Gracz:** obraz ze ścianami, drzwiami i piętrami, poszerzony o 9° z każdej strony. Liczy się tylko lewo–prawo, więc patrzenie w sufit nie pomaga lalkom. Wszystko bliżej niż 1,2 m liczy się jako widziane.
+- **Kamera:** tylko działająca (nie zgasła, nie śnieży).
+- Meble, kurtyny i poręcze niczego nie zasłaniają, czyli w razie wątpliwości „widzi”.
+- **Lalka zmienia się dopiero po 1 s poza wzrokiem.** Spojrzenie w tym czasie zaczyna liczenie od nowa.
+- **Gdy przeszkadza tylko kamera** (K1 patrzy na hol, K2 przez otwarte wrota na chłopca), jej obraz na 2,5 s zamienia się w szum i zmiana dzieje się w szumie [propozycja]. Inaczej przy włączonych kamerach nic by się nie wydarzyło.
+
+### Zdarzenia
+
+| Co | Kiedy | Co widać |
+|---|---|---|
+| **Głowa** | pierwszy raz po 40–80 s w sali, potem co 70–140 s; lalka 2–9 m od gracza | jedna lalka patrzy na gracza. Po 25–60 s, też niewidziana, wraca do swojej pozy. Nigdy dwie naraz. Anioł (twarz do ściany) i pirat (śpi na stole) nie biorą udziału. |
+| **Balon** | gracz był za plecami chłopca, a potem przez 1 s na niego nie patrzył | balon wisi nad głową, sznurek lekko się kołysze. Zostaje tak na zawsze. |
+| **Lalka w holu** | flaga `gates_look: 'doll'` (scena 20) | w sali brakuje strażaka, stoi na dywanie w holu. Na K1 szum, potem lalka; klip `hall_doll` jest na taśmie. |
+| **Deska** | pierwszy raz po 60–120 s w sali, potem co 180–320 s | skrzyp 2,5–4,5 m za plecami, urywa się przy odwróceniu |
+| **Cisza sali** | zawsze w sali | wiatr przycięty do 15%, budynek nie trzeszczy, szmer kryształów żyrandola. Bez muzyki. |
+
+- Liczby: `T.dolls` i `T.audio` w `src/tuning.js`. Przyciski w panelu debug: „Lalka: głowa / balon / do holu / deska”. Trzy pierwsze czekają, aż przestaniesz patrzeć.
+- Zapis pamięta obróconą głowę, puszczony balon, lalkę w holu i czas do następnych zdarzeń.
+- **Uproszczenie:** na cofniętej taśmie K2 sala wygląda tak jak teraz (bez klipu nie pamięta, że chłopiec trzymał balon). Z tej odległości i w szumie prawie tego nie widać.
+
+### Jak to sprawdzamy
+`npm run check`, zestawy „dolls” i „dolls, ten minutes”: 10 minut gry z losowym chodzeniem i rozglądaniem, z włączonymi kamerami. Każda zmiana jest porównywana z prawdziwym obrazem gracza i kamer z ostatniej sekundy, liczonym inaczej niż w grze.

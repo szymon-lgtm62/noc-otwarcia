@@ -2,6 +2,22 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.10 cz. 2: zachowanie lalek)
+
+**Lalki zmieniają się tylko poza wzrokiem gracza i włączonych kamer, bez pościgów** [ustalone przez Szymona, `DO-DECYZJI.md` nr 11B]. Szczegóły: `ETAP-LALKI.md` rozdz. 7.
+
+**Kamera, która widziałaby zmianę, na 2,5 s zamienia się w szum** [propozycja]. Dlaczego: K1 patrzy prosto na hol, a K2 na chłopca, więc inaczej przy włączonych kamerach lalka nigdy nie weszłaby do holu, a balon by nie odleciał. Jak cofnąć: `noise` w `T.dolls` (długość) albo `disturb` w `src/haunt.js`.
+
+**Obrócona głowa po chwili wraca, też niewidziana** [propozycja]. Dlaczego: przy drugim spojrzeniu gracz nie ma dowodu, że mu się nie wydawało. Jak cofnąć: bardzo duże `headStays` w `T.dolls`.
+
+**Balon puszczony raz zostaje w górze na resztę nocy** [propozycja]. Jak cofnąć: `balloon` w `src/haunt.js`.
+
+**Lalka w holu stoi na środku dywanu, przodem do kamery K1** [propozycja]. Dlaczego: na dywanie widać ją na kamerze bez podświetlania. Jak cofnąć: `HALL` w `src/dolls.js` i `hall_doll` w `src/content/cameras.js` (te same liczby).
+
+**W sali balowej budynek nie trzeszczy sam z siebie, a wiatr prawie znika.** Dlaczego: skrzyp deski ma znaczyć coś innego niż zwykłe trzaski. Jak cofnąć: `hush` w `T.audio`.
+
+**Scalenie i wdrożenie v0.10 bez wcześniejszego testu na telefonie** (zgoda Szymona). Jak cofnąć: `git revert -m 1` na scaleniu v0.10, strona wraca do v0.9.
+
 ## 23.12.2026 (v0.10 cz. 1: wygląd lalek)
 
 **Chłopiec z balonem to rycerz** [propozycja]. Dlaczego: folia odbija światło już z progu, a jej szarość nie konkuruje z czerwienią balonu. Strażak jest mocniejszy przy drzwiach, których nie dało się otworzyć. Jak cofnąć: litery na mapie parteru i `src/content/dolls.js`.

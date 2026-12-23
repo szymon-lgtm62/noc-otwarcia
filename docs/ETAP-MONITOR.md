@@ -86,7 +86,7 @@ export const CLIPS = {
   gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },
 };
 ```
-Drzwi: `[sekunda, otwarcie od 0 do 1]`. Ekipa i `doll`: `[sekunda, x, z]`, a samo `[sekunda]` = nie ma jej.
+Szum zamiast obrazu: `snow: [od, do]` w sekundach (od v0.10; nikt nie widzi, jak lalka się pojawia). Drzwi: `[sekunda, otwarcie od 0 do 1]`. Ekipa i `doll`: `[sekunda, x, z]`, a samo `[sekunda]` = nie ma jej.
 
 - Scena wstawia klip na taśmę krokiem `{ clip: 'gates_open' }` w chwili, gdy to się zaczyna.
 - **◀◀ przytrzymane cofa coraz szybciej i samo zatrzymuje się 3 s przed ostatnim zdarzeniem.** Po puszczeniu taśma gra od tego miejsca. ▶▶ przewija do „teraz”, „TERAZ” wraca od razu. Najdalej 60 s, chyba że zdarzenie było dawniej: wtedy do niego.

@@ -44,10 +44,10 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 1 **Plan i koniec kamery w ręku** (22.12.2026)**:** „podejdź i popatrz” zamiast ujęć, zegar nocy osobno, zapis v6.
   - [x] cz. 2 **Monitor, przewijanie i scenki** (22.12.2026)**:** 4 kamery 1 kl./s, ekran w bazie, siadanie i powiększenie, stany kamer, ◀◀ / ▶▶ z klipów, sceny 3, 4, 5 i test 13.
   - [x] cz. 3 **Przegląd i scalenie** (22.12.2026)**:** poprawki z niezależnego przeglądu, pomiary, tag `v0.9`. Test na telefonie: Szymon.
-- [ ] **← teraz: v0.10 Lalki:** model lalki szmacianej, 20 strojów, pozy, sala balowa zatrzymana w balu, zmiany tylko poza wzrokiem.
+- [x] **v0.10 Lalki** (23.12.2026, tag `v0.10`; opis: `ETAP-LALKI.md`): 20 lalek szmacianych w różnych strojach, sala zatrzymana w balu, zmiany tylko poza wzrokiem gracza i kamer. Test na telefonie: Szymon.
 
 ### Treść
-- [ ] **v0.11 Akt I: Rozstawienie** (sceny 1–9).
+- [ ] **← teraz: v0.11 Akt I: Rozstawienie** (sceny 1–9).
 - [ ] **v0.12 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
 - [ ] **v0.13 Prolog** (P1–P6): biuro, szef, wybór ekipy, ulica, płot.
 

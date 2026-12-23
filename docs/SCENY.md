@@ -287,6 +287,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Obraz:** gracz się odwraca: **chłopiec stoi w tej samej pozycji, ale nie trzyma balonu. Balon unosi się nad nim**, jakby go puścił. [propozycja] Sznurek jeszcze się kołysze, szmer o żyrandol. Przy drugim spojrzeniu na salę jedna lalka z parkietu ma głowę zwróconą do gracza.
 - **Mówią:** scenka szoku: „Co się stało? Kto to zrobił?”.
 - **Wybory:** brak.
+- **W kodzie (od v0.10):** balon odlatuje sam, gdy gracz był za chłopcem i od sekundy na niego nie patrzy. Potem `game.haunt.state.balloon` jest prawdą.
 - **Strach:** pierwszy dowód, że lalki „żyją”, a nikt nie widział ruchu.
 - **Dalej:** **koniec pierwszej połowy gry.** Autozapis. W wersji grywalnej pierwszej połowy: ekran „Ciąg dalszy nastąpi…”.
 
@@ -323,6 +324,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Obraz:** {BAZA} cofa nagranie (◀): na K1 w holu staje lalka, której wcześniej nie było. Na obrazie „teraz” stoi dalej.
 - **Wybory:** *„Idę sprawdzić”* / *„Nikt tam nie idzie”*. W obu przypadkach lalka jest w holu, gdy przez niego przechodzicie (pierwsza lalka poza salą balową).
 - **Zmiana świata [propozycja]:** w sali balowej jest o jedną lalkę mniej. Nikt o tym nie mówi.
+- **W kodzie (od v0.10):** flaga `gates_look: 'doll'`. Gdy nikt nie patrzy, K1 na chwilę zasypuje szum, potem strażak stoi na dywanie. Klip `hall_doll` sam trafia na taśmę; scena czeka na flagę `seen_hall_doll`.
 - **Strach:** lalki „wychodzą” z sali. Kamery mówią prawdę, której nikt nie chce.
 
 ### 21 · Piętro 2: znaki
