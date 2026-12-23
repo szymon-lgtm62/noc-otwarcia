@@ -6,7 +6,7 @@ import { DOLLS } from './content/dolls.js';
 // (elsewhere: light) says here what shines: buttons and foil.
 // Materials are painted pale and grey: the colour comes from the vertices (dollmaker.js).
 
-const LINEN = '#8a7c66', DARK = '#1c1713', THREAD = '#241c16';
+const LINEN = '#837a6b', DARK = '#1c1713', THREAD = '#241c16';
 const HEAD = 0.32, FACE_R = 0.124; // the head: height, half its width (dollmaker.js)
 
 const line = (g, pts, color, w = 1) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
@@ -42,7 +42,7 @@ function face({ face: f }) {
       g.fillStyle = socket; g.fillRect(x - 10 * k, y - 10 * k, 20 * k, 20 * k);
       for (let n = 0; n < 3; n++) { // wet soot has run down from under the button
         const sx = x + (r() - 0.5) * 5 * k, len = (6 + r() * 16) * k * (0.6 + f.soot * 0.6), run = g.createLinearGradient(0, y, 0, y + len);
-        run.addColorStop(0, rgba('#0e0a07', 0.6)); run.addColorStop(1, rgba('#0e0a07', 0)); g.fillStyle = run; g.fillRect(sx, y, (0.8 + r()) * k, len);
+        run.addColorStop(0, rgba('#0b0b0c', 0.65)); run.addColorStop(1, rgba('#0b0b0c', 0)); g.fillStyle = run; g.fillRect(sx, y, (0.8 + r()) * k, len);
       }
       if (kind === 'none' || kind === 'hang') for (const a of [0.7, 2.3]) { const c = Math.cos(a) * 3 * k, q = Math.sin(a) * 3 * k; line(g, [[x - c, y - q], [x + c, y + q]], '#b0a080', 0.9 * k); } // the thread that is left
     });
@@ -54,7 +54,9 @@ function face({ face: f }) {
 }
 
 const folds = (g, w, h, r, n, a = 0.3) => { for (let i = 0; i < n; i++) { const x = r() * w, ww = 2 + r() * 5; g.fillStyle = `rgba(0,0,0,${a * (0.4 + r() * 0.6)})`; g.fillRect(x, 0, ww, h); g.fillStyle = `rgba(255,255,255,${a * 0.25})`; g.fillRect(x + ww, 0, 1.5, h); } };
-const old = (g, w, h, r) => { blotches(g, w, h, r, 6, '#1c140c', 0.45, w * 0.28); streaks(g, w, h, r, 4, '#120c08', 0.35); };
+// what the fire did to it: small holes, brown at the edge and black inside
+const scorch = (g, w, h, r, n = 4) => { for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, s = 1.5 + r() ** 2 * 6; for (const [k, c, a] of [[1.9, '#3a2413', 0.4], [1.35, '#1c120b', 0.55], [0.8, '#0a0706', 0.85]]) { g.fillStyle = rgba(c, a); blob(g, x, y, s * k, r, 13); g.fill(); } } };
+const old = (g, w, h, r) => { blotches(g, w, h, r, 7, '#17120e', 0.5, w * 0.3); streaks(g, w, h, r, 5, '#0e0a08', 0.4); scorch(g, w, h, r); };
 const cloth = (base = '#a8a29a') => (g, w, h, r) => { fill(g, w, h, base); weave(g, w, h, r, 0.18); folds(g, w, h, r, 5); old(g, w, h, r); };
 // front of a coat: x = 1/4 of the cell is the middle of the chest, 3/4 the middle of the back
 const front = (base, draw) => (g, w, h, r) => { cloth(base)(g, w, h, r); draw(g, w, h, r); blotches(g, w, h, r, 3, '#17110b', 0.4, w * 0.2); };
@@ -74,7 +76,7 @@ const SKINS = {
   plaid: [(g, w, h, r) => { fill(g, w, h, '#6c3a2e'); g.fillStyle = 'rgba(20,18,20,.55)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 16 + 3, 0, 6, h); g.fillRect(0, i * 16 + 3, w, 6); } g.fillStyle = 'rgba(170,150,110,.4)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 16 + 12, 0, 1, h); g.fillRect(0, i * 16 + 12, w, 1); } weave(g, w, h, r, 0.2); old(g, w, h, r); }],
   dots: [(g, w, h, r) => { fill(g, w, h, '#5c2c22'); for (const [x, y, s] of [[14, 14, 6], [48, 12, 5], [32, 30, 7], [12, 44, 5], [52, 42, 7], [32, 56, 5]]) { blob(g, x, y, s, r); g.fillStyle = '#17120f'; g.fill(); } cracks(g, w, h, r, 4, '#c0a890', 0.4); old(g, w, h, r); }],
   foil: [(g, w, h, r) => { crumple(g, w, h, r, '#3a3b3e', '#b0b2b4', 90); old(g, w, h, r); }, (g, w, h, r) => { crumple(g, w, h, r, '#0c0c0c', '#8c8c8c'); blotches(g, w, h, r, 5, '#000000', 0.8, w * 0.25); }],
-  bag: [(g, w, h, r) => { crumple(g, w, h, r, '#24242a', '#6a6a78', 30); folds(g, w, h, r, 6, 0.4); }, (g, w, h, r) => crumple(g, w, h, r, '#0a0a0a', '#686868', 22)], // a bin liner
+  bag: [(g, w, h, r) => { crumple(g, w, h, r, '#24242a', '#484852', 30); folds(g, w, h, r, 6, 0.4); }, (g, w, h, r) => crumple(g, w, h, r, '#0a0a0a', '#686868', 22)], // a bin liner
   card: [(g, w, h, r) => { fill(g, w, h, '#a0907a'); g.fillStyle = 'rgba(0,0,0,.09)'; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h); blotches(g, w, h, r, 5, '#584630', 0.4, 18); cracks(g, w, h, r, 5, '#2c2218', 0.6); old(g, w, h, r); }],
   crepe: [(g, w, h, r) => { fill(g, w, h, '#a69ea2'); for (let x = 0; x < w; x += 1.5) { g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * 0.35})` : `rgba(255,255,255,${r() * 0.16})`; g.fillRect(x, 0, 1.2, h); } old(g, w, h, r); }],
   lace: [(g, w, h, r) => { fill(g, w, h, '#8e887e'); g.fillStyle = 'rgba(40,34,28,.38)'; for (let y = 0; y < h; y += 4) for (let x = (y / 4) % 2 ? 2 : 0; x < w; x += 4) g.fillRect(x, y, 2, 2); const grd = g.createLinearGradient(0, h * 0.3, 0, h); grd.addColorStop(0, 'rgba(20,14,10,0)'); grd.addColorStop(1, 'rgba(20,14,10,.9)'); g.fillStyle = grd; g.fillRect(0, 0, w, h); old(g, w, h, r); }],
@@ -82,14 +84,13 @@ const SKINS = {
   yarn: [(g, w, h, r) => { fill(g, w, h, '#6e665a'); for (let x = 0; x < w; x += 3) { g.fillStyle = `rgba(0,0,0,${0.3 + r() * 0.4})`; g.fillRect(x, 0, 1, h); g.fillStyle = `rgba(255,255,255,${r() * 0.16})`; g.fillRect(x + 1, 0, 1, h); } old(g, w, h, r); }],
   wool: [(g, w, h, r) => { fill(g, w, h, '#8e867a'); blotches(g, w, h, r, 26, '#4a4238', 0.4, 8); blotches(g, w, h, r, 14, '#b4ac9c', 0.35, 7); old(g, w, h, r); }], // cotton wool
   paper: [(g, w, h, r) => { fill(g, w, h, '#a49c8c'); folds(g, w, h, r, 9, 0.2); blotches(g, w, h, r, 8, '#5a4226', 0.35, 14); cracks(g, w, h, r, 4, '#4c4234', 0.4); }],
-  feathers: [(g, w, h, r) => { fill(g, w, h, '#7e786e'); for (let y = -4; y < h; y += 8) for (let x = (y / 8) & 1 ? -5 : 0; x < w; x += 10) { g.fillStyle = `rgb(${[0, 6, 14].map((d) => Math.round(150 + r() * 26 - d)).join()})`; g.beginPath(); g.ellipse(x + 5, y + 4, 4.6, 8, 0, 0, 7); g.fill(); line(g, [[x + 5, y - 2], [x + 5, y + 11]], 'rgba(40,34,28,.55)'); } old(g, w, h, r); }],
   char: [(g, w, h, r) => { fill(g, w, h, '#17130f'); blotches(g, w, h, r, 12, '#3a322a', 0.35, 9); cracks(g, w, h, r, 9, '#000000', 0.8); }],
   shoe: [(g, w, h, r) => { fill(g, w, h, '#2a2724'); blotches(g, w, h, r, 8, '#5c5448', 0.4, 12); g.fillStyle = '#7e7464'; g.fillRect(0, h * 0.8, w, h * 0.2); old(g, w, h, r); }], // gym shoes
   coatFire: [front('#524835', (g, w, h) => { g.fillStyle = '#17120c'; g.fillRect(w * 0.25 - 1, 0, 2, h); buttons(g, w * 0.25 + 4, 4, h, '#a8a090'); g.fillStyle = '#4a4a46'; g.fillRect(0, h * 0.44, w, 9); g.fillStyle = '#6e6e68'; g.fillRect(0, h * 0.44 + 1, w, 6); }), (g, w, h, r) => { g.save(); g.beginPath(); g.rect(0, h * 0.44 + 1, w, 6); g.clip(); crumple(g, w, h, r, '#707070', '#ffffff', 60); g.restore(); }], // strips of silver tape
   coatWhite: [front('#9c968a', (g, w, h) => { line(g, [[w * 0.25 - 7, 0], [w * 0.25, h * 0.35], [w * 0.25 + 7, 0]], '#3c362e', 1.2); line(g, [[w * 0.25, h * 0.35], [w * 0.25, h]], '#4a443a'); buttons(g, w * 0.25 + 3, 3, h, '#4a4238'); g.strokeStyle = '#5a5246'; g.strokeRect(w * 0.36, h * 0.3, 8, 9); })],
   apron: [front('#6c727c', (g, w, h) => { g.fillStyle = '#9c968a'; g.fillRect(w * 0.08, h * 0.12, w * 0.34, h); g.fillStyle = '#5c4238'; g.fillRect(w * 0.25 - 2, h * 0.16, 3, 9); g.fillRect(w * 0.25 - 5, h * 0.16 + 3, 9, 3); g.fillStyle = '#4a443a'; g.fillRect(w * 0.5, h * 0.8, w * 0.5, 3); })],
   uniform: [front('#2c3444', (g, w, h) => { line(g, [[w * 0.25, 0], [w * 0.25, h]], '#0c0e14'); buttons(g, w * 0.25 + 3, 4, h, '#a89a64'); g.fillStyle = '#8e887c'; g.fillRect(0, h * 0.74, w, 6); }), (g, w, h) => { g.fillStyle = '#909090'; for (let i = 0; i < 4; i++) g.fillRect(w * 0.25 + 2, h * (0.12 + i * 0.2) - 1, 2, 2); }],
-  coatBlack: [front('#25211e', (g, w, h) => { line(g, [[w * 0.25, 0], [w * 0.25, h]], '#050404'); for (const y of [0.15, 0.4, 0.65]) { g.fillStyle = '#8c7c4a'; g.fillRect(w * 0.25 - 4, h * y, 3, 3); g.fillRect(w * 0.25 + 3, h * y, 3, 3); } }), (g, w, h) => { g.fillStyle = '#c0c0c0'; for (const y of [0.15, 0.4, 0.65]) { g.fillRect(w * 0.25 - 4, h * y, 2, 2); g.fillRect(w * 0.25 + 3, h * y, 2, 2); } }],
+  coatBlack: [front('#25211e', (g, w, h) => { line(g, [[w * 0.25, 0], [w * 0.25, h]], '#050404'); for (const y of [0.15, 0.4, 0.65]) { g.fillStyle = '#5c5236'; g.fillRect(w * 0.25 - 4, h * y, 2, 2); g.fillRect(w * 0.25 + 3, h * y, 2, 2); } }), (g, w, h) => { g.fillStyle = '#404040'; for (const y of [0.15, 0.4, 0.65]) { g.fillRect(w * 0.25 - 4, h * y, 2, 2); g.fillRect(w * 0.25 + 3, h * y, 2, 2); } }],
   box: [(g, w, h, r) => { fill(g, w, h, '#8c8474'); g.fillStyle = 'rgba(0,0,0,.1)'; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h); for (const [x, y, c] of [[16, 18, '#4a4038'], [32, 18, '#6a5a34'], [48, 18, '#38424c']]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } g.strokeStyle = '#2c241c'; g.lineWidth = 2; g.strokeRect(12, 32, 40, 20); line(g, [[32, 50], [42, 36]], '#2c241c', 2); old(g, w, h, r); }], // knobs drawn with a felt pen
   // buttons: dark shiny plastic, four holes, a cross of thread
   button: [(g, w, h) => { fill(g, w, h, '#0a0908'); g.strokeStyle = '#2c2824'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.stroke(); line(g, [[23, 23], [41, 41]], '#8a7c62', 4); line(g, [[41, 23], [23, 41]], '#8a7c62', 4); }, (g, w, h) => { fill(g, w, h, '#ffffff'); line(g, [[23, 23], [41, 41]], '#202020', 4); line(g, [[41, 23], [23, 41]], '#202020', 4); }],

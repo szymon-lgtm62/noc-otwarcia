@@ -207,7 +207,7 @@ const WALL_STYLES = {
       g.fillStyle = grd;
       g.beginPath(); g.moveTo(x - 20, h); g.quadraticCurveTo(x - 8, h * 0.6, x, y); g.quadraticCurveTo(x + 8, h * 0.6, x + 20, h); g.fill();
     }
-    g.fillStyle = rgba('#8a6c2e', 0.6);
+    g.fillStyle = rgba('#6a5428', 0.4);
     g.fillRect(0, h - WAIN - 1, w, 2);
   },
   bar(g, w, h, r) { // dining room: brown wallpaper over boards
@@ -270,7 +270,7 @@ const WALL_STYLES = {
   },
 };
 
-function ageWall(g, w, h, r, damaged) {
+function ageWall(g, w, h, r, damaged, tear = ['#5e5848', '#4e4a3e']) {
   const k = damaged ? 2 : 1;
   blotches(g, w, h, r, 4 * k, '#1a1208', 0.35, 14);
   streaks(g, w, h, r, 3 * k, '#22180c', 0.35);
@@ -281,7 +281,7 @@ function ageWall(g, w, h, r, damaged) {
       g.fillStyle = rgba('#000000', 0.4);
       blob(g, cx + 1, cy + 2, rad, r);
       g.fill();
-      g.fillStyle = pick(r, ['#5e5848', '#4e4a3e']);
+      g.fillStyle = pick(r, tear);
       blob(g, cx, cy, rad, r);
       g.fill();
     }
@@ -375,7 +375,7 @@ function gateLeaf(g, w, h, r, inside) {
 function buildWallAtlases() {
   const A = new Atlas(64, 168, 101), B = new Atlas(64, 168, 303); // the rooms of the hotel; service rooms, cellar, attic, bunker
   const wall = (at, name, damaged, shape) => at.add(name + (shape ? shape.id : damaged ? '1' : '0'),
-    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged); },
+    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged, name === 'soot' ? ['#2e2822', '#26211c'] : undefined); },
     shape && ((g, w, h) => windowShape(g, w, h, true, shape)));
   for (const name of ['hall', 'green', 'violet', 'base', 'soot', 'bar']) { wall(A, name, false); wall(A, name, true); }
   for (const name of ['tiles', 'plaster', 'damp', 'bunker', 'attic']) { wall(B, name, false); wall(B, name, true); }

@@ -9,7 +9,7 @@ const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = `
 uniform sampler2D tScene;
 uniform vec2 res;
-uniform float time, strength, disturbance, nv, gamma, vignette;
+uniform float time, strength, disturbance, nv, gamma, vignette, fade;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -26,6 +26,7 @@ void main() {
   c = max(c, 0.0);                                       // linear -> sRGB (exact curve keeps the blacks deep)
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float l = dot(c, vec3(0.3, 0.59, 0.11));
+  c = mix(c, vec3(l), fade);
   c = mix(c, vec3(0.35, 1.0, 0.4) * min(l * 1.6, 1.0), nv); // night vision: green, amplified
   c = pow(c, vec3(1.0 / gamma));                         // player's brightness calibration
   float n = hash(gl_FragCoord.xy + fract(time * 7.13) * 91.7) - 0.5;
@@ -51,7 +52,7 @@ export function createRenderer(camera) {
   target.texture.colorSpace = THREE.SRGBColorSpace; // 8-bit sRGB storage: no banding in the dark
   const tape = (from, w = 1, h = 1) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false, uniforms: {
     tScene: { value: from.texture }, res: { value: new THREE.Vector2(w, h) }, time: { value: 0 },
-    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, vignette: { value: 1.2 },
+    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, vignette: { value: 1.2 }, fade: { value: 0 },
   } });
   const screen = tape(target), uniforms = screen.uniforms;
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), screen);
@@ -84,7 +85,7 @@ export function createRenderer(camera) {
       count();
       renderer.setRenderTarget(small);
       renderer.render(scene, cam);
-      Object.entries({ nv, gamma, strength: -0.3, time: (t / 1000) % 1000 }).forEach(([k, v]) => (film.uniforms[k].value = v));
+      Object.entries({ nv, gamma, fade: M.fade, strength: -0.3, time: (t / 1000) % 1000 }).forEach(([k, v]) => (film.uniforms[k].value = v));
       onto.viewport.set(x, y, M.width, M.height);
       onto.scissor.copy(onto.viewport);
       onto.scissorTest = true;

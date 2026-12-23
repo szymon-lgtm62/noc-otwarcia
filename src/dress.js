@@ -79,8 +79,8 @@ export function buildDress(map, F, put) {
     for (const [a, b] of [[x0, mid - gap], [mid + gap, x1]]) put('far', f, S[0].x, 3, drape(b - a, 4.3, F.curtain, SOOT).translate((a + b) / 2, 5.3, z1 - 3));
     put('far', f, S[0].x, 3, drape(w, 1.25, F.curtain, SOOT).translate(mid, 5.9, z1 - 0.25));
     put('gold', f, S[0].x, 3, merge([
-      box(w, 0.09, 0.07, F.gold, { x: mid, y: 4.66, z: z1 - 0.2 }, 0.7), box(w + 0.1, 0.1, 0.12, F.gold, { x: mid, y: 0.98, z: z1 + 0.01 }, 0.8),
-      ...Array.from({ length: Math.round(w) + 1 }, (_, i) => box(0.05, 0.76, 0.05, F.gold, { x: x0 + 0.03 + i * ((w - 0.06) / Math.round(w)), y: 0.5, z: z1 + 0.02 }, 0.6)),
+      box(w, 0.09, 0.07, F.gold, { x: mid, y: 4.66, z: z1 - 0.2 }, 0.4), box(w + 0.1, 0.1, 0.12, F.gold, { x: mid, y: 0.98, z: z1 + 0.01 }, 0.36),
+      ...Array.from({ length: Math.round(w) + 1 }, (_, i) => box(0.05, 0.76, 0.05, F.gold, { x: x0 + 0.03 + i * ((w - 0.06) / Math.round(w)), y: 0.5, z: z1 + 0.02 }, 0.3)),
     ]));
     const E = map.find('E')[0], ex = E.x + 0.5, ez = E.z + 1;
     put('far', f, E.x, ez, merge([

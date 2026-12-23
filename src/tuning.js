@@ -121,6 +121,7 @@ export const T = {
     every: 1,             // seconds between two pictures of the same camera
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
     people: 0.09,         // how much people stand out in it
+    fade: 0.62,           // an old camera: how much of its colour is gone (0 = none, 1 = black and white)
     lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
     wind: 6,              // ◀ / ▶ held: seconds of the tape per second, faster the longer you hold
     step: 2,              // seconds a single tap moves it
@@ -133,10 +134,10 @@ export const T = {
     glint: 0.6,           // and the most they may shine close to it
     shineColor: 0xffe2b8,
     gloss: 26,            // higher = a smaller, sharper glint
-    pale: 1.7,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
+    pale: 3.2,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
     onTape: 1.3,          // and on a recording this much bigger, or it could not be told from the noise
     far: 4,               // from this many metres on the buttons are drawn larger than they are, or they would be lost
-    soften: 1.3,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
+    soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
   // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
   crew: {
