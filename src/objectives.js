@@ -21,7 +21,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
   const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
-    if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal };
+    if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal, left: street.left };
     if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at], sound: scene.sound }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
@@ -77,7 +77,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
       let show = false, a = 0, label = '';
       if (t) {
         if (!way || (wayT -= dt) <= 0) { way = findWay(t.at); wayT = G.wayEvery; }
-        const p = player.state, d = way.left;
+        const p = player.state, d = t.left ?? way.left;
         if (d < best - G.progress || best === Infinity) { best = d; since = 0; help.hidden = true; } // getting closer = progress
         else if ((since += dt) > T.hintAfter) help.hidden = false;
         if (t.sound && d > G.soundFar && (soundT -= dt) <= 0) { soundT = G.soundEvery; SOUNDS[t.sound](audio, t.at); }

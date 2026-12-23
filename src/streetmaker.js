@@ -15,7 +15,7 @@ export const DOORS = { x: 31.5, z: 42 };
 export const at = (s, l = 0) => (s < ROAD.turn ? { x: ROAD.x + l, z: Math.min(ROAD.z - ROAD.turn + s, ROAD.z - l) } : { x: Math.max(ROAD.x + s - ROAD.turn, ROAD.x + l), z: ROAD.z - l });
 export const along = (x, z) => { const a = x - ROAD.x, b = ROAD.z - z; return b > a ? { s: Math.min(ROAD.turn - b, ROAD.turn), l: a } : { s: ROAD.turn + Math.max(0, a), l: b }; };
 // where one can walk: 1 m tiles, like in the hotel. grounds = inside the fence, from the gate to the front door
-export const walkable = (x, z, grounds) => (grounds ? x >= 23 && x < 50 && z >= 43 && z < 56 && (z >= 46 || (x >= 30 && x < 33))
+export const walkable = (x, z, grounds) => (grounds ? x >= 18 && x < 57 && z >= 43 && z < 56 && (z >= 46 || (x >= 30 && x < 33))
   : ((x >= -34 && x < -23 && z >= 0 && z < 66) || (x >= -34 && x < 38 && z >= 57 && z < 66) || (x >= 30 && x < 33 && z >= 56)));
 
 // The lamps: where the post stands (s, l), which way its arm reaches is always the road. on: false = the dead one, the last before the hotel
@@ -88,7 +88,7 @@ function ground(C, r) {
   const STEP = 1.5;
   for (const part of [0, 1]) for (let i = 0; i < ACROSS.length - 1; i++) {
     const l0 = ACROSS[i], l1 = ACROSS[i + 1], mid = Math.abs(l0 + l1) / 2, cell = C[cellOf(mid)], tint = mid > 5.2 ? 1 : mid < 0.4 ? 0.9 : 0.96;
-    const from = part ? [l0, l1].map((l) => ROAD.turn + l) : [-14, -14], to = part ? [152, 152] : [l0, l1].map((l) => ROAD.turn - l), n = Math.round((Math.max(...to) - Math.min(...from)) / STEP);
+    const from = part ? [l0, l1].map((l) => ROAD.turn + l) : [-14, -14], to = part ? [152, 152] : [l0, l1].map((l) => ROAD.turn - l), n = part ? 62 : 50; // the same for every strip: neighbours share their points, no gaps between them
     const pt = (l, k, e) => { const s = from[e] + ((to[e] - from[e]) * k) / n, x = part ? ROAD.x + s - ROAD.turn : ROAD.x + l, z = part ? ROAD.z - l : ROAD.z - ROAD.turn + s; return V(x, height(s, l), z); };
     for (let k = 0; k < n; k++) part ? quad(pt(l1, k, 1), pt(l1, k + 1, 1), pt(l0, k + 1, 0), pt(l0, k, 0), cell, [STEP / 2, Math.min(1, (l1 - l0) / 2)], tint) : quad(pt(l0, k, 0), pt(l1, k, 1), pt(l1, k + 1, 1), pt(l0, k + 1, 0), cell, [Math.min(1, (l1 - l0) / 2), STEP / 2], tint);
   }
@@ -103,11 +103,14 @@ function ground(C, r) {
   g.computeVertexNormals(); out.push(g);
   return out;
 }
+// soft shading for a surface without shared points
+function smooth(g) { const p = g.attributes.position, sum = new Map(), key = (i) => `${p.getX(i).toFixed(2)}|${p.getZ(i).toFixed(2)}`; g.computeVertexNormals(); for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)) || V(0, 0, 0); v.add(new THREE.Vector3().fromBufferAttribute(g.attributes.normal, i)); sum.set(key(i), v); } for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)).clone().normalize(); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); } }
 // a heap of snow across the road: nobody has cleared any further
 function heap(C, x, z, w, d, h, r) {
-  const g = skin(new THREE.PlaneGeometry(w, d, 16, 8), C.snow), p = g.attributes.position; g.rotateX(-Math.PI / 2);
+  const nx = Math.max(6, Math.round(w)), nz = Math.max(6, Math.round(d)), g = skin(new THREE.PlaneGeometry(w, d, nx, nz).toNonIndexed(), C.snow), p = g.attributes.position; g.rotateX(-Math.PI / 2);
   for (let i = 0; i < p.count; i++) { const a = p.getX(i) / w * 2, b = p.getZ(i) / d * 2, k = Math.max(0, 1 - b * b) ** 0.7 * Math.max(0, 1 - a ** 6); p.setY(i, h * k * (0.85 + 0.2 * lumps(p.getX(i) * 0.6 + x, p.getZ(i) * 0.6 + z)) - 0.05); }
-  g.computeVertexNormals(); g.translate(x, 0, z);
+  smooth(g); g.translate(x, 0, z);
+  { const uv = g.attributes.uv, Q = [[0, 1], [0, 0], [1, 1], [0, 0], [1, 0], [1, 1]], c = C.snow; for (let i = 0; i < uv.count; i++) { const [a, b] = Q[i % 6]; uv.setXY(i, c.u0 + a * (c.u1 - c.u0), c.v0 + b * (c.v1 - c.v0)); } } // every metre has the whole picture of snow
   const clods = Array.from({ length: 12 }, () => { const s = 0.18 + r() * 0.32; return box(s * 1.4, s, s, C.snow2, { x: x + (r() - 0.5) * w * 0.85, y: 0.12 + r() * h * 0.5, z: z + (r() - 0.5) * d * 0.75, ry: r() * 3, rz: r() - 0.5 }, 0.85); });
   return [g, ...clods];
 }
@@ -155,7 +158,7 @@ function tree(C, x, z, h, r) {
   branch(V(x, 0, z), V((r() - 0.5) * 0.15, 1, (r() - 0.5) * 0.15).normalize(), h * 0.45, h * 0.022, 0);
   return out;
 }
-const hedge = (C, x0, z0, x1, z1, r) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.9), out = []; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, h = 1.15 + r() * 0.35, y = r() * 0.6; out.push(box(1.15, h, 1, C.hedge, { x, y: 0.4 + h / 2, z, ry: y }), place(skin(new THREE.SphereGeometry(0.72, 7, 3, 0, 7, 0, 1.4), C.snow), { x, y: 0.2 + h, z, ry: y })); } return out; };
+const hedge = (C, x0, z0, x1, z1, r) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.9), out = []; for (let i = 0; i < n; i++) { const k = (i + 0.5) / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k, h = 1.15 + r() * 0.35, y = r() * 0.6; out.push(box(1.15, h, 1, C.hedge, { x, y: 0.4 + h / 2, z, ry: y }), place(skin(new THREE.SphereGeometry(0.8, 8, 3, 0, 7, 0, 1.5), C.snow).scale(1, 0.42 + (i % 3) * 0.06, 0.9), { x, y: 0.33 + h, z, ry: y })); } return out; };
 // a mesh fence from a to b: posts and two wires on top; the mesh itself goes into another list (it is see-through)
 export function fence(C, solid, nets, [x0, z0], [x1, z1], h, y0 = 0) {
   const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / 3)), ry = Math.atan2(-(z1 - z0), x1 - x0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
@@ -183,7 +186,9 @@ export function makeStreet() {
   small.push(box(1, 2.3, 1, C.phone, { x: -35.5, y: 1.55, z: 22.6 }), box(1.1, 0.16, 1.1, C.snow, { x: -35.5, y: 2.78, z: 22.6 }), box(1.1, 0.5, 1.1, C.concrete, { x: -35.5, y: 0.3, z: 22.6 }));
   small.push(cyl(0.24, 0.19, 0.75, 8, C.metal, { x: -22.6, y: 0.95, z: 14 }, 0.75), cyl(0.25, 0.25, 0.12, 8, C.snow, { x: -22.6, y: 1.36, z: 14 }), box(0.5, 0.08, 1.7, C.wood, { x: -21.9, y: 1.05, z: 11.6 }), box(0.5, 0.12, 1.7, C.snow, { x: -21.9, y: 1.14, z: 11.6 }), box(0.08, 0.5, 1.7, C.wood, { x: -21.65, y: 1.35, z: 11.6 }));
   { const car = [box(1.6, 0.6, 3.7, C.metal, { y: 0.75 }, '#5a6f86'), box(1.4, 0.5, 1.9, C.glass, { y: 1.22, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.85, 0.32, 1.15), { y: 1.38, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.86, 0.3, 1.95), { y: 0.95 }), box(2.2, 0.7, 4.4, C.snow2, { y: 0.2 })]; small.push(...car.map((g) => place(g, { x: -20.9, z: 17.6, ry: 0.04 }))); }
-  small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r), ...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r)); // behind the start, and where the road ends
+  small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r), ...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r), // behind the start, and where the road ends
+    ...heap(C, 15.4, 50, 5, 13.5, 1.5, r), ...heap(C, 59.6, 50, 5, 13.5, 1.5, r), ...heap(C, 21.7, 44, 8.8, 3.2, 0.75, r), ...heap(C, 46.8, 44, 21, 3.2, 0.75, r), // shovelled aside inside the fence, on both sides of the front; slid off the roof, along the wall
+    ...heap(C, 70, 18.4, 8, 4, 1.7, r), ...heap(C, 70, 46.6, 8, 4, 1.7, r), ...heap(C, 73, 32.5, 4, 27, 1.4, r)); // …and outside, by the two eastern ways in
 
   // ---------- the second part: garages, a hedge, gardens with empty huts ----------
   for (let i = 0; i < 3; i++) { const x = -17.6 + i * 3.3, h // three, as on the plan: the burnt hall has to be seen past them

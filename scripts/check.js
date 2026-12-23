@@ -621,7 +621,7 @@ suite('street saves', async () => {
       for (let i = 0; i < 400 && G.scene !== id; i++) { G.tick(0.1); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds') break; }
       if (id !== 'fence_in') G.tick(1.3);
       const was = G.scene, q = G.pos(); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); const away = !G.street; localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(0.05);
-      const back = G.pos(), same = G.street && (was ? G.scene === was : G.street.where === 'grounds'), near = Math.hypot(back.x - q.x, back.z - q.z);
+      const back = G.pos(), same = G.street && (was ? G.scene === was : G.street.where === 'grounds' && G.street.light > 0 && G.street.torches), near = Math.hypot(back.x - q.x, back.z - q.z);
       const w = window.__street({ max: 240 });
       out.mid.push([id + (way || ''), away && same && (near < 0.3 || /^fence_[bc]/.test(id)) && !G.street && !!G.sceneFlags.entry, G.sceneFlags.entry, Math.round(w.seconds)]);
     }

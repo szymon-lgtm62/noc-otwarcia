@@ -85,7 +85,7 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   front.push(plane(35, 13.2, C.snow, { x: AX, y: 13.6, z: 34.6, rx: -Math.PI / 2 }, SNOW), plane(21, 9, C.snow, { x: AX, y: 8, z: 23.5, rx: -Math.PI / 2 }, SNOW), plane(7, 9, C.snow, { x: 17.5, y: 4.3, z: 23.5, rx: -Math.PI / 2 }, SNOW));
   for (const z of [30.5, 34.2]) for (const [y, k] of [[1.45, 'rect'], [5.05, 'rect'], [8.3, 'arch']]) hang(front, win(k, 1.4, 2.1), { x: 14, y, z, ry: -Math.PI / 2 });
   for (const f of FLOORS.slice(1, 3)) cornice(front, 12.8, f, { x: 14, z: 34.4, ry: -Math.PI / 2 }, 0.7);
-  { const h = 7.8; wall(front, 10, h, 'pink', { x: 54, z: 41.8 }, 0.94); wall(front, 20, h, 'pink', { x: 59, z: 31.8, ry: Math.PI / 2 }, 0.94);
+  { const h = 7.8; wall(front, 10, h, 'pink2', { x: 54, z: 41.8 }); wall(front, 20, h, 'pink2', { x: 59, z: 31.8, ry: Math.PI / 2 }, 1.1);
     front.push(plane(10, 20, C.snow, { x: 54, y: h + 0.05, z: 31.8, rx: -Math.PI / 2 }, SNOW));
     cornice(front, 10, h - 0.1, { x: 54, z: 41.8 }, 1.3); cornice(front, 20, h - 0.1, { x: 59, z: 31.8, ry: Math.PI / 2 }, 1.3); cornice(front, 10, 4.2, { x: 54, z: 41.8 }, 0.7); cornice(front, 20, 4.2, { x: 59, z: 31.8, ry: Math.PI / 2 }, 0.7);
     for (const x of [52.4, 56.2]) { hang(front, win('rect', 1.3, 1.9), { x, y: 1.5, z: 41.8 }); hang(front, win('arch', 1.3, 2), { x, y: 5, z: 41.8 }); }

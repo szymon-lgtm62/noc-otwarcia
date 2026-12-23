@@ -29,7 +29,7 @@ function cloth() {
   add('leather', (g, w, h, r) => { fill(g, w, h, '#b4b0ac'); blotches(g, w, h, r, 9, '#3c3a38', 0.5, 12); blotches(g, w, h, r, 3, '#ffffff', 0.35, 7); });
   add('hair', (g, w, h, r) => { fill(g, w, h, '#b8b4b0'); for (let i = 0; i < 70; i++) { g.fillStyle = r() < 0.6 ? '#00000050' : '#ffffff28'; g.fillRect(r() * w, 0, 1.4, h); } });
   add('skin', (g, w, h, r) => { fill(g, w, h, '#b98f78'); blotches(g, w, h, r, 5, '#8c5c4a', 0.25, 14); });
-  add('dark', (g, w, h) => fill(g, w, h, '#1a0f0d')); add('white', (g, w, h) => fill(g, w, h, '#ffffff'));
+  add('dark', (g, w, h) => fill(g, w, h, '#4a241e')); add('white', (g, w, h) => fill(g, w, h, '#ffffff'));
   // the front half of a head, chin at the bottom: hollows, not features
   const face = (id, { tone = '#b98f78', brow = '#2a1d15', low = 0, age = 0, stubble = 0, lips = '#7d4a40' }) => add('face-' + id, (g, w, h, r) => {
     fill(g, w, h, tone); blotches(g, w, h, r, 4, '#8a5644', 0.22, 16);
@@ -67,7 +67,7 @@ function body(id) {
   const coat = (x, y) => { const up = clamp((y - 0.9) / 0.14, 0, 1), k = clamp((0.92 - y) / 0.45, 0, 1) * 0.8, s = clamp(x / 0.22 + 0.5, 0, 1); return up > 0 ? [['torso', up], ['hips', 1 - up]] : [['hips', 1 - k], ['legR', k * s], ['legL', k * (1 - s)]]; };
   const both = (fn) => [-1, 1].forEach((s) => fn(s, s < 0 ? 'L' : 'R'));
   const legs = (cell, tint, fat = 1) => both((s, q) => {
-    const x = s * 0.095; T([[V(x, 0.95, 0), 0.085 * fat], [V(x, 0.72, 0), 0.08 * fat], [V(x, 0.48, -0.005), 0.062 * fat]], cell, tint, 'leg' + q, { n: 8 }); T([[V(x, 0.53, -0.005), 0.062 * fat], [V(x, 0.34, 0.005), 0.062 * fat], [V(x, 0.12, 0.005), 0.054 * fat]], cell, tint, 'shin' + q, { n: 8 });
+    const x = s * 0.095; T([[V(x, 0.95, 0), 0.092 * fat], [V(x, 0.72, 0), 0.09 * fat], [V(x, 0.48, -0.005), 0.073 * fat]], cell, tint, 'leg' + q, { n: 8 }); T([[V(x, 0.53, -0.005), 0.073 * fat], [V(x, 0.34, 0.005), 0.071 * fat], [V(x, 0.12, 0.005), 0.062 * fat]], cell, tint, 'shin' + q, { n: 8 });
   });
   const boots = (cell, tint, high = 0.14) => both((s, q) => { const x = s * 0.095; T([[V(x, high, 0.005), 0.062], [V(x, 0.07, 0.005), 0.056]], cell, tint, 'shin' + q, { n: 8, caps: [0, 0] }); T([[V(x, 0.045, 0.055), 0.046, 0.044], [V(x, 0.045, -0.05), 0.05, 0.042], [V(x + s * 0.008, 0.035, -0.15), 0.042, 0.03]], cell, tint, 'shin' + q, { n: 8 }); add(box(0.1, 0.022, 0.24, C.leather, { x: x + s * 0.003, y: 0.011, z: -0.045 }, '#0d0c0b'), 'shin' + q); });
   const sleeves = (cell, tint, fat, shade) => both((s, q) => { T([[V(s * 0.125, 1.425, 0), 0.04 * fat], [V(s * 0.165, 1.4, 0), 0.062 * fat], [V(s * 0.198, 1.33, 0), 0.07 * fat], [V(s * 0.215, 1.1, 0.01), 0.06 * fat]], cell, tint, 'arm' + q, { n: 8, shade: [0.85, 0.95, 1, 0.9] }); T([[V(s * 0.215, 1.14, 0.01), 0.06 * fat], [V(s * 0.222, 1, 0.004), 0.06 * fat], [V(s * 0.225, 0.875, 0), 0.053 * fat]], cell, tint, 'fore' + q, { n: 8, shade }); });
@@ -76,9 +76,9 @@ function body(id) {
     const at = HEAD.map(([y, a, b, z]) => [V(0, CHIN + y, z), a, b]); T([[V(0, 1.42, 0.012), 0.055], [V(0, 1.55, 0.008), 0.05]], 'skin', '#c9b8b0', 'head', { n: 8, caps: [0, 0] });
     T(at, 'face-' + id, '#ffffff', 'head', { n: 14, from: 0.5, arc: 0.5, lump: 0, shade: [0.7, 0.85, 1] }); T(at, 'skin', '#e8d8d0', 'head', { n: 8, arc: 0.5, lump: 0 });
     T([[V(0, CHIN + 0.128, -0.095), 0.009, 0.008], [V(0, CHIN + 0.092, -0.111), 0.0135, 0.014], [V(0, CHIN + 0.078, -0.1), 0.014, 0.008]], 'skin', '#e8c8bc', 'head', { n: 6 }); // the nose
-    add(new THREE.SphereGeometry(1, 8, 5).scale(0.021, 0.012, 0.008).translate(0, CHIN + 0.047, -0.0885), 'mouth'); dark(parts.at(-1));
+    add(new THREE.SphereGeometry(1, 8, 5).scale(0.019, 0.009, 0.008).translate(0, CHIN + 0.047, -0.0885), 'mouth'); dark(parts.at(-1));
   };
-  const dark = (g) => { const uv = g.attributes.uv, c = C.dark; for (let i = 0; i < uv.count; i++) uv.setXY(i, (c.u0 + c.u1) / 2, (c.v0 + c.v1) / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(1), 3)); };
+  const dark = (g, k = 1) => { const uv = g.attributes.uv, c = C.dark; for (let i = 0; i < uv.count; i++) uv.setXY(i, (c.u0 + c.u1) / 2, (c.v0 + c.v1) / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(k), 3)); };
   // something soft over the head: from height y1 down to y0 (over the chin), an opening of ± open turns for the face
   const over = (cell, tint, { y0, y1 = 0.232, open = 0, more = 0.012, sag = 0, shade, bone = 'head', n = 12 }) => { const R = [], N = 6, prof = (y) => { let i = 0; while (i < HEAD.length - 2 && HEAD[i + 1][0] < y) i++; const [a, b] = [HEAD[i], HEAD[i + 1]], k = clamp((y - a[0]) / (b[0] - a[0]), 0, 1); return [mix(a[1], b[1], k), mix(a[2], b[2], k)]; }; for (let i = 0; i <= N; i++) { const y = mix(y1, y0, i / N), [a, b] = prof(Math.max(0.09, y)); R.push([V(0, CHIN + y + more * 0.7, 0.006 + sag * (i / N)), a + more, b + more]); } T(R, cell, tint, bone, { n, from: 0.75 + open, arc: 1 - 2 * open, caps: [1, 0], shade: shade || R.map(() => 1) }); };
   const J = col(P.jacket), hair = P.hair[0];
@@ -91,9 +91,9 @@ function body(id) {
       T([[V(0, 1.045, 0), 0.154, 0.117], [V(0, 1.085, 0), 0.153, 0.116]], 'wool', J, 'torso', { n: 14, caps: [0, 0], shade: [0.62, 0.62] }); // the belt
       add(box(0.012, 0.86, 0.012, C.wool, { x: 0.02, y: 0.82, z: -0.142 }, '#7d735f'), coat); for (const y of [0.92, 1.14, 1.24]) add(ball(0.014, C.leather, { x: 0.05, y, z: -0.13 }, '#4a3a2a'), 'torso');
       sleeves('wool', J, 1, [0.9, 1, 0.75]);
-      T([[V(0, 1.415, 0.002), 0.1, 0.098], [V(0, 1.455, -0.004), 0.122, 0.118], [V(0, 1.5, -0.006), 0.118, 0.116], [V(0, 1.535, -0.006), 0.1, 0.102]], 'knit', P.scarf, (x, y) => [['torso', y > 1.5 ? 0.4 : 1], ['head', y > 1.5 ? 0.6 : 0]], { n: 12, caps: [0, 0], shade: [0.6, 0.95, 1, 0.75], lump: 0.06 });
+      T([[V(0, 1.415, 0.002), 0.1, 0.098], [V(0, 1.46, -0.004), 0.122, 0.118], [V(0, 1.525, -0.008), 0.116, 0.118], [V(0, 1.568, -0.01), 0.1, 0.106]], 'knit', P.scarf, (x, y) => [['torso', y > 1.5 ? 0.4 : 1], ['head', y > 1.5 ? 0.6 : 0]], { n: 12, caps: [0, 0], shade: [0.6, 0.95, 1, 0.75], lump: 0.06 });
       for (const [x, z, len, rx] of [[0.055, -0.135, 0.34, -0.05], [-0.04, 0.125, 0.46, 0.03]]) add(box(0.085, len, 0.022, C.knit, { x, y: 1.43 - len / 2, z, rx, rz: x > 0 ? 0.05 : -0.04 }, P.scarf), 'torso'), add(box(0.085, 0.05, 0.012, C.knit, { x: x * 1.1, y: 1.41 - len, z: z * 1.03, rz: x > 0 ? 0.05 : -0.04 }, '#6a1212'), 'torso');
-      over('hair', hair, { y0: 0.03, open: 0.2, more: 0.011 }); T([[V(0, CHIN + 0.228, -0.02), 0.05, 0.056], [V(0, CHIN + 0.205, -0.055), 0.066, 0.044]], 'hair', hair, 'head', { n: 9 }); add(ball(0.046, C.hair, { y: CHIN + 0.17, z: 0.125 }, hair), 'head'); // a bun
+      over('hair', hair, { y0: 0.03, open: 0.2, more: 0.011 }); T([[V(0, CHIN + 0.226, -0.028), 0.05, 0.042], [V(0, CHIN + 0.186, -0.074), 0.066, 0.028]], 'hair', hair, 'head', { n: 9 }); add(ball(0.046, C.hair, { y: CHIN + 0.17, z: 0.125 }, hair), 'head'); // a bun
     },
     magda() { // an army jacket too big for her, the hood up, short hair under it
       legs('denim', '#3a4458', 0.92); boots('leather', '#1c1a19', 0.26); hands('skin', '#ffffff');
@@ -102,15 +102,16 @@ function body(id) {
       add(box(0.02, 0.66, 0.014, C.canvas, { y: 1.06, z: -0.156 }, '#2e3422'), 'torso'); add(box(0.075, 0.05, 0.008, C.white, { x: -0.1, y: 1.37, z: -0.132, ry: 0.12 }, '#a89c70'), 'torso');
       sleeves('canvas', J, 1.24, [0.9, 1, 0.8]); both((s, q) => T([[V(s * 0.225, 0.9, 0), 0.07], [V(s * 0.225, 0.835, -0.002), 0.066]], 'canvas', J, 'fore' + q, { n: 8, caps: [0, 0], shade: [0.8, 0.55] })); // sleeves down over the hands
       over('canvas', J, { y0: -0.055, open: 0.145, more: 0.042, sag: 0.02, y1: 0.236, shade: [1, 1, 1, 1, 0.95, 0.85, 0.7], n: 14 });
+      { const g = new THREE.SphereGeometry(1, 12, 8).scale(0.114, 0.16, 0.03).translate(0, CHIN + 0.1, -0.012); add(g, 'head'); dark(parts.at(-1), 0.16); } // the dark inside of the hood
       { const E = []; for (let i = 0; i <= 12; i++) { const a = (i / 12 - 0.5) * 2, up = Math.cos(a * Math.PI * 0.5); E.push([V(Math.sin(a * Math.PI * 0.62) * 0.098, CHIN - 0.04 + up * 0.292, -0.062 - 0.036 * up), 0.019, 0.022]); } T(E, 'fleece', '#6a624e', 'head', { n: 6 }); } // the edge of the hood
       over('hair', hair, { y0: 0.1, open: 0.12, more: 0.006, y1: 0.226 }); T([[V(-0.045, CHIN + 0.2, -0.082), 0.02, 0.016], [V(0.015, CHIN + 0.192, -0.1), 0.026, 0.014], [V(0.055, CHIN + 0.172, -0.086), 0.014, 0.012]], 'hair', hair, 'head', { n: 7 });
     },
     tomek() { // tall and stooping, a navy down jacket, a cap
       legs('denim', '#5a6680', 0.95); boots('leather', '#4a3a2c', 0.2); hands('knit', '#33353a');
       const Q = [], S = []; for (let i = 0; i <= 16; i++) { const y = mix(0.8, 1.44, i / 16), k = i % 4, puff = [0, 0.022, 0.028, 0.022][k], w = mix(0.19, 0.2, i / 16) - (i > 12 ? (i - 12) * 0.018 : 0); Q.push([V(0, y, 0), w + puff, w * 0.74 + puff]); S.push(k ? 1 : 0.45); }
-      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.47, -0.004), 0.1, 0.1], [V(0, 1.53, -0.008), 0.093, 0.1]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.176 }, '#8a8f98'), 'torso');
+      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.48, -0.006), 0.104, 0.106], [V(0, 1.57, -0.014), 0.098, 0.108]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.176 }, '#8a8f98'), 'torso');
       both((s, q) => { for (const [bone, y0, y1, x0, x1] of [['arm', 1.425, 1.1, 0.14, 0.222], ['fore', 1.14, 0.88, 0.222, 0.232]]) { const R = [], sh = []; for (let i = 0; i <= 8; i++) { const k = i % 4; R.push([V(s * mix(x0, x1, Math.min(1, (i / 8) * 1.6)), mix(y0, y1, i / 8), 0.005), 0.066 + [0, 0.018, 0.022, 0.018][k] - (bone === 'arm' && i < 2 ? 0.03 - i * 0.012 : 0)]); sh.push(k ? 1 : 0.5); } T(R, 'nylon', J, bone + q, { n: 8, shade: sh }); } });
-      over('knit', P.cap, { y0: 0.125, more: 0.017, y1: 0.236 }); { const [y, a, b] = [CHIN + 0.145, 0.099, 0.12]; T([[V(0, y - 0.026, 0.006), a, b], [V(0, y + 0.026, 0.006), a - 0.001, b - 0.001]], 'knit', P.cap, 'head', { n: 14, caps: [0, 0], shade: [0.7, 0.75] }); } over('hair', hair, { y0: 0.05, y1: 0.13, open: 0.27, more: 0.006 });
+      over('knit', P.cap, { y0: 0.155, more: 0.017, y1: 0.236 }); { const [y, a, b] = [CHIN + 0.176, 0.095, 0.115]; T([[V(0, y - 0.026, 0.006), a, b], [V(0, y + 0.026, 0.006), a - 0.001, b - 0.001]], 'knit', P.cap, 'head', { n: 14, caps: [0, 0], shade: [0.7, 0.75] }); } over('hair', hair, { y0: 0.04, y1: 0.16, open: 0.27, more: 0.006 });
       T([[V(0, CHIN + 0.262, 0.004), 0.02], [V(0, CHIN + 0.285, 0.004), 0.03], [V(0, CHIN + 0.305, 0.004), 0.016]], 'fleece', '#c8c4bc', 'head', { n: 8 });
     },
     zbyszek() { // an old sheepskin, grey hair, the bag of a cameraman on the shoulder

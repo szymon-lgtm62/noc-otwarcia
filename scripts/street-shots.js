@@ -16,7 +16,7 @@ const SHOTS = [
   ['06-lamp3', 36, 1, 2, { quiet: true }],
   ['07-block', 30, 0, 1, { quiet: true, look: [Math.PI + 0.9, 0.2] }],
   ['08-window', 45, 0, 1, { quiet: true, look: [Math.PI, 0.17] }],
-  ['09-window-drawn', 45, 0, 3.4, { quiet: true, look: [Math.PI, 0.17], window: true }],
+  ['09-window-drawn', 49, 0, 1.6, { quiet: true, look: [Math.PI, 0.17], window: true }],
   ['10-back', 48, 0, 1, { quiet: true, look: [0, 0.02] }],
   ['11-corner', 57, 0, 1, { quiet: true, look: [-2.35, 0.02] }],
   ['12-after-corner', 64, 0, 1, { quiet: true }],

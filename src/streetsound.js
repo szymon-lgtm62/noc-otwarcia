@@ -4,9 +4,11 @@ import { LAMPS } from './streetmaker.js';
 // Sounds of the street (docs/ulica/ULICA-I-PLOT.md ch. 7), made in code like all the others. kit = the building blocks of audio.js.
 // Among the flats: snow under everybody's boots, lamps, a TV behind a wall, a dog, a train far away. At the window half of it is left.
 // Behind the corner: steps and wind; the dog stops in the middle of a bark. Then the neon. At the gate: wind, tapes, the chain.
-export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, makeSpot, makeBus }) {
+export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus }) {
   const A = T.audio.street;
   let L = null, half = 1; // the loops, while you are here
+  // pos = a point, or a place that is already taken (one sound made of many parts takes one: there are only a few in the pool)
+  const play = (node, pos, wet) => route(node, pos, wet, pos?.getOutput ? pos : undefined);
   const puff = (pos, at, type, freq, q, attack, peak, decay, wet = 0.03) => { const t = now() + at, n = noise(false), g = gain(0); env(g, t, attack, peak * half, decay); play(chain(n, filter(type, freq, q), g), pos, wet); n.start(t, rnd(0, 1.2), attack + decay + 0.05); };
   const tone = (pos, at, type, freq, attack, peak, decay, wet = 0.03) => { const t = now() + at, o = osc(type, freq), g = gain(0); env(g, t, attack, peak * half, decay); play(chain(o, g), pos, wet); o.start(t); o.stop(t + attack + decay + 0.05); };
 
@@ -20,13 +22,13 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     const neon = run(loop(9, A.neon), [osc('sawtooth', 100), filter('bandpass', 900, 0.8), gain(0.7)], [osc('square', 50), filter('lowpass', 260), gain(0.5)], [noise(), filter('bandpass', 5200, 2), gain(0.05)]);
     place(tv.spot, { x: -19.5, y: 8, z: 6 }); place(neon.spot, { x: 31.5, y: 20, z: 41 });
     const voice = makeSpot(); voice.setRefDistance(2); const bus = makeBus(1); bus.connect(voice.getOutput());
-    L = { hum, tv, neon, word, voice, bus, dog: 3, train: 9, tape: 1, chain: 2, cut: false, say: 0 };
+    L = { hum, tv, neon, word, voice, bus, dog: 3, train: 9, far: [{ x: -70, y: 1, z: 30 }, { x: -90, y: 2, z: -30 }].map((p) => { const s = place(makeSpot(), p); s.setRefDistance(A.far); return s; }), tape: 1, chain: 2, cut: false, say: 0 };
   }
   function stop() { // the street is left: nothing of it stays in the audio graph
     if (!L) return;
     for (const l of [L.hum, L.tv, L.neon]) { l.src.forEach((s) => { try { s.stop(); } catch {} s.disconnect(); }); l.g.disconnect(); }
     L.bus.disconnect();
-    for (const s of [L.hum.spot, L.tv.spot, L.neon.spot, L.voice]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
+    for (const s of [L.hum.spot, L.tv.spot, L.neon.spot, L.voice, ...L.far]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
     L = null; half = 1;
   }
   // one bark: a short rough tone that falls; cut = the last one stops in the middle
@@ -37,7 +39,7 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     puff(pos, at, 'bandpass', 1100, 1, 0.01, A.dog * 0.5, cut ? 0.05 : 0.12, 0.3);
   }
   function train() { // far behind the flats: a long rumble, wheels over the joints
-    const t = now(), len = 11, n = noise(), g = gain(0), pos = { x: -90, y: 2, z: -30 };
+    const t = now(), len = 11, n = noise(), g = gain(0), pos = L.far[1];
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(A.train * 8 * half, t + 4); g.gain.setValueAtTime(A.train * 8 * half, t + 7); g.gain.linearRampToValueAtTime(0.0001, t + len);
     play(chain(n, filter('lowpass', 170), g), pos, 0.3); n.start(t); n.stop(t + len + 0.1);
     for (let k = 1.5; k < 9.5; k += 0.72) for (const e of [0, 0.13]) puff(pos, k + e, 'bandpass', 420, 2, 0.004, A.train * 5 * Math.sin((k / 11) * Math.PI), 0.06, 0.3);
@@ -47,19 +49,20 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     start, stop,
     get input() { return L?.bus; },
     // snow under a boot: it is pressed, squeaks and gives way. pos null = your own
-    step(pos, run = false) {
+    step(from, run = false) {
+      const pos = from && spotAt(from);
       const v = (pos ? A.others : A.step) * (run ? 1.3 : 1) * rnd(0.8, 1.1), f = rnd(0.9, 1.15);
       puff(pos, 0, 'lowpass', 520 * f, 0.8, 0.012, v * 0.9, 0.1); puff(pos, 0.01, 'bandpass', 2300 * f, 1.1, 0.02, v * 0.42, 0.13);
       for (let i = 0; i < 4; i++) puff(pos, 0.015 + i * 0.027 + rnd(0, 0.012), 'bandpass', rnd(2600, 4600), 5, 0.003, v * rnd(0.25, 0.6), 0.025); // crystals
       if (pos) return; tone(null, 0.03, 'sine', rnd(660, 760) * f, 0.02, v * 0.018, 0.07);
     },
     click(pos) { puff(pos, 0, 'bandpass', 2100, 3, 0.001, 0.7, 0.025); puff(pos, 0.03, 'bandpass', 1200, 2, 0.001, 0.4, 0.03); },
-    rattle(pos) { for (let i = 0; i < 9; i++) { const at = i * 0.055 + rnd(0, 0.03); puff(pos, at, 'bandpass', rnd(1700, 3600), 7, 0.001, A.chain * rnd(1, 2.6) * (1 - i / 11), 0.07, 0.08); tone(pos, at, 'triangle', rnd(1300, 2600), 0.001, A.chain * 0.12, 0.14, 0.08); } puff(pos, 0, 'lowpass', 300, 1, 0.004, A.chain * 2, 0.16); },
-    snip(pos) { puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.7, 0.03); puff(pos, 0.05, 'bandpass', 3400, 7, 0.001, 0.8, 0.05); tone(pos, 0.05, 'triangle', 2350, 0.001, 0.09, 0.2); },
-    pick(pos) { for (let i = 0; i < 7; i++) puff(pos, i * 0.26 + rnd(0, 0.12), 'bandpass', rnd(2600, 4200), 6, 0.001, rnd(0.2, 0.45), 0.02); },
+    rattle(from) { const pos = from && spotAt(from); for (let i = 0; i < 9; i++) { const at = i * 0.055 + rnd(0, 0.03); puff(pos, at, 'bandpass', rnd(1700, 3600), 7, 0.001, A.chain * rnd(1, 2.6) * (1 - i / 11), 0.07, 0.08); tone(pos, at, 'triangle', rnd(1300, 2600), 0.001, A.chain * 0.12, 0.14, 0.08); } puff(pos, 0, 'lowpass', 300, 1, 0.004, A.chain * 2, 0.16); },
+    snip(from) { const pos = from && spotAt(from); puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.7, 0.03); puff(pos, 0.05, 'bandpass', 3400, 7, 0.001, 0.8, 0.05); tone(pos, 0.05, 'triangle', 2350, 0.001, 0.09, 0.2); },
+    pick(from) { const pos = from && spotAt(from); for (let i = 0; i < 7; i++) puff(pos, i * 0.26 + rnd(0, 0.12), 'bandpass', rnd(2600, 4200), 6, 0.001, rnd(0.2, 0.45), 0.02); },
     hinge(pos) { const t = now(), o = osc('sawtooth', 40), bp = filter('bandpass', 1350, 9), g = gain(0); o.frequency.setValueAtTime(40, t); o.frequency.linearRampToValueAtTime(74, t + 0.7); o.frequency.linearRampToValueAtTime(48, t + 1.5); env(g, t, 0.2, 0.3, 1.4); play(chain(o, bp, g), pos, 0.05); o.start(t); o.stop(t + 1.8); },
     tick() { puff({ x: 31.5, y: 20, z: 41 }, 0, 'highpass', 3000, 1, 0.001, A.neon * 6, 0.02); },
-    laugh(who) { const pos = who && { x: who.x, y: 1.55, z: who.z }; for (const [at, v] of [[0, 1], [0.19, 0.8], [0.36, 0.55]]) { puff(pos, at, 'bandpass', 1250, 1.4, 0.015, 0.4 * v, 0.1); tone(pos, at, 'triangle', 235 - at * 60, 0.015, 0.16 * v, 0.1); } }, // a short one, through the nose
+    laugh(who) { const pos = who && spotAt({ x: who.x, y: 1.55, z: who.z }); for (const [at, v] of [[0, 1], [0.19, 0.8], [0.36, 0.55]]) { puff(pos, at, 'bandpass', 1250, 1.4, 0.015, 0.4 * v, 0.1); tone(pos, at, 'triangle', 235 - at * 60, 0.015, 0.16 * v, 0.1); } }, // a short one, through the nose
     // somebody talks and there is no recording yet: a voice without words, from where they walk
     murmur(seconds, pitch = 160) {
       if (!L) return [];
@@ -83,14 +86,14 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
       if ((L.say -= dt) <= 0) { L.say = rnd(0.12, 0.35); L.word.frequency.setTargetAtTime(rnd(95, 170), t, 0.05); }
       if (mouth) place(L.voice, mouth);
       // the dog, until the corner. Then it stops, once and for good
-      const DOG = { x: -70, y: 1, z: 30 };
+      const DOG = L.far[0];
       if (!L.cut && way < 58 && (L.dog -= dt) <= 0) { L.dog = rnd(6, 13); for (let i = 0, n = 2 + ((Math.random() * 3) | 0); i < n; i++) bark(DOG, i * rnd(0.36, 0.5)); }
       if (!L.cut && way >= 58) { L.cut = true; if (way < 70) { bark(DOG, 0); bark(DOG, 0.42); bark(DOG, 0.86, true); } }
       if (way < 50 && (L.train -= dt) <= 0) { L.train = 70; train(); }
       // the tapes and the chain on the wind
       if (way > 90) {
-        if ((L.tape -= dt) <= 0) { L.tape = rnd(0.5, 2.6); for (let i = 0, n = 3 + ((Math.random() * 6) | 0); i < n; i++) puff({ x: rnd(29, 34), y: 1.5, z: 56 }, i * rnd(0.05, 0.09), 'bandpass', rnd(900, 2300), 1.2, 0.006, A.tapes * rnd(0.5, 1.4), 0.05); }
-        if ((L.chain -= dt) <= 0) { L.chain = rnd(2.5, 7); for (let i = 0; i < 3; i++) { const at = i * rnd(0.08, 0.2); puff({ x: 31.5, y: 1.1, z: 56 }, at, 'bandpass', rnd(2600, 4200), 9, 0.001, A.chain * rnd(0.6, 1.5), 0.06, 0.06); tone({ x: 31.5, y: 1.1, z: 56 }, at, 'triangle', rnd(1900, 3100), 0.001, A.chain * 0.1, 0.2, 0.06); } }
+        if ((L.tape -= dt) <= 0) { L.tape = rnd(0.5, 2.6); const pos = spotAt({ x: rnd(29, 34), y: 1.5, z: 56 }); for (let i = 0, n = 3 + ((Math.random() * 6) | 0); i < n; i++) puff(pos, i * rnd(0.05, 0.09), 'bandpass', rnd(900, 2300), 1.2, 0.006, A.tapes * rnd(0.5, 1.4), 0.05); }
+        if ((L.chain -= dt) <= 0) { L.chain = rnd(2.5, 7); const pos = spotAt({ x: 31.5, y: 1.1, z: 56 }); for (let i = 0; i < 3; i++) { const at = i * rnd(0.08, 0.2); puff(pos, at, 'bandpass', rnd(2600, 4200), 9, 0.001, A.chain * rnd(0.6, 1.5), 0.06, 0.06); tone(pos, at, 'triangle', rnd(1900, 3100), 0.001, A.chain * 0.1, 0.2, 0.06); } }
       }
     },
   };

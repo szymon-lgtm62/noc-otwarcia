@@ -63,7 +63,7 @@ export function paintStreet() {
     for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h; g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.7); g.fillStyle = '#5f6776a0'; g.beginPath(); g.ellipse(0, 0, 2.6, 5, 0, 0, 7); g.fill(); g.fillStyle = '#e3e6ea60'; g.fillRect(-2.6, 5, 5, 1.2); g.restore(); }
   });
   add('road', (g, w, h, r) => { snow(g, w, h, r, 0.22); streaks(g, w, h, r, 10, '#6d6a68', 0.2); });
-  add('rut', (g, w, h, r) => { fill(g, w, h, '#575656'); blotches(g, w, h, r, 14, '#34343a', 0.6, 12); blotches(g, w, h, r, 8, '#8b8f96', 0.5, 9); for (let y = 0; y < h; y += 4) { g.fillStyle = '#24242a50'; g.fillRect(8 + (y % 8 ? 3 : 0), y, w - 20, 1.6); } });
+  add('rut', (g, w, h, r) => { fill(g, w, h, '#77777c'); blotches(g, w, h, r, 12, '#4a4a52', 0.5, 11); blotches(g, w, h, r, 26, '#c8ccd4', 0.6, 8); for (let y = 0; y < h; y += 4) { g.fillStyle = '#24242a50'; g.fillRect(8 + (y % 8 ? 3 : 0), y, w - 20, 1.6); } });
   // ---------- flats ----------
   add('panel', (g, w, h, r) => panel(g, w, h, r));
   add('panel2', (g, w, h, r) => { panel(g, w, h, r, '#827d76'); cracks(g, w, h, r, 3, '#2a2725', 0.7); });
@@ -85,7 +85,7 @@ export function paintStreet() {
   add('garage', (g, w, h, r) => { fill(g, w, h, '#4d5a50'); for (let i = 0; i < 8; i++) rect(g, '#0000002c', i * 8, 0, 1.5, h); rect(g, '#1d211e', 31, 0, 2, h); streaks(g, w, h, r, 9, '#6b3f26', 0.5); blotches(g, w, h, r, 6, '#6b3f26', 0.4, 9); rect(g, '#22241f', 24, 30, 5, 7); });
   add('wood', (g, w, h, r) => boards(g, w, h, r, '#5b4c3d'));
   add('bark', (g, w, h, r) => { fill(g, w, h, '#2f2924'); streaks(g, w, h, r, 16, '#15110e', 0.6); streaks(g, w, h, r, 5, '#6d7078', 0.3); });
-  add('hedge', (g, w, h, r) => { fill(g, w, h, '#1d1c1a'); for (let i = 0; i < 110; i++) { g.strokeStyle = r() < 0.5 ? '#3f382f' : '#2b2a24'; g.lineWidth = 1; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + r() * 12 - 6, y - r() * 12); g.stroke(); } blotches(g, w, h, r, 5, '#c4cbd6', 0.4, 6); });
+  add('hedge', (g, w, h, r) => { fill(g, w, h, '#2b2722'); for (let i = 0; i < 170; i++) { g.strokeStyle = r() < 0.5 ? '#6b5d4c' : '#463e34'; g.lineWidth = 1; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + r() * 12 - 6, y - r() * 12); g.stroke(); } blotches(g, w, h, r, 16, '#c4cbd6', 0.5, 5); });
   add('white', (g, w, h) => fill(g, w, h, '#ffffff'));
   add('shine', (g, w, h) => fill(g, w, h, '#ffffff'), (g, w, h) => fill(g, w, h, '#ffffff')); // a thing that glows in its own colour (the tint)
   add('phone', (g, w, h, r) => { fill(g, w, h, '#26496b'); g.fillStyle = '#e6e2d2'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.fillText(PL.street.phone, w / 2, 14); rect(g, '#9fb0b8', 6, 20, w - 12, 34); rect(g, '#1a1c1f', 22, 26, 18, 24); rect(g, '#c0c4c4', 26, 30, 10, 8); }, (g, w, h) => { rect(g, '#39434a', 6, 20, w - 12, 34); });

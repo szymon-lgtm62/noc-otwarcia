@@ -59,9 +59,12 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     // ---------- everything that glows or steams: lamps, neon, candles, torches, breath. One cloud of soft round points ----------
     const M = 90, gg = geo(new THREE.BufferGeometry()); for (const [n, c] of [['position', 3], ['color', 3], ['wide', 1]]) gg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(M * c), c).setUsage(THREE.DynamicDrawUsage));
     const glows = new THREE.Points(gg, mat(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: k.S.halo }, size: { value: 1 } },
-      vertexShader: `attribute vec3 color; attribute float wide; uniform float size; varying vec3 vC; void main() { vec4 v = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = min(500.0, wide * size / -v.z); vC = color; }`,
+      vertexShader: `attribute vec3 color; attribute float wide; uniform float size; varying vec3 vC; void main() { vec4 v = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = min(500.0, wide * size / -v.z); vec2 e = abs(gl_Position.xy / gl_Position.w); vC = color * (1.0 - smoothstep(0.86, 1.0, max(e.x, e.y))); }`, // a point goes out at once when its middle leaves the picture: fade before that
       fragmentShader: `uniform sampler2D map; varying vec3 vC; void main() { gl_FragColor = vec4(vC * texture2D(map, gl_PointCoord).a, 1.0); }` })));
     glows.frustumCulled = false; glows.renderOrder = 3; add(glows);
+    // the two big ones as pictures (they may reach far out of the view): the neon in the fog; the light of the town on the clouds behind the burnt hall, so that it stands black against the sky
+    const wide = [S.neon.color, S.town.color].map((color) => { const m = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: k.S.halo, color, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))); m.visible = false; return add(m, false); });
+    wide[0].position.set(31.5, 20.4, 41.6); wide[1].position.set(...S.town.at); wide[1].scale.set(...S.town.size, 1);
 
     // ---------- the window: the only light in the block ahead. Somebody stands in it, turned towards the hotel ----------
     const w = WATCHER, f = w.z, WW = 2.3, WH = 1.75, y0 = w.y - 0.05, wall = (W, H, x, y) => box(W, H, 0.16, C.panel, { x: w.x + x, y, z: f + 0.08 }, 0.95), rail = (W, H, x, y) => box(W, H, 0.1, C.white, { x: w.x + x, y, z: f }, '#b9b4a8');
@@ -95,9 +98,9 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const people = mat(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
     people.onBeforeCompile = (s) => { Object.assign(s.uniforms, k.uniforms); s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vLit; ${LIT}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n\tvLit = lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal), 0.12);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vLit;'); };
     people.customProgramCacheKey = () => 'street people';
-    const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2)), basic({ color: 0x05070c, map: k.S.halo, transparent: true, opacity: 0.85, depthWrite: false }), 3);
+    const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2)), basic({ color: 0x020306, map: k.S.halo, transparent: true, opacity: 1, depthWrite: false }), 3);
     own.push(beams, shade); beams.frustumCulled = shade.frustumCulled = false; beams.visible = false; shade.renderOrder = 1; scene.add(beams, shade);
-    return { k, scene, sky, moon, snow, glows, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
+    return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
       s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, blink: 3, neon: 1, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
   }
 
@@ -108,9 +111,9 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   }
   const slots = () => { // where each of them wants to be: around you on the road, by the gate, on the way to the front door
     const p = player.state, s = o.s, A = S.crew;
-    if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(); return o.crew.map((c1, i) => (c1.id === s.worker ? { x: G + 0.55, z: c.z, face: { x: G - 2, z: c.z } } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-2.8, 3.2, 4][i], face: { x: G, z: c.z } })); }
+    if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(), lockZ = FENCE.side[1] - 0.13, at0 = () => (s.entry === 'C' ? { x: G + 0.5, z: FENCE.side[1] + 0.5 } : { x: G + 0.5, z: FENCE.hole[0] - 0.35 }); /* beside their work, so that you see it */ return o.crew.map((c1, i) => (c1.id === s.worker ? { ...at0(), face: { x: G - 0.1, z: s.entry === 'C' ? lockZ : c.z }, fixed: true } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-2.8, 3.2, 4][i], face: { x: G, z: c.z } })); }
     if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; if (d < 6) Object.assign(t, [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], { face: { x: DOORS.x, z: 43 } }); return t; });
-    if (s.gather) return [{ x: 29.35, z: 57.55, face: { x: 27, z: 56.6 } }, { x: 33.9, z: 57.5, face: { x: 31.5, z: 52 } }, { x: 35.1, z: 58.9, face: { x: 31.5, z: 52 } }].slice(0, o.crew.length);
+    if (s.gather) return [{ x: 28.4, z: 58.3, face: { x: 27, z: 56.6 } }, { x: 33.9, z: 57.5, face: { x: 31.5, z: 52 } }, { x: 35.1, z: 58.9, face: { x: 31.5, z: 52 } }].slice(0, o.crew.length);
     const q = along(p.x, p.z);
     return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const s1 = Math.min(ROAD.gate - 2.6, q.s + A.ahead[i]); return { ...at(s1, clamp(l, -4.3, 4.3)), s: s1, mine: along(c.x, c.z).s }; });
   };
@@ -160,7 +163,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     if (o.s.torches) { c.fig.mesh.updateMatrixWorld(); c.fig.handAt(tmp); o.beams.setMatrixAt(c.i, m4.compose(tmp, q4.setFromAxisAngle(UP, c.yaw), c.climb || c.work ? one.clone().setScalar(0.001) : one)); o.beams.instanceMatrix.needsUpdate = true; }
   }
   function puff(p, sx, cz, k = 1) { const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k }); }
-  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (!allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, gait: 0, busy: null, climb: 0, work: 0, up: 0, give: 0, look: null, face: null }); }); };
+  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (!w.fixed && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, gait: 0, busy: null, climb: 0, work: 0, up: 0, give: 0, look: null, face: null }); }); };
 
   // ---------- how the fence looks ----------
   function setFlap(k) { // 0 = the mesh is whole, 1 = cut and sprung back
@@ -185,7 +188,9 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     torches() { o.crew.forEach((q, i) => { q.look = null; plan(i * 0.45, () => audio.street.click(q)); }); plan(0.5, () => torches(true)); plan(1.5, () => audio.street.click(null)); },
     climb() { // A: somebody goes first
       const c = byId(flags().hurt) || o.crew[0]; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: 31.7, z: 56 }; });
-      const from = { x: c.x, z: c.z }; c.busy = 'climb'; tween(0.9, (k) => { c.x = mix(from.x, 31.95, ease(k)); c.z = mix(from.z, 56.42, ease(k)); c.gait = Math.sin(k * Math.PI); c.walked += 0.012; c.yaw += wrap(0 - c.yaw) * 0.2; }, () => { audio.street.rattle({ x: 31.9, y: 1.6, z: 56 }); tween(2, (k) => { c.climb = Math.min(1, k * 5); c.up = ease(k) * 1.15; if (k > 0.5 && !c.r2) { c.r2 = true; audio.street.rattle({ x: 31.9, y: 2, z: 56 }); } }); });
+      const from = { x: c.x, z: c.z }, p = player.state, p0 = { x: p.x, z: p.z }; c.busy = 'climb';
+      tween(1.4, (k) => { p.x = mix(p0.x, 30.7, ease(k)); p.z = mix(p0.z, 59.2, ease(k)); }); // you step back: from here the whole gate is in the picture and in the light
+      tween(0.9, (k) => { c.x = mix(from.x, 31.95, ease(k)); c.z = mix(from.z, 56.42, ease(k)); c.gait = Math.sin(k * Math.PI); c.walked += 0.012; c.yaw += wrap(0 - c.yaw) * 0.2; }, () => { audio.street.rattle({ x: 31.9, y: 1.6, z: 56 }); tween(2, (k) => { c.climb = Math.min(1, k * 5); c.up = ease(k) * 1.15; if (k > 0.5 && !c.r2) { c.r2 = true; audio.street.rattle({ x: 31.9, y: 2, z: 56 }); } }); });
     },
     cut_hand() { audio.street.rattle({ x: 31.9, y: 2.3, z: 56 }); const c = byId(flags().hurt); if (c) { c.climb = 0.5; tween(0.3, (k) => { c.up = 1.15 - 0.22 * k; }); } }, // the wire; nothing is shown
     over() { // everybody over, in the dark
@@ -194,7 +199,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     dark() { dark(1); },
     cut() { const c = byId(o.s.worker); if (c) { c.busy = 'work'; tween(0.4, (k) => { c.work = k; }); } for (let i = 0; i < 4; i++) plan(0.8 + i * 0.85, () => { audio.street.snip(o.flap.position); tween(0.12, (k) => setFlap(0.03 * (i + k))); }); plan(4.1, () => { audio.street.rattle(o.flap.position); tween(0.45, (k) => setFlap(0.12 + 0.88 * (1 - (1 - k) ** 3 * Math.cos(k * 9)))); }); plan(4.7, () => { if (c) tween(0.4, (k) => { c.work = 1 - k; }, () => { c.busy = null; }); }); },
     pick() { const c = byId(o.s.worker); if (c) { c.busy = 'work'; tween(0.4, (k) => { c.work = k; }); } audio.street.pick(o.lock.position); },
-    unlock() { audio.street.click(o.lock.position); tween(0.38, setLock, () => audio.street.step(o.lock.position)); const c = byId(o.s.worker); if (c) tween(0.5, (k) => { c.work = 1 - k; }, () => { c.busy = null; }); plan(0.9, () => { audio.street.hinge(o.side.position); tween(1.7, (k) => setSide(ease(k))); }); },
+    unlock() { audio.street.click(o.lock.position); tween(0.38, setLock, () => audio.street.step(o.lock.position)); const c = byId(o.s.worker); const x = c?.x, z = c?.z; plan(0.9, () => { audio.street.hinge(o.side.position); tween(1.7, (k) => { setSide(ease(k)); if (!c) return; c.x = mix(x, FENCE.x1 + 0.25, ease(k)); c.z = mix(z, FENCE.side[1] - 0.75, ease(k)); c.gait = Math.sin(k * Math.PI) * 0.6; c.walked += 0.012; c.yaw += wrap(Math.PI / 2 - c.yaw) * 0.12; }, () => { if (c) tween(0.5, (k) => { c.work = 1 - k; }, () => { c.busy = null; }); }); }); }, // the lock falls, whoever opened it pushes the gate
     laugh() { audio.street.laugh(o.crew.find((c) => c.id === ['magda', 'ewa', 'tomek'].find((id) => byId(id)))); },
   };
   function where(w, entry = o.s.entry) { // to another part of the place; the player and the crew stand where it begins
@@ -206,18 +211,19 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
 
   const api = {
     get on() { return !!o; }, get scene() { return o?.scene; }, acts: ACTS, map,
-    spots: { gate: V(31.5, 1.5, 56), door: V(DOORS.x, 1.5, DOORS.z) },
+    spots: { gate: V(31.8, 2.2, 56), door: V(DOORS.x, 1.5, DOORS.z) },
     get way() { return o ? o.s.way : 0; },
     get finished() { return !!o?.s.gone; },
     // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
     get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
+    get left() { const p = player.state; return o.s.where === 'road' ? ROAD.gate + 20 - o.s.way : Math.hypot(DOORS.x - p.x, DOORS.z - p.z); }, // metres to the front door, so that every step along the road counts as progress
     // may a talk that waits for this place on the road begin now?
     ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0 && !(o.s.window === 0 && o.s.best >= S.window.hold && o.s.best < ROAD.turn + 2), // close to the window everybody waits with the next talk until its light has gone out
     get state() { return o && { ...o.s, puff: undefined, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, climb: c.climb, work: c.work, head: c.hy })), veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.blood.visible, lock: o.lock.position.y }; }, // tests
     crewOf: () => o?.crew,
     enter(d = {}) {
-      jobs++;
-      if (!o) { o = build(); o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true); }
+      api.leave(); jobs++; // always from the beginning: nothing stays from the last time
+      o = build(); o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true);
       tweens = []; const s = o.s, w = ['road', 'side', 'grounds'].includes(d.where) ? d.where : 'road';
       Object.assign(s, { where: w === 'side' ? 'road' : w, entry: 'ABC'.includes(d.entry || '-') ? d.entry : null, window: d.window ? 3 : 0, quiet: 0, gather: false, gone: false, best: 0, corner: !!d.corner, puff: [] });
       if (w === 'side') Object.assign(d, at(ROAD.gate - 3), { yaw: 0, pitch: 0 }); // saved in the middle of a cut: from the gate again
@@ -289,7 +295,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     o.snow.material.uniforms.time.value = time % 3000; o.snow.material.uniforms.eye.value.copy(camera.position); o.snow.material.uniforms.size.value = S.snow.size * px; o.glows.material.uniforms.size.value = px;
     if (dt && (s.own = (s.own ?? 1.5) - dt) <= 0) { s.own = rnd(3, 4.2); puff(tmp.set(p.x - Math.sin(p.yaw) * 0.35, p.y + 1.42, p.z - Math.cos(p.yaw) * 0.35), Math.sin(p.yaw), Math.cos(p.yaw), 0.6); } // your own breath
     audio.street.update(dt, { way, veil: v.sign.value, quiet: s.slow, gate: s.where !== 'road' || s.gather, mouth: o.crew.find((c) => c.id === talk()?.who)?.fig.mouthAt(tmp) });
-    if (s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
+    if (dt && s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
   }
   // ---------- the glows ----------
   function glow(haze, dt) {
@@ -298,7 +304,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const cam = camera.position, thin = (x, z) => Math.exp(-Math.hypot(x - cam.x, z - cam.z) * 0.016);
     for (const l of LAMPS) if (l.on) { const k = thin(l.hx, l.hz); put(l.hx, l.y - 0.12, l.hz, 3.4, 1, 0.5, 0.16, 0.5 * k); put(l.hx, l.y - 0.1, l.hz, 0.9, 1, 0.78, 0.5, 0.95 * k); }
     const shown = 1 - H.veil.sign.value, near = clamp(Math.hypot(cam.x - 31.5, cam.z - 41) / 60, 0.2, 1), I = S.neon.haze;
-    if (haze > 0) { put(31.5, 20.4, 41.6, 34 * (0.75 + near * 0.5), 1, 0.52, 0.16, haze * I * (0.35 + 0.65 * (1 - shown * 0.55)) * near); H.neonAt.forEach(([x, y, z], i) => { const k = haze * (i === 1 ? s.neon : 1); put(x, y, z, 5.4, 1, 0.56, 0.18, k * (0.2 + 0.25 * shown)); }); }
+    const [neon, town] = o.wide; neon.material.opacity = haze * I * (0.35 + 0.65 * (1 - shown * 0.55)) * near; neon.scale.setScalar(34 * (0.75 + near * 0.5)); town.material.opacity = S.town.light * (1 - H.veil.hall.value); for (const m of o.wide) m.visible = m.material.opacity > 0.004;
+    if (haze > 0) { H.neonAt.forEach(([x, y, z], i) => { const k = haze * (i === 1 ? s.neon : 1); put(x, y, z, 5.4, 1, 0.56, 0.18, k * (0.2 + 0.25 * shown)); }); }
     if (H.group.visible) H.flames.forEach(([x, y, z], i) => { const f = (0.78 + 0.22 * Math.sin(time * 9 + i * 2.7) * Math.sin(time * 5.3 + i)) * (1 - H.veil.front.value * 0.6); put(x, y + 0.02, z, 0.34, 1, 0.42, 0.1, 0.55 * f); put(x, y + 0.03, z, 0.09, 1, 0.8, 0.4, f); });
     if (s.torches) for (const q of o.crew) if (!q.climb && !q.work) { q.fig.handAt(tmp); put(tmp.x - Math.sin(q.yaw) * 0.16, tmp.y, tmp.z - Math.cos(q.yaw) * 0.16, 0.42, 1, 0.86, 0.6, 0.4); }
     for (const q of s.puff) { q.t += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y += dt * 0.07; q.vx *= 1 - dt * 1.2; q.vz *= 1 - dt * 1.2; const k = q.t / 1.7; if (k < 1 && n < g.wide.count) put(q.x, q.y, q.z, 0.16 + 0.5 * k, 0.5, 0.56, 0.66, 0.3 * q.k * Math.min(1, k * 8) * (1 - k) ** 1.6); }

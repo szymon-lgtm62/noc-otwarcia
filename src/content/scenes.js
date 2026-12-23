@@ -306,7 +306,7 @@ export const SCENES = [
     steps: [
       { stage: { gather: true, torches: true } },
       { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
-      { act: 'climb', look: 'gate', seconds: 1.4, wait: 2.9 },
+      { act: 'climb', wait: 0.9 }, { look: 'gate', seconds: 1, wait: 2 },
       { act: 'cut_hand', wait: 0.5 },
       { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
       { say: 'zbyszek', line: 'lift' },
@@ -337,7 +337,7 @@ export const SCENES = [
       { act: 'dark', wait: 1.8 },
     ],
   },
-  { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', light: true } }] }, // from here on you walk to the front door yourself
+  { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', torches: true, light: true } }] }, // from here on you walk to the front door yourself
   // ---------- the hotel ----------
   {
     id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
