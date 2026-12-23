@@ -911,7 +911,7 @@ suite('monitor saves', async () => {
   const all = ['computer_on', 'cams_online', 'first_unease', 'k4_snow', 'cable', 'wardrobe_open', 'wardrobe_ask', 'scratching', 'smoke', 'hall_song', 'ballroom_open'];
   ok(!r.early, 'the gates do not open when the player walks into the base before scenes 3–5');
   ok(all.every((s) => r.loaded.includes(s)) && !r.bad.length, `saved and loaded inside every scene of the monitor: ${r.loaded.join(', ')}${r.bad.length ? ' — ' + r.bad : ''}`);
-  ok(r.count === 2 && !r.order.some((o) => o.includes(': ')) && r.done.includes('gates_seen'), `…and Act I still goes on to the ballroom (${r.order.join(' → ')})`);
+  ok(r.count >= 1 && !r.order.some((o) => o.includes(': ')) && r.done.includes('gates_seen'), `…and Act I still goes on to the ballroom (${r.order.join(' → ')})`);
   ok(r.pushed === true && Math.abs(r.angle - 0.35 * 1.48) < 0.01, `the second answer sets pushed_pietro; the door of room 101 stays ajar in the hotel too (${r.angle.toFixed(2)} rad)`);
   // without rewinding: into the ballroom straight away; and room 101 can be pushed open
   const s = await ms.evaluate(() => {

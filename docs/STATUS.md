@@ -28,13 +28,13 @@ Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialo
 | 4:10–5:00 | zimny piec, korona, spokojna droga na górę |
 | 5:00–5:45 | „Drzwi od sali balowej są otwarte”, nagranie |
 
-@@REVIEWS@@
+**Dwa niezależne przeglądy.** Kod: stare kasety zapisane po naprawie kabla blokowały grę przy kotłowni, ekipa pojawiała się przy gazecie zamiast przyjść, osoba towarzysząca do końca patrzyła na ścianę w piwnicy, a wiatr nie wracał. Wszystko naprawione i dopisane do testów. Osoba, która nie zna gry: najbardziej straszyła ją cisza po otwarciu kotłowni i czerń w otwartych wrotach. Nie poznawała pieca, popiołu, krwi i desek, więc zostały narysowane od nowa. Cztery kwestie brzmią teraz naturalniej.
 
 | | v0.13 cz. 2 | v0.13 cz. 3 |
 |---|---|---|
-| Wywołania rysowania, najwięcej | 61 | @@CALLS@@ |
-| Rozmiar builda | 1060 kB (gzip 328 kB) | @@BUILD@@ |
-| Asercje w `npm run check` | 490 | @@OK@@ |
+| Wywołania rysowania, najwięcej | 61 | 61 |
+| Rozmiar builda | 1060 kB (gzip 328 kB) | 1090 kB (gzip 339 kB) |
+| Asercje w `npm run check` | 490 | 540 |
 
 **Testy:** nowe zestawy `fear …` (4 składy, każda osoba w piwnicy, trzy wejścia przez płot, oba wybory, ucieczka, bieg, zapis w każdym kroku, stare kasety; nic nie zmienia się na oczach gracza). `npm run soak` przechodzi teraz także od gazety do otwartych wrót. Przebieg całego aktu z czasem zapisuje się w `screenshots/przebieg.txt`.
 
