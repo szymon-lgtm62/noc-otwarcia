@@ -279,30 +279,31 @@ suite('office', async () => {
   // the whole prologue, three ways
   for (const [a, b, phone, want] of [[0, 0, true, 'loyal,true,answered'], [1, 1, false, 'cold,false,ignored'], [2, 0, true, 'silent,true,answered']]) {
     const r = await o.evaluate(([a, b, phone]) => {
-      const G = window.__game, seen = new Set(), heads = []; let t = 0, choices = 0, calls = 0;
+      const G = window.__game, seen = new Set(), heads = []; let t = 0, choices = 0, looks = 0;
       const O = G.officeParts(); G.toOffice('office_fire', 0);
       for (; t < 420 && G.office; t += 0.25) {
         G.tick(0.25, { lookY: -0.02, lookX: Math.sin(t * 1.3) * 0.06 }); // looks around all the time, up as far as it goes
         if (G.scene) seen.add(G.scene);
-        if (G.office?.near === 1 && G.office.boss && G.scene !== 'office_slam' && O.headPoints().some((q) => G.inFrame(q))) heads.push(+t.toFixed(1) + ' ' + G.scene);
+        if (G.office?.near > 0.99 && G.office.boss && G.scene !== 'office_slam') { looks++; if (O.headPoints().some((q) => G.inFrame(q))) heads.push(+t.toFixed(1) + ' ' + G.scene); }
         if (G.choice) G.choose(choices++ ? b : a);
         if (phone && G.scene === 'office_phone' && !G.office?.lean) { O.lookAt(O.spots.phone, 0.5); G.action('hand'); }
       }
       const f = G.sceneFlags;
-      return { flags: [f.boss, f.asked_children, f.wife_call].join(), seconds: Math.round(t), seen: [...seen].join(' '), heads: heads.slice(0, 4), hotel: !G.office && G.zone() , clock: G.clock, seenFlag: localStorage.getItem('noc-otwarcia.prologue'), scene: G.scene };
+      return { flags: [f.boss, f.asked_children, f.wife_call].join(), seconds: Math.round(t), seen: [...seen].join(' '), heads: heads.slice(0, 4), looks, hotel: !G.office && G.zone() , clock: G.clock, seenFlag: localStorage.getItem('noc-otwarcia.prologue'), scene: G.scene };
     }, [a, b, phone]);
     ok(r.flags === want && r.hotel && r.seenFlag === 'true' && Math.abs(r.clock - T.night.start * 3600) < 60, `office: ${want} → the hotel at 21:30 after ${r.seconds} s (${r.seen})`);
-    ok(!r.heads.length, `office: the head of the boss is never in the picture by the desk ${r.heads.join(', ')}`);
+    ok(!r.heads.length && r.looks > 60, `office: the head of the boss is never in the picture by the desk (${r.looks} looks) ${r.heads.join(', ')}`);
   }
   // saved in the middle of any scene: loads into the same scene and goes on to the hotel
   const mid = await o.evaluate(() => {
     const G = window.__game, out = [];
     for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
-      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); const away = !G.office;
-      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.dark - 0.4) < 0.7;
+      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), dark = G.office.dark; G.toHotel(); const away = !G.office;
+      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.dark - dark) < 0.02;
       let t = 0; for (; t < 420 && G.office; t += 0.5) { G.tick(0.5); if (G.choice) G.choose(0); }
       out.push([id, away && back && !G.office]);
     }
+    { G.toOffice('office_fire', 0); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')); out.push(['office_before the first frame', s.data.scenes.current === 'office_fire']); } // the app hidden while the office is being built
     const label = (() => { G.toOffice('office_calm', 0); G.save(2); return JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')).info.clock; })();
     // a cassette from before v0.11 has no word about an office
     G.toHotel(); G.teleport(43.5, 34.5); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')), had = s.data.office; delete s.data.office; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(s));
@@ -311,6 +312,22 @@ suite('office', async () => {
   });
   ok(mid.out.every(([, good]) => good) && mid.out.length >= 8, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
   ok(mid.old && /^15:4/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the afternoon (${mid.label})`);
+  // the phone picked up in the middle of a ring: the receiver rises at once, no trembling over it
+  const lift = await o.evaluate(() => {
+    const G = window.__game, O = G.officeParts(); G.toOffice('office_phone', 0.8); let t = 0;
+    for (; t < 20 && !(G.office.shiver > 0.8); t += 0.05) G.tick(0.05);
+    O.act('pick_up'); G.tick(0.05); G.tick(0.25); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
+  });
+  ok(lift.rung && lift.y > 0.2 && lift.shiver <= 0, `office: the receiver can be picked up in the middle of a ring (${JSON.stringify(lift)})`);
+  // paused, hidden, the picture card lost: the scene waits and goes on
+  await o.evaluate(() => { const G = window.__game; G.toOffice('office_boss', 0.3); G.tick(2); G.pause(true); });
+  const wait0 = await o.evaluate(() => window.__game.office.near); await frames(o, 20);
+  const held = await o.evaluate((n) => { const G = window.__game, same = G.office.near === n; G.pause(false); return same && G.scene === 'office_boss'; }, wait0);
+  await o.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); window.__lose = g.getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+  await o.waitForTimeout(200); await o.evaluate(() => window.__lose.restoreContext()); await o.waitForTimeout(400);
+  await o.tap('#pause [data-go="resume"]').catch(() => {}); await o.evaluate(() => window.__game.pause(false)); await frames(o, 10);
+  const lit = await o.evaluate(() => ({ shadow: window.__game.office.shadow, scene: window.__game.scene }));
+  ok(held && lit.shadow && lit.scene, `office: waits in a pause, survives a lost picture card, the desk lamp casts a shadow (${JSON.stringify({ held, ...lit })})`);
   // debug panel: the jumps; cost; nothing left behind
   const names = [...Object.entries(PL.debug.office), [null, PL.debug.hotel]], jumps = [];
   for (const [id, name] of names) jumps.push(await o.evaluate(([id, name]) => { const G = window.__game; [...document.querySelectorAll('#debug .btns button')].find((b) => b.textContent === name).click(); G.tick(0.1); return id ? G.scene === id && !!G.office : !G.office; }, [id, name]));
@@ -322,6 +339,10 @@ suite('office', async () => {
   await frames(o);
   const left = await o.evaluate(async () => { const G = window.__game, n = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(d)))), m = () => { const s = G.stats(); return [s.geometries, s.textures]; }; G.toHotel(); await n(); const a = m(); G.toOffice('office_calm'); await n(); G.toHotel(); await n(); return { a, b: m(), camera: G.eye().fov, shown: document.body.classList.contains('office') }; });
   ok(left.a.join() === left.b.join() && left.camera === T.fov && !left.shown, `office: thrown away on leaving, nothing stays in the memory of the picture card (${JSON.stringify(left)}, at the start ${free})`);
+  // a phone without WebGL 2 gets a sentence, not a black page
+  const old = await o.context().newPage(); await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await old.goto(o.url()); await old.waitForTimeout(500); const said = await old.evaluate(() => document.body.innerText); await old.close();
+  ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
   // the next tape may skip it
   const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
   await n.evaluate(() => window.__game.debugPanel(false));

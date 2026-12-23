@@ -52,7 +52,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 **P1–P3 (biuro): źródłem prawdy jest `PROLOG-BIURO.md`** (opis Szymona, 23.12.2026): pełny przebieg, dialogi [robocze], miejsce. Tu tylko skrót i miejsce w kodzie. Całe biuro trwa ok. 5 minut. **Nikt w nim nie wspomina o niczym nadprzyrodzonym** [ustalone].
 
 ### P1 · Biuro: bomba
-`id: office_fire` → `office_calm` → `office_boss` → `office_bomb` → `office_slam` · [ustalone]
+`id: office_fire` → `office_calm` → `office_boss` → `office_bomb` → `office_slam` · [ustalone] · **w grze od v0.11 cz. 1**
 - **Miejsce:** klitka z PRL-u w TV.pl, piątek 14.01.2000, ok. 16:00. Gracz (**Nowak** [robocze]) siedzi przy biurku; widać jego dłoń i biurko, nigdy twarzy.
 - **Wyzwalacz:** nowa taśma (start gry). Czerń, trzask zapalniczki, płomień, wydech.
 - **Chwila spokoju (20–30 s):** strzepnij popiół, przejrzyj papiery, spójrz na kartkę „Tato, pamiętasz o piątku?”. Radio cicho gra.
@@ -66,7 +66,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** P2.
 
 ### P2 · Biuro: telefon od żony
-`id: office_phone` → `office_wife` albo `office_silence` · [ustalone]
+`id: office_phone` (odebrany) albo `office_silence` (nieodebrany) → `office_end` · [ustalone] · **w grze od v0.11 cz. 1**
 - **Wyzwalacz:** koniec P1. Dzwoni telefon na biurku, ok. 8 dzwonków.
 - **Wybór:** odbierz (`wife_call = answered`: „Siedzi w kurtce przy drzwiach. Od godziny.”) albo pozwól mu dzwonić (`wife_call = ignored`).
 - **Wraca:** gdy w nocy zadzwoni telefon na recepcji (późniejszy etap; na razie tylko flaga).

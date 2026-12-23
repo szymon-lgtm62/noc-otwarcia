@@ -8,7 +8,7 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
   const tone = (pos, at, type, freq, attack, peak, decay, wet = 0.04) => { const t = now() + at, o = osc(type, freq), g = gain(0); env(g, t, attack, peak, decay); play(chain(o, g), pos, wet); o.start(t); o.stop(t + attack + decay + 0.05); };
 
   // ---------- what goes on all the time: the fluorescent lamp, the radio on the desk ----------
-  let lamp = null, set = null;
+  let bell = null, lamp = null, set = null;
   function start(lampAt, radioAt) {
     if (!lamp) {
       const spot = makeSpot(); spot.setRefDistance(1.2);
@@ -91,8 +91,8 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     doorOpens(pos) { puff(pos, 0, 'bandpass', 1300, 2.5, 0.002, 0.9, 0.05, 0.12); puff(pos, 0.09, 'lowpass', 500, 1, 0.002, 0.8, 0.08, 0.12); const t = now() + 0.12, o = osc('sawtooth', 70), g = gain(0), bp = filter('bandpass', 1150, 9); o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(120, t + 0.4); env(g, t, 0.1, 0.28, 0.35); play(chain(o, bp, g), pos, 0.12); o.start(t); o.stop(t + 0.55); },
     slam(pos) { tone(pos, 0, 'sine', 82, 0.003, 1.5 * A.door, 0.32, 0.25); puff(pos, 0, 'lowpass', 900, 0.7, 0.002, 1.6 * A.door, 0.2, 0.25); puff(pos, 0, 'bandpass', 2100, 1, 0.001, 0.8 * A.door, 0.06, 0.2); for (const at of [0.05, 0.1, 0.17, 0.27]) { puff(pos, at, 'bandpass', 3400, 6, 0.001, 0.5 * A.door * (1 - at * 2), 0.06, 0.2); tone(pos, at, 'triangle', rnd(2500, 3300), 0.001, 0.09 * A.door, 0.09, 0.2); } }, // the glass in the door rattles
     // a bell with two bowls and a hammer between them
-    ring(pos) { const t = now(), len = 1.15, trem = osc('square', 23), depth = gain(0.5), body = gain(0.5), g = gain(0); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(A.ring, t + 0.01); g.gain.setValueAtTime(A.ring, t + len); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.7); depth.gain.setValueAtTime(0.5, t); depth.gain.setValueAtTime(0, t + len); chain(trem, depth, body.gain); for (const [f, v] of [[1120, 0.5], [1405, 0.45], [2810, 0.16], [3370, 0.12], [5620, 0.05]]) { const o = osc('sine', f), k = gain(v); chain(o, k, body); body.shared = true; o.start(t); o.stop(t + len + 0.8); if (f === 1120) { chain(body, g); play(g, pos, 0.1); o.addEventListener('ended', () => { body.disconnect(); g.disconnect(); }); g.oneShot = o; } } trem.start(t); trem.stop(t + len + 0.8); },
-    receiver(pos) { puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.8, 0.04); puff(pos, 0.07, 'lowpass', 700, 1, 0.002, 0.7, 0.06); tone(pos, 0.02, 'sine', 1120, 0.001, 0.08, 0.3); },
+    ring(pos) { const t = now(), len = 1.15, trem = osc('square', 23), depth = gain(0.5), body = gain(0.5), g = gain(0); bell = g; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(A.ring, t + 0.01); g.gain.setValueAtTime(A.ring, t + len); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.7); depth.gain.setValueAtTime(0.5, t); depth.gain.setValueAtTime(0, t + len); chain(trem, depth, body.gain); for (const [f, v] of [[1120, 0.5], [1405, 0.45], [2810, 0.16], [3370, 0.12], [5620, 0.05]]) { const o = osc('sine', f), k = gain(v); chain(o, k, body); body.shared = true; o.start(t); o.stop(t + len + 0.8); if (f === 1120) { chain(body, g); play(g, pos, 0.1); o.addEventListener('ended', () => { body.disconnect(); g.disconnect(); }); g.oneShot = o; } } trem.start(t); trem.stop(t + len + 0.8); },
+    receiver(pos) { if (bell) { bell.gain.cancelScheduledValues(now()); bell.gain.setTargetAtTime(0, now(), 0.02); bell = null; } puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.8, 0.04); puff(pos, 0.07, 'lowpass', 700, 1, 0.002, 0.7, 0.06); tone(pos, 0.02, 'sine', 1120, 0.001, 0.08, 0.3); },
     busy() { for (let i = 0; i < 4; i++) tone(null, i * 0.7, 'sine', 425, 0.01, 0.05, 0.32, 0); puff(null, -0, 'bandpass', 1700, 3, 0.001, 0.25, 0.04); },
       };
 }

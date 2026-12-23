@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.11, w toku] 2026-12-23: Prolog: biuro
+- Cz. 1, „miejsce i szef” (gałąź `etap-v0.11`, nie scalona):
+  - Biuro w TV.pl jako osobne małe miejsce: gracz siedzi przy biurku, pali, rozgląda się w ograniczonym zakresie. Za oknem zmierzch przechodzi w noc.
+  - Scena P1: radio, szef bez twarzy, dwa wybory, „DZISIAJ!”, spadająca kartka od córki. Scena P2: telefon od żony, można nie odebrać.
+  - Dźwięki z kodu: zapalniczka, wydech, świetlówka, kroki, drzwi, telefon, szum radia. Kwestie mają id, więc nagrania głosu wystarczy dołożyć do folderu.
+  - Nowa taśma zaczyna się w biurze. „Pomiń prolog” po pierwszym przejściu. Stare kasety wczytują się w hotelu jak dotąd.
+  - Panel debug: P1, P2, P3 (zaślepka), hotel. Nowy zestaw testów „office” i zdjęcia `scripts/office-shots.js`.
+
 ## [v0.10] 2026-12-23: Lalki
 - Cz. 1, „wygląd”:
   - 20 lalek szmacianych w różnych nadpalonych strojach zamiast zastępników: nowe ciała, twarze, pozy i miejsca w sali. Głowa każdej obraca się osobno, balon to osobny obiekt.

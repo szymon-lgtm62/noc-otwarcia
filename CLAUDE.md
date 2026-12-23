@@ -60,6 +60,7 @@ src/
   player.js        # ruch, kolizje z siatką mapy, latarka
   map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
   office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; dłoń, szef, zmierzch, kartka
+                   # (bryły i rysunki: officemaker.js, dźwięki: officesound.js)
   level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać
   legend.js        # znaki na mapach i piętra (opis: docs/MAPY.md)
   levels/*.txt     # mapy 5 pięter (ASCII), łatwe do edycji przez Szymona

@@ -107,15 +107,15 @@ function paintDesk() {
   A.add('radio', (g, w, h, r) => { // the front: a grille on the left, a lit scale on the right
     fill(g, w, h, '#3b2a1b'); blotches(g, w, h, r, 8, '#1d130a', 0.4, 20);
     g.fillStyle = '#17120c'; g.fillRect(6, 7, 62, h - 14); for (let x = 7; x < 67; x += 3) { g.fillStyle = '#8f7d58'; g.fillRect(x, 8, 1.6, h - 16); }
-    g.fillStyle = '#c9a75a'; g.fillRect(75, 9, 47, 20); g.fillStyle = '#4b3512'; for (let i = 0; i < 9; i++) g.fillRect(78 + i * 5, 12, 1, i % 2 ? 4 : 7); text(g, 'UKF', 78, 24, 6, '#4b3512'); g.fillStyle = '#b8301e'; g.fillRect(101, 9, 1.5, 20);
-    text(g, 'stereo', 100, 38, 6, '#b7a376', { font: 'serif', align: 'center' });
+    g.fillStyle = '#c9a75a'; g.fillRect(75, 9, 47, 20); g.fillStyle = '#4b3512'; for (let i = 0; i < 9; i++) g.fillRect(78 + i * 5, 12, 1, i % 2 ? 4 : 7); text(g, PL.signs.band, 78, 24, 6, '#4b3512'); g.fillStyle = '#b8301e'; g.fillRect(101, 9, 1.5, 20);
+    text(g, PL.signs.stereo, 100, 38, 6, '#b7a376', { font: 'serif', align: 'center' });
   }, (g) => { g.fillStyle = '#7a5a20'; g.fillRect(75, 9, 47, 20); g.fillStyle = '#ff4a2a'; g.fillRect(101, 9, 1.5, 20); }, 2, 1);
-  A.add('mug', (g, w, h, r) => { fill(g, w, h, '#c4bda8'); blotches(g, w, h, r, 10, '#8b7c5c', 0.35, 16); text(g, 'TV.pl', w * 0.25, h * 0.54, 18, '#8e2a20', { font: 'sans-serif', align: 'center' }); text(g, 'TV.pl', w * 0.75, h * 0.54, 18, '#8e2a20', { font: 'sans-serif', align: 'center' }); for (let i = 0; i < 6; i++) { g.fillStyle = rgba('#3b2210', 0.65); g.fillRect(r() * w, 0, 1.5, h * (0.15 + r() * 0.5)); } g.fillStyle = rgba('#3b2210', 0.7); g.fillRect(0, 0, w, 3); }, null, 2, 1);
+  A.add('mug', (g, w, h, r) => { fill(g, w, h, '#c4bda8'); blotches(g, w, h, r, 10, '#8b7c5c', 0.35, 16); text(g, PL.signs.station, w * 0.25, h * 0.54, 18, '#8e2a20', { font: 'sans-serif', align: 'center' }); text(g, PL.signs.station, w * 0.75, h * 0.54, 18, '#8e2a20', { font: 'sans-serif', align: 'center' }); for (let i = 0; i < 6; i++) { g.fillStyle = rgba('#3b2210', 0.65); g.fillRect(r() * w, 0, 1.5, h * (0.15 + r() * 0.5)); } g.fillStyle = rgba('#3b2210', 0.7); g.fillRect(0, 0, w, 3); }, null, 2, 1);
   A.add('coffee', (g, w, h, r) => { fill(g, w, h, '#1d1008'); blotches(g, w, h, r, 14, '#4a2f18', 0.6, 14); cracks(g, w, h, r, 6, '#0a0502', 0.9); });
   A.add('plastic', (g, w, h, r) => { fill(g, w, h, '#cfc19a'); blotches(g, w, h, r, 9, '#a8935e', 0.2, 26); });
   A.add('plain', (g, w, h, r) => { fill(g, w, h, '#e8e8e8'); blotches(g, w, h, r, 10, '#b0b0b0', 0.35, 16); });
   A.add('skin', (g, w, h, r) => { fill(g, w, h, '#b59380'); blotches(g, w, h, r, 18, '#86604f', 0.3, 12); blotches(g, w, h, r, 12, '#cfae9b', 0.3, 10); for (let i = 0; i < 40; i++) { g.fillStyle = rgba('#5f4034', 0.2); g.fillRect(r() * w, r() * h, 3 + r() * 5, 1); } });
-  A.add('knit', (g, w, h, r) => { fill(g, w, h, '#a5a5a5'); for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 4) { g.fillStyle = rgba('#3c3c3c', 0.35 + r() * 0.25); g.fillRect(x + (y % 6 ? 2 : 0), y, 2, 2); g.fillStyle = rgba('#e0e0e0', 0.25); g.fillRect(x + (y % 6 ? 0 : 2), y, 2, 1); } blotches(g, w, h, r, 8, '#4a4a4a', 0.35, 14); });
+  A.add('knit', (g, w, h, r) => { fill(g, w, h, '#a5a5a5'); for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 4) { g.fillStyle = rgba('#3c3c3c', 0.16 + r() * 0.16); g.fillRect(x + (y % 6 ? 2 : 0), y, 2, 2); g.fillStyle = rgba('#e0e0e0', 0.12); g.fillRect(x + (y % 6 ? 0 : 2), y, 2, 1); } blotches(g, w, h, r, 8, '#4a4a4a', 0.35, 14); });
   A.add('butt', (g, w, h, r) => { fill(g, w, h, '#ded8c8'); g.fillStyle = '#b0713a'; g.fillRect(0, h * 0.62, w, h * 0.38); for (let i = 0; i < 30; i++) { g.fillStyle = rgba('#6d3f18', 0.5); g.fillRect(r() * w, h * (0.62 + r() * 0.36), 2, 2); } g.fillStyle = '#4a4742'; g.fillRect(0, 0, w, h * 0.1); });
   A.add('ash', (g, w, h, r) => { fill(g, w, h, '#4b4945'); for (let i = 0; i < 500; i++) { g.fillStyle = rgba(r() < 0.5 ? '#8d8a83' : '#1c1b19', 0.7); g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); } });
   return A;
@@ -164,10 +164,11 @@ function outside() {
       for (let y = ground - bh + 6; y < ground - 5; y += 8) for (let k = x + 4; k < x + bw - 4; k += 7) { g.fillStyle = r() < 0.4 ? '#3f444c' : '#4a4f57'; g.fillRect(k, y, 4, 4); }
       streaks(g, 256, h, r, 0, '#000000', 0);
     }
+    for (const [x, bw, bh] of BLOCKS) for (let k = x + 9; k < x + bw - 12; k += 21) { g.fillStyle = 'rgba(52,56,62,.5)'; g.fillRect(k, ground - bh + 3, 2, bh - 3); for (let y = ground - bh + 11; y < ground - 5; y += 8) { g.fillStyle = ['#7d7a74', '#77705f', '#6d747b'][(r() * 3) | 0]; g.fillRect(k + 2, y, 7, 2); } } // balconies
     { const mist = g.createLinearGradient(0, 60, 0, ground); mist.addColorStop(0, rgba('#a9aeb4', 0)); mist.addColorStop(1, rgba('#b3aca6', 0.55)); g.fillStyle = mist; g.fillRect(0, 60, w, ground - 60); } // wet air
     g.fillStyle = '#8c8f92'; g.fillRect(0, ground, w, h); blotches(g, w, h, r, 0, '#000000', 0, 1); g.fillStyle = '#6a6c6e'; g.fillRect(0, ground + 8, w, 9); // slush and the road
     for (const [x, y] of LAMPS) { g.fillStyle = '#3a3b3d'; g.fillRect(x, y, 1.5, ground + 6 - y); g.fillRect(x - 5, y - 1, 7, 2); }
-    g.strokeStyle = '#4a4238'; g.lineWidth = 1; for (const x of [84, 160]) for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(x, ground + 6); g.quadraticCurveTo(x + (r() - 0.5) * 8, ground - 16, x + (r() - 0.5) * 26, ground - 24 - r() * 14); g.stroke(); } // bare trees
+    g.strokeStyle = '#3d3831'; const twig = (x, y, a, len, wide) => { const x1 = x + Math.sin(a) * len, y1 = y - Math.cos(a) * len; g.lineWidth = wide; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); if (len > 3) for (const s of [-1, 1]) twig(x1, y1, a + s * (0.25 + r() * 0.35), len * (0.62 + r() * 0.16), Math.max(0.6, wide * 0.65)); }; for (const [x, n] of [[84, 13], [160, 11], [176, 8]]) twig(x, ground + 7, (r() - 0.5) * 0.1, n, 2.2); // bare trees
   });
   const flats = canvas(256, H, (g, w, h) => {
     fill(g, w, h, '#000000');
@@ -225,11 +226,11 @@ function buildRoom(F) {
     // on the walls: a diploma, a coat on a hook; by the window a switchboard list and a socket
     box(0.02, 0.34, 0.46, F.door, { x: l + 0.012, y: 1.68, z: -1.35 }, 0.8), plane(0.4, 0.28, F.white, { x: l + 0.024, y: 1.68, z: -1.35, ry: PI / 2 }, 1), plane(0.26, 0.02, F.plain, { x: l + 0.026, y: 1.75, z: -1.35, ry: PI / 2 }, '#5a2a22'), ...[1.69, 1.66, 1.63].map((y) => plane(0.3, 0.008, F.plain, { x: l + 0.026, y, z: -1.35, ry: PI / 2 }, '#6b6654')),
     box(0.02, 0.05, 0.3, F.door, { x: l + 0.012, y: 1.78, z: -2.3 }, 0.9), ...[-2.4, -2.2].map((z) => cyl(0.008, 0.008, 0.07, 6, F.metal, { x: l + 0.05, y: 1.77, z, rz: PI / 2 - 0.4 }, 0.8)),
-    tube([[V(l + 0.09, 1.76, -2.4), 0.03, 0.05], [V(l + 0.11, 1.68, -2.4), 0.07, 0.15], [V(l + 0.12, 1.55, -2.4), 0.09, 0.2], [V(l + 0.12, 1.1, -2.4), 0.09, 0.19], [V(l + 0.12, 0.72, -2.4), 0.1, 0.23]], F.cloth, '#4a4a3e', { n: 14, lump: 0.09, turns: 2, shade: [0.6, 1, 0.85, 1, 0.7] }),
-    ...[-0.17, 0.17].map((d) => tube([[V(l + 0.12, 1.66, -2.4 + d * 0.8), 0.05, 0.05], [V(l + 0.15, 1.5, -2.4 + d * 1.15), 0.055, 0.055], [V(l + 0.17, 1.15, -2.4 + d * 1.25), 0.05, 0.05], [V(l + 0.18, 1.02, -2.4 + d * 1.2), 0.055, 0.05]], F.cloth, '#454539', { n: 9, lump: 0.08, shade: [0.8, 1, 0.85, 0.7] })), tube([[V(l + 0.13, 1.73, -2.49), 0.028, 0.03], [V(l + 0.18, 1.7, -2.4), 0.03, 0.035], [V(l + 0.13, 1.73, -2.31), 0.028, 0.03]], F.cloth, '#33332a', { n: 7, lump: 0.05 }), // its sleeves and collar
+    tube([[V(l + 0.09, 1.76, -2.4), 0.03, 0.05], [V(l + 0.11, 1.68, -2.4), 0.06, 0.1], [V(l + 0.12, 1.55, -2.4), 0.08, 0.15], [V(l + 0.12, 1.1, -2.4), 0.09, 0.17], [V(l + 0.12, 0.72, -2.4), 0.1, 0.23]], F.cloth, '#6a6756', { n: 18, lump: 0.16, turns: 2, shade: [0.5, 1, 0.8, 1, 0.65] }),
+    ...[-0.17, 0.17].map((d) => tube([[V(l + 0.12, 1.66, -2.4 + d * 0.8), 0.05, 0.05], [V(l + 0.15, 1.5, -2.4 + d * 1.15), 0.055, 0.055], [V(l + 0.17, 1.15, -2.4 + d * 1.25), 0.05, 0.05], [V(l + 0.18, 1.02, -2.4 + d * 1.2), 0.055, 0.05]], F.cloth, '#615e4e', { n: 9, lump: 0.12, shade: [0.8, 1, 0.85, 0.7] })), tube([[V(l + 0.13, 1.73, -2.49), 0.028, 0.03], [V(l + 0.18, 1.7, -2.4), 0.03, 0.035], [V(l + 0.13, 1.73, -2.31), 0.028, 0.03]], F.cloth, '#4c493c', { n: 7, lump: 0.05 }), // its sleeves and collar
     // a shelf of tapes with their labels; by the window a board with papers
     box(0.17, 0.025, 1.3, F.door, { x: l + 0.085, y: 1.29, z: -1.2 }, 1), ...[-1.7, -0.7].map((z) => box(0.13, 0.1, 0.02, F.door, { x: l + 0.07, y: 1.235, z }, 0.6)),
-    ...Array.from({ length: 30 }, (_, i) => i).filter((i) => ![7, 8, 19].includes(i)).flatMap((i) => { const z = -1.8 + i * 0.0405, lean = i === 9 || i === 20 ? 0.16 : 0, tall = 0.19 - (i % 5 === 3 ? 0.012 : 0); return [box(0.105, tall, 0.03, F.plain, { x: l + 0.075 + (i % 4) * 0.004, y: 1.302 + tall / 2, z: z + lean * 0.07, rx: lean }, ['#23211f', '#2b2724', '#1d1f24', '#39231d'][i % 4]), plane(0.02, 0.1, F.plain, { x: l + 0.1285 + (i % 4) * 0.004, y: 1.302 + tall / 2, z: z + lean * 0.07, ry: PI / 2 }, ['#b8b09a', '#a69a7c', '#b8b09a', '#8f6a58'][(i * 3) % 4])]; }),
+    ...Array.from({ length: 30 }, (_, i) => i).filter((i) => ![7, 8, 19].includes(i)).flatMap((i) => { const z = -1.8 + i * 0.0405, lean = i === 9 || i === 20 ? 0.16 : 0, tall = 0.19 - [0, 0.004, 0, 0.03, 0.012, 0.002, 0.022][i % 7]; return [box(0.105, tall, 0.03, F.plain, { x: l + 0.075 + (i % 4) * 0.004, y: 1.302 + tall / 2, z: z + lean * 0.07, rx: lean }, ['#23211f', '#3a332c', '#2a3038', '#5a2f24', '#23211f', '#4d4a3a'][(i * 7) % 6]), plane(0.02, 0.1, F.plain, { x: l + 0.1285 + (i % 4) * 0.004, y: 1.302 + tall / 2, z: z + lean * 0.07, ry: PI / 2 }, ['#b8b09a', '#a69a7c', '#b8b09a', '#8f6a58'][(i * 3) % 4])]; }),
     box(0.02, 0.5, 0.68, F.door, { x: r - 0.01, y: 1.6, z: -0.5 }, 1.1), plane(0.63, 0.45, F.cloth, { x: r - 0.0215, y: 1.6, z: -0.5, ry: -PI / 2 }, '#7d5f3c'), plane(0.15, 0.2, F.white, { x: r - 0.023, y: 1.65, z: -0.3, ry: -PI / 2, rz: -0.06 }, 1), plane(0.12, 0.09, F.plain, { x: r - 0.023, y: 1.47, z: -0.34, ry: -PI / 2, rz: 0.1 }, '#b9a24e'), plane(0.1, 0.14, F.calendar, { x: r - 0.023, y: 1.5, z: -0.7, ry: -PI / 2, rz: 0.04 }, 0.8),
     plane(0.21, 0.297, F.white, { x: r - 0.023, y: 1.63, z: -0.56, ry: -PI / 2, rz: 0.02 }, 1.1), ...Array.from({ length: 9 }, (_, i) => plane(0.15 - (i % 3) * 0.02, 0.006, F.plain, { x: r - 0.025, y: 1.73 - i * 0.025, z: -0.56, ry: -PI / 2 }, '#55524a')),
     box(0.02, 0.08, 0.08, F.white, { x: r - 0.01, y: 0.95, z: -0.72 }, 1.1),
@@ -296,8 +297,8 @@ function buildDesk(F) {
   for (const a of [0.6, 2.7]) add(cyl(0.0042, 0.0042, 0.036, 7, F.butt, { ...at(A, { x: Math.cos(a) * 0.05, y: 0.035, z: Math.sin(a) * 0.05 }), rz: PI / 2 + 0.25, ry: -a }));
   // papers: the chart on the top, piles and folders
   const pile = (x, z, n, cell, w, h, ry0, spread = 0.12) => { for (let i = 0; i < n; i++) add(sheet(w, h, cell === 'folder' ? F.folder : F.sheet, { x: x + (r() - 0.5) * 0.02, y: y + 0.003 + i * (cell === 'folder' ? 0.011 : 0.0035), z: z + (r() - 0.5) * 0.02, ry: ry0 + (r() - 0.5) * spread }, 0.003, i, 0.8 + r() * 0.2)); };
-  const slab = (x, z, w, d, h, y0, ryy, tint, cell = 'folder') => add(place(skin(new THREE.BoxGeometry(w, h, d), F.plain, tint), { x, y: y0 + h / 2, z, ry: ryy }), sheet(w * 1.0, d * 1.0, F[cell], { x, y: y0 + h + 0.0008, z, ry: ryy }, 0.001, 1, 0.92)); // a folder: thick, with its lid
-  [[0.022, 0.16, '#b5ad98'], [0.012, 0.02, '#8f7a50'], [0.018, 0.3, '#a89d80'], [0.01, 0.1, '#8a6a48'], [0.02, 0.22, '#b5ad98']].reduce((h, [t, a, tint], i) => { slab(-0.66 + (i % 2) * 0.015, -0.62 - (i % 3) * 0.006, 0.235, 0.32, t, h, a, tint); if (i % 2 === 0) add(sheet(0.21, 0.31, F.sheet, { x: -0.655, y: h + t + 0.003, z: -0.612, ry: a - 0.07 }, 0.001, i, 0.9)); return h + t + (i % 2 ? 0.001 : 0.005); }, y);
+  const slab = (x, z, w, d, h, y0, ryy, tint, cell = 'folder') => add(place(skin(new THREE.BoxGeometry(w, h, d), F.sheet, tint), { x, y: y0 + h / 2, z, ry: ryy }), sheet(w * 1.0, d * 1.0, F[cell], { x, y: y0 + h + 0.0008, z, ry: ryy }, 0.001, 1, 0.92)); // a folder: thick, with its lid
+  [[0.014, 0.16, '#e0d8c0'], [0.004, 0.02, '#9c8350'], [0.011, 0.3, '#d8cdb0'], [0.003, 0.1, '#8a5a44'], [0.008, 0.2, '#e0d8c0'], [0.004, 0.27, '#76806c'], [0.012, 0.12, '#dcd2b8'], [0.003, 0.24, '#9c8350'], [0.007, 0.17, '#e0d8c0']].reduce((h, [t, a, tint], i) => { slab(-0.66 + (i % 2) * 0.015, -0.62 - (i % 3) * 0.006, 0.235, 0.32, t, h, a, tint); if (i % 2 === 0) add(sheet(0.21, 0.31, F.sheet, { x: -0.655, y: h + t + 0.003, z: -0.612, ry: a - 0.07 }, 0.001, i, 0.9)); return h + t + (i % 2 ? 0.001 : 0.005); }, y);
   slab(0.68, -0.56, 0.235, 0.32, 0.03, y, -0.3, '#a89d80'); slab(0.67, -0.57, 0.235, 0.32, 0.018, y + 0.031, -0.16, '#8f7a50'); slab(0.69, -0.565, 0.21, 0.297, 0.02, y + 0.05, -0.36, '#cfc9b6', 'sheet');
   pile(-0.36, -0.66, 4, 'sheet', 0.21, 0.297, 0.42, 0.3); add(...[[-0.62, 0.02], [0.1, -0.01], [-0.2, 0.01]].map(([ry, dx], i) => sheet(0.21, 0.297, F.sheet, { x: 0.69 + dx, y: y + 0.073 + i * 0.002, z: -0.57 + dx, ry }, 0.0008, i, 0.86 + i * 0.07)));
   add(sheet(0.21, 0.297, F.chart, { x: AT.chart.x, y: y + 0.021, z: AT.chart.z, ry: 0.16 }, 0.001, 2));
@@ -305,7 +306,7 @@ function buildDesk(F) {
   // the lamp: foot, arm, shade (inside it shines by itself: office.js)
   const L = AT.lamp, H = AT.head, el = V(0.43, 1.12, -1.09);
   add(cyl(0.075, 0.085, 0.022, 20, F.plain, at(L, { y: 0.011 }), '#2f3b33'));
-  add(soft(tube([[V(L.x, y + 0.02, L.z), 0.007], [el, 0.007]], F.plain, '#77796f', { n: 6, lump: 0 })), soft(tube([[el, 0.007], [V(H.x + 0.03, H.y + 0.06, H.z - 0.03), 0.007]], F.plain, '#77796f', { n: 6, lump: 0 })), place(skin(new THREE.SphereGeometry(0.014, 8, 6), F.plain, '#77796f'), { x: el.x, y: el.y, z: el.z }));
+  add(soft(tube([[V(L.x, y + 0.02, L.z), 0.007], [el, 0.009]], F.plain, '#3c4238', { n: 6, lump: 0 })), soft(tube([[el, 0.007], [V(H.x + 0.03, H.y + 0.06, H.z - 0.03), 0.009]], F.plain, '#3c4238', { n: 6, lump: 0 })), place(skin(new THREE.SphereGeometry(0.014, 8, 6), F.plain, '#77796f'), { x: el.x, y: el.y, z: el.z }));
   const shade = new THREE.LatheGeometry([[0.018, 0.075], [0.03, 0.07], [0.045, 0.045], [0.082, 0]].map(([x, yy]) => new THREE.Vector2(x, yy)), 20);
   add(place(skin(shade, F.plain, '#34463b'), { x: H.x, y: H.y - 0.01, z: H.z, rz: 0.22, rx: 0.12 }));
   // cables of the monitor and the lamp, behind everything
@@ -327,7 +328,7 @@ export function hand(cell, { side = 1, curl, spread = [0.05, 0, -0.04, -0.1], th
     const pts = [base.clone().addScaledVector(dir, -0.012), base.clone()], rs = [rad * 0.98, rad * 1.1], sh = [0.8, 1]; let d = dir.clone(), p = base.clone();
     segs.forEach((len, i) => {
       d.applyAxisAngle(side0, bends[i]); const mid = p.clone().addScaledVector(d, len * 0.5); p = p.clone().addScaledVector(d, len);
-      pts.push(mid, p.clone()); rs.push(rad * (0.93 - i * 0.07), rad * (i === segs.length - 1 ? 0.7 : 1.02 - i * 0.07)); sh.push(1.04, i === segs.length - 1 ? 1.04 : 0.66); // the skin over a joint is darker
+      pts.push(mid, p.clone()); rs.push(rad * (0.93 - i * 0.07), rad * (i === segs.length - 1 ? 0.7 : 1.02 - i * 0.07)); sh.push(1.04, i === segs.length - 1 ? 1.04 : 0.55); // the skin over a joint is darker
     });
     parts.push(tube(pts.map((q, i) => [q, rs[i]]), cell, tint, { ...opt, shade: sh }));
     const back = d.clone().cross(side0).normalize(); // the nail, on the back of the last joint
@@ -344,12 +345,12 @@ export const SMOKE = { at: V(-0.0215, 0.122, -0.002), dir: V(-0.3, 0.62, 0.8).no
 function buildHand(F) {
   const h = hand(F.skin, { curl: [[0.32, 0.42, 0.22], [0.42, 0.5, 0.3], [0.95, 1.0, 0.55], [1.05, 1.05, 0.6]], spread: [0.13, -0.02, -0.03, -0.08], thumb: { at: [0.033, 0.03, -0.014], dir: [0.42, 0.8, -0.5], bend: [0.2, 0.45] } });
   const wool = '#5b5f52', cuff = tube([[V(0, -0.075, 0), 0.036, 0.03], [V(0, -0.04, 0), 0.037, 0.031], [V(0, -0.022, 0), 0.035, 0.029], [V(0, -0.02, 0), 0.03, 0.024]], F.knit, wool, { n: 12, lump: 0.02, caps: [0, 0], shade: [0.9, 1, 1, 0.35] });
-  const sleeve = tube([[V(0, -0.4, -0.02), 0.07, 0.064], [V(0.004, -0.31, -0.016), 0.064, 0.058], [V(-0.004, -0.23, -0.01), 0.058, 0.05], [V(0.003, -0.16, -0.004), 0.05, 0.043], [V(-0.002, -0.115, 0), 0.049, 0.043], [V(0, -0.08, 0), 0.042, 0.036], [V(0, -0.066, 0), 0.036, 0.03]], F.knit, wool, { n: 14, lump: 0.045, shade: [0.8, 0.9, 0.82, 1, 0.82, 1, 0.7], turns: 2 });
+  const sleeve = tube([[V(0, -0.4, -0.02), 0.054, 0.052], [V(0.003, -0.31, -0.016), 0.052, 0.048], [V(-0.003, -0.23, -0.01), 0.049, 0.043], [V(0.002, -0.16, -0.004), 0.044, 0.038], [V(-0.002, -0.115, 0), 0.044, 0.038], [V(0, -0.08, 0), 0.039, 0.033], [V(0, -0.066, 0), 0.035, 0.029]], F.knit, wool, { n: 14, lump: 0.045, shade: [0.8, 0.9, 0.82, 1, 0.82, 1, 0.7], turns: 2 });
   return merge([...h, soft(cuff), soft(sleeve)]);
 }
 // The rest of his arm, one metre long: office.js puts it between the elbow and the shoulder, so that the sleeve never ends in the air
 export const ELBOW = V(0, -0.4, -0.02);
-const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.068 + i * 0.006, 0.064 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.074 + i * 0.006, 0.07 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [1, 1] : [0.8, 0.7, 1] })))); // in four pieces, so that the knit keeps its size
+const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [1, 1] : [0.8, 0.7, 1] })))); // in four pieces, so that the knit keeps its size
 
 // ---------- the boss: a jacket, a tie, no face ----------
 export const BOSS = { shoulder: V(0.178, 1.355, -0.012), upper: 0.29, fore: 0.27, neck: 1.5 };
@@ -368,8 +369,8 @@ function buildBoss(R, D) {
     P.push(soft(tube([[V(s * 0.062, 1.49, -0.005), 0.009, 0.022], [V(s * 0.048, 1.485, 0.038), 0.009, 0.02], [V(s * 0.018, 1.462, 0.068), 0.006, 0.014]], R.plain, '#b3ae9e', { n: 6, lump: 0 }))); // the collar of the shirt
   }
   P.push(on([[0.64, -0.006, 0.0], [1.06, -0.006, 0.0]], R.cloth, '#262320', 0.004));
-  for (const y of [1.02, 0.9]) P.push(place(skin(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 10), R.plain, '#1f1c19'), { x: 0.012, y, z: front(0.012, y) + 0.004, rx: PI / 2 }));
-  P.push(on([[1.255, 0.085, 0.15], [1.27, 0.083, 0.15]], R.cloth, dark, 0.006)); // the breast pocket
+  for (const y of [1.02, 0.9]) P.push(place(skin(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 10), R.plain, '#7a7264'), { x: 0.012, y, z: front(0.012, y) + 0.004, rx: PI / 2 }));
+  P.push(on([[1.255, 0.085, 0.15], [1.27, 0.083, 0.15]], R.cloth, dark, 0.006)); P.push(on([[1.262, 0.095, 0.142], [1.285, 0.1, 0.13]], R.plain, '#8f8a7c', 0.009)); // the breast pocket, a handkerchief
   P.push(soft(tube([[V(0, 1.44, -0.012), 0.06, 0.058], [V(0, 1.49, -0.008), 0.057, 0.058], [V(0, 1.53, -0.002), 0.0575, 0.063], [V(0, 1.55, 0.004), 0.061, 0.07]], R.plain, '#7d5b49', { n: 14, lump: 0.02, shade: [0.5, 0.75, 0.35, 0.05] }))); // the neck, black under the jaw
   // his right arm hangs, the hand in the pocket
   P.push(soft(tube([[V(-0.165, 1.375, -0.01), 0.058, 0.066], [V(-0.215, 1.29, -0.012), 0.06, 0.064], [V(-0.243, 1.12, -0.015), 0.054, 0.058], [V(-0.25, 0.99, 0.01), 0.053, 0.053], [V(-0.212, 0.87, 0.09), 0.048, 0.048], [V(-0.165, 0.8, 0.135), 0.046, 0.04]], R.cloth, suit, { n: 12, lump: 0.03, shade: [0.95, 1, 0.9, 1, 0.85, 0.6] })));
@@ -381,9 +382,9 @@ function buildBoss(R, D) {
   const cuff = soft(tube([[V(0, -0.225, 0), 0.0345, 0.0285], [V(0, -0.252, 0), 0.0345, 0.0285], [V(0, -0.253, 0), 0.029, 0.023]], R.plain, '#b5b1a2', { n: 12, lump: 0.01, caps: [0, 0], shade: [0.8, 1, 0.4] }));
   const skinny = hand(D.skin, { side: -1, tint: '#cfa58c', curl: [[0.5, 0.75, 0.4], [0.55, 0.8, 0.45], [0.6, 0.8, 0.5], [0.65, 0.85, 0.5]], spread: [0.1, 0.02, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.014], dir: [0.45, 0.7, -0.7], bend: [0.3, 0.4] } });
   // the signet ring: a gold band and a flat face with a dark sign, on the first joint of the ring finger
-  const gold = '#e8b84a', rx = 0.0108, ry = 0.1, rz = -0.004;
-  const sig = [place(skin(new THREE.TorusGeometry(0.0112, 0.0036, 7, 18), D.plain, gold), { x: rx, y: ry, z: rz, rx: PI / 2 - 0.35 }), place(skin(new THREE.CylinderGeometry(0.0115, 0.0105, 0.006, 8), D.plain, '#f4cc66'), { x: rx, y: ry + 0.006, z: rz + 0.0125, rx: PI / 2 - 0.5 }), place(skin(new THREE.RingGeometry(0.0034, 0.006, 4), D.plain, '#3a2408'), { x: rx, y: ry + 0.0077, z: rz + 0.0154, rx: -0.5 })];
-  const palm = merge([...skinny, ...sig].map(soft)).scale(1, 1.12, 1);
+  const gold = '#e8b84a', rx = -0.0112, ry = 0.0985, rz = -0.0075;
+  const sig = [place(skin(new THREE.TorusGeometry(0.0104, 0.0024, 7, 20), D.plain, gold), { x: rx, y: ry, z: rz, rx: PI / 2 - 0.6 }), place(skin(new THREE.CylinderGeometry(0.0078, 0.0092, 0.005, 10), D.plain, '#dcae4c'), { x: rx, y: ry + 0.0064, z: rz + 0.0093, rx: PI / 2 - 0.6 }), place(skin(new THREE.RingGeometry(0.0022, 0.0042, 4), D.plain, '#3a2408'), { x: rx, y: ry + 0.0081, z: rz + 0.0118, rx: -0.6 })];
+  const palm = merge([...skinny, ...sig].map(soft)).scale(1, 1.16, 1);
   return { body: merge(P), head, upper, fore: merge([fore, cuff]), palm };
 }
 
@@ -396,13 +397,14 @@ export function makeOffice() {
   roomGlow.dispose(); // nothing in the room's picture shines
   const out = outside(), glow = texture(canvas(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(0.25, '#8a8a8a'); d.addColorStop(0.6, '#262626'); d.addColorStop(1, '#000000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }).c, true);
   const shadow = texture(canvas(64, 128, (g) => { // a man behind frosted glass, white where he covers the light
-    g.filter = 'none'; const b = (x, y, rx, ry, a) => { for (let i = 6; i > 0; i--) { g.globalAlpha = a / 3; g.beginPath(); g.ellipse(x, y, rx * (0.7 + i * 0.09), ry * (0.7 + i * 0.09), 0, 0, 7); g.fill(); } };
     g.fillStyle = '#ffffff'; 
-    for (let i = 0; i < 5; i++) { // turned a little, one shoulder lower; more than once, a pixel aside each time: a soft edge
-      g.globalAlpha = 0.3; g.shadowColor = '#ffffff'; g.shadowBlur = 3.5; g.save(); g.translate((i - 2) * 0.8, ((i * 3) % 5 - 2) * 0.6);
+    for (let i = 0; i < 9; i++) { // turned a little, one shoulder lower; drawn many times, further aside each time: dark in the middle, no edge (Safari has no ctx.filter)
+      const a = i * 2.4, far = i * 0.42; g.globalAlpha = i ? 0.2 : 0.45; g.save(); g.translate(33 + Math.cos(a) * far - 3, 60 + Math.sin(a) * far * 1.3); g.rotate(-0.055); g.translate(-33, -60);
       g.beginPath(); g.ellipse(33, 27, 5, 7.6, 0.1, 0, 7); g.fill(); g.beginPath(); g.ellipse(27.8, 28.5, 0.9, 1.8, 0, 0, 7); g.fill();
       g.beginPath(); g.moveTo(30.6, 31); g.lineTo(30.2, 43); g.quadraticCurveTo(26, 47.5, 15.5, 50.5); g.quadraticCurveTo(11.5, 53, 11, 62); g.lineTo(8.5, 92); g.lineTo(9, 128); g.lineTo(54, 128); g.lineTo(54.5, 94); g.lineTo(52, 65); g.quadraticCurveTo(51.5, 55, 47, 52.5); g.quadraticCurveTo(38, 49.5, 35.4, 44); g.lineTo(35.2, 31); g.fill(); g.restore();
     }
+    g.globalAlpha = 1; { const d = g.createLinearGradient(0, 46, 0, 128); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = d; g.fillRect(0, 0, 64, 128); } // fainter downwards: his coat stands further from the glass
+    { const n = mulberry32(3); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${n() * 0.28})`; g.fillRect(n() * 64, n() * 128, 1, 1); } } // the bumps of the glass
   }).c, true);
   const screen = canvas(256, 192, (g, w, h) => paintScreen(g, w, h, 0)), screenMap = texture(screen.c);
   const room = new THREE.MeshLambertMaterial({ map: roomMap, vertexColors: true }), desk = new THREE.MeshPhongMaterial({ map: deskMap, emissiveMap: deskGlow, emissive: 0xffffff, vertexColors: true, specular: 0x2a2620, shininess: 34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), flesh = new THREE.MeshLambertMaterial({ map: deskMap, vertexColors: true });

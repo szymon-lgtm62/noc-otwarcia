@@ -30,7 +30,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       <p class="note">${M.dark}</p>${symbolSvg}
       <p class="small">${M.calibrate}</p>
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
-      <div class="row"><button data-go="play">▶ ${M.play}</button>${prologueSeen() ? `<button data-go="skip">▶▶ ${M.skip}</button>` : ''}</div>
+      <button data-go="play">▶ ${M.play}</button>${prologueSeen() ? `<button data-go="skip">▶▶ ${M.skip}</button>` : ''}
     </div>
     <div class="page" data-page="settings" hidden>${settingsHtml(S)}<button data-go="main">${S.back}</button></div>`;
   const pages = root.querySelectorAll('.page');

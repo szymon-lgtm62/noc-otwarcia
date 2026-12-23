@@ -118,7 +118,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       return true;
     },
     // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
-    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || null }),
+    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null }),
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);

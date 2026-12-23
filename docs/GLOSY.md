@@ -6,6 +6,25 @@ Każda kwestia w grze ma **id**. Nagraj ją (np. w ElevenLabs), zapisz jako `pub
 
 Wskazówki ogólne: to krótkofalówka z 2000 roku. Nagrywaj „czysto”: trzaski i filtr radia dodaje gra. MP3 mono, 64–96 kb/s wystarczy. Postacie mają być **bardzo ludzkie, bez cukierkowości**.
 
+## Kwestie: prolog w biurze (v0.11 cz. 1)
+Tekst jest [robocze]: nagrywać dopiero, gdy Szymon i Daria go zatwierdzą. **Nagrywaj czysto:** filtr radia, telefonu i ściany dodaje gra.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `office_boss_bars` | Szef | Widziałeś słupki? Bo ja widziałem. Przegrywamy z powtórką serialu. | spokojnie, bez powitania |
+| `office_boss_bomb` | Szef | Potrzebuję bomby. Czegoś, o czym w poniedziałek będzie gadał cały kraj. | ciszej, to nie prośba |
+| `office_boss_tonight` | Nowak | Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu. | zmęczony, tłumaczy się |
+| `office_boss_small` | Szef | Każdy ma jakąś małą. | obojętnie |
+| `office_bomb_news1` | Radio | …dwa tygodnie po tragedii w Hotelu X. | lektor wiadomości, w pół zdania |
+| `office_bomb_news2` | Radio | W noc sylwestrową, podczas balu karnawałowego, w pożarze sali balowej zginęły dzieci ze szkolnej wycieczki. | rzeczowo |
+| `office_bomb_news3` | Radio | Policja nadal prowadzi śledztwo. Przyczyna pożaru nie jest… | urywa się |
+| `office_bomb_crew` | Szef | No i masz. Zbieraj ekipę. I zabierasz się za to. | zadowolony |
+| `office_bomb_plan` | Szef | Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery i do rana mamy materiał, którego nie ma nikt. | szybciej, już wychodzi |
+| `office_bomb_because` | Szef | Właśnie dlatego. | bez zająknięcia |
+| `office_slam_today` | Szef | DZISIAJ! | krzyk zza ściany |
+| `office_phone_coat` | Żona | Siedzi w kurtce przy drzwiach. Od godziny. | spokojnie, zimno |
+| `office_phone_stay` | Nowak | Muszę zostać. Tylko dziś. | cicho |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

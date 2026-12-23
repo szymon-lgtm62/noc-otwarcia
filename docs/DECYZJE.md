@@ -2,6 +2,26 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.11 cz. 1: biuro)
+
+**Nowy prolog w biurze zastępuje „zdementować plotki”** [ustalone przez Szymona, `PROLOG-BIURO.md`]. Dalsze etapy przesunięte o jeden.
+
+**Biuro to osobne małe miejsce, budowane przy wejściu i zwalniane przy wyjściu** [ustalone]. Hotel się wtedy nie rysuje i nic w nim nie działa. Jak cofnąć: `toOffice` w `src/main.js` zamienić na `toHotel`.
+
+**Lampka na biurku rzuca prawdziwy cień, policzony raz, a nie w każdej klatce.** Wyjątek od zasady „bez cieni”. Dlaczego: bez niego rzeczy na biurku wyglądały jak naklejone. Cień jest liczony ponownie tylko wtedy, gdy coś dużego zmieni miejsce. Jak cofnąć: `castShadow` przy lampce w `src/office.js`.
+
+**Głowa szefa to tylko czarna sylwetka, a przy biurku nie da się podnieść wzroku tak wysoko, żeby ją zobaczyć.** Dlaczego: „nigdy twarz” [ustalone]. Pilnuje tego test. Jak cofnąć: `bossPitch` w `T.office`.
+
+**Gdy dzwoni telefon, widok sam obraca się w jego stronę** [propozycja]. Dlaczego: na telefonie łatwo nie zauważyć, skąd dzwoni. Potem gracz znowu patrzy, gdzie chce. Jak cofnąć: krok `look` w `office_phone` (`src/content/scenes.js`).
+
+**Nieodebrany telefon to też wybór: po ok. 8 dzwonkach milknie i gra idzie dalej** [ustalone w opisie]. Zapamiętane w fladze `wife_call`.
+
+**Wczytanie w środku sceny w biurze zaczyna ją od początku.** Tak samo działają sceny w hotelu. Sceny są krótkie, więc traci się najwyżej kilkadziesiąt sekund.
+
+**„Pomiń prolog” pojawia się pod „Graj” dopiero, gdy ktoś raz doszedł z biura do hotelu.** Pamięta to telefon, nie kaseta. Jak cofnąć: `prologueSeen` w `src/save.js`.
+
+**Po biurze zegar gry skacze na godzinę startu w hotelu, bez ulicy i płotu.** Tymczasowe, do v0.14.
+
 ## 23.12.2026 (v0.10 cz. 2: zachowanie lalek)
 
 **Lalki zmieniają się tylko poza wzrokiem gracza i włączonych kamer, bez pościgów** [ustalone przez Szymona, `DO-DECYZJI.md` nr 11B]. Szczegóły: `ETAP-LALKI.md` rozdz. 7.

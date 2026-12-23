@@ -18,7 +18,7 @@ const basis = (dir, back) => { const y = dir.clone().normalize(), z = back.clone
 // Where the hand with the cigarette can be: the wrist, the way the fingers point, the back of the hand
 const pose = (at, dir, back) => ({ at: V(...at), q: basis(V(...dir), V(...back)) });
 const POSES = { rest: pose([0.415, 0.868, -0.6], [-0.68, 0.17, -0.7], [0.12, 0.98, 0.1]), tray: pose([0.42, 0.885, -0.68], [-0.8, -0.02, -0.4], [0.12, 0.55, -0.85]), mouth: pose([0.13, 1.0, -0.19], [-0.5, 0.8, -0.1], [0.1, 0.35, -0.95]) };
-const NOTE = { up: { at: V(0.166, DESK + 0.32, SCREEN.z + 0.0145), r: [-0.02, 0, -0.08] }, down: { at: V(0.05, DESK + 0.043, -0.6), r: [-1.47, 0, 0.35] } }; // on the monitor, on the keyboard
+const NOTE = { up: { at: V(0.166, DESK + 0.32, SCREEN.z + 0.0145), r: [-0.02, 0, -0.08] }, down: { at: V(0.05, DESK + 0.043, -0.6), r: [-1.42, 0.09, 0.35] } }; // on the monitor, on the keyboard
 const WALK = [V(-1.22, 0, -3.5), V(-1.22, 0, -2.5), V(-0.78, 0, -1.44)]; // the boss: the corridor, the doorway, by the desk
 const EYE = V(0, T.office.eye, 0.05);
 
@@ -117,9 +117,9 @@ export function createOffice({ camera, renderer, audio, warm }) {
   }
   const HANG = [V(0.246, 0.87, 0.09), V(0.1, -1, 0.12), V(0.9, 0.05, 0.4)], q0 = new THREE.Quaternion(), down = V(0, -1, 0);
   function setArm() { // two bones from the shoulder to where the wrist has to be: hanging (reach 0) or on the wheel of the radio (1)
-    const b = o.boss, k = ease(o.s.reach); b.rotation.x = k * 0.17; b.updateMatrixWorld(); // he leans over the desk
+    const b = o.boss, k = ease(o.s.reach); b.rotation.x = k * 0.17; b.rotation.z = 0.03; b.updateMatrixWorld(); // he leans over the desk
     const inv = q0.copy(b.quaternion).invert(), local = (p) => p.clone().sub(b.position).applyQuaternion(inv);
-    const turn = o.s.turn || 0, wrist = AT.knob.clone().add(V(-0.035, 0.09, -0.115)), dir = V(0.18, -0.62, 0.78), back = V(-0.25 + turn * 0.5, 0.75, 0.55);
+    const turn = o.s.turn || 0, wrist = AT.knob.clone().add(V(-0.012, 0.098, -0.112)), dir = V(0.18, -0.62, 0.78), back = V(-0.25 + turn * 0.5, 0.75, 0.55);
     const to = HANG[0].clone().lerp(local(wrist), k); to.y += Math.sin(k * Math.PI) * 0.09; to.z += Math.sin(k * Math.PI) * 0.05;
     const [, elbow, end] = bend(BOSS.shoulder, to, BOSS.upper, BOSS.fore, V(0.75, -0.6, -0.5)), A = o.arm;
     const aim = (m, from, till) => { m.position.copy(from); m.quaternion.setFromUnitVectors(down, till.clone().sub(from).normalize()); };
@@ -173,7 +173,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     note_falls() { audio.office.noteFalls(spots.note); tween(2, (k) => setNote(k), () => { o.s.note = 'down'; }); },
     ring() { o.s.ring = true; o.s.nextRing = 0; },
     stop_ring() { o.s.ring = false; },
-    pick_up() { o.s.ring = false; audio.office.receiver(spots.phone); const h = o.handset, from = h.position.clone(); tween(0.55, (k) => { h.position.set(from.x + ease(k) * 0.12, from.y + ease(k) * 0.34, from.z + ease(k) * 0.62); h.rotation.set(0, ease(k) * 0.9, ease(k) * 0.8); if (k === 1) h.visible = false; }); },
+    pick_up() { o.s.ring = false; o.s.shiver = 0; audio.office.receiver(spots.phone); const h = o.handset, from = h.position.clone(); tween(0.55, (k) => { h.position.set(from.x + ease(k) * 0.12, from.y + ease(k) * 0.34, from.z + ease(k) * 0.62); h.rotation.set(0, ease(k) * 0.9, ease(k) * 0.8); if (k === 1) h.visible = false; }); },
     hang_up() { audio.office.busy(); later(2.6, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); }); },
     list() { page(1); },
     night() { o.s.dark = 1; },
@@ -193,12 +193,12 @@ export function createOffice({ camera, renderer, audio, warm }) {
     spots,
     get on() { return !!o; },
     get scene() { return o?.scene; },
-    get state() { return o && { ...o.s, puff: undefined, yaw, pitch, lean: !!lean, ghost: o.ghost.material.opacity, door: -o.leaf.rotation.y, lamps: o.lamps.map((l) => l.userData.on) }; }, // tests
+    get state() { return o && { ...o.s, puff: undefined, yaw, pitch, lean: !!lean, ghost: o.ghost.material.opacity, shadow: !!o.L.lamp.shadow.map, handset: o.handset.position.y, door: -o.leaf.rotation.y, lamps: o.lamps.map((l) => l.userData.on) }; }, // tests
     onTouch: null, // tests and the log: which thing was touched
     enter(d = {}) {
       if (!o) { o = build(); o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
-      Object.assign(o.s, { black: false, fade: 0, dark: clamp(+d.dark || T.office.dusk, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1 });
+      Object.assign(o.s, { black: false, fade: 0, dark: clamp(+d.dark || T.office.dusk, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, cig: 1, ashLen: 0.004, shiver: 0, blinks: 0 });
       o.puffs.visible = o.flame.visible = false; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
       o.arm0.position.copy(POSES.rest.at); o.arm0.quaternion.copy(POSES.rest.q);
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
@@ -288,7 +288,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     const P = POSES[s.pose], h = o.arm0, near = 1 - Math.exp(-dt / 0.13), moved = h.position.distanceTo(P.at) > 0.004;
     h.position.lerp(P.at, near); h.quaternion.slerp(P.q, near);
     if (moved) o.L.lamp.shadow.needsUpdate = true;
-    h.updateMatrixWorld(); { const a = o.sleeve.position.copy(ELBOW).applyMatrix4(h.matrixWorld), to = V(0.27, 0.93, 0.16).sub(a); o.sleeve.scale.y = to.length(); o.sleeve.quaternion.setFromUnitVectors(down, to.normalize()); }
+    h.updateMatrixWorld(); { const a = o.sleeve.position.copy(ELBOW).applyMatrix4(h.matrixWorld), to = V(0.52, 0.86, 0.2).sub(a); o.sleeve.scale.y = to.length(); o.sleeve.quaternion.setFromUnitVectors(down, to.normalize()); }
     if (s.cig > 0) s.cig = Math.max(0, s.cig - (dt / T.office.smoke) * s.burn * (s.pose === 'mouth' ? 6 : 1));
     s.ashLen = Math.min(0.02, s.ashLen + (dt / T.office.smoke) * 0.052 * s.burn);
     const len = 0.012 + 0.046 * s.cig, live = s.cig > 0, ashL = Math.min(s.ashLen, 0.02);
@@ -302,7 +302,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
       for (let i = 0; i < n; i++) {
         const u = i / (n - 1), y = u * 0.4, a = time * 1.5 - y * 24 + r * 2.3, w = 0.0016 + u * (0.009 + r * 0.006), amp = Math.max(0, u - 0.12) ** 1.2 * 0.042, x = Math.sin(a) * amp + Math.sin(a * 0.43 + r) * amp * 1.5 + Math.sin(a * 1.9 + r * 4) * amp * 0.5 - u * 0.03, z = Math.cos(a * 0.7 + r) * amp * 0.6;
         const f = Math.min(1, u * 9) * (1 - u) ** 1.2 * T.office.smokeLook * (0.65 + 0.35 * Math.sin(a * 1.3 + r * 3));
-        for (const [j, e] of [[0, -1], [1, 0], [2, 1]]) { p.setXYZ(i * 3 + j, tip.x + x + across.x * e * w, tip.y + y, tip.z + z + across.z * e * w); const v = e ? 0 : f; c.setXYZ(i * 3 + j, v, v * 0.97, v * 0.9); }
+        for (let j = 0; j < 3; j++) { const e = j - 1; p.setXYZ(i * 3 + j, tip.x + x + across.x * e * w, tip.y + y, tip.z + z + across.z * e * w); const v = e ? 0 : f; c.setXYZ(i * 3 + j, v, v * 0.97, v * 0.9); }
       }
       p.needsUpdate = c.needsUpdate = true;
     });

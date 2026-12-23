@@ -41,11 +41,11 @@ void main() {
 export function createRenderer(camera) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch (e) {
-  renderer.shadowMap.enabled = true; // only the desk lamp of the prologue casts one, counted once (office.js); in the hotel no light does
     document.body.innerHTML = `<p style="color:#ddd;font:18px monospace;padding:24px">${PL.noWebgl}</p>`; // old phone: say so instead of a black screen
     throw e;
   }
   renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true; // only the desk lamp of the prologue casts one, counted once (office.js); in the hotel no light does
   renderer.info.autoReset = false; // count scene + post together
   document.body.prepend(renderer.domElement);
 

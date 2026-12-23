@@ -48,7 +48,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 
 ### Treść
 - [ ] **← teraz: v0.11 Prolog: biuro** (P1–P3; opis: `PROLOG-BIURO.md`, plan: `ETAP-BIURO.md`):
-  - [ ] cz. 1 **Miejsce i szef:** biuro, P1 „Bomba”, P2 telefon od żony, nowa taśma zaczyna się w biurze.
+  - [x] cz. 1 **Miejsce i szef** (23.12.2026, gałąź `etap-v0.11`, jeszcze nie na stronie)**:** biuro, P1 „Bomba”, P2 telefon od żony, nowa taśma zaczyna się w biurze, „Pomiń prolog”.
   - [ ] cz. 2 **„Zbieraj ekipę”:** teczki, telefony, trzy osoby z pięciu, role w hotelu według składu.
 - [ ] **v0.12 Akt I: Rozstawienie** (sceny 1–9).
 - [ ] **v0.13 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
