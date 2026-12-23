@@ -459,7 +459,7 @@ suite('computer', async () => {
         const p = document.getElementById('btn-pause').getBoundingClientRect(), out = [];
         for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 48 || q.width < 48 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
         const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
-        for (const li of document.querySelectorAll('#computer .many li')) if (li.getBoundingClientRect().height > 26) out.push('wrapped: ' + li.textContent);
+        for (const li of document.querySelectorAll('#computer .many li')) { const range = document.createRange(); range.selectNodeContents(li); const q = range.getBoundingClientRect(); if (q.height > 26 || q.right > card.getBoundingClientRect().right - 4) out.push('wrapped or cut: ' + li.textContent); }
         return out;
       }, [w, h]);
       if (bad.length) sizes.push(`${w}×${h} ${id || 'list'}: ${bad.join(' | ')}`);
