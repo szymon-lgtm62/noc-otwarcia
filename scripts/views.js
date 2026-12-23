@@ -32,7 +32,7 @@ for (const v of todo) {
     G.pause(true);
     G.setFlag('gates', !!v.open); G.setFlag('gates_look', v.look || 'sealed'); G.setFlag('balcony', false);
     G.teleport(...v.stand, Math.PI, 0, v.f); G.tick(5); // looking away from the gates: they change only unseen
-    if (!!v.free !== G.haunt.balloon) { G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); }
+    if (!!v.free !== G.haunt.balloon) { G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); G.teleport(...v.stand, Math.PI, 0, v.f); G.tick(0.1); } // back again: only the floor of the player is drawn
     if (v.tape) { // a doll recorded at [camera, x, z], the way it is seen on the monitor
       const [i, x, z] = v.tape;
       for (const k of ['computer', 'monitor_on']) G.setFlag(k, true);

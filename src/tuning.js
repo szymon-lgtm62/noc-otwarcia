@@ -83,7 +83,7 @@ export const T = {
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
     hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
-    cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.16, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.1, 0.42] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
+    cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.22, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
@@ -239,8 +239,9 @@ export const T = {
     unseen: 1,            // you must not have looked at the floor for this long before the wet prints are there
     hush: 3.6,            // this close to the wardrobe everything goes quiet and you hear your own breath
     back: 1.05,           // how far from the wardrobe you stand when you pull at it
-    silence: 2.6,         // nothing at all after it has flown open
+    silence: 4,         // nothing at all after it has flown open
     scratch: 3,           // the long scratch
+    dark: 0.55,           // how much of the last bit of light goes when you lower the flashlight
     flame: 4.2,           // the light of the lighter
     // the cigarette, from its beginning: the flame, somebody blows it out, a spark, nothing; stand = where you stop
     smoke: { light: 1.5, blow: 4, spark: 5.4, nothing: 6.5, stand: [12.45, 31.75], up: 0.12, side: 0.1 }, // …and where on the marks you look

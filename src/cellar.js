@@ -11,8 +11,8 @@ import { buildCellar, buildHands, PRINTS, MARKS, WARDROBE, BULB, CABLE, Y } from
 const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function createCellar({ scene, camera, level, player, audio, eyes, hall, flags, zoneOf }) {
-  const C = T.cellar, o = buildCellar(level), S = audio.cellar, CELLAR = 0, room = (f, id) => level.rooms.find((r) => r.f === f && r.id === id)?.name, HALL = room(1, '2'), STORE = room(CELLAR, '2');
-  const pts = [0, 4, 8, 12, PRINTS.length - 1].map((i) => PRINTS[Math.min(i, PRINTS.length - 1)]).map(([x, z]) => ({ x, y: Y + 0.02, z })), DOORWAY = level.rooms && [32, 33], EXIT = { x: 14, z: 33 };
+  const C = T.cellar, o = buildCellar(level), S = audio.cellar, CELLAR = 0, HALL = level.rooms.find((r) => r.f === 1 && r.id === '2')?.name;
+  const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 4 === 0), EXIT = { x: 14, z: 33 };
   const LIFE = { drip: [[2.4, 26.6], [12.2, 30.9], [9.2, 32.4], [16.6, 33.2]], pipe: [[1.2, 30.6], [13.8, 30.6], [7, 24.2]], rat: [[11.5, 24.6], [2.5, 25.5], [12.3, 34.3]] }; // [x, z] where it comes from
 
   // ---------- in front of your eyes ----------
@@ -76,7 +76,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   const before = (q, far) => { const p = player.state, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), a = angles(q.x, q.y, q.z); return p.f === CELLAR && d < far && Math.abs(wrap(a.yaw - p.yaw)) < 0.55 && Math.abs(a.pitch - p.pitch) < 0.5 && level.lineOfSight(camera.position, q); };
   function footprints(dt) {
     if (!flags.cable_fixed || flags.prints_seen) return;
-    if (!flags.prints) { unseen = eyes.byPlayer(pts) ? 0 : unseen + dt; if (unseen > C.unseen) flags.prints = true; return; }
+    if (!flags.prints) { unseen = eyes.byPlayer(all) ? 0 : unseen + dt; if (unseen > C.unseen) flags.prints = true; return; }
     looked = pts.some((q) => before(q, 7)) ? looked + dt : 0;
     if (looked > 0.35) flags.prints_seen = true;
     else if (!player.looking && dist(EXIT) < 2.3 && player.state.x < 14) player.lookAt({ ...pts[1], y: pts[1].y }, 1.3); // about to leave without having seen them
@@ -114,7 +114,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     const whole = flags.wardrobe !== true; o.inside.visible = o.swing.visible = whole; // true = the back has gone: the tunnel
   };
   const api = {
-    acts: ACTS, parts: o,
+    acts: ACTS, parts: o, points: all, // tests
     act(name) { ACTS[name]?.(); },
     get holding() { return !!holding; },
     get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: o.inside.visible } }; }, // tests

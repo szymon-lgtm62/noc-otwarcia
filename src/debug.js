@@ -228,9 +228,9 @@ export function createDebug(game) {
     get haunt() { return game.haunt.state; },
     hauntNow: (what) => game.haunt.now[what](),
     // Is any of these points really in the picture of the player or of a camera that is on? For the tests only: real frustums, apart from eyes.js
-    inPicture(points, eye = game.camera) {
+    inPicture(points, eye = game.camera, cameras = true) {
       const inside = (c) => { c.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); return points.some((q) => f.containsPoint(q) && level.lineOfSight(c.position, q)); };
-      const cams = FIELDS.filter((k) => game.scenes.flags[k] === 'live' && !game.monitor.disturbed(k)).map((k) => { const c = CAMS[k === 'k2' && game.scenes.flags.k2_attic ? 'k2_attic' : k], o = new THREE.PerspectiveCamera(c.fov, T.monitor.width / T.monitor.height, 0.05, 40); o.position.set(...c.at); o.lookAt(...c.to); return o; });
+      const cams = FIELDS.filter((k) => cameras && game.scenes.flags[k] === 'live' && !game.monitor.disturbed(k)).map((k) => { const c = CAMS[k === 'k2' && game.scenes.flags.k2_attic ? 'k2_attic' : k], o = new THREE.PerspectiveCamera(c.fov, T.monitor.width / T.monitor.height, 0.05, 40); o.position.set(...c.at); o.lookAt(...c.to); return o; });
       return [eye, ...cams].some(inside);
     },
     eye: () => game.camera.clone(),

@@ -566,7 +566,7 @@ export const SCENES = [
       { done: 'cable' },
       { wait: 0.8 },
       { say: 'baza', line: 'picture', radio: true, important: true },
-      { task: 'go_up', at: 'base' }, // you turn round to go…
+      { if: { prints_seen: undefined }, task: 'go_up', at: 'base' }, // you turn round to go…
     ],
   },
   { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ act: 'gasp' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
@@ -576,7 +576,7 @@ export const SCENES = [
       { if: { wardrobe: undefined }, act: 'reach' }, // not again after loading a cassette: it is open already
       { if: { wardrobe: undefined }, wait: 1.5 },
       { if: { wardrobe: undefined }, act: 'jerk' },
-      { wait: 3.2 }, // nothing at all. Look behind you
+      { wait: 4.2 }, // the hangers, then nothing at all. Look behind you
       { done: 'prints' },
     ],
   },
@@ -594,7 +594,7 @@ export const SCENES = [
     ],
     sets: { asked: true },
   },
-  { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.6 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4 }] },
+  { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.4 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4.6 }] },
   { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'smoke' }, { until: { smoked: true } }] }, // nobody leaves before it (cellar.js)
   {
     id: 'hall_song', place: 'Hol', trigger: { after: 'wardrobe_ask', enter: 'Hol' },

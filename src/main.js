@@ -385,7 +385,7 @@ function update(dt, inp) {
     stepCount = steps;
     audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run);
   }
-  ambient.intensity = fx.bright ? 3 : T.ambient.intensity;
+  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (1 - T.cellar.dark * player.lowered); // the flashlight hangs down: your eyes have nothing left (cellar.js)
 }
 
 // Rewind = load the last save of this cassette
