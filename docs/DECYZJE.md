@@ -8,11 +8,13 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Rolę w piwnicy wybiera gracz, resztę dzieli gra** [propozycja]: bazę bierze pierwsza wolna osoba z kolejności Ewa, Zbyszek, Magda, Tomek, a ostatnia idzie na piętro. Dlaczego: Tomek na piętrze i Ewa w bazie to układ, pod który pisane są dalsze sceny. Jak zmienić: `BASE_FIRST` w `src/cast.js`.
 
-**Kto stoi do ok. 6 m od gracza, mówi bez krótkofalówki, dalej przez radio.** Dlaczego: nikt nie używa radia, stojąc obok. Jak zmienić: `air()` w `src/radio.js`.
+**W rozmowie twarzą w twarz głos słychać z miejsca osoby do 14 m; kto odszedł dalej, dostaje ją przez krótkofalówkę. Zgłoszenie radiowe od kogoś, kto stoi do 6 m od gracza, leci bez radia.** Dlaczego: nikt nie używa radia, stojąc obok, a odejście nie może uciszyć rozmowy. Jak zmienić: `T.crew.torch.hear` i `call`.
 
 **Znak to pentagram z jednym ramieniem przedłużonym i zagiętym w hak** [propozycja z `AKT-1.md`]. Jeden rysunek w `src/signs.js`; stan stary i wyblakły oraz sufit są gotowe, ale nieużywane.
 
 **Kamera K1 jest przesunięta i ma węższy kadr.** Dlaczego: z poprzedniego miejsca barierka galerii zasłaniała zachodnią ścianę i znaku nie było widać. Na obrazie z K1 farba jest trochę rozjaśniona (`T.monitor.sign`). Jak cofnąć: `k1` w `src/content/cameras.js`.
+
+**Obraz z kamer ma 208×156 punktów zamiast 160×120.** Dlaczego: przy mniejszym znak na K1 był plamą, teraz widać gwiazdę. Koszt jest mały, bo jedna kamera rysuje się raz na sekundę. Jak cofnąć: `T.monitor.width` i `height`.
 
 **Kanapy w holu stoją dalej na północ.** Dlaczego: zasłaniały ścianę na znak i drogę do niej. Jak cofnąć: `src/levels/ground.txt`.
 

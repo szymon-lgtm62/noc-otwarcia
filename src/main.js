@@ -65,7 +65,7 @@ const hud = createHud({
   onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, beside: (id) => !office.on && !street.on && crew.beside(id), onReply: (set) => Object.assign(scenes.flags, set) });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, beside: (id, call) => !office.on && !street.on && crew.beside(id, call), far: (id) => !office.on && !street.on && crew.far(id), onReply: (set) => Object.assign(scenes.flags, set) });
 let sights = null;
 const events = createEvents({
   level, player, audio, radio,

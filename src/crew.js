@@ -93,7 +93,9 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
     // is this person right here, so that they simply say it, without the walkie-talkie?
-    beside(id) { const p = people.find((c) => c.visible && c.fig.id === id), pl = player.state; return !!p && p.f === pl.f && Math.hypot(pl.x - p.x, pl.z - p.z) < C.torch.hear && level.lineOfSight({ x: pl.x, y: pl.y + 1.6, z: pl.z }, { x: p.x, y: p.y + 1.5, z: p.z }); },
+    // call = or at least within earshot, where they raise their voice; far = somewhere in the hotel, but out of earshot
+    beside(id, call) { const p = people.find((c) => c.visible && c.fig.id === id), pl = player.state, d = p && p.f === pl.f ? Math.hypot(pl.x - p.x, pl.z - p.z) : 99; return call ? d < C.torch.call : d < C.torch.hear && level.lineOfSight({ x: pl.x, y: pl.y + 1.6, z: pl.z }, { x: p.x, y: p.y + 1.5, z: p.z }); },
+    far(id) { return people.some((c) => c.visible && c.fig.id === id) && !api.beside(id, true); },
     get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, who: who[role], x, y, z, f, visible, follow, moving: path.length > 0 })); },
     // walk to a spot (or a place { x, z, f }); from = appear there first (out of the player's sight); done() on arrival
     walk(role, to, from, done = null, pace = 0) { // pace = m/s (0 = T.crew.walk)

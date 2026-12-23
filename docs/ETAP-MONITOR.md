@@ -38,7 +38,7 @@ Miejsca z `HOTEL.md` rozdz. 3. Kadry sprawdzone w grze 22.12.2026 (`node scripts
 - **K4 i strych są płaskie:** szafa ledwo się odcina. Lampka kamery mocniejsza i skierowana na szafę.
 
 ### Jak powstaje obraz
-1. **Jedna mała tekstura 320×240** z czterema polami 160×120. Jedna tekstura = ekran w bazie to jedno wywołanie rysowania.
+1. **Jedna mała tekstura 416×312** (od v0.13; wcześniej 320×240) z czterema polami 208×156. Jedna tekstura = ekran w bazie to jedno wywołanie rysowania.
 2. **Co 0,25 s rysuje się jedna kamera**, więc każda odświeża się raz na sekundę i nigdy dwie w tej samej klatce.
 3. **Tylko gdy ktoś patrzy:** gracz jest w bazie i ma monitor w kadrze albo przed nim siedzi. Poza bazą monitor nic nie kosztuje.
 4. Kolejność dla jednej kamery: pokaż piętra widoczne z jej miejsca (`level.show`) → ustaw światło kamery → narysuj scenę → przepuść przez istniejący shader VHS z `nv` 0 albo 1 → przywróć światło. Piętra gracza przywraca główna pętla, bo sama woła `level.show` przed rysowaniem.

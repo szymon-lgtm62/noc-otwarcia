@@ -1252,12 +1252,12 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
     G.debugPanel(false); G.pause(true);
     for (const [i, who] of team.entries()) {
       const door = i % 2, paint = i === 1 ? 0 : i === 0 ? 1 : 0;
-      let radio = 0, far = 0, low = 0;
+      let radio = 0, low = 0, leaf = 0; const mute = [];
       G.toHall('entrance', team);
-      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c?.scene && !G.radio.held && G.crew.every((q) => Math.hypot(q.x - G.pos().x, q.z - G.pos().z) > 12)) far++; } });
+      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c && c.voice !== 'hall' && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
       const f = { ...G.sceneFlags }, cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), sign = G.hall.sign;
       for (let k = 0; k < 900; k++) { G.tick(0.1); if (G.crew.some((q) => q.role === 'piwnica' && q.f === 0)) low = 1; } // everybody walks to their place
-      out.push({ who, door, paint, ...r, radio, far, flags: { door_try: f.door_try, fake_signs: f.fake_signs, cellar: f.cellar, sign: !!f.sign_hall }, cast, sign, front: G.doors.front.open, task: G.task?.id, places: G.crew.map((q) => ({ role: q.role, f: q.f, x: Math.round(q.x), z: Math.round(q.z), visible: q.visible })), done: G.scenesDone });
+      out.push({ who, door, paint, ...r, radio, mute, leaf, flags: { door_try: f.door_try, fake_signs: f.fake_signs, cellar: f.cellar, sign: !!f.sign_hall }, cast, sign, front: G.doors.front.open, task: G.task?.id, places: G.crew.map((q) => ({ role: q.role, f: q.f, x: Math.round(q.x), z: Math.round(q.z), visible: q.visible })), done: G.scenesDone });
     }
     return out;
   }, { team, names: Object.fromEntries(team.map((id) => [id, PL.crew[id].kto])) });
@@ -1267,6 +1267,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
     ok(!r.scene && r.flags.door_try === !r.door && r.flags.fake_signs === !r.paint && r.flags.sign === !r.paint && (r.sign === 1) === !r.paint && r.flags.cellar === r.who && r.cast.piwnica === r.who && !r.front && r.task === 'look:base',
       `hall ${team}: ${r.who} goes to the cellar, the door ${r.door ? 'left' : 'tried'}, ${r.paint ? 'no sign' : 'the sign painted'} (${r.t} s; ${JSON.stringify([r.flags, r.cast, r.task])})`);
     ok(speakers.length >= 3 && speakers.every((n) => kto.includes(n) || n === PL.names.ty) && !r.radio && home, `hall ${team}: only they speak, face to face, and ${r.who} answers for themselves (${speakers}; "${home}")${r.radio ? ' radio!' : ''}`);
+    ok(!r.mute.length && (r.door ? r.leaf === 0 : r.leaf > 0.005), `hall ${team}: every line is heard from whoever says it; the door gives a little under the shoulder and holds (${r.leaf.toFixed(3)} rad) ${r.mute}`);
     const at = Object.fromEntries(r.places.map((q) => [q.role, q]));
     ok(at.piwnica.f === 1 && at.pietro.f === 2 && Math.hypot(at.baza.x - 38.5, at.baza.z - 32.5) < 2 && at.baza.f === 2 && r.places.every((q) => q.visible), `hall ${team}: everybody has really gone to their camera (${JSON.stringify(r.places)})`);
   }
@@ -1288,6 +1289,9 @@ suite('hall saves', async () => {
     window.__hall({ door: 0, paint: 0, cellar: 0, each: () => { const s = G.scene; if (!s) return; seen[s] = (seen[s] || 0) + 1; if ([3, 30, 60].includes(seen[s])) cuts.push([s, seen[s], G.snapshot()]); } });
     const line = (s) => JSON.parse(JSON.stringify(s));
     out.saves = cuts.map(([s, n, d]) => { G.restoreSnapshot(line(d)); G.tick(0.1); const e = window.__hall({ door: 0, paint: 0, cellar: 0 }); return [s + '@' + n, !!G.sceneFlags.packed && !e.scene && !!G.sceneFlags.sign_hall, e.t]; });
+    // saved right after the last stroke: the sign stays as it is, nobody paints it again
+    G.toHall('bag'); window.__hall({ paint: 0, till: () => G.sceneFlags.sign_hall }); G.tick(0.2); const dry = line(G.snapshot()); G.restoreSnapshot(dry); let least = 1; const again = window.__hall({ till: () => { least = Math.min(least, G.hall.sign); return G.scene === 'split' && G.choice; } });
+    out.sign = [dry.scenes.current, least, again.scene, Math.max(...G.crew.map((q) => Math.hypot(q.x - 31, q.z - 32))) < 4];
     // saved while the first of them is still walking away with the bag
     G.toHall('split'); window.__hall({ till: () => G.sceneFlags.entrance }); G.tick(3); const w = line(G.snapshot()); G.restoreSnapshot(w); for (let i = 0; i < 600 && !G.sceneFlags.packed; i++) G.tick(0.1); out.bag = !!G.sceneFlags.packed;
     // saves by itself: after the door, after the recorder, after the cameras
@@ -1300,6 +1304,7 @@ suite('hall saves', async () => {
     return out;
   });
   ok(r.saves.length >= 14 && r.saves.every((s) => s[1]) && r.bag, `hall: saved in the middle of any scene, it goes on to the end (${r.saves.map((s) => s[0] + (s[1] ? '' : ' FAIL') + ' ' + s[2] + 's').join(', ')}; the bag ${r.bag})`);
+  ok(r.sign.join() === 'spray_paint,1,split,true', `hall: saved right after the sign is finished, it is not painted again and everybody comes to the split (${r.sign})`);
   ok(['door_done', 'tape_out', 'cellar'].every((f) => r.auto.includes(f)) && r.cams.every(Boolean), `hall: saves by itself after the door, the recorder and the cameras (${r.auto}; ${r.cams})`);
   await noErrors(p);
 });
@@ -1315,7 +1320,7 @@ suite('hall moments', async () => {
     // walks off in the middle of every talk: nothing gets stuck, every line is still said once they are back
     G.toHall('entrance');
     let away = 0, was = null; const first = [];
-    const off = () => { const s = G.scene; if (s !== was) { was = s; if (['window_plan', 'hall_talk', 'tape', 'split'].includes(s)) { G.tick(1.5); G.teleport(47.5, 30.5, 0, 0, 1); for (let i = 0; i < 120; i++) { G.tick(0.1); if (G.subtitle) first.push(G.subtitle); } away++; } } };
+    const off = () => { const s = G.scene; if (s !== was) { was = s; if (['window_plan', 'hall_talk', 'tape', 'split'].includes(s)) { G.tick(1.5); G.teleport(47.5, 30.5, 0, 0, 1); for (let i = 0; i < 120; i++) { G.tick(0.1); if (G.subtitle) first.push(G.subtitle); const v = G.radio.current?.voice; if (v === 'face') out.mute = G.radio.current.id; if (v === 'walkie') out.called = true; } away++; } } };
     const a = window.__hall({ door: 0, paint: 0, cellar: 1, each: off, max: 400 });
     out.away = { away, n: new Set([...first, ...a.said]).size, scene: a.scene, done: !!G.sceneFlags.packed, choices: a.asked.length };
     // runs through: straight at the gates and round the hall, without stopping anywhere
@@ -1337,7 +1342,7 @@ suite('hall moments', async () => {
     out.window = [undefined, true, undefined].map((on) => { G.setFlag('window_boarded', on); G.tick(0.2); return G.windowBoarded; }).join();
     return out;
   });
-  ok(r.away.away === 4 && r.away.done && !r.away.scene && r.away.choices === 3 && r.away.n >= 14, `hall: somebody who walks off in the middle of each talk loses no line and nothing gets stuck (${JSON.stringify(r.away)})`);
+  ok(r.away.away === 4 && r.away.done && !r.away.scene && r.away.choices === 3 && r.away.n >= 14 && !r.mute && r.called, `hall: somebody who walks off in the middle of each talk loses no line (they call after you over the radio) and nothing gets stuck (${JSON.stringify(r.away)}) ${r.mute ?? ''}`);
   ok(r.run.packed && !r.run.scene, `hall: running round and round the whole time: everything happens (${JSON.stringify(r.run)})`);
   ok(!r.tasks.lost.length && r.tasks.most < 6, `hall: there is always a task with a place, or somebody is talking (${JSON.stringify(r.tasks)})`);
   ok(r.door.label && r.door.pulls.every((x) => x === 'false,,true'), `hall: the front door can be pulled again and again, it stays shut (${JSON.stringify(r.door)})`);
@@ -2662,7 +2667,7 @@ suite('panel, clock, ending', async () => {
     await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
     const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
     await phone.tap('#debug [data-tab="tools"]');
-    ok(/start: v0\.12 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+    ok(/start: v0\.\d+(\.\d+)? .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
     ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
     ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
   }

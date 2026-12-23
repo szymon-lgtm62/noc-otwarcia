@@ -16,13 +16,16 @@ Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wy
 - **Dalej bez zmian:** drzwi na K3, spotkanie przy recepcji, otwarte wrota i sala z lalkami.
 - **Usunięte:** scenki „demo”, „Też to słyszysz?”, zadania „obejrzyj drzwi, recepcję, zegar, bar” i radio, które się z tym kłóciło.
 
-@@REVIEW@@
+**Dwa niezależne przeglądy** znalazły i pomogły naprawić:
+- *Same zrzuty, oczami kogoś, kto nie zna gry:* wiadomo, po co ekipa tu jest („nagrać duchy dla szefa, a w razie czego je podrobić”) i dlaczego nie wychodzi („drzwi się zatrzasnęły i zacięły”). Nieczytelne były: wyważanie (teraz uderza barkiem), magnetofon (teraz osoba przy ladzie trzyma go w górze) i znak na K1 (teraz widać gwiazdę).
+- *Kod:* część rozmowy w holu była bez głosu, gdy gracz stał dalej niż 6 m; drzwi nie drgały pod barkiem; zapis tuż po namalowaniu znaku malował go od nowa; samotne pchnięcie drzwi było skokiem obrazu; na starszych iPhonach (iOS 15.0–15.3) napisy mogły wejść pod przyciski.
+- *Własne testy:* po wczytaniu kasety na ekranie mógł zostać stary napis zadania.
 
 | | v0.12 | v0.13 cz. 1 |
 |---|---|---|
-| Wywołania rysowania, najwięcej | 57 | @@CALLS@@ (hol z ekipą: 34; limit 100) |
-| Rozmiar builda | 1000 kB (gzip 303 kB) | @@SIZE@@ |
-| Asercje w `npm run check` | 331 | @@N@@ |
+| Wywołania rysowania, najwięcej | 57 | 60 (hol z ekipą: 34; limit 100) |
+| Rozmiar builda | 1000 kB (gzip 303 kB) | 1030 kB (gzip 311 kB) |
+| Asercje w `npm run check` | 331 | 427 |
 
 **Testy:** `npm run check` przechodzi (nowe zestawy `hall …`: 4 składy, każda osoba w piwnicy, oba wybory przy drzwiach i przy sprayu, odejście w środku rozmowy, bieg, zapis w każdej scenie, stare kasety). `npm run soak` @@SOAK@@. FPS na telefonie nie był mierzony.
 
@@ -35,7 +38,7 @@ Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wy
 
 ### Znane problemy
 - Holu nikt jeszcze nie widział na prawdziwym telefonie: FPS i jasność są nieznane. Safari na iPhonie sprawdzone tylko z kodu.
-- Na K1 znak to mała czerwona plama, bo kamera stoi 16 m od ściany, a obraz ma niską rozdzielczość.
+- Na K1 znak jest mały (kamera stoi 16 m od ściany). Gwiazdę widać po powiększeniu kamery, w siatce 2 × 2 to czerwona plamka.
 - Bez nagrań głosy to pomruk dochodzący od osoby.
 - Znak i melodia jeszcze niczego nie zmieniają w dalszych scenach. To przyjdzie w częściach 2 i 3.
 

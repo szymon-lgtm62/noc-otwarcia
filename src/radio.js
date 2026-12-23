@@ -14,7 +14,7 @@ import { lineFor } from './cast.js';
 // player asked for on the radio (listen again, the reply to an answer).
 // A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
-export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, onReply = () => {}, beside = () => false }) {
+export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
   const base = import.meta.env?.BASE_URL ?? '/';
   let voices = new Set(), queue = [], current = null, last = null, mutedFor = 0, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '';
@@ -33,7 +33,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   const asking = () => ask === 'after' || ask === 'replies'; // the player is choosing: nobody talks over it
   const question = () => open[open.length - 1]; // the newest line still waiting for an answer
   const keep = (m) => { if (m?.replies) open = [...open.filter((q) => q.beat !== m.beat), m]; };
-  const air = (m) => !!m?.radio && (!!m.beat || !beside(m.who)); // over the walkie-talkie? In a scene, whoever stands next to you simply says it
+  const air = (m) => (m?.radio ? !!m.beat || !beside(m.who) : !!m && !m.voice && far(m.who)); // over the walkie-talkie? In a scene, whoever stands next to you simply says it; whoever you have walked away from calls after you
   const name = (m) => `${m.radio ? '📻 ' : ''}${PL.names[m.who] || m.who}`;
 
   function start(m) {
@@ -42,7 +42,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
-    const cur = current, voice = m.radio ? 'walkie' : m.voice || (beside(m.who) ? 'hall' : 'face'), pitch = PEOPLE[m.who]?.pitch; // where it comes from (audio.js); face to face without a recording: the subtitle only
+    const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch; // where it comes from (audio.js); face to face without a recording: the subtitle only
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
       audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
         if (current !== cur) return;
@@ -94,7 +94,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     get state() { return current ? 'talking' : held ? 'held' : air(next()) ? 'signal' : 'quiet'; },
     get ask() { return ask; },
     get signals() { return signals; },
-    get current() { return current && { id: current.id, who: current.who, text: current.text, scene: !!current.scene }; },
+    get current() { return current && { id: current.id, who: current.who, text: current.text, scene: !!current.scene, voice: current.voice }; },
     get queue() { return queue.map((m) => m.id); },
     get silent() { return mutedFor > 0; },
     played,

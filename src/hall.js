@@ -89,7 +89,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
 
   // ---------- what can happen ----------
   const shake = (ahead, pitch, roll = 0) => { kick = { t: 0, ahead: ahead * H.shake, pitch: pitch * H.shake, roll: roll * H.shake }; };
-  const leaves = (k) => { if (door.want) return; door.angle = k; door.turn(k); };
+  const leaves = (k) => { if (!door.want) door.turn(k); }; // only how it looks: level.js would shut it again at once
   function blow(p, hard) { // one shoulder against the door (p), and yours
     audio.hall.blow(at('door')); offDoor(hard); shake(0.3, -0.035, 0.03 * (p ? 1 : -1));
     tween(0.42, (k) => leaves(H.hit * hard * Math.exp(-k * 5) * Math.abs(Math.cos(k * 14))), () => leaves(0));
@@ -113,14 +113,14 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
       });
       plan(4.6, () => { holding = false; p.push = 0; p.busy = false; });
     },
-    shove() { tween(0.2, (k) => { player.jolt.ahead = 0.4 * k * k; }, () => blow(null, 0.6)); }, // alone, once
+    shove() { kick = null; tween(0.2, (k) => { player.jolt.ahead = 0.24 * k * k; }, () => blow(null, 0.6)); }, // alone, once
     // Out of the bag, on the counter: the tape recorder, then the can
     take_tape() { take(tape, on.tape, 1); },
     take_can() { take(can, on.can, -1); },
     play() { const p = personOf(order('desk')[0]); p.reach = [0.95, -0.16]; plan(0.35, () => { up = p; audio.hall.key(on.tape); stopSong = audio.hall.song({ ...on.tape }, { near: 2.2 }); shake(0, 0.004); }); },
     stop() { if (up) up.reach = null; up = null; set(); stopSong?.(); stopSong = null; audio.hall.key(on.tape); },
     // Whoever paints walks to the wall with the can; it begins when they are there and you can see it (or after a while anyway). Then flag sign_hall
-    go_paint() { s.paint = 'go'; s.wait = 0; },
+    go_paint() { if (flags().sign_hall) return; s.paint = 'go'; s.wait = 0; },
     shake_can() { const p = personOf(order('wall')[0]); s.paint = 'ready'; p.reach = [0.7, 0.1]; audio.hall.shake(p); let i = 0; tween(0.6, (k) => { p.reach = [0.7 + 0.25 * Math.sin(k * 38), 0.1]; if (!i++) carry(); }); },
     // Stroke by stroke, without a thought
     paint() {
@@ -194,7 +194,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
       dust.visible = speck.some((q) => q.t < q.life);
       if (dust.visible) {
         const P = dg.attributes.position, C = dg.attributes.color;
-        speck.forEach((q, i) => { if (q.t < q.life) { q.t += dt; q.vy -= q.fall * dt * 0.5; const drag = Math.exp(-dt * 1.6); q.vx *= drag; q.vz *= drag; q.x += q.vx * dt; q.y = Math.max(0.02, q.y + q.vy * dt); q.z += q.vz * dt; } const a = q.t < q.life ? (1 - q.t / q.life) * Math.min(1, q.t * 8) : 0; P.setXYZ(i, q.x, a ? q.y : -50, q.z); C.setXYZ(i, ...(q.c || [0, 0, 0]).map((v) => v * a)); });
+        speck.forEach((q, i) => { if (q.t < q.life) { q.t += dt; q.vy -= q.fall * dt * 0.5; const drag = Math.exp(-dt * 1.6); q.vx *= drag; q.vz *= drag; q.x += q.vx * dt; q.y = Math.max(0.02, q.y + q.vy * dt); q.z += q.vz * dt; } const a = q.t < q.life ? (1 - q.t / q.life) * Math.min(1, q.t * 8) : 0; P.setXYZ(i, q.x, a ? q.y : -50, q.z); if (q.c) C.setXYZ(i, q.c[0] * a, q.c[1] * a, q.c[2] * a); else C.setXYZ(i, 0, 0, 0); });
         P.needsUpdate = C.needsUpdate = true;
       }
     },

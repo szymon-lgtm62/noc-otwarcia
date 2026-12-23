@@ -213,7 +213,7 @@ export const T = {
     beam: 3,              // length of the flashlight beam (m)
     // power = how strongly their torches light the walls, angle = how wide (radians), spill = how much of it lights whoever stands beside, rest = where they point when there is nothing to look at (radians, down),
     // notice = this close (m) they look at you, room = and this close they step aside, hear = this close they simply talk to you, without the radio
-    torch: { power: 5, angle: 0.42, spill: 0.12, rest: -0.35, notice: 9, room: 0.75, hear: 6, glance: [3, 7] },
+    torch: { power: 5, angle: 0.42, spill: 0.12, rest: -0.35, notice: 9, room: 0.75, hear: 6, call: 14, glance: [3, 7] },
   },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
