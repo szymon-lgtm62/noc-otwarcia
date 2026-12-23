@@ -25,7 +25,7 @@ Zasada kolejności: **najpierw fundament (systemy), potem treść.** Po każdym 
 |---|---|---|
 | **Kamera w ręku** ✓ (usunięta w v0.9): podnoszenie, REC, noktowizja gracza, wizjer, bateria | `camera-rec.js`, przyciski 🎥 REC NV w `index.html`, część `main.js` | kamery są tylko statyczne [ustalone] |
 | **Baterie do zbierania** (`+` na mapie) | `level.js`, `main.js`, `camera-rec.js` | brak ekwipunku [ustalone] |
-| **Lista ujęć i notes** ✓ | `shots.js`, przycisk 📓 | zastępują je zadania i prowadzenie gracza; do v0.12 Akt I to „podejdź i popatrz” (`sights.js`) |
+| **Lista ujęć i notes** ✓ | `shots.js`, przycisk 📓 | zastępują je zadania i prowadzenie gracza; do v0.13 Akt I to „podejdź i popatrz” (`sights.js`) |
 | **Klauny**: ruch, polowanie, atak, „KONIEC TAŚMY” po ataku | `clowns.js` (355 linii), `main.js` (attack, dying) | lalki na razie stoją; śmierć: `DO-DECYZJI.md` nr 4 |
 | Modele klaunów → **lalki** | `clowns.js` (budowa brył), `textures.js` (atlas klaunów) | zostaje sposób (instancje + atlas strojów), zmienia się wygląd: lalka szmaciana, 20 strojów |
 | Straszaki starej fabuły (dzwonek, manekin w holu, 23 → 24, 23:40, apartament 214) | `events.js`, `pl.js` | nowa fabuła; sam mechanizm stref, cooldownu i odwróceń zostaje |
@@ -100,21 +100,23 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 > Od 23.12.2026 przed Aktem I (dalsze etapy o jeden numer później). Opis: **`PROLOG-BIURO.md`**, plan: **`ETAP-BIURO.md`**.
 
 - **Cz. 1, miejsce i szef:** biuro jako osobne małe miejsce, gracz siedzi; P1 „Bomba” i P2 telefon od żony; nowa taśma zaczyna się w biurze, potem od razu hotel.
-- **Cz. 2, ekipa:** P3 teczki na komputerze, telefony, wybór trzech osób z pięciu, role w hotelu według składu, czarny ekran.
+- **Cz. 2, ekipa ✓:** P3 teczki na komputerze, telefony, wybór trzech osób z pięciu, role w hotelu według składu, czarny ekran.
 - **Gotowe, gdy:** całe biuro przechodzi się na telefonie w ok. 5 min; stare kasety wczytują się bez zmian; wygląd oceniony przez kogoś, kto nie zna projektu; check przechodzi oba wybory.
 
-#### v0.12 · Akt I: Rozstawienie (sceny 1–9)
+#### v0.12 · Prolog: ulica i płot (P4–P6)
+> Od 23.12.2026 zaraz po biurze (polecenie Szymona), akty I i II o jeden numer później.
+
+- Czarny ekran jest już w grze (koniec biura). Ulica z ekipą w marszu, płot z wyborem A/B/C (skutki w scenach 11–12).
+- **Gotowe, gdy:** cały prolog (P1 → wejście do hotelu) przechodzi się na telefonie bez pomocy; ekipa na ulicy zależy od wybranego składu; check przechodzi go skryptem dla 4 składów.
+
+#### v0.13 · Akt I: Rozstawienie (sceny 1–9)
 - Wejście (drzwi otwarte), odprawa z wyborem, setup, kamery po kolei, pierwszy niepokój, piwnica z kablem, dźwięki zza wrót sali, gazeta w zbliżeniu, strach naprawdę. Stany wrót według tabeli w `SCENY.md`.
 - Kwestie ekipy 1–3 w `pl.js` i `GLOSY.md`.
 - **Gotowe, gdy:** sceny 1–9 da się przejść na telefonie bez pomocy (prowadzenie działa), ok. 12–15 min; check przechodzi cały akt skryptem (symulowane wybory); zrzuty kluczowych momentów ocenione.
 
-#### v0.13 · Akt II: Zamknięci (sceny 10–16) = koniec pierwszej połowy
-- Drzwi zamknięte, okno z deskami, szukanie wyjścia ze skutkiem wyboru przy płocie (domyślny wariant, zanim powstanie płot), wrota sali na K2 (otwierają się dopiero, gdy gracz wejdzie do bazy), sala balowa, drzwi ewakuacyjne, balon, „Ciąg dalszy nastąpi…”.
-- **Gotowe, gdy:** akt II przechodzi się na telefonie, scena balonu działa (balon znika z ręki tylko poza wzrokiem); check przechodzi akty I–II skryptem.
-
-#### v0.14 · Prolog: ulica i płot (P4–P6)
-- Czarny ekran, ulica z ekipą w marszu, płot z wyborem A/B/C (skutki w scenach 11–12).
-- **Gotowe, gdy:** cała pierwsza połowa (P1 → 16) przechodzi się na telefonie w ok. 30 min; wybory z prologu wracają w hotelu; check przechodzi całość skryptem dla 2 różnych składów.
+#### v0.14 · Akt II: Zamknięci (sceny 10–16) = koniec pierwszej połowy
+- Drzwi zamknięte, okno z deskami, szukanie wyjścia ze skutkiem wyboru przy płocie (wybór z v0.12), wrota sali na K2 (otwierają się dopiero, gdy gracz wejdzie do bazy), sala balowa, drzwi ewakuacyjne, balon, „Ciąg dalszy nastąpi…”.
+- **Gotowe, gdy:** cała pierwsza połowa (P1 → 16) przechodzi się na telefonie w ok. 30 min, wybory z prologu wracają w hotelu, akt II przechodzi się na telefonie, scena balonu działa (balon znika z ręki tylko poza wzrokiem); check przechodzi akty I–II skryptem.
 
 **Po v0.14:** test Szymona i Darii na telefonach (pierwsza połowa), poprawki z `PLAYTEST.md`, dopiero potem druga połowa (sceny 17–30) według decyzji z `DO-DECYZJI.md`.
 

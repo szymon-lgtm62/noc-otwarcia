@@ -60,7 +60,9 @@ src/
   player.js        # ruch, kolizje z siatką mapy, latarka
   map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
   office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; dłoń, szef, zmierzch, kartka
-                   # (bryły i rysunki: officemaker.js, dźwięki: officesound.js)
+                   # (bryły i rysunki: officemaker.js, dźwięki: officesound.js, pismo odręczne: handwriting.js)
+  computer.js      # komputer w biurze: lista pracowników, teczki, „ZADZWOŃ”, licznik 0/3
+  cast.js          # kto jest kim w hotelu: osoba → rola według składu z prologu, kto mówi którą kwestię
   level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać
   legend.js        # znaki na mapach i piętra (opis: docs/MAPY.md)
   levels/*.txt     # mapy 5 pięter (ASCII), łatwe do edycji przez Szymona
@@ -71,7 +73,7 @@ src/
   eyes.js          # czy gracz albo włączona kamera coś widzi
   haunt.js         # co lalki robią, gdy nikt nie patrzy; cisza sali balowej
   objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
-  sights.js        # Akt I: „podejdź i popatrz” (do v0.12)
+  sights.js        # Akt I: „podejdź i popatrz” (do v0.13)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
@@ -79,6 +81,7 @@ src/
   ui.js            # HUD, napisy, wybory, menu-magnetowid
   save.js
   content/pl.js
+  content/people.js   # jeden wpis na osobę: rola, wzrost, kurtka, głos; miejsce na model .glb i zdjęcie
   content/cameras.js  # miejsca 4 kamer i klipy do przewijania
   tuning.js        # wszystkie liczby do strojenia (prędkości, czasy, kamery)
 public/assets/     # modele .glb, dźwięki .mp3/.ogg, tekstury

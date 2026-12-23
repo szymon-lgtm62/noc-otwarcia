@@ -66,14 +66,14 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** P2.
 
 ### P2 · Biuro: telefon od żony
-`id: office_phone` (odebrany) albo `office_silence` (nieodebrany) → `office_end` · [ustalone] · **w grze od v0.11 cz. 1**
+`id: office_phone` (odebrany) albo `office_silence` (nieodebrany) → `office_crew` · [ustalone] · **w grze od v0.11 cz. 1**
 - **Wyzwalacz:** koniec P1. Dzwoni telefon na biurku, ok. 8 dzwonków.
 - **Wybór:** odbierz (`wife_call = answered`: „Siedzi w kurtce przy drzwiach. Od godziny.”) albo pozwól mu dzwonić (`wife_call = ignored`).
 - **Wraca:** gdy w nocy zadzwoni telefon na recepcji (późniejszy etap; na razie tylko flaga).
-- **Dalej:** P3. Do czasu v0.11 cz. 2: od razu wejście do hotelu, domyślny skład.
+- **Dalej:** P3.
 
 ### P3 · Biuro: „Zbieraj ekipę”
-`id: office_crew` · [ustalone] · v0.11 cz. 2
+`id: office_crew` → `office_list` ⇄ `office_call_<osoba>` → `office_note` → `office_end` · [ustalone] · **w grze od v0.11 cz. 2**
 - **Wyzwalacz:** koniec P2. Za oknem jest już ciemno. Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK**.
 - **Przebieg:** otwierasz teczkę → czytasz → dzwonisz → krótka scenka z wyborem. Trzeba zebrać **trzy** osoby z pięciu: **Ewa, Magda, Tomek, Zbyszek, Paweł** (Paweł jest chory i nie jedzie, Tomka można puścić). Na teczce Ewy dopisek ołówkiem „nie bierz jej tam”.
 - **Ustawia:** skład i role (niżej w `PROLOG-BIURO.md`), `ewa_child`, `trust_magda`, `tomek`, `asked_zbyszek`, `note`.
@@ -81,8 +81,8 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** P4.
 
 ### P4 · Czarny ekran
-`id: black` · [ustalone]
-- Sam dźwięk: zapalniczka, kroki na klatce, trzaśnięcie drzwi samochodu, silnik. 10–15 s. **Dalej:** P5.
+`id: office_end` · [ustalone] · **w grze od v0.11 cz. 2**
+- Sam dźwięk: kroki na klatce, drzwi samochodu, silnik. 14 s. **Dalej:** P5. Do czasu ulicy (v0.12): od razu wejście do hotelu.
 
 ### P5 · Szara ulica, marsz z ekipą
 `id: street` · [ustalone]

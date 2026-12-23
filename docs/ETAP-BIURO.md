@@ -1,10 +1,10 @@
 # Etap v0.11 „Prolog: biuro” (plan i przebieg)
 
-Stan: cz. 1 gotowa (23.12.2026), gałąź `etap-v0.11`, nie scalona. Cz. 2 przed nami. Źródło prawdy: `PROLOG-BIURO.md`.
+Stan: obie części gotowe (23.12.2026), tag `v0.11`. Źródło prawdy: `PROLOG-BIURO.md`.
 Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 
 - **Cz. 1, miejsce i szef:** biuro jako miejsce, P1 „Bomba”, P2 telefon od żony. Po P2 od razu hotel.
-- **Cz. 2, „Zbieraj ekipę”:** P3 teczki, telefony, trzy osoby z pięciu, role w hotelu według składu, czarny ekran. Osobny prompt.
+- **Cz. 2, „Zbieraj ekipę”:** P3 teczki, telefony, trzy osoby z pięciu, role w hotelu według składu, czarny ekran. Opis: rozdz. 6.
 
 ## 1. Co gracz ma poczuć
 
@@ -71,3 +71,17 @@ Czasy są **szacowane** z długości napisów. Zmierzone przez skrypt: rozdz. 5.
 **Niezależny przegląd kodu:** 8 uwag, wszystkie sprawdzone. Poprawione wszystkie poza jedną częściowo: czasy ruchów (drzwi, kroki, dłoń) zostały w `office.js` obok ruchów, bo zmienia się je razem. Najważniejsze liczby są w `T.office`.
 
 **Zostaje do oceny Szymona:** zbliżenie dłoni z sygnetem było najsłabszym obrazem w trzech rundach z czterech. Jest dużo lepsze niż na początku, ale to nadal prosta bryła. Jeśli na telefonie razi, trzeba pokazać mniej: sam mankiet, dwa palce i sygnet w półcieniu.
+
+## 6. Część 2: „Zbieraj ekipę”
+
+**Przebieg:** gaszenie starego papierosa i nowy → monitor mruga → ✋ przybliża ekran → lista → teczka → „ZADZWOŃ” → rozmowa z wyborem → znowu lista, aż do 3/3 → trzy nazwiska → papieros, kartka → gaśnie światło → 14 s ciemności z dźwiękami → hotel.
+
+**Jak to jest zbudowane:**
+- **Komputer** (`src/computer.js`) to zwykłe przyciski na stronie, nie obraz 3D. Dzięki temu litery są ostre, a przyciski mają co najmniej 48 px na każdym telefonie. Otwiera go krok `{ computer: true }` w scenie.
+- **Każda rozmowa to osobna scena** `office_call_<osoba>`. Gra zapisuje się przed każdą i po każdej, więc przerwana rozmowa zaczyna się od nowa, a poprzednie zgody zostają.
+- **Kto jedzie:** flagi `with_<osoba>`, kto nie: `no_<osoba>`. Reszta to flagi z `PROLOG-BIURO.md`.
+- **Kto jest kim w hotelu** liczy jeden plik, `src/cast.js`. Sceny nadal mówią rolami, więc działają z każdym składem.
+- **Jeden wpis na osobę** w `src/content/people.js`: rola, wzrost, kurtka, wysokość głosu, fryzura na zdjęciu oraz puste pola `photo` i `model` na później.
+- **Dopisek ołówkiem** jest rysowany kreska po kresce (`src/handwriting.js`), tą samą metodą co kartka od córki, tylko dorosłą ręką.
+
+**Sprawdzone dla czterech składów:** 52 kwestie hotelu × 4 składy (forma męska i żeńska, cudze życie, kto mówi), potem cała gra od nowej taśmy do końca Aktu I w każdym składzie i każda scena oraz wiadomość osobno.

@@ -98,7 +98,7 @@ Przy innym składzie: **Zbyszek przejmuje rolę osoby, której nie ma** [propozy
 
 - **Kto:** operator, 31 lat pracy, rok do emerytury. Nagana za alkohol.
 - **Hotel X:** był tam na otwarciu. Mówi o tym za cicho: „Złoto. Dużo złota.” (`asked_zbyszek`)
-- **Jak mówi [propozycja]:** wolno, sucho, bez złudzeń. „Jest piątek, szefie. Będę.”
+- **Jak mówi [propozycja]:** wolno, sucho, bez złudzeń. „Jest piątek, szefie. Będę.” Do gracza mówi „szefie”. O sobie w hotelu: „Został mi rok do emerytury. Myślałem, że w tym ostatnim roku to już będą same teleturnieje.”
 - **Rola:** przejmuje rolę osoby, której nie ma w składzie [propozycja].
 - **Otwarte:** rzecz po zniknięciu, scena zniknięcia, co widział na otwarciu.
 
