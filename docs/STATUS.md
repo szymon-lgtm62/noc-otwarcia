@@ -23,7 +23,7 @@ Nowa taśma zaczyna się teraz w biurze TV.pl. Cały opis: `ETAP-BIURO.md`.
 | Asercje w `npm run check` | 265 | 286 |
 | Długość biura w grze (pierwsze wybory, bez czytania papierów) | – | ok. 2,5 minuty (147–162 s) |
 
-**Testy:** `npm run check` przechodzi. `npm run soak`: @SOAK@. FPS na telefonie nie był mierzony.
+**Testy:** `npm run check` przechodzi. `npm run soak`: przechodzi (20 minut rozgrywki w hotelu i 5 minut przed monitorem, nic nie rośnie; biuro sprawdza osobny test pamięci). FPS na telefonie nie był mierzony.
 
 ### Test na telefonie (po scaleniu, bo strona pokazuje `main`)
 1. „Nowa taśma”, słuchawki, ciemny pokój. Rozejrzyj się po biurze przez minutę. Jest zwyczajnie i duszno czy strasznie? Co wygląda sztucznie?
