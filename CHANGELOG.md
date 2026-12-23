@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.13.2] 2026-12-23: Akt I, cz. 2: Niepokój
+- Drzwi na K3: „Znowu przeciąg?”, „…Pewnie tak.”. Spotkanie przy recepcji usunięte. Potem ok. 34 s spokoju i dopiero wtedy K4 zaczyna śnieżyć.
+- Gracz idzie do piwnicy sam: „Ja tam drugi raz nie schodzę. Twoja kolej.”
+- Magazyn w piwnicy urządzony: spiętrzone krzesła, składane łóżka, walizki, kartony z ozdobami karnawałowymi, zwinięte dywany, regały, rury. Żarówka nad schodami gaśnie, gdy gracz ją mija.
+- Mokre ślady bosych stóp dziecka: pojawiają się tylko za plecami, zaczynają się na środku i kończą przy szafie.
+- Szafa: zawahanie dłoni, szarpnięcie, pusto, kołyszący się wieszak, cisza. Tunel za nią dalej jest zamknięty.
+- Drapanie po ścianie, papieros, w świetle zapalniczki ślady dłoni i paznokci na ścianie, dmuchnięcie przy uchu. Ślady zostają.
+- Śpiew zza wrót: melodia z magnetofonu, wolniejsza i stłumiona, urywa się 3 m przed wrotami. Rozmowa przez radio, wybór `heard` (insist albo doubt). Magnetofon leży na ladzie i milczy.
+- Znak w holu większy, a K1 niżej i w węższym kadrze: w siatce 2 × 2 widać gwiazdę.
+- Zapis w wersji 8, starsze kasety wczytują się dalej. Autozapis przed piwnicą, po szafie i po śpiewie. Panel debug: K3, śnieżenie, kabel, szafa, papieros, śpiew.
+- Nowe testy (`cellar …`), widoki piwnicy w `scripts/views.js` nie są już czarne.
+
 ## [v0.13.1] 2026-12-23: Akt I, cz. 1: Wejście i sprzęt
 - Szef w biurze każe sfałszować nawiedzenie: „Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie”.
 - Drzwi główne zatrzaskują się po kilku krokach i zostają zamknięte do końca gry. Wybór: sprawdzić albo zostawić. Próba wyważenia barkiem z drugą osobą, kurz, huk, lekki ruch obrazu. Do drzwi można wracać i szarpać.

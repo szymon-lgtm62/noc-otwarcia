@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { later } from './clock.js';
 import { lamps, DOOR_LAMP } from './light.js';
-import { buildCellar, buildHands, PRINTS, MARKS, WARDROBE, BULB, CABLE, Y } from './cellarmaker.js';
+import { buildCellar, buildHands, PRINTS, MARKS, WARDROBE, BULB, CABLE, LIGHTER, Y } from './cellarmaker.js';
 
 // The first fright (docs/AKT-1.md ch. 6–7): the bulb over the stairs, the cable of K4, wet feet on the floor, the empty wardrobe, a scratch, the
 // flame that shows the wall, and the tune behind the gates. Scenes (content/scenes.js) call act('…'); everything that stays is a flag:
@@ -39,13 +39,14 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     gasp() { S.gasp(); },
     // Your hand stops in front of the doors…
     reach() {
-      const p = player.state, W = WARDROBE; hold(0.7, 0.4); stand(clamp(p.x, W.x - 0.12, W.x + 0.12), W.z1 + C.back, 0.7); show(hands.open, true);
+      const p = player.state, W = WARDROBE; hold(0.7, 0.4); stand(W.x, W.z1 + C.back, 0.7); show(hands.open, true); // its right knob
+      player.lookAt({ x: W.x, y: Y + 1.2, z: W.z1 }, 0.7); plan(0.72, () => { if (holding) holding.yaw = holding.pitch = null; });
       const A = C.open, put = (k, back) => hands.open.position.set(mix(A.from[0], A.to[0], k) + back * 0.012, mix(A.from[1], A.to[1], k) - back * 0.02, mix(A.from[2], A.to[2], k) + back * 0.05);
       tween(0.62, (k) => put(ease(k) * 0.86, 0), () => tween(0.45, (k) => put(0.86, Math.sin(k * Math.PI)), () => tween(0.14, (k) => put(mix(0.86, 1, k), 0), () => S.touch({ x: W.x, y: Y + 1.1, z: W.z1 }))));
     },
     // …and pulls: open in a split second, and nothing in there
     jerk() {
-      flags.wardrobe = C.open.angle; S.jerk({ x: WARDROBE.x, y: Y + 1.2, z: WARDROBE.z1 }); audio.silence(C.silence); hall.shake(-0.12, 0.02, 0.008); swing = 1; breath = C.silence + 0.4;
+      flags.wardrobe = C.open.angle; S.jerk({ x: WARDROBE.x, y: Y + 1.2, z: WARDROBE.z1 }); audio.silence(C.silence); hall.shake(-0.12, 0.02, 0.008); swing = 1; breath = C.silence + 0.4; player.lookAt({ x: WARDROBE.x, y: Y + 1.6, z: WARDROBE.z0 }, 0.45); // up to the hangers
       const h = hands.open.position.clone(); tween(0.2, (k) => hands.open.position.set(h.x + 0.24 * k, h.y - 0.2 * k * k, h.z + 0.3 * k), () => show(hands.open, false)); plan(0.35, free);
     },
     scratch() { S.scratch(C.scratch); },
@@ -61,7 +62,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
       const strike = (lit) => { S.flick(lit); tween(0.12, (k) => { hands.fist.rotation.x = F.turn[0] + 0.07 * Math.sin(k * Math.PI); }); };
       plan(K.light, () => { strike(true); flags.marks = true; plan(0.07, () => { fire = 1; lean = 0; }); });
       plan(K.blow, () => { S.blow(ear(1)); tween(0.3, (k) => { lean = ease(k); fire = 1 - 0.65 * k; }, () => { fire = 0; }); });
-      plan(K.spark, () => { strike(false); fire = 0.22; lean = 0.2; plan(0.07, () => { fire = 0; }); });
+      plan(K.spark, () => { strike(false); fire = 0.12; lean = 0.2; plan(0.07, () => { fire = 0; }); });
       plan(K.nothing, () => strike(false));
       plan(K.nothing + 0.7, () => { S.rustle(); tween(0.5, (k) => { hand(1 - ease(k)); cig.position.y = mix(-0.082, -0.26, ease(k)); }, () => { show(hands.fist, false); show(cig, false); }); });
       plan(K.nothing + 0.95, () => tween(0.65, (k) => { player.lowered = 1 - ease(k); }, () => { free(); flags.smoked = true; audio.lull(false); }));
@@ -82,7 +83,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   }
   function song(dt) {
     if (!tune) return;
-    const p = player.state, G = level.ballroomDoor, d = Math.hypot(Math.max(0, Math.abs(p.x - G.x) - 2.5), p.z - G.z - 0.5), k = clamp(1 - (d - C.song.cut) / 13, 0, 1), [far, close] = T.audio.cellar.song, v = mix(far, close, k * k), m = mix(0.9, 0.66, k); // k: 0 at the stairs … 1 in front of the gates
+    const p = player.state, G = level.ballroomDoor, d = Math.hypot(Math.max(0, Math.abs(p.x - G.x) - 2.5), p.z - G.z - 0.5), k = clamp(1 - (d - C.song.cut) / 13, 0, 1), [far, close] = T.audio.cellar.song, v = mix(far, close, k * k), m = mix(0.84, 0.66, k); // k: 0 at the stairs … 1 in front of the gates
     tune.t += dt; if (zoneOf(p) !== HALL) away += dt; else away = 0;
     if ((tune.left -= dt) <= 0) { tune.stop = audio.hall.song({ x: G.x, y: 1.5, z: G.z - 0.7 }, { near: 5, volume: v, muffle: m, pace: C.song.pace, detune: -60, wobble: 30 }); tune.left = tune.stop.lasts + 0.5; }
     else tune.stop.tune(v, m);
@@ -97,7 +98,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     if (fire > 0) { camera.updateMatrixWorld(); flame.getWorldPosition(at); at.lerp(camera.position, 0.3); power[DOOR_LAMP] = C.flame * fire * (0.9 + 0.07 * Math.sin(time * 19) + 0.05 * Math.sin(time * 33)); lamps.lampTint.value.set(1, 0.62, 0.3); }
     else if (glow > 0.01 && here) { at.copy(BULB); power[DOOR_LAMP] = C.bulb.power * glow; lamps.lampTint.value.set(1, 0.68, 0.36); }
     show(flame, fire > 0);
-    if (fire > 0) { const F = C.fist; flame.position.set(hands.fist.position.x + F.wick[0], hands.fist.position.y + F.wick[1], hands.fist.position.z + F.wick[2]); flame.rotation.z = lean * 1.25 + Math.sin(time * 9) * 0.03 * (1 - lean); const s = Math.min(1, fire * 2.5); flame.scale.set((1 - 0.25 * lean) * s, (0.85 + 0.12 * Math.sin(time * 14)) * (0.4 + 0.6 * fire) * s, 1); }
+    if (fire > 0) { flame.position.copy(LIGHTER).applyEuler(hands.fist.rotation).add(hands.fist.position); flame.position.y += 0.018; flame.rotation.z = lean * 1.25 + Math.sin(time * 9) * 0.03 * (1 - lean); const s = Math.min(1, 0.2 + fire * 2.5); flame.scale.set((1 - 0.25 * lean) * s, (0.85 + 0.12 * Math.sin(time * 14)) * (0.4 + 0.6 * fire) * s, 1); }
   }
   function sounds(dt) {
     if (player.state.f !== CELLAR) { if (near) { near = false; audio.lull(false); } return; }
@@ -113,7 +114,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     const whole = flags.wardrobe !== true; o.inside.visible = o.swing.visible = whole; // true = the back has gone: the tunnel
   };
   const api = {
-    acts: ACTS, parts: o, points: all, // tests
+    acts: ACTS, parts: o, points: all, hands, // tests
     act(name) { ACTS[name]?.(); },
     get holding() { return !!holding; },
     get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: o.inside.visible } }; }, // tests

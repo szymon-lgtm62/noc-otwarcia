@@ -8,7 +8,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Kto rozstawił kamerę w piwnicy, idzie potem do kuchni na parterze.** Dlaczego: „Cały czas byłeś tam sam” ma być prawdą. Jak zmienić: `kitchen` w `SPOTS` (`src/content/scenes.js`).
 
-**Śladów na podłodze i na ścianie nie widać na żadnej kamerze** [propozycja]. Dlaczego: osoba w bazie patrzy na K4 i mówi „Jakie ślady? Nic nie widzę.”, a gracz zostaje z tym sam. Jak cofnąć: `hideOnTape` w `src/cellar.js`.
+**Śladów na podłodze i na ścianie nie widać na żadnej kamerze** [propozycja]. Dlaczego: osoba w bazie patrzy na K4 i mówi „Jakie ślady? Nic nie widzę.”, a gracz zostaje z tym sam. Jak cofnąć: `offTape` w `src/cellar.js`.
 
 **Ślady to bose stopy, nie buciki** [propozycja, prompt pozwalał na jedno i drugie]. Dlaczego: palce od razu mówią, że to dziecko, a podeszwa buta z daleka wygląda jak plama.
 
@@ -22,7 +22,15 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Od rozstawienia kamer do końca śpiewu nie dzwoni dzwonek w recepcji i nikt nie zagaduje przez radio.** Dlaczego: nic nie dzieje się w dwóch miejscach naraz.
 
-**Stare kasety:** kto miał już otwarte wrota, omija nową część; kto zapisał wcześniej, przechodzi ją całą.
+**Nikt nie wyjdzie z magazynu, zanim nie zobaczy śladów.** Dlaczego: kto po poprawieniu kabla od razu biegnie do schodów, ominąłby najważniejszy moment. Przy samym wyjściu wzrok sam wraca na podłogę. Potem można uciec na górę i wrócić później.
+
+**Kamera K1 wisi niżej (3,95 m zamiast 4,4 m) i ma węższy kadr, a znak ma 2,3 m.** Dlaczego: w siatce 2 × 2 była to czerwona plamka, teraz widać gwiazdę. Lalka, która później stanie w holu, przesunęła się przez to o metr na zachód (x 31,4), żeby była w kadrze cała. Jak zmienić: `k1` w `src/content/cameras.js`, `sign.size` w `src/tuning.js`.
+
+**Wrota otwierają się na K2 dopiero, gdy gracz usiądzie przed monitorem.** Dlaczego: przedtem rusza się na nich klamka od środka i ktoś ma szansę to zobaczyć. Tak będzie do części 3.
+
+**Druga próba zapalniczki to sama iskra: słaba, na ułamek sekundy.** Dlaczego: ścianę ma być widać raz, porządnie, przez ok. 2,4 s.
+
+**Zapis w wersji 8.** **Stare kasety:** kto miał już otwarte wrota, omija nową część; kto zapisał wcześniej, przechodzi ją całą.
 
 ## 23.12.2026 (v0.13 cz. 1: wejście i sprzęt)
 

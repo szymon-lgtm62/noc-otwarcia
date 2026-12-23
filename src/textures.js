@@ -394,7 +394,7 @@ function buildWallAtlases() {
     g.lineWidth = 1;
     ageWall(g, w, h, r, false);
   });
-  B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a2f1c'); });
+  B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a2f1c'); knob(g, w - 6, h - 1.05 * PX); });
   B.add('delivery', (g, w, h, r) => { // kitchen: steel door on a chain
     WALL_STYLES.tiles(g, w, h, r);
     const y = h - DOOR_PX;

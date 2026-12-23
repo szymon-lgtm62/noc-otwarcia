@@ -51,10 +51,10 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 1 **Miejsce i szef** (23.12.2026)**:** biuro, P1 „Bomba”, P2 telefon od żony, nowa taśma zaczyna się w biurze, „Pomiń prolog”.
   - [x] cz. 2 **„Zbieraj ekipę”** (23.12.2026)**:** komputer z teczkami, pięć rozmów, trzy osoby z pięciu, czarny ekran, role i kwestie w hotelu według składu.
 - [x] **v0.12 Prolog: ulica i płot** (23.12.2026, tag `v0.12`; P5–P6; opis: `ulica/ULICA-I-PLOT.md`, plan: `ETAP-ULICA.md`). Test na telefonie: Szymon.
-- [ ] **← teraz: v0.13 Akt I** (od wejścia do otwartych wrót; opis i dialogi: `AKT-1.md`), w trzech częściach:
+- [ ] **v0.13 Akt I** (od wejścia do otwartych wrót; opis i dialogi: `AKT-1.md`), w trzech częściach:
   - [x] cz. 1 **Wejście i sprzęt** (23.12.2026, tag `v0.13.1`; rozdz. 0–4)**:** słowa szefa, zatrzaśnięte drzwi, okno, magnetofon i spray, podział zadań, kamery.
-  - [ ] cz. 2 **Niepokój** (rozdz. 5–7)**:** drzwi na K3, piwnica i pusta szafa, śpiew zza wrót.
-  - [ ] cz. 3 **Gazeta, okno, ogień, wrota** (rozdz. 8–9).
+  - [x] cz. 2 **Niepokój** (23.12.2026, tag `v0.13.2`; rozdz. 5–7)**:** drzwi na K3, urządzony magazyn, mokre ślady, pusta szafa, papieros, melodia zza wrót.
+  - [ ] **← teraz:** cz. 3 **Gazeta, okno, ogień, wrota** (rozdz. 8–9).
 - [ ] **v0.14 Akt II: Sala balowa** (sceny 14–16) → koniec pierwszej połowy.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.

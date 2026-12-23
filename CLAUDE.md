@@ -80,6 +80,8 @@ src/
   sights.js        # „podejdź i popatrz”: baza i sala balowa
   hall.js          # wejście (AKT-1.md rozdz. 1–4): kto gdzie stoi, drzwi, torba, magnetofon, malowanie, podział
                    # (dźwięki i melodia dzieci: hallsound.js, znak: signs.js, okno holu: hallwindow.js)
+  cellar.js        # pierwszy strach (AKT-1.md rozdz. 6–7): żarówka, kabel K4, mokre ślady, szafa, papieros, melodia zza wrót
+                   # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
