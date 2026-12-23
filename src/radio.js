@@ -37,16 +37,14 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     queue.splice(queue.indexOf(m), 1);
     current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
-    if (!m.radio) return; // face to face: subtitle only (no recordings yet)
-    flowing = true;
-    audio.radioCrackle(0.35);
-    const cur = current;
+    if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
+    const cur = current, voice = m.radio ? 'walkie' : m.voice || 'face'; // where it comes from (audio.js); face to face without a recording: the subtitle only
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
-      audio.playVoice(base + 'assets/voice/' + m.id + '.mp3').then((len) => {
+      audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
         if (current !== cur) return;
-        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length);
+        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length, voice);
       });
-    else audio.radioVoice(current.length);
+    else audio.radioVoice(current.length, voice);
   }
   function stop() { audio.radioStop(); current = null; }
   function end() {

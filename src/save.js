@@ -63,6 +63,11 @@ const PLAYING = 'noc-otwarcia.playing';
 export const setPlaying = (n) => write(PLAYING, n);
 export const playingSlot = () => { const n = read(PLAYING); return SLOTS.includes(n) && slotInfo(n) ? n : null; };
 
+// Whoever has been through the prologue once may skip it on the next cassettes
+const PROLOGUE = 'noc-otwarcia.prologue';
+export const prologueSeen = () => read(PROLOGUE) === true;
+export const setPrologueSeen = () => write(PROLOGUE, true);
+
 const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1 };
 export function loadSettings() {
   const old = read('noc-otwarcia.brightness'); // v0.2 kept only brightness

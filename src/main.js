@@ -16,9 +16,10 @@ import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createSights } from './sights.js';
 import { createObjectives } from './objectives.js';
+import { createOffice } from './office.js';
 import { createCrew } from './crew.js';
 import { createMonitor } from './monitor.js';
-import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot } from './save.js';
+import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
 import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
@@ -67,22 +68,25 @@ const events = createEvents({
 sights = createSights({ level, camera, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), checkpoint: () => autosave() });
+const office = createOffice({ camera, renderer, audio, warm }); // the prologue: a place of its own (office.js)
+Object.assign(office.labels, PL.office.touch);
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
   onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, toOffice, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
-const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
+const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
+const fresh = { ...hotel, office: {}, scenes: { ...hotel.scenes, current: 'office_fire' } }; // a new tape, or one with nothing usable on it: the prologue
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save() };
+  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save(), office: office.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
@@ -98,7 +102,20 @@ function restore(d) {
   crew.load(d.crew);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
+  office.load(d.office); // last: it takes the camera over. Not on the cassette (all from before v0.11) = in the hotel
   vhs.disturbance.value = 0.6; // the tape settles
+}
+// Into the office at one of its scenes (debug panel), and out of it to the hotel: at the end of the prologue, or a jump. What the scenes
+// of the office have set (flags) goes along; the night starts at its beginning
+function toOffice(id, dark = { office_fire: 0, office_phone: 0.75 }[id] ?? 1) { clearClock(); safeRestore({ ...fresh, office: { dark }, scenes: { ...hotel.scenes, current: id } }); showHint(); }
+function toHotel() {
+  const s = scenes.save(), inOffice = office.on;
+  if (s.done.includes('office_end')) setPrologueSeen();
+  clearClock();
+  safeRestore({ ...hotel, scenes: inOffice ? { ...s, current: null } : hotel.scenes });
+  log('office', 'koniec prologu: hotel');
+  autosave();
+  showHint();
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
 // Never breaks the game: without storage the save stays in memory (save.js), any other error is only logged.
@@ -107,7 +124,7 @@ function autosave() {
   if (game.state !== 'play' && game.state !== 'paused') return false;
   sinceSave = 0;
   try {
-    const d = snapshot(), clock = d.clock % 86400;
+    const d = snapshot(), clock = office.on ? office.clock : d.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
     writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count, ended: !!events.flags.ended });
     log('save', `kaseta ${game.slot}`);
@@ -129,14 +146,14 @@ const showDebug = () => {
   debug.setVisible(true);
 };
 const actions = {
-  radio: () => radio.reach(), hint: () => objectives.hint(), pause: () => pauseGame(),
+  radio: () => !office.on && radio.reach(), hint: () => !office.on && objectives.hint(), pause: () => pauseGame(),
   hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
 game.actions = actions;
 // the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
 function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings,
-  (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor.sitting && code.startsWith('Arrow') : monitor.key(code, down)));
+  (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor.sitting && code.startsWith('Arrow') : monitor.key(code, down)), () => office.on);
 for (const [id, k] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();
 // desktop: losing the mouse (Esc) pauses the game
@@ -164,7 +181,12 @@ function begin() {
   audio.startAmbience();
   game.state = 'play';
   document.getElementById('top').hidden = false;
-  hint.textContent = matchMedia('(pointer: coarse)').matches ? PL.hintTouch : PL.hintDesktop;
+}
+function showHint() { // how to move here, for a few seconds or until the first touch
+  const touch = matchMedia('(pointer: coarse)').matches;
+  hint.textContent = office.on ? (touch ? PL.hintOffice : PL.hintOfficeDesktop) : touch ? PL.hintTouch : PL.hintDesktop;
+  hint.classList.remove('hide');
+  input.forget();
   later(8, () => hint.classList.add('hide'));
 }
 function loadSlot(slot) {
@@ -173,11 +195,12 @@ function loadSlot(slot) {
   clearClock(); // nothing planned before loading may still happen
   begin();
   if (!(d && safeRestore(d))) { safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; a damaged one is not overwritten right away
+  showHint();
 }
 createMenu({
   settings, onSettings: applySettings,
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
-  onNew: (slot) => { game.slot = slot; begin(); autosave(); },
+  onNew: (slot, skip) => { game.slot = slot; begin(); safeRestore(skip ? hotel : fresh); showHint(); autosave(); }, // skip = without the prologue: the crew is then Ewa, Magda, Tomek (PL.crew)
   onLoad: loadSlot,
   resumeSlot: playingSlot(),
 });
@@ -203,6 +226,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   log('webgl', 'kontekst odzyskany');
   if (game.state !== 'lost') return;
   lost.hidden = true;
+  office.relight();
   if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; audio.pause(false); return; }
   game.state = 'play';
   pauseGame(); // the player picks the game back up with "Wznów"
@@ -252,6 +276,15 @@ function update(dt, inp) {
   if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
   clockTick(dt);
   if ((sinceSave += dt) >= T.autosaveEvery) autosave();
+  if (office.on) { // the prologue: of the hotel nothing moves
+    radio.update(dt);
+    scenes.update(dt);
+    office.update(dt, inp);
+    vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
+    audio.update(dt);
+    if (!scenes.busy) toHotel(); // no scene comes any more
+    return;
+  }
   if (monitor.sitting) inp = STILL;
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
@@ -314,8 +347,9 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
-  try { monitor.draw(t); } catch (e) { logError('monitor', e); }
-  if (monitor.sitting) render(monitor.room, t, monitor.view);
+  if (!office.on) try { monitor.draw(t); } catch (e) { logError('monitor', e); }
+  if (office.on) render(office.scene, t);
+  else if (monitor.sitting) render(monitor.room, t, monitor.view);
   else { level.show(player.state); render(scene, t); }
   game.rendered++;
   debug?.frame(dt);

@@ -22,6 +22,7 @@ await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');
 await page.click('#menu button:text-is("▶ GRAJ")');
 await page.waitForFunction(() => window.__game.state === 'play');
+await page.evaluate(() => window.__game.toHotel()); // past the prologue
 const url = (file) => existsSync(file) ? `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${readFileSync(file).toString('base64')}` : null;
 const sheet = [];
 for (const v of todo) {

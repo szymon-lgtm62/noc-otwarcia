@@ -4,9 +4,28 @@ export const PL = {
   // The crew: characters 1–3 from POSTACIE.md. Working names [propozycja, DO-DECYZJI.md nr 31]: change them only here.
   crew: { p1: 'Ewa', p2: 'Magda', p3: 'Tomek' },
   // Who speaks (subtitle "Name: text"): roles in the hotel, fixed 1–2–3 for now (DECYZJE.md): baza = 1, piwnica = 2, pietro = 3
-  get names() { return { ty: 'Ty', boss: 'Szef', baza: this.crew.p1, piwnica: this.crew.p2, pietro: this.crew.p3 }; },
+  get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', radio: 'Radio', baza: this.crew.p1, piwnica: this.crew.p2, pietro: this.crew.p3 }; },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
   scenes: {
+    // The prologue (PROLOG-BIURO.md). Working texts: change them here only, nothing else needs to know
+    office_boss: {
+      bars: 'Widziałeś słupki? Bo ja widziałem. Przegrywamy z powtórką serialu.',
+      bomb: 'Potrzebuję bomby. Czegoś, o czym w poniedziałek będzie gadał cały kraj.',
+      loyal: 'Dam ci coś na poniedziałek.', cold: 'Ludzie robią, co mogą.', silent: '(zaciągnij się i milcz)',
+      tonight: 'Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu.',
+      small: 'Każdy ma jakąś małą.',
+    },
+    office_bomb: {
+      news1: '…dwa tygodnie po tragedii w Hotelu X.',
+      news2: 'W noc sylwestrową, podczas balu karnawałowego, w pożarze sali balowej zginęły dzieci ze szkolnej wycieczki.',
+      news3: 'Policja nadal prowadzi śledztwo. Przyczyna pożaru nie jest…',
+      crew: 'No i masz. Zbieraj ekipę. I zabierasz się za to.',
+      plan: 'Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery i do rana mamy materiał, którego nie ma nikt.',
+      children: 'Tam zginęły dzieci.', when: 'Kiedy?',
+      because: 'Właśnie dlatego.',
+    },
+    office_slam: { today: 'DZISIAJ!' },
+    office_phone: { hand: 'Odbierz', coat: 'Siedzi w kurtce przy drzwiach. Od godziny.', stay: 'Muszę zostać. Tylko dziś.', hangs: '(odkłada słuchawkę)' },
     hear: { q: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
     hear_no: { still: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.' },
@@ -63,6 +82,19 @@ export const PL = {
       again: 'Dalej nic nie słyszysz?',
     },
   },
+  // The office of the prologue: ✋ on the things on the desk, and what is written on them (officemaker.js)
+  office: {
+    touch: { ash: 'Strzepnij popiół', papers: 'Przejrzyj papiery', note: 'Kartka od córki' },
+    note: ['Tato,', 'pamiętasz', 'o piątku?'], // drawn letter by letter: a new letter needs its strokes in STROKES (officemaker.js)
+    month: 'STYCZEŃ 2000', folder: 'TECZKA',
+    chart: { title: 'OGLĄDALNOŚĆ', sub: 'tydzień 2 · dane w %', pen: 'CO TO JEST?!', rows: [['Powtórka serialu', 19.4], ['Teleturniej', 17.8], ['Wiadomości TV.pl', 6.2, true], ['Pogoda', 11.3]] },
+    screen: {
+      plan: 'RAMÓWKA PT 14.01.2000', keys: 'F1 Pomoc   F10 Koniec',
+      rows: [['17:00 Teleturniej', 'ok'], ['18:00 Serial', 'ok'], ['19:00 Reportaż', 'BRAK'], ['19:30 Pogoda', 'ok'], ['20:00 Film', 'ok']],
+      staff: 'PRACOWNICY', duty: 'DYŻUR PIĄTEK', keys2: 'Enter Teczka   F10 Koniec',
+      people: [['EWA', 'montaż'], ['MAGDA', 'asystentka'], ['TOMEK', 'technik'], ['ZBYSZEK', 'operator'], ['PAWEŁ', 'dźwięk']],
+    },
+  },
   lost: 'Obraz zgasł. Gra jest zapisana.\nDotknij, żeby wrócić',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
   signs: { exit: 'WYJŚCIE', police: 'POLICJA' }, // painted on things (textures.js)
@@ -74,7 +106,7 @@ export const PL = {
     dark: 'Zagraj w ciemnym pokoju, w słuchawkach.',
     calibrate: 'Ustaw jasność tak, żeby znak był ledwo widoczny.',
     brightness: 'Jasność',
-    play: 'GRAJ',
+    play: 'GRAJ', skip: 'POMIŃ PROLOG',
     back: 'WRÓĆ',
     load: 'WCZYTAJ KASETĘ',
     cont: (n, clock) => `KONTYNUUJ (KASETA ${n} · ${clock})`,
@@ -158,12 +190,14 @@ export const PL = {
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
   },
   hintTouch: 'Lewy kciuk: chodzenie · Prawy kciuk: rozglądanie',
+  hintOffice: 'Przesuń palcem, żeby się rozejrzeć', hintOfficeDesktop: 'Kliknij, by sterować myszą · E: ręka · 1–3: odpowiedzi · P: pauza',
   hintDesktop: 'Kliknij, by sterować myszą · WASD: ruch · Shift: bieg · E: ręka · 1–3: odpowiedzi · R: radio · H: podpowiedź · P: pauza',
   debug: {
     fog: 'Mgła',
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',

@@ -82,6 +82,26 @@ export const T = {
     crystals: 0.03,       // …and how loud the whisper of the chandelier is
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
+    office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
+  },
+
+  // The prologue: the office (office.js). Angles in radians
+  office: {
+    clock: [15.75, 16.75], // the hour written on the cassette, from dusk to night
+    eye: 1.2, fov: 48,    // metres; a narrower view than in the hotel: things on the desk look natural close up
+    pitch: -0.27,         // how far down you look at the start
+    limits: { left: 0.88, right: -1.1, up: 0.32, down: -0.8 }, // how far you can look around from the chair
+    bossPitch: -0.245,    // …and the highest when the boss stands by the desk: the picture ends at his collar
+    lookTurn: 0.22,       // how fast a scene turns the view (seconds; about 3× this to arrive)
+    wake: 2.6,            // seconds: the picture comes out of the dark
+    dusk: 0.02, nightfall: 215, // how dark it is at the start (0–1), seconds until it is night
+    streetLamps: [0.34, 0.44, 0.52], // when each street lamp comes on (0 = dusk, 1 = night)
+    blinkEvery: [14, 34], // seconds between two stutters of the fluorescent lamp
+    haze: 0.05,           // how smoky the air is
+    light: { sky: 1.25, tube: 3.4, day: 1.5, lamp: 2.9, crt: 0.8 }, hall: 5,
+    smoke: 190, burnFast: 3.2, // seconds one cigarette lasts; how much faster when nobody smokes it
+    smokeLook: 0.16,      // how well the smoke can be seen
+    ringEvery: 4,         // seconds between two rings of the telephone
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
