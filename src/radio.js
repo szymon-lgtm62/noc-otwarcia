@@ -14,7 +14,7 @@ import { lineFor } from './cast.js';
 // player asked for on the radio (listen again, the reply to an answer).
 // A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
-export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
+export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, handsFull = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
   const base = import.meta.env?.BASE_URL ?? '/';
   let voices = new Set(), queue = [], current = null, last = null, mutedFor = 0, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '';
@@ -80,8 +80,8 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     const o = choiceOpen() ? null : options(), key = o ? ask + o.join('|') : null;
     if (choiceOpen()) shown = null; // a scene's choice owns the buttons: leave them alone
     else if (key !== shown) { if (key || shown) hud.choices(o, ask === 'replies'); shown = key; }
-    const calling = !held && air(next()) && mutedFor <= 0, now = `${held}${calling}${!!current?.radio}`;
-    if (now !== look) { look = now; hud.walkie(held, calling, !!current?.radio); }
+    const calling = !held && air(next()) && mutedFor <= 0, up = held && !handsFull(), now = `${up}${calling}${!!current?.radio}`;
+    if (now !== look) { look = now; hud.walkie(up, calling, !!current?.radio); }
   }
 
   const api = {

@@ -104,11 +104,11 @@ function buildFixtures(F, bake) {
 }
 
 // ---------- in front of your eyes: a hand that reaches for the doors; the same hand with a lighter; the cigarette in your mouth ----------
-const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
+export const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
 export const LIGHTER = V(-0.03, 0.15, -0.045); // the top of the lighter in the fist: there the flame stands
-function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
+export function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
+export const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; }; // no light painted on it
 export function buildHands(F) {
-  const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; };
   const open = merge([...hand(F.sheet, { curl: [[0.02, 0.12, 0.08], [-0.04, 0.08, 0.08], [0.02, 0.12, 0.08], [0.1, 0.18, 0.12]], spread: [0.1, 0.01, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.012], dir: [0.6, 0.72, -0.35], bend: [0.15, 0.3] }, tint: SKIN, nails: NAIL }), sleeve(F)]);
   const fist = merge([...hand(F.sheet, { curl: [[0.95, 1.25, 0.7], [1.1, 1.3, 0.75], [1.2, 1.3, 0.8], [1.25, 1.3, 0.8]], spread: [0.04, 0, -0.02, -0.05], thumb: { at: [0.036, 0.042, -0.02], dir: [0.12, 0.82, -0.55], bend: [0.1, 0.35] }, tint: SKIN, nails: NAIL }), sleeve(F),
     box(0.022, 0.1, 0.036, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.07, z: LIGHTER.z }, '#a9aab0'), box(0.0225, 0.003, 0.0365, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.032, z: LIGHTER.z }, '#4a4b50'), box(0.018, 0.022, 0.028, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.012, z: LIGHTER.z - 0.002 }, '#6b6d72'), cyl(0.008, 0.008, 0.014, 8, F.iron, { x: LIGHTER.x, y: LIGHTER.y - 0.003, z: LIGHTER.z + 0.014, rz: PI / 2 }, 2.4)]);

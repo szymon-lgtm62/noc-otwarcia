@@ -395,6 +395,11 @@ function buildWallAtlases() {
     ageWall(g, w, h, r, false);
   });
   B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a2f1c'); knob(g, w - 6, h - 1.05 * PX); });
+  B.add('boiler', (g, w, h, r) => { // the boiler room: sheet iron, two bars across, rust from the floor up
+    doorLeaf(g, w, h, r, '#201d1b'); const y = h - DOOR_PX; g.fillStyle = '#25211e'; g.fillRect(1, y + 2, w - 2, DOOR_PX - 2);
+    for (const k of [0.18, 0.5, 0.82]) { g.fillStyle = '#2b2723'; g.fillRect(2, y + DOOR_PX * k + 5, w - 4, 2); g.fillStyle = '#3a342e'; g.fillRect(2, y + DOOR_PX * k, w - 4, 5); for (let x = 6; x < w; x += 12) { g.fillStyle = '#12100e'; g.fillRect(x, y + DOOR_PX * k + 1, 2, 2); } }
+    blotches(g, w, h, r, 14, '#6b3a1c', 0.4, 12); vgrad(g, w, h - 40, h, '#2a160a', 0, 0.7); g.fillStyle = '#4c463c'; g.fillRect(w - 14, h - 1.08 * PX, 10, 4);
+  });
   B.add('delivery', (g, w, h, r) => { // kitchen: steel door on a chain
     WALL_STYLES.tiles(g, w, h, r);
     const y = h - DOOR_PX;

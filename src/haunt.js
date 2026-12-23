@@ -82,7 +82,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
     // May the gates not change now (level.js asks each step while the flag gates_look differs)? Never while the player sees them. When a doll comes or
     // goes, nobody may see its two places either, and for a second; a camera that would see it gets a moment of noise first.
     gatesWatched(want, look, dt) {
-      const places = dolls.spots(want, look), spots = places.flatMap(body);
+      const places = dolls.spots(want, look), spots = want === 'paper' ? [SPOTS.paper] : places.flatMap(body);
       if (eyes.byPlayer([-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d })))) { hidden.gates = 0; return true; }
       if (!spots.length) return false;
       if (want === 'doll' && crew.list.some((c) => c.visible && c.f === places[0].f && (c.moving || places.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < 1.5)))) { hidden.gates = 0; return true; } // not onto somebody, nor into their way

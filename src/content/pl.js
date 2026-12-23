@@ -146,11 +146,38 @@ export const PL = {
       insist: 'To było za tymi drzwiami.', doubt: 'Może i rury.',
     },
     tape_look: { hand: 'Magnetofon', off: 'Szpulki stoją. Lampka się nie świeci.' },
-    ballroom_open: {
-      open: { tomek: 'Drzwi od sali balowej są otwarte! Przed chwilą były zamknięte!', magda: 'Ej, drzwi od sali balowej są otwarte! Przed chwilą były zamknięte. Patrzyłam na nie!', zbyszek: 'Szefie, drzwi od sali balowej są otwarte. Przed chwilą były zamknięte. Patrzyłem na nie.' },
-      rewind: 'Nikogo z nas tam nie ma. Cofnij nagranie z dwójki, zobacz, kto to był.',
+    // Everybody is afraid (AKT-1.md ch. 8–9)
+    paper_seen: { what: 'Co tam leży? Pod wrotami.' },
+    newspaper: { hand: 'Podnieś', put: 'Odłóż' },
+    paper_call: { all: 'Wszyscy do holu. Natychmiast.', coming: 'Idę. Co się stało?' },
+    whose_joke: {
+      read: '„Najgorętsza noc karnawału”. Pierwszy stycznia.',
+      joke: 'Czyj to głupi żart?',
+      yours_zbyszek: 'Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?', yours_magda: 'Magda, twój magnetofon. Twoja torba. Twoja gazeta?',
+      not_mine: { zbyszek: 'Torba moja. Gazeta nie. Z dzieci nie robię żartów.', magda: 'Torba moja. Gazeta nie. Z dzieci nawet ja nie żartuję.' },
+      you_sign: 'To ty, prawda? Znak na ścianie to też był twój pomysł.', you_plain: 'To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.',
+      not_me: 'Nie ja.',
+      insist: 'Mówiłeś, że to było za tymi drzwiami. A my, że rury.', doubt: 'Sam mówiłeś, że to rury. Rury nie roznoszą gazet.',
+      burning: 'Patrzcie na zdjęcie. Tam już się pali.', who: 'Kto by zrobił zdjęcie w trakcie pożaru?',
+      boss: 'To szef nas wkręca.', nobody: 'Nikt z nas tego nie zrobił.',
+      fax: 'Szef faksu nie umie obsłużyć.', then_who: 'To kto?',
     },
-    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', hinges: 'Stare zawiasy. Jak już są otwarte, to zajrzyj do środka.' },
+    window_out: { out: 'Wychodzę. Oknem.' },
+    boarded_window: {
+      were_not: 'Tu nie było desek.', inside: 'Przybite. Od środka.', stuck: 'Ani drgną.', burnt: 'Osmalone. Jak z pożaru.',
+      blood: 'Na klamce jest krew.',
+      mine: { magda: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', ewa: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', tomek: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałem.' },
+      wired: 'Przez szparę widać siatkę. Dziura jest zadrutowana.', our_hole: 'Przecież tamtędy weszliśmy.',
+      delivery: 'Drzwi dostaw!', chain: 'Łańcuch. Od środka.',
+    },
+    embers: { hear: 'Słyszycie? Coś się pali.', below: 'Z dołu. Z piwnicy.', cams: 'Wracam do kamer. Ale nie w pojedynkę.', with_you: 'Idę z tobą. Tam na dół drugi raz nie schodzę.', behind: 'Idę za tobą.' },
+    child_hands: { nothing: '…Mówiłeś, że nic tu nie ma.' },
+    boiler_open: { hand: 'Otwórz' },
+    cold_furnace: { cold: 'Zimny jak lód.' },
+    ballroom_open: {
+      open: 'Drzwi od sali balowej są otwarte.', nobody: 'Nikt ich nie otwierał.', rewind: 'Cofnij dwójkę. Zobacz.',
+    },
+    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.', exit: 'Sala ma z tyłu wyjście ewakuacyjne.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
@@ -219,6 +246,7 @@ export const PL = {
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
+  newspaper: { head: 'Najgorętsza noc karnawału', date: '1 stycznia 2000', caption: 'Dzieci bawiły się do samego końca.' }, // the front page (fearmaker.js)
   ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Obejrzane miejsca: ${s}`, menu: '⏏ MENU' },
   // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
@@ -242,6 +270,13 @@ export const PL = {
     go_up: { text: 'Wróć na górę', hint: 'Wyjdź z magazynu na klatkę służbową i wejdź po schodach do holu.' },
     song: { text: 'Sprawdź, skąd ta melodia', hint: 'Słychać ją w holu, od strony wielkich wrót. Podejdź do nich.' },
     back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
+    paper: { text: 'Zobacz, co leży pod wrotami', hint: 'Wyjdź z pokoju za recepcją do holu i podejdź do wielkich wrót. Stań nad gazetą i stuknij ✋.' },
+    crew: { text: 'Poczekaj na ekipę', hint: 'Ekipa idzie do holu, pod wielkie wrota.' },
+    window2: { text: 'Idź z ekipą do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa już tam idzie.' },
+    fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
+    furnace: { text: 'Zajrzyj do kotłowni', hint: 'Drzwi są otwarte. Podejdź do pieca.' },
+    back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
+    ballroom: { text: 'Idź do sali balowej', hint: 'Wielkie wrota są w holu, między schodami. Wyjście ewakuacyjne jest na końcu sali, za sceną.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
@@ -282,7 +317,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew' }, crew: 'Skład', hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',
@@ -297,7 +332,7 @@ export const PL = {
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
     dollHead: 'Lalka: głowa', dollBalloon: 'Lalka: balon', dollHall: 'Lalka: do holu', dollBoard: 'Lalka: deska',
     gatesLook: (look) => `Wygląd wrót: ${look}`,
-    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101' },
+    doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101', boiler: 'Kotłownia' },
     monitor: 'Monitor', attic: 'K2 na strych', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,
   },
 };

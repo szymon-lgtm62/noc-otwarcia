@@ -75,6 +75,32 @@ const SHOTS = [
   ['58-tape', 'song', [{ walk: 1.2 }, { at: [31.5, 21.8, 0, 0] }, { until: 'ladzie' }, { at: [37.2, 35.6, -1.75, -0.42] }, 0.6]],
   ['59-k1', 'k3', [{ sit: -1 }, 2]],
   ['59a-k1-one', 'k3', [{ sit: 0 }, 1.5]],
+  // ch. 8: the newspaper, whose joke it is, the window
+  ['60-k2-paper', 'paper', [{ walk: 1 }, { at: [45, 38.9, Math.PI, -0.3] }, { sit: 1 }, { until: 'Pod wrotami' }, 0.6]],
+  ['60a-k2-grid', 'paper', [{ walk: 1 }, { at: [45, 38.9, Math.PI, -0.3] }, { sit: -1 }, 1.5]],
+  ['61-paper-floor', 'paper', [{ at: [45, 38.9, Math.PI, -0.3] }, 3, { at: [31.6, 24.6, 0, -0.25] }, 1]],
+  ['62-page', 'paper', [{ at: [45, 38.9, Math.PI, -0.3] }, 3, { at: [31.7, 22, 0, -0.5] }, { until: 'Pod wrotami' }, 7, { hand: true }, 3.5]],
+  ['62a-page-side', 'paper', [{ at: [45, 38.9, Math.PI, -0.3] }, 3, { at: [31.7, 22, 0, -0.5] }, { until: 'Pod wrotami' }, 7, { hand: true }, 0.35]],
+  ['63-coming', 'joke', [{ at: [31.9, 22, Math.PI - 0.6, 0] }, 14]],
+  ['64-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'głupi żart' }, 1.2]],
+  ['64z-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'Torba' }, 1.4], { crew: Z }],
+  ['65-who', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'w trakcie' }, 1.2]],
+  ['66-choice', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { ask: 'whose_joke' }, 0.4]],
+  ['67-boards', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'Tu nie było' }, 0.8]],
+  ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 3.5]],
+  ['69-blood', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { until: 'krew' }, { at: [31.4, 39.7, Math.PI, -0.32] }, 0.8]],
+  ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [25.25, 35.7, 3.14, 0.02] }, 0.6], { entry: 'B' }],
+  ['69c-chain', 'window', [{ at: [26.8, 33.2, 2.75, 0.03] }, { until: 'cuch' }, 0.6], { entry: 'C' }],
+  // ch. 9: the embers, the cold furnace, the gates
+  ['70-strip-far', 'boiler', [{ at: [12.6, 32.6, 1.3, -0.12, 0] }, 1.5]],
+  ['71-strip', 'boiler', [{ at: [8, 32.2, 3.0, -0.25, 0] }, 1.2]],
+  ['72-marks', 'fire', [{ until: 'za tob' }, { at: [15.6, 32.9, 1.5, 0, 0] }, 14, { at: [13.2, 32.9, 1.5, 0, 0] }, { walk: 2.6 }, { at: [9.6, 31.8, -1.45, -0.12, 0] }, { scene: 'child_hands' }, 2.8], { told: false }],
+  ['73-door', 'boiler', [{ at: [7.5, 33.6, Math.PI, -0.05, 0] }, 1]],
+  ['74-dark', 'boiler', [{ at: [7.5, 33.6, Math.PI, -0.05, 0] }, 1, { hand: true }, 1.4]],
+  ['75-furnace', 'boiler', [{ at: [7.5, 33.6, Math.PI, 0, 0] }, 1, { hand: true }, 2.8, { at: [7.4, 37, Math.PI, -0.35, 0] }, 1.6]],
+  ['75a-crown', 'boiler', [{ at: [7.5, 33.6, Math.PI, 0, 0] }, 1, { hand: true }, 2.8, { at: [7.5, 37.5, Math.PI, -0.75, 0] }, 1.6]],
+  ['76-gates-k2', 'gates', [{ at: [45, 38.9, Math.PI, -0.3] }, { until: 'otwarte' }, 3, { sit: 1 }, 1]],
+  ['77-gates-hall', 'gates', [{ at: [45, 38.9, Math.PI, -0.3] }, { until: 'otwarte' }, 3, { at: [31.5, 30, 0, 0] }, 1]],
 ];
 const server = await preview({ preview: { port: 4178 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -96,7 +122,7 @@ while (todo.length) {
     const G = window.__game;
     G.debugPanel(false); G.pause(true);
     if (G.monitor.sitting) G.stand();
-    G.toHall(where, o.crew, { cellar: o.cellar }); G.setFlag('window_boarded', undefined);
+    G.toHall(where, o.crew, { cellar: o.cellar, entry: o.entry, told_prints: o.told }); 
     const wait = (ok, max = 60) => { for (let i = 0; i < max * 10 && !ok(); i++) G.tick(0.1); return ok(); };
     let bad = '';
     const need = (ok, what) => { if (!ok) bad += ` !! ${what}`; };
