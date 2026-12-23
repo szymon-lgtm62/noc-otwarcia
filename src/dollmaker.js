@@ -12,7 +12,7 @@ const SIZE = { thigh: 0.25, shin: 0.25, upper: 0.23, fore: 0.225, hand: 0.1, tor
 let r = Math.random, sewn = 0; // r: seeded for each doll; sewn: buttons so far, each gets a number (dolls.js makes them grow with the distance)
 
 // A net of points P[row][column] → geometry; shade(row, column) = brightness; closed = the last column lies on the first
-function net(P, cell, tint, { uv = (u, v) => [u, v], shade = () => 1, closed = false, flip = false } = {}) {
+export function net(P, cell, tint, { uv = (u, v) => [u, v], shade = () => 1, closed = false, flip = false } = {}) {
   const rows = P.length, cols = P[0].length, pos = [], uvs = [], col = [], index = [], c = new THREE.Color(tint);
   P.forEach((row, i) => row.forEach((p, k) => {
     const [u, v] = uv(k / (cols - 1), i / (rows - 1), i), s = shade(i, k);
@@ -33,7 +33,7 @@ function net(P, cell, tint, { uv = (u, v) => [u, v], shade = () => 1, closed = f
 
 // A tube through rings [centre, rx, rz = rx, twist]. n = corners, from / arc = the part of the circle (in turns: 0.25 = back, 0.75 = front, 0 = its right),
 // caps [start, end], lump = how uneven, ragged = how torn the last ring is (m; it is burnt too), wave = a floppy brim, shade = brightness of each ring
-function tube(rings, cell, tint, { n = 7, from = 0, arc = 1, caps = [1, 1], lump = 0.07, ragged = 0, wave = 0, shade = [], burn = ragged ? 0.12 : 1, turns = 1 } = {}) {
+export function tube(rings, cell, tint, { n = 7, from = 0, arc = 1, caps = [1, 1], lump = 0.07, ragged = 0, wave = 0, shade = [], burn = ragged ? 0.12 : 1, turns = 1 } = {}) {
   let list = rings.map(([p, a, b = a, w = 0], i) => ({ p: vec(p).clone(), a, b, w, s: shade[i] ?? 1 }));
   const dir = (i) => { const d = list[Math.min(i + 1, list.length - 1)].p.clone().sub(list[Math.max(i - 1, 0)].p); return d.lengthSq() < 1e-10 ? V(0, 1, 0) : d.normalize(); };
   if (burn < 1) list[list.length - 1].s *= burn;
@@ -61,7 +61,7 @@ function tube(rings, cell, tint, { n = 7, from = 0, arc = 1, caps = [1, 1], lump
 const strip = (points, side, cell, tint, shade) => { const S = vec(side); return net(points.map(([p, w]) => [-1, 0, 1].map((k) => vec(p).clone().addScaledVector(S, k * w))), cell, tint, { shade: shade && ((i) => shade[i] ?? 1) }); };
 
 // Two bones from a to a point as near to `to` as they reach, the joint pushed towards `hint`
-function bend(a, to, l1, l2, hint) {
+export function bend(a, to, l1, l2, hint) {
   const d = to.clone().sub(a), len = Math.min(Math.max(d.length(), Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.003);
   d.normalize();
   const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), side = vec(hint).clone().addScaledVector(d, -vec(hint).dot(d));

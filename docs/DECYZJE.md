@@ -2,6 +2,48 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.11 cz. 2: „Zbieraj ekipę”)
+
+**Następny etap to ulica i płot (v0.12); Akt I to teraz v0.13, Akt II v0.14** [ustalone przez Szymona]. Starsze dokumenty etapów mają dawne numery. Jak cofnąć: kolejność w `ROADMAP.md` i `PLAN-PRZEBUDOWY.md`.
+
+**Role w hotelu według `PROLOG-BIURO.md`: Zbyszek przejmuje rolę osoby, której nie ma** [propozycja z pliku, włączona poleceniem Szymona]. Bez trzech wybranych osób (pominięty prolog, stara kaseta) jadą Ewa, Magda i Tomek. Jak cofnąć: `role` w `src/content/people.js`.
+
+**Zbyszek mówi te same informacje własnymi słowami; są dwa teksty obok siebie w `pl.js`** [propozycja, teksty robocze]. Dlaczego: żarty Magdy i lęk Tomka w jego ustach brzmiały obco, a „miałam” byłoby błędem. Dostał też jedną własną kwestię w ciszy (emerytura). Jak cofnąć: usunąć `zbyszek:` i zostawić jeden tekst dla wszystkich.
+
+**Komputer przybliża się jak monitor w bazie, ale jest zrobiony z przycisków strony.** Dlaczego: ostre litery i duże przyciski na małym telefonie. Jak cofnąć: nie ma potrzeby.
+
+**Ewa ma w teczce wypisane wszystkie 11 spóźnień z datami** [propozycja]. Dlaczego: jedenaście razy słowo „dziecko” mówi więcej niż liczba. Jak cofnąć: `facts` w `PL.office.files.ewa`.
+
+**Dopisek w teczce Magdy jest długopisem, w teczce Ewy ołówkiem i inną ręką** [propozycja]. Dlaczego: ołówek ma się nie zgadzać z resztą, ale nikt o nim nie mówi.
+
+**Kartka od córki leży na klawiaturze, nie na podłodze** [propozycja]. `PROLOG-BIURO.md` mówi w P1 „na klawiaturę”, a na końcu P3 „na podłodze”. Z fotela podłogi nie widać. Podnieś albo zostaw to zwykły wybór, żeby nikt nie czekał w niepewności. Jak zmienić: `office_note` w `src/content/scenes.js`.
+
+**Nowak zapala drugiego papierosa przed listą.** Dlaczego: pierwszy wypala się przy szefie, a na końcu ma co zgasić.
+
+**Czarny ekran trwa ok. 14 s i nie da się go przewinąć.** Kto widział prolog, ma „Pomiń prolog”. Jak stroić: `wait: 15.8` w `office_end`.
+
+**Modele .glb i zdjęcia: tylko puste pola `model` i `photo` w `people.js`, bez wczytywania** (polecenie Szymona).
+
+## 23.12.2026 (v0.11 cz. 1: biuro)
+
+**Nowy prolog w biurze zastępuje „zdementować plotki”** [ustalone przez Szymona, `PROLOG-BIURO.md`]. Dalsze etapy przesunięte o jeden.
+
+**Biuro to osobne małe miejsce, budowane przy wejściu i zwalniane przy wyjściu** [ustalone]. Hotel się wtedy nie rysuje i nic w nim nie działa. Jak cofnąć: `toOffice` w `src/main.js` zamienić na `toHotel`.
+
+**Lampka na biurku rzuca prawdziwy cień, policzony raz, a nie w każdej klatce.** Wyjątek od zasady „bez cieni”. Dlaczego: bez niego rzeczy na biurku wyglądały jak naklejone. Cień jest liczony ponownie tylko wtedy, gdy coś dużego zmieni miejsce. Jak cofnąć: `castShadow` przy lampce w `src/office.js`.
+
+**Głowa szefa to tylko czarna sylwetka, a przy biurku nie da się podnieść wzroku tak wysoko, żeby ją zobaczyć.** Dlaczego: „nigdy twarz” [ustalone]. Pilnuje tego test. Jak cofnąć: `bossPitch` w `T.office`.
+
+**Gdy dzwoni telefon, widok sam obraca się w jego stronę** [propozycja]. Dlaczego: na telefonie łatwo nie zauważyć, skąd dzwoni. Potem gracz znowu patrzy, gdzie chce. Jak cofnąć: krok `look` w `office_phone` (`src/content/scenes.js`).
+
+**Nieodebrany telefon to też wybór: po ok. 8 dzwonkach milknie i gra idzie dalej** [ustalone w opisie]. Zapamiętane w fladze `wife_call`.
+
+**Wczytanie w środku sceny w biurze zaczyna ją od początku.** Tak samo działają sceny w hotelu. Sceny są krótkie, więc traci się najwyżej kilkadziesiąt sekund.
+
+**„Pomiń prolog” pojawia się pod „Graj” dopiero, gdy ktoś raz doszedł z biura do hotelu.** Pamięta to telefon, nie kaseta. Jak cofnąć: `prologueSeen` w `src/save.js`.
+
+**Po biurze zegar gry skacze na godzinę startu w hotelu, bez ulicy i płotu.** Tymczasowe, do etapu „ulica i płot”.
+
 ## 23.12.2026 (v0.10 cz. 2: zachowanie lalek)
 
 **Lalki zmieniają się tylko poza wzrokiem gracza i włączonych kamer, bez pościgów** [ustalone przez Szymona, `DO-DECYZJI.md` nr 11B]. Szczegóły: `ETAP-LALKI.md` rozdz. 7.

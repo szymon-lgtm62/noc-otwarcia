@@ -1,0 +1,27 @@
+import { PL } from './content/pl.js';
+import { PEOPLE } from './content/people.js';
+
+// Who is who in the hotel (docs/PROLOG-BIURO.md, "Role w hotelu"). Scenes and radio messages speak of roles (baza, piwnica, pietro); which
+// person that is depends on whom the player called in the prologue: flags with_ewa, with_magda, with_tomek, with_zbyszek (three of them).
+// Without three (the prologue skipped, an older cassette) it is Ewa, Magda and Tomek.
+//   who speaks: a role = whoever has it; a person = something only they would say: when they are not there, the line is left out
+//   a text: one string for everybody, or { tomek: '…', zbyszek: '…' }, each in their own words
+export const TEAM = 3;
+const OWNERS = Object.keys(PEOPLE).filter((id) => PEOPLE[id].role);
+export const ROLES = OWNERS.map((id) => PEOPLE[id].role);
+
+export const team = (flags) => Object.keys(PEOPLE).filter((id) => flags[`with_${id}`]);
+export function cast(flags) { // role → person
+  const t = team(flags), full = t.length === TEAM, spare = t.find((id) => !PEOPLE[id].role);
+  return Object.fromEntries(OWNERS.map((id) => [PEOPLE[id].role, !full || t.includes(id) ? id : spare]));
+}
+// One line for this crew: { who, text, id } or null when nobody here would say it. id = the name of its recording: another one when
+// somebody else than the usual person of the role speaks
+export function lineFor(flags, name, text, id) {
+  const crew = cast(flags), who = crew[name] || name;
+  if (PEOPLE[who] && !Object.values(crew).includes(who)) return null;
+  const words = typeof text === 'object' ? text[who] : text;
+  return words ? { who, text: words, id: crew[name] && PEOPLE[who].role !== name ? `${id}_${who}` : id } : null;
+}
+// Names in tasks and hints: {pietro} → Tomek, {pietro kogo} → Tomka, {pietro kim} → z Tomkiem (the forms: PL.crew)
+export const named = (text, flags) => text?.replace(/\{(\w+)(?: (\w+))?\}/g, (_, role, form = 'kto') => PL.crew[cast(flags)[role]][form]);

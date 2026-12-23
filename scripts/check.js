@@ -13,31 +13,38 @@ import { CAMS, CLIPS } from '../src/content/cameras.js';
 import * as THREE from 'three';
 import { createLimiter } from '../src/clock.js';
 import { createPlayer } from '../src/player.js';
+import { PEOPLE } from '../src/content/people.js';
+import { STROKES } from '../src/handwriting.js';
+import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
+
+// the four crews that can come out of the prologue
+const CREWS = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek']];
+const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, true]));
 
 // ---------- A2: scene data (no browser): every link, text and spot exists ----------
 {
   const ids = SCENES.map((x) => x.id), bad = [];
   const txt = (id, k) => PL.scenes[id]?.[k] !== undefined || bad.push(`${id}: no text ${k}`);
-  const spot = (id, at) => at === 'player' || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
+  const spot = (id, at) => at === 'player' || id.startsWith('office_') || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
   if (new Set(ids).size !== ids.length) bad.push('duplicate id');
   for (const sc of SCENES) {
     const t = sc.trigger || {};
-    for (const n of [sc.next, t.after].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
+    for (const n of [sc.next, t.after, ...sc.steps.map((st) => st.late)].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
-      if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
+      if (st.say) { txt(sc.id, st.line); ROLES.includes(st.say) || PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
       if (st.sound || st.task) spot(sc.id, st.at);
       if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
       if (st.clip) CLIPS[st.clip] || bad.push(`${sc.id}: no clip ${st.clip}`);
       if (st.wave) spot(sc.id, st.at);
-      for (const r of [st.walk, st.follow, st.stay, st.wave].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
+      for (const r of [st.walk, st.follow, st.stay, st.wave].filter(Boolean)) ROLES.includes(r) || bad.push(`${sc.id}: no crew role ${r}`);
       for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
@@ -54,7 +61,7 @@ import { createPlayer } from '../src/player.js';
 // ---------- v0.7: radio data (no browser): every line has a text and a speaker, answers 2–3 ----------
 {
   const bad = [];
-  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ['baza', 'piwnica', 'pietro'].includes(who) && PL.names[who] || bad.push(`${id}: no speaker ${who}`); };
+  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ROLES.includes(who) || PEOPLE[who] || bad.push(`${id}: no speaker ${who}`); };
   for (const [id, m] of Object.entries(RADIO)) {
     for (const k in m) ['lines', 'important', 'replies'].includes(k) || bad.push(`${id}: unknown field ${k}`);
     if (!m.lines?.length) bad.push(`${id}: no lines`);
@@ -65,6 +72,46 @@ import { createPlayer } from '../src/player.js';
     }
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} radio data: texts, speakers and answers exist (${Object.keys(RADIO).length} messages)${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.11: every line of the hotel with each of the four crews (no browser): somebody says it, and nobody tells another person's life ----------
+{
+  const bad = [], said = {}, hotel = SCENES.filter((s) => !s.id.startsWith('office_'));
+  const LIVES = { magda: /na trzeźwo/i, tomek: /\bmama\b|kuzyn/i, zbyszek: /emerytur|trzydzieści jeden|na otwarciu|nie piłem/i, ewa: /marudz|przedszkol/i };
+  const women = ['ewa', 'magda'], lines = [];
+  for (const s of hotel) for (const st of s.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((o) => o.then || [])])) if (st.say && st.say !== 'ty') lines.push([`${s.id}.${st.line}`, st.say, PL.scenes[s.id][st.line]]);
+  for (const [id, m] of Object.entries(RADIO)) for (const [who, k] of [...m.lines, ...(m.replies || []).flatMap((o) => o.then || [])]) lines.push([`${id}.${k}`, who, PL.radio[id][k]]);
+  for (const team of CREWS) {
+    const f = withCrew(team), c = cast(f), at = team.join('+');
+    if (Object.keys(c).sort().join() !== [...ROLES].sort().join() || [...Object.values(c)].sort().join() !== [...team].sort().join()) bad.push(`${at}: roles ${JSON.stringify(c)}`);
+    for (const [id, who, text] of lines) {
+      const l = lineFor(f, who, text, id);
+      if (!l) { if (ROLES.includes(who) || team.includes(who)) bad.push(`${at}: nobody says ${id}`); continue; }
+      if (typeof l.text !== 'string' || !team.includes(l.who)) bad.push(`${at}: ${id} said by ${l.who}`);
+      if ((women.includes(l.who) ? /łem\b|łbym\b/ : /łam\b|łabym\b/).test(l.text)) bad.push(`${at}: ${l.who} speaks with the wrong ending in ${id}`);
+      for (const p in LIVES) if (p !== l.who && LIVES[p].test(l.text)) bad.push(`${at}: ${l.who} tells the life of ${p} in ${id}`);
+      (said[id] ??= new Set()).add(l.text);
+    }
+    for (const t of Object.values(PL.tasks)) for (const s of [t.text, t.hint]) if (s && /[{}]|undefined/.test(named(s, f))) bad.push(`${at}: task "${named(s, f)}"`);
+    if (/ z z| z Zb| ze [EMT]/.test(named(PL.tasks.meet.text, f) + named(PL.tasks.demo_back.text, f))) bad.push(`${at}: "z" or "ze"`);
+    if (!named(PL.tasks.meet.text, f).includes(PL.crew[c.pietro].kim)) bad.push(`${at}: the task to meet names somebody else`);
+  }
+  for (const f of [{}, { with_ewa: true }, { with_ewa: true, with_zbyszek: true }]) if (Object.values(cast(f)).join() !== CREWS[0].join()) bad.push('without three people it is not Ewa, Magda and Tomek');
+  for (const [id, p] of Object.entries(PEOPLE)) if (!PL.crew[id] || !('photo' in p && 'model' in p && p.height && p.jacket)) bad.push(`${id}: incomplete entry`);
+  if (TEAM !== 3 || lines.length < 40) bad.push(`only ${lines.length} lines checked`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} crews: ${lines.length} hotel lines × 4 crews, everybody speaks for themselves (${Object.values(said).filter((s) => s.size > 1).length} said differently by Zbyszek)${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.11: words for the player only in pl.js (no browser): no Polish letters in a string anywhere else; the diary and the tools of the debug panel may ----------
+{
+  const bad = [], files = readdirSync('src', { recursive: true }).map(String).filter((f) => f.endsWith('.js') && !/(^|[\\/])(pl|debug|log)\.js$/.test(f));
+  for (const f of files) readFileSync('src/' + f, 'utf8').split('\n').forEach((l, i) => {
+    const code = l.replace(/^\s*\/\/.*|\s\/\/ .*$/, '').replace(/\blog(Error)?\([^;]*/g, '');
+    if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
+  });
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} texts: nothing for the player outside pl.js (${files.length} files)${bad.length ? ' — ' + bad.join(', ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -190,6 +237,22 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       quiet();
       return order;
     };
+    // play the office from the scene that goes on to the hotel, in steps of a quarter of a second: calls = who is called, in this order (their files are read first);
+    // answers = { scene id: which answer } (left out: the first; Tomek then stays at home); phone = pick it up when the wife calls; each() after every step. Returns seconds
+    window.__office = ({ calls = ['ewa', 'magda', 'tomek', 'zbyszek'], answers = {}, phone = true, each, max = 900, till = () => false } = {}) => {
+      const G = window.__game, O = G.officeParts(), key = (code) => { for (const type of ['keydown', 'keyup']) dispatchEvent(new KeyboardEvent(type, { code, bubbles: true })); }, ids = ['ewa', 'magda', 'tomek', 'zbyszek', 'pawel'];
+      let t = 0;
+      for (; t < max && G.office && !till(); t += 0.25) {
+        G.tick(0.25); each?.();
+        if (!G.office || till()) break;
+        const f = G.sceneFlags, page = G.computer;
+        if (page === 'list') { const id = calls.find((c) => !f['with_' + c] && !f['no_' + c]); if (id) key('Digit' + (ids.indexOf(id) + 1)); }
+        else if (ids.includes(page)) { G.tick(0.6); key('Enter'); }
+        else if (G.choice) G.choose(answers[G.scene] ?? 0);
+        else if ((G.scene === 'office_phone' && phone) || (['office_crew', 'office_list'].includes(G.scene) && !page)) { const at = G.scene === 'office_phone' ? 'phone' : 'monitor'; if (!G.office.lean) { O.lookAt(O.spots[at], 0.5); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } }
+      }
+      return t;
+    };
     // answer and listen like a player: for each()
     window.__talk = (answer = 0) => { const G = window.__game; if (G.choice) G.choose(Math.min(answer, G.choice.length - 1)); if (G.radio.state === 'signal') G.pickUp(); else if (G.radio.ask === 'after') G.action('choose1'); else if (G.radio.ask === 'replies') G.action('choose1'); else if (G.radio.held && !G.radio.busy && !G.radio.ask) G.reach(); };
   });
@@ -211,7 +274,7 @@ const frames = (page, n = 3) => page.evaluate((n) => new Promise((done) => {
 const yawTo = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));
 
 async function shot(page, file, x, z, tx, tz, pitch = 0, f = 1) {
-  await page.evaluate(([x, z, yaw, pitch, f]) => window.__game.teleport(x, z, yaw, pitch, f), [x, z, yawTo(x, z, tx, tz), pitch, f]);
+  if (x !== undefined) await page.evaluate(([x, z, yaw, pitch, f]) => window.__game.teleport(x, z, yaw, pitch, f), [x, z, yawTo(x, z, tx, tz), pitch, f]); // left out: as it is now (the office)
   await frames(page);
   const s = await page.evaluate(() => window.__game.stats());
   maxCalls = Math.max(maxCalls, s.calls);
@@ -220,7 +283,8 @@ async function shot(page, file, x, z, tx, tz, pitch = 0, f = 1) {
 }
 
 // Start screen: tap "Nowa taśma", then "Graj" (real taps/clicks, so audio unlock is tested too)
-async function startGame(page, mobile, shots) {
+// A new tape begins in the office of the prologue: every suite but "office" goes straight on to the hotel
+async function startGame(page, mobile, shots, prologue) {
   const press = (text) => (mobile ? page.tap(`#menu button:text-is("${text}")`) : page.click(`#menu button:text-is("${text}")`));
   if (shots) await page.screenshot({ path: 'screenshots/phone-00a-menu.png', animations: 'disabled' });
   await press('▶ NOWA TAŚMA');
@@ -229,6 +293,7 @@ async function startGame(page, mobile, shots) {
   if (shots) await page.screenshot({ path: 'screenshots/phone-00b-calibration.png', animations: 'disabled' });
   await press('▶ GRAJ');
   await page.waitForFunction(() => window.__game.state === 'play');
+  if (!prologue) await page.evaluate(() => window.__game.toHotel());
   await frames(page);
 }
 
@@ -238,6 +303,256 @@ const suites = [], suite = (name, fn) => suites.push({ name, fn });
 const nightUnderWay = (page) => page.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); G.tick(1.5, { moveY: 1 }); G.tick(40); G.drain(); }); // the entrance scene is over; the test steps the game itself
 // the end of a suite: nothing in the console, the page closes (it would keep drawing)
 const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console errors${p.errors.length ? '\n       ' + p.errors.join('\n       ') : ''}`); await p.context().close(); };
+
+// ---------- v0.11: the prologue in the office (own night) ----------
+suite('office', async () => {
+  const o = await open('phone-office', 844, 390, true);
+  const skipAtFirst = await o.evaluate(() => !!document.querySelector('[data-go="skip"]'));
+  ok(!skipAtFirst, 'the prologue cannot be skipped before it has been played once');
+  await startGame(o, true, false, true);
+  const begin = await o.evaluate(() => {
+    const G = window.__game, O = G.officeParts(), bad = [];
+    G.debugPanel(false); G.pause(true);
+    // the data: every spot, thing that happens and voice exists
+    for (const sc of G.scenes.filter((s) => s.id.startsWith('office_'))) for (const st of sc.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((c) => c.then || [])])) {
+      for (const at of [st.look, st.hand].filter(Boolean)) O.spots[at] || bad.push(sc.id + ': spot ' + at);
+      if (st.act && !O.acts[st.act]) bad.push(sc.id + ': act ' + st.act);
+      if (st.voice && !['set', 'phone', 'wall'].includes(st.voice)) bad.push(sc.id + ': voice ' + st.voice);
+    }
+    const p0 = G.pos(), first = { on: !!G.office, scene: G.scene, black: G.office.black };
+    const canvas = document.querySelector('canvas'), touch = (type) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', clientX: 200, clientY: 200, bubbles: true }));
+    touch('pointerdown'); const joy = getComputedStyle(document.getElementById('joy')).display; touch('pointerup');
+    G.tick(14, { moveY: 1, run: true });
+    const p1 = G.pos(), turn = (input) => { G.tick(4, input); return { ...G.office }; }, L = turn({ lookX: -0.1 }), R = turn({ lookX: 0.1 }), U = turn({ lookY: -0.1 }), D = turn({ lookY: 0.1 });
+    return { bad, first, joy, still: p0.x === p1.x && p0.z === p1.z, black: G.office.black, scene: G.scene, looks: [L.yaw, R.yaw, U.pitch, D.pitch], radio: getComputedStyle(document.getElementById('btn-radio')).display, crew: G.crew.some((c) => c.visible), night: G.clock };
+  });
+  ok(!begin.bad.length, `office: every spot, act and voice of its scenes exists ${begin.bad.join('; ')}`);
+  ok(begin.first.on && begin.first.scene === 'office_fire' && begin.first.black && !begin.black && begin.scene === 'office_calm', `a new tape starts in the office: in the dark, then the picture comes (${JSON.stringify(begin.first)})`);
+  ok(begin.still && begin.joy === 'none' && begin.radio === 'none' && !begin.crew, 'office: no walking, no joystick, no walkie-talkie, no crew');
+  ok(begin.looks.every((v, i) => Math.abs(v - [T.office.limits.left, T.office.limits.right, T.office.limits.up, T.office.limits.down][i]) < 0.01), `office: looking around has its limits (${begin.looks.map((v) => v.toFixed(2))})`);
+  await shot(o, 'phone-office-1-desk');
+  // ✋ on the desk: whatever is in the middle of the view
+  const things = await o.evaluate(() => {
+    const G = window.__game, O = G.officeParts(), got = [], out = {};
+    G.toOffice('office_calm', 0.2); G.tick(1); O.onTouch = (n) => got.push(n);
+    for (const at of ['ash', 'chart', 'note']) { O.lookAt(O.spots[at], 1.5); G.tick(1.6); out[at] = document.getElementById('choices').textContent; G.action('hand'); G.tick(at === 'ash' ? 3 : 10); }
+    O.onTouch = null;
+    return { got, out, scene: G.scene };
+  });
+  ok(things.got.join() === 'ash,papers,note', `office: ash, papers and the note can be touched (${JSON.stringify(things)})`);
+  // the whole prologue, three ways
+  for (const [a, b, phone, want] of [[0, 0, true, 'loyal,true,answered'], [1, 1, false, 'cold,false,ignored'], [2, 0, true, 'silent,true,answered']]) {
+    const r = await o.evaluate(([a, b, phone]) => {
+      const G = window.__game, seen = new Set(), heads = []; let t = 0, choices = 0, looks = 0;
+      const O = G.officeParts(); G.toOffice('office_fire', 0);
+      for (; t < 420 && G.office && G.scene !== 'office_crew'; t += 0.25) {
+        G.tick(0.25, { lookY: -0.02, lookX: Math.sin(t * 1.3) * 0.06 }); // looks around all the time, up as far as it goes
+        if (G.scene) seen.add(G.scene);
+        if (G.office?.near > 0.99 && G.office.boss && G.scene !== 'office_slam') { looks++; if (O.headPoints().some((q) => G.inFrame(q))) heads.push(+t.toFixed(1) + ' ' + G.scene); }
+        if (G.choice) G.choose(choices++ ? b : a);
+        if (phone && G.scene === 'office_phone' && !G.office?.lean) { O.lookAt(O.spots.phone, 0.5); G.action('hand'); }
+      }
+      t += window.__office({ calls: ['tomek', 'zbyszek', 'magda', 'ewa'] });
+      const f = G.sceneFlags;
+      return { flags: [f.boss, f.asked_children, f.wife_call].join(), seconds: Math.round(t), seen: [...seen].join(' '), heads: heads.slice(0, 4), looks, hotel: !G.office && G.zone() , clock: G.clock, seenFlag: localStorage.getItem('noc-otwarcia.prologue'), scene: G.scene };
+    }, [a, b, phone]);
+    ok(r.flags === want && r.hotel && r.seenFlag === 'true' && Math.abs(r.clock - T.night.start * 3600) < 60, `office: ${want} → the hotel at 21:30 after ${r.seconds} s (${r.seen})`);
+    ok(!r.heads.length && r.looks > 60, `office: the head of the boss is never in the picture by the desk (${r.looks} looks) ${r.heads.join(', ')}`);
+  }
+  await noErrors(o);
+});
+suite('office saves', async () => {
+  const o = await open('phone-office-saves', 844, 390, true);
+  await startGame(o, true);
+  await o.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); });
+  // saved in the middle of any scene: loads into the same scene and goes on to the hotel
+  const mid = await o.evaluate(() => {
+    const G = window.__game, out = [];
+    for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
+      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), dark = G.office.dark; G.toHotel(); const away = !G.office;
+      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.dark - dark) < 0.02;
+      window.__office();
+      out.push([id, away && back && !G.office]);
+    }
+    { G.toOffice('office_fire', 0); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')); out.push(['office_before the first frame', s.data.scenes.current === 'office_fire']); } // the app hidden while the office is being built
+    const label = (() => { G.toOffice('office_calm', 0); G.save(2); return JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')).info.clock; })();
+    // a cassette from before v0.11 has no word about an office
+    G.toHotel(); G.teleport(43.5, 34.5); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')), had = s.data.office; delete s.data.office; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(s));
+    G.toOffice('office_calm'); G.forget(); G.load(2); const p = G.pos();
+    return { out, label, old: had === null && !G.office && Math.abs(p.x - 43.5) < 0.1 && G.scene === null };
+  });
+  ok(mid.out.every(([, good]) => good) && mid.out.length >= 16, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
+  ok(mid.old && /^15:4/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the afternoon (${mid.label})`);
+  await noErrors(o);
+});
+suite('office things', async () => {
+  const o = await open('phone-office-things', 844, 390, true);
+  const free = await o.evaluate(() => { const s = window.__game.stats(); return [s.geometries, s.textures]; });
+  await startGame(o, true, false, true);
+  // the phone picked up in the middle of a ring: the receiver rises at once, no trembling over it
+  const lift = await o.evaluate(() => {
+    const G = window.__game, O = G.officeParts(); G.toOffice('office_phone', 0.8); let t = 0;
+    for (; t < 20 && !(G.office.shiver > 0.8); t += 0.05) G.tick(0.05);
+    O.act('pick_up'); G.tick(0.05); G.tick(0.25); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
+  });
+  ok(lift.rung && lift.y > 0.2 && lift.shiver <= 0, `office: the receiver can be picked up in the middle of a ring (${JSON.stringify(lift)})`);
+  // paused, hidden, the picture card lost: the scene waits and goes on
+  await o.evaluate(() => { const G = window.__game; G.toOffice('office_boss', 0.3); G.tick(2); G.pause(true); });
+  const wait0 = await o.evaluate(() => window.__game.office.near); await frames(o, 20);
+  const held = await o.evaluate((n) => { const G = window.__game, same = G.office.near === n; G.pause(false); return same && G.scene === 'office_boss'; }, wait0);
+  await o.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'); window.__lose = g.getExtension('WEBGL_lose_context'); window.__lose.loseContext(); });
+  await o.waitForTimeout(200); await o.evaluate(() => window.__lose.restoreContext()); await o.waitForTimeout(400);
+  await o.tap('#pause [data-go="resume"]').catch(() => {}); await o.evaluate(() => window.__game.pause(false)); await frames(o, 10);
+  const lit = await o.evaluate(() => ({ shadow: window.__game.office.shadow, scene: window.__game.scene }));
+  ok(held && lit.shadow && lit.scene, `office: waits in a pause, survives a lost picture card, the desk lamp casts a shadow (${JSON.stringify({ held, ...lit })})`);
+  // debug panel: the jumps; cost; nothing left behind
+  const names = [...Object.entries(PL.debug.office), [null, PL.debug.hotel]], jumps = [];
+  for (const [id, name] of names) jumps.push(await o.evaluate(([id, name]) => { const G = window.__game; [...document.querySelectorAll('#debug .btns button')].find((b) => b.textContent === name).click(); G.tick(0.1); return id ? G.scene === id && !!G.office : !G.office; }, [id, name]));
+  ok(jumps.every(Boolean), `debug panel: P1, P2, P3 and the hotel (${jumps})`);
+  await o.evaluate(() => { const G = window.__game; G.toOffice('office_bomb', 0.6); G.tick(3); });
+  await shot(o, 'phone-office-2-boss');
+  await o.evaluate(() => { const G = window.__game; G.toOffice('office_phone', 1); G.tick(4); });
+  await shot(o, 'phone-office-3-phone');
+  await frames(o);
+  const left = await o.evaluate(async () => { const G = window.__game, n = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(d)))), m = () => { const s = G.stats(); return [s.geometries, s.textures]; }; G.toHotel(); await n(); const a = m(); G.toOffice('office_calm'); await n(); G.toHotel(); await n(); return { a, b: m(), camera: G.eye().fov, shown: document.body.classList.contains('office') }; });
+  ok(left.a.join() === left.b.join() && left.camera === T.fov && !left.shown, `office: thrown away on leaving, nothing stays in the memory of the picture card (${JSON.stringify(left)}, at the start ${free})`);
+  // a phone without WebGL 2 gets a sentence, not a black page
+  const old = await o.context().newPage(); await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await old.goto(o.url()); await old.waitForTimeout(500); const said = await old.evaluate(() => document.body.innerText); await old.close();
+  ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
+  // the next tape may skip it, once this one has been to its end
+  await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); });
+  const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
+  await n.evaluate(() => window.__game.debugPanel(false));
+  await n.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await n.tap('[data-slot="3"]');
+  await n.screenshot({ path: 'screenshots/phone-office-4-skip.png', animations: 'disabled' });
+  await n.tap('[data-go="skip"]'); await n.waitForFunction(() => window.__game.state === 'play');
+  const sk = await n.evaluate(() => ({ office: window.__game.office, scene: window.__game.scene, slot: !!localStorage.getItem('noc-otwarcia.tape.3') }));
+  ok(!sk.office && !sk.scene && sk.slot, 'the prologue can be skipped once it has been played');
+  ok(!n.errors.length, 'skip: no console errors ' + n.errors);
+  await n.close();
+  await noErrors(o);
+});
+
+// ---------- v0.11: the computer in the office: the list, the files, the buttons on a phone ----------
+suite('computer', async () => {
+  const c = await open('phone-computer', 844, 390, true);
+  await startGame(c, true, false, true);
+  const at = (scene, seconds, flags = {}) => c.evaluate(([scene, seconds, flags]) => { const G = window.__game; G.debugPanel(false); G.pause(true); G.toOffice(scene, 1); for (const k in flags) G.setFlag(k, flags[k]); G.tick(seconds); return { page: G.computer, scene: G.scene, text: document.getElementById('computer').innerText }; }, [scene, seconds, flags]);
+  const tap = async (sel) => { await c.tap(sel); return c.evaluate(() => { const G = window.__game; G.tick(0.6); return { page: G.computer, scene: G.scene, text: document.getElementById('computer').innerText.replace(/\s+/g, ' ') }; }); };
+  // it stands on the desk; ✋ brings it close
+  const far = await at('office_crew', 9);
+  await c.evaluate(() => { const G = window.__game, O = G.officeParts(); O.lookAt(O.spots.monitor, 1); G.tick(1.2); });
+  const label = await c.textContent('#choices'); await c.tap('#choices [data-hand]');
+  const near = await c.evaluate(() => { const G = window.__game; G.tick(1.5); return { page: G.computer, lean: G.office.lean }; });
+  ok(!far.page && label.includes(PL.office.touch.screen) && near.page === 'list' && near.lean, `computer: the monitor blinks, ✋ brings the screen close (${label}, ${JSON.stringify(near)})`);
+  const list = await c.innerText('#computer');
+  ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.duty), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
+  await shot(c, 'phone-office-5-staff');
+  // every file: what is in it, buttons big enough, on every size of phone
+  const sizes = [];
+  for (const [w, h] of [[844, 390], [667, 331], [932, 430], [740, 320], [640, 360], [667, 375], [640, 300]]) {
+    await c.setViewportSize({ width: w, height: h });
+    for (const id of [null, ...Object.keys(PEOPLE)]) {
+      if (id) await tap(`#computer [data-id="${id}"]`);
+      const bad = await c.evaluate(([w, h, pause]) => { // too small, off the screen, under the pause button, words cut off
+        const p = document.getElementById('btn-pause').getBoundingClientRect(), out = [];
+        for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 48 || q.width < 48 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
+        const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
+        for (const li of document.querySelectorAll('#computer .many li')) { const range = document.createRange(); range.selectNodeContents(li); const q = range.getBoundingClientRect(); if (q.height > 26 || q.right > card.getBoundingClientRect().right - 4) out.push('wrapped or cut: ' + li.textContent); }
+        return out;
+      }, [w, h]);
+      if (bad.length) sizes.push(`${w}×${h} ${id || 'list'}: ${bad.join(' | ')}`);
+      if (id) { const text = (await c.innerText('#computer')); for (const f of PL.office.files[id].facts) if (!text.includes(f)) sizes.push(`${id}: no "${f}"`); if ((await c.evaluate(() => document.querySelectorAll('#computer .card > canvas').length)) !== (PL.office.files[id].pencil ? 1 : 0)) sizes.push(id + ': handwriting'); if (id === 'ewa' && w === 844) await shot(c, 'phone-office-6-file'); await tap('#computer .list'); }
+    }
+  }
+  await c.setViewportSize({ width: 844, height: 390 });
+  ok(!sizes.length, `computer: buttons of 48 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
+  const hand = Object.values(PL.office.files).flatMap((f) => [...(f.pencil || '')]).concat(PL.office.note.flatMap((l) => [...l])).filter((ch) => ch !== ' ' && !STROKES[ch]);
+  ok(!hand.length, `handwriting: every letter can be drawn ${hand.join('')}`);
+  // another finger lies on the picture all the time: the buttons work, the head does not turn
+  const two = await c.evaluate(() => {
+    const G = window.__game, canvas = document.querySelector('body > canvas'), ev = (el, type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+    const press = (sel) => { const b = document.querySelector(sel), q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; ev(b, 'pointerdown', 12, x, y); ev(b, 'pointerup', 12, x, y); G.tick(0.6); return G.computer; };
+    ev(canvas, 'pointerdown', 11, 60, 300); ev(canvas, 'pointermove', 11, 90, 320); const yaw = G.office.yaw; G.tick(0.3); const still = Math.abs(G.office.yaw - yaw) < 0.001;
+    const file = press('#computer [data-id="magda"]'), back = press('#computer .list'); G.tick(0.1);
+    const row = document.querySelector('#computer [data-id="pawel"]'), q = row.getBoundingClientRect(); ev(row, 'pointerdown', 12, q.left + 20, q.top + 20); ev(row, 'pointerup', 12, 5, 380); G.tick(0.6); const slipped = G.computer; // lifted somewhere else: nothing
+    ev(canvas, 'pointerup', 11, 90, 320); return { file, back, slipped, still };
+  });
+  ok(two.file === 'magda' && two.back === 'list' && two.slipped === 'list' && two.still, `computer: works with another finger on the screen (${JSON.stringify(two)})`);
+  // a tap that opened a file does not call as well; got up and sat down again; looked at, not called: nothing has changed
+  const quick = await c.evaluate(() => { const G = window.__game; G.tick(0.6); const go = (sel) => { const b = document.querySelector('#computer ' + sel), q = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, clientX: q.left + 9, clientY: q.top + 9, bubbles: true })); }; go('[data-id="ewa"]'); go('.call'); const first = [G.computer, G.scene].join(); return first; });
+  await c.evaluate(() => window.__game.tick(0.6)); await c.tap('#computer .list'); await c.evaluate(() => window.__game.tick(0.6));
+  const up = await tap('#computer .up'), again = await c.evaluate(() => { const G = window.__game, O = G.officeParts(), hidden = document.getElementById('computer').hidden; G.tick(1); O.lookAt(O.spots.monitor, 1); G.tick(1.5); G.action('hand'); G.tick(1); return { hidden, page: G.computer, with: Object.keys(G.sceneFlags).filter((k) => /^(with|no)_/.test(k) && G.sceneFlags[k]) }; });
+  ok(quick === 'ewa,office_list' && !up.page && up.scene === 'office_list' && again.hidden && again.page === 'list' && !again.with.length, `computer: one tap does one thing; "${PL.office.screen.up}" and ✋ again; looking into a file changes nothing (${JSON.stringify({ quick, up: up.page, again })})`);
+  // got up and looking out of the window: after a while the view goes back to the monitor by itself; no ✋ (or E) while two answers wait
+  const lost = await c.evaluate(() => { const G = window.__game, O = G.officeParts(); G.toOffice('office_list', 1); G.tick(2); dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(1.5); O.lookAt(O.spots.window, 1.4); G.tick(2); const away = !document.querySelector('#choices [data-hand]'); let t = 0; for (; t < 40 && !document.querySelector('#choices [data-hand]'); t += 0.5) G.tick(0.5); G.action('hand'); G.tick(1); const page = G.computer; G.toOffice('office_note', 1); G.tick(7); G.tick(0.1); O.lookAt(O.spots.note, 1); G.tick(1.5); return { away, t, page, choice: !!G.choice, hand: G.action('hand') }; });
+  ok(lost.away && lost.t < 25 && lost.page === 'list' && lost.choice && !lost.hand, `computer: nobody gets lost looking out of the window (${JSON.stringify(lost)})`);
+  await c.evaluate(() => { const G = window.__game; G.toOffice('office_list', 1); G.tick(2); });
+  // paused with the screen close: it stays, and "back" pauses; loaded: it opens again
+  const held = await c.evaluate(async () => { const G = window.__game; G.action('pause'); const a = [G.state, G.computer].join(); document.querySelector('#pause [data-go="resume"]').click(); G.save(2); G.load(2); const gone = !G.computer || G.computer === 'soon'; G.tick(1.2); return { a, gone, page: G.computer, state: G.state }; });
+  ok(held.a === 'paused,list' && held.gone && held.page === 'list' && held.state === 'play', `computer: a pause and a loaded cassette (${JSON.stringify(held)})`);
+  // Tomek may say no; Paweł is ill: greyed out, no more calling; the counter
+  const calls = await c.evaluate(() => {
+    const G = window.__game, out = {}, look = () => document.getElementById('computer').innerText.replace(/\s+/g, ' '), off = (id) => !!document.querySelector(`#computer .row.off[data-id="${id}"]`);
+    const back = (calls, answers) => { let first = true; window.__office({ calls, answers, max: 60, till: () => { const f = G.sceneFlags, id = calls[0]; return G.computer === 'list' && (f['with_' + id] || f['no_' + id]); } }); return look(); };
+    out.pawel = back(['pawel']); out.ill = off('pawel') && G.sceneFlags.no_pawel && !G.sceneFlags.with_pawel;
+    out.tomek = back(['tomek'], { office_call_tomek: 0 }); out.let_go = off('tomek') && G.sceneFlags.tomek === 'let_go' && !G.sceneFlags.with_tomek;
+    G.tick(0.6); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })); G.tick(0.6); out.nobody = !document.querySelector('#computer .call') && G.computer === 'tomek'; dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); G.tick(0.3); out.scene = G.scene; dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(0.6);
+    out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child;
+    return out;
+  });
+  ok(calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
+  await shot(c, 'phone-office-7-after-calls');
+  // a cassette saved in the middle of the call with Tomek, after the answer: he is asked again, and the last answer counts
+  const re = await c.evaluate(() => { const G = window.__game; G.toOffice('office_call_tomek', 1); window.__office({ max: 60, answers: { office_call_tomek: 1 }, till: () => G.sceneFlags.with_tomek }); G.save(2); G.load(2); G.tick(0.1); const back = G.scene; window.__office({ max: 60, answers: { office_call_tomek: 0 }, till: () => G.computer === 'list' }); const f = G.sceneFlags; return [back, !!f.with_tomek, !!f.no_tomek, f.tomek].join(); });
+  ok(re === 'office_call_tomek,false,true,let_go', `computer: loaded in the middle of a call, the new answer counts (${re})`);
+  // the whole crew: three names, then the end of the office
+  const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
+  ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
+  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.4); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, hotel: !G.office, note: G.sceneFlags.note, up: document.body.className }; });
+  ok(end.scene === 'office_note' && end.choice?.length === 2 && end.gone === 'gone' && end.lit === 0 && end.dark >= 10 && end.dark <= 15 && end.hotel && end.note === 'taken', `office: the cigarette put out, the note taken, ${end.dark} s of darkness, the hotel (${JSON.stringify(end)})`);
+  await noErrors(c);
+});
+
+// ---------- v0.11: a new tape, the prologue, and all of Act I with each of the four crews ----------
+[
+  { team: CREWS[0], calls: ['tomek', 'ewa', 'magda'], answers: { office_boss: 0, office_call_tomek: 1, office_call_ewa: 0, office_call_magda: 0, office_note: 0 }, phone: true, flags: { boss: 'loyal', wife_call: 'answered', tomek: 'forced', ewa_child: 'your_idea', trust_magda: 'doubt', note: 'taken' } },
+  { team: CREWS[1], calls: ['pawel', 'tomek', 'zbyszek', 'ewa', 'magda'], answers: { office_boss: 1, office_call_tomek: 0, office_call_zbyszek: 0, office_call_ewa: 1, office_call_magda: 1, office_note: 1 }, phone: false, flags: { boss: 'cold', wife_call: 'ignored', tomek: 'let_go', asked_zbyszek: true, ewa_child: 'her_idea', trust_magda: 'trust', note: 'left' } },
+  { team: CREWS[2], calls: ['zbyszek', 'tomek', 'ewa'], answers: { office_boss: 2, office_call_tomek: 1, office_call_zbyszek: 1, office_note: 0 }, phone: true, flags: { boss: 'silent', wife_call: 'answered', tomek: 'forced', asked_zbyszek: false, note: 'taken' } },
+  { team: CREWS[3], calls: ['magda', 'pawel', 'zbyszek', 'tomek'], answers: { office_boss: 0, office_call_tomek: 1, office_note: 1 }, phone: false, flags: { boss: 'loyal', wife_call: 'ignored', tomek: 'forced', asked_zbyszek: true, note: 'left' } },
+].forEach(({ team, calls, answers, phone, flags }) => suite('crew ' + team.join(' '), async () => {
+  const p = await open('phone-crew-' + team.join('-'), 844, 390, true), who = cast(withCrew(team));
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(({ calls, answers, phone }) => {
+    const G = window.__game, office = new Set(), said = new Set(), idle = {}, hear = (set) => { const x = document.querySelector('#subs b')?.textContent.replace(/[📻: ]/gu, ''); if (x) set.add(x); };
+    G.debugPanel(false); G.pause(true);
+    const seconds = window.__office({ calls, answers, phone, each: () => hear(office) }), flags = G.sceneFlags, crew = Object.fromEntries(G.crew.map((c) => [c.role, c.who])), clock = G.clock;
+    G.save(2); G.load(2); const loaded = JSON.stringify(G.sceneFlags) === JSON.stringify(flags) && G.crew.every((c) => crew[c.role] === c.who);
+    G.tick(1.5, { moveY: 1 }); G.tick(20); const each = () => { hear(said); window.__talk(); };
+    const order = window.__tasks(each);
+    let waited = 0; for (; waited < 400 && !G.ended; waited += 0.5) { G.tick(0.5); each(); }
+    return { seconds, flags, crew, clock, loaded, office: [...office], said: [...said], order, ended: G.ended, waited, kept: G.sceneFlags };
+  }, { calls, answers, phone });
+  const named = Object.entries(flags).filter(([k, v]) => r.flags[k] !== v || r.kept[k] !== v).map(([k]) => k + '=' + r.flags[k]);
+  ok(!named.length && r.loaded && JSON.stringify(r.crew) === JSON.stringify(who) && Math.abs(r.clock - T.night.start * 3600) < 60, `crew ${team}: from a new tape to the hotel in ${Math.round(r.seconds)} s of play; the flags of the prologue are in the hotel, also after loading (${JSON.stringify(r.crew)}) ${named}`);
+  const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty].includes(n));
+  ok(!others.length && team.every((id) => r.said.includes(PL.crew[id].kto)), `crew ${team}: in the hotel only they speak (${r.said})`);
+  ok(r.ended && !r.order.some((o) => /: /.test(o)) && r.order.includes('meet') && r.order.includes('look:ballroom'), `crew ${team}: all of Act I can be played to its end (${r.order.length} tasks, ${r.order.slice(-1)})`);
+  // everything of the hotel that is not in Act I: every scene and message by itself, with other answers
+  const all = await p.evaluate((messages) => {
+    const G = window.__game, stuck = [], said = new Set(), hear = () => { const x = document.querySelector('#subs b')?.textContent.replace(/[📻: ]/gu, ''); if (x) said.add(x); };
+    G.toOffice('office_calm'); G.load(2); G.tick(1); G.drain();
+    const run = (id, a) => { let t = 0; for (; t < 240 && (G.scene || G.radio.busy || G.radio.ask); t += 0.25) { G.tick(0.25); hear(); if (G.computer) break; window.__talk(a); const w = G.waits; if (w) for (const k in w) G.setFlag(k, w[k]); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } if (t >= 240) stuck.push(id + '/' + a); };
+    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !s.id.startsWith('office_'))) { G.load(2); G.tick(0.5); G.startScene(id); run(id, a); }
+    for (const a of [0, 1]) for (const id of messages) { G.load(2); G.tick(0.2); G.say(id, true); run(id, a); }
+    return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { G.load(2); return G.say(id, true); }) };
+  }, Object.keys(RADIO));
+  const own = { idle1: 'magda', idle2: 'ewa', idle3: 'tomek', idle4: 'zbyszek' };
+  ok(!all.stuck.length && !all.said.some((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty].includes(n)), `crew ${team}: no scene and no message gets stuck, nobody else speaks (${all.said}) ${all.stuck}`);
+  ok(all.idle.join() === Object.keys(own).filter((k) => team.includes(own[k])).join(), `crew ${team}: their own lives only from themselves (${all.idle})`);
+  await noErrors(p);
+}));
 
 // ---------- v0.8: the hotel in the game: doors by flags, floors, saves, what is drawn (own night) ----------
 suite('hotel', async () => {
@@ -374,15 +689,15 @@ suite('hotel', async () => {
     const G = window.__game, canvas = document.querySelector('canvas'), copy = document.createElement('canvas'), W = (copy.width = canvas.width), H = (copy.height = canvas.height), g = copy.getContext('2d', { willReadFrequently: true });
     G.setFlag('gates', true); G.tick(4); G.teleport(31.5, 19.4, 0, 0, 1);
     const tan = Math.tan((62 * Math.PI) / 360), at = (x, y, z) => { const d = 19.4 - z; return [Math.round(W / 2 + ((x - 31.5) / d / tan) * (H / 2)), Math.round(H / 2 - ((y - 1.6) / d / tan) * (H / 2))]; };
-    const mean = ([x, y], r) => { const p = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data, s = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) s[i % 4] += p[i] / (p.length / 4); return s.map(Math.round); };
+    const mean = ([x, y], r) => { const p = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data, s = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) s[i % 4] += p[i] / (p.length / 4); return s.map((v) => +v.toFixed(1)); }; // tenths: the walls are at 5 of 255
     const best = {};
-    for (let n = 0; n < 12; n++) { // the noise and the rolling band spoil a frame now and then: take the median
+    for (let n = 0; n < 25; n++) { // the noise and the rolling band spoil a frame now and then: take the median
       const last = G.rendered;
       await new Promise((done) => { const t = () => (G.rendered > last ? done() : requestAnimationFrame(t)); requestAnimationFrame(t); });
       g.drawImage(canvas, 0, 0);
       for (const [k, p, r] of [['balloon', at(31.38, 3, 5.35), 1], ['boy', at(31.5, 1.65, 5.3), 1], ['door', at(31.95, 2.2, 5.3), 1], ['doll', at(29.4, 0.62, 15.6), 3], ['wall', at(40, 3, 6), 6]]) (best[k] ??= []).push(mean(p, r));
     }
-    return Object.fromEntries(Object.entries(best).map(([k, l]) => [k, [0, 1, 2].map((c) => l.map((v) => v[c]).sort((a, b) => a - b)[6])]));
+    return Object.fromEntries(Object.entries(best).map(([k, l]) => [k, [0, 1, 2].map((c) => l.map((v) => v[c]).sort((a, b) => a - b)[12])]));
   });
   const lum = ([r, g, b]) => r * 0.3 + g * 0.59 + b * 0.11;
   ok(eye.balloon[0] > 130 && eye.balloon[0] > eye.balloon[1] * 3 && eye.balloon[0] > Math.max(...eye.door) * 2 && lum(eye.boy) > lum(eye.door) * 1.5 && lum(eye.doll) > lum(eye.wall) * 1.5 && lum(eye.wall) < 25, `from the gates: the red balloon and the boy stand out from the green exit, the nearest doll from the dark, the walls stay dark (${JSON.stringify(eye)})`);
@@ -923,11 +1238,12 @@ suite('interruptions', async () => {
     G.teleport(33.5, 30.5, 1);
     localStorage.setItem('noc-otwarcia.tape.1', JSON.stringify({ version: 999, data: {} })); // unreadable
     G.load(1);
-    const p = G.pos();
+    const p = G.pos(), prologue = G.office && G.scene !== 'office_end';
+    G.toHotel(); // the rest of this suite happens there
     G.pause(false);
-    return { x: p.x, z: p.z, start: G.level.start, door: G.doors.front.open && !G.doors.gates.open, state: G.state };
+    return { x: p.x, z: p.z, prologue: !!prologue, start: G.level.start, door: G.doors.front.open && !G.doors.gates.open, state: G.state };
   });
-  ok((await same()) && Math.hypot(rw.x - rw.start.x, rw.z - rw.start.z) < 0.01 && rw.door && rw.state === 'play', `rewinding without a save goes back to the start of the cassette, no reload (${JSON.stringify(rw)})`);
+  ok((await same()) && Math.hypot(rw.x - rw.start.x, rw.z - rw.start.z) < 0.01 && rw.door && rw.prologue && rw.state === 'play', `rewinding without a save goes back to the start of the cassette, no reload (${JSON.stringify(rw)})`);
   // the pause button reacts on lifting the finger on it; "main menu" needs a second tap
   const pz = await ex.evaluate(() => {
     const press = (id, slide) => { // finger down on the button, lifted on it or 200 px away
@@ -2154,7 +2470,7 @@ suite('panel, clock, ending', async () => {
     await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
     const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
     await phone.tap('#debug [data-tab="tools"]');
-    ok(/start: v0\.10 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+    ok(/start: v0\.11 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
     ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
     ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
   }

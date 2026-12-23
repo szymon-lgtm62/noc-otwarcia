@@ -23,7 +23,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 - **{BAZA}**: rozstawia K1, wraca do pokoju z setupem i pilnuje monitorów. Znika ostatnia (scena 27).
 - **{PIWNICA}**: rozstawia K2 i K4. Znika pierwsza (scena 22).
 - **{PIĘTRO}**: rozstawia K3 („sprawdź, czy mnie widać”), w scenie 23 przenosi K2 na strych. Spada ze strychu (scena 24).
-- Domyślny skład: postać 1 = {BAZA} (zostaje z dzieckiem w bazie), postać 2 = {PIWNICA}, postać 3 = {PIĘTRO}. Jak przydzielać role przy innym składzie: `DO-DECYZJI.md`.
+- Domyślny skład: postać 1 = {BAZA} (zostaje z dzieckiem w bazie), postać 2 = {PIWNICA}, postać 3 = {PIĘTRO}. **Zbyszek przejmuje rolę osoby, której nie ma w składzie** [propozycja] (`PROLOG-BIURO.md`).
 - **{LĘKLIWY}** to postać 3, a bez niej najbardziej lękliwa osoba ze składu [ustalone]. **{SCEPTYK}** to ta, która uspokaja i racjonalizuje.
 
 **Zasady dla wszystkich scen [ustalone]:** brak ekwipunku, latarka zawsze świeci, krótkofalówka przy pasku (sięgasz po nią przyciskiem), podczas większości rozmów można chodzić joystickiem, gracz zawsze wie, dokąd iść (zadanie na ekranie + strzałka). Wybór to 2–3 duże przyciski; bez limitu czasu [propozycja], chyba że scena mówi inaczej.
@@ -47,45 +47,42 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 
 ---
 
-# PROLOG (8–10 min) [ustalone: szkielet; szczegóły otwarte]
+# PROLOG (8–10 min) [ustalone: szkielet]
 
-### P1 · Biuro: radio
-`id: office_radio` · [ustalone]
-- **Miejsce:** biuro działu w TV.pl, piątek 14.01.2000, ok. 16:00. Gracz siedzi przy biurku, widok na biurko i ręce.
-- **Wyzwalacz:** nowa taśma (start gry).
-- **Mówią:** radio (inna stacja): [propozycja] wiadomości o roku 2000 („pluskwa milenijna nie spełniła się, banki działają”), potem: „Minęły dwa tygodnie od tragicznego pożaru w Hotelu X…”. Spiker traci zasięg dokładnie wtedy, gdy ma podać liczbę ofiar.
-- **Wybory:** brak. Interakcje: pogłośnij radio, zgaś papierosa, przejrzyj raporty.
-- **Dźwięk:** radio z trzaskami, świetlówka, deszcz ze śniegiem za oknem [propozycja].
-- **Kamery:** brak. Za oknem timelapse zmierzchu.
-- **Strach:** żaden. Normalność (`STRACH.md` zasada 1). Jeden fałszywy szczegół: urwany zasięg.
-- **Dalej:** P2 po ok. 40 s albo po pogłośnieniu radia.
+**P1–P3 (biuro): źródłem prawdy jest `PROLOG-BIURO.md`** (opis Szymona, 23.12.2026): pełny przebieg, dialogi [robocze], miejsce. Tu tylko skrót i miejsce w kodzie. Całe biuro trwa ok. 5 minut. **Nikt w nim nie wspomina o niczym nadprzyrodzonym** [ustalone].
 
-### P2 · Biuro: szef
-`id: office_boss` · [ustalone: rozmowa z wyborami; treść otwarta]
-- **Miejsce:** to samo. Szef wchodzi zza kadru; widać najwyżej cień i dłoń z teczką.
-- **Wyzwalacz:** koniec P1.
-- **Mówią:** szef (głos AI + napisy) przychodzi po zaległy raport, słyszy radio i rzuca pomysł: reportaż z hotelu. Misja: **zdementować plotki**, że w spalonym hotelu „coś jest” [propozycja: mieszkańcy słyszą nocą dziecięcy śpiew].
-- **Wybory [propozycja, 3 decyzje]:**
-  1. „Bierzesz to?” → *„Biorę. Pokażę, że tam nic nie ma”* (szef zadowolony) / *„Wyślij kogoś innego”* (szef naciska, zostaje uraza: `boss = cold`) / *„Za podwyżkę”* (zgoda, ale „bez materiału wylatujesz”: `boss = deal`).
-  2. „Ekipę wybierzesz sam. Trzy osoby, więcej nie zapłacę.” → *„Kogo byś wziął?”* (szef poleca jedną teczkę: podpowiedź do P3) / *„Wybiorę sam”*.
-  3. „Byłem tam kiedyś. Na otwarciu.” (szef mówi to za cicho) → *„Jak było?”* (zbywa: „Złoto. Dużo złota.”, `asked_boss = true`) / milczenie.
-- **Dźwięk:** kroki, drzwi, kaszel szefa, zapalniczka.
-- **Strach:** niepokój tylko w tonie szefa (sekret szefa, `POSTACIE.md`).
-- **Dalej:** P3. Flagi `boss`, `asked_boss` wracają w hotelu i w finale.
+### P1 · Biuro: bomba
+`id: office_fire` → `office_calm` → `office_boss` → `office_bomb` → `office_slam` · [ustalone] · **w grze od v0.11 cz. 1**
+- **Miejsce:** klitka z PRL-u w TV.pl, piątek 14.01.2000, ok. 16:00. Gracz (**Nowak** [robocze]) siedzi przy biurku; widać jego dłoń i biurko, nigdy twarzy.
+- **Wyzwalacz:** nowa taśma (start gry). Czerń, trzask zapalniczki, płomień, wydech.
+- **Chwila spokoju (20–30 s):** strzepnij popiół, przejrzyj papiery, spójrz na kartkę „Tato, pamiętasz o piątku?”. Radio cicho gra.
+- **Mówią:** szef **bez twarzy** (cień na mlecznej szybie, marynarka, dłoń z sygnetem). Chce „bomby” na poniedziałek. Potem radio: dwa tygodnie po tragedii w Hotelu X. Szef pogłaśnia radio: „Zbieraj ekipę”.
+- **Wybór 1:** „Dam ci coś na poniedziałek.” (`boss = loyal`) / „Ludzie robią, co mogą.” (`boss = cold`) / zaciągnij się i milcz (`boss = silent`).
+- **Wybór 2:** „Tam zginęły dzieci.” → „Właśnie dlatego.” (`asked_children`) / „Kiedy?” (szef już wychodzi).
+- **Koniec:** drzwi trzaskają, zza ściany „DZISIAJ!”, kartka spada z monitora na klawiaturę.
+- **Dźwięk:** zapalniczka, świetlówka, radio z szumem, kroki, kaszel, drzwi.
+- **Kamery:** brak. Za oknem mokry śnieg, zmierzch przechodzi w noc, zapalają się latarnie.
+- **Strach:** żaden. Zwyczajnie i duszno (`STRACH.md` zasada 1).
+- **Dalej:** P2.
 
-### P3 · Komputer: wybór ekipy
-`id: crew_pick` · [ustalone]
-- **Miejsce:** monitor CRT na biurku, stary interfejs (szary albo zielony ekran).
-- **Wyzwalacz:** koniec P2 („Teczki masz w komputerze”).
-- **Mówią:** nikt. Teczki: zdjęcie (z daleka albo rozmazane), opis, ludzkie szczegóły. Bez statystyk.
-- **Wybory:** 3 osoby spośród kandydatów (7, a [otwarte] może 5). [propozycja] Na jednej teczce dopisek długopisem „nie bierz jej tam”. Nikt nie wie, kto to napisał.
-- **Dźwięk:** szum komputera, klawiatura, stuk teczki.
+### P2 · Biuro: telefon od żony
+`id: office_phone` (odebrany) albo `office_silence` (nieodebrany) → `office_crew` · [ustalone] · **w grze od v0.11 cz. 1**
+- **Wyzwalacz:** koniec P1. Dzwoni telefon na biurku, ok. 8 dzwonków.
+- **Wybór:** odbierz (`wife_call = answered`: „Siedzi w kurtce przy drzwiach. Od godziny.”) albo pozwól mu dzwonić (`wife_call = ignored`).
+- **Wraca:** gdy w nocy zadzwoni telefon na recepcji (późniejszy etap; na razie tylko flaga).
+- **Dalej:** P3.
+
+### P3 · Biuro: „Zbieraj ekipę”
+`id: office_crew` → `office_list` ⇄ `office_call_<osoba>` → `office_note` → `office_end` · [ustalone] · **w grze od v0.11 cz. 2**
+- **Wyzwalacz:** koniec P2. Za oknem jest już ciemno. Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK**.
+- **Przebieg:** otwierasz teczkę → czytasz → dzwonisz → krótka scenka z wyborem. Trzeba zebrać **trzy** osoby z pięciu: **Ewa, Magda, Tomek, Zbyszek, Paweł** (Paweł jest chory i nie jedzie, Tomka można puścić). Na teczce Ewy dopisek ołówkiem „nie bierz jej tam”.
+- **Ustawia:** skład i role (niżej w `PROLOG-BIURO.md`), `ewa_child`, `trust_magda`, `tomek`, `asked_zbyszek`, `note`.
 - **Strach:** poczucie odpowiedzialności: „to ja ich wybrałem”.
-- **Dalej:** P4. Ustawia `squad` i role (patrz wyżej).
+- **Dalej:** P4.
 
 ### P4 · Czarny ekran
-`id: black` · [ustalone]
-- Sam dźwięk: zapalniczka, kroki na klatce, trzaśnięcie drzwi samochodu, silnik. 10–15 s. **Dalej:** P5.
+`id: office_end` · [ustalone] · **w grze od v0.11 cz. 2**
+- Sam dźwięk: kroki na klatce, drzwi samochodu, silnik. 14 s. **Dalej:** P5. Do czasu ulicy (v0.12): od razu wejście do hotelu.
 
 ### P5 · Szara ulica, marsz z ekipą
 `id: street` · [ustalone]

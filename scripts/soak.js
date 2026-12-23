@@ -37,6 +37,7 @@ await page.waitForFunction(() => window.__game?.ready, null, { timeout: 90000 })
 await page.evaluate(() => window.__game.debugPanel(false));
 for (const sel of ['#menu button:text-is("▶ NOWA TAŚMA")', '[data-slot="1"]', '#menu button:text-is("▶ GRAJ")']) await page.tap(sel);
 await page.waitForFunction(() => window.__game.state === 'play');
+await page.evaluate(() => window.__game.toHotel()); // past the prologue
 // count game time actually played (every game step goes through tick)
 await page.evaluate(() => { const G = window.__game, t = G.tick; window.__played = 0; G.tick = (s, i) => { window.__played += s; return t(s, i); }; });
 

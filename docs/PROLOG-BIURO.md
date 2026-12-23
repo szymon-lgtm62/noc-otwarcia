@@ -114,10 +114,13 @@ Trzy nazwiska na ekranie. Dłoń gasi papierosa. Na podłodze leży kartka „Ta
 
 ---
 
-## Role w hotelu [propozycja]
+**W grze (v0.11 cz. 2):** kartka leży na klawiaturze, bo tam spada w P1; podniesienie albo zostawienie to wybór z dwóch odpowiedzi [propozycja]. Daty i drobne wpisy w teczkach (np. „14.09 dziecko”) są [robocze], w `pl.js`.
+
+## Role w hotelu [propozycja], w grze od v0.11 cz. 2
 
 Hotel używa ról {BAZA}, {PIWNICA}, {PIĘTRO}. Domyślnie: Ewa = BAZA, Magda = PIWNICA, Tomek = PIĘTRO. **Zbyszek przejmuje rolę osoby, której nie ma w składzie.**
 Kwestie osobiste (np. Tomek o matce) mówi tylko ta osoba. Gdy jej nie ma, kwestia przepada, a scena idzie dalej.
+Tę samą kwestię w tej samej roli Zbyszek mówi po swojemu (w `pl.js` dwa teksty obok siebie: `{ tomek: '…', zbyszek: '…' }`) [propozycja].
 Dziecko Ewy w hotelu to osobny, późniejszy etap.
 
 ## Dalej

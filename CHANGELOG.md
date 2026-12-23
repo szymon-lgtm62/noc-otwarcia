@@ -1,5 +1,20 @@
 # Changelog
 
+## [v0.11] 2026-12-23: Prolog: biuro
+- Cz. 1, „miejsce i szef”:
+  - Biuro w TV.pl jako osobne małe miejsce: gracz siedzi przy biurku, pali, rozgląda się w ograniczonym zakresie. Za oknem zmierzch przechodzi w noc.
+  - Scena P1: radio, szef bez twarzy, dwa wybory, „DZISIAJ!”, spadająca kartka od córki. Scena P2: telefon od żony, można nie odebrać.
+  - Dźwięki z kodu: zapalniczka, wydech, świetlówka, kroki, drzwi, telefon, szum radia. Kwestie mają id, więc nagrania głosu wystarczy dołożyć do folderu.
+  - Nowa taśma zaczyna się w biurze. „Pomiń prolog” po pierwszym przejściu. Stare kasety wczytują się w hotelu jak dotąd.
+  - Panel debug: P1, P2, P3, hotel. Nowy zestaw testów „office” i zdjęcia `scripts/office-shots.js`.
+- Cz. 2, „Zbieraj ekipę”:
+  - Komputer na biurku: ✋ przybliża ekran, lista pięciu osób, teczki z rozmazanym zdjęciem, „ZADZWOŃ”, licznik 0/3. Dopisek ołówkiem w teczce Ewy.
+  - Pięć rozmów telefonicznych. Tomek może odmówić, Paweł jest chory, trzy osoby zawsze się znajdą.
+  - Zakończenie: trzy nazwiska, papieros, kartka od córki, ciemność z krokami, drzwiami auta i silnikiem.
+  - Skład w hotelu zależy od wyboru: imię, kurtka i kwestie. Zbyszek zastępuje nieobecną osobę i mówi po swojemu. Kwestie osobiste tylko od właściciela.
+  - Jeden wpis na osobę w `src/content/people.js` (miejsce na modele i zdjęcia).
+  - Testy: cztery składy od nowej taśmy do końca Aktu I, komputer na czterech rozmiarach telefonu, dwa palce naraz.
+
 ## [v0.10] 2026-12-23: Lalki
 - Cz. 1, „wygląd”:
   - 20 lalek szmacianych w różnych nadpalonych strojach zamiast zastępników: nowe ciała, twarze, pozy i miejsca w sali. Głowa każdej obraca się osobno, balon to osobny obiekt.

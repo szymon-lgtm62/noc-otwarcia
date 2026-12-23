@@ -14,17 +14,18 @@ Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 
 ## 2. Kim jest gracz [ustalone]
 
-**Kierownik działu w TV.pl.** Szef zleca mu reportaż. Gracz wybiera 3 osoby z ekipy (bez statystyk), prowadzi je do hotelu i rozstawia z nimi 4 kamery statyczne. Nie nosi kamery w ręku, nie zbiera przedmiotów. Ma latarkę (zawsze zapaloną) i krótkofalówkę przy pasku. Karta psychologiczna: `POSTACIE.md`.
+**Kierownik działu w TV.pl.** **Nowak** [robocze nazwisko], ma żonę i córkę, na nic nie ma czasu. Gracz wybiera 3 osoby z ekipy (bez statystyk), prowadzi je do hotelu i rozstawia z nimi 4 kamery statyczne. Nie nosi kamery w ręku, nie zbiera przedmiotów. Ma latarkę (zawsze zapaloną) i krótkofalówkę przy pasku. Karta psychologiczna: `POSTACIE.md`.
 
-**Misja:** zdementować plotki, że w spalonym hotelu „coś jest” (wcześniejsze życzenie Szymona, `WIZJA.md`). Nikt w ekipie nie wierzy w nic nadprzyrodzonego. Uświadomienie przychodzi dopiero w środku.
+**Misja [ustalone 23.12.2026]:** szef potrzebuje „bomby” na poniedziałek. Policja milczy, nikt nie ma zdjęć ze środka spalonego hotelu, więc ekipa ma wejść, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Nikt nie mówi o duchach ani plotkach i nikt nie wierzy w nic nadprzyrodzonego. Uświadomienie przychodzi dopiero w środku.
 
 ## 3. Przebieg gry w kolejności scen
 
 Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `docs/hotel-projekt-C/plany/`.
 
 ### Prolog (8–10 min)
-- **P1–P2 Biuro TV.pl.** Gracz przy biurku, radio mówi o pożarze. Wchodzi szef (głos AI + napisy), rozmowa z wyborami.
-- **P3 Wybór ekipy** na komputerze: 3 osoby z 7 (albo 5, [otwarte]).
+- **P1 Bomba** (`PROLOG-BIURO.md`). Piątek, 16:00, Nowak pali przy biurku, na monitorze kartka od córki „Tato, pamiętasz o piątku?”. Wchodzi szef bez twarzy i chce sensacji. W radiu wiadomość o Hotelu X. „Zbieraj ekipę.” „Kiedy?” „DZISIAJ!”
+- **P2 Telefon od żony.** Córka siedzi w kurtce przy drzwiach. Odebrać albo nie: wraca w nocy w hotelu.
+- **P3 „Zbieraj ekipę”:** teczki na komputerze i telefony. Trzy osoby z pięciu: Ewa, Magda, Tomek, Zbyszek, Paweł (chory, nie jedzie).
 - **P4 Czarny ekran**, potem **P5 szara ulica** do Hotelu X: rozmowa z ekipą w marszu, z wyborami odpowiedzi, żeby gracz się z nimi utożsamił.
 - **P6 Płot:** przeskoczyć, zrobić dziurę albo wejść bramą dostaw. Wybór wraca później.
 

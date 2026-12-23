@@ -3,6 +3,7 @@ import { PL } from './content/pl.js';
 import { SPOTS } from './content/scenes.js';
 import { SOUNDS } from './scenes.js';
 import { RUNS } from './legend.js';
+import { named } from './cast.js';
 
 // What to do now and where (GDD 6.5; the player always knows where to go):
 // - one sentence at the top of the screen;
@@ -13,13 +14,13 @@ import { RUNS } from './legend.js';
 // - an optional sound from the target every T.guide.soundEvery s;
 // - "?" after T.hintAfter s without progress (a new task or getting closer), tap = one sentence of help.
 // A scene sets a task ({ task, at, sound }) and ends it ({ done }); with no scene task, the next sight of Act I is the task.
-export function createObjectives({ camera, level, player, audio, hud, sights, events }) {
+export function createObjectives({ camera, level, player, audio, hud, sights, events, flags }) {
   const G = T.guide;
   let scene = null, key = null, since = 0, best = Infinity, soundT = 0, look = '', way = null, wayT = 0;
   const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
-    if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: t.text || scene.id, hint: t.hint, at: SPOTS[scene.at], sound: scene.sound }; }
+    if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at], sound: scene.sound }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
   }
@@ -50,7 +51,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     set(id, at, sound) { scene = { id, at, sound }; },
     done(id) {
       if (scene?.id !== id) return;
-      hud.message(`✓ ${PL.tasks[id]?.text || id}`, 2.5);
+      hud.message(`✓ ${current().text}`, 2.5);
       audio.beep(1, 2200);
       scene = null;
     },

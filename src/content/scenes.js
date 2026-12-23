@@ -4,7 +4,8 @@ import { FLOORS, GROUND } from '../legend.js';
 // Demo in Hotel X (v0.8): one choice while walking, one ✋ scene at the reception desk, Tomek on the stairs and in the bar.
 //
 // CHEAT SHEET (one step = one line in "steps", done in order):
-//   { say: 'pietro', line: 'q' }            a line: who speaks (names in PL.names: ty, boss, baza, pietro, piwnica)
+//   { say: 'pietro', line: 'q' }            a line: who speaks: a role (baza, pietro, piwnica = whoever has it tonight), a person (tomek = only he
+//                                           would say it: when he is not there the line is left out), ty; in the office: nowak, boss, wife, radio, ewa…
 //                                           and the text key in pl.js; add radio: true for 📻 (over the radio:
 //                                           the walkie-talkie signals, the player picks it up and listens);
 //                                           important: true = the radio speaks by itself, no picking up
@@ -24,6 +25,14 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { clip: 'kids_door' }                   puts a recording on the tape of the monitor, from this moment (CLIPS in cameras.js)
 //   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
 //   { set: { flag: value } }                set a flag
+// Only in the office of the prologue (office.js); there "look" and ✋ know these spots: door, boss, radio, phone, monitor, window, note
+//   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', cig: true | false, page,
+//                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
+//   { act: 'ring' }                         something happens (ACTS in office.js: lighter, exhale, approach, cough, enter, turn_up, leave, note_falls…)
+//   { hand: 'phone', label: 'key', within: 30, late: 'scene id' }   …and when nobody takes it in 30 s, another scene comes
+//   { say: 'wife', line: 'q', voice: 'phone' }   where it is heard from: 'set' (the radio on the desk), 'phone', 'wall' (left out: in the room)
+//   { computer: true }                    the list of the staff on the computer (computer.js); see office_list
+// The office ends (and the hotel begins) when no scene comes after the last one.
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
 // Doors follow flags of the same name: { set: { gates: true } } opens the ballroom gates (also: balcony, wardrobe, front, room101);
 // a number = slowly, by itself: gates: 1 wide open, room101: 0.35 ajar.
@@ -34,7 +43,7 @@ import { FLOORS, GROUND } from '../legend.js';
 // player cannot see that spot: use it when someone appears there with walk … from). sets: { … } = flags set when the scene ends. place = a label only.
 // Check after editing: npm run check (says which text, name, spot or scene is missing).
 
-// Radio messages (walkie-talkie, GDD 6.3): id → who speaks (role: baza, piwnica, pietro), in order.
+// Radio messages (walkie-talkie, GDD 6.3): id → who speaks (a role: baza, piwnica, pietro; or a person, for something of their own), in order.
 // Texts in pl.js under PL.radio.<id>.<key>. The game plays one with radio.say('<id>') (events.js) once.
 //   important: true            the radio speaks by itself (no signal, no picking up)
 //   replies: [ … ]             2–3 answers under "🎙 Odpowiedz": text = key in PL.radio.<id>, set = flags (same flags
@@ -62,9 +71,11 @@ export const RADIO = {
   after2340: { lines: [['baza', 'how']] },
   midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']], important: true }, // together with wrapUp: both speak by themselves, in this order
   wrapUp: { lines: [['baza', 'wrap']], important: true }, // the end of Act I waits for it
-  idle1: { lines: [['piwnica', 'sober']] },
-  idle2: { lines: [['baza', 'daylight']] },
-  idle3: { lines: [['pietro', 'mum']] },
+  // their own lives: only that person says it, whatever their role (cast.js)
+  idle1: { lines: [['magda', 'sober']] },
+  idle2: { lines: [['ewa', 'daylight']] },
+  idle3: { lines: [['tomek', 'mum']] },
+  idle4: { lines: [['zbyszek', 'retire']] },
 };
 
 // Spots (update them if the map changes): named points on the maps (metres, like the debug map: x = column, z = row, +0.5 = middle of the tile).
@@ -83,7 +94,168 @@ export const SPOTS = {
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
+// The desk while the crew is being put together, and what every call begins and ends with
+const DESK = { boss: false, note: 'down', radio: 'low', page: 1, cig: true };
+const CALL = { stage: DESK, look: 'phone', seconds: 1.5, act: 'dial', wait: 5.6 }, BYE = { act: 'put_down', wait: 0.9 };
+
 export const SCENES = [
+  // ---------- the prologue: the office of TV.pl (PROLOG-BIURO.md, ETAP-BIURO.md) ----------
+  {
+    id: 'office_fire', place: 'Biuro', next: 'office_calm',
+    steps: [
+      { stage: { black: true, boss: false, note: 'up', radio: 'off' }, wait: 1.4 },
+      { act: 'lighter', wait: 2.7 },
+      { act: 'exhale', wait: 0.8 },
+      { stage: { black: false, radio: 'music' }, wait: 4 },
+    ],
+  },
+  { id: 'office_calm', place: 'Biuro', next: 'office_boss', steps: [{ stage: { boss: false, note: 'up', radio: 'music' }, wait: 24 }] }, // an ordinary Friday: ash, papers, the note
+  {
+    id: 'office_boss', place: 'Biuro', next: 'office_bomb',
+    steps: [
+      { stage: { boss: false, note: 'up', radio: 'music' } },
+      { act: 'approach', wait: 1.9 },
+      { look: 'door', seconds: 1.5, wait: 1.5 },
+      { act: 'cough', wait: 1.1 },
+      { act: 'enter', wait: 2.7 }, // without knocking
+      { say: 'boss', line: 'bars' },
+      { say: 'boss', line: 'bomb' },
+      { choose: [
+        { text: 'loyal', set: { boss: 'loyal' } },
+        { text: 'cold', set: { boss: 'cold' } },
+        { text: 'silent', set: { boss: 'silent' }, then: [{ act: 'drag', wait: 2.6 }] },
+      ] },
+      { say: 'nowak', line: 'tonight' },
+      { say: 'boss', line: 'small' },
+    ],
+  },
+  {
+    id: 'office_bomb', place: 'Biuro', next: 'office_slam',
+    steps: [
+      { stage: { boss: true, note: 'up', radio: 'low' } },
+      { act: 'burn', wait: 3.4 }, // nobody says anything: the lamp, the radio, the cigarette burning down by itself
+      { stage: { radio: 'news' } },
+      { say: 'radio', line: 'news1', voice: 'set' },
+      { act: 'turn_up' },
+      { say: 'radio', line: 'news2', voice: 'set' },
+      { say: 'radio', line: 'news3', voice: 'set' },
+      { stage: { radio: 'low' } },
+      { say: 'boss', line: 'crew' },
+      { say: 'boss', line: 'plan' },
+      { choose: [
+        { text: 'children', set: { asked_children: true }, then: [{ say: 'boss', line: 'because' }] },
+        { text: 'when', set: { asked_children: false } }, // he is already leaving: the answer comes through the wall
+      ] },
+    ],
+  },
+  {
+    id: 'office_slam', place: 'Biuro', next: 'office_phone',
+    steps: [
+      { stage: { boss: true, note: 'up', radio: 'low' } },
+      { act: 'leave', wait: 3.1 },
+      { say: 'boss', line: 'today', voice: 'wall' },
+      { act: 'note_falls', look: 'note', seconds: 1.5, wait: 4 },
+    ],
+  },
+  {
+    id: 'office_phone', place: 'Biuro', next: 'office_crew',
+    steps: [
+      { stage: { boss: false, note: 'down', radio: 'low' }, wait: 2 },
+      { act: 'ring', wait: 0.7 },
+      { look: 'phone', seconds: 1.5 },
+      { hand: 'phone', label: 'hand', within: 31, late: 'office_silence' }, // eight rings
+      { act: 'pick_up', set: { wife_call: 'answered' }, wait: 1.2 },
+      { say: 'wife', line: 'coat', voice: 'phone' },
+      { say: 'nowak', line: 'stay' },
+      { act: 'hang_up' },
+      { say: 'wife', line: 'hangs', voice: 'wall' }, // only a subtitle: she says nothing
+      { wait: 2 },
+    ],
+  },
+  { id: 'office_silence', place: 'Biuro', next: 'office_crew', steps: [{ stage: { boss: false, note: 'down', radio: 'low' }, act: 'stop_ring', set: { wife_call: 'ignored' }, wait: 4.5 }] },
+  // P3 „Zbieraj ekipę”. The computer (step { computer: true }) starts office_call_<person> and comes back after it, until three are going.
+  // sets: with_<person> = going, no_<person> = not going (the word for it: PL.office.files). Everybody else keeps saying yes: three can always be found
+  {
+    id: 'office_crew', place: 'Biuro', next: 'office_list',
+    steps: [
+      { stage: { boss: false, note: 'down', radio: 'low' }, act: 'night', wait: 0.6 },
+      { act: 'another', wait: 4.6 },
+      { act: 'list', look: 'monitor', seconds: 1.5, wait: 1.6 },
+      { hand: 'monitor', label: 'screen' },
+    ],
+  },
+  { id: 'office_list', place: 'Biuro', next: 'office_note', steps: [{ stage: DESK, wait: 0.3 }, { computer: true }] },
+  {
+    id: 'office_call_ewa', place: 'Biuro', next: 'office_list', sets: { with_ewa: true },
+    steps: [
+      CALL,
+      { say: 'ewa', line: 'today', voice: 'phone' },
+      { choose: [
+        { text: 'bring', set: { ewa_child: 'your_idea' }, then: [{ say: 'ewa', line: 'fine', voice: 'phone' }] },
+        { text: 'find', set: { ewa_child: 'her_idea' }, then: [{ say: 'ewa', line: 'nobody', voice: 'phone' }] },
+      ] },
+      BYE,
+    ],
+  },
+  {
+    id: 'office_call_magda', place: 'Biuro', next: 'office_list', sets: { with_magda: true },
+    steps: [
+      CALL,
+      { say: 'magda', line: 'plans', voice: 'phone' },
+      { choose: [
+        { text: 'manage', set: { trust_magda: 'doubt' }, then: [{ say: 'magda', line: 'about_me', voice: 'phone' }] },
+        { text: 'need', set: { trust_magda: 'trust' }, then: [{ wait: 2.4 }, { say: 'magda', line: 'long_ago', voice: 'phone' }] },
+      ] },
+      BYE,
+    ],
+  },
+  {
+    id: 'office_call_tomek', place: 'Biuro', next: 'office_list',
+    steps: [
+      { ...CALL, set: { with_tomek: false, no_tomek: false } }, // loaded in the middle of this call: he has not answered yet
+      { wait: 3.5 },
+      { say: 'tomek', line: 'refuse', voice: 'phone' },
+      { choose: [
+        { text: 'may', set: { tomek: 'let_go' }, then: [{ say: 'tomek', line: 'thanks', voice: 'phone' }, { set: { no_tomek: true } }] },
+        { text: 'jobs', set: { tomek: 'forced' }, then: [{ wait: 1.6 }, { say: 'tomek', line: 'coming', voice: 'phone' }, { set: { with_tomek: true } }] },
+      ] },
+      BYE,
+    ],
+  },
+  {
+    id: 'office_call_zbyszek', place: 'Biuro', next: 'office_list', sets: { with_zbyszek: true },
+    steps: [
+      CALL,
+      { say: 'zbyszek', line: 'opening', voice: 'phone' },
+      { wait: 2.2 },
+      { choose: [
+        { text: 'how', set: { asked_zbyszek: true }, then: [{ say: 'zbyszek', line: 'gold', voice: 'phone' }] },
+        { text: 'sober', set: { asked_zbyszek: false }, then: [{ say: 'zbyszek', line: 'friday', voice: 'phone' }] },
+      ] },
+      BYE,
+    ],
+  },
+  { id: 'office_call_pawel', place: 'Biuro', next: 'office_list', sets: { no_pawel: true }, steps: [CALL, { act: 'ill', wait: 1.2 }, { say: 'pawel', line: 'fever', voice: 'phone' }, BYE] },
+  {
+    id: 'office_note', place: 'Biuro', next: 'office_end',
+    steps: [
+      { stage: DESK, wait: 0.8 },
+      { act: 'stub', wait: 2.2 },
+      { look: 'ash', seconds: 1.5, wait: 1.3 }, // the note is then left of the answers
+      { choose: [
+        { text: 'take', set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.2 }] },
+        { text: 'leave', set: { note: 'left' }, then: [{ wait: 0.6 }] },
+      ] },
+    ],
+  },
+  {
+    id: 'office_end', place: 'Biuro',
+    steps: [
+      { stage: { boss: false, note: 'down', radio: 'low', page: 1, cig: false } },
+      { if: { note: 'taken' }, stage: { note: 'gone' } },
+      { act: 'lights_out', wait: 15.8 }, // the dark: stairs, the doors of the car, the engine
+    ],
+  },
   {
     id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
     steps: [
@@ -122,7 +294,7 @@ export const SCENES = [
     ],
     sets: { read_book: true },
   },
-  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.11 ----------
+  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.12 ----------
   // The way: look at the room → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
   // reception → back in the base the gates open → rewind K2 → the ballroom.
   { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } }, // setup: from now on the demo with Tomek does not begin and take the task away
@@ -222,7 +394,7 @@ export const SCENES = [
     ],
   },
   { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
-  // ---------- the ballroom, until its own scenes (v0.12) ----------
+  // ---------- the ballroom, until its own scenes (v0.14) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
   // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down; until the computer is on: setup) ----------
   { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true, setup: undefined }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view

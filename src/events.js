@@ -129,7 +129,7 @@ export function createEvents({ level, player, audio, ui, radio }) {
       }
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
       if (!radio.busy) flags.idle += dt; else flags.idle = 0;
-      if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3']) if (radio.say(b)) break; }
+      if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3', 'idle4']) if (radio.say(b)) break; }
       // autosave at the reception (safe point), at most every T.save.every seconds
       if (level.bell && here === HALL && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {
         flags.lastSave = flags.time;

@@ -42,8 +42,8 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady.
 
 ## 4. Przebieg (szkielet) [ustalone]
-1. **Biuro TV.pl:** gracz (kierownik działu) przy biurku, radio mówi o pożarze. Wchodzi szef (głos AI + napisy), rozmowa z wyborami.
-2. **Wybór ekipy** na komputerze (3 z 7).
+1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 16:00, zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Nikt nie wspomina o niczym nadprzyrodzonym.**
+2. **Wybór ekipy** na komputerze: trzy osoby z pięciu (Ewa, Magda, Tomek, Zbyszek, Paweł), do każdej się dzwoni.
 3. Scenka, potem **szara ulica** do Hotelu X. **Rozmowa z ekipą w marszu, z wyborami odpowiedzi**, żeby gracz się z nimi utożsamił.
 4. **Wejście na teren z wyborem:** przeskoczyć płot, zrobić dziurę w płocie albo inna droga. Wybór wraca później.
 5. Hotel: nikt w ekipie **nie wierzy**, że coś tu jest. Uświadomienie przychodzi dopiero w środku.
@@ -186,16 +186,16 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Pętle zamiast ślepych zaułków, 6–8 zapamiętywalnych pomieszczeń na piętro, winda jako scena (staje między piętrami), miejsce na przyszłe wątki (strych, zamknięte skrzydło).
 
 ## 6. Ekipa: zasady [ustalone]
-- Wybierasz 3 z 7. Bez statystyk. Liczy się charakter, głos, rozmowy i strata.
+- Wybierasz trzy osoby z pięciu, dzwoniąc do nich z biura (`PROLOG-BIURO.md`, 23.12.2026; wcześniej 3 z 7). Bez statystyk. Liczy się charakter, głos, rozmowy i strata.
 - Znikają jak w filmie: ktoś pyta „gdzie on jest?”, słychać jego znany głos, potem hałas.
 - **Wszyscy na początku nie wierzą** w nic nadprzyrodzonego.
 - [propozycja] Na ulicy widzimy ich z daleka lub od tyłu, w półmroku, bez zbliżeń na twarze. W hotelu rozdzielają się i głównie ich słyszymy (radio). Po zniknięciu zostaje ich rzecz (np. ich kamera z ostatnim nagraniem).
 
 ## 7. Główny bohater [ustalone: ma być bardzo ludzki, bez cukierkowości]
-- Kierownik działu w TV.pl.
-- [otwarte] Karta psychologiczna do opracowania. [propozycja] Szkic: ok. 40 lat, wypalony, przemęczony, pali i pije kawę, wysyła ludzi tam, gdzie sam nie chce iść, i ma z tym kłopot. Coś prywatnego (rozwód? dziecko, którego rzadko widuje? dług?) wychodzi w rozmowach i w hotelu. Wybory w grze pokazują, kim jest: troskliwym szefem, cynikiem czy kimś, kto chce tylko materiału.
+- Kierownik działu w TV.pl. **Nowak** [robocze nazwisko], żona, córka, brak czasu (23.12.2026). W piątek miał odebrać córkę; na monitorze ma jej kartkę „Tato, pamiętasz o piątku?”.
+- [otwarte] Karta psychologiczna do opracowania. [propozycja] Szkic: ok. 40 lat, wypalony, przemęczony, pali i pije kawę, wysyła ludzi tam, gdzie sam nie chce iść, i ma z tym kłopot. Coś prywatnego (żona się nie odzywa, córka czeka w kurtce przy drzwiach) wychodzi w rozmowach i w hotelu. Wybory w grze pokazują, kim jest: troskliwym szefem, cynikiem czy kimś, kto chce tylko materiału.
 
-## 8. Karty postaci (1–7)
+## 8. Karty postaci
 
 ### Postać 1: samotna matka z dzieckiem [ustalone]
 - **Kto:** kobieta, samotna matka, bez żadnej pomocy przy dziecku, często przychodzi z nim do pracy. [propozycja] Ok. 30–35 lat, realizatorka/montażystka.
@@ -218,19 +218,21 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - [propozycja] Dzwoni do szpitala z budki przed hotelem albo mówi o rachunkach. Modli się szeptem, gdy myśli, że nikt nie słyszy.
 - [propozycja] Rzecz po zniknięciu: różaniec albo kartka z kwotą do zapłacenia.
 
-### Postacie 4–7 [otwarte]
-Do opisania w kolejnych notatkach głosowych.
+### Zbyszek i Paweł [ustalone 23.12.2026]
+- **Zbyszek**, operator: 31 lat pracy, rok do emerytury, nagana za alkohol. Był na otwarciu Hotelu X („Złoto. Dużo złota.”).
+- **Paweł**, dźwiękowiec: najlepsze oceny w dziale, 40 stopni gorączki, nie jedzie. [propozycja] W nocy słychać w radiu jego głos.
+- Więcej kandydatów na razie nie ma (wcześniej: postacie 4–7).
 
 ## 9. Do rozstrzygnięcia
 0. **Do zrobienia: prompt do wygenerowania strojów lalek.** Każde dziecko ma inny, oryginalny strój z końca lat 90., lekko nadpalony i brudny, z dobrym wyglądem. Rozbudujemy to później.
 - ~~Kamera w piwnicy~~: **rozstrzygnięte** (wersja hybrydowa, sekcja 4d pkt 8a).
 1. Lalki: rozstrzygnięte, są złe (dusze oddane złu). Otwarte: czy w finale da się kogoś uratować.
-2. Karta psychologiczna głównego bohatera.
-3. Postacie 4–7.
+2. Karta psychologiczna głównego bohatera (szkic: `PROLOG-BIURO.md`, `POSTACIE.md`).
+3. ~~Postacie 4–7~~: **rozstrzygnięte** 23.12.2026: Zbyszek i Paweł.
 4. Nazwa hotelu (rok rozstrzygnięty: pożar 31.12.1999, akcja ok. 14.01.2000).
 5. Szczegóły finału w bunkrze i zakończenia.
 6. ~~Na czym polega nowy ruch lalek~~: **rozstrzygnięte** 23.12.2026 (`DO-DECYZJI.md` nr 11B).
 7. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (przed zamkniętymi drzwiami głównymi).
 8. Jak znika pierwsza osoba z ekipy (przed strychem).
 9. Co dzieje się w piwnicy po scenie z kamerą i lalką (droga do bunkra, finał, zakończenia).
-10. Prolog: dokładny przebieg biura, rozmowy z szefem (wybory), wyboru ekipy i ulicy.
+10. Prolog: biuro **rozstrzygnięte** 23.12.2026 (`PROLOG-BIURO.md`; ostateczne dialogi napisze Szymon). Otwarte: ulica i płot.

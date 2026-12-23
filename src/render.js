@@ -45,6 +45,7 @@ export function createRenderer(camera) {
     throw e;
   }
   renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true; // only the desk lamp of the prologue casts one, counted once (office.js); in the hotel no light does
   renderer.info.autoReset = false; // count scene + post together
   document.body.prepend(renderer.domElement);
 

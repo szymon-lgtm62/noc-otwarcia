@@ -1,5 +1,5 @@
 import { PL } from './content/pl.js';
-import { SLOTS, slotInfo, saveSettings } from './save.js';
+import { SLOTS, slotInfo, saveSettings, prologueSeen } from './save.js';
 import { later, cancel } from './clock.js';
 
 // Fullscreen first (Android needs it before locking orientation); iPhone supports neither, the game works anyway.
@@ -30,7 +30,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       <p class="note">${M.dark}</p>${symbolSvg}
       <p class="small">${M.calibrate}</p>
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
-      <button data-go="play">▶ ${M.play}</button>
+      <button data-go="play">▶ ${M.play}</button>${prologueSeen() ? `<button data-go="skip">▶▶ ${M.skip}</button>` : ''}
     </div>
     <div class="page" data-page="settings" hidden>${settingsHtml(S)}<button data-go="main">${S.back}</button></div>`;
   const pages = root.querySelectorAll('.page');
@@ -58,7 +58,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       if (mode === 'new') show('calib');
       else { start(); onLoad(slot); }
     } else if (go === 'slots-new' || go === 'slots-load') { mode = go === 'slots-new' ? 'new' : 'load'; slots(); }
-    else if (go === 'play') { start(); onNew(slot); }
+    else if (go === 'play' || go === 'skip') { start(); onNew(slot, go === 'skip'); }
     else if (go) show(go);
   });
   function start() {

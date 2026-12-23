@@ -6,7 +6,7 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 ## Kierunek gry (od 11.12.2026, źródło: `docs/SCENARIUSZ-ROBOCZY.md`)
 
 1. **Hotel X**, post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony). W sylwestra 1999/2000 spłonęła w nim sala balowa z dziećmi z wycieczki na balu karnawałowym; drzwi były zablokowane, za pożarem stali okultyści. Akcja: ok. 14.01.2000.
-2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro, szef z wyborami, wybór ekipy **3 z 7** (bez statystyk), szara ulica, płot.
+2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro (`docs/PROLOG-BIURO.md`), szef bez twarzy z wyborami, wybór ekipy **3 z 5** (bez statystyk), szara ulica, płot.
 3. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
 4. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
 5. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
@@ -59,6 +59,10 @@ src/
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
   map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
+  office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; dłoń, szef, zmierzch, kartka
+                   # (bryły i rysunki: officemaker.js, dźwięki: officesound.js, pismo odręczne: handwriting.js)
+  computer.js      # komputer w biurze: lista pracowników, teczki, „ZADZWOŃ”, licznik 0/3
+  cast.js          # kto jest kim w hotelu: osoba → rola według składu z prologu, kto mówi którą kwestię
   level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać
   legend.js        # znaki na mapach i piętra (opis: docs/MAPY.md)
   levels/*.txt     # mapy 5 pięter (ASCII), łatwe do edycji przez Szymona
@@ -69,7 +73,7 @@ src/
   eyes.js          # czy gracz albo włączona kamera coś widzi
   haunt.js         # co lalki robią, gdy nikt nie patrzy; cisza sali balowej
   objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
-  sights.js        # Akt I: „podejdź i popatrz” (do v0.11)
+  sights.js        # Akt I: „podejdź i popatrz” (do v0.13)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
@@ -77,6 +81,7 @@ src/
   ui.js            # HUD, napisy, wybory, menu-magnetowid
   save.js
   content/pl.js
+  content/people.js   # jeden wpis na osobę: rola, wzrost, kurtka, głos; miejsce na model .glb i zdjęcie
   content/cameras.js  # miejsca 4 kamer i klipy do przewijania
   tuning.js        # wszystkie liczby do strojenia (prędkości, czasy, kamery)
 public/assets/     # modele .glb, dźwięki .mp3/.ogg, tekstury
@@ -103,7 +108,7 @@ Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
 - `threejs-lighting`, `threejs-materials`, `threejs-textures`, `threejs-geometry`, `threejs-fundamentals`: scena, latarka, mgła, tekstury canvas.
 - `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-asset-pipeline`: lalki, wejście, modele .glb.
 - `level-design` (od 22.12.2026): układ pięter, tempo, prowadzenie gracza (v0.8). Przykłady kodu są pod Godot: bierz metodę, nie kod.
-- `worldview-game-horror-experience-rhythm` (od 22.12.2026): rytm strachu w scenach i aktach (v0.11–v0.13), razem z `docs/STRACH.md`.
+- `worldview-game-horror-experience-rhythm` (od 22.12.2026): rytm strachu w scenach i aktach (v0.11–v0.14), razem z `docs/STRACH.md`.
 - `worldview-game-observation-gated-stalker` (od 22.12.2026): tylko sprawdzanie „czy gracz albo kamera widzi lalkę” (v0.10). Bez pościgów i ataków: lalki stoją, zmieniają się poza wzrokiem (`DO-DECYZJI.md` nr 11).
 - Plugin `chrome-devtools-mcp` (od 22.12.2026): przycięcia i wycieki pamięci w Chrome na komputerze. Nie zastępuje `npm run check` ani testu na telefonie.
 - Nie używaj `threejs-react-three-fiber` (bez Reacta). Nasze zasady z tego pliku (stack, budżet, brak cieni, telefon najpierw) mają pierwszeństwo przed radami skilli.

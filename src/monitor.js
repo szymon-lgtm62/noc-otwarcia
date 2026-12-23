@@ -4,6 +4,8 @@ import { PL } from './content/pl.js';
 import { CAMS, CLIPS } from './content/cameras.js';
 import { FLOORS, GROUND } from './legend.js';
 import { night } from './clock.js';
+import { ROLES } from './cast.js';
+import { pressed } from './input.js';
 
 // The monitor of the four cameras in the base (docs/ETAP-MONITOR.md). Its state is kept in the flags of the scenes:
 //   computer: true     the computer is on (green letters on the small screen)
@@ -69,13 +71,11 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     <button class="w back" aria-label="${L.rewind}">◀◀</button><button class="w ahead" aria-label="${L.ahead}">▶▶</button><button class="now">${L.now}</button>`;
   const glass = el.querySelector('.glass'), fields = [...el.querySelectorAll('.f')], tag = el.querySelector('em'), toNow = el.querySelector('.now');
   let sitting = false, one = -1, heard = '', words = ''; // one = the enlarged field, -1 = all four
-  // like every button of the game: counts when the finger is lifted on it (no click comes while another finger is down)
-  const on = (e, sel) => { const b = e.target.closest?.(sel); return b && document.elementFromPoint(e.clientX, e.clientY)?.closest(sel) === b ? b : null; };
   el.addEventListener('pointerup', (e) => {
     if (e.pointerId === finger) return release(e);
-    if (on(e, '.up')) return api.stand();
-    if (on(e, '.now')) { back = 0; fresh = 4; return press(0); }
-    const f = on(e, '.f');
+    if (pressed(e, '.up')) return api.stand();
+    if (pressed(e, '.now')) { back = 0; fresh = 4; return press(0); }
+    const f = pressed(e, '.f');
     if (f) api.enlarge(fields.indexOf(f));
   });
   // ◀◀ ▶▶ work while they are held, with any finger (the others may use the radio meanwhile)
@@ -146,7 +146,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       const [x, z] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
       return { x, z, f, y: FLOORS[f].y, yaw: Math.atan2(-dx, -dz) };
     };
-    for (const role in T.crew.people) {
+    for (const role of ROLES) {
       const p = past(cam, role), real = crew.list.find((q) => q.role === role);
       who[role] = p ? place(p) : real.visible && !real.moving ? real : null;
     }

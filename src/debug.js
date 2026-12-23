@@ -76,6 +76,8 @@ export function createDebug(game) {
   toggle(PL.debug.fog, () => !!scene.fog, (on) => { scene.fog = on ? fog : null; });
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
+  for (const [id, name] of Object.entries(PL.debug.office)) button(name, () => game.toOffice(id));
+  button(PL.debug.hotel, () => game.toHotel());
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
@@ -144,7 +146,7 @@ export function createDebug(game) {
       `Ekran: ${innerWidth}×${innerHeight} @${devicePixelRatio} · obraz ${renderer.domElement.width}×${renderer.domElement.height} · limit ${game.fpsCap} kl./s`,
       `FPS (10 s): średnio ${f.avg}, najgorzej ${f.worst} · najdłuższa klatka ${Math.round(perf.longest)} ms`,
       `Rysowanie: ${info.calls} wywołań, ${(info.triangles / 1000).toFixed(1)}k trójkątów · ${memory()}`,
-      `Gra: ${game.state} · kaseta ${game.slot} · ${PL.debug.floors[p.f]} x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p) || '-'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
+      `Gra: ${game.state} · kaseta ${game.slot} · ${PL.debug.floors[p.f]} x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p) || '-'} · ${game.office.on ? 'biuro' : 'hotel'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
       'Dziennik:',
       logText(),
     ].join('\n');
@@ -198,7 +200,12 @@ export function createDebug(game) {
     get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, passable: !level.isSolid(d.f, d.tiles[0].x, d.tiles[0].z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
     get audioState() { return game.audio.ctx.state; },
     get scene() { return game.scenes.current; },
+    scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },
+    get office() { return game.office.on ? game.office.state : null; },
+    officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get choice() { return game.scenes.choice; },
+    get waits() { return game.scenes.waitsFor; },
+    get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
     get sceneFlags() { return { ...game.scenes.flags }; },
     get scenesDone() { return [...game.scenes.done]; },
     startScene: (id) => game.scenes.start(id),

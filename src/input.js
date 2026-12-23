@@ -1,8 +1,12 @@
 import { T } from './tuning.js';
 
 // Touch: left half = joystick that appears under the thumb, right half = look around.
+// Sitting (seated(), the office of the prologue): the whole screen looks around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
-export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }, grab = () => false) {
+// For panels over the picture: the element `sel` this finger was lifted on, or null. Buttons count on pointerup (no click comes while another finger is down)
+export const pressed = (e, sel) => { const b = e.target.closest?.(sel); return b && document.elementFromPoint(e.clientX, e.clientY)?.closest(sel) === b ? b : null; };
+
+export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }, grab = () => false, seated = () => false) {
   let hadLock = false;
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];
   const keys = new Set();
@@ -23,7 +27,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
     // a thumb starting right at the screen edge is the system "back" swipe, not the joystick or looking around
     if (e.clientX < T.edgeGuard || e.clientX > innerWidth - T.edgeGuard) return;
     try { canvas.setPointerCapture(e.pointerId); } catch {}
-    if (e.clientX < innerWidth / 2 && !joy) {
+    if (e.clientX < innerWidth / 2 && !joy && !seated()) {
       joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, run: false };
       base.style.left = e.clientX + 'px';
       base.style.top = e.clientY + 'px';
@@ -100,6 +104,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
 
   return {
     get used() { return used; },
+    forget() { used = false; }, // a new hint is up: it waits for the next touch
     get hadLock() { return hadLock; },
     reset, // let go of everything (pause, phone turned upright: the "finger up" may never come)
     // Called once per frame: movement (-1..1), run flag, and look delta (radians) since last frame

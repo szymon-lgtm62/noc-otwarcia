@@ -11,7 +11,7 @@ Najważniejsze życzenia autorów. Mają pierwszeństwo przed resztą dokumentó
 - **Złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci (pomysł Darii). Na razie stoją. Trik: płacz, który wabi.
 - **Brak ekwipunku**, latarka zawsze zapalona, **krótkofalówka** przy pasku.
 - **Setup i 4 kamery statyczne** z przewijaniem nagrań. Kamery tylko statyczne.
-- Ekipa **3 z 7, bez statystyk**; wszyscy na początku nie wierzą; znikają jak w filmie.
+- Ekipa **3 z 5** (od 23.12.2026, wcześniej 3 z 7), **bez statystyk**; wszyscy na początku nie wierzą; znikają jak w filmie.
 - **Piwnica** otwarta od początku i z pozoru pusta, **strych**, **bunkier** z lat 80. za szafą.
 - Postacie **bardzo ludzkie, bez cukierkowości**. Groza **z gustem i subtelnie**.
 
@@ -19,7 +19,7 @@ Najważniejsze życzenia autorów. Mają pierwszeństwo przed resztą dokumentó
 - **Dla kogo:** gra dla mnie i znajomych, nie do publicznej dystrybucji.
 - **Cel:** prawdziwy strach i groza. Gracz ma się wciągnąć w historię. Maksymalna groza, budowanie napięcia, silny wpływ na gracza (`STRACH.md`).
 - **Start w redakcji TV.pl** (nazwa ostateczna). **Gracz to kierownik działu**: ma pod sobą zespół i szefa nad sobą.
-- **Misja: zdementować plotki** (udowodnić, że w hotelu nic nie ma).
+- **Misja (zmiana 23.12.2026):** szef chce „bomby” na poniedziałek: materiału ze środka spalonego hotelu, którego nie ma nikt (`PROLOG-BIURO.md`).
 - **Scenka w biurze:** zaniedbane biuro, komputer, papieros, kawa, szare ściany z PRL, raporty. Siedzimy sami. Radio (inna stacja) mówi o hotelu. Szef wchodzi; **nie patrzymy na szefa**, tylko na ręce, biurko i monitor. Mało detali, ale dopracowane, bo to pierwsze wrażenie.
 - **Szef:** głos (AI) + napisy, obowiązkowo. Wymagający. **Sekret:** pod koniec okazuje się, że jest z tym związany.
 - **Wybory dialogowe w rozmowie z szefem** z konsekwencjami.

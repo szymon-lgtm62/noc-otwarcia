@@ -5,7 +5,8 @@ Jak odpowiadać: wystarczy np. „3: B, 7: A, reszta jak rekomendujesz”. Po de
 
 ## Najważniejsze (blokują najbliższe etapy)
 
-### 1. Ilu kandydatów do ekipy i kto to jest (postacie 4–7)
+### ~~1. Ilu kandydatów do ekipy i kto to jest~~
+**Rozstrzygnięte 23.12.2026** (`PROLOG-BIURO.md`): B. Pięcioro: Ewa, Magda, Tomek, Zbyszek (operator), Paweł (dźwiękowiec, chory, nie jedzie). Tomka można puścić, więc trzy osoby zawsze się znajdą.
 Każda postać to kwestie do każdej sceny, reakcje na innych, scena zniknięcia i nagrania głosu.
 - **A.** 7 kandydatów, jak w scenariuszu. Najwięcej wyboru, najwięcej pracy.
 - **B.** ★ **5 kandydatów** (postacie 1–3 + dwie nowe), w tym jedna osoba, która w dniu wyjazdu okazuje się chora (pomysł ze scenariusza). Na teczce widać ją, ale nie da się jej wybrać: wybór 3 z 4.
@@ -57,13 +58,15 @@ Rekomendacja: B (nadzieja, ale bez cukierkowości).
 - **C.** Dziecko zostaje przy szefie (nie idzie do hotelu); wtedy postać 1 jest bez mechaniki dziecka.
 Rekomendacja: A.
 
-### 9. Karta psychologiczna bohatera
+### ~~9. Karta psychologiczna bohatera~~
+**Rozstrzygnięte 23.12.2026** (`PROLOG-BIURO.md`): Nowak [robocze nazwisko], żona i córka, brak czasu, żona się nie odzywa. Bez rozwodu. Córka czeka w piątek w kurtce przy drzwiach.
 - **A.** ★ Ok. 40 lat, wypalony, po rozwodzie; **córka w wieku dzieci z wycieczki**, której nie widział w sylwestra. Wybory pokazują, czy jest troskliwy, cyniczny, czy chce tylko materiału.
 - **B.** Karierowicz z długami, któremu materiał ratuje posadę.
 - **C.** Bez prywatnej rany; postać to „pusta skorupa” gracza.
 Rekomendacja: A (osobista rana łączy go z dziećmi z sali).
 
 ### 10. Związek szefa z hotelem
+**Nowe 23.12.2026** [propozycja]: szef ma **sygnet**, który wraca w bunkrze okultystów. Na otwarciu hotelu był Zbyszek i to on o tym mówi, nie szef.
 - **A.** ★ Szef był gościem na otwarciu hotelu i zna okultystów; w bunkrze jest jego ślad (zdjęcie, podpis, głos na kasecie). Wiedział, kogo wysyła.
 - **B.** Szef jest jednym z okultystów i pojawia się w finale.
 - **C.** Szef tylko ukrywa, że wiedział o zablokowanych drzwiach (bez okultyzmu).
@@ -87,6 +90,7 @@ Rekomendacja: A (bez przedmiotów, zgodnie z zasadą „drzwi otwiera fabuła”
 Rekomendacja: A.
 
 ### 14. Prolog: przebieg biura, szefa, wyboru ekipy i ulicy
+**Biuro rozstrzygnięte 23.12.2026** (`PROLOG-BIURO.md`): P1 bomba, P2 telefon od żony, P3 teczki i telefony. Otwarte zostają ulica i płot (P4–P6).
 - **A.** ★ Jak w `SCENY.md` P1–P6 (3 decyzje z szefem, dopisek na teczce, 2–3 rozmowy w marszu).
 - **B.** Krótszy: bez ulicy (czarny ekran → płot).
 Rekomendacja: A.
@@ -149,6 +153,7 @@ Rekomendacja: A.
 ## Ekipa i mechaniki
 
 ### 25. Kto idzie z którą kamerą
+**Uzupełnienie 23.12.2026** [propozycja]: Zbyszek przejmuje rolę osoby, której nie ma w składzie.
 - **A.** ★ Role według charakteru (`POSTACIE.md`); gracz wybiera tylko, kto idzie do piwnicy.
 - **B.** Pełny przydział przez gracza (kto gdzie idzie), który decyduje, kto znika pierwszy.
 - **C.** Losowo; jedna stała osoba bierze ostatnią kamerę.
@@ -167,6 +172,7 @@ Rekomendacja: A.
 Rekomendacja: A (ekipa idzie obok i rozmawia; mapa by to zagłuszyła).
 
 ### 28. Imię gracza
+**Od 23.12.2026** bohater ma robocze nazwisko **Nowak** (wariant B). Otwarte: czy zostaje na stałe i czyje imię jest wtedy na kartce w sali balowej (nr 15).
 - **A.** ★ Gracz wpisuje imię przy nowej kasecie; wraca na kartce w sali balowej i w ustach szefa.
 - **B.** Bohater ma stałe imię.
 Rekomendacja: A (`STRACH.md` zasada 12).

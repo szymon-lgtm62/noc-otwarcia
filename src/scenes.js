@@ -3,6 +3,7 @@ import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
 import { WALL_H } from './legend.js';
 import { later } from './clock.js';
+import { TEAM, team, lineFor } from './cast.js';
 import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
@@ -19,12 +20,13 @@ export const SOUNDS = {
   creak: (audio) => audio.radioCreak(), // a door, heard over the radio
 };
 
-export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, checkpoint }) {
+// office = the prologue (office.js): while it is on, only scenes started by hand or by another scene run, and spots, ✋ and "look" are its own.
+export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, office, computer, checkpoint }) {
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, until = null, hand = null, offer = null;
   const done = new Set(), flags = {}, waited = {};
   const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
-  const spot = (at) => (at === 'player' ? { ...player.state, y: player.state.y + 1.2 } : SPOTS[at]);
+  const spot = (at) => (office?.on ? office.spots[at] : at === 'player' ? { ...player.state, y: player.state.y + 1.2 } : SPOTS[at]);
   // metres to a spot; one on another floor (above or below you) is out of reach, however close on the map
   const dist = (at) => { const s = SPOTS[at], p = player.state; return Math.abs(s.y - 1.2 - p.y) < WALL_H / 2 ? Math.hypot(s.x - p.x, s.z - p.z) : Infinity; };
   const fires = (t) => {
@@ -42,8 +44,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
   // A line goes into the radio's queue (the one queue for everything said); the scene goes on when it has been said.
   // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
   function say(st) {
-    const sc = current;
-    radio.speak({ id: `${sc.id}_${st.line}`, who: st.say, text: text(st.line), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
+    const sc = current, id = `${sc.id}_${st.line}`, l = office?.on ? { who: st.say, text: text(st.line), id } : lineFor(flags, st.say, text(st.line), id); // in the office nobody has a role yet
+    if (!l) return run(); // nobody here would say it
+    radio.speak({ ...l, voice: st.voice, radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
@@ -69,8 +72,25 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       if (st.wave) crew.wave(st.wave, st.at, st.seconds);
       if (st.clip) desk()?.record(st.clip);
       if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
-      if (st.look) player.lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
-      if (st.hand) { hand = st; return; }
+      if (st.stage) office?.stage(st.stage);
+      if (st.act) office?.act(st.act);
+      if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
+      if (st.hand) {
+        hand = { ...st };
+        const mine = hand;
+        if (st.within) later(st.within, () => { if (hand === mine) finish(st.late); }); // not taken in time: another scene goes on
+        return;
+      }
+      if (st.computer) { // the list of the staff: a call is the next scene; got up from it: ✋ brings it back; three people: the scene goes on
+        const sc = current;
+        computer.open((id) => {
+          if (current !== sc) return;
+          if (id) return finish(`office_call_${id}`);
+          if (team(flags).length < TEAM) steps.unshift({ hand: 'monitor', label: PL.office.touch.screen }, st);
+          run();
+        });
+        return;
+      }
       if (st.until && !matches(st.until)) { until = st.until; return; }
       if (st.say) return say(st);
       if (st.wait && !st.walk) return later(st.wait, run);
@@ -111,7 +131,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       return true;
     },
     // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
-    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || null }),
+    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null }),
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);
@@ -119,6 +139,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       done.clear();
       d.done.forEach((id) => done.add(id));
       current = choice = hand = until = offer = null;
+      computer?.shut();
       hud.choices(null);
       steps = [];
       queue = d.current ? [d.current] : [];
@@ -126,11 +147,17 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
     useHand() { const o = offer; offer = null; o?.go(); return !!o; },
     update(dt = 0) {
-      for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
+      if (!office?.on) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
-        if (!queue.length) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
+        if (!queue.length && !office?.on) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
+      }
+      if (office?.on) {
+        if (hand && !hand.within && (hand.waited = office.facing(hand.hand) ? 0 : (hand.waited || 0) + dt) > T.office.remind) { hand.waited = 0; office.lookAt(spot(hand.hand), 1.5); } // looked away for long: the view goes back to what waits
+        offer = choice ? null : hand && office.facing(hand.hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : office.offer();
+        if (!choice) hud.hand(offer?.label || null);
+        return;
       }
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;

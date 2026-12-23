@@ -80,7 +80,7 @@ Decyzje wracają: wybór przy płocie (krew na klamce, zastawiona dziura), kłam
 - Zbyt dokładnego wyjaśnienia tajemnicy.
 
 ## Prolog: jak już tam budujemy napięcie [propozycja]
-- **Biuro:** wszystko zwyczajne, jeden szczegół nie tak: radio traci zasięg, gdy spiker ma podać liczbę ofiar; szef mówi o hotelu trochę za cicho. Za oknem zmierzch w timelapsie: z każdą minutą rozmowy jest ciemniej.
-- **Komputer z teczkami:** na jednej teczce dopisek długopisem „nie bierz jej tam”. Nikt nie wie, kto to napisał.
+- **Biuro [ustalone 23.12.2026]:** zwyczajnie i duszno, nie strasznie. Nikt nie mówi o niczym nadprzyrodzonym. Niepokój bierze się z czekania: córka w kurtce przy drzwiach, szef bez twarzy, za oknem z każdą minutą ciemniej (`PROLOG-BIURO.md`).
+- **Komputer z teczkami:** na jednej teczce dopisek ołówkiem „nie bierz jej tam”. Nie wiadomo, kto to napisał, i nikt o tym nie mówi.
 - **Ulica:** pies przestaje szczekać, gdy przechodzicie. Latarnie gasną za wami jedna po drugiej. W oknie bloku ktoś stoi, a przy drugim spojrzeniu okno jest puste.
 - **Płot:** cała ekipa milknie. Pierwszy raz w grze słychać tylko wiatr.

@@ -80,7 +80,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 - **„Podejdź i popatrz”** (od v0.9): zadanie zalicza się samo, gdy gracz stoi blisko celu i ma go ok. 1 s w środku kadru. Bez przycisku i bez nagrywania.
 
 ### 6.6 Ekipa [ustalone]
-- 3 osoby wybrane z 7 (albo 5, [otwarte]) w prologu. Bez statystyk i zdolności.
+- 3 osoby wybrane z 5 w prologu (`PROLOG-BIURO.md`). Bez statystyk i zdolności.
 - Wszyscy na początku nie wierzą. Każda postać reaguje po swojemu (`POSTACIE.md`).
 - W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Na ulicy i w scenach wspólnych widać ich z daleka, w półmroku [propozycja].
 - **Znikają jak w filmie** (ktoś pyta „gdzie on jest?”, znany głos, hałas, cisza). Kolejność: {PIWNICA} (scena 22) → {PIĘTRO} (24) → {BAZA} (27). Gracz zostaje sam przed finałem.
@@ -123,7 +123,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 | Ryzyko | Co robimy |
 |---|---|
 | Słaba wydajność na telefonie (4 kamery = 4 dodatkowe widoki, kilka pięter) | kamery 1 kl./s w małych teksturach; rysujemy tylko piętro gracza i sąsiednie; test na telefonie po każdym etapie |
-| Za dużo tekstu i nagrań (7 postaci × wiele scen) | role zamiast postaci w scenach; na start 3 postacie (albo 5 kandydatów) |
+| Za dużo tekstu i nagrań (5 postaci × wiele scen) | role zamiast postaci w scenach; 5 kandydatów, z których jedzie najwyżej 4 |
 | Nie straszy bez ruchu lalek | kamery, dźwięk, zmiany świata; test pierwszej połowy na telefonie, zanim zaczniemy drugą |
 | Gracz się gubi w wielopiętrowym hotelu | zadanie + strzałka + dźwięk + światło + kolory pięter |
 | Zbyt podobne do filmów | własne nazwy, fabuła i postacie; zasada w `CLAUDE.md` |

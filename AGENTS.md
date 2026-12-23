@@ -6,7 +6,7 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 ## Kierunek gry (od 11.12.2026, źródło: `docs/SCENARIUSZ-ROBOCZY.md`)
 
 1. **Hotel X**, post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony). W sylwestra 1999/2000 spłonęła w nim sala balowa z dziećmi z wycieczki na balu karnawałowym; drzwi były zablokowane, za pożarem stali okultyści. Akcja: ok. 14.01.2000.
-2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro, szef z wyborami, wybór ekipy **3 z 7** (bez statystyk), szara ulica, płot.
+2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro (`docs/PROLOG-BIURO.md`), szef bez twarzy z wyborami, wybór ekipy **3 z 5** (bez statystyk), szara ulica, płot.
 3. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
 4. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
 5. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
