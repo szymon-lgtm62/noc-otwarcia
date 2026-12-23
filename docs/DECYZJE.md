@@ -2,6 +2,28 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.13 cz. 2: niepokój)
+
+**Spotkanie przy recepcji (`meet_pietro`) usunięte.** Dlaczego: kazało wstać od monitora tylko po to, żeby usłyszeć to samo jeszcze raz, i zabierało spokój przed śnieżeniem K4. Osoba z piętra od razu idzie po mikrofony na galerię. Jak cofnąć: historia gita, commit `b1f0251`.
+
+**Kto rozstawił kamerę w piwnicy, idzie potem do kuchni na parterze.** Dlaczego: „Cały czas byłeś tam sam” ma być prawdą. Jak zmienić: `kitchen` w `SPOTS` (`src/content/scenes.js`).
+
+**Śladów na podłodze i na ścianie nie widać na żadnej kamerze** [propozycja]. Dlaczego: osoba w bazie patrzy na K4 i mówi „Jakie ślady? Nic nie widzę.”, a gracz zostaje z tym sam. Jak cofnąć: `hideOnTape` w `src/cellar.js`.
+
+**Ślady to bose stopy, nie buciki** [propozycja, prompt pozwalał na jedno i drugie]. Dlaczego: palce od razu mówią, że to dziecko, a podeszwa buta z daleka wygląda jak plama.
+
+**Szafę można otworzyć dopiero, gdy gracz zobaczy ślady.** Dlaczego: otwarta wcześniej nie znaczyłaby nic. Flaga `wardrobe: 0.6` = otwarta i pusta, `true` = przejście do tunelu.
+
+**Kto otworzył szafę, nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.** Dlaczego: scena ma zdarzyć się zawsze. Bohater sam przystaje w progu, trwa to najwyżej 10 s.
+
+**Ślady na ścianie zrobione są sadzą i paznokciami i ciągną się od wyjścia w głąb magazynu** [propozycja]. Dlaczego: dzieci zginęły w pożarze, a kierunek mówi, że ktoś je stąd wciągał. Bez krwi.
+
+**Magnetofon zostaje na ladzie, reszta torby jedzie do bazy.** Dlaczego: „Leży na ladzie” ma dać się sprawdzić własnymi oczami.
+
+**Od rozstawienia kamer do końca śpiewu nie dzwoni dzwonek w recepcji i nikt nie zagaduje przez radio.** Dlaczego: nic nie dzieje się w dwóch miejscach naraz.
+
+**Stare kasety:** kto miał już otwarte wrota, omija nową część; kto zapisał wcześniej, przechodzi ją całą.
+
 ## 23.12.2026 (v0.13 cz. 1: wejście i sprzęt)
 
 **Drzwi zatrzaskują się po wejściu do holu, ok. 3 s marszu od startu.** Dlaczego: gracz ma już przed sobą złoto i wrota, a huk słyszy za plecami. Jak zmienić: scena `enter_hall` w `src/content/scenes.js`.

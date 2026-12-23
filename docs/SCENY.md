@@ -153,39 +153,41 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** scena 5 po ok. 20 s.
 
 ### 5 · Pierwszy niepokój
-`id: first_unease` · [ustalone]
+`id: first_unease`, potem `k4_snow` · [ustalone] · `AKT-1.md` rozdz. 5
 - **Miejsce:** baza, monitor (obraz K3).
-- **Wyzwalacz:** czas po scenie 4; {PIĘTRO} wraca korytarzem.
-- **Mówią:** na K3 delikatnie uchylają się drzwi jednego z pokoi dzieci (albo drzwi szafy). {LĘKLIWY} przez radio: „Widziałeś? Ja tu nie zostaję”. {SCEPTYK} (zwykle {BAZA}): „Przeciąg. Stary hotel”. Zwykła, ludzka rozmowa.
-- **Wybory:** odpowiedz {LĘKLIWY}: *„To przeciąg, wracaj”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_<postać>`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`).
+- **Wyzwalacz:** czas po scenie 4, gdy gracz widzi K3.
+- **Mówią [propozycja]:** drzwi pokoju dzieci same się uchylają. {PIĘTRO} przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Pierwszy raz odpowiedź brzmi niepewnie.
+- **Wybory:** odpowiedz {PIĘTRO}: *„To przeciąg, wracaj”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_pietro`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`). Potem {PIĘTRO} idzie po mikrofony na galerię. Spotkanie przy recepcji usunięte [propozycja].
 - **Dźwięk:** w ciszy bazy skrzypnięcie słychać przez radio, nie z monitora.
 - **Kamery:** K3: drzwi się uchylają i stoją uchylone już do końca nocy.
 - **Strach:** pierwszy raz „coś się ruszyło samo”. Gracz nie wie, czy mu się nie wydawało (`STRACH.md` zasada 8).
+- **Potem [propozycja]:** ok. 34 s spokoju, dopiero wtedy K4 zaczyna śnieżyć. {BAZA}: „Piwnica śnieży. Ktoś musi ruszyć kabel.” {PIWNICA}: „Ja tam drugi raz nie schodzę. Twoja kolej.” **Autozapis.**
 - **Dalej:** scena 6.
 
 ### 6 · Piwnica: popraw kabel
-`id: cellar_first` · [ustalone] · `AKT-1.md` rozdz. 6
-- **Miejsce:** hol → klatka służbowa (prawy bieg w dół) → piwnica (składzik).
-- **Wyzwalacz:** obraz K4 zaczyna śnieżyć. {BAZA}: „Piwnica śnieży. Sprawdzisz kabel? Ja nie zostawię monitorów”.
-- **Mówią:** prawie nikt. Gracz idzie sam. Komentarz bohatera (napis): „Śmierdzi jak na starym strychu”.
-- **Wybory:** brak. Czynność: popraw kabel przy K4 (przycisk „ręka”).
-- **Dźwięk:** rury, w których coś chodzi, kapanie, szczury, ciche drapanie. Żarówka nad schodami gaśnie, gdy gracz ją mija [ustalone].
-- **Kamery:** po poprawieniu K4 znów pokazuje spokojny składzik.
-- **Potem [ustalone]:** mokre ślady małych butów kończą się przy szafie. Szarpnięcie: **szafa się otwiera i jest pusta**, zwykły tył. Drapanie po ścianie. Zapalniczka: w jej świetle ślady palców na ścianie, płomień gaśnie. Tunelu za tyłem szafy **nic nie zdradza**.
-- **Strach:** gracz poznaje miejsce finału, zanim stanie się straszne.
-- **Zmiana świata [propozycja]:** gdy gracz jest w piwnicy, jeden pas taśmy na wrotach zostaje urwany.
+`id: cable → wet_prints → wardrobe_open → wardrobe_ask → scratching → smoke` · [ustalone] · dokładny przebieg: `AKT-1.md` rozdz. 6 [propozycja]
+- **Miejsce:** hol → klatka służbowa (prawy bieg w dół) → magazyn w piwnicy.
+- **Wyzwalacz:** obraz K4 śnieży. Gracz idzie **sam**.
+- **Mówią:** prawie nikt. {BAZA} przez radio: „Jest obraz.”, a po szafie: „Po co otwierałeś tę szafę?”, „Cały czas byłeś tam sam.”
+- **Wybory:** *„Były tu ślady.”* / *„Sprawdzam.”*
+- **Dźwięk:** rury, kapanie, szczury. Przy szafie wszystko cichnie, zostaje oddech bohatera. Po szafie jedno długie drapanie znikąd. Żarówka nad schodami gaśnie spokojnie, gdy gracz ją mija [ustalone].
+- **Obraz:** mokre ślady bosych stóp dziecka, znikąd do szafy, pojawiają się tylko poza wzrokiem. **Szafa jest pusta**, jeden wieszak jeszcze się kołysze. W świetle zapalniczki ślady palców i paznokci na ścianie przy wyjściu.
+- **Kamery:** po poprawieniu K4 znów pokazuje spokojny magazyn. Śladów na podłodze i na ścianie **nie widać na żadnej kamerze** [propozycja]. Tunelu za tyłem szafy **nic nie zdradza**.
+- **Strach:** gracz poznaje miejsce finału i nie chce tu wracać. Nikt mu nie wierzy.
+- **Flagi:** `k4`, `cable_fixed`, `prints`, `prints_seen`, `wardrobe: 0.6` (otwarta i pusta, przejścia nie ma), `marks`, `smoked`, `bulb_out`.
 - **Dalej:** scena 7 w drodze powrotnej.
 
 ### 7 · Sala balowa zza wrót
-`id: ballroom_sounds` · [ustalone: subtelnie i z gustem] · `AKT-1.md` rozdz. 7: zza wrót gra **ta sama melodia co z magnetofonu**, który leży wyłączony w bazie. „Przesłyszałeś się.”
-- **Miejsce:** hol przed zamkniętymi wrotami sali balowej [propozycja: foyer usunięte].
-- **Wyzwalacz:** powrót z piwnicy przez hol po scenie 6. [propozycja] Muzyczka zaczyna się, gdy gracz wychodzi z klatki do holu: dźwięk sam prowadzi go pod wrota, 12 m w bok od drogi do bazy.
-- **Mówią:** gracz (wybór) pyta przez radio.
-- **Wybory:** *„Też to słyszysz?”* → {BAZA}: „Co mam słyszeć?” / nic nie mówić.
-- **Dźwięk:** za wrotami cichy dziecięcy śmiech albo upiorna, karnawałowa muzyczka, ledwo słyszalna. Spod wrót wystaje sadza [propozycja].
+`id: hall_song` · [ustalone: subtelnie i z gustem] · dokładny przebieg i dialog: `AKT-1.md` rozdz. 7 [propozycja]
+- **Miejsce:** hol przed zamkniętymi wrotami sali balowej.
+- **Wyzwalacz:** powrót z piwnicy przez hol po scenie 6. Melodia zaczyna się, gdy gracz wychodzi z klatki do holu: dźwięk sam prowadzi go pod wrota, 12 m w bok od drogi do bazy.
+- **Mówią:** gracz przez radio: „Wyłącz to.” Magnetofon leży wyłączony **na ladzie recepcji**.
+- **Wybory:** *„To było za tymi drzwiami.”* (`heard = insist`) / *„Może i rury.”* (`heard = doubt`).
+- **Dźwięk:** ta sama melodia co z magnetofonu, stłumiona i wolniejsza. Trzy metry przed wrotami urywa się w pół nuty.
 - **Kamery:** K2: klamka porusza się od środka. Nikt o tym nie mówi; gracz ma to zauważyć sam, jeśli spojrzy później na monitor.
-- **Strach:** sala jest „raną” hotelu. Coś tam jest, a nikt inny tego nie słyszy.
-- **Dalej:** scena 8.
+- **Zmiana świata:** po powrocie z piwnicy jeden pas taśmy na wrotach jest urwany (`gates_look: knob` ma go już w sobie).
+- **Strach:** sala jest „raną” hotelu. Coś tam jest, a prawie nikt inny tego nie słyszy.
+- **Dalej:** scena 8. Do czasu v0.13 cz. 3: powrót do bazy i scena 13 (otwarte wrota).
 
 ### 8 · Gazeta
 `id: newspaper` · [ustalone]

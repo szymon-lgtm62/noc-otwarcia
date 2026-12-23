@@ -37,8 +37,8 @@ Dokładny przebieg i dialogi: **`AKT-1.md`** (ma pierwszeństwo przed punktami 1
 3. **Setup** w pokoju za recepcją (baza): włącz komputer, uruchom program.
 4. **Kamery zapalają się po kolei** („kamera stoi”). Jedna osoba wraca do bazy. Ostatnia prosi: „sprawdź, czy mnie widać”.
 5. **Pierwszy niepokój:** na K3 uchylają się drzwi. Najbardziej lękliwy się boi, ktoś uspokaja: „przeciąg”.
-6. **Piwnica** (otwarta): gracz poprawia kabel kamery K4. Mokre ślady małych butów kończą się przy szafie. **Szafa się otwiera i jest pusta.** Drapanie, zapalniczka, która gaśnie.
-7. **Śpiew zza wrót:** ta sama melodia co z magnetofonu, a magnetofon leży wyłączony w bazie. „Przesłyszałeś się.”
+6. **Piwnica** (otwarta): gracz poprawia kabel kamery K4. Mokre ślady małych, bosych stóp kończą się przy szafie. **Szafa się otwiera i jest pusta.** Drapanie, zapalniczka, która gaśnie.
+7. **Śpiew zza wrót:** ta sama melodia co z magnetofonu, a magnetofon leży wyłączony na ladzie recepcji. „Przesłyszałeś się.”
 8. **Gazeta** „Najgorętsza noc karnawału”: zdjęcie dzieci w strojach zrobione w trakcie pożaru, gazeta wydrukowana jakby przed balem.
 9. **Strach naprawdę:** „Czyj to głupi żart?” Okazuje się, że nikogo. „Wychodzę. Oknem.”
 

@@ -68,7 +68,14 @@ Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 ---
 
 ## 5. Pierwszy niepokój (cz. 2)
-Na K3 same uchylają się drzwi pokoju dzieci. „Znowu przeciąg?” Teraz pierwszy raz nikt nie jest pewien, ale praca idzie dalej.
+**[ustalone]** Na K3 same uchylają się drzwi pokoju dzieci. Pierwszy raz nikt nie jest pewien, ale praca idzie dalej.
+
+**[propozycja]** (z promptu v0.13 cz. 2)
+- {PIĘTRO}, przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Potem ten sam wybór co dotąd (wracaj / zostań, nagrywa się / nic nie widziałem). {PIĘTRO} idzie po mikrofony na galerię. Spotkania przy recepcji już nie ma, bo hamowało.
+- **Ok. 34 s spokoju.** Gracz pilnuje obrazów, nikt nic nie mówi. Dopiero potem śnieży K4.
+- {BAZA}: „Piwnica śnieży. Ktoś musi ruszyć kabel.”
+- {PIWNICA}: „Ja tam drugi raz nie schodzę. Twoja kolej.” Zbyszek mówi: „Ja tam drugi raz nie schodzę. Twoja kolej, szefie.” Dlatego gracz idzie **sam**. {PIWNICA} jest już wtedy na parterze, w kuchni: na dole nie ma nikogo.
+- Zadanie: *Popraw kabel kamery w piwnicy*, strzałka przez klatkę służbową. **Autozapis.**
 
 ## 6. Piwnica (cz. 2) [ustalone]
 1. K4 śnieży, gracz idzie sam poprawić kabel. Rury, kapanie, szczury, żarówka gaśnie.
@@ -78,8 +85,30 @@ Na K3 same uchylają się drzwi pokoju dzieci. „Znowu przeciąg?” Teraz pier
 5. **Papieros:** bohater chce się uspokoić. Płomień oświetla ścianę obok i **dopiero wtedy widać ślady palców i paznokci**, których wcześniej nie było. Płomień gaśnie, jakby ktoś dmuchnął. Nie ma tu okien. Druga próba: sama iskra.
 6. Szafa ma za tyłem ukryty tunel. **Nic go teraz nie zdradza.**
 
+**Przebieg po kolei [propozycja]** (z promptu v0.13 cz. 2; w nawiasach moje dopowiedzenia)
+- **Magazyn:** spiętrzone krzesła z sali balowej, składane łóżka, stare walizki, kartony z ozdobami karnawałowymi, zwinięte dywany, regały, rury. Między nimi ciemne przejścia. Do kamery i do szafy zawsze widać drogę.
+- **Żarówka** nad schodami gaśnie spokojnie, gdy gracz ją mija. Bez huku.
+- **a) Kabel.** Gracz stoi w rogu, tyłem do magazynu. (W trzaskach kabla słychać za plecami kilka cichych, mokrych plaśnięć.) {BAZA}: „Jest obraz.”
+- **b) Ślady.** Odwraca się: na podłodze są mokre ślady małych, **bosych** stóp. Zaczynają się na środku, znikąd, i kończą przy szafie. Błyszczą w latarce. Pojawiają się tylko wtedy, gdy gracz tam nie patrzy. (Kamera ich nie widzi, i dlatego nikt mu nie uwierzy.) Zadanie: *Zobacz, dokąd prowadzą ślady*.
+- **c) Szafa.** Im bliżej, tym ciszej w tle, słychać oddech bohatera. Przycisk *Otwórz*. Dłoń się waha, potem szarpnięcie: drzwi otwarte w ułamku sekundy. **Pusto.** Kilka wieszaków, jeden jeszcze się kołysze. To najgłośniejszy dźwięk całej części i robi go sam gracz.
+- **d) Cisza** przez 2–3 s. Za graczem nie ma nikogo.
+- **e) Radio.** {BAZA}: „Po co otwierałeś tę szafę?” Wybór: „Były tu ślady.” → „Jakie ślady? Nic nie widzę.” / „Sprawdzam.” → „Sprawdzaj szybciej.” Zawsze potem: „Cały czas byłeś tam sam.” **Autozapis.**
+- **f) Drapanie.** Zadanie *Wróć na górę*. W drodze do wyjścia raz, przez ok. 3 s, długie drapanie, jakby paznokciem. Nie wiadomo skąd. Urywa się nagle.
+- **g) Papieros.** Tuż przed wyjściem bohater przystaje i opuszcza latarkę, żeby mieć wolną rękę. Zapala. Na ścianie obok, na wysokości dziecka, widać ślady palców i paznokci (ciągną się **od wyjścia w głąb magazynu**). Gracz patrzy na nie ok. 2 s.
+- **h) Zdmuchnięte.** Płomień kładzie się w bok i gaśnie, przy uchu słychać ciche dmuchnięcie. Druga próba: iskra. Trzecia: nic. Latarka wraca. Ślady zostają na zawsze. Całość trwa najwyżej 10 s i zdarza się zawsze: bohater nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.
+- Kto ucieknie przed otwarciem szafy, ma zadanie i strzałkę z powrotem. Ślady czekają.
+
 ## 7. Śpiew (cz. 2) [ustalone]
-Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofonu. „Wyłącz to!” – „To nie ja. Magnetofon leży w bazie, wyłączony.” – „Co, kurwa?” Słyszała to jeszcze najwyżej jedna osoba. Reszta: „Przesłyszałeś się.”
+Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofonu. Słyszała to jeszcze najwyżej jedna osoba. Reszta mówi, że się przesłyszał.
+
+**[propozycja]** (z promptu v0.13 cz. 2; zmienia miejsce magnetofonu: **leży na ladzie recepcji**, nie w bazie)
+- Gracz wychodzi z klatki do holu. Zza wrót cicho i głucho gra melodia z magnetofonu, trochę wolniej. Na K2 klamka wrót rusza się od środka. **Nikt tego nie komentuje.**
+- Im bliżej wrót, tym wyraźniej. Trzy metry przed nimi melodia **urywa się w pół nuty**. (Kto nie podejdzie: urywa się, gdy gracz wyjdzie z holu albo po minucie.)
+- Przez radio, bez wyboru. Gracz: „Wyłącz to.” Właściciel magnetofonu (Zbyszek, a bez niego Magda): „Co mam wyłączyć?” Gracz: „Magnetofon.” Właściciel: „To nie ja. Leży na ladzie.” Gracz: „Co, kurwa…”
+- Magnetofon naprawdę leży na ladzie: szpulki stoją, dioda nie świeci. Można podejść i popatrzeć.
+- Osoba lękliwa (Ewa: „Ja też to słyszałam.” / bez niej Tomek: „Ja też to słyszałem.”). Ktoś trzeci: „Przesłyszeliście się. Stary budynek, rury.”
+- Wybór: „To było za tymi drzwiami.” → `heard = insist` / „Może i rury.” → `heard = doubt`. Obie drogi prowadzą dalej. **Autozapis.**
+- Do czasu cz. 3 potem gracz wraca do bazy i na K2 otwierają się wrota (scena 13).
 
 ## 8. Gazeta i okno (cz. 3) [ustalone]
 1. Gazeta przed wrotami: „Najgorętsza noc karnawału”, zdjęcie dzieci zrobione w trakcie pożaru.
