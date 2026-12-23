@@ -76,8 +76,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       if (st.act) office?.act(st.act);
       if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) {
-        hand = st;
-        if (st.within) later(st.within, () => { if (hand === st) finish(st.late); }); // not taken in time: another scene goes on
+        hand = { ...st };
+        const mine = hand;
+        if (st.within) later(st.within, () => { if (hand === mine) finish(st.late); }); // not taken in time: another scene goes on
         return;
       }
       if (st.computer) { // the list of the staff: a call is the next scene; got up from it: ✋ brings it back; three people: the scene goes on
@@ -152,7 +153,12 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
         if (!queue.length && !office?.on) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
       }
-      if (office?.on) { offer = hand && office.facing(hand.hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : office.offer(); if (!choice) hud.hand(offer?.label || null); return; }
+      if (office?.on) {
+        if (hand && !hand.within && (hand.waited = office.facing(hand.hand) ? 0 : (hand.waited || 0) + dt) > T.office.remind) { hand.waited = 0; office.lookAt(spot(hand.hand), 1.5); } // looked away for long: the view goes back to what waits
+        offer = choice ? null : hand && office.facing(hand.hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : office.offer();
+        if (!choice) hud.hand(offer?.label || null);
+        return;
+      }
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {

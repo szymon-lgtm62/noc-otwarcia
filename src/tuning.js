@@ -101,6 +101,7 @@ export const T = {
     light: { sky: 1.25, tube: 3.4, day: 1.5, lamp: 2.9, crt: 0.8 }, hall: 5,
     smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls
     smokeLook: 0.16,      // how well the smoke can be seen
+    remind: 20,           // seconds of looking elsewhere before the view goes back to what the game waits for (the monitor)
     ringEvery: 4,         // seconds between two rings of the telephone
   },
 

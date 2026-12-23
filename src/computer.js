@@ -10,7 +10,7 @@ import { pressed } from './input.js';
 // A scene opens it with the step { computer: true } and waits: open(answer) → answer('ewa') = call her, answer(null) = got up from it.
 // What it shows is in the flags of the scenes: with_<person> = going, no_<person> = not going. With three people it only shows them, and closes.
 // Texts: PL.office.screen and PL.office.files.
-const READY = 0.55, DEAF = 0.3, FULL = 6; // seconds: until the screen is close enough; a new page does not hear the tap that opened it; how long the three names stay
+const READY = 0.55, DEAF = 0.5, FULL = 6; // seconds: until the screen is close enough; a new page does not hear the tap that opened it; how long the three names stay
 export function createComputer({ office, audio, flags, onSit }) {
   const el = document.getElementById('computer'), S = PL.office.screen, F = PL.office.files, ids = Object.keys(PEOPLE);
   let answer = null, page = null, t = 0; // page: null = not there yet, 'list', 'full', or whose file

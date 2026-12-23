@@ -94,6 +94,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
       (said[id] ??= new Set()).add(l.text);
     }
     for (const t of Object.values(PL.tasks)) for (const s of [t.text, t.hint]) if (s && /[{}]|undefined/.test(named(s, f))) bad.push(`${at}: task "${named(s, f)}"`);
+    if (/ z z| z Zb| ze [EMT]/.test(named(PL.tasks.meet.text, f) + named(PL.tasks.demo_back.text, f))) bad.push(`${at}: "z" or "ze"`);
     if (!named(PL.tasks.meet.text, f).includes(PL.crew[c.pietro].kim)) bad.push(`${at}: the task to meet names somebody else`);
   }
   for (const f of [{}, { with_ewa: true }, { with_ewa: true, with_zbyszek: true }]) if (Object.values(cast(f)).join() !== CREWS[0].join()) bad.push('without three people it is not Ewa, Magda and Tomek');
@@ -246,7 +247,7 @@ async function open(name, width, height, mobile, query = '?debug', context) {
         if (!G.office || till()) break;
         const f = G.sceneFlags, page = G.computer;
         if (page === 'list') { const id = calls.find((c) => !f['with_' + c] && !f['no_' + c]); if (id) key('Digit' + (ids.indexOf(id) + 1)); }
-        else if (ids.includes(page)) { G.tick(0.5); key('Enter'); }
+        else if (ids.includes(page)) { G.tick(0.6); key('Enter'); }
         else if (G.choice) G.choose(answers[G.scene] ?? 0);
         else if ((G.scene === 'office_phone' && phone) || (['office_crew', 'office_list'].includes(G.scene) && !page)) { const at = G.scene === 'office_phone' ? 'phone' : 'monitor'; if (!G.office.lean) { O.lookAt(O.spots[at], 0.5); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } }
       }
@@ -438,7 +439,7 @@ suite('computer', async () => {
   const c = await open('phone-computer', 844, 390, true);
   await startGame(c, true, false, true);
   const at = (scene, seconds, flags = {}) => c.evaluate(([scene, seconds, flags]) => { const G = window.__game; G.debugPanel(false); G.pause(true); G.toOffice(scene, 1); for (const k in flags) G.setFlag(k, flags[k]); G.tick(seconds); return { page: G.computer, scene: G.scene, text: document.getElementById('computer').innerText }; }, [scene, seconds, flags]);
-  const tap = async (sel) => { await c.tap(sel); return c.evaluate(() => { const G = window.__game; G.tick(0.4); return { page: G.computer, scene: G.scene, text: document.getElementById('computer').innerText.replace(/\s+/g, ' ') }; }); };
+  const tap = async (sel) => { await c.tap(sel); return c.evaluate(() => { const G = window.__game; G.tick(0.6); return { page: G.computer, scene: G.scene, text: document.getElementById('computer').innerText.replace(/\s+/g, ' ') }; }); };
   // it stands on the desk; ✋ brings it close
   const far = await at('office_crew', 9);
   await c.evaluate(() => { const G = window.__game, O = G.officeParts(); O.lookAt(O.spots.monitor, 1); G.tick(1.2); });
@@ -450,7 +451,7 @@ suite('computer', async () => {
   await shot(c, 'phone-office-5-staff');
   // every file: what is in it, buttons big enough, on every size of phone
   const sizes = [];
-  for (const [w, h] of [[844, 390], [667, 331], [932, 430], [740, 320]]) {
+  for (const [w, h] of [[844, 390], [667, 331], [932, 430], [740, 320], [640, 360], [667, 375], [640, 300]]) {
     await c.setViewportSize({ width: w, height: h });
     for (const id of [null, ...Object.keys(PEOPLE)]) {
       if (id) await tap(`#computer [data-id="${id}"]`);
@@ -458,6 +459,7 @@ suite('computer', async () => {
         const p = document.getElementById('btn-pause').getBoundingClientRect(), out = [];
         for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 48 || q.width < 48 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
         const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
+        for (const li of document.querySelectorAll('#computer .many li')) if (li.getBoundingClientRect().height > 26) out.push('wrapped: ' + li.textContent);
         return out;
       }, [w, h]);
       if (bad.length) sizes.push(`${w}×${h} ${id || 'list'}: ${bad.join(' | ')}`);
@@ -465,24 +467,28 @@ suite('computer', async () => {
     }
   }
   await c.setViewportSize({ width: 844, height: 390 });
-  ok(!sizes.length, `computer: buttons of 48 px and more, everything fits on four sizes of phones ${sizes.join('; ')}`);
+  ok(!sizes.length, `computer: buttons of 48 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
   const hand = Object.values(PL.office.files).flatMap((f) => [...(f.pencil || '')]).concat(PL.office.note.flatMap((l) => [...l])).filter((ch) => ch !== ' ' && !STROKES[ch]);
   ok(!hand.length, `handwriting: every letter can be drawn ${hand.join('')}`);
   // another finger lies on the picture all the time: the buttons work, the head does not turn
   const two = await c.evaluate(() => {
     const G = window.__game, canvas = document.querySelector('body > canvas'), ev = (el, type, id, x, y) => el.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
-    const press = (sel) => { const b = document.querySelector(sel), q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; ev(b, 'pointerdown', 12, x, y); ev(b, 'pointerup', 12, x, y); G.tick(0.4); return G.computer; };
+    const press = (sel) => { const b = document.querySelector(sel), q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; ev(b, 'pointerdown', 12, x, y); ev(b, 'pointerup', 12, x, y); G.tick(0.6); return G.computer; };
     ev(canvas, 'pointerdown', 11, 60, 300); ev(canvas, 'pointermove', 11, 90, 320); const yaw = G.office.yaw; G.tick(0.3); const still = Math.abs(G.office.yaw - yaw) < 0.001;
     const file = press('#computer [data-id="magda"]'), back = press('#computer .list'); G.tick(0.1);
-    const row = document.querySelector('#computer [data-id="pawel"]'), q = row.getBoundingClientRect(); ev(row, 'pointerdown', 12, q.left + 20, q.top + 20); ev(row, 'pointerup', 12, 5, 380); G.tick(0.4); const slipped = G.computer; // lifted somewhere else: nothing
+    const row = document.querySelector('#computer [data-id="pawel"]'), q = row.getBoundingClientRect(); ev(row, 'pointerdown', 12, q.left + 20, q.top + 20); ev(row, 'pointerup', 12, 5, 380); G.tick(0.6); const slipped = G.computer; // lifted somewhere else: nothing
     ev(canvas, 'pointerup', 11, 90, 320); return { file, back, slipped, still };
   });
   ok(two.file === 'magda' && two.back === 'list' && two.slipped === 'list' && two.still, `computer: works with another finger on the screen (${JSON.stringify(two)})`);
   // a tap that opened a file does not call as well; got up and sat down again; looked at, not called: nothing has changed
-  const quick = await c.evaluate(() => { const G = window.__game; G.tick(0.4); const go = (sel) => { const b = document.querySelector('#computer ' + sel), q = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, clientX: q.left + 9, clientY: q.top + 9, bubbles: true })); }; go('[data-id="ewa"]'); go('.call'); const first = [G.computer, G.scene].join(); return first; });
-  await c.evaluate(() => window.__game.tick(0.4)); await c.tap('#computer .list'); await c.evaluate(() => window.__game.tick(0.4));
+  const quick = await c.evaluate(() => { const G = window.__game; G.tick(0.6); const go = (sel) => { const b = document.querySelector('#computer ' + sel), q = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, clientX: q.left + 9, clientY: q.top + 9, bubbles: true })); }; go('[data-id="ewa"]'); go('.call'); const first = [G.computer, G.scene].join(); return first; });
+  await c.evaluate(() => window.__game.tick(0.6)); await c.tap('#computer .list'); await c.evaluate(() => window.__game.tick(0.6));
   const up = await tap('#computer .up'), again = await c.evaluate(() => { const G = window.__game, O = G.officeParts(), hidden = document.getElementById('computer').hidden; G.tick(1); O.lookAt(O.spots.monitor, 1); G.tick(1.5); G.action('hand'); G.tick(1); return { hidden, page: G.computer, with: Object.keys(G.sceneFlags).filter((k) => /^(with|no)_/.test(k) && G.sceneFlags[k]) }; });
   ok(quick === 'ewa,office_list' && !up.page && up.scene === 'office_list' && again.hidden && again.page === 'list' && !again.with.length, `computer: one tap does one thing; "${PL.office.screen.up}" and ✋ again; looking into a file changes nothing (${JSON.stringify({ quick, up: up.page, again })})`);
+  // got up and looking out of the window: after a while the view goes back to the monitor by itself; no ✋ (or E) while two answers wait
+  const lost = await c.evaluate(() => { const G = window.__game, O = G.officeParts(); G.toOffice('office_list', 1); G.tick(2); dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(1.5); O.lookAt(O.spots.window, 1.4); G.tick(2); const away = !document.querySelector('#choices [data-hand]'); let t = 0; for (; t < 40 && !document.querySelector('#choices [data-hand]'); t += 0.5) G.tick(0.5); G.action('hand'); G.tick(1); const page = G.computer; G.toOffice('office_note', 1); G.tick(7); G.tick(0.1); O.lookAt(O.spots.note, 1); G.tick(1.5); return { away, t, page, choice: !!G.choice, hand: G.action('hand') }; });
+  ok(lost.away && lost.t < 25 && lost.page === 'list' && lost.choice && !lost.hand, `computer: nobody gets lost looking out of the window (${JSON.stringify(lost)})`);
+  await c.evaluate(() => { const G = window.__game; G.toOffice('office_list', 1); G.tick(2); });
   // paused with the screen close: it stays, and "back" pauses; loaded: it opens again
   const held = await c.evaluate(async () => { const G = window.__game; G.action('pause'); const a = [G.state, G.computer].join(); document.querySelector('#pause [data-go="resume"]').click(); G.save(2); G.load(2); const gone = !G.computer || G.computer === 'soon'; G.tick(1.2); return { a, gone, page: G.computer, state: G.state }; });
   ok(held.a === 'paused,list' && held.gone && held.page === 'list' && held.state === 'play', `computer: a pause and a loaded cassette (${JSON.stringify(held)})`);
@@ -492,7 +498,7 @@ suite('computer', async () => {
     const back = (calls, answers) => { let first = true; window.__office({ calls, answers, max: 60, till: () => { const f = G.sceneFlags, id = calls[0]; return G.computer === 'list' && (f['with_' + id] || f['no_' + id]); } }); return look(); };
     out.pawel = back(['pawel']); out.ill = off('pawel') && G.sceneFlags.no_pawel && !G.sceneFlags.with_pawel;
     out.tomek = back(['tomek'], { office_call_tomek: 0 }); out.let_go = off('tomek') && G.sceneFlags.tomek === 'let_go' && !G.sceneFlags.with_tomek;
-    G.tick(0.4); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })); G.tick(0.4); out.nobody = !document.querySelector('#computer .call') && G.computer === 'tomek'; dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); G.tick(0.3); out.scene = G.scene; dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(0.4);
+    G.tick(0.6); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })); G.tick(0.6); out.nobody = !document.querySelector('#computer .call') && G.computer === 'tomek'; dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); G.tick(0.3); out.scene = G.scene; dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(0.6);
     out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child;
     return out;
   });

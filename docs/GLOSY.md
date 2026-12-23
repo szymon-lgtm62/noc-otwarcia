@@ -44,7 +44,7 @@ Wszystko przez słuchawkę: nagrywaj czysto, filtr telefonu dodaje gra.
 | `office_call_zbyszek_friday` | Zbyszek | Jest piątek, szefie. Będę. | bez urazy |
 | `office_call_pawel_fever` | Paweł | (kaszel) Szefie, mam czterdzieści stopni. Dziś nie dam rady. | gorączka, kaszel nagraj też |
 
-**Hotel, gdy Zbyszek zastępuje kogoś:** jego nagranie ma to samo id z dopiskiem `_zbyszek`, np. `cams_online_k2` (Magda) i `cams_online_k2_zbyszek`. Teksty: `pl.js`, wpisy z `zbyszek:`.
+**Hotel, gdy Zbyszek zastępuje kogoś:** jego nagranie ma to samo id z dopiskiem `_zbyszek`, np. `cams_online_k2` (Magda) i `cams_online_k2_zbyszek`. Dotyczy to **każdej** kwestii roli, którą przejął, także tych z jednym wspólnym tekstem (np. `wrapUp_wrap_zbyszek`). Teksty: `pl.js`; tam, gdzie jest wpis `zbyszek:`, mówi inaczej.
 
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.

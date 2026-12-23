@@ -23,5 +23,5 @@ export function lineFor(flags, name, text, id) {
   const words = typeof text === 'object' ? text[who] : text;
   return words ? { who, text: words, id: crew[name] && PEOPLE[who].role !== name ? `${id}_${who}` : id } : null;
 }
-// Names in tasks and hints: {pietro} → Tomek, {pietro kogo} → Tomka, {pietro kim} → Tomkiem (the forms: PL.crew)
+// Names in tasks and hints: {pietro} → Tomek, {pietro kogo} → Tomka, {pietro kim} → z Tomkiem (the forms: PL.crew)
 export const named = (text, flags) => text?.replace(/\{(\w+)(?: (\w+))?\}/g, (_, role, form = 'kto') => PL.crew[cast(flags)[role]][form]);

@@ -2,13 +2,13 @@
 export const PL = {
   rotate: 'Obróć telefon',
   // The people of TV.pl (POSTACIE.md; everything about them that is not a word: people.js). Change a name only here, in all three forms:
-  // kto? Tomek · (podejdź do) kogo? Tomka · (spotkaj się z) kim? Tomkiem
+  // kto? Tomek · (podejdź do) kogo? Tomka · (spotkaj się) z kim? z Tomkiem, ze Zbyszkiem
   crew: {
-    ewa: { kto: 'Ewa', kogo: 'Ewy', kim: 'Ewą' },
-    magda: { kto: 'Magda', kogo: 'Magdy', kim: 'Magdą' },
-    tomek: { kto: 'Tomek', kogo: 'Tomka', kim: 'Tomkiem' },
-    zbyszek: { kto: 'Zbyszek', kogo: 'Zbyszka', kim: 'Zbyszkiem' },
-    pawel: { kto: 'Paweł', kogo: 'Pawła', kim: 'Pawłem' },
+    ewa: { kto: 'Ewa', kogo: 'Ewy', kim: 'z Ewą' },
+    magda: { kto: 'Magda', kogo: 'Magdy', kim: 'z Magdą' },
+    tomek: { kto: 'Tomek', kogo: 'Tomka', kim: 'z Tomkiem' },
+    zbyszek: { kto: 'Zbyszek', kogo: 'Zbyszka', kim: 'ze Zbyszkiem' },
+    pawel: { kto: 'Paweł', kogo: 'Pawła', kim: 'z Pawłem' },
   },
   // Who speaks (subtitle "Name: text")
   get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', radio: 'Radio', ...Object.fromEntries(Object.entries(this.crew).map(([id, n]) => [id, n.kto])) }; },
@@ -117,7 +117,7 @@ export const PL = {
   // The office of the prologue: ✋ on the things on the desk, and what is written on them (officemaker.js)
   office: {
     touch: { ash: 'Strzepnij popiół', papers: 'Przejrzyj papiery', note: 'Kartka od córki', screen: 'Popatrz na monitor' },
-    note: ['Tato,', 'pamiętasz', 'o piątku?'], // drawn letter by letter: a new letter needs its strokes in STROKES (officemaker.js)
+    note: ['Tato,', 'pamiętasz', 'o piątku?'], // drawn letter by letter: a new letter needs its strokes in handwriting.js
     month: 'STYCZEŃ 2000', folder: 'TECZKA',
     chart: { title: 'OGLĄDALNOŚĆ', sub: 'tydzień 2 · dane w %', pen: 'CO TO JEST?!', rows: [['Powtórka serialu', 19.4], ['Teleturniej', 17.8], ['Wiadomości TV.pl', 6.2, true], ['Pogoda', 11.3]] },
     screen: {
@@ -185,13 +185,13 @@ export const PL = {
     program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
     monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
     watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju za recepcją i popatrz na wszystkie cztery obrazy.' },
-    meet: { text: 'Spotkaj się z {pietro kim} przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. {pietro} schodzi z pierwszego piętra, zaczekaj na niego przy ladzie.' },
+    meet: { text: 'Spotkaj się {pietro kim} przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. {pietro} schodzi z pierwszego piętra, zaczekaj na niego przy ladzie.' },
     back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
     demo_reception: { text: 'Podejdź do {pietro kogo} przy recepcji', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. {pietro} stoi przy niej z latarką.' },
     demo_wait: { text: 'Zaczekaj na {pietro kogo} przy recepcji', hint: '{pietro} wraca z jadalni. Stań przy recepcji, w holu po prawej od wejścia.' },
     demo_bar: { text: 'Idź do {pietro kogo} do baru', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. {pietro} puka w ladę.' },
-    demo_back: { text: 'Wróć z {pietro kim} do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. {pietro} idzie za tobą.' },
+    demo_back: { text: 'Wróć {pietro kim} do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. {pietro} idzie za tobą.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
   sights: {
@@ -230,7 +230,7 @@ export const PL = {
     footsteps: { steps: { tomek: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.', zbyszek: 'Pod podłogą coś chodzi. Ciężko. Rury. W takich budynkach to zawsze rury.' } },
     cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
     after2340: { how: 'Jak idzie? Dużo ci zostało?' },
-    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { magda: 'Północ. Zaraz wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
+    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { magda: 'Zaraz północ. Wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Zaraz północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
     wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
     idle2: { daylight: 'Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },

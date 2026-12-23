@@ -135,6 +135,8 @@
     #computer nav button { height: 50px; padding: 0 16px; background: #aeb9cc; color: #13236b; text-shadow: none; font-size: 17px; } #computer nav button:active { background: #f0dc84; }
     #computer nav .call { flex: 1; background: #f0dc84; } #computer nav u { flex: 1; text-align: center; text-decoration: none; color: #f0dc84; font-size: 19px; }
     @media (max-width: 760px) { #computer .card { padding-left: 88px; } #computer .photo { width: 62px; height: 80px; } #computer .many { font-size: 12px; column-gap: 6px; } #computer .card > canvas { left: 80px; } }
+    @media (max-width: 700px) { #computer .many { font-size: 11px; white-space: nowrap; } #computer .many li:nth-child(-n+2) { font-size: 15px; } }
+    @media (max-height: 315px) { #computer .glass { height: calc(100% - 8px); padding: 4px 10px; gap: 1px; } #computer header { height: 22px; margin-bottom: 0; } } /* a browser with its bars */
     #computer header span:not(:empty)::before { content: '/ '; }
     @media (min-height: 360px) { #computer h3 { font-size: 19px; } #computer ul { font-size: 17px; } #computer .many { font-size: 15px; } #computer .many li:nth-child(-n+2) { font-size: 17px; } }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
