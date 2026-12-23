@@ -491,15 +491,15 @@ suite('hotel', async () => {
     const G = window.__game, canvas = document.querySelector('canvas'), copy = document.createElement('canvas'), W = (copy.width = canvas.width), H = (copy.height = canvas.height), g = copy.getContext('2d', { willReadFrequently: true });
     G.setFlag('gates', true); G.tick(4); G.teleport(31.5, 19.4, 0, 0, 1);
     const tan = Math.tan((62 * Math.PI) / 360), at = (x, y, z) => { const d = 19.4 - z; return [Math.round(W / 2 + ((x - 31.5) / d / tan) * (H / 2)), Math.round(H / 2 - ((y - 1.6) / d / tan) * (H / 2))]; };
-    const mean = ([x, y], r) => { const p = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data, s = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) s[i % 4] += p[i] / (p.length / 4); return s.map(Math.round); };
+    const mean = ([x, y], r) => { const p = g.getImageData(x - r, y - r, r * 2 + 1, r * 2 + 1).data, s = [0, 0, 0]; for (let i = 0; i < p.length; i++) if (i % 4 < 3) s[i % 4] += p[i] / (p.length / 4); return s.map((v) => +v.toFixed(1)); }; // tenths: the walls are at 5 of 255
     const best = {};
-    for (let n = 0; n < 12; n++) { // the noise and the rolling band spoil a frame now and then: take the median
+    for (let n = 0; n < 25; n++) { // the noise and the rolling band spoil a frame now and then: take the median
       const last = G.rendered;
       await new Promise((done) => { const t = () => (G.rendered > last ? done() : requestAnimationFrame(t)); requestAnimationFrame(t); });
       g.drawImage(canvas, 0, 0);
       for (const [k, p, r] of [['balloon', at(31.38, 3, 5.35), 1], ['boy', at(31.5, 1.65, 5.3), 1], ['door', at(31.95, 2.2, 5.3), 1], ['doll', at(29.4, 0.62, 15.6), 3], ['wall', at(40, 3, 6), 6]]) (best[k] ??= []).push(mean(p, r));
     }
-    return Object.fromEntries(Object.entries(best).map(([k, l]) => [k, [0, 1, 2].map((c) => l.map((v) => v[c]).sort((a, b) => a - b)[6])]));
+    return Object.fromEntries(Object.entries(best).map(([k, l]) => [k, [0, 1, 2].map((c) => l.map((v) => v[c]).sort((a, b) => a - b)[12])]));
   });
   const lum = ([r, g, b]) => r * 0.3 + g * 0.59 + b * 0.11;
   ok(eye.balloon[0] > 130 && eye.balloon[0] > eye.balloon[1] * 3 && eye.balloon[0] > Math.max(...eye.door) * 2 && lum(eye.boy) > lum(eye.door) * 1.5 && lum(eye.doll) > lum(eye.wall) * 1.5 && lum(eye.wall) < 25, `from the gates: the red balloon and the boy stand out from the green exit, the nearest doll from the dark, the walls stay dark (${JSON.stringify(eye)})`);

@@ -125,7 +125,7 @@ function paintDesk() {
 const STROKES = { // in a box 1 wide, 1 high (0 = top); lower-case letters start at 0.4, tails go below 1
   T: [[0, 0.02, 1, 0], [0.5, 0, 0.45, 1]], a: [[0.9, 0.5, 0.5, 0.38, 0.1, 0.62, 0.2, 0.95, 0.6, 0.95, 0.88, 0.6], [0.9, 0.42, 0.95, 1]], t: [[0.45, 0.05, 0.4, 0.85, 0.75, 1], [0.05, 0.42, 0.85, 0.36]],
   o: [[0.5, 0.4, 0.1, 0.6, 0.2, 0.95, 0.6, 1, 0.9, 0.7, 0.75, 0.42, 0.45, 0.42]], ',': [[0.4, 0.9, 0.2, 1.25]], p: [[0.15, 0.42, 0.18, 1.45], [0.16, 0.6, 0.5, 0.38, 0.9, 0.6, 0.7, 0.95, 0.2, 0.92]],
-  m: [[0.02, 0.42, 0.05, 1], [0.05, 0.6, 0.28, 0.4, 0.45, 0.6, 0.46, 1], [0.46, 0.6, 0.7, 0.4, 0.92, 0.6, 0.95, 1]], i: [[0.5, 0.45, 0.5, 1], [0.48, 0.18, 0.54, 0.22]], ę: [[0.12, 0.7, 0.88, 0.66, 0.7, 0.4, 0.3, 0.42, 0.1, 0.75, 0.4, 1, 0.85, 0.92], [0.65, 1, 0.5, 1.2, 0.8, 1.28]],
+  m: [[0.02, 0.42, 0.05, 1], [0.05, 0.6, 0.28, 0.4, 0.45, 0.6, 0.46, 1], [0.46, 0.6, 0.7, 0.4, 0.92, 0.6, 0.95, 1]], i: [[0.5, 0.5, 0.5, 1], [0.44, 0.1, 0.58, 0.16]], ę: [[0.12, 0.7, 0.88, 0.66, 0.7, 0.4, 0.3, 0.42, 0.1, 0.75, 0.4, 1, 0.85, 0.92], [0.65, 1, 0.5, 1.2, 0.8, 1.28]],
   s: [[0.85, 0.48, 0.4, 0.38, 0.2, 0.55, 0.75, 0.75, 0.7, 0.98, 0.12, 0.95]], z: [[0.1, 0.42, 0.88, 0.4, 0.12, 0.98, 0.92, 0.96]], ą: [[0.9, 0.5, 0.5, 0.38, 0.1, 0.62, 0.2, 0.95, 0.6, 0.95, 0.88, 0.6], [0.9, 0.42, 0.95, 1, 0.8, 1.2, 1.1, 1.28]],
   k: [[0.15, 0.02, 0.18, 1], [0.8, 0.42, 0.2, 0.7, 0.85, 1]], u: [[0.12, 0.42, 0.15, 0.85, 0.45, 1, 0.8, 0.8], [0.82, 0.42, 0.88, 1]], '?': [[0.15, 0.2, 0.5, 0, 0.85, 0.22, 0.5, 0.55, 0.48, 0.72], [0.48, 0.94, 0.5, 0.99]],
 };
@@ -172,7 +172,7 @@ function outside() {
   });
   const flats = canvas(256, H, (g, w, h) => {
     fill(g, w, h, '#000000');
-    for (const [x, bw, bh] of BLOCKS) for (let y = ground - bh + 6; y < ground - 5; y += 8) for (let k = x + 4; k < x + bw - 4; k += 7) if (r() < 0.15) { g.fillStyle = ['#c9954a', '#b67f38', '#a99f74', '#c9954a', '#4f6f8c'][(r() * 5) | 0]; g.globalAlpha = 0.35 + r() * 0.5; g.fillRect(k, y, 4, 4); }
+    for (const [x, bw, bh] of BLOCKS) for (let y = ground - bh + 6; y < ground - 5; y += 8) for (let k = x + 4; k < x + bw - 4; k += 7) if (r() < 0.15) { g.fillStyle = ['#c9954a', '#b67f38', '#b9935a', '#c9954a', '#c08a44', '#5b6f80'][(r() * 6) | 0]; g.globalAlpha = 0.35 + r() * 0.5; g.fillRect(k, y, 4, 4); }
     g.globalAlpha = 1;
   });
   return { day: texture(day.c), flats: texture(flats.c) };
@@ -350,7 +350,7 @@ function buildHand(F) {
 }
 // The rest of his arm, one metre long: office.js puts it between the elbow and the shoulder, so that the sleeve never ends in the air
 export const ELBOW = V(0, -0.4, -0.02);
-const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [1, 1] : [0.8, 0.7, 1] })))); // in four pieces, so that the knit keeps its size
+const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [0.85, 0.85] : [0.8, 0.82, 0.85] })))); // in four pieces, so that the knit keeps its size
 
 // ---------- the boss: a jacket, a tie, no face ----------
 export const BOSS = { shoulder: V(0.178, 1.355, -0.012), upper: 0.29, fore: 0.27, neck: 1.5 };
@@ -371,19 +371,19 @@ function buildBoss(R, D) {
   P.push(on([[0.64, -0.006, 0.0], [1.06, -0.006, 0.0]], R.cloth, '#262320', 0.004));
   for (const y of [1.02, 0.9]) P.push(place(skin(new THREE.CylinderGeometry(0.0085, 0.0085, 0.006, 10), R.plain, '#7a7264'), { x: 0.012, y, z: front(0.012, y) + 0.004, rx: PI / 2 }));
   P.push(on([[1.255, 0.085, 0.15], [1.27, 0.083, 0.15]], R.cloth, dark, 0.006)); P.push(on([[1.262, 0.095, 0.142], [1.285, 0.1, 0.13]], R.plain, '#8f8a7c', 0.009)); // the breast pocket, a handkerchief
-  P.push(soft(tube([[V(0, 1.44, -0.012), 0.06, 0.058], [V(0, 1.49, -0.008), 0.057, 0.058], [V(0, 1.53, -0.002), 0.0575, 0.063], [V(0, 1.55, 0.004), 0.061, 0.07]], R.plain, '#7d5b49', { n: 14, lump: 0.02, shade: [0.5, 0.75, 0.35, 0.05] }))); // the neck, black under the jaw
+  P.push(soft(tube([[V(0, 1.44, -0.012), 0.06, 0.058], [V(0, 1.49, -0.008), 0.057, 0.058], [V(0, 1.54, -0.002), 0.0585, 0.064], [V(0, 1.57, 0.01), 0.066, 0.078]], R.plain, '#8d6753', { n: 14, lump: 0.02, shade: [0.55, 0.9, 0.7, 0.1] }))); // the neck, black under the jaw
   // his right arm hangs, the hand in the pocket
   P.push(soft(tube([[V(-0.165, 1.375, -0.01), 0.058, 0.066], [V(-0.215, 1.29, -0.012), 0.06, 0.064], [V(-0.243, 1.12, -0.015), 0.054, 0.058], [V(-0.25, 0.99, 0.01), 0.053, 0.053], [V(-0.212, 0.87, 0.09), 0.048, 0.048], [V(-0.165, 0.8, 0.135), 0.046, 0.04]], R.cloth, suit, { n: 12, lump: 0.03, shade: [0.95, 1, 0.9, 1, 0.85, 0.6] })));
   for (const s of [-1, 1]) P.push(soft(tube([[V(s * 0.095, 0.66, 0), 0.1, 0.11], [V(s * 0.1, 0.4, 0), 0.08, 0.09], [V(s * 0.1, 0.02, 0), 0.075, 0.085]], R.cloth, '#3a3632', { n: 10, lump: 0.02 })));
-  const head = merge([tube([[V(0, 1.44, -0.01), 0.058, 0.06], [V(0, 1.53, 0), 0.056, 0.062], [V(0, 1.57, 0.012), 0.068, 0.082], [V(0, 1.65, 0.008), 0.08, 0.1], [V(0, 1.73, 0), 0.078, 0.098], [V(0, 1.785, -0.005), 0.05, 0.065]], R.plain, '#ffffff', { n: 12, lump: 0.01 }), ...[-1, 1].map((s) => tube([[V(s * 0.08, 1.63, 0), 0.008, 0.015], [V(s * 0.086, 1.675, -0.004), 0.007, 0.018]], R.plain, '#ffffff', { n: 6, lump: 0 }))].map(soft));
+  const head = merge([tube([[V(0, 1.555, 0.004), 0.062, 0.072], [V(0, 1.575, 0.012), 0.069, 0.083], [V(0, 1.65, 0.008), 0.08, 0.1], [V(0, 1.73, 0), 0.078, 0.098], [V(0, 1.785, -0.005), 0.05, 0.065]], R.plain, '#ffffff', { n: 12, lump: 0.01 }), ...[-1, 1].map((s) => tube([[V(s * 0.08, 1.63, 0), 0.008, 0.015], [V(s * 0.086, 1.675, -0.004), 0.007, 0.018]], R.plain, '#ffffff', { n: 6, lump: 0 }))].map(soft));
   // the arm that turns up the radio: upper arm and forearm hang from their joints along −y
   const upper = soft(tube([[V(-0.02, 0.03, 0), 0.05], [V(0, -0.01, 0), 0.062], [V(0, -0.1, 0), 0.057], [V(0, -0.2, 0), 0.052], [V(0, -BOSS.upper, 0), 0.05]], R.cloth, suit, { n: 12, lump: 0.03, shade: [0.95, 1, 1, 0.88, 0.95] }));
   const fore = soft(tube([[V(0, 0.01, 0), 0.05], [V(0.003, -0.07, 0), 0.048, 0.046], [V(-0.002, -0.14, 0), 0.043], [V(0, -0.225, 0), 0.041, 0.036], [V(0, -0.235, 0), 0.036, 0.031]], R.cloth, suit, { n: 12, lump: 0.03, shade: [0.95, 0.85, 1, 0.95, 0.4] }));
   const cuff = soft(tube([[V(0, -0.225, 0), 0.0345, 0.0285], [V(0, -0.252, 0), 0.0345, 0.0285], [V(0, -0.253, 0), 0.029, 0.023]], R.plain, '#b5b1a2', { n: 12, lump: 0.01, caps: [0, 0], shade: [0.8, 1, 0.4] }));
   const skinny = hand(D.skin, { side: -1, tint: '#cfa58c', curl: [[0.5, 0.75, 0.4], [0.55, 0.8, 0.45], [0.6, 0.8, 0.5], [0.65, 0.85, 0.5]], spread: [0.1, 0.02, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.014], dir: [0.45, 0.7, -0.7], bend: [0.3, 0.4] } });
   // the signet ring: a gold band and a flat face with a dark sign, on the first joint of the ring finger
-  const gold = '#e8b84a', rx = -0.0112, ry = 0.0985, rz = -0.0075;
-  const sig = [place(skin(new THREE.TorusGeometry(0.0104, 0.0024, 7, 20), D.plain, gold), { x: rx, y: ry, z: rz, rx: PI / 2 - 0.6 }), place(skin(new THREE.CylinderGeometry(0.0078, 0.0092, 0.005, 10), D.plain, '#dcae4c'), { x: rx, y: ry + 0.0064, z: rz + 0.0093, rx: PI / 2 - 0.6 }), place(skin(new THREE.RingGeometry(0.0022, 0.0042, 4), D.plain, '#3a2408'), { x: rx, y: ry + 0.0081, z: rz + 0.0118, rx: -0.6 })];
+  const gold = '#e8b84a', rx = -0.0104, ry = 0.0985, rz = -0.0075;
+  const sig = [place(skin(new THREE.TorusGeometry(0.0098, 0.0024, 7, 20), D.plain, gold), { x: rx, y: ry, z: rz, rx: PI / 2 - 0.6 }), place(skin(new THREE.CylinderGeometry(0.0078, 0.0092, 0.005, 10), D.plain, '#dcae4c'), { x: rx, y: ry + 0.0064, z: rz + 0.0093, rx: PI / 2 - 0.6 }), place(skin(new THREE.RingGeometry(0.0022, 0.0042, 4), D.plain, '#3a2408'), { x: rx, y: ry + 0.0081, z: rz + 0.0118, rx: -0.6 })];
   const palm = merge([...skinny, ...sig].map(soft)).scale(1, 1.16, 1);
   return { body: merge(P), head, upper, fore: merge([fore, cuff]), palm };
 }
@@ -400,7 +400,7 @@ export function makeOffice() {
     g.fillStyle = '#ffffff'; 
     for (let i = 0; i < 9; i++) { // turned a little, one shoulder lower; drawn many times, further aside each time: dark in the middle, no edge (Safari has no ctx.filter)
       const a = i * 2.4, far = i * 0.42; g.globalAlpha = i ? 0.2 : 0.45; g.save(); g.translate(33 + Math.cos(a) * far - 3, 60 + Math.sin(a) * far * 1.3); g.rotate(-0.055); g.translate(-33, -60);
-      g.beginPath(); g.ellipse(33, 27, 5, 7.6, 0.1, 0, 7); g.fill(); g.beginPath(); g.ellipse(27.8, 28.5, 0.9, 1.8, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(33, 27, 5, 7.6, 0.1, 0, 7); g.fill();
       g.beginPath(); g.moveTo(30.6, 31); g.lineTo(30.2, 43); g.quadraticCurveTo(26, 47.5, 15.5, 50.5); g.quadraticCurveTo(11.5, 53, 11, 62); g.lineTo(8.5, 92); g.lineTo(9, 128); g.lineTo(54, 128); g.lineTo(54.5, 94); g.lineTo(52, 65); g.quadraticCurveTo(51.5, 55, 47, 52.5); g.quadraticCurveTo(38, 49.5, 35.4, 44); g.lineTo(35.2, 31); g.fill(); g.restore();
     }
     g.globalAlpha = 1; { const d = g.createLinearGradient(0, 46, 0, 128); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = d; g.fillRect(0, 0, 64, 128); } // fainter downwards: his coat stands further from the glass

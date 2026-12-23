@@ -1,6 +1,47 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.10 gotowa i scalona do `main` (tag `v0.10`).** Następny krok: **v0.11 sceny 1–9** (`PLAN-PRZEBUDOWY.md`, `SCENY.md`). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.11 cz. 1 „Biuro: miejsce i szef” gotowa na gałęzi `etap-v0.11`, NIE scalona** (polecenie Szymona). Na stronie jest nadal v0.10. Następny krok: **v0.11 cz. 2 „Zbieraj ekipę”** (P3, `PROLOG-BIURO.md`, `ETAP-BIURO.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.11 cz. 1 „Biuro: miejsce i szef” (23.12.2026, gałąź `etap-v0.11`)
+Nowa taśma zaczyna się teraz w biurze TV.pl. Cały opis: `ETAP-BIURO.md`.
+
+- **Biuro:** osobne małe miejsce, hotel się wtedy nie rysuje. Gracz siedzi, pali i rozgląda się w ograniczonym zakresie. Za oknem zmierzch przechodzi w noc, zapalają się latarnie i okna.
+- **✋ na rzeczach z biurka:** strzepnij popiół, przejrzyj papiery, kartka od córki.
+- **P1 „Bomba”:** radio, cień szefa na szybie, wejście bez pukania, dwa wybory, wiadomość o Hotelu X, dłoń z sygnetem przy radiu, „DZISIAJ!”, kartka spada na klawiaturę. **Twarzy szefa nie da się zobaczyć** (pilnuje tego test).
+- **P2 telefon od żony:** odbierz albo pozwól mu dzwonić. Potem gaśnie światło i zaczyna się hotel.
+- **Pomiń prolog:** przycisk pod „Graj”, dopiero gdy prolog raz przejdziesz. Skład domyślny: Ewa, Magda, Tomek.
+- **Zapis:** działa w środku każdej sceny (scena zaczyna się od początku). Stare kasety wczytują się w hotelu jak dotąd.
+- **Panel debug:** P1, P2, P3 (na razie zaślepka z listą pracowników), hotel.
+- **Głosy:** kwestie mają id (lista w `GLOSY.md`), nagrania wystarczy dołożyć do folderu.
+
+**Wygląd:** cztery rundy oceny przez kogoś, kto nie zna gry (`ETAP-BIURO.md` rozdz. 5). **Niezależny przegląd kodu** znalazł i pomógł naprawić: cień lampki w ogóle się nie włączał; stary telefon dostałby pustą stronę zamiast komunikatu; kto schował grę w chwili ładowania biura, tracił cały prolog; słuchawka podniesiona w trakcie dzwonka skakała, a dzwonek brzmiał dalej.
+
+| | v0.10 | v0.11 cz. 1 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 58 | 58 (biuro: 33; limit 100) |
+| Rozmiar builda | 811 kB (gzip 231 kB) | 894 kB (gzip 258 kB) |
+| Asercje w `npm run check` | 265 | 286 |
+| Długość biura w grze (pierwsze wybory, bez czytania papierów) | – | ok. 2,5 minuty (147–162 s) |
+
+**Testy:** `npm run check` przechodzi. `npm run soak`: @SOAK@. FPS na telefonie nie był mierzony.
+
+### Test na telefonie (po scaleniu, bo strona pokazuje `main`)
+1. „Nowa taśma”, słuchawki, ciemny pokój. Rozejrzyj się po biurze przez minutę. Jest zwyczajnie i duszno czy strasznie? Co wygląda sztucznie?
+2. Dotknij ✋ przy popielniczce, papierach i kartce. Czy da się w nie łatwo trafić wzrokiem i czy napisy są czytelne?
+3. Poczekaj na szefa. Czy wiesz, kto wszedł, i czy brak twarzy wygląda na celowy? Spróbuj zajrzeć mu w twarz.
+4. Raz odbierz telefon od żony, a drugi raz go zignoruj (panel debug, „P2”). Czy słychać różnicę między radiem, słuchawką i głosem zza ściany?
+5. W środku rozmowy schowaj grę, wróć i wybierz „Kontynuuj”. Zacznij też drugą taśmę: czy jest „Pomiń prolog”? Stuknij 3 razy w lewy górny róg i przeczytaj FPS w biurze.
+
+### Znane problemy
+- Biuro nie było jeszcze oglądane na prawdziwym telefonie: FPS, jasność i czas wejścia do biura są nieznane.
+- Bez nagrań głosu kwestie z radia i telefonu to stłumiony pomruk, a szef mówi tylko napisami.
+- Po biurze gra przeskakuje prosto do hotelu, bez ulicy i płotu (P4–P6, v0.14).
+- Wybory z biura są zapamiętane, ale jeszcze nic w hotelu na nie nie reaguje.
+
+### Do decyzji Szymona
+- **Czas spokoju przed wejściem szefa:** ★ 24 s. Dłużej (więcej ciszy) czy krócej? `wait: 24` w `office_calm`.
+- **Telefon sam przyciąga wzrok przy pierwszym dzwonku:** ★ tak, żeby nikt go nie przegapił.
+- **Scalić teraz czy razem z cz. 2?** ★ Razem: prolog bez wyboru ekipy urywa się w połowie.
 
 ## v0.10 „Lalki” (23.12.2026, tag `v0.10`)
 Scalone za zgodą Szymona bez wcześniejszego testu na telefonie. Cały opis: `ETAP-LALKI.md`. Plansza: `raport-zrzuty/9-lalki-20.jpg`.
@@ -128,7 +169,7 @@ Cała trasa: **12:39 marszu**, 6:27 biegiem (samo chodzenie, bez czytania i wybo
 | 20 | pokój 102 → baza | 52 s | 26 s |
 | 6, 28 | baza → kamera K4 w piwnicy | 51 s | 26 s |
 
-- **Do pilnowania w v0.12+:** jeśli scena 22 (winda) wypadnie, 203 → strych robi się jednym ciągiem i trwa ok. 80 s. Skrót [propozycja]: scena 22 zostaje przystankiem w połowie drogi albo {BAZA} odzywa się na galerii piętra 1.
+- **Do pilnowania w v0.13+:** jeśli scena 22 (winda) wypadnie, 203 → strych robi się jednym ciągiem i trwa ok. 80 s. Skrót [propozycja]: scena 22 zostaje przystankiem w połowie drogi albo {BAZA} odzywa się na galerii piętra 1.
 - Sceny 26–29 to trzy przejścia piwnica ↔ baza z rzędu (49 + 51 + 40 s). To nie jest za daleko, ale tą samą drogą. [propozycja] W scenie 28 zmienić coś na klatce (`STRACH.md` zasada 9).
 
 ### Test na telefonie (5 kroków)
@@ -141,14 +182,14 @@ Cała trasa: **12:39 marszu**, 6:27 biegiem (samo chodzenie, bez czytania i wybo
 ### Znane problemy
 - FPS, jasność i czas startu na prawdziwym telefonie niesprawdzone. Światło liczy się przy starcie ok. 0,4–0,7 s na komputerze, na telefonie może trwać kilka razy dłużej.
 - Kamera gracza może musnąć koniec otwartego skrzydła wrót (kilka centymetrów).
-- Drzwi zamknięte za plecami gracza mogą go odciąć w sali albo tunelu. Dziś zamyka je tylko panel debug; pilnować w v0.12, gdy zaczną to robić sceny.
+- Drzwi zamknięte za plecami gracza mogą go odciąć w sali albo tunelu. Dziś zamyka je tylko panel debug; pilnować w v0.13, gdy zaczną to robić sceny.
 - Przy patrzeniu w dół klatki ze strychu poręcz zasłania środek obrazu. Dźwięk z innego piętra jest cichszy, ale nie stłumiony. Światło księżyca nie zmienia się po otwarciu wrót.
 
 ## v0.8 cz. 3 „Wygląd” (22.12.2026)
 - **Hol:** bordowe wrota 5 m ze złotym szczytem, zegarem (23:58) i okrągłymi klamkami, dwa biegi schodów z czerwonym chodnikiem, żyrandol z kryształami, złote balustrady, kolumny, recepcja ze złotymi ramami. **Wrota widać od progu**, z 20 m.
 - **Sala balowa:** sadza, parkiet, długi stół z talerzami, scena z kurtyną, w szparze zielona poświata wyjścia, balkon, 20 lalek w miejscach z planu (zastępniki), chłopiec z czerwonym balonem na osi.
 - **Piętra po kolorze:** parter bordo, piętro 1 zieleń, piętro 2 fiolet. Umeblowane: pokoje dzieci (20 łóżek), pokój 104, apartamenty, baza z dwoma ekranami, szatnia z kurtkami, jadalnia, kuchnia, piwnica z szafą, kotłownia, strych. Bunkier pusty.
-- **Stany wrót** na fladze `gates_look` (tabela w `MAPY.md`). Zmieniają się tylko wtedy, gdy gracz nie patrzy. Żadna scena jeszcze ich nie włącza (v0.11–v0.12), do obejrzenia jest przycisk „Wygląd wrót” w panelu debug.
+- **Stany wrót** na fladze `gates_look` (tabela w `MAPY.md`). Zmieniają się tylko wtedy, gdy gracz nie patrzy. Żadna scena jeszcze ich nie włącza (teraz v0.12–v0.13), do obejrzenia jest przycisk „Wygląd wrót” w panelu debug.
 - **Porównanie z projektem:** `node scripts/views.js` robi pary „projekt | gra” z miejsc `widoki/01–05` i `08–10`. Trzy rundy poprawek (jasność i latarka, kurtyna i skrzydła wrót, przepalone złoto).
 - **Wydajność:** hol z otwartymi wrotami **40 wywołań rysowania** (ok. 67 tys. trójkątów), najgorsze miejsce 51 (klatka na parterze), limit 100. Trójkątów jest około dwa razy więcej niż w cz. 2.
 - **Testy:** `npm run check` przechodzi (201 asercji: 23 map, 178 w grze), `npm run soak` przechodzi (20 min gry: geometrie 60, tekstury 8, bez wzrostu). Po niezależnym przeglądzie poprawione: zmiana mebli na mapie nie zatrzymuje już startu gry (sprawdza to `check-map.js`), start na iOS 15.0–15.3, wrota i lalka nie zmieniają się nawet na brzegu ekranu, otwierające się skrzydło nie odrzuca gracza, grafika sali przygotowana przed startem (bez przycięcia przy otwieraniu wrót).
@@ -293,4 +334,4 @@ corridor_doll: { cam: 'k3', seconds: 12, doll: [[0], [6, 5.5, 33]] },
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 nowy hotel ✓ → v0.9 setup i monitor 4 kamer ✓ → **teraz: v0.10 lalki** → treść (v0.11 akt I, v0.12 akt II, v0.13 prolog). Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 nowy hotel ✓ → v0.9 setup i monitor 4 kamer ✓ → v0.10 lalki ✓ → **teraz: v0.11 prolog: biuro** (cz. 1 ✓, cz. 2 „Zbieraj ekipę”) → v0.12 akt I → v0.13 akt II → v0.14 ulica i płot. Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.

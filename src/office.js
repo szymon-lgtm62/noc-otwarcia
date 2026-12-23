@@ -81,7 +81,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     cig.position.copy(SMOKE.at); cig.quaternion.setFromUnitVectors(V(0, 1, 0), SMOKE.dir);
     const paper = mesh(cylinder(0.0041, 0.0041, 1), own(new THREE.MeshLambertMaterial({ color: 0xded8c8 }))), filter = mesh(cylinder(0.0042, 0.0042, 0.026), own(new THREE.MeshLambertMaterial({ color: 0xa9682f })), V(0, -0.03, 0)), ash = mesh(cylinder(0.0032, 0.0041, 1), own(new THREE.MeshLambertMaterial({ color: 0x8d8a84 }))), ember = mesh(cylinder(0.0043, 0.0042, 0.0035), basic({ color: 0xff5a1e, fog: false })), halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: k.tex.glow, color: 0xff4a12, ...add }))); halo.scale.setScalar(0.05);
     cig.add(paper, filter, ash, ember, halo); arm0.add(palm, cig);
-    const sleeve = mesh(G.sleeve, M.flesh);
+    const sleeve = mesh(G.sleeve, M.flesh); sleeve.castShadow = true;
     const SEG = 26, ribbons = [0, 1].map(() => { const g = own(new THREE.BufferGeometry()), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SEG * 9), 3)); for (let i = 0; i < SEG - 1; i++) for (const s of [0, 1]) { const a = i * 3 + s; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } g.setIndex(idx); const m = mesh(g, basic({ vertexColors: true, side: THREE.DoubleSide, ...add })); m.frustumCulled = false; return m; });
     const crumb = mesh(own(new THREE.SphereGeometry(0.0045, 5, 4)), ash.material); crumb.visible = false;
     scene.add(arm0, sleeve, ...ribbons, crumb);
@@ -119,7 +119,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
   function setArm() { // two bones from the shoulder to where the wrist has to be: hanging (reach 0) or on the wheel of the radio (1)
     const b = o.boss, k = ease(o.s.reach); b.rotation.x = k * 0.17; b.rotation.z = 0.03; b.updateMatrixWorld(); // he leans over the desk
     const inv = q0.copy(b.quaternion).invert(), local = (p) => p.clone().sub(b.position).applyQuaternion(inv);
-    const turn = o.s.turn || 0, wrist = AT.knob.clone().add(V(-0.012, 0.098, -0.112)), dir = V(0.18, -0.62, 0.78), back = V(-0.25 + turn * 0.5, 0.75, 0.55);
+    const turn = o.s.turn || 0, wrist = AT.knob.clone().add(V(-0.004, 0.108, -0.092)), dir = V(0.18, -0.62, 0.78), back = V(-0.25 + turn * 0.5, 0.75, 0.55);
     const to = HANG[0].clone().lerp(local(wrist), k); to.y += Math.sin(k * Math.PI) * 0.09; to.z += Math.sin(k * Math.PI) * 0.05;
     const [, elbow, end] = bend(BOSS.shoulder, to, BOSS.upper, BOSS.fore, V(0.75, -0.6, -0.5)), A = o.arm;
     const aim = (m, from, till) => { m.position.copy(from); m.quaternion.setFromUnitVectors(down, till.clone().sub(from).normalize()); };
@@ -276,7 +276,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     const on = s.off ? 0 : 1;
     o.L.sky.intensity = (I.sky * mix(1, 0.45, d)) * mix(0.25, 1, tube); o.L.tube.intensity = I.tube * mix(1, 0.7, d) * tube; o.L.day.intensity = I.day * (1 - d) ** 1.3 + 0.05; o.L.lamp.intensity = I.lamp * on; o.L.crt.intensity = I.crt * (0.96 + Math.random() * 0.04) * mix(1, 1.7, d);
     o.tubeLight.material.color.setRGB(0.96, 1, 0.9).multiplyScalar(0.12 + 0.88 * tube); o.bulb.material.color.setRGB(1, 0.86, 0.6).multiplyScalar(on ? 1 : 0.1); o.beam.visible = !!on; o.crt.material.emissiveIntensity = 0.9 + Math.random() * 0.03;
-    o.day.material.color.setRGB(mix(1, 0.06, d), mix(1, 0.075, d), mix(1, 0.15, d)); o.scene.background.setRGB(mix(0.18, 0.004, d), mix(0.22, 0.005, d), mix(0.3, 0.012, d)); o.slush.material.color.setRGB(mix(0.6, 0.12, d), mix(0.66, 0.12, d), mix(0.75, 0.16, d));
+    o.day.material.color.setRGB(mix(1, 0.1, d), mix(1, 0.12, d), mix(1, 0.22, d)); o.scene.background.setRGB(mix(0.18, 0.004, d), mix(0.22, 0.005, d), mix(0.3, 0.012, d)); o.slush.material.color.setRGB(mix(0.6, 0.12, d), mix(0.66, 0.12, d), mix(0.75, 0.16, d));
     o.flats.material.color.setScalar(clamp((s.dark + 0.05) / 0.7, 0, 1) * 0.95);
     o.lamps.forEach((l, i) => { const want = s.dark > T.office.streetLamps[i] ? 1 : 0, u = l.userData; if (want && !u.on) { u.on = 0.01; } if (u.on && u.on < 1) u.on = Math.min(1, u.on + dt / 2.2); const f = u.on < 1 && u.on > 0 ? (Math.random() < 0.45 ? 0.25 : 1) * u.on : u.on; l.material.color.setRGB(1, 0.6, 0.25).multiplyScalar(f * 0.95); if (!want) u.on = 0; });
     o.mirror.material.color.setRGB(0.8, 0.85, 0.72).multiplyScalar(d * 0.34 * tube); o.mirror2.material.color.setRGB(1, 0.6, 0.28).multiplyScalar(d * 0.4 * on);
@@ -296,12 +296,13 @@ export function createOffice({ camera, renderer, audio, warm }) {
     const pulse = (s.pose === 'mouth' ? 1.7 : 0.8) + Math.sin(time * 2.3) * 0.14 + Math.random() * 0.1; o.ember.material.color.setRGB(1, 0.27 * pulse, 0.06); o.halo.position.y = len; o.halo.material.color.setRGB(0.55 * pulse, 0.17 * pulse, 0.04);
     o.scene.updateMatrixWorld();
     const tip = V(0, len + ashL, 0).applyMatrix4(o.cig.matrixWorld), across = V(1, 0, 0).applyQuaternion(camera.quaternion);
+    const thin = clamp((tip.distanceTo(camera.position) - 0.35) / 0.35, 0.2, 1); // close to the eyes it would look like a hose
     o.ribbons.forEach((m, r) => { // two threads of smoke: straight at first, then they curl and fade
       m.visible = live; if (!live) return;
       const p = m.geometry.attributes.position, c = m.geometry.attributes.color, n = p.count / 3;
       for (let i = 0; i < n; i++) {
         const u = i / (n - 1), y = u * 0.4, a = time * 1.5 - y * 24 + r * 2.3, w = 0.0016 + u * (0.009 + r * 0.006), amp = Math.max(0, u - 0.12) ** 1.2 * 0.042, x = Math.sin(a) * amp + Math.sin(a * 0.43 + r) * amp * 1.5 + Math.sin(a * 1.9 + r * 4) * amp * 0.5 - u * 0.03, z = Math.cos(a * 0.7 + r) * amp * 0.6;
-        const f = Math.min(1, u * 9) * (1 - u) ** 1.2 * T.office.smokeLook * (0.65 + 0.35 * Math.sin(a * 1.3 + r * 3));
+        const f = Math.min(1, u * 9) * (1 - u) ** 1.2 * T.office.smokeLook * thin * (0.65 + 0.35 * Math.sin(a * 1.3 + r * 3));
         for (let j = 0; j < 3; j++) { const e = j - 1; p.setXYZ(i * 3 + j, tip.x + x + across.x * e * w, tip.y + y, tip.z + z + across.z * e * w); const v = e ? 0 : f; c.setXYZ(i * 3 + j, v, v * 0.97, v * 0.9); }
       }
       p.needsUpdate = c.needsUpdate = true;
