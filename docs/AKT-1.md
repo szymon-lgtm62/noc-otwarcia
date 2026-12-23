@@ -125,9 +125,9 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 *Czyj to żart*
 - Nowak: „Wszyscy do holu. Natychmiast.” Osoba z piętra: „Idę. Co się stało?” Przychodzą naprawdę, z latarkami, i stają przy gazecie.
 - Ewa / Tomek czyta: „«Najgorętsza noc karnawału». Pierwszy stycznia.” Tomek / Magda: „Czyj to głupi żart?”
-- Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z dzieci nawet ja nie żartuję.”
+- Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z martwych dzieci nawet ja nie żartuję.”
 - Potem **gracz**, Ewa / Magda: `fake_signs = true` „To ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
-- Śpiew, Tomek / Zbyszek: `heard = insist` ktoś zaczyna mu wierzyć: „Mówiłeś, że to było za tymi drzwiami. A my, że rury.” · `doubt` „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
+- Śpiew, Tomek / Zbyszek: `heard = insist` ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
 - **Zwrot**, Ewa / Magda: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
 - Wybór: „To szef nas wkręca.” → `paper = boss` → Zbyszek / Magda: „Szef faksu nie umie obsłużyć.” · „Nikt z nas tego nie zrobił.” → `paper = nobody` → Tomek / Ewa: „To kto?”
 
@@ -147,14 +147,14 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 
 *Ogień*
 - Ledwo słyszalny trzask żaru, z dołu. Tomek / Ewa: „Słyszycie? Coś się pali.” – Ewa / Magda / Zbyszek: „Z dołu. Z piwnicy.”
-- Podział: {BAZA}: „Wracam do kamer. Ale nie w pojedynkę.” – {PIWNICA}: „Idę z tobą. Tam na dół drugi raz nie schodzę.” – {PIĘTRO} idzie z graczem i świeci obok niego. **W holu nie zostaje nikt.**
+- Podział: {BAZA}: „Wracam do kamer. Ale nie w pojedynkę.” – {PIWNICA}: „Idę z tobą. Na dół drugi raz nie zejdę.” – {PIĘTRO} idzie z graczem i świeci obok niego. **W holu nie zostaje nikt.**
 - Im niżej, tym głośniej. Drzwi kotłowni są zamknięte (do rozstawienia kamer stały otworem), spod nich bije słabe, drgające pomarańczowe światło.
 - Mokrych śladów już nie ma. Dłonie na ścianie są, {PIĘTRO} świeci na nie pierwszy raz: gdy gracz nic wcześniej nie powiedział (`told_prints = false`), „…Mówiłeś, że nic tu nie ma.”, a gdy mówił o śladach, tylko milknie.
 - ✋ „Otwórz”. **W tej samej chwili światło i dźwięk znikają.** Ciemno. Na drzwiczkach pieca szron, w popiele nadpalona papierowa korona z balu. Nikt jej nie komentuje. {PIĘTRO}: „Zimny jak lód.” Zadanie: „Wróć do reszty”. **Autozapis.**
 
 *Wrota*
 - Gdy gracz dochodzi do pokoju za recepcją i nie patrzy na wrota, otwierają się. {BAZA}: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.”
-- Gracz siada, {BAZA}: „Cofnij dwójkę. Sam zobacz.” Na taśmie wrota otwierają się same, powoli, nikogo nie ma. **Nie ma już też gazety.** {PIWNICA}: „Gazety też już nie ma.”
+- Gracz siada, {BAZA}: „Cofnij nagranie. Sam zobacz.” Na taśmie wrota otwierają się same, powoli, nikogo nie ma. **Nie ma już też gazety.** {PIWNICA}: „Gazety też już nie ma.”
 - {PIĘTRO}: „Sala ma z tyłu wyjście ewakuacyjne.” Zadanie prowadzi do sali. **Autozapis.**
 
 ## 10. Na później (nie robić, tylko nie zamknąć sobie drogi)

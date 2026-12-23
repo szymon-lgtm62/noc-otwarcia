@@ -107,7 +107,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
       p.visible = true;
       draw(p);
     },
-    follow(role) { const p = by[role]; p.visible = true; p.follow = true; p.goal = null; p.done = null; p.repath = 0; },
+    follow(role) { const p = by[role]; p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
     // stand facing a spot and wave
     wave(role, at, seconds = 20, both = false) { const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },

@@ -73,7 +73,7 @@ const events = createEvents({
   level, player, audio, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k) => scenes.flags[k], atWork: () => !!scenes.flags.entrance, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
 });
-sights = createSights({ level, camera, atWork: () => !!scenes.flags.entrance, audio, hud });
+sights = createSights({ busy: () => scenes.busy, level, camera, atWork: () => !!scenes.flags.entrance, audio, hud });
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
 const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };
 const street = createStreet({ camera, renderer, audio, player, warm, flags: () => scenes.flags, talk: () => radio.current, busy: () => scenes.busy || radio.busy, dark: (v) => { curtain.want = v; }, checkpoint: () => autosave() }); // …and its second place (street.js)

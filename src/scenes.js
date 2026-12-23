@@ -39,7 +39,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
   // ✋ shows only close to its spot and when you face it (±45°)
   const reach = (h) => {
     const s = SPOTS[h.hand], p = player.state, dx = s.x - p.x, dz = s.z - p.z;
-    return dist(h.hand) < (h.distance || T.scenes.handDistance) && (dist(h.hand) < 0.7 || Math.cos(Math.atan2(-dx, -dz) - p.yaw) > Math.SQRT1_2); // right under your feet: whichever way you face
+    return h.held || dist(h.hand) < (h.distance || T.scenes.handDistance) && (dist(h.hand) < 0.7 || Math.cos(Math.atan2(-dx, -dz) - p.yaw) > Math.SQRT1_2); // right under your feet: whichever way you face
   };
 
   const text = (key) => PL.scenes[current.id]?.[key] ?? key;

@@ -71,8 +71,8 @@ function upgrade(s) {
   }
   if (s.version === 8) { // v0.13.3: between the tune in the hall and the open gates there is now the newspaper, the window and the cold furnace (AKT-1.md ch. 8–9).
     // The gates are open: all of that is over. Otherwise it all comes, also when they were just about to open
-    const { data } = s, sc = data.scenes || {}, f = sc.flags || {}, had = sc.done || [], past = !!f.gates, now = sc.current === 'ballroom_open' ? null : sc.current ?? null;
-    s = { ...s, version: 9, data: { ...data, ...(had.includes('hall_song') && !past && { tasks: { task: { id: 'back_base', at: 'base' } } }), scenes: {
+    const { data } = s, sc = data.scenes || {}, f = { ...(sc.flags?.entrance && { fake_signs: false }), ...sc.flags }, had = sc.done || [], past = !!f.gates, now = sc.current === 'ballroom_open' ? null : sc.current ?? null;
+    s = { ...s, version: 9, data: { ...data, ...(had.includes('hall_song') && !past && { tasks: { task: { id: 'back_base', at: 'base' } } }), ...(past && data.tasks?.task?.id === 'monitor' && { tasks: { task: { id: 'rewind', at: 'monitor' } } }), scenes: {
       flags: past ? { ...f, window_boarded: true, out: 'none', paper: 'nobody', embers: true, fire_out: true, boiler: true, prints: false } : f, current: now,
       done: past ? [...new Set([...had, 'paper_seen', 'newspaper', 'paper_call', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'child_hands', 'boiler_open', 'cold_furnace', 'ballroom_open'])] : had.filter((id) => id !== 'ballroom_open') } } };
   }

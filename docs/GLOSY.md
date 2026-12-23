@@ -253,6 +253,7 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_joke_magda` | Magda | Czyj to głupi żart? | zły śmiech bez śmiechu |
 | `whose_joke_yours_zbyszek_ewa` | Ewa | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
 | `whose_joke_yours_zbyszek_magda` | Magda | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_yours_zbyszek_tomek` | Tomek | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
 | `whose_joke_not_mine` | Zbyszek | Torba moja. Gazeta nie. Z dzieci nie robię żartów. | twardo, obrażony ton |
 | `whose_joke_yours_magda_ewa` | Ewa | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
 | `whose_joke_yours_magda_tomek` | Tomek | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
@@ -261,8 +262,8 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_you_plain_ewa` | Ewa | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
 | `whose_joke_you_plain_magda` | Magda | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
 | `whose_joke_not_me` | Nowak | Nie ja. | od razu |
-| `whose_joke_insist_tomek` | Tomek | Mówiłeś, że to było za tymi drzwiami. A my, że rury. | niechętnie, zaczyna wierzyć |
-| `whose_joke_insist_zbyszek` | Zbyszek | Mówiłeś, że to było za tymi drzwiami. A my, że rury. | niechętnie, zaczyna wierzyć |
+| `whose_joke_insist_tomek` | Tomek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
+| `whose_joke_insist_zbyszek` | Zbyszek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
 | `whose_joke_doubt_tomek` | Tomek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
 | `whose_joke_doubt_zbyszek` | Zbyszek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
 | `whose_joke_burning_ewa` | Ewa | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
@@ -311,10 +312,10 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `embers_cams_magda` | Magda | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
 | `embers_cams_tomek` | Tomek | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
 | `embers_cams_zbyszek` | Zbyszek | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
-| `embers_with_you` | Zbyszek | Idę z tobą. Tam na dół drugi raz nie schodzę. | szybko, bez wstydu |
-| `embers_with_you_ewa` | Ewa | Idę z tobą. Tam na dół drugi raz nie schodzę. | szybko, bez wstydu |
-| `embers_with_you_magda` | Magda | Idę z tobą. Tam na dół drugi raz nie schodzę. | szybko, bez wstydu |
-| `embers_with_you_tomek` | Tomek | Idę z tobą. Tam na dół drugi raz nie schodzę. | szybko, bez wstydu |
+| `embers_with_you` | Zbyszek | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_ewa` | Ewa | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_magda` | Magda | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_tomek` | Tomek | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
 | `embers_behind` | Tomek | Idę za tobą. | mało przekonująco |
 | `embers_behind_ewa` | Ewa | Idę za tobą. | mało przekonująco |
 | `embers_behind_magda` | Magda | Idę za tobą. | mało przekonująco |
@@ -327,6 +328,7 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `cold_furnace_cold_ewa` | Ewa | Zimny jak lód. | zdziwienie, ręka na piecu |
 | `cold_furnace_cold_magda` | Magda | Zimny jak lód. | zdziwienie, ręka na piecu |
 | `cold_furnace_cold_zbyszek` | Zbyszek | Zimny jak lód. | zdziwienie, ręka na piecu |
+| `cold_furnace_cold_me` | Nowak | Zimny jak lód. |  |
 | `ballroom_open_open` | Ewa | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
 | `ballroom_open_open_magda` | Magda | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
 | `ballroom_open_open_tomek` | Tomek | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
@@ -335,10 +337,10 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `ballroom_open_nobody_magda` | Magda | Nikt ich nie otwierał. | jeszcze ciszej |
 | `ballroom_open_nobody_tomek` | Tomek | Nikt ich nie otwierał. | jeszcze ciszej |
 | `ballroom_open_nobody_zbyszek` | Zbyszek | Nikt ich nie otwierał. | jeszcze ciszej |
-| `gates_rewind_rewind` | Ewa | Cofnij dwójkę. Sam zobacz. | pokazuje głową na monitor |
-| `gates_rewind_rewind_magda` | Magda | Cofnij dwójkę. Sam zobacz. | pokazuje głową na monitor |
-| `gates_rewind_rewind_tomek` | Tomek | Cofnij dwójkę. Sam zobacz. | pokazuje głową na monitor |
-| `gates_rewind_rewind_zbyszek` | Zbyszek | Cofnij dwójkę. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind` | Ewa | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_magda` | Magda | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_tomek` | Tomek | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_zbyszek` | Zbyszek | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
 | `gates_seen_nobody` | Nowak | Otwierają się same. Nikogo przy nich nie ma. | do siebie, patrzy na obraz |
 | `gates_seen_paper_gone` | Zbyszek | Gazety też już nie ma. | dopiero teraz to widzi |
 | `gates_seen_paper_gone_ewa` | Ewa | Gazety też już nie ma. | dopiero teraz to widzi |

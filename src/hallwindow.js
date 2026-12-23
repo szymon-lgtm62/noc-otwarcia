@@ -53,7 +53,8 @@ void main() {
   gl_FragColor = vec4(c * exp(-pow(length(vP - cameraPosition) * 0.05, 2.0)), 1.0);
 }` }));
   // scorched boards, nailed on from the inside
-  const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#4a4038', '#2c2522', '#3a322c', '#241f1d', '#453a32'][i]));
+  const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#a08a72', '#76675a', '#8f7d6a', '#6a5d52', '#97836e'][i]));
+  for (const [i, [y, a]] of [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].entries()) for (const s of [-1, 1]) for (const d of [-0.06, 0.05]) { const x = s * (w / 2 - 0.12); wood.push(box(0.03, 0.03, 0.02, F.metal, { x: x0 + w / 2 + x, y: Y + y + d + x * a, z: z - 0.075 - (i % 2) * 0.02 }, 1.6)); } // the heads of the nails
   const boards = new THREE.Mesh(bake.geometry(merge(wood)), material); boards.visible = false;
   group.add(glass, boards);
   let t = 0, blink = 4;

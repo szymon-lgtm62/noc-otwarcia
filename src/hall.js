@@ -176,7 +176,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     get state() { return { ...s, holding, sign: sign.done, bag: bag.visible, tape: tape.visible, can: can.visible, kept: kept.visible, dust: dust.visible, playing: !!stopSong, light: lamps.lampPower.value[DOOR_LAMP] }; }, // tests
     stage(want) {
       if ('eyes' in want) s.eyes = want.eyes;
-      if (want.crew) { const first = !s.form; s.form = want.crew; gather(want.crew, first && want.crew !== 'in'); } else aim();
+      if (want.crew) { const first = !s.form; s.form = want.crew; gather(want.crew, first && want.crew !== 'in' && want.crew !== 'paper'); } else aim();
       set();
     },
     act(name) { ACTS[name]?.(); },

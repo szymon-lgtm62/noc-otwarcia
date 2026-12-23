@@ -645,7 +645,7 @@ export const SCENES = [
     steps: [
       { act: 'pick_up' },
       { wait: 4.5 }, // the headline, the date, the photograph
-      { hand: 'paper', label: 'put' }, // nobody takes it out of your hands
+      { hand: 'paper', label: 'put', held: true }, // held: wherever you stand; nobody takes it out of your hands
       { act: 'put_down' },
       { done: 'paper' },
       { wait: 2.2 },
@@ -698,6 +698,8 @@ export const SCENES = [
     id: 'window_out', place: 'Hol', trigger: { after: 'whose_joke' },
     steps: [
       { say: ['tomek', 'ewa'], line: 'out' },
+      { if: { window_boarded: undefined }, look: 'G', seconds: 1.5 }, // you have had the window in view all the time: a glance back at the gates
+      { if: { window_boarded: undefined }, wait: 1.6 },
       { stage: { crew: 'boards', eyes: 'window' } }, // whoever said it goes first
       { task: 'window2', at: 'window' },
     ],
@@ -750,7 +752,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'child_hands', place: 'Piwnica', trigger: { after: 'embers', near: 'marks', distance: 9, flag: { marks: true, mate_in: true, gates: undefined } },
+    id: 'child_hands', place: 'Piwnica', trigger: { after: 'embers', near: 'marks', distance: 9, flag: { marks: true, mate_in: true, fire_out: undefined, gates: undefined } },
     steps: [
       { stay: 'pietro' },
       { act: 'marks' }, // the torch of the other one finds the wall
@@ -774,7 +776,8 @@ export const SCENES = [
     steps: [
       { look: 'furnace', seconds: 1.1 }, // the frost, and what lies in the ash. Nobody says a word about it
       { wait: 4.5 },
-      { say: 'pietro', line: 'cold', radio: true, important: true },
+      { if: { mate_in: true }, say: 'pietro', line: 'cold', radio: true, important: true },
+      { if: { mate_in: undefined }, say: 'nowak', line: 'cold_me' }, // you have run ahead: nobody else could know
       { done: 'furnace' },
       { task: 'back_crew', at: 'base' },
     ],
@@ -783,6 +786,7 @@ export const SCENES = [
   {
     id: 'ballroom_open', place: 'Baza', trigger: { after: 'cold_furnace', flag: { gates: true } },
     steps: [
+      { done: 'back_crew' },
       { wait: 0.8 },
       { say: 'baza', line: 'open', radio: true, important: true },
       { wait: 1.8 },

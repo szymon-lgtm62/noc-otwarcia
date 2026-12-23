@@ -34,7 +34,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -787,10 +787,10 @@ suite('hotel', async () => {
   const k = await h.evaluate(() => {
     const G = window.__game;
     G.drain(); for (const n of ['gates', 'balcony', 'wardrobe']) G.setFlag(n, false);
-    G.restoreSnapshot({ ...G.snapshot(), scenes: { flags: { entrance: true, setup: true, computer: true, monitor_on: true }, done: ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'hall_song'], current: null } });
-    G.to('Kuchnia', 0); const before = G.doors.gates.open, zones = new Set();
-    const there = window.__walk(G.level.rooms.find((r) => r.name === 'Baza'), { each: () => zones.add(G.zone()) });
-    const early = G.doors.gates.passable; G.tick(1); G.sit(); for (let i = 0; i < 12 && G.zone() === 'Baza'; i++) G.tick(1);
+    G.restoreSnapshot({ ...G.snapshot(), scenes: { flags: { entrance: true, setup: true, computer: true, monitor_on: true, cams_done: true, boiler: true, fire_out: true, gates_due: true }, done: ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'hall_song', 'paper_seen', 'newspaper', 'paper_call', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'boiler_open', 'cold_furnace'], current: null } });
+    G.to('Kuchnia', 0); const before = G.doors.gates.open, zones = new Set(); let early = false;
+    const there = window.__walk(G.level.rooms.find((r) => r.name === 'Baza'), { each: () => { zones.add(G.zone()); if (G.zone() !== 'Baza') early ||= G.doors.gates.passable; } });
+    G.tick(1); G.sit(); for (let i = 0; i < 12 && G.zone() === 'Baza'; i++) G.tick(1);
     return { there, before: before || early, after: G.doors.gates.open, zones: [...zones] };
   });
   ok(k.there && !k.before && k.after && !k.zones.includes('Hol'), `from the kitchen the player walks straight into the base, and only there scene 13 opens the gates (${JSON.stringify(k)})`);
@@ -1415,13 +1415,14 @@ CREWS.forEach((team, n) => suite('cellar ' + team.join(' '), async () => {
 const fearPlayer = (page) => page.evaluate(() => {
   const G = window.__game;
   window.__fear = ({ answer = 0, run = false, each, till = () => G.scenesDone.includes('gates_seen') } = {}) => {
-    const F = G.fearParts(), P = { ...F.points, feet: G.cellarParts().points }, said = [], bad = [], when = {}; let last = '', was = null;
+    const F = G.fearParts(), P = { ...F.points, feet: G.cellarParts().points }, said = [], bad = [], when = {}, at = {}; let last = '', was = null;
     const now = () => ({ window: !!G.sceneFlags.window_boarded, boiler: G.sceneFlags.boiler === false, gates: G.doors.gates.open, paper: G.gatesSeen.paper || F.taken, feet: G.cellar.shown.prints });
     const step = () => {
       const s = G.subtitle; if (s && s !== last) said.push(s); last = s;
       if (G.choice) G.choose(answer);
       const n = now(), p = G.pos(); if (was) for (const k in n) if (n[k] !== was[k] && !(k === 'boiler' && !n[k])) { when[k] ??= `${G.zone()} ${Math.round(p.x)},${Math.round(p.z)}`; if (G.inPicture(P[k], G.eye(), false) && !G.monitor.sitting) bad.push(k + ' changes in front of your eyes at ' + when[k]); }
       was = n;
+      for (const q of G.crew) { if (at[q.role]?.visible && q.visible && Math.hypot(q.x - at[q.role].x, q.z - at[q.role].z) > 4 && q.f === at[q.role].f) bad.push(`${q.role} jumps in ${G.scene}`); at[q.role] = q; } // they walk, they are never just there
       if (G.scene === 'cold_furnace' && G.crew.some((q) => q.visible && q.f === 1 && q.x > 22 && q.x < 40 && q.z > 20 && q.z < 36)) bad.push('somebody is left in the hall');
       each?.();
     };
@@ -1506,7 +1507,7 @@ suite('fear moments', async () => { // running away, coming late, looking elsewh
     // cassettes from v0.13.2
     G.toHall('paper'); G.tick(0.3); const s = line(G.snapshot()), old = {};
     const put = (name, more, flags, task, current = null, till = 'paper_seen') => { const d = line(s); delete d.haunt; d.scenes = { flags: { ...d.scenes.flags, gates_look: 'knob', boiler: undefined, ...flags }, done: [...d.scenes.done, ...more], current }; d.tasks = { task }; d.player = { x: 45, z: 37, f: 1, yaw: 0, pitch: 0 }; if (flags.gates) d.monitor = { time: 90, since: 0, tape: [{ id: 'gates_open', at: 60, watched: 0 }] }; localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 8, savedAt: 1, info: {}, data: d })); G.forget(); G.load(3); G.tick(1); const first = [G.scene, G.task?.id].join(), e = window.__fear({ till: () => G.scenesDone.includes(till) }); old[name] = [G.scenesDone.includes(till) && !e.bad.length && !e.order.some((o) => o.includes(': ')), first, e.order.join(' '), !!G.sceneFlags.gates]; };
-    put('after the tune', [], {}, { id: 'back_base', at: 'base' }); put('gates about to open', [], {}, { id: 'monitor', at: 'monitor' }, 'ballroom_open');
+    put('after the tune', [], {}, { id: 'back_base', at: 'base' }); put('the cable was mended', [], { k4: 'live' }, { id: 'back_base', at: 'base' }, null, 'cold_furnace'); put('gates about to open', [], {}, { id: 'monitor', at: 'monitor' }, 'ballroom_open');
     put('gates open', ['ballroom_open'], { gates: true }, { id: 'rewind', at: 'monitor' }, null, 'balcony_open');
     out.old = old; out.boarded = G.fear.boarded;
     return out;

@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.13.3] 2026-12-23: Akt I, cz. 3: Gazeta, okno, ogień, wrota
+- Gazeta pod wrotami: widać ją na K2, gracz trzyma ją w dłoniach i sam odkłada. Zdjęcie z balu ma stroje naszych lalek.
+- Ekipa przychodzi do holu i kłóci się, czyj to żart. Wracają wybory `fake_signs` i `heard`, nowa flaga `paper`.
+- Okno holu zabite osmalonymi deskami, skutek sposobu wejścia przez płot (krew, drut, łańcuch).
+- Trzask żaru z piwnicy, światło spod drzwi kotłowni, które znika po otwarciu. Zimny piec, szron, korona w popiele.
+- Wrota otwierają się poza wzrokiem gracza, a on ogląda to na nagraniu.
+- Mokre ślady w piwnicy wyglądają jak osobne stopy dziecka.
+- Zapis w wersji 9, starsze kasety wczytują się dalej. Autozapis po każdej scenie. Panel debug: gazeta, kłótnia, okno, ogień, kotłownia, wrota.
+
 ## [v0.13.2] 2026-12-23: Akt I, cz. 2: Niepokój
 - Drzwi na K3: „Znowu przeciąg?”, „…Pewnie tak.”. Spotkanie przy recepcji usunięte. Potem ok. 34 s spokoju i dopiero wtedy K4 zaczyna śnieżyć.
 - Gracz idzie do piwnicy sam: „Ja tam drugi raz nie schodzę. Twoja kolej.”

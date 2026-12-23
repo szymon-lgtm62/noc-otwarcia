@@ -96,7 +96,7 @@ function frontPage() {
   g.font = 'bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 54);
   g.font = 'bold 46px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.head, W / 2, 101, W - 28);
   const p = photograph(480, 226); g.drawImage(p, 16, 113); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(16, 113, 480, 226);
-  g.font = 'italic 18px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.caption, W / 2, 358, W - 36);
+  g.font = 'italic bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.caption, W / 2, 358, W - 36);
   for (let y = 368; y < H - 4; y += 6) for (let k = 0; k < 4; k++) smear(18 + k * 121, y, 104 + r() * 9 - (r() < 0.12 ? 50 : 0), 2, 0.55);
   // folds, damp, the shadow of two hands at the edges
   for (const x of [W / 2]) { smear(x, 0, 1, H, 0.25); g.fillStyle = 'rgba(255,250,232,0.22)'; g.fillRect(x + 1, 0, 2, H); }
@@ -123,7 +123,7 @@ export function buildPage(F, map) {
 // ---------- the boiler room: light under the shut door, frost on the little door of the furnace, ash, and what lies in it ----------
 export const FURNACE = { x: 7.5, y: Y + 1, z: 39.04 }, ASH = { x: 7.62, y: Y + 0.18, z: 38.72 }, DOOR = { x: 7.5, y: Y + 1.1, z: 35.06 };
 function crown(F) { // cut out of gilded paper by a child; one side of it has burnt away
-  const n = 18, R = 0.098, pos = [], uv = [], col = [], r = mulberry32(5), gold = [0.95, 0.7, 0.24], char = [0.05, 0.04, 0.035];
+  const n = 18, R = 0.115, pos = [], uv = [], col = [], r = mulberry32(5), gold = [0.62, 0.46, 0.17], char = [0.05, 0.04, 0.035];
   const at = (i, k) => { const a = (i / n) * PI * 2, burnt = Math.max(0, Math.cos(a - 0.6)), tip = (i % 2 ? 0.05 : 0.112) * (1 - burnt * 0.72), y = k * tip, q = R * (1 + y * 0.9) + Math.sin(i * 2.3) * 0.003; return { p: [Math.cos(a) * q, y, Math.sin(a) * q], c: gold.map((v, j) => v + (char[j] - v) * Math.min(1, burnt * (0.55 + k * 0.7) + (k ? 0.12 + r() * 0.1 : 0))) }; };
   for (let i = 0; i < n; i++) {
     const [a, b, c, d] = [at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)];
@@ -133,16 +133,21 @@ function crown(F) { // cut out of gilded paper by a child; one side of it has bu
   skin(g, F.sheet); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g.rotateZ(0.34).rotateY(0.5).translate(ASH.x, ASH.y + 0.028, ASH.z);
 }
-function frost() { // ice grows from the edges of the iron door inwards
-  const [c, g] = canvas(96, 80), r = mulberry32(77);
-  const m = g.createRadialGradient(48, 40, 10, 48, 40, 56); m.addColorStop(0, 'rgba(120,140,155,0)'); m.addColorStop(0.45, 'rgba(120,140,155,0.12)'); m.addColorStop(1, 'rgba(120,142,158,0.62)'); g.fillStyle = m; g.fillRect(3, 3, 90, 74);
-  for (let i = 0; i < 90; i++) { let x = r() * 96, y = r() < 0.5 ? r() * 12 : 80 - r() * 12, a = Math.atan2(40 - y, 48 - x) + (r() - 0.5); if (r() < 0.5) { x = r() < 0.5 ? r() * 12 : 96 - r() * 12; y = r() * 80; a = Math.atan2(40 - y, 48 - x) + (r() - 0.5); } for (let k = 0; k < 16; k++) { g.fillStyle = `rgba(150,172,188,${0.8 - k * 0.045})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) { g.fillRect((x + Math.sin(a) * 2) | 0, (y - Math.cos(a) * 2) | 0, 1, 1); g.fillRect((x - Math.sin(a) * 2) | 0, (y + Math.cos(a) * 2) | 0, 1, 1); } x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
+function frost() { // the little iron door: two hinges, a latch, air slots; ice has grown over it from the edges and out onto the furnace
+  const [c, g] = canvas(144, 112), r = mulberry32(77), line = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+  line(30, 20, 84, 68, 'rgba(20,17,15,0.96)'); line(33, 23, 78, 62, 'rgba(52,44,39,0.96)'); line(36, 26, 72, 56, 'rgba(38,32,29,0.96)');
+  for (let i = 0; i < 6; i++) line(46 + i * 9, 62, 5, 13, '#050404'); // the slots: nothing glows behind them
+  for (const y of [32, 68]) line(24, y, 16, 7, 'rgba(70,60,52,0.98)'); line(100, 46, 18, 6, 'rgba(92,80,68,0.98)'); line(112, 42, 5, 14, 'rgba(92,80,68,0.98)');
+  const ice = (x, y, a) => { const s = g.createRadialGradient(x, y, 1, x, y, a); s.addColorStop(0, 'rgba(142,166,184,0.34)'); s.addColorStop(1, 'rgba(142,166,184,0)'); g.fillStyle = s; g.fillRect(0, 0, 144, 112); };
+  for (let i = 0; i < 26; i++) { const e = i % 4, u = r(); ice(e < 2 ? 26 + u * 92 : e === 2 ? 30 : 114, e === 0 ? 20 : e === 1 ? 90 : 18 + u * 74, 9 + r() * 15); }
+  for (let i = 0; i < 120; i++) { const e = i % 4, u = r(); let x = e < 2 ? 26 + u * 92 : e === 2 ? 28 : 116, y = e === 0 ? 17 : e === 1 ? 91 : 16 + u * 76, a = Math.atan2(54 - y, 72 - x) + (r() - 0.5) * 1.4 + (r() < 0.35 ? PI : 0); for (let k = 0; k < 15; k++) { g.fillStyle = `rgba(176,198,212,${0.8 - k * 0.05})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) for (const s of [-1, 1]) g.fillRect((x + s * Math.sin(a) * 2) | 0, (y - s * Math.cos(a) * 2) | 0, 1, 1); x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
   const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
 }
-function smearOfBlood() { // a hand has taken hold of the handle and slipped off it
-  const [c, g] = canvas(48, 48), r = mulberry32(9);
-  for (let f = 0; f < 4; f++) for (let k = 0; k < 46; k++) { const u = k / 46; g.fillStyle = `rgba(${50 - u * 22},2,3,${(1 - u * 0.55) * (0.65 + r() * 0.35)})`; g.fillRect(17 + f * 4.6 + Math.sin(u * 2 + f) * 1.6 + u * 3, 9 + (f % 2) * 2 + u * (26 + f * 2.5), 3.6 - u * 1.6, 2); } // down over the knob and the door
-  g.fillStyle = 'rgba(44,2,3,0.95)'; for (const [x, y, w, h] of [[16, 12, 17, 9], [15, 14, 20, 5], [19, 34, 2, 11], [25, 38, 1, 8], [31, 36, 2, 5]]) g.fillRect(x, y, w, h);
+function smearOfBlood() { // a wet hand has closed round the handle and slipped off it
+  const [c, g] = canvas(64, 64), r = mulberry32(12), blot = (x, y, a, b, k) => { g.fillStyle = `rgba(${40 + r() * 16},2,3,${k})`; g.beginPath(); g.ellipse(x, y, a, b, r() * 3, 0, 7); g.fill(); };
+  for (let i = 0; i < 22; i++) blot(32 + (r() - 0.5) * 18, 22 + (r() - 0.5) * 12, 2 + r() * 4, 1.5 + r() * 2.5, 0.75); // on the knob
+  for (let f = 0; f < 3; f++) for (let k = 0; k < 26; k++) { const u = k / 26; if (r() < u * 0.55) continue; blot(38 + u * (17 - f * 3) + r(), 20 + f * 5 + u * (9 + f * 6), 2.4 - u * 1.4, 1.5 - u * 0.6, 0.8 - u * 0.45); } // dragged off to one side, across the wood
+  for (const [x, y, l] of [[27, 28, 9], [33, 30, 21], [35.5, 29, 6]]) { g.fillStyle = 'rgba(40,2,3,0.9)'; g.fillRect(x, y, 1.6, l); blot(x + 0.8, y + l, 1.6, 2, 0.95); }
   const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
 }
 function fan() { // light that falls out from under a door
@@ -155,10 +160,10 @@ export function buildFear(level) {
   const add = (group, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.visible = false; group.add(m); return m; };
   const decal = (map) => withBaked(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const blood = add(up, bake.geometry(new THREE.PlaneGeometry(0.3, 0.3).rotateY(PI).translate(31.38, 1.0, 40.945)), decal(smearOfBlood()));
-  const cold = add(down, bake.geometry(new THREE.PlaneGeometry(0.72, 0.57).rotateY(PI).translate(FURNACE.x, Y + 0.75, FURNACE.z)), decal(frost()));
+  const cold = add(down, bake.geometry(new THREE.PlaneGeometry(1.24, 0.96).rotateY(PI).translate(FURNACE.x, Y + 0.74, FURNACE.z - 0.012)), decal(frost()));
   const heap = (x, z, a, h, tint) => skin(new THREE.SphereGeometry(1, 12, 6), F.sheet, tint).scale(a, h, a * 0.8).translate(x, Y + 0.05, z);
   const ash = add(down, bake.geometry(merge([box(0.62, 0.02, 0.46, F.iron, { x: 7.55, y: Y + 0.03, z: 38.72 }, 1.6), ...[-1, 1].map((s) => box(0.02, 0.1, 0.46, F.iron, { x: 7.55 + s * 0.3, y: Y + 0.07, z: 38.72 }, 1.6)), box(0.62, 0.1, 0.02, F.iron, { x: 7.55, y: Y + 0.07, z: 38.5 }, 1.6),
-    heap(7.5, 38.74, 0.24, 0.1, '#8f959c'), heap(7.68, 38.68, 0.16, 0.08, '#4a4d52'), heap(7.38, 38.64, 0.12, 0.07, '#a9afb6'), crown(F)])), level.floorMat);
+    heap(7.55, 38.74, 0.29, 0.13, '#767b80'), heap(7.4, 38.66, 0.17, 0.12, '#666a6e'), heap(7.72, 38.62, 0.14, 0.1, '#5a5d61'), ...Array.from({ length: 16 }, (_, i) => heap(7.55 + Math.sin(i * 2.4) * (0.06 + i * 0.014), 38.47 - (i % 5) * 0.03 + Math.cos(i * 1.7) * 0.03, 0.022 + (i % 3) * 0.02, 0.012, '#5f6367').translate(0, -0.045, 0)), crown(F)])), level.floorMat);
   const light = (map, geo, color) => add(down, geo, new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   const strip = light(null, new THREE.PlaneGeometry(0.96, 0.05).rotateY(PI).translate(DOOR.x, Y + 0.026, DOOR.z - 0.05), 0xff7a22), pool = light(fan(), new THREE.PlaneGeometry(1.7, 1.5).rotateX(-PI / 2).rotateY(PI).translate(DOOR.x, Y + 0.012, DOOR.z - 0.78), 0xff6a1c);
   return { blood, cold, ash, strip, pool };
