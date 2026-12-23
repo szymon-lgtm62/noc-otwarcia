@@ -2725,7 +2725,7 @@ suite('panel, clock, ending', async () => {
 });
 
 // ---------- Global ----------
-const AT_ONCE = process.env.CHROME_PATH ? 2 : 4, only = process.argv.slice(2), waiting = suites.filter((s) => !only.length || only.includes(s.name));
+const AT_ONCE = +process.env.AT_ONCE || (process.env.CHROME_PATH ? 2 : 4), only = process.argv.slice(2), waiting = suites.filter((s) => !only.length || only.includes(s.name));
 await Promise.all(Array.from({ length: AT_ONCE }, async () => {
   for (let s; (s = waiting.shift());) {
     const t0 = Date.now();
