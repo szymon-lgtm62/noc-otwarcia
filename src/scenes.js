@@ -51,7 +51,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
   function say(st) {
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
     const who = any ? st.say.find((p) => here().includes(p) && p !== last && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
-    const id = `${sc.id}_${st.line}${any ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
+    const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return run(); // nobody here would say it
     last = l.who;
     radio.speak({ ...l, voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());

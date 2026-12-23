@@ -1,6 +1,49 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.11 „Prolog: biuro” gotowy i scalony** (tag `v0.11`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.12 „Prolog: ulica i płot”** (P5–P6, `SCENY.md`, `PLAN-PRZEBUDOWY.md` rozdz. 4). Akt I to teraz v0.13, Akt II v0.14. Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.12 „Prolog: ulica i płot” gotowy i scalony** (tag `v0.12`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 „Akt I: Rozstawienie”** (sceny 1–9, `SCENY.md`, `PLAN-PRZEBUDOWY.md` rozdz. 4). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.12 „Prolog: ulica i płot” (23.12.2026, tag `v0.12`)
+Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekipą do hotelu. Opis: `ulica/ULICA-I-PLOT.md`, plan i metry: `ETAP-ULICA.md`, decyzje: `DECYZJE.md`.
+
+- **Ulica:** osobne małe miejsce, hotel z wnętrzem się wtedy nie rysuje. 60 m między blokami, zakręt w lewo, 60 m do bramy. Latarnie, zaspy, koleiny, padający śnieg; za zakrętem garaże, działki, pustka.
+- **Ekipa:** wybrana trójka idzie z graczem, czeka, gdy stoi, i nadrabia, gdy biegnie. Każdy ma swoją sylwetkę i ubranie, w hotelu wygląda tak samo.
+- **Rozmowy:** siedem, dla każdego z czterech składów, z dwoma wyborami (zapalniczka, „Zawracamy?”). Ważnych nie da się zgubić, trzy drobne może minąć ktoś, kto biegnie.
+- **Okno:** na końcu bloków ktoś patrzy w stronę hotelu, zasłania zasłonę i gasi światło. Nikt o tym nie mówi.
+- **Hotel z zewnątrz:** najpierw poświata neonu, potem czarna spalona sala, na końcu front.
+- **Płot:** znicze i pluszaki, cisza, latarki, wybór wejścia: przez bramę (krew na płocie), przez siatkę (wycięta dziura), przez dostawy (kłódka i uchylona brama).
+- **Flagi:** `lighter`, `turn_back`, `entry` (A/B/C), `hurt` (kto się skaleczył). Hotel je pamięta, ale jeszcze na nie nie reaguje.
+- **Zapis:** sam na starcie ulicy, za zakrętem, przy każdej rozmowie i po płocie. Stare kasety działają jak dotąd. „Pomiń prolog” = wejście przez bramę, skaleczona Magda.
+- **Panel debug:** ulica, za zakręt, do bramy, wybór składu.
+
+@@REVIEW@@
+
+| | v0.11 | v0.12 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 58 | @@CALLS@@ |
+| Rozmiar builda | 909 kB (gzip 267 kB) | @@SIZE@@ |
+| Asercje w `npm run check` | 328 | @@ASSERT@@ |
+| Długość ulicy i płotu | – | ok. 2–2,5 minuty marszem, 1,5 minuty biegiem |
+
+@@TESTS@@
+
+### Test na telefonie (5 kroków, słuchawki)
+1. „Nowa taśma”, przejdź biuro (albo panel debug: 3 stuknięcia w lewy górny róg → „ulica”). Idź przed siebie. Czy od razu wiadomo, dokąd iść, i czy droga jest czytelna w jasnym pokoju?
+2. Posłuchaj rozmów. Czy po minucie wiesz, kto jest kto? Zatrzymaj się na chwilę, potem pobiegnij. Czy ekipa zachowuje się naturalnie?
+3. Na końcu bloków popatrz na okna przed sobą, potem skręć w lewo. Czy hotel robi wrażenie, gdy wychodzi z mgły?
+4. Przy bramie wybierz wejście. Potem wczytaj kasetę sprzed bramy i sprawdź dwa pozostałe. Czy widać ślad i czy wejście do hotelu jest płynne?
+5. W środku rozmowy schowaj grę, wróć i wybierz „Kontynuuj”. Potem 3 stuknięcia w lewy górny róg: przeczytaj FPS na starcie, za zakrętem i przy bramie.
+
+### Znane problemy
+- Ulicy nikt jeszcze nie widział na prawdziwym telefonie: FPS, jasność i czas wejścia są nieznane. Safari na iPhonie sprawdzone tylko z kodu.
+- Bez nagrań głosy na ulicy to pomruk dochodzący od osoby.
+- Sprzed samej bramy spalonej sali nie widać, bo według rzutu stoi za hotelem. Najlepiej widać ją zaraz za zakrętem.
+- Skutków wyborów z płotu w hotelu jeszcze nie ma.
+
+### Do decyzji Szymona
+- **Rady przy płocie:** opis mówi „każdy radzi co innego”, ale nie podaje kwestii. ★ Na razie każdy tylko patrzy w swoją stronę. Jeśli chcesz słowa, napisz po jednym zdaniu na osobę.
+- **„Ona w ogóle była zamknięta?”** (kłódka od dostaw): ★ mówi Ewa, a bez niej Zbyszek.
+- **Kłódka, gdy nie ma Magdy:** ★ Tomek otwiera ją bez słowa.
+- **Drobne rozmowy w biegu:** ★ śnieg, szef i „kto stawia hotel” mogą przepaść, gdy gracz biegnie. Pozostałe nigdy.
 
 ## v0.11 cz. 2 „Zbieraj ekipę” (23.12.2026, tag `v0.11`)
 Prolog jest cały: od zapalniczki do wejścia do hotelu. Opis: `ETAP-BIURO.md` rozdz. 6, decyzje: `DECYZJE.md`.
@@ -336,6 +379,21 @@ office_call_tomek: {
 4. **Teczki** są niżej, w `files`: `facts` to kolejne linie, `pencil` to dopisek ręczny. Dopisek jest rysowany, więc nowa litera może wymagać dorysowania; test powie która.
 5. **Zbyszek w hotelu:** tam, gdzie widzisz `{ tomek: '…', zbyszek: '…' }`, każdy ma własną wersję. Jeden tekst w apostrofach = wszyscy mówią tak samo.
 6. Uruchom `npm run check`. Nowa kwestia (dodatkowa linia) wymaga jeszcze jednego kroku w `src/content/scenes.js`: `{ say: 'tomek', line: 'nowa', voice: 'phone' }`.
+
+## Jak zmienić dialogi na ulicy
+Teksty są w tym samym pliku co biuro: `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami.
+
+1. Znajdź rozmowę: `street_snow` (śnieg), `street_lighter` (zapalniczka), `street_boss` (szef), `street_self` (coś o sobie), `street_corner` (za zakrętem), `street_hotel` (widać hotel), `street_back` (zawracamy?), `fence_gate` (trzy przyciski), `fence_a` i `fence_c` (przy płocie).
+2. `q` to pierwsza kwestia, `a` to odpowiedź. Tam, gdzie widzisz `{ tomek: '…', ewa: '…' }`, każdy ma własną wersję, a gra bierze tę osobę, która jest w ekipie. Przykład:
+```js
+street_snow: {
+  q: 'Ale najebało tego śniegu.',
+  a: { tomek: 'Mam go już w butach.', ewa: 'Dzisiaj nawet pługi mają wolne.' },
+},
+```
+3. **Kto mówi:** w `src/content/scenes.js` przy tej samej nazwie jest lista, np. `say: ['magda', 'zbyszek', 'tomek']`. Mówi pierwsza osoba z listy, która jest w ekipie. Zmień kolejność, żeby mówił ktoś inny. `'same'` znaczy „ta sama osoba co przed chwilą”.
+4. **Gdzie zaczyna się rozmowa:** liczba w `trigger: { road: 22 }` to metr drogi od startu (zakręt jest na 60, brama na 120). `until: 56` znaczy: kto minął 56. metr, już jej nie usłyszy.
+5. Przycisk gracza niech ma do ok. 40 znaków. Na końcu uruchom `npm run check`. Test ulicy porównuje kwestie z opisem słowo w słowo, więc po zmianie tekstu popraw też listę `SAY` w `scripts/check.js`.
 
 ## Jak dodać własne nagranie
 Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.

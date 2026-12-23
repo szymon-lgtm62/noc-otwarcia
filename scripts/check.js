@@ -2195,7 +2195,7 @@ suite('radio, tasks, crew', async () => {
       G.pause(true); for (const r of ['baza', 'piwnica', 'pietro']) G.crewHide(r); G.pause(false); await n(6);
       return G.stats().calls;
     });
-    ok(dc <= 100 && dc - dc0 <= 3, `the whole crew in the frame: ${dc} draw calls (${dc - dc0} for the crew, at most 3)`);
+    ok(dc <= 100 && dc - dc0 <= 4, `the whole crew in the frame: ${dc} draw calls (${dc - dc0} for the crew, at most 4)`);
     // save and load keep where they are
     const sl = await phone.evaluate(() => {
       const G = window.__game;

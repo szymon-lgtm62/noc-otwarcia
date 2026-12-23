@@ -50,8 +50,8 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.11 Prolog: biuro** (23.12.2026, tag `v0.11`; P1–P3; opis: `PROLOG-BIURO.md`, plan: `ETAP-BIURO.md`). Test na telefonie: Szymon.
   - [x] cz. 1 **Miejsce i szef** (23.12.2026)**:** biuro, P1 „Bomba”, P2 telefon od żony, nowa taśma zaczyna się w biurze, „Pomiń prolog”.
   - [x] cz. 2 **„Zbieraj ekipę”** (23.12.2026)**:** komputer z teczkami, pięć rozmów, trzy osoby z pięciu, czarny ekran, role i kwestie w hotelu według składu.
-- [ ] **← teraz: v0.12 Prolog: ulica i płot** (P5–P6; od 23.12.2026 zaraz po biurze, akty o jeden numer później).
-- [ ] **v0.13 Akt I: Rozstawienie** (sceny 1–9).
+- [x] **v0.12 Prolog: ulica i płot** (23.12.2026, tag `v0.12`; P5–P6; opis: `ulica/ULICA-I-PLOT.md`, plan: `ETAP-ULICA.md`). Test na telefonie: Szymon.
+- [ ] **← teraz: v0.13 Akt I: Rozstawienie** (sceny 1–9).
 - [ ] **v0.14 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.

@@ -9,9 +9,9 @@ Ostatnie normalne minuty. Gracz ma polubić ekipę i zapamiętać, kto jest kto.
 
 | Miejsce | Gdzie |
 |---|---|
-| Oś drogi | od (−28,5; −1) na południe, zakręt w lewo przy (−28,5; 59), na wschód do (31,5; 59) |
-| Wejście do hotelu | na osi x = 31,5 jak na rzucie; drzwi z = 43 |
-| Płot | prostokąt x 6…67, z −5,5…55; brama **A** (31,5; 55) |
+| Oś drogi | od (−28,5; 1) na południe, zakręt w lewo przy (−28,5; 61), na wschód do (31,5; 61) |
+| Wejście do hotelu | na osi x = 31,5 jak na rzucie; drzwi z = 42 |
+| Płot | prostokąt x 4…67, z −6…56; brama **A** (31,5; 56) |
 | **B**, dziura w siatce | wschód, x = 67, z ≈ 27 (na wysokości okien jadalni) |
 | **C**, brama dostaw | wschód, x = 67, z ≈ 38 (na wprost drzwi dostaw kuchni) |
 | Spalona sala | x 21…42, z 0…19 (z tyłu, na lewo od frontu) |
@@ -24,17 +24,17 @@ Fasada jest symetryczna jak na szkicu (x 14…49), a na wschód od niej stoi ni�
 | Droga | Co się dzieje | Uwaga gracza |
 |---|---|---|
 | 0 | 1. Śnieg | kto tu jest |
-| 8 | 2. Zapalniczka, **wybór** | odpowiedź |
+| 9 | 2. Zapalniczka, **wybór** | odpowiedź |
 | 22 | 3. Szef | słucha |
-| 33 | 4. Coś o sobie | słucha |
-| 46–54 | **Okno**: nikt nie mówi, dźwięki o połowę ciszej | patrzy przed siebie |
-| 56 | pies milknie; 5. Za zakrętem | słucha |
-| 62–90 | poświata neonu → czarna sala → front; 6. Widać hotel | patrzy na hotel |
-| 90 | 7. Zawracamy?, **wybór** | odpowiedź |
-| 113 | Brama: cisza, potem latarki, **wybór A / B / C** | wybór |
+| 34 | 4. Coś o sobie | słucha |
+| 41–60 | **Okno**: od 41 m nikt nie zaczyna nowej rozmowy, od 48 m postać zasłania zasłonę; dźwięki o połowę ciszej | patrzy przed siebie |
+| 59 | pies milknie; 5. Za zakrętem | słucha |
+| 62–93 | poświata neonu → czarna sala → front; od 85 m 6. Widać hotel | patrzy na hotel |
+| 93 | 7. Zawracamy?, **wybór** | odpowiedź |
+| 114 | Brama: cisza, potem latarki, **wybór A / B / C** | wybór |
 | teren | kilkanaście metrów do uchylonych drzwi | wejście |
 
-Rozmowy idą zawsze po kolei przez jedną kolejkę (`radio.speak`). Kto biegnie, usłyszy je później, ale żadna nie przepadnie, a przy bramie wybór płotu czeka na koniec rozmów.
+Rozmowy idą zawsze po kolei przez jedną kolejkę (`radio.speak`). Kto biegnie, usłyszy ważne (2, 4, 6, 7) później, a drobne (1, 3, 5) może minąć. Przy bramie wybór płotu czeka na koniec rozmów.
 
 ## Pliki
 - `street.js`: miejsce jak `office.js` (wejście buduje, wyjście zwalnia wszystko), ekipa w marszu, okno, płot.

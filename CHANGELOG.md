@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.12] 2026-12-23: Prolog: ulica i płot
+- Ulica: osobne małe miejsce między biurem a hotelem. Bloki z wielkiej płyty, latarnie, zaspy, padający śnieg, zakręt, garaże i działki. Światło latarni policzone raz.
+- Hotel X z zewnątrz według szkicu: wieżyczki, szczyt, złote szyby, daszek na kolumnach, neon z trzema działającymi literami, spalona sala z tyłu. Wychodzi z mgły w kolejności: neon, sala, front.
+- Ekipa idzie z graczem: czeka, nadrabia, nie wchodzi w niego, mówi, odwraca głowy, ma parę z ust. Nowe sylwetki czterech osób, te same w hotelu.
+- Siedem rozmów w marszu dla każdego z czterech składów, dwa wybory (zapalniczka, „Zawracamy?”), postać w oknie.
+- Płot: znicze i pluszaki, latarki, trzy wejścia (brama, siatka, dostawy), każde zostawia ślad. Flagi `lighter`, `turn_back`, `entry`, `hurt`.
+- Dźwięki z kodu: śnieg pod butami, buczenie latarni, telewizor, pies, pociąg, neon, taśmy, łańcuch.
+- Autozapis na ulicy, za zakrętem i po płocie. Stare kasety działają jak dotąd. Panel debug: ulica, zakręt, brama, skład.
+- Nowe testy (`street …`) i zdjęcia `scripts/street-shots.js`.
+
 ## [v0.11] 2026-12-23: Prolog: biuro
 - Cz. 1, „miejsce i szef”:
   - Biuro w TV.pl jako osobne małe miejsce: gracz siedzi przy biurku, pali, rozgląda się w ograniczonym zakresie. Za oknem zmierzch przechodzi w noc.

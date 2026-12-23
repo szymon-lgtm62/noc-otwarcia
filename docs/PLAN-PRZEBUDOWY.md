@@ -103,7 +103,8 @@ Pierwsza połowa = prolog + akt I + akt II, sceny P1–16 z `SCENY.md` (ok. 30 m
 - **Cz. 2, ekipa ✓:** P3 teczki na komputerze, telefony, wybór trzech osób z pięciu, role w hotelu według składu, czarny ekran.
 - **Gotowe, gdy:** całe biuro przechodzi się na telefonie w ok. 5 min; stare kasety wczytują się bez zmian; wygląd oceniony przez kogoś, kto nie zna projektu; check przechodzi oba wybory.
 
-#### v0.12 · Prolog: ulica i płot (P4–P6)
+#### v0.12 · Prolog: ulica i płot (P5–P6) ✓
+> Zrobione 23.12.2026. Opis: **`ulica/ULICA-I-PLOT.md`**, plan: **`ETAP-ULICA.md`**.
 > Od 23.12.2026 zaraz po biurze (polecenie Szymona), akty I i II o jeden numer później.
 
 - Czarny ekran jest już w grze (koniec biura). Ulica z ekipą w marszu, płot z wyborem A/B/C (skutki w scenach 11–12).
