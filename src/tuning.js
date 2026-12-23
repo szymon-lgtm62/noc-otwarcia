@@ -208,7 +208,6 @@ export const T = {
     followNear: 2.5,      // following: stop this close to the player…
     followFar: 3.5,       // …and set off again when farther than this
     repath: 1,            // seconds between new routes while following
-    stride: 0.7,          // metres per footstep
     beam: 3,              // length of the flashlight beam (m)
   },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
