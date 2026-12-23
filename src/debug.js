@@ -200,6 +200,7 @@ export function createDebug(game) {
     get fpsCap() { return game.fpsCap; },
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
+    turnHead: (id, look) => game.dolls.turnHead(id, look),
     get gatesLook() { return level.gatesLook; },
     get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn
     get programs() { return renderer.info.programs.length; },

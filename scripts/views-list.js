@@ -1,3 +1,5 @@
+import { DOLLS } from '../src/content/dolls.js';
+
 // The places the pictures in docs/hotel-projekt-C/widoki/ were taken from (camera, target, field of view: model-3d/page.html).
 // stand = where the player is put meanwhile ([x, z], floor f), so that the game draws what can be seen from there.
 export const VIEWS = [
@@ -47,3 +49,28 @@ export const VIEWS = [
   { name: '53-k4', from: [1.35, -1.0, 34.55], to: [9.4, -2.6, 28.4], fov: 72, stand: [1.5, 34.4], f: 0, nv: true },
   { name: '54-k2-attic', from: [2, 8.9, 36], to: [18, 7.6, 32], fov: 60, stand: [2.5, 36], f: 4, nv: true },
 ];
+
+// Every doll from 2 m in the flashlight, from the side its face is turned to: 60-<id>; what a player sees of them: 80 …
+const SEATS = { m: ([x, z]) => (x < 26 ? [x + 0.7, z + 0.5, -Math.PI / 2] : [x + 0.3, z + 0.5, Math.PI / 2]) };
+const ASIDE = { angel: [39.2, 8.2], pirate: [25.6, 13.1], cat: [25.3, 6.9], devil: [26.2, 13.6], astronaut: [31.9, 5.2, 2.5] }; // the face cannot be seen from in front
+export const DOLL_VIEWS = DOLLS.map((d) => {
+  const [x, z, yaw] = d.at || SEATS.m(d.tile.split(',').map(Number)), a = yaw + d.look[0] * 0.7, floor = d.id === 'knight' ? 1 : 0, [cx, cz, cy = floor + 1.45] = ASIDE[d.id] || [x - Math.sin(a) * 1.9, z - Math.cos(a) * 1.9];
+  return { name: '60-' + d.id, from: [cx, cy, cz], to: [x, floor + (d.at ? 0.72 : 0.85), z], fov: 46, stand: [31.5, 15], f: 1, open: true };
+});
+VIEWS.push(...DOLL_VIEWS,
+  { name: '80-threshold', from: [31.5, 1.6, 19.4], to: [31.5, 1.6, 5], fov: 62, stand: [31.5, 19.4], f: 1, open: true },
+  { name: '81-inside', from: [31.5, 1.6, 16.8], to: [35.4, 1.1, 11], fov: 62, stand: [31.5, 16.8], f: 1, open: true },
+  { name: '82-table', from: [29.6, 1.6, 13.4], to: [24.5, 0.9, 12], fov: 62, stand: [29.6, 13.4], f: 1, open: true },
+  { name: '83-behind-boy', from: [31.95, 2.6, 3.6], to: [31.3, 1.7, 14], fov: 62, stand: [31.95, 3.6], f: 1, open: true },
+  { name: '84-boy-close', from: [32.3, 2.6, 6.3], to: [31.5, 1.95, 5.3], fov: 62, stand: [33, 5], f: 1, open: true },
+  { name: '85-hall-10m', from: [30.5, 1.6, 34.5], to: [29.8, 1.1, 24.5], fov: 62, stand: [30.5, 34.5], f: 1, look: 'doll', open: true },
+  { name: '86-hall-3m', from: [30.2, 1.6, 27.6], to: [29.5, 0.9, 24.5], fov: 62, stand: [30.2, 27.6], f: 1, look: 'doll', open: true },
+  { name: '87-gap', from: [36.5, 1.6, 15.9], to: [36.5, 0.8, 13], fov: 62, stand: [36.5, 15.9], f: 1, open: true },
+  { name: '88-from-stage', from: [36, 2.6, 4.6], to: [30, 0.6, 11], fov: 62, stand: [36, 4.6], f: 1, open: true },
+  { name: '90-k1', tape: [0, 34, 32.5], stand: [45.3, 38.4], f: 1 },
+  { name: '91-k2-night', tape: [1, 31.5, 24.5], stand: [45.3, 38.4], f: 1 },
+  { name: '92-k3-night', tape: [2, 7.5, 33], stand: [45.3, 38.4], f: 1 },
+  { name: '93-k4-night', tape: [3, 5.5, 31.5], stand: [45.3, 38.4], f: 1 },
+  { name: '94-night', from: [29.6, 1.6, 13.4], to: [27.2, 0.9, 11.2], fov: 62, stand: [29.6, 13.4], f: 1, open: true, nv: true },
+  { name: '89-princess', from: [31, 1.6, 12.8], to: [28.6, 0.9, 11.5], fov: 62, stand: [31, 12.8], f: 1, open: true },
+);
