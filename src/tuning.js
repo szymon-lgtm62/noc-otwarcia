@@ -129,10 +129,12 @@ export const T = {
   },
   // The dolls (dolls.js; who, where and how: content/dolls.js)
   dolls: {
-    shine: 4,             // how strongly buttons and foil catch the light from afar (0 = not at all)
-    glint: 0.4,           // and the most they may shine close to it
+    shine: 1.6,             // how strongly buttons and foil catch the light from afar (0 = not at all)
+    glint: 0.6,           // and the most they may shine close to it
     shineColor: 0xffe2b8,
-    gloss: 12,            // higher = a smaller, sharper glint
+    gloss: 26,            // higher = a smaller, sharper glint
+    pale: 1.7,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
+    onTape: 1.3,          // and on a recording this much bigger, or it could not be told from the noise
     far: 4,               // from this many metres on the buttons are drawn larger than they are, or they would be lost
     soften: 1.3,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },

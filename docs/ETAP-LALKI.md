@@ -43,11 +43,11 @@ Wszystkie siedem było dostępnych.
 | # | Strój | Kolory | Znak rozpoznawczy | Uszkodzenie | Poza | Miejsce |
 |---|---|---|---|---|---|---|
 | 1 | **Rycerz** (chłopiec z balonem) | siwa folia, sprany błękit | hełm z folii z noskiem, miecz z tektury, czerwony balon | lewy guzik zwisa na nitce, miecz zwęglony i zgięty | trzyma sznurek przed piersią, ciężar na jednej nodze, głowa na bok | scena, 31,5 |
-| 2 | **Strażak** | brudna ochra, wyblakła czerwień | kask z grzebieniem, srebrne pasy z taśmy, **puste wiaderko** | nadpalony dół płaszcza, kask pęknięty | w pół kroku do wrót, ręka wyciągnięta, jakby szukała klamki. Był najbliżej drzwi | przy wrotach, 29,15 |
+| 2 | **Strażak** | brudna ochra, wyblakła czerwień | kask z grzebieniem, zmatowiałe pasy z taśmy, **puste wiaderko** | osmalone rondo i grzebień kasku, nadpalony dół płaszcza | w pół kroku do wrót, ręka wyciągnięta, jakby szukała klamki. Był najbliżej drzwi | przy wrotach, 29,15 |
 | 3 | Czarownica | czerń, szary len | złamany stożek kapelusza, suknia z worka na śmieci | rondo wypalone z boku | kółko, wychylona; głowa odwrócona do luki | kółko, 35,13 |
-| 4 | Kowboj | spłowiała krata, brąz | za duży kapelusz, chustka | brak guzika, został krzyżyk z nitki | kółko, zapiera się piętami | kółko, 35,12 |
+| 4 | Kowboj | spłowiała krata, brąz | zgnieciony kapelusz, chustka | dwa różne guziki, spalone rondo | kółko, zapiera się piętami | kółko, 35,12 |
 | 5 | Biedronka | ceglasta czerwień, czerń | tekturowy pancerz w kropki na plecach | pół pancerza zwęglone, jeden czułek | kółko, tyłem do osi, kolana do środka | kółko, 36,11 |
-| 6 | Krasnoludek | zgniła zieleń, rdzawy filc | opadła czapka, broda z waty zsunięta pod szyję | broda osmalona | kółko, głowa zwieszona | kółko, 37,12 |
+| 6 | Krasnoludek | zgniła zieleń, rdzawy filc | opadła czapka, broda z waty zsunięta pod szyję | broda osmalona | kółko, głowa przechylona, czapka na oczach | kółko, 37,12 |
 | 7 | Wróżka | popielaty fiolet | wysoki stożek z krepiny, strzęp firanki na pół twarzy | stożek nadpalony | kółko, ręka trzyma powietrze w luce | kółko, 37,13 |
 | 8 | Astronauta | matowe srebro | kaptur z folii, skrzynka z tektury na piersi, rura od pralki | rura wyrwana | przed sceną, na palcach, sięga po balon | 30,6 |
 | 9 | Aniołek | szare prześcieradło | tekturowe skrzydła, zgięty drut po aureoli | jedno skrzydło spalone do połowy | **twarzą do ściany, ręce na oczach, liczy** (chowany) | wschodnia ściana, 40,9 |
@@ -59,11 +59,11 @@ Wszystkie siedem było dostępnych.
 | 15 | Diabełek | ciemna czerwień | rogi z tektury | jeden róg złamany | głowa odchylona, patrzy w sufit | stół zach., 24,14 |
 | 16 | Pszczółka | brudna żółć, czerń | sweter w pasy, druciane czułki | skrzydła stopione do drutu | dłonie po obu stronach talerza, patrzy na puste krzesło | stół zach., 24,12 |
 | 17 | **Policjant** | granat | czapka z odznaką z folii, biały pas | oderwany daszek | siedzi bokiem, patrzy przez ramię na wrota | stół wsch., 27,16 |
-| 18 | Kominiarz | czerń | cylinder z kartonu, zwój drutu | wieko cylindra odpadło | **zgłasza się**, ręka w górze | stół wsch., 27,14 |
-| 19 | Kucharz | żółtawa biel | wysoka czapka z papieru, zapadnięta | czapka spalona z boku | sięga przez stół | stół zach., 24,16 |
+| 18 | Kominiarz | czerń | filcowy cylinder, zwój drutu | cylinder wgnieciony | dłonie płasko na stole, jakby czekał, aż ktoś pozwoli wstać | stół wsch., 27,14 |
+| 19 | Kucharz | żółtawa biel | wysoka czapka z papieru, zapadnięta | czapka spalona z boku | dłonie na stole, patrzy w bok, na sąsiada | stół zach., 24,16 |
 | 20 | Zamaskowany jeździec | czerń, wino | płaski kapelusz, maska z guzikami na wierzchu, peleryna | peleryna w strzępach | odwrócony do pustego krzesła obok | stół wsch., 27,11 |
 
-- **Puste krzesło** (27,12) zostaje puste. Dwie lalki na nie patrzą.
+- **Puste krzesło** (27,12) zostaje puste. Dwie lalki na nie patrzą. Na talerzach leżą zwęglone resztki.
 - **Luka w kółku** jest od strony wejścia (36,14). Można w nią wejść.
 - **Do holu wychodzi strażak** (scena 20): ta sama wyciągnięta ręka, teraz w stronę gracza. W sali zostaje po nim plama sadzy.
 - **Chłopiec = rycerz** [propozycja była: rycerz albo strażak]. Folia błyszczy z progu i nie konkuruje z czerwienią balonu, a strażak jest mocniejszy przy drzwiach, których nie dało się otworzyć.
@@ -84,4 +84,21 @@ Wszystkie siedem było dostępnych.
 
 ## 6. Rundy oceny
 
-Uzupełniane w trakcie (zrzuty → subagent, który nie zna projektu → poprawki).
+Za każdym razem 35 ponumerowanych zrzutów 844 × 390 (20 lalek z 2 m, sala z progu, widok zza chłopca, hol z 10 m i 3 m, K1–K4, noktowizja) ogląda ktoś, kto nie zna projektu. Pytanie: „Co czujesz? Co tu jest śmieszne, słodkie albo plastikowe?”.
+
+### Runda 1
+
+| Co usłyszeliśmy | Co zmienione |
+|---|---|
+| Lalki na monitorze nieczytelne, cień mocniejszy od postaci („dziura w podłodze”) | mniejsza i miększa plama, jaśniejsze płótno, na nagraniu lalka o 30% większa |
+| Talerze jak „jajko sadzone z wiśnią”, z daleka jak mięso | przydymione talerze ze zwęgloną resztką, część pusta |
+| Strażak słodki, „figurka z klocków” | brunatny kask z osmalonym rondem, zmatowiałe pasy, ręka sięga do patrzącego |
+| Krasnal ogrodowy bez twarzy | twarz odsłonięta, czapka ciemna i opadła do tyłu, broda krótka i spalona |
+| Komiczne czapki kucharza i kowboja | niska zapadnięta czapka, zgnieciony kapelusz |
+| Ręka kominiarza zrośnięta z kapeluszem | dłonie na stole, niższy cylinder |
+| Pirat „jak kiełbasa” | leży na skrzyżowanych rękach |
+| Balon plastikowy, sznurek tęczowy | nierówna, przydymiona czerwień, ciemniejszy i grubszy sznurek |
+| Nadpalenia jak cętki lamparta | drobna firanka ciemniejąca ku dołowi |
+| Łyse „jajka” pod kapturami | każdy kaptur i włosy zachodzą na czoło |
+| Kąciki ust w górę na 4 twarzach | końce ust zawsze lekko w dół |
+| Czerwony krzyż jak rana, czerwone znaki na skrzynce | krzyż brunatny i mniejszy, skrzynka bez czerwieni |

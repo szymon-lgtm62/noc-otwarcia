@@ -26,7 +26,7 @@ function dollMaterial(maps, opts) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 grow;')
       .replace('#include <skinning_vertex>', `transformed += grow * clamp(length(cameraPosition - (skinMatrix * vec4(position, 1.0)).xyz) / ${D.far.toFixed(1)} - 1.0, 0.0, 2.5);\n#include <skinning_vertex>`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n\treflectedLight.directDiffuse /= 1.0 + ${D.soften.toFixed(2)} * max(reflectedLight.directDiffuse.r, reflectedLight.directDiffuse.g);\n\treflectedLight.directSpecular /= 1.0 + reflectedLight.directSpecular.r / ${D.glint.toFixed(2)};`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n\treflectedLight.directDiffuse /= 1.0 + ${D.soften.toFixed(2)} * max(reflectedLight.directDiffuse.r, reflectedLight.directDiffuse.g);\n\treflectedLight.directSpecular *= clamp(length(vViewPosition) / ${D.far.toFixed(1)}, 0.2, 5.0);\n\treflectedLight.directSpecular /= 1.0 + reflectedLight.directSpecular.r / ${D.glint.toFixed(2)};`)
       .replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n\tgl_FragColor.rgb += reflectedLight.directSpecular * fogFactor;\n#endif');
   };
   return m;
@@ -35,9 +35,9 @@ function dollMaterial(maps, opts) {
 // Soot on the floor where a doll stands: dark in the middle, gone at the edge (alpha is blended in linear light: 0.7 looks like a half). Under the one in the hall it is wider:
 // on K1 it blots out the chessboard floor, so that the doll can be made out without any light on it
 function sootMark(seed, size = 1) {
-  const r = mulberry32(seed), n = 14, pos = [0, 0, 0], col = [0, 0, 0, 1], index = [];
-  for (const [i, [rad, a]] of [[0.18, 0.997], [0.3, 0.96], [0.42, 0.72], [0.56, 0]].entries()) for (let k = 0; k < n; k++) {
-    const g = (k / n) * Math.PI * 2, d = rad * size * (0.75 + r() * 0.5), at = 1 + i * n + k, next = 1 + i * n + ((k + 1) % n);
+  const r = mulberry32(seed), n = 20, pos = [0, 0, 0], col = [0, 0, 0, 1], index = [];
+  for (const [i, [rad, a]] of [[0.14, 0.99], [0.26, 0.9], [0.4, 0.5], [0.62, 0]].entries()) for (let k = 0; k < n; k++) {
+    const g = (k / n) * Math.PI * 2, d = rad * size * (0.85 + r() * 0.3), at = 1 + i * n + k, next = 1 + i * n + ((k + 1) % n);
     pos.push(Math.cos(g) * d, 0, Math.sin(g) * d); col.push(0, 0, 0, a);
     if (!i) index.push(0, next, at); else index.push(at - n, next - n, at, at, next - n, next);
   }
@@ -61,7 +61,7 @@ export function createDolls({ level }) {
   const data = (d) => DOLLS.find((o) => o.id === d.id);
 
   // ---------- several dolls as one mesh; bones: body, head, body, head… ----------
-  function rig(dolls, mat, group) {
+  function rig(dolls, mat, group, pale = 1) {
     const bones = [], geos = [], joints = [];
     for (const d of dolls) {
       const { body, head, neck } = make(data(d), skins.cells), b = new THREE.Bone(), h = new THREE.Bone();
@@ -79,6 +79,7 @@ export function createDolls({ level }) {
     for (let v = 0; v < n; v++) if (S.getX(v)) { const c = (sum[S.getX(v)] ??= [0, 0, 0, 0]); c[0] += P.getX(v); c[1] += P.getY(v); c[2] += P.getZ(v); c[3]++; }
     for (let v = 0; v < n; v++) { const c = sum[S.getX(v)]; if (c) grow.set([P.getX(v) - c[0] / c[3], P.getY(v) - c[1] / c[3], P.getZ(v) - c[2] / c[3]], v * 3); }
     g.deleteAttribute('sewn').setAttribute('grow', new THREE.BufferAttribute(grow, 3));
+    for (let c = g.attributes.color.array, v = 0; v < c.length; v++) c[v] *= pale;
     g.computeBoundingSphere();
     const mesh = new THREE.SkinnedMesh(g, mat);
     mesh.boundingSphere = g.boundingSphere.clone(); // where they stand at the start
@@ -86,27 +87,27 @@ export function createDolls({ level }) {
     mesh.updateMatrixWorld(true);
     mesh.bind(new THREE.Skeleton(bones));
     group.add(mesh);
-    return { mesh, put: (i, d) => { const b = bones[i * 2]; b.scale.setScalar(d ? 1 : 0); if (d) { b.position.set(d.x, d.y, d.z); b.rotation.y = d.yaw; } b.updateMatrix(); b.matrixWorldNeedsUpdate = true; }, turn: (i, d) => { const h = bones[i * 2 + 1]; h.quaternion.copy(lookOf(d)); h.updateMatrix(); h.matrixWorldNeedsUpdate = true; }, bones };
+    return { mesh, put: (i, d, size = 1) => { const b = bones[i * 2]; b.scale.setScalar(d ? size : 0); if (d) { b.position.set(d.x, d.y, d.z); b.rotation.y = d.yaw; } b.updateMatrix(); b.matrixWorldNeedsUpdate = true; }, turn: (i, d) => { const h = bones[i * 2 + 1]; h.quaternion.copy(lookOf(d)); h.updateMatrix(); h.matrixWorldNeedsUpdate = true; }, bones };
   }
   const boy = list.find((d) => d.id === 'knight' && d.tile.x === 31 && d.tile.z === 5), others = list.filter((d) => d !== boy), ball = level.groups.ballroom; // drawn (or not) together with the ballroom
   const crowd = others.length ? rig(others, cloth, ball) : null, hero = boy && rig([boy], clear, ball);
   if (list.length) ball.add(new THREE.Mesh(mergeGeometries(list.map((d, i) => sootMark(i + 5).applyMatrix4(at(d)))), sootMat)); // stays when a doll has gone
 
-  // the balloon: a thing of its own. The only one in the room without a trace of soot
+  // the balloon: a thing of its own. The only one in the room that has not burnt: a little smoke has settled on it, no more
   let balloon = null;
   if (boy) {
-    const top = new THREE.Vector3(0.12, 2, -0.05), hand = make(data(boy), skins.cells).hands[0], paint = (g, c) => { const n = g.attributes.position.count, k = new THREE.Color(c); g.deleteAttribute('uv'); return g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => k.toArray()[i % 3]), 3)); };
+    const top = new THREE.Vector3(0.12, 2, -0.05), hand = make(data(boy), skins.cells).hands[0], paint = (g, c) => { const { position: p, normal: N } = g.attributes, k = new THREE.Color(c).toArray(); g.deleteAttribute('uv'); return g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => { const v = (i / 3) | 0; return k[i % 3] * (0.78 + 0.16 * Math.sin(p.getX(v) * 23 + p.getY(v) * 9) * Math.sin(p.getZ(v) * 19 + 1) - 0.3 * Math.abs(N.getY(v)) ** 3); }), 3)); };
     const skin = new THREE.LatheGeometry([[0.001, -0.33], [0.035, -0.325], [0.012, -0.295], [0.05, -0.265], [0.14, -0.17], [0.205, -0.06], [0.232, 0.05], [0.215, 0.15], [0.15, 0.24], [0.07, 0.28], [0.001, 0.29]].map(([x, y]) => new THREE.Vector2(x, y)), 14).translate(...top.toArray());
-    const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hand.clone().add(new THREE.Vector3(0, -0.16, -0.05)), hand.clone().add(new THREE.Vector3(0, -0.03, -0.045)), hand.clone().add(new THREE.Vector3(0.01, 0.12, -0.03)), new THREE.Vector3(0.155, 1.35, -0.08), new THREE.Vector3(0.12, 1.68, -0.05)]), 14, 0.0035, 3);
-    balloon = new THREE.Mesh(mergeGeometries([level.bake.geometry(paint(skin, 0xa81212).applyMatrix4(at(boy)), [0.75, 0.75, 0.75]), level.bake.geometry(paint(thread, 0x8a8274).applyMatrix4(at(boy)))]), withBaked(new THREE.MeshPhongMaterial({ vertexColors: true, fog: false, specular: 0x4a4038, shininess: 40 })));
+    const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hand.clone().add(new THREE.Vector3(0, -0.16, -0.05)), hand.clone().add(new THREE.Vector3(0, -0.03, -0.045)), hand.clone().add(new THREE.Vector3(0.01, 0.12, -0.03)), new THREE.Vector3(0.155, 1.35, -0.08), new THREE.Vector3(0.12, 1.68, -0.05)]), 14, 0.0045, 3);
+    balloon = new THREE.Mesh(mergeGeometries([level.bake.geometry(paint(skin, 0xb01414).applyMatrix4(at(boy)), [0.75, 0.75, 0.75]), level.bake.geometry(paint(thread, 0x5a5244).applyMatrix4(at(boy)))]), withBaked(new THREE.MeshPhongMaterial({ vertexColors: true, fog: false, specular: 0x2a2420, shininess: 18 })));
     ball.add(balloon);
   }
 
   // ---------- one of them leaves the ballroom for the hall ----------
   const gone = others.find((d) => d.id === LEAVES), i = others.indexOf(gone), home = { ...gone };
   if (!gone) { level.bake.done(); return { list, balloon, turnHead() {}, update() {}, pose() {}, drawn: () => [], drawnInside: () => 0, spots: () => [] }; } // moved on the map: nobody leaves
-  const there = { ...gone, ...HALL, y: FLOORS[gone.f].y }, out = rig([there], cloth, level.groups[gone.f]), hall = out.mesh, place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
-  out.bones[0].add(new THREE.Mesh(sootMark(3, 2.2), sootMat));
+  const there = { ...gone, ...HALL, y: FLOORS[gone.f].y }, out = rig([there], cloth, level.groups[gone.f], T.dolls.pale), hall = out.mesh, place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
+  out.bones[0].add(new THREE.Mesh(sootMark(3, 1.5), sootMat));
   hall.visible = false;
   hall.frustumCulled = false; // a recording may put it elsewhere
   level.bake.done();
@@ -120,7 +121,7 @@ export function createDolls({ level }) {
       if (d === gone) out.turn(0, d);
     },
     // for a moment, on a recording of the monitor: a doll at { x, y, z, yaw }, null = none; without an argument as it really is
-    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; out.put(0, d || there); },
+    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; out.put(0, d || there, d ? T.dolls.onTape : 1); },
     drawn: () => [hall.visible, ...out.bones[0].matrix.elements], // tests
     drawnInside: () => others.filter((_, k) => crowd.bones[k * 2].scale.x > 0).length, // tests
     // where it is and where it will be: neither may be in view when the look of the gates changes to or from "doll"

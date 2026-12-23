@@ -124,7 +124,8 @@ export function buildProps(map, F, part) {
         case 'm': case 'n': case 'Y': { const [sx, sz, yaw] = seatAt(map, f, x, z); repeat('chairs', x, z, m4(sx, 0, sz, yaw + (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break; }
         case 'l': { // long table under a scorched cloth down to the floor, plates on both sides
           const side = at(x - 1, z) === 'l' ? 0.18 : -0.18; // towards the seats
-          add(x, z, merge([box(1, 0.78, 1, F.cloth, { x: cx, y: 0.39, z: cz }, '#8a8078'), cyl(0.15, 0.1, 0.025, 10, F.marble, { x: cx + side, y: 0.795, z: cz }, 0.8), ball(0.06, F.leather, { x: cx + side, y: 0.81, z: cz }, 0.5)]));
+          add(x, z, merge([box(1, 0.78, 1, F.cloth, { x: cx, y: 0.39, z: cz }, '#8a8078'), cyl(0.14, 0.1, 0.02, 10, F.marble, { x: cx + side, y: 0.793, z: cz }, '#8a8172'),
+            ...((x * 7 + z * 5) % 3 ? [box(0.09, 0.022, 0.05, F.cloth, { x: cx + side, y: 0.81, z: cz + 0.02, ry: x + z * 1.7 }, '#2a2622')] : [])])); // what was on it has burnt to a crust
           break;
         }
         case 't': {

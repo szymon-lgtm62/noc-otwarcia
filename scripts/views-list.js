@@ -52,7 +52,7 @@ export const VIEWS = [
 
 // Every doll from 2 m in the flashlight, from the side its face is turned to: 60-<id>; what a player sees of them: 80 …
 const SEATS = { m: ([x, z]) => (x < 26 ? [x + 0.7, z + 0.5, -Math.PI / 2] : [x + 0.3, z + 0.5, Math.PI / 2]) };
-const ASIDE = { angel: [39.2, 8.2], pirate: [25.6, 13.1], cat: [25.3, 6.9], devil: [26.2, 13.6], astronaut: [31.9, 5.2, 2.5] }; // the face cannot be seen from in front
+const ASIDE = { angel: [39.2, 8.2], pirate: [25.9, 10.0], cat: [25.3, 6.9], devil: [26.2, 13.6], astronaut: [30.75, 5.0, 2.55] }; // the face cannot be seen from in front
 export const DOLL_VIEWS = DOLLS.map((d) => {
   const [x, z, yaw] = d.at || SEATS.m(d.tile.split(',').map(Number)), a = yaw + d.look[0] * 0.7, floor = d.id === 'knight' ? 1 : 0, [cx, cz, cy = floor + 1.45] = ASIDE[d.id] || [x - Math.sin(a) * 1.9, z - Math.cos(a) * 1.9];
   return { name: '60-' + d.id, from: [cx, cy, cz], to: [x, floor + (d.at ? 0.72 : 0.85), z], fov: 46, stand: [31.5, 15], f: 1, open: true };
