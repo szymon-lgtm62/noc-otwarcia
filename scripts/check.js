@@ -1405,13 +1405,13 @@ suite('phone', async () => {
       const before = JSON.stringify(G.dolls);
       G.teleport(D.x, D.z + 2, Math.PI); G.tick(30); // looking away from it (it is behind you)
       G.teleport(D.x, D.z + 2, 0); G.tick(30); // looking at it
-      const still = JSON.stringify(G.dolls) === before;
+      const were = JSON.parse(before), still = G.dolls.every((d, i) => d.x === were[i].x && d.z === were[i].z && d.yaw === were[i].yaw);
       G.teleport(D.x, D.z + 1.2, Math.PI); G.tick(20); // right next to it, back turned
       const alive = G.state === 'play';
       G.teleport(D.x, D.z + 1.5, 0); G.tick(2, { moveY: 1 }); // walk into it
       return { still, alive, blocked: G.pos().z > D.z + 0.5 };
     });
-    ok(r.still, 'a doll never moves: same position and rotation after 60 s of play, looked at or not');
+    ok(r.still, 'a doll never walks or turns round by itself: the same place after 60 s of play');
     ok(r.alive, 'standing next to a doll with your back to it does not end the game');
     ok(r.blocked, 'a standing doll blocks the way');
   }

@@ -45,7 +45,7 @@ let maxCalls = 0;
 const look = async () => { await frames(3); maxCalls = Math.max(maxCalls, await page.evaluate(() => window.__game.stats().calls)); };
 
 const samples = [];
-let scenesRun = 0, ballroomVisits = 0, shots = [0];
+let scenesRun = 0, ballroomVisits = 0, events = 0, shots = [0];
 const t0 = Date.now();
 for (let minute = 0; minute < MINUTES; minute++) {
   await page.evaluate((minute) => {
@@ -80,6 +80,15 @@ for (let minute = 0; minute < MINUTES; minute++) {
   }, minute);
   // ballroom in and out
   ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
+  await look();
+  // the dolls (v0.10): a head, the balloon, the board behind you, one doll to the hall and back
+  events += await page.evaluate((minute) => {
+    const G = window.__game; let n = 0;
+    G.teleport(31.5, 3.2, 0, 0, 1); G.hauntNow('balloon'); G.hauntNow('head'); G.tick(3); G.hauntNow('head'); G.tick(3); n += G.haunt.balloon;
+    G.teleport(31.5, 12, 0, 0, 1); G.hauntNow('board'); n += G.haunt.creaking; G.tick(2); G.teleport(31.5, 12, 3, 0, 1); G.tick(1);
+    G.setFlag('gates_look', minute % 2 ? 'shut' : 'doll'); G.teleport(45.3, 38.4, Math.PI, 0, 1); G.tick(5); n += (G.gatesLook === 'doll') === !(minute % 2);
+    return n;
+  }, minute);
   await look();
   // the monitor: all four cameras drawn in the room and sitting, a tape rewound (v0.9)
   await page.evaluate(() => { const G = window.__game; for (const k of ['computer', 'monitor_on']) G.setFlag(k, true); for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live'); G.teleport(45.3, 38.4, Math.PI); });
@@ -147,6 +156,7 @@ ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time
 const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
 ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: a demo scene ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(events === MINUTES * 3, `every minute the balloon, the floorboard and the doll of the hall did their part (${events}/${MINUTES * 3})`);
 ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
 ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);
 ok(!errors.length, `no console errors${errors.length ? ' — ' + [...new Set(errors)].slice(0, 5).join(' | ') : ''}`);
