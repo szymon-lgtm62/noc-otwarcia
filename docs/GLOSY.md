@@ -46,6 +46,61 @@ Wszystko przez słuchawkę: nagrywaj czysto, filtr telefonu dodaje gra.
 
 **Hotel, gdy Zbyszek zastępuje kogoś:** jego nagranie ma to samo id z dopiskiem `_zbyszek`, np. `cams_online_k2` (Magda) i `cams_online_k2_zbyszek`. Dotyczy to **każdej** kwestii roli, którą przejął, także tych z jednym wspólnym tekstem (np. `wrapUp_wrap_zbyszek`). Teksty: `pl.js`; tam, gdzie jest wpis `zbyszek:`, mówi inaczej.
 
+## Kwestie: ulica i płot (v0.12)
+Na dworze, twarzą w twarz: **bez radia i bez telefonu**, nagrywaj czysto i blisko. Końcówka id to osoba: tę samą kwestię mówi ktoś inny, gdy pierwszej osoby nie ma w ekipie, więc niektóre teksty nagrywa kilka osób. Przycisków gracza nie nagrywamy.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `street_snow_q_magda` | Magda | Ale najebało tego śniegu. | idąc, lekko zdyszany głos |
+| `street_snow_q_zbyszek` | Zbyszek | Ale najebało tego śniegu. | idąc, lekko zdyszany głos |
+| `street_snow_q_tomek` | Tomek | Ale najebało tego śniegu. | idąc, lekko zdyszany głos |
+| `street_snow_a_tomek` | Tomek | Mam go już w butach. | idąc, lekko zdyszany głos |
+| `street_snow_a_ewa` | Ewa | Dzisiaj nawet pługi mają wolne. | idąc, lekko zdyszany głos |
+| `street_snow_a_zbyszek` | Zbyszek | To jest śnieg? W siedemdziesiątym dziewiątym był śnieg. | idąc, lekko zdyszany głos |
+| `street_lighter_q_zbyszek` | Zbyszek | Ma ktoś ogień? Moja zdechła. | papieros w ustach, luźno |
+| `street_lighter_q_magda` | Magda | Ma ktoś ogień? Moja zdechła. | papieros w ustach, luźno |
+| `street_lighter_thanks_zbyszek` | Zbyszek | Ratujesz życie. | papieros w ustach, luźno |
+| `street_lighter_thanks_magda` | Magda | Ratujesz życie. | papieros w ustach, luźno |
+| `street_lighter_smell_zbyszek` | Zbyszek | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
+| `street_lighter_smell_magda` | Magda | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
+| `street_boss_q_tomek` | Tomek | Szef pewnie już w domu. Pod kocem. | złośliwie, bez złości |
+| `street_boss_q_ewa` | Ewa | Szef pewnie już w domu. Pod kocem. | złośliwie, bez złości |
+| `street_boss_a_magda` | Magda | On nawet nie wie, jaki dziś dzień. | złośliwie, bez złości |
+| `street_boss_a_zbyszek` | Zbyszek | Mój szósty szef. Każdy siedzi pod kocem. | złośliwie, bez złości |
+| `street_self_q_ewa` | Ewa | Mały został u sąsiadki. W ostatniej chwili się zlitowała. | ciszej, sam z siebie |
+| `street_self_q_tomek` | Tomek | Chcę zdążyć zadzwonić do szpitala. | ciszej, sam z siebie |
+| `street_self_q_magda` | Magda | Rok temu o tej porze… Nieważne. Zimno. | ciszej, sam z siebie |
+| `street_self_forced_tomek` | Tomek | Skoro już muszę tu być. | ciszej, sam z siebie |
+| `street_corner_q_magda` | Magda | Kto stawia hotel na takim zadupiu? | zmarznięty głos |
+| `street_corner_q_tomek` | Tomek | Kto stawia hotel na takim zadupiu? | zmarznięty głos |
+| `street_corner_q_ewa` | Ewa | Kto stawia hotel na takim zadupiu? | zmarznięty głos |
+| `street_corner_a_zbyszek` | Zbyszek | Ktoś, kto dostał ziemię za grosze. | zmarznięty głos |
+| `street_corner_a_tomek` | Tomek | Ktoś, kto chciał przyoszczędzić. | zmarznięty głos |
+| `street_hotel_here` | Nowak | To chyba tu. | prawie szeptem |
+| `street_hotel_sure_tomek` | Tomek | …Nie. To na pewno tu. | prawie szeptem |
+| `street_hotel_sure_zbyszek` | Zbyszek | …Nie. To na pewno tu. | prawie szeptem |
+| `street_hotel_sure_magda` | Magda | …Nie. To na pewno tu. | prawie szeptem |
+| `street_back_q_magda` | Magda | Wracamy. Powiemy, że było zamknięte. | pół żartem, pół serio |
+| `street_back_q_ewa` | Ewa | Wracamy. Powiemy, że było zamknięte. | pół żartem, pół serio |
+| `street_back_q_tomek` | Tomek | Wracamy. Powiemy, że było zamknięte. | pół żartem, pół serio |
+| `street_back_fired_a_magda` | Magda | Nas też. Dobra, chodź. | pół żartem, pół serio |
+| `street_back_fired_a_ewa` | Ewa | Nas też. Dobra, chodź. | pół żartem, pół serio |
+| `street_back_fired_a_tomek` | Tomek | Nas też. Dobra, chodź. | pół żartem, pół serio |
+| `street_back_hour_a_magda` | Magda | Trzymam cię za słowo. | pół żartem, pół serio |
+| `street_back_hour_a_ewa` | Ewa | Trzymam cię za słowo. | pół żartem, pół serio |
+| `street_back_hour_a_tomek` | Tomek | Trzymam cię za słowo. | pół żartem, pół serio |
+| `street_back_home_a_magda` | Magda | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
+| `street_back_home_a_ewa` | Ewa | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
+| `street_back_home_a_tomek` | Tomek | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
+| `fence_a_cut_magda` | Magda | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
+| `fence_a_cut_ewa` | Ewa | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
+| `fence_a_cut_tomek` | Tomek | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
+| `fence_a_lift` | Zbyszek | Podsadźcie dziadka. | przez zęby, z bólu |
+| `fence_c_ask` | Magda | Nie pytaj, skąd umiem. | sucho |
+| `fence_c_locked_ewa` | Ewa | Ona w ogóle była zamknięta? | sucho |
+| `fence_c_locked_zbyszek` | Zbyszek | Ona w ogóle była zamknięta? | sucho |
+| `fence_c_locked_tomek` | Tomek | Ona w ogóle była zamknięta? | sucho |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

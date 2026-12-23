@@ -15,7 +15,10 @@ Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekip�
 - **Zapis:** sam na starcie ulicy, za zakrętem, przy każdej rozmowie i po płocie. Stare kasety działają jak dotąd. „Pomiń prolog” = wejście przez bramę, skaleczona Magda.
 - **Panel debug:** ulica, za zakręt, do bramy, wybór składu.
 
-@@REVIEW@@
+**Dwa niezależne przeglądy** znalazły i pomogły naprawić:
+- *Kod:* pies i pociąg brzmiały tuż przy ekipie zamiast z oddali; po nagłym zamknięciu gry zaraz za płotem ekipa wracała bez latarek; na terenie hotelu były niewidzialne granice (teraz zaspy); skok z panelu debug zostawiał stary stan; „?” mogło się pokazać komuś, kto idzie dobrze.
+- *Same zrzuty, oczami kogoś, kto nie zna gry:* czarne szczeliny w śniegu, kaptur jak rama drzwi, usta jak czarna dziura, akcje przy płocie nie do odczytania. Teraz widać, kto się wspina, kto tnie i kto pcha bramę.
+- *Własne testy:* idąc wzdłuż płotu, można było stanąć na zniczach; rozmowa wchodziła w ciszę przy oknie.
 
 | | v0.11 | v0.12 |
 |---|---|---|
@@ -36,6 +39,7 @@ Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekip�
 ### Znane problemy
 - Ulicy nikt jeszcze nie widział na prawdziwym telefonie: FPS, jasność i czas wejścia są nieznane. Safari na iPhonie sprawdzone tylko z kodu.
 - Bez nagrań głosy na ulicy to pomruk dochodzący od osoby.
+- Oceniający zauważył postać w oknie dopiero przy porównaniu dwóch zrzutów. To celowo cichy moment; jeśli na telefonie nikt jej nie widzi, powiększymy okno.
 - Sprzed samej bramy spalonej sali nie widać, bo według rzutu stoi za hotelem. Najlepiej widać ją zaraz za zakrętem.
 - Skutków wyborów z płotu w hotelu jeszcze nie ma.
 

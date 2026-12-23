@@ -90,8 +90,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const flap = new THREE.Mesh(fg, k.net); flap.position.set(F.x1, 0.9, F.hole[0]); flap.rotation.y = -Math.PI / 2; flap.frustumCulled = false; add(flap);
     const side = new THREE.Mesh(geo(bake(merge(H.bars(F.side[1] - F.side[0] - 0.3, 0)), [])), k.solid); side.position.set(F.x1, 0.1, F.side[0] + 0.15); side.rotation.y = -Math.PI / 2; add(side, false);
     const lock = new THREE.Mesh(geo(bake(H.lock(1.3), [])), k.solid); add(lock, false);
-    const red = [], drop = (x, y, z, s, up) => red.push(plane(s, s * (0.7 + Math.random() * 0.6), C.white, up ? { x, y, z, rx: -Math.PI / 2, ry: 0 } : { x, y, z }, '#6a0d0a')); // a few drops, no more
-    for (const [x, z, s] of [[31.9, 55.35, 0.07], [31.75, 55.1, 0.05], [31.98, 54.9, 0.045], [31.6, 54.45, 0.06], [31.82, 54.3, 0.03], [31.95, 56.5, 0.06], [31.8, 56.75, 0.04]]) drop(x, 0.235, z, s, true); for (const [x, y, s] of [[31.94, 2.42, 0.05], [31.95, 2.2, 0.035], [31.94, 1.95, 0.03]]) for (const e of [-0.06, 0.06]) { drop(x, y, F.z1 + e, s); if (e < 0) red.at(-1).rotateY(0); }
+    const red = [], drop = (x, y, z, s, up) => red.push(plane(s, s * (0.7 + Math.random() * 0.6), C.white, up ? { x, y, z, rx: -Math.PI / 2, ry: 0 } : { x, y, z, ry: z < F.z1 ? Math.PI : 0 }, '#7d0f0b')); // a few drops, from the gate a few steps towards the door
+    for (const [x, z, s] of [[31.9, 55.35, 0.07], [31.75, 55.1, 0.05], [31.98, 54.9, 0.045], [31.6, 54.45, 0.06], [31.82, 54.3, 0.03], [31.9, 53.5, 0.06], [31.78, 52.9, 0.05], [31.84, 52.75, 0.035], [32, 51.9, 0.06], [31.9, 51.1, 0.05], [32.02, 50.2, 0.045], [31.95, 56.5, 0.06], [31.8, 56.75, 0.04]]) drop(x, 0.262, z, s * 1.7, true); for (const [y, tall] of [[2.27, 0.3], [2.02, 0.05]]) for (const e of [-0.023, 0.023]) red.push(plane(0.04, tall, C.white, { x: 32.01, y, z: F.z1 + e, ry: e < 0 ? Math.PI : 0 }, '#1a0302')); // …and down one bar of the gate
     const blood = new THREE.Mesh(geo(bake(merge(red), [])), k.solid); add(blood);
 
     // ---------- the crew ----------

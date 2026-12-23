@@ -26,6 +26,12 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Obraz ściemnia się przed płotem i przed drzwiami hotelu, a hotel wyłania się z ciemności.** Dlaczego: bez skoku jasności między śniegiem a wiatrołapem. Jak stroić: `T.street.fade`.
 
+**Za spaloną salą jest blada łuna miasta.** Dlaczego: czarna sala na czarnym niebie ginęła na telefonie. Jak stroić: `T.street.town`.
+
+**Przy wspinaniu gra sama cofa gracza o dwa–trzy kroki od bramy.** Dlaczego: z bliska nie widać było, kto się wspina. Jak cofnąć: `climb` w `src/street.js`.
+
+**Twarze z bliska: Ewa ma szalik, a Tomek kołnierz prawie do ust, wnętrze kaptura Magdy jest ciemne.** Dlaczego: otwarte usta wyglądały śmiesznie (zgodnie z poleceniem: chować w ubraniu).
+
 **Pominięty prolog = wejście przez bramę (`entry = A`) i skaleczona Magda (`hurt = magda`)**, zgodnie z domyślną ekipą.
 
 ## 23.12.2026 (v0.11 cz. 2: „Zbieraj ekipę”)
