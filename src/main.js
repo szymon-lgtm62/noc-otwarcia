@@ -91,7 +91,7 @@ sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
 cellar = createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf }); // the first fright (cellar.js)
-fear = createFear({ camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
+fear = createFear({ offer: () => scenes.offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
 const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, hall, cellar, fear, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, toHall, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------

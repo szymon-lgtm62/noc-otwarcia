@@ -671,7 +671,7 @@ export const SCENES = [
       { gathered: 20 },
       { say: ['ewa', 'tomek'], line: 'read' },
       { say: ['tomek', 'magda'], line: 'joke' },
-      { if: { with_zbyszek: true }, say: ['ewa', 'magda'], line: 'yours_zbyszek' }, // first whoever owns the tape recorder…
+      { if: { with_zbyszek: true }, say: ['ewa', 'magda', 'tomek'], line: 'yours_zbyszek' }, // first whoever owns the tape recorder…
       { if: { with_zbyszek: true }, say: 'zbyszek', line: 'not_mine' },
       { if: { with_zbyszek: undefined }, say: ['ewa', 'tomek'], line: 'yours_magda' },
       { if: { with_zbyszek: undefined }, say: 'magda', line: 'not_mine' },
@@ -688,8 +688,8 @@ export const SCENES = [
       { say: ['magda', 'tomek', 'ewa'], line: 'who' },
       { wait: 6 }, // nobody answers
       { choose: [
-        { text: 'boss', set: { paper: 'boss' }, then: [{ say: ['zbyszek', 'magda'], line: 'fax' }] },
-        { text: 'nobody', set: { paper: 'nobody' }, then: [{ say: ['tomek', 'ewa'], line: 'then_who' }] },
+        { text: 'boss', set: { paper: 'boss' }, then: [{ say: ['zbyszek', 'magda', 'ewa'], line: 'fax' }] },
+        { text: 'nobody', set: { paper: 'nobody' }, then: [{ say: ['tomek', 'ewa', 'zbyszek'], line: 'then_who' }] },
       ] },
       { wait: 1.5 },
     ],
@@ -709,12 +709,12 @@ export const SCENES = [
       { gathered: 20 },
       { wait: 2.5 }, // the torches on the boards
       { say: ['magda', 'ewa'], line: 'were_not' },
-      { say: ['zbyszek', 'tomek'], line: 'inside' },
-      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], line: 'delivery' },
+      { say: ['zbyszek', 'tomek', 'ewa'], line: 'inside' },
+      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'delivery' },
       { if: { entry: 'C' }, act: 'delivery' },
       { act: 'pull' },
       { wait: 3.4 },
-      { say: ['tomek', 'ewa'], line: 'stuck' },
+      { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
       { say: ['ewa', 'magda'], line: 'burnt' },
       { done: 'window2' },
       { if: { entry: 'A' }, wait: 1.2 }, // what came of the way in
@@ -725,10 +725,10 @@ export const SCENES = [
       { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
       { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
       { if: { entry: 'B' }, wait: 1.2 },
-      { if: { entry: 'B' }, say: ['magda', 'tomek'], line: 'wired' },
+      { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
       { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },
       { if: { entry: 'C' }, gathered: 24 },
-      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], line: 'chain' },
+      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'chain' },
       { act: 'hush' },
     ],
     sets: { out: 'none' }, // there is no way out
@@ -788,10 +788,9 @@ export const SCENES = [
       { wait: 1.8 },
       { say: 'baza', line: 'nobody', radio: true, important: true },
       { task: 'rewind', at: 'monitor' },
-      { until: { sitting: true } },
-      { if: { seen_gates_open: undefined }, say: 'baza', line: 'rewind', radio: true, important: true },
     ],
   },
+  { id: 'gates_rewind', place: 'Baza', trigger: { after: 'ballroom_open', flag: { sitting: true, seen_gates_open: undefined, gates_skip: undefined } }, steps: [{ say: 'baza', line: 'rewind', radio: true, important: true }] },
   {
     id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true } },
     steps: [
@@ -801,10 +800,9 @@ export const SCENES = [
       { say: 'piwnica', line: 'paper_gone', radio: true, important: true },
       { wait: 1.4 },
       { say: 'pietro', line: 'exit', radio: true, important: true },
-      { task: 'ballroom', at: 'G' },
     ],
   },
-  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'cold_furnace', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
+  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }], sets: { gates_skip: true } }, // went in without rewinding
   // ---------- the ballroom, until its own scenes (v0.14) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
 ];

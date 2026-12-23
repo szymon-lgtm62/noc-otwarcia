@@ -97,6 +97,7 @@ Jedno duże pomieszczenie: deski, skrzynie, meble pod prześcieradłami. Szczyt 
 - Klatka → **magazyn** (składzik: krzesła z sali balowej, składane łóżka, walizki, kartony z ozdobami karnawałowymi, zwinięte dywany, regały, **szafa pod północną ścianą**) → **kotłownia**. Pralni nie ma. Środek magazynu jest wolny: od wyjścia widać i szafę, i róg z kamerą K4.
 - Nad dolnym biegiem klatki wisi goła **żarówka**. Gaśnie na zawsze, gdy gracz pierwszy raz ją minie [ustalone, `AKT-1.md` rozdz. 6].
 - Na wschodniej ścianie, obok wyjścia, po scenie z papierosem zostają **ślady palców i paznokci** [propozycja].
+- **Kotłownia:** stalowe drzwi zamykają się same, zanim K4 zaśnieży. W scenie 11 bije spod nich pomarańczowe światło, które znika w chwili otwarcia. W środku szron na drzwiczkach zimnego pieca, a w popiele nadpalona papierowa korona z balu [ustalone, `AKT-1.md` rozdz. 9].
 - Szafę da się otworzyć już w scenie 6 i jest **pusta** (zwykły tył) [ustalone, `AKT-1.md` rozdz. 6]. Tunel jest ukryty za tyłem i nic go nie zdradza do sceny 29; za nią **tunel** (ok. 28 m) i **bunkier z lat 80. dokładnie pod salą balową** [ustalone].
 - Klimat: `SWIAT.md` rozdz. 8.
 

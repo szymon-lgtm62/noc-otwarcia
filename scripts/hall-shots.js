@@ -89,7 +89,7 @@ const SHOTS = [
   ['67-boards', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'Tu nie było' }, 0.8]],
   ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 3.5]],
   ['69-blood', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { until: 'krew' }, { at: [31.4, 39.7, Math.PI, -0.32] }, 0.8]],
-  ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [25.25, 35.7, 3.14, 0.02] }, 0.6], { entry: 'B' }],
+  ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [24.9, 35.9, 3.14, -0.02] }, 2.5], { entry: 'B' }],
   ['69c-chain', 'window', [{ at: [26.8, 33.2, 2.75, 0.03] }, { until: 'cuch' }, 0.6], { entry: 'C' }],
   // ch. 9: the embers, the cold furnace, the gates
   ['70-strip-far', 'boiler', [{ at: [12.6, 32.6, 1.3, -0.12, 0] }, 1.5]],

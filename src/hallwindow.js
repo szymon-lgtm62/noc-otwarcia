@@ -10,7 +10,7 @@ const GLASS = { x: [11 / 64, 53 / 64], y: [1, 2.7] }; // where the pane is on a 
 export function hallWindow(map, F, material, bake, group) {
   const tiles = map.find('O').filter((t) => map.styleAt(t.f, t.x, t.z - 1) === 'hall'), panes = [];
   if (!tiles.length) return { update() {} };
-  const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012, HOLE = tiles[0].x + tiles.length / 2; // the hole in the fence stands right in front of the window: from inside one can see it nowhere else
+  const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012, HOLE = tiles[0].x + 9; // the hole in the fence is where one can see it through the gaps between the boards, towards the front door
   for (const t of tiles) { const w = GLASS.x[1] - GLASS.x[0], h = GLASS.y[1] - GLASS.y[0]; panes.push(new THREE.PlaneGeometry(w, h).rotateY(Math.PI).translate(t.x + 0.5, Y + GLASS.y[0] + h / 2, z)); }
   const glass = new THREE.Mesh(merge(panes), new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 }, neon: { value: 1 }, wired: { value: 0 } },
@@ -36,8 +36,8 @@ void main() {
   // the fence: posts, a rail, the mesh as a grey veil
   float fz = 56.0 - vP.z; vec3 f = vP + d * (fz / d.z); float h = f.y - ${Y.toFixed(1)};
   if (h > 0.2 && h < 2.6) { float post = step(abs(fract(f.x / 2.5) - 0.5), 0.05), rail = step(abs(h - 2.42), 0.09) + step(abs(h - 1.3), 0.06), net = step(0.72, max(abs(sin((f.x + h) * 7.0)), abs(sin((f.x - h) * 7.0)))) * 0.3; vec3 steel = vec3(0.05, 0.056, 0.07) + sign * 0.07;
-    vec2 q = (f.xy - vec2(${HOLE.toFixed(1)}, ${(Y + 1.35).toFixed(2)})) / vec2(1.5, 1.05); float r = length(q) + 0.07 * sin(atan(q.y, q.x) * 7.0); // the hole you came in by (entry B), closed with wire, round and round, criss-cross
-    if (wired > 0.5 && r < 1.0) { float w = 0.0; for (int i = 0; i < 6; i++) { float a = float(i) * 1.13 + 0.4; w = max(w, smoothstep(0.075, 0.03, abs(dot(q, vec2(cos(a), sin(a))) - 0.34 * sin(float(i) * 2.7)))); } steel = steel * 1.6 + sign * 0.1; net = max(w, smoothstep(0.84, 0.95, r)); rail = post = 0.0; }
+    vec2 q = (f.xy - vec2(${HOLE.toFixed(1)}, ${(Y + 1.35).toFixed(2)})) / vec2(2.2, 1.2); float r = length(q) + 0.07 * sin(atan(q.y, q.x) * 7.0); // the hole you came in by (entry B), closed with wire, round and round, criss-cross
+    if (wired > 0.5 && r < 1.0) { float w = 0.0; for (int i = 0; i < 6; i++) { float a = float(i) * 1.13 + 0.4; w = max(w, smoothstep(0.075, 0.03, abs(dot(q, vec2(cos(a), sin(a))) - 0.34 * sin(float(i) * 2.7)))); } steel = steel * 2.4 + sign * 0.2; net = max(w, smoothstep(0.84, 0.95, r)); rail = post = 0.0; }
     c = mix(c, steel, clamp(max(post, rail) + net, 0.0, 1.0)); }
   // falling snow, four sheets of it one behind the other
   for (int i = 0; i < 4; i++) {

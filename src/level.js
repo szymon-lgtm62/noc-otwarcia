@@ -234,6 +234,7 @@ export function loadLevel(texts, scene) {
     night.visible = doors.front.angle > 0;
   };
   map.load = (flags, look) => { pane.update(0, flags.window_boarded, flags.entry === 'B'); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
+  Object.defineProperty(map, 'boarded', { get: () => pane.boarded });
   map.bake = bake;
   // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after
   map.pose = (id, angle) => { doors[id].angle = angle; doors[id].turn(angle); gateLook.show(); };
@@ -391,7 +392,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
   };
   const crossA = mesh(strip([-2.75, 2.1], [2.75, 1.0], 0.02)), crossB = mesh(strip([-2.75, 1.15], [2.75, 1.6]));
   const hangA = mesh(strip([-2.74, 2.1], [-2.66, 0.35], 0.02)), hangB = mesh(mergeGeometries([strip([2.75, 1.6], [2.68, 0.02]), plane(1.1, 0.09, F.tape, { x: x + 2.2, y: 0.02, z: z + 0.6, rx: -Math.PI / 2, rz: 0.4 })]));
-  const paper = mesh(box(0.6, 0.008, 0.74, F.paper, { x: x + 0.1, y: 0.026, z: z + 1.3, ry: 0.35 }), floorMat, [0.3, 0.3, 0.3]); // on the dark carpet, and paler than it should be: on K2 it is a few pixels
+  const paper = mesh(box(0.6, 0.008, 0.74, F.paper, { x: x + 0.1, y: 0.026, z: z + 1.3, ry: 0.35 }), floorMat, [0.45, 0.45, 0.45]); // on the dark carpet, and paler than it should be: on K2 it is a few pixels
   let look = null, t = 0;
   const api = {
     taken: false,

@@ -175,8 +175,9 @@ export const PL = {
     boiler_open: { hand: 'Otwórz' },
     cold_furnace: { cold: 'Zimny jak lód.' },
     ballroom_open: {
-      open: 'Drzwi od sali balowej są otwarte.', nobody: 'Nikt ich nie otwierał.', rewind: 'Cofnij dwójkę. Zobacz.',
+      open: 'Drzwi od sali balowej są otwarte.', nobody: 'Nikt ich nie otwierał.',
     },
+    gates_rewind: { rewind: 'Cofnij dwójkę. Sam zobacz.' },
     gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.', exit: 'Sala ma z tyłu wyjście ewakuacyjne.' },
     guestbook: {
       hand: 'Księga gości',
@@ -276,7 +277,6 @@ export const PL = {
     fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
     furnace: { text: 'Zajrzyj do kotłowni', hint: 'Drzwi są otwarte. Podejdź do pieca.' },
     back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
-    ballroom: { text: 'Idź do sali balowej', hint: 'Wielkie wrota są w holu, między schodami. Wyjście ewakuacyjne jest na końcu sali, za sceną.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓

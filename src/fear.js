@@ -13,7 +13,7 @@ import { SPOTS } from './content/scenes.js';
 // Nothing changes while the player or a camera sees it, and nobody is ever shown.
 const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createFear({ camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
+export function createFear({ offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
   const C = T.fear, S = audio.fear, o = buildFear(level), page = buildPage(level.cells, level.floorMat.map), BASE = 'Baza';
   const WINDOW = [24.2, 25, 25.8].flatMap((x) => [1.2, 2.4].map((y) => ({ x, y, z: 36.9 }))), HANDLE = { x: 31.4, y: 1.05, z: 40.95 }, DOORWAY = [0.3, 1.8].map((y) => ({ x: DOOR.x, y: Y + y, z: 34.9 })), GATES = [-2.4, 0, 2.4].flatMap((d) => [0.4, 1.6].map((y) => ({ x: SPOTS.G.x + d, y, z: 20.5 })));
   page.visible = false; camera.add(page);
@@ -43,7 +43,7 @@ export function createFear({ camera, level, player, audio, eyes, hall, cellar, c
     pull() {
       const p = hall.first('boards'), z = p.z, at = { x: p.x, y: 1.5, z: 36.95 };
       p.busy = true; p.yaw = Math.PI;
-      [0.2, 1.15, 2.1].forEach((t, i) => plan(t, () => { S.pull(at); hall.dustAt(at, 14); tween(0.75, (k) => { const e = Math.sin(k * Math.PI); p.push = 1; p.z = z - 0.16 * e * (0.8 + i * 0.15); p.gait = 0.35 * e; }, () => { p.gait = 0; if (i === 2) { p.push = 0; p.z = z; p.busy = false; } }); }));
+      [0.2, 1.15, 2.1].forEach((t, i) => plan(t, () => { S.pull(at); hall.dustAt(at, 14); tween(0.75, (k) => { const e = Math.sin(k * Math.PI); p.push = 1; p.z = z - 0.16 * e * (0.8 + i * 0.15); p.gait = 0.35 * e; }, () => { p.gait = 0; if (i === 2) { p.push = 0; p.z = z; p.busy = false; crew.walk(p.role, { x: 26.4, z: 35.9, f: 1 }, undefined, () => { p.face = SPOTS.window; }); } }); })); // …and steps aside: now you can look out
     },
     // to the delivery door in the kitchen and back
     delivery() { const p = hall.first('boards', 1), back = { x: p.x, z: p.z, f: 1 }; crew.walk(p.role, 'delivery', undefined, () => crew.walk(p.role, back, undefined, () => { p.face = SPOTS.window; }, C.run), C.run); },
@@ -83,10 +83,10 @@ export function createFear({ camera, level, player, audio, eyes, hall, cellar, c
   const looks = () => { o.blood.visible = !!flags.window_boarded && flags.entry === 'A'; o.cold.visible = o.ash.visible = !!flags.embers; };
 
   const api = {
-    acts: ACTS, parts: o, page,
+    acts: ACTS, points: { window: [...WINDOW, HANDLE], boiler: DOORWAY, gates: GATES, paper: [SPOTS.paper] }, get taken() { return held; }, // points, taken: tests
     act(name) { ACTS[name]?.(); },
     get holding() { return !!holding; },
-    get state() { return { held, holding: !!holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: o.blood.visible, cold: o.cold.visible }; }, // tests
+    get state() { return { held, offer: offer(), holding: !!holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: o.blood.visible, boarded: level.boarded, cold: o.cold.visible }; }, // tests
     // with the paper in your hands: no walking; the view goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null || player.looking) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - C.turn[0], y + C.turn[0]), lookY: clamp(inp.lookY, p.pitch - h.pitch - C.turn[1], p.pitch - h.pitch + C.turn[1]) }; },
     load() { jobs++; tweens = []; holding = null; held = level.paperUp = page.visible = false; known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); looks(); },

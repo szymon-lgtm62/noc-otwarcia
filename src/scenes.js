@@ -46,12 +46,12 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
 
   // A line goes into the radio's queue (the one queue for everything said); the scene goes on when it has been said.
   // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
-  // say: ['magda', 'tomek'] = the first of them who is here and has not just spoken in this scene; 'same' = whoever spoke last
+  // say: ['magda', 'tomek'] = the first of them who is here and has not just spoken in this scene; 'same' = whoever spoke last; again: true = also when they have just spoken
   let last = null;
   const here = () => Object.values(cast(flags));
   function say(st) {
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
-    const who = any ? st.say.find((p) => here().includes(p) && p !== last && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
+    const who = any ? st.say.find((p) => here().includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return run(); // nobody here would say it
     last = l.who;
@@ -128,6 +128,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
     get busy() { return !!current || queue.length > 0; },
     get current() { return current?.id || null; },
     get waitsFor() { return until; }, // flags an "until" step waits for
+    get offer() { return offer?.label ?? null; }, // what ✋ would do
     get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : PL.scenes[current.id]?.[o.text] ?? o.text); },
     done,
     flags,
