@@ -2,6 +2,30 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.13 cz. 1: wejście i sprzęt)
+
+**Drzwi zatrzaskują się po wejściu do holu, ok. 3 s marszu od startu.** Dlaczego: gracz ma już przed sobą złoto i wrota, a huk słyszy za plecami. Jak zmienić: scena `enter_hall` w `src/content/scenes.js`.
+
+**Rolę w piwnicy wybiera gracz, resztę dzieli gra** [propozycja]: bazę bierze pierwsza wolna osoba z kolejności Ewa, Zbyszek, Magda, Tomek, a ostatnia idzie na piętro. Dlaczego: Tomek na piętrze i Ewa w bazie to układ, pod który pisane są dalsze sceny. Jak zmienić: `BASE_FIRST` w `src/cast.js`.
+
+**Kto stoi do ok. 6 m od gracza, mówi bez krótkofalówki, dalej przez radio.** Dlaczego: nikt nie używa radia, stojąc obok. Jak zmienić: `air()` w `src/radio.js`.
+
+**Znak to pentagram z jednym ramieniem przedłużonym i zagiętym w hak** [propozycja z `AKT-1.md`]. Jeden rysunek w `src/signs.js`; stan stary i wyblakły oraz sufit są gotowe, ale nieużywane.
+
+**Kamera K1 jest przesunięta i ma węższy kadr.** Dlaczego: z poprzedniego miejsca barierka galerii zasłaniała zachodnią ścianę i znaku nie było widać. Na obrazie z K1 farba jest trochę rozjaśniona (`T.monitor.sign`). Jak cofnąć: `k1` w `src/content/cameras.js`.
+
+**Kanapy w holu stoją dalej na północ.** Dlaczego: zasłaniały ścianę na znak i drogę do niej. Jak cofnąć: `src/levels/ground.txt`.
+
+**Znak maluje osoba, która przyniosła spray, a nie gracz.** Dlaczego: gracz ma widzieć, jak ktoś robi to bez zastanowienia (`AKT-1.md` rozdz. 3).
+
+**Okienko wyboru jest w prawym dolnym rogu, napisy przesuwają się w lewo.** Dlaczego: kciuk sięga tam bez zmiany chwytu, a środek obrazu zostaje wolny.
+
+**Dzwonek w recepcji dzwoni sam dopiero po rozstawieniu kamer.** Dlaczego: do tej chwili nastrój ma być dobry, a jedynym znakiem jest zatrzaśnięcie drzwi.
+
+**Zniknęły zadania „obejrzyj drzwi, recepcję, zegar, bar” i scenki „demo”.** Dlaczego: nowe wejście prowadzi gracza rozmową. Jak cofnąć: historia gita, commit `3164753`.
+
+**Stare kasety zapisane w hotelu omijają nowe wejście** i zaczynają od „Rozstaw sprzęt”, z zamkniętymi drzwiami. Zapisane przed pierwszym krokiem przechodzą je całe.
+
 ## 23.12.2026 (v0.12: ulica i płot)
 
 **Układ i wygląd: tabela metrów w `ETAP-ULICA.md` rozdz. „Układ”** [propozycja]. Współrzędne są te same co na mapie parteru, więc hotel z zewnątrz pasuje do wnętrza. Jak cofnąć: liczby na górze `src/streetmaker.js`.

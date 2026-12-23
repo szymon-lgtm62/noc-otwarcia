@@ -20,7 +20,7 @@ const SHOTS = [
   ['08a-window-near', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [25.2, 35.3, Math.PI, 0.05] }, 1]],
   ['08b-boarded', 'entrance', [{ flag: ['window_boarded', true] }, { at: [25.2, 34.6, Math.PI, 0.05] }, 1]],
   ['09-luxury', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [27, 34.4, 2.6, 0] }, { until: 'luksus' }, { at: [31.5, 35.6, 0, 0.12] }, 1]],
-  ['10-children', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [27, 34.4, 2.6, 0] }, { until: 'luksus' }, { at: [31.5, 34.6, 0, 0.04] }, { until: 'dzieci' }, 1]],
+  ['10-children', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [27, 34.4, 2.6, 0] }, { until: 'luksus' }, { at: [31.5, 34.6, 0, 0.04] }, { until: 'dzieci' }, 0.6, { at: [31.5, 34.6, 0, 0.04] }, 0.4]],
   ['11-bag', 'bag', [2, { at: [35.3, 35, -1.9, -0.05] }, 0.3]],
   ['12-tape', 'bag', [{ until: 'Co to jest' }, 0.5, { at: [35.8, 35.4, -1.75, -0.1] }, 0.2]],
   ['13-spray-ask', 'bag', [{ ask: 'tape' }]],

@@ -104,7 +104,7 @@ Współrzędne = kolumna / wiersz mapy, wysokość nad podłogą danego piętra.
 
 | Kamera | Gdzie | Kierunek | Widzi | Nie widzi | Rozstawia | Ważne sceny |
 |---|---|---|---|---|---|---|
-| **K1 hol** | galeria wschodnia piętra 1: 37,8 / 33,1; 2,1 m | zachód, w dół | środek holu, zachodnie schody, wejście na klatkę i zejście do piwnicy | drzwi głównych, windy | {BAZA} | 10, 20, 27 |
+| **K1 hol** | galeria wschodnia piętra 1: 37,8 / 32,5; od v0.13 węższy kadr, żeby było widać znak na zachodniej ścianie | zachód, w dół | środek holu, zachodnie schody, wejście na klatkę i zejście do piwnicy | drzwi głównych, windy | {BAZA} | 10, 20, 27 |
 | **K2 wrota** | parter, przy prawych schodach: 34,3 / 29,3; 1,9 m | północny zachód | całe wrota | | {PIWNICA} | 7, 13 |
 | **K2 od sceny 23** | strych: 2 / 36; 1,9 m | wschód | szczyt klatki i barierkę | | {PIĘTRO} | 24, 27 (popchnięcie) |
 | **K3 korytarz** | piętro 1, zachodni koniec: 1,3 / 33; 2,25 m | wschód | drzwi pokoi i podest klatki | **desek na szybie i biegów schodów** | {PIĘTRO} | 4, 5, 27 |

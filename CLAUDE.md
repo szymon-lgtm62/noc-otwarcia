@@ -77,7 +77,9 @@ src/
   eyes.js          # czy gracz albo włączona kamera coś widzi
   haunt.js         # co lalki robią, gdy nikt nie patrzy; cisza sali balowej
   objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)
-  sights.js        # Akt I: „podejdź i popatrz” (do v0.13)
+  sights.js        # „podejdź i popatrz”: baza i sala balowa
+  hall.js          # wejście (AKT-1.md rozdz. 1–4): kto gdzie stoi, drzwi, torba, magnetofon, malowanie, podział
+                   # (dźwięki i melodia dzieci: hallsound.js, znak: signs.js, okno holu: hallwindow.js)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych

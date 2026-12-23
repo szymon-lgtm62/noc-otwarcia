@@ -163,7 +163,7 @@ export const T = {
     width: 160, height: 120, // pixels of one camera picture
     every: 1,             // seconds between two pictures of the same camera
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
-    sign: 1.7,            // how brightly the painted sign shows on a camera
+    sign: 3,            // how brightly the painted sign shows on a camera
     people: 0.09,         // how much people stand out in it
     fade: 0.62,           // an old camera: how much of its colour is gone (0 = none, 1 = black and white)
     lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)

@@ -102,6 +102,77 @@ Na dworze, twarzą w twarz: **bez radia i bez telefonu**, nagrywaj czysto i blis
 | `fence_c_locked_zbyszek` | Zbyszek | Ona w ogóle była zamknięta? | sucho |
 | `fence_c_locked_tomek` | Tomek | Ona w ogóle była zamknięta? | sucho |
 
+## Kwestie: wejście do hotelu (v0.13 cz. 1)
+W holu, twarzą w twarz: **bez radia**, nagrywaj czysto i blisko; pogłos dużego holu dodaje gra. Końcówka id to osoba: gdy pierwszej nie ma w ekipie, tę samą kwestię mówi ktoś inny, więc niektóre teksty nagrywa kilka osób. Przycisków gracza nie nagrywamy.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `enter_hall_draught_magda` | Magda | Przeciąg. | wzrusza ramionami |
+| `enter_hall_wind_ewa` | Ewa | Jaki przeciąg? Przecież nie wieje. | spięcie, szeptem i szybko |
+| `enter_hall_draught_zbyszek` | Zbyszek | Przeciąg. | wzrusza ramionami |
+| `enter_hall_wind_tomek` | Tomek | Jaki przeciąg? Przecież nie wieje. | spięcie, szeptem i szybko |
+| `door_try_stuck_tomek` | Tomek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po dwóch uderzeniach barkiem |
+| `door_try_stuck_zbyszek` | Zbyszek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po dwóch uderzeniach barkiem |
+| `window_plan_window_magda` | Magda | Jest okno. Najwyżej wyjdziemy oknem. | lekko, bez strachu |
+| `window_plan_work_ewa` | Ewa | Jebać to. Rozstawiamy kamery, a wyjście się znajdzie. | machnięcie ręką, koniec tematu |
+| `window_plan_work_zbyszek` | Zbyszek | Jebać to. Rozstawiamy kamery, a wyjście się znajdzie. | machnięcie ręką, koniec tematu |
+| `window_plan_window_tomek` | Tomek | Jest okno. Najwyżej wyjdziemy oknem. | lekko, bez strachu |
+| `hall_talk_luxury_magda` | Magda | O kurwa. Ale luksus. | szczery podziw, na wdechu |
+| `hall_talk_gold_tomek` | Tomek | Kto to wszystko odkurzał? | sucho, pod nosem |
+| `hall_talk_children_ewa` | Ewa | Tu zginęły dzieci. Dwa tygodnie temu. | cicho, poważnie; nikt się nie śmieje |
+| `hall_talk_home_magda` | Magda | Dobra. Robimy swoje i do domu. | żeby przerwać ciszę |
+| `hall_talk_gold_zbyszek` | Zbyszek | Tyle złota i ani jednego sprawnego grzejnika. | sucho, pod nosem |
+| `hall_talk_luxury_zbyszek` | Zbyszek | O kurwa. Ale luksus. | szczery podziw, na wdechu |
+| `hall_talk_home_tomek` | Tomek | Dobra. Robimy swoje i do domu. | żeby przerwać ciszę |
+| `hall_talk_children_tomek` | Tomek | Tu zginęły dzieci. Dwa tygodnie temu. | cicho, poważnie; nikt się nie śmieje |
+| `tape_what_ewa` | Ewa | Kurwa! Co to jest?! | nagły strach, potem złość |
+| `tape_calm_magda` | Magda | Spokojnie. Podłożymy pod nagranie. Szef chciał duchów. | z uśmiechem, wyłącza taśmę |
+| `tape_spray_magda` | Magda | A tym machniemy jakiś znak na ścianie. Pentagram albo coś. | jak o drobiazgu |
+| `tape_no_tomek` | Tomek | Ja tego nie maluję. I wy też nie powinniście. | spokojnie, ale twardo |
+| `tape_calm_zbyszek` | Zbyszek | Spokojnie. Podłożymy pod nagranie. Szef chciał duchów. | z uśmiechem, wyłącza taśmę |
+| `tape_spray_zbyszek` | Zbyszek | A tym machniemy jakiś znak na ścianie. Pentagram albo coś. | jak o drobiazgu |
+| `tape_no_ewa` | Ewa | Tu zginęły dzieci. Serio chcecie po tym mazać? | spokojnie, ale twardo |
+| `tape_what_tomek` | Tomek | Kurwa! Co to jest?! | nagły strach, potem złość |
+| `split_ewa` | Ewa | Jasne. Samotna matka do piwnicy. | gorzki żart |
+| `split_magda` | Magda | Zawsze chciałam zobaczyć hotel od zaplecza. | ironia |
+| `split_tomek` | Tomek | …Dobra. Tylko mówcie do mnie przez radio. | boi się i nie ukrywa |
+| `split_zbyszek` | Zbyszek | Trzydzieści jeden lat i znowu piwnica. | sucho, z westchnieniem |
+
+## Kwestie: kamery po kolei (v0.13 cz. 1)
+Przez krótkofalówkę (trzaski dodaje gra). Kto mówi, zależy od tego, kogo gracz wysłał do piwnicy.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `cams_online_k1_magda` | Magda | Jedynka stoi. Hol w kadrze, złoto aż kapie. | rzeczowo |
+| `cams_online_k2_ewa` | Ewa | Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju. | rzeczowo |
+| `cams_online_k4_ewa` | Ewa | Czwórka też stoi. Piwnica, kurz i nic więcej. | z piwnicy, lekki pogłos |
+| `cams_online_k3` | Tomek | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
+| `cams_online_visible` | Tomek | Sprawdź, czy mnie widać. | ciepło |
+| `cams_online_good` | Tomek | To dobrze. Głupio tu tak stać samemu. | ciepło, z uśmiechem |
+| `cams_online_waving` | Tomek | Macham. Jak na weselu u kuzyna. | żart, uśmiech słychać w głosie |
+| `cams_online_sign_magda` | Magda | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
+| `cams_online_watch_magda` | Magda | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `cams_online_k1` | Ewa | Jedynka stoi. Powinieneś widzieć hol. | rzeczowo |
+| `cams_online_k2` | Magda | Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis. | rzeczowo |
+| `cams_online_k4` | Magda | Czwórka też stoi. Piwnica jak piwnica. | z piwnicy, lekki pogłos |
+| `cams_online_sign` | Ewa | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
+| `cams_online_watch` | Ewa | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `cams_online_k2_tomek` | Tomek | Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej. | rzeczowo |
+| `cams_online_k4_tomek` | Tomek | Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów. | z piwnicy, lekki pogłos |
+| `cams_online_k3_magda` | Magda | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
+| `cams_online_visible_magda` | Magda | Sprawdź, czy mnie widać. | ciepło |
+| `cams_online_good_magda` | Magda | No i dobrze. Drugi raz się nie czeszę. | ciepło, z uśmiechem |
+| `cams_online_waving_magda` | Magda | Macham. Pozdrawiam całą redakcję i pana kierownika. | żart, uśmiech słychać w głosie |
+| `cams_online_k1_zbyszek` | Zbyszek | Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala. | rzeczowo |
+| `cams_online_sign_zbyszek` | Zbyszek | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
+| `cams_online_watch_zbyszek` | Zbyszek | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `cams_online_k3_zbyszek` | Zbyszek | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
+| `cams_online_visible_zbyszek` | Zbyszek | Sprawdź, czy mnie widać. | ciepło |
+| `cams_online_good_zbyszek` | Zbyszek | No. Całe życie za kamerą, a teraz przed. | ciepło, z uśmiechem |
+| `cams_online_waving_zbyszek` | Zbyszek | Macham, macham. Trzydzieści jeden lat pracy i na co mi przyszło. | żart, uśmiech słychać w głosie |
+| `cams_online_k2_zbyszek` | Zbyszek | Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem. | rzeczowo |
+| `cams_online_k4_zbyszek` | Zbyszek | Czwórka też stoi. Kręciłem w gorszych piwnicach. | z piwnicy, lekki pogłos |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.
