@@ -19,7 +19,8 @@ Tekst jest [robocze]: nagrywać dopiero, gdy Szymon i Daria go zatwierdzą. **Na
 | `office_bomb_news2` | Radio | W noc sylwestrową, podczas balu karnawałowego, w pożarze sali balowej zginęły dzieci ze szkolnej wycieczki. | rzeczowo |
 | `office_bomb_news3` | Radio | Policja nadal prowadzi śledztwo. Przyczyna pożaru nie jest… | urywa się |
 | `office_bomb_crew` | Szef | No i masz. Zbieraj ekipę. I zabierasz się za to. | zadowolony |
-| `office_bomb_plan` | Szef | Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery i do rana mamy materiał, którego nie ma nikt. | szybciej, już wychodzi |
+| `office_bomb_plan` | Szef | Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery. | szybko, rzeczowo |
+| `office_bomb_ghosts` | Szef | Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie. Szmery, cienie, znaki na ścianach. Do rana ma być bomba. | spokojnie, jak o ramówce; sam w to nie wierzy, już wychodzi |
 | `office_bomb_because` | Szef | Właśnie dlatego. | bez zająknięcia |
 | `office_slam_today` | Szef | DZISIAJ! | krzyk zza ściany |
 | `office_phone_coat` | Żona | Siedzi w kurtce przy drzwiach. Od godziny. | spokojnie, zimno |

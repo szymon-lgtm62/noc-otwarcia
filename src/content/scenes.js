@@ -149,6 +149,7 @@ export const SCENES = [
       { stage: { radio: 'low' } },
       { say: 'boss', line: 'crew' },
       { say: 'boss', line: 'plan' },
+      { say: 'boss', line: 'ghosts' }, // the job itself: they are to fake a haunting (AKT-1.md ch. 0)
       { choose: [
         { text: 'children', set: { asked_children: true }, then: [{ say: 'boss', line: 'because' }] },
         { text: 'when', set: { asked_children: false } }, // he is already leaving: the answer comes through the wall
