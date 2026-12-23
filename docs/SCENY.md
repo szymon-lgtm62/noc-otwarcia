@@ -253,6 +253,11 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Dźwięk:** cisza sali, chrzęst sadzy pod butami, szmer kryształów żyrandola.
 - **Strach:** lalki **stoją** [ustalone: na razie bez ruchu]. Strach z bezruchu, strojów i tego, kogo przypominają. Ofiar nie pokazujemy.
 - **Potem [propozycja]:** od tej sceny otwarte jest wejście na balkon nad salą (piętro 1, podest zachodnich schodów): widok na lalki z góry. Wcześniej jest zamknięte, żeby nie zdradzić lalek.
+- **Przebieg w v0.14 [propozycja], kwestie [robocze]:**
+  - Idą z graczem dwie osoby: {PIWNICA} i {PIĘTRO}. {PIWNICA}: „Idziemy razem. Nikt sam.” {BAZA}: „Ja zostaję przy kamerach.” Kto wejdzie do sali bez oglądania nagrania, słyszy przez radio „Czekaj na nas.” i ekipa go dogania.
+  - Od progu idzie się wolniej i ciszej, bez biegu, aż do sceny z balonem. Krok ekipy też zwalnia.
+  - Nikt się nie odzywa, dopóki latarka gracza nie oświetli pierwszej lalki. Potem: gracz „Co tu się, kurwa, dzieje?”, cisza, {PIĘTRO} „To są te dzieci z gazety.”, cisza, {PIWNICA} szeptem „To lalki. To tylko lalki.”
+  - Dopiero wtedy zadanie „Dojdź do wyjścia za kurtyną”. Do końca sceny 16 żadna głowa się nie zmienia i żadna deska nie skrzypi: jedna zmiana w dobrym momencie jest lepsza niż pięć.
 - **Dalej:** scena 15 (zadanie prowadzi na scenę).
 
 ### 15 · Drzwi ewakuacyjne
@@ -263,6 +268,7 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Mówią:** jedno zdanie: zamknięte (np. „Zaspawane. Ktoś je zaspawał”).
 - **Dźwięk:** uderzenia w metal niosą się po sali.
 - **Strach:** ostatnie wyjście też zamknięte. Gracz stoi tyłem do sali pełnej lalek.
+- **W v0.14 [propozycja]:** obie osoby stają przy drzwiach, za kurtyną, plecami do sali, więc nikt nie patrzy na chłopca. Trzy sposoby różnią się obrazem i dźwiękiem, wynik jest ten sam. {PIĘTRO}: „Zaspawane. Ktoś je zaspawał.” Flaga `exit_try` = `shoulder` / `kick` / `call`.
 - **Dalej:** scena 16.
 
 ### 16 · Balon
@@ -275,7 +281,14 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Wybory:** brak.
 - **W kodzie (od v0.10):** balon odlatuje sam, gdy gracz był za chłopcem i od sekundy na niego nie patrzy. Potem `game.haunt.state.balloon` jest prawdą.
 - **Strach:** pierwszy dowód, że lalki „żyją”, a nikt nie widział ruchu.
-- **Dalej:** **koniec pierwszej połowy gry.** Autozapis. W wersji grywalnej pierwszej połowy: ekran „Ciąg dalszy nastąpi…”.
+- **Przebieg w v0.14 [propozycja], kwestie [robocze]:** 4 s ciszy, potem pisk gumy za plecami, dwa razy, krótko i cicho. Gdy gracz się nie odwraca, po 9 s robi to {PIĘTRO} i świeci na balon. Gracz: „Kto to zrobił?” Każda osoba reaguje po swojemu:
+  - Ewa: „Trzymał go. Widziałam sznurek w ręce.”
+  - Magda: „Nie. Nie, nie. Wychodzimy stąd.”
+  - Tomek: „Nikogo tam nie było. Usłyszelibyśmy.”
+  - Zbyszek: „Do wyjścia. Nie biegnij.”
+  - {BAZA} przez radio: „Co się dzieje? Dwójka mi śnieży.”
+- **Wyjście [propozycja]:** {PIĘTRO} idzie przodem, coraz szybciej, {PIWNICA} za graczem. W progu {PIĘTRO} świeci na księżniczkę: „Ona patrzyła w drugą stronę.” Jej głowa jest teraz zwrócona ku wrotom. Obróciła się poza wzrokiem.
+- **Dalej:** **koniec pierwszej połowy gry.** W holu 3 s ciszy, autozapis, ekran „Ciąg dalszy nastąpi…”: „Zostań w hotelu” (swobodne chodzenie) albo „Menu”.
 
 ---
 
