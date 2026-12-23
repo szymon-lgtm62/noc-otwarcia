@@ -212,7 +212,7 @@ export function createDebug(game) {
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
-    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, hallParts: () => game.hall, people: () => game.crew.people,
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
