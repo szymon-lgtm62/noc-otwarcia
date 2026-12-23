@@ -19,13 +19,13 @@ export function mulberry32(a) {
   };
 }
 
-const rgba = (hex, a = 1) => {
+export const rgba = (hex, a = 1) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 };
 const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
-class Atlas {
+export class Atlas {
   constructor(cw, ch, seed) {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
     this.r = mulberry32(seed);
@@ -88,7 +88,7 @@ function grain(g, r) {
 }
 
 // ---------- painting helpers ----------
-function blotches(g, w, h, r, n, color, alpha, size) {
+export function blotches(g, w, h, r, n, color, alpha, size) {
   for (let i = 0; i < n; i++) {
     const x = r() * w, y = r() * h, s = size * (0.3 + r());
     const grd = g.createRadialGradient(x, y, 0, x, y, s);
@@ -98,7 +98,7 @@ function blotches(g, w, h, r, n, color, alpha, size) {
     g.fillRect(x - s, y - s, s * 2, s * 2);
   }
 }
-function streaks(g, w, h, r, n, color, alpha) {
+export function streaks(g, w, h, r, n, color, alpha) {
   for (let i = 0; i < n; i++) {
     const x = (r() * w) | 0, y0 = r() * h * 0.3, len = h * (0.2 + r() * 0.6);
     const grd = g.createLinearGradient(0, y0, 0, y0 + len);
@@ -115,7 +115,7 @@ function vgrad(g, w, y0, y1, color, a0, a1) {
   g.fillStyle = grd;
   g.fillRect(0, y0, w, y1 - y0);
 }
-function blob(g, cx, cy, rad, r, n = 11) {
+export function blob(g, cx, cy, rad, r, n = 11) {
   g.beginPath();
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2, d = rad * (0.5 + r() * 0.7);
@@ -123,7 +123,7 @@ function blob(g, cx, cy, rad, r, n = 11) {
   }
   g.closePath();
 }
-function cracks(g, w, h, r, n, color, alpha) {
+export function cracks(g, w, h, r, n, color, alpha) {
   g.strokeStyle = rgba(color, alpha);
   g.lineWidth = 1;
   for (let i = 0; i < n; i++) {
