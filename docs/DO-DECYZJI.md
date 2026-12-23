@@ -90,7 +90,7 @@ Rekomendacja: A (bez przedmiotów, zgodnie z zasadą „drzwi otwiera fabuła”
 Rekomendacja: A.
 
 ### 14. Prolog: przebieg biura, szefa, wyboru ekipy i ulicy
-**Biuro rozstrzygnięte 23.12.2026** (`PROLOG-BIURO.md`): P1 bomba, P2 telefon od żony, P3 teczki i telefony. Otwarte zostają ulica i płot (P4–P6).
+**Biuro rozstrzygnięte 23.12.2026** (`PROLOG-BIURO.md`): P1 bomba, P2 telefon od żony, P3 teczki i telefony. **Ulica i płot rozstrzygnięte** (`ulica/ULICA-I-PLOT.md`): wariant A, 7 rozmów, dwa wybory w marszu, postać w oknie. Dialogi są robocze. Otwarte: skutki `entry` i `hurt` w hotelu.
 - **A.** ★ Jak w `SCENY.md` P1–P6 (3 decyzje z szefem, dopisek na teczce, 2–3 rozmowy w marszu).
 - **B.** Krótszy: bez ulicy (czarny ekran → płot).
 Rekomendacja: A.
@@ -167,6 +167,7 @@ Rekomendacja: A.
 **[ustalone] Szymon, 22.12.2026:** efekt VHS na całym obrazie gracza zostaje taki, jaki jest (delikatny). Noktowizja jest tylko na monitorze.
 
 ### 27. Papierowa mapa na ulicy
+**Rozstrzygnięte:** wariant A, drogę prowadzi ekipa (`ulica/ULICA-I-PLOT.md`: bez minimapki).
 - **A.** ★ Rezygnujemy: drogę prowadzi ekipa, a w hotelu wisi plan ewakuacyjny do obejrzenia (bez zbierania).
 - **B.** Zostaje (wyjmowana mapa zasłania widok).
 Rekomendacja: A (ekipa idzie obok i rozmawia; mapa by to zagłuszyła).

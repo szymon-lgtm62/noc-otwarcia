@@ -40,7 +40,7 @@ Każda postać ma te same pola, żeby sceny i kwestie dało się pisać spójnie
 - **Znikają jak w filmie:** ktoś pyta „gdzie on jest?”, słychać jego znany głos, potem hałas, potem cisza.
 - **Krótkofalówka:** w hotelu ekipa rozdziela się i głównie ją słyszymy. Gdy ktoś mówi, słychać trzask i sygnał; gracz sięga po krótkofalówkę i słucha albo odpowiada (`GDD.md` 6.3).
 - **Rzeczy po zniknięciu [propozycja]:** po każdej osobie zostaje jej rzecz (lista przy kartach). Gracz jej nie zbiera (brak ekwipunku); rzecz leży tam, gdzie osoba zniknęła, i można na nią spojrzeć.
-- [propozycja] Na ulicy widzimy ich z daleka lub od tyłu, w półmroku, bez zbliżeń na twarze.
+- [ustalone] Na ulicy każdego poznaje się z 5 m: **Ewa** długi jasny płaszcz i czerwony szalik; **Magda** za duża kurtka wojskowa, kaptur, krótkie włosy; **Tomek** wysoki, zgarbiony, granatowa kurtka puchowa, czapka; **Zbyszek** stary beżowy kożuch, siwe włosy, torba operatora. W hotelu wyglądają tak samo.
 
 ### Role w hotelu [propozycja]
 Sceny (`SCENY.md`) używają ról, bo skład zależy od gracza:

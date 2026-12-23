@@ -82,5 +82,5 @@ Decyzje wracają: wybór przy płocie (krew na klamce, zastawiona dziura), kłam
 ## Prolog: jak już tam budujemy napięcie [propozycja]
 - **Biuro [ustalone 23.12.2026]:** zwyczajnie i duszno, nie strasznie. Nikt nie mówi o niczym nadprzyrodzonym. Niepokój bierze się z czekania: córka w kurtce przy drzwiach, szef bez twarzy, za oknem z każdą minutą ciemniej (`PROLOG-BIURO.md`).
 - **Komputer z teczkami:** na jednej teczce dopisek ołówkiem „nie bierz jej tam”. Nie wiadomo, kto to napisał, i nikt o tym nie mówi.
-- **Ulica:** pies przestaje szczekać, gdy przechodzicie. Latarnie gasną za wami jedna po drugiej. W oknie bloku ktoś stoi, a przy drugim spojrzeniu okno jest puste.
+- **Ulica [ustalone]:** nic nadprzyrodzonego. W oknie bloku ktoś patrzy w stronę hotelu, zasłania zasłonę i gasi światło; nikt tego nie komentuje. Za zakrętem pies milknie w pół szczeknięcia. Ostatnia latarnia nie świeci (`ulica/ULICA-I-PLOT.md`).
 - **Płot:** cała ekipa milknie. Pierwszy raz w grze słychać tylko wiatr.
