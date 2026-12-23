@@ -158,8 +158,8 @@ const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if 
 const warm = samples[Math.min(2, samples.length - 1)], end = samples[samples.length - 1];
 const most = (k) => Math.max(...samples.slice(2).map((s) => s[k]));
 ok(most('geometries') <= warm.geometries + 2 && end.geometries <= warm.geometries + 2, `geometries do not grow (${warm.geometries} → ${end.geometries}, at most ${most('geometries')})`);
-const early = Math.max(...samples.slice(0, 3).map((s) => s.textures)); // 17–19 from minute to minute: one for each of the crew drawn since they were last dressed
-ok(most('textures') <= early + 1, `textures do not grow (${early} → ${end.textures})`);
+const firstTextures = Math.max(...samples.slice(0, 3).map((s) => s.textures)); // 17–19 from minute to minute: one for each of the crew drawn since they were last dressed
+ok(most('textures') <= firstTextures + 1, `textures do not grow (${firstTextures} → ${end.textures})`);
 ok(most('jobs') <= warm.jobs + 10, `game-clock jobs do not pile up (${warm.jobs} → ${end.jobs}, at most ${most('jobs')})`);
 if (most('audio') > warm.audio + 40 || process.env.SOAK_DEBUG) console.log('     live audio connections:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
 // a slow leak (1 connection a minute) must fail too: the lowest count of the last 5 minutes vs minutes 3-7
