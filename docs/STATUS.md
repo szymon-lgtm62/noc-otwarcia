@@ -13,7 +13,16 @@ Scalone za zgodą Szymona bez wcześniejszego testu na telefonie. Cały opis: `E
 - **Dźwięk sali:** prawie cisza, szmer kryształów, rzadki skrzyp deski za plecami, który urywa się przy odwróceniu.
 - **Panel debug:** „Lalka: głowa / balon / do holu / deska”. Trzy pierwsze czekają, aż przestaniesz patrzeć.
 
-@@NUMBERS@@
+Po niezależnym przeglądzie (23.12.2026) naprawione: lalka mogła się zmienić na oczach kogoś patrzącego w dół z galerii albo balkonu; obrócona głowa w kadrze kamery zostawała tak na zawsze; zapis w chwili czekania stawiał lalkę w holu bez klipu; lalka mogła stanąć w członku ekipy; na taśmie K1 nagle malała; uszkodzony zapis głowy kasował całą kasetę.
+
+| | v0.9 | v0.10 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 51 | 58 (limit 100) |
+| Sala balowa z progu | nie mierzone | 30 |
+| Rozmiar builda | 755 kB (gzip 211 kB) | 811 kB (gzip 231 kB) |
+| Asercje w `npm run check` | 244 | 265 |
+
+**Testy:** `npm run check` przechodzi. `npm run soak`: przechodzi (20 minut rozgrywki ze zdarzeniami lalek i 5 minut przed monitorem, nic nie rośnie). FPS na telefonie zmierzy dopiero Szymon.
 
 ### Test na telefonie (5 kroków, wieczorem, w słuchawkach)
 1. „Nowa taśma”, przejdź Akt I aż wrota się otworzą. Stań w progu sali i poświeć w głąb. Co widzisz najpierw i czy masz ochotę wejść?
