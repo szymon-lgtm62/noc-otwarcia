@@ -1,17 +1,57 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.11 cz. 1 „Biuro: miejsce i szef” gotowa na gałęzi `etap-v0.11`, NIE scalona** (polecenie Szymona). Na stronie jest nadal v0.10. Następny krok: **v0.11 cz. 2 „Zbieraj ekipę”** (P3, `PROLOG-BIURO.md`, `ETAP-BIURO.md`). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.11 „Prolog: biuro” gotowy i scalony** (tag `v0.11`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.12 „Prolog: ulica i płot”** (P5–P6, `SCENY.md`, `PLAN-PRZEBUDOWY.md` rozdz. 4). Akt I to teraz v0.13, Akt II v0.14. Przed startem przeczytaj `PLAYTEST.md`.
 
-## v0.11 cz. 1 „Biuro: miejsce i szef” (23.12.2026, gałąź `etap-v0.11`)
+## v0.11 cz. 2 „Zbieraj ekipę” (23.12.2026, tag `v0.11`)
+Prolog jest cały: od zapalniczki do wejścia do hotelu. Opis: `ETAP-BIURO.md` rozdz. 6, decyzje: `DECYZJE.md`.
+
+- **Komputer:** monitor mruga, ✋ przybliża ekran. Lista pięciu osób, teczka z rozmazanym zdjęciem, „ZADZWOŃ”, licznik 0/3. W teczce Ewy ołówkiem „nie bierz jej tam”; nikt o tym nie mówi.
+- **Pięć rozmów** słowo w słowo z `PROLOG-BIURO.md`. Tomka można puścić, Paweł jest chory, trzy osoby zawsze się znajdą.
+- **Koniec:** trzy nazwiska, papieros, kartka (podnieś albo zostaw), 14 s ciemności z krokami, drzwiami auta i silnikiem, potem hotel.
+- **Hotel według składu:** imię, kolor kurtki i kwestie zależą od osoby. Zbyszek przejmuje rolę nieobecnej osoby i mówi po swojemu. O matce mówi tylko Tomek, o trzeźwej nocy tylko Magda, o emeryturze tylko Zbyszek.
+- **Miejsce na modele i zdjęcia:** `src/content/people.js`, jeden wpis na osobę, pola `model` i `photo` (na razie puste, gra ich nie wczytuje).
+
+**Niezależny przegląd** znalazł i pomógł naprawić: teczka Ewy nie mieściła się na małych telefonach i dopisek był nieczytelny; „z Zbyszkiem” zamiast „ze Zbyszkiem”; kto odwrócił wzrok od monitora, nie dostawał żadnej podpowiedzi (teraz po 20 s wzrok sam wraca); dwa błędy dźwięku telefonu; podwójne stuknięcie w Pawła od razu do niego dzwoniło.
+
+| | v0.10 | v0.11 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 58 | 58 (biuro: 37; limit 100) |
+| Rozmiar builda | 811 kB (gzip 231 kB) | 909 kB (gzip 267 kB) |
+| Asercje w `npm run check` | 265 | 328 |
+| Długość prologu w grze | – | ok. 4–5 minut (232–284 s w testach, bez czytania teczek) |
+
+**Testy:** `npm run check` przechodzi. `npm run soak`: przechodzi (20 minut rozgrywki i 5 minut przed monitorem, nic nie rośnie; biuro sprawdza osobny test pamięci). FPS na telefonie nie był mierzony.
+
+### Test na telefonie (5 kroków, słuchawki)
+1. „Nowa taśma”. Przejdź biuro do końca bez pośpiechu. Czy ani razu nie było niejasne, co teraz zrobić?
+2. Przy komputerze otwórz wszystkie pięć teczek. Czy litery są czytelne, przyciski łatwo trafić i czy dopisek u Ewy wygląda na ręczny?
+3. Zadzwoń do Tomka i pozwól mu odmówić, potem zbierz trzy osoby. Czy słychać tarczę telefonu, sygnał i głos w słuchawce? Czy ciemność na końcu nie jest za długa?
+4. W hotelu posłuchaj krótkofalówki. Czy mówią tylko wybrane osoby i czy Zbyszek brzmi jak on?
+5. W trakcie jednej rozmowy schowaj grę, wróć i wybierz „Kontynuuj”. Potem stuknij 3 razy w lewy górny róg i przeczytaj FPS w biurze.
+
+### Znane problemy
+- Biura nikt jeszcze nie widział na prawdziwym telefonie: FPS, jasność i czas wejścia są nieznane. Safari na iPhonie sprawdzone tylko z kodu.
+- Bez nagrań głosy w słuchawce to stłumiony pomruk (każda osoba na innej wysokości).
+- Postacie w hotelu to nadal te same proste sylwetki, różnią się wzrostem i kolorem kurtki.
+- Hotel pamięta wybory z biura (`ewa_child`, `trust_magda`, `tomek`, `asked_zbyszek`, `wife_call`, `note`), ale jeszcze na nie nie reaguje. Dziecka Ewy jeszcze nie ma.
+- Po czarnym ekranie gra przeskakuje prosto do hotelu, bez ulicy i płotu (v0.12).
+
+### Do decyzji Szymona
+- **Teksty Zbyszka w hotelu** są moje [robocze], tak samo daty w teczkach. ★ Zostają, dopóki nie napiszesz swoich.
+- **Kartka od córki:** w opisie raz spada na klawiaturę, raz leży na podłodze. ★ Klawiatura, bo podłogi z fotela nie widać.
+- **Ciemność na końcu:** ★ 14 s, bez przewijania.
+- **Czas spokoju przed wejściem szefa:** ★ 24 s (`wait: 24` w `office_calm`).
+
+## v0.11 cz. 1 „Biuro: miejsce i szef” (23.12.2026)
 Nowa taśma zaczyna się teraz w biurze TV.pl. Cały opis: `ETAP-BIURO.md`.
 
 - **Biuro:** osobne małe miejsce, hotel się wtedy nie rysuje. Gracz siedzi, pali i rozgląda się w ograniczonym zakresie. Za oknem zmierzch przechodzi w noc, zapalają się latarnie i okna.
 - **✋ na rzeczach z biurka:** strzepnij popiół, przejrzyj papiery, kartka od córki.
 - **P1 „Bomba”:** radio, cień szefa na szybie, wejście bez pukania, dwa wybory, wiadomość o Hotelu X, dłoń z sygnetem przy radiu, „DZISIAJ!”, kartka spada na klawiaturę. **Twarzy szefa nie da się zobaczyć** (pilnuje tego test).
-- **P2 telefon od żony:** odbierz albo pozwól mu dzwonić. Potem gaśnie światło i zaczyna się hotel.
+- **P2 telefon od żony:** odbierz albo pozwól mu dzwonić.
 - **Pomiń prolog:** przycisk pod „Graj”, dopiero gdy prolog raz przejdziesz. Skład domyślny: Ewa, Magda, Tomek.
 - **Zapis:** działa w środku każdej sceny (scena zaczyna się od początku). Stare kasety wczytują się w hotelu jak dotąd.
-- **Panel debug:** P1, P2, P3 (na razie zaślepka z listą pracowników), hotel.
+- **Panel debug:** P1, P2, P3, hotel.
 - **Głosy:** kwestie mają id (lista w `GLOSY.md`), nagrania wystarczy dołożyć do folderu.
 
 **Wygląd:** cztery rundy oceny przez kogoś, kto nie zna gry (`ETAP-BIURO.md` rozdz. 5). **Niezależny przegląd kodu** znalazł i pomógł naprawić: cień lampki w ogóle się nie włączał; stary telefon dostałby pustą stronę zamiast komunikatu; kto schował grę w chwili ładowania biura, tracił cały prolog; słuchawka podniesiona w trakcie dzwonka skakała, a dzwonek brzmiał dalej.
@@ -24,24 +64,6 @@ Nowa taśma zaczyna się teraz w biurze TV.pl. Cały opis: `ETAP-BIURO.md`.
 | Długość biura w grze (pierwsze wybory, bez czytania papierów) | – | ok. 2,5 minuty (147–162 s) |
 
 **Testy:** `npm run check` przechodzi. `npm run soak`: przechodzi (20 minut rozgrywki w hotelu i 5 minut przed monitorem, nic nie rośnie; biuro sprawdza osobny test pamięci). FPS na telefonie nie był mierzony.
-
-### Test na telefonie (po scaleniu, bo strona pokazuje `main`)
-1. „Nowa taśma”, słuchawki, ciemny pokój. Rozejrzyj się po biurze przez minutę. Jest zwyczajnie i duszno czy strasznie? Co wygląda sztucznie?
-2. Dotknij ✋ przy popielniczce, papierach i kartce. Czy da się w nie łatwo trafić wzrokiem i czy napisy są czytelne?
-3. Poczekaj na szefa. Czy wiesz, kto wszedł, i czy brak twarzy wygląda na celowy? Spróbuj zajrzeć mu w twarz.
-4. Raz odbierz telefon od żony, a drugi raz go zignoruj (panel debug, „P2”). Czy słychać różnicę między radiem, słuchawką i głosem zza ściany?
-5. W środku rozmowy schowaj grę, wróć i wybierz „Kontynuuj”. Zacznij też drugą taśmę: czy jest „Pomiń prolog”? Stuknij 3 razy w lewy górny róg i przeczytaj FPS w biurze.
-
-### Znane problemy
-- Biuro nie było jeszcze oglądane na prawdziwym telefonie: FPS, jasność i czas wejścia do biura są nieznane.
-- Bez nagrań głosu kwestie z radia i telefonu to stłumiony pomruk, a szef mówi tylko napisami.
-- Po biurze gra przeskakuje prosto do hotelu, bez ulicy i płotu (P4–P6, v0.14).
-- Wybory z biura są zapamiętane, ale jeszcze nic w hotelu na nie nie reaguje.
-
-### Do decyzji Szymona
-- **Czas spokoju przed wejściem szefa:** ★ 24 s. Dłużej (więcej ciszy) czy krócej? `wait: 24` w `office_calm`.
-- **Telefon sam przyciąga wzrok przy pierwszym dzwonku:** ★ tak, żeby nikt go nie przegapił.
-- **Scalić teraz czy razem z cz. 2?** ★ Razem: prolog bez wyboru ekipy urywa się w połowie.
 
 ## v0.10 „Lalki” (23.12.2026, tag `v0.10`)
 Scalone za zgodą Szymona bez wcześniejszego testu na telefonie. Cały opis: `ETAP-LALKI.md`. Plansza: `raport-zrzuty/9-lalki-20.jpg`.
@@ -294,6 +316,27 @@ bar_glass: { glass: 'Na barze stoi szklanka. Lód jeszcze się nie roztopił.', 
 3. Kto mówi: `ty`, `boss`, `baza`, `pietro`, `piwnica` (imiona w `PL.names`). Nowy punkt na mapie (dla ✋, dźwięku albo „patrz na”) dopisz do `SPOTS` (x = kolumna, z = wiersz mapy, plus 0,5; `f` = piętro, bez niego parter).
 4. Uruchom `npm run check`: pierwsza linia powie, czego brakuje (tekstu, imienia, punktu, sceny). W grze z `?debug` scenę odpalisz od razu przyciskiem „▶ Scena”.
 
+## Jak zmienić dialogi w biurze
+Wszystkie teksty są w jednym pliku: `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami, reszta gry dopasuje się sama (także czas napisu).
+
+1. Znajdź osobę: `office_boss`, `office_bomb`, `office_slam` (szef), `office_phone` (żona), `office_call_ewa`, `office_call_magda`, `office_call_tomek`, `office_call_zbyszek`, `office_call_pawel`.
+2. Podmień tekst. Przykład, Tomek:
+```js
+office_call_tomek: {
+  refuse: '…A mogę odmówić?',                              // mówi Tomek
+  may: 'Możesz.', jobs: 'Szef pyta o etaty, Tomek.',       // dwa przyciski gracza
+  thanks: 'Dziękuję.', coming: '…Rozumiem. Będę.',         // odpowiedź na pierwszy i na drugi
+},
+```
+   Po zmianie jednej kwestii:
+```js
+  refuse: '…Kurwa, dzisiaj? A mogę odmówić?',
+```
+3. Nie zmieniaj słowa przed dwukropkiem (`refuse`) ani przecinka na końcu. Jeśli w tekście ma być apostrof, napisz `\'`. Przycisk gracza niech ma do ok. 40 znaków.
+4. **Teczki** są niżej, w `files`: `facts` to kolejne linie, `pencil` to dopisek ręczny. Dopisek jest rysowany, więc nowa litera może wymagać dorysowania; test powie która.
+5. **Zbyszek w hotelu:** tam, gdzie widzisz `{ tomek: '…', zbyszek: '…' }`, każdy ma własną wersję. Jeden tekst w apostrofach = wszyscy mówią tak samo.
+6. Uruchom `npm run check`. Nowa kwestia (dodatkowa linia) wymaga jeszcze jednego kroku w `src/content/scenes.js`: `{ say: 'tomek', line: 'nowa', voice: 'phone' }`.
+
 ## Jak dodać własne nagranie
 Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.
 
@@ -334,4 +377,4 @@ corridor_doll: { cam: 'k3', seconds: 12, doll: [[0], [6, 5.5, 33]] },
 - Reszta w `docs/DO-DECYZJI.md` (najważniejsze: nr 1–5). Bez odpowiedzi etapy używają rekomendacji (★).
 
 ## Co dalej
-v0.7 ✓ → v0.8 nowy hotel ✓ → v0.9 setup i monitor 4 kamer ✓ → v0.10 lalki ✓ → **teraz: v0.11 prolog: biuro** (cz. 1 ✓, cz. 2 „Zbieraj ekipę”) → v0.12 akt I → v0.13 akt II → v0.14 ulica i płot. Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
+v0.7 ✓ → v0.8 nowy hotel ✓ → v0.9 setup i monitor 4 kamer ✓ → v0.10 lalki ✓ → v0.11 prolog: biuro ✓ → **teraz: v0.12 prolog: ulica i płot** → v0.13 akt I → v0.14 akt II. Szczegóły: `PLAN-PRZEBUDOWY.md` rozdz. 4.
