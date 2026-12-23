@@ -17,6 +17,7 @@ import { PEOPLE } from '../src/content/people.js';
 import { STROKES } from '../src/handwriting.js';
 import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
 
+const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
 const CREWS = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek']];
 const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, true]));
@@ -25,7 +26,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 {
   const ids = SCENES.map((x) => x.id), bad = [];
   const txt = (id, k) => PL.scenes[id]?.[k] !== undefined || bad.push(`${id}: no text ${k}`);
-  const spot = (id, at) => at === 'player' || id.startsWith('office_') || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
+  const spot = (id, at) => at === 'player' || PROLOGUE.test(id) || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
   if (new Set(ids).size !== ids.length) bad.push('duplicate id');
   for (const sc of SCENES) {
     const t = sc.trigger || {};
@@ -33,13 +34,13 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer'], TRIG = ['enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
-      if (st.say) { txt(sc.id, st.line); ROLES.includes(st.say) || PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
+      if (st.say) { txt(sc.id, st.line); for (const n of [st.say].flat()) n === 'same' || ROLES.includes(n) || PL.names[n] || bad.push(`${sc.id}: no name ${n}`); }
       if (st.sound || st.task) spot(sc.id, st.at);
       if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
       if (st.clip) CLIPS[st.clip] || bad.push(`${sc.id}: no clip ${st.clip}`);
@@ -77,7 +78,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 
 // ---------- v0.11: every line of the hotel with each of the four crews (no browser): somebody says it, and nobody tells another person's life ----------
 {
-  const bad = [], said = {}, hotel = SCENES.filter((s) => !s.id.startsWith('office_'));
+  const bad = [], said = {}, hotel = SCENES.filter((s) => !PROLOGUE.test(s.id));
   const LIVES = { magda: /na trzeźwo/i, tomek: /\bmama\b|kuzyn/i, zbyszek: /emerytur|trzydzieści jeden|na otwarciu|nie piłem/i, ewa: /marudz|przedszkol/i };
   const women = ['ewa', 'magda'], lines = [];
   for (const s of hotel) for (const st of s.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((o) => o.then || [])])) if (st.say && st.say !== 'ty') lines.push([`${s.id}.${st.line}`, st.say, PL.scenes[s.id][st.line]]);
@@ -253,6 +254,19 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       }
       return t;
     };
+    // walk the street from where you are to the front door like a player who follows the arrow; answers as above (fence_gate: the way in);
+    // each() ten times a second. Returns the seconds and everything said: ['Magda: …', …]
+    window.__street = ({ run = false, answers = {}, each, max = 420, till = () => false } = {}) => {
+      const G = window.__game, said = []; let t = 0, last = '';
+      for (; t < max && G.street && !till(); t += 0.1) {
+        const p = G.pos(), at = G.task.at, d = Math.atan2(p.x - at.x, p.z - at.z) - p.yaw, turn = Math.atan2(Math.sin(d), Math.cos(d));
+        G.tick(0.1, { moveY: Math.abs(turn) < 1 ? 1 : 0, run, lookX: -turn / 6 });
+        const c = G.radio.current, line = c?.text && `${c.id}|${c.who}: ${c.text}`; if (line && line !== last) said.push(line); last = line || '';
+        each?.();
+        if (G.choice) G.choose(answers[G.scene] ?? 0);
+      }
+      return { seconds: t, said };
+    };
     // answer and listen like a player: for each()
     window.__talk = (answer = 0) => { const G = window.__game; if (G.choice) G.choose(Math.min(answer, G.choice.length - 1)); if (G.radio.state === 'signal') G.pickUp(); else if (G.radio.ask === 'after') G.action('choose1'); else if (G.radio.ask === 'replies') G.action('choose1'); else if (G.radio.held && !G.radio.busy && !G.radio.ask) G.reach(); };
   });
@@ -354,9 +368,9 @@ suite('office', async () => {
       }
       t += window.__office({ calls: ['tomek', 'zbyszek', 'magda', 'ewa'] });
       const f = G.sceneFlags;
-      return { flags: [f.boss, f.asked_children, f.wife_call].join(), seconds: Math.round(t), seen: [...seen].join(' '), heads: heads.slice(0, 4), looks, hotel: !G.office && G.zone() , clock: G.clock, seenFlag: localStorage.getItem('noc-otwarcia.prologue'), scene: G.scene };
+      return { flags: [f.boss, f.asked_children, f.wife_call].join(), seconds: Math.round(t), seen: [...seen].join(' '), heads: heads.slice(0, 4), looks, street: !G.office && !!G.street, clock: G.clock, seenFlag: localStorage.getItem('noc-otwarcia.prologue'), scene: G.scene };
     }, [a, b, phone]);
-    ok(r.flags === want && r.hotel && r.seenFlag === 'true' && Math.abs(r.clock - T.night.start * 3600) < 60, `office: ${want} → the hotel at 21:30 after ${r.seconds} s (${r.seen})`);
+    ok(r.flags === want && r.street && Math.abs(r.clock - T.night.start * 3600) < 60, `office: ${want} → the street after ${r.seconds} s (${r.seen})`);
     ok(!r.heads.length && r.looks > 60, `office: the head of the boss is never in the picture by the desk (${r.looks} looks) ${r.heads.join(', ')}`);
   }
   await noErrors(o);
@@ -365,7 +379,7 @@ suite('office saves', async () => {
   const o = await open('phone-office-saves', 844, 390, true);
   await startGame(o, true);
   await o.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); });
-  // saved in the middle of any scene: loads into the same scene and goes on to the hotel
+  // saved in the middle of any scene: loads into the same scene and goes on to the street
   const mid = await o.evaluate(() => {
     const G = window.__game, out = [];
     for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
@@ -421,14 +435,14 @@ suite('office things', async () => {
   await old.goto(o.url()); await old.waitForTimeout(500); const said = await old.evaluate(() => document.body.innerText); await old.close();
   ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
   // the next tape may skip it, once this one has been to its end
-  await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); });
+  await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); G.toHotel(); });
   const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
   await n.evaluate(() => window.__game.debugPanel(false));
   await n.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await n.tap('[data-slot="3"]');
   await n.screenshot({ path: 'screenshots/phone-office-4-skip.png', animations: 'disabled' });
   await n.tap('[data-go="skip"]'); await n.waitForFunction(() => window.__game.state === 'play');
-  const sk = await n.evaluate(() => ({ office: window.__game.office, scene: window.__game.scene, slot: !!localStorage.getItem('noc-otwarcia.tape.3') }));
-  ok(!sk.office && !sk.scene && sk.slot, 'the prologue can be skipped once it has been played');
+  const sk = await n.evaluate(() => ({ office: window.__game.office, street: window.__game.street, flags: window.__game.sceneFlags, scene: window.__game.scene, slot: !!localStorage.getItem('noc-otwarcia.tape.3') }));
+  ok(!sk.office && !sk.street && !sk.scene && sk.slot && sk.flags.entry === 'A' && sk.flags.hurt === 'magda', `the prologue can be skipped once it has been played: straight into the hotel, over the gate, Magda has cut her hand (${sk.flags.entry}, ${sk.flags.hurt})`);
   ok(!n.errors.length, 'skip: no console errors ' + n.errors);
   await n.close();
   await noErrors(o);
@@ -510,9 +524,133 @@ suite('computer', async () => {
   // the whole crew: three names, then the end of the office
   const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
   ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
-  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.4); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, hotel: !G.office, note: G.sceneFlags.note, up: document.body.className }; });
-  ok(end.scene === 'office_note' && end.choice?.length === 2 && end.gone === 'gone' && end.lit === 0 && end.dark >= 10 && end.dark <= 15 && end.hotel && end.note === 'taken', `office: the cigarette put out, the note taken, ${end.dark} s of darkness, the hotel (${JSON.stringify(end)})`);
+  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.4); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, street: !G.office && !!G.street, note: G.sceneFlags.note, up: document.body.className }; });
+  ok(end.scene === 'office_note' && end.choice?.length === 2 && end.gone === 'gone' && end.lit === 0 && end.dark >= 10 && end.dark <= 15 && end.street && end.note === 'taken', `office: the cigarette put out, the note taken, ${end.dark} s of darkness, the street (${JSON.stringify(end)})`);
   await noErrors(c);
+});
+
+// ---------- v0.12: the street and the fence ----------
+// what has to be said, word for word (docs/ulica/ULICA-I-PLOT.md ch. 5 and 6), for each of the four crews with other answers, ways in and speeds
+const SAY = {
+  snow: { q: 'Ale najebało tego śniegu.', tomek: 'Mam go już w butach.', ewa: 'Dzisiaj nawet pługi mają wolne.', zbyszek: 'To jest śnieg? W siedemdziesiątym dziewiątym był śnieg.' },
+  light: { q: 'Ma ktoś ogień? Moja zdechła.', a: ['Ratujesz życie.', 'Taa. Cały pokój ci się dymi.'] },
+  boss: { q: 'Szef pewnie już w domu. Pod kocem.', magda: 'On nawet nie wie, jaki dziś dzień.', zbyszek: 'Mój szósty szef. Każdy siedzi pod kocem.' },
+  self: { ewa: 'Mały został u sąsiadki. W ostatniej chwili się zlitowała.', tomek: 'Chcę zdążyć zadzwonić do szpitala.', magda: 'Rok temu o tej porze… Nieważne. Zimno.' }, forced: 'Skoro już muszę tu być.',
+  corner: { q: 'Kto stawia hotel na takim zadupiu?', zbyszek: 'Ktoś, kto dostał ziemię za grosze.', tomek: 'Ktoś, kto chciał przyoszczędzić.' },
+  hotel: ['To chyba tu.', '…Nie. To na pewno tu.'],
+  back: { q: 'Wracamy. Powiemy, że było zamknięte.', a: ['Nas też. Dobra, chodź.', 'Trzymam cię za słowo.', 'No to chodź, zanim zamarzniemy.'] },
+};
+const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`);
+const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); // these may be dropped by somebody who runs
+[
+  { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: ['magda: Kurwa… Nic mi nie jest.'], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
+  { team: CREWS[1], run: false, li: 1, ba: 1, way: 1, want: talks(['magda', 'ewa'], 'zbyszek', 1, ['ewa', 'magda'], 'ewa', ['magda', 'zbyszek'], 'zbyszek', 'magda', 1), fence: [], flags: { lighter: 'lied', turn_back: 'promise', entry: 'B' } },
+  { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: ['ewa: Kurwa… Nic mi nie jest.', 'zbyszek: Podsadźcie dziadka.'], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
+  { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: ['magda: Nie pytaj, skąd umiem.', 'zbyszek: Ona w ogóle była zamknięta?'], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
+].forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
+  const p = await open('phone-street-' + team.join('-'), 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(({ team, run, li, ba, way, forced }) => {
+    const G = window.__game, bad = {}, note = (k, v) => { (bad[k] ??= []).length < 3 && bad[k].push(v); }, close = {}; let calls = 0, turned = 0, look = null;
+    G.debugPanel(false); G.pause(true);
+    if (forced) G.setFlag('tomek', 'forced');
+    G.toStreet(0, team);
+    const walk = window.__street({ run, answers: { street_lighter: li, street_back: ba, fence_gate: way }, each: () => {
+      const s = G.street, q = G.pos(); if (!s) return;
+      const on = G.streetParts().map, road = s.where === 'road', busy = /^fence_/.test(G.scene || '');
+      if (G.task?.id !== 'street' || !G.task.at) note('no task', s.way);
+      if (on.heightAt(1, Math.floor(q.x), Math.floor(q.z)) === null) note('off the road', [q.x, q.z]);
+      s.crew.forEach((c, i) => {
+        if (![c.x, c.z, c.yaw].every(Number.isFinite)) note('lost', c.id);
+        if (on.heightAt(1, Math.floor(c.x), Math.floor(c.z)) === null && !busy) note('walks off the road', [c.id, c.x, c.z]);
+        if (Math.hypot(c.x - q.x, c.z - q.z) < 0.55 && !busy) note('walks into you', [c.id, s.way]);
+        if (Math.hypot(c.x - q.x, c.z - q.z) > 9 && road && !busy) note('far away', [c.id, s.way, Math.hypot(c.x - q.x, c.z - q.z)]);
+        for (const b of s.crew.slice(i + 1)) if (Math.hypot(c.x - b.x, c.z - b.z) < 0.4 && !busy) note('walk into each other', [c.id, b.id, s.way]);
+      });
+      if (s.light > 0 && road && !busy) note('a flashlight on the street', s.way);
+      if (s.quiet > 0 && (G.subtitle || G.radio.busy)) note('somebody talks at the window', s.way);
+      if (s.way < 60 && s.veil.sign + s.veil.hall + s.veil.front < 3) note('the hotel shows before the corner', s.way);
+      if (s.veil.front < 1 && s.veil.hall > 0.5) note('the front before the hall', s.way);
+    } });
+    return { ...walk, bad, flags: G.sceneFlags, hotel: !G.street && !G.office, zone: G.zone(), scene: G.scene, dark: G.dark, light: G.streetParts().on, clock: G.clock };
+  }, { team, run, li, ba, way, forced });
+  const said = r.said.map((l) => l.split('|')[1]), road = said.slice(0, said.length - fence.length), missing = want.filter((w) => !said.includes(w));
+  ok(run ? missing.every((m) => LOST.includes(m.split(': ')[1])) && road.join() === want.filter((w) => road.includes(w)).join() : road.join('\n') === want.join('\n'), `street ${team}${run ? ', running' : ''}: everything is said word for word, in order${run ? `, only small talk is lost (${missing.length})` : ''} ${run ? '' : missing}${road.join() === want.join() ? '' : ' | ' + road.join(' / ')}`);
+  ok(said.slice(said.length - fence.length).join() === fence.join() || !fence.length, `fence ${flags.entry}: ${fence.join(' ') || 'nobody says a word'} (${said.slice(-3)})`);
+  ok(Object.entries(flags).every(([k, v]) => r.flags[k] === v) && (flags.hurt || !r.flags.hurt), `street ${team}: flags ${['lighter', 'turn_back', 'entry', 'hurt'].map((k) => k + '=' + r.flags[k]).join(', ')}`);
+  ok(!Object.keys(r.bad).length, `street ${team}: nobody walks into anybody, off the road or gets lost, there is always a task, silence at the window ${JSON.stringify(r.bad)}`);
+  ok(r.hotel && r.zone && r.dark > 0.9 && Math.abs(r.clock - T.night.start * 3600) < 60 && r.seconds < (run ? 150 : 240), `street ${team}: through the front door into the hotel after ${Math.round(r.seconds)} s, out of the dark (${r.dark.toFixed(2)}, ${r.zone})`);
+  await noErrors(p);
+}));
+
+suite('street edges', async () => {
+  const p = await open('phone-street-edges', 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, out = {}, S = G.streetParts(), ready = S.ready;
+    G.debugPanel(false); G.pause(true);
+    // standing still: the talk that has begun ends, then nobody starts another, nobody walks away or back and forth
+    G.toStreet(0); G.tick(30); const a = G.street.crew.map((c) => [c.x, c.z]), way = G.street.way; G.tick(40); const b = G.street.crew.map((c) => [c.x, c.z]);
+    out.stand = { same: a.every(([x, z], i) => Math.hypot(x - b[i][0], z - b[i][1]) < 0.4), scene: G.scene, silent: !G.radio.busy, near: Math.max(...b.map(([x, z]) => Math.hypot(x - G.pos().x, z - G.pos().z))), way };
+    // going back: they wait, they do not run after you
+    G.toStreet(30); G.tick(3); { const q = G.pos(); G.teleport(q.x, q.z, 0, 0, q.f); } let most = 0; for (let i = 0; i < 100; i++) { G.tick(0.1, { moveY: 1 }); most = Math.max(most, ...G.street.crew.map((c) => c.gait)); } out.back = most;
+    // off the road in every direction, from everywhere: stopped at the edge, never stuck, never off it
+    out.edge = [];
+    for (const from of [0, 8, 20, 33, 47, 58, 62, 75, 90, 104, 112]) for (let k = 0; k < 8; k++) {
+      G.toStreet(from); S.ready = () => false; const y = (k / 8) * Math.PI * 2, q = G.pos(); G.teleport(q.x, q.z, y, 0, q.f); G.tick(6, { moveY: 1, run: true });
+      const e = G.pos(); if (S.map.heightAt(1, Math.floor(e.x), Math.floor(e.z)) === null) out.edge.push(['off', from, k]);
+const gap = () => Math.hypot(G.task.at.x - G.pos().x, G.task.at.z - G.pos().z), g0 = gap(), from0 = G.street.way; let t = 0; window.__street({ run: true, till: () => gap() < 5 || (t += 0.1) > 6 }); if (gap() > Math.max(5, g0 - 4) && G.street.way < from0 + 4) out.edge.push(['stuck', from, k, g0, gap(), G.pos().x, G.pos().z]);
+         }
+    S.ready = ready; return out;
+  });
+  ok(r.stand.same && !r.stand.scene && r.stand.silent && r.stand.near < 6, `street: whoever stands still is waited for (${JSON.stringify(r.stand)})`);
+  ok(r.back < 1.7, `street: going back does not set them running (${r.back.toFixed(2)})`);
+  ok(!r.edge.length, `street: the edges of the road stop you and never hold you ${JSON.stringify(r.edge.slice(0, 5))}`);
+  await noErrors(p);
+});
+
+suite('street saves', async () => {
+  const p = await open('phone-street-saves', 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, out = { mid: [] }, tape = (n) => JSON.parse(localStorage.getItem('noc-otwarcia.tape.' + n)), roads = { street_snow: 0, street_lighter: 9, street_boss: 22, street_self: 34, street_corner: 59, street_hotel: 85, street_back: 93, fence_gate: 114 };
+    G.debugPanel(false); G.pause(true);
+    // saved in the middle of any talk or of any scene at the fence: it begins again from there, in the same place, and goes on to the hotel
+    for (const { id } of G.scenes.filter((s) => /^(street|fence)_/.test(s.id))) for (const way of id === 'fence_in' ? [0, 1, 2] : [0]) {
+      G.toStreet(roads[id] ?? 114, ['ewa', 'magda', 'tomek']);
+      for (let i = 0; i < 400 && G.scene !== id; i++) { G.tick(0.1); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds') break; }
+      if (id !== 'fence_in') G.tick(1.3);
+      const was = G.scene, q = G.pos(); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); const away = !G.street; localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(0.05);
+      const back = G.pos(), same = G.street && (was ? G.scene === was : G.street.where === 'grounds'), near = Math.hypot(back.x - q.x, back.z - q.z);
+      const w = window.__street({ max: 240 });
+      out.mid.push([id + (way || ''), away && same && (near < 0.3 || /^fence_[bc]/.test(id)) && !G.street && !!G.sceneFlags.entry, G.sceneFlags.entry, Math.round(w.seconds)]);
+    }
+    // autosaves: at the start, behind the corner, on the grounds
+    G.toStreet(0); out.auto = [tape(2).data.street?.where, tape(2).info.clock]; { const q = G.pos(); G.teleport(q.x, 57, q.yaw, 0, q.f); } G.tick(0.5); for (let i = 0; i < 60 && !G.street.corner; i++) { G.teleport(-28.5 + i * 0.2, 61, -Math.PI / 2, 0, 1); G.tick(0.2); } out.auto.push(tape(2).data.street.corner);
+    // the window happens once, by itself: he draws the curtain, the light goes out, nobody turns the view
+    G.toStreet(47, ['ewa', 'magda', 'tomek']); const S = G.streetParts(); G.tick(4); const yaw0 = G.pos().yaw, log = []; let sub = ''; for (let i = 0; i < 130; i++) { G.tick(0.1, { moveY: G.street.way < 50 ? 1 : 0 }); const s = G.street; log.push([s.window, +s.curtain.toFixed(2), s.lit > 0.2, s.person]); if (s.quiet > 0) sub += G.subtitle; }
+    out.window = { states: [...new Set(log.map((l) => l[0]))].join(), first: log[0], mid: log.find((l) => l[1] > 1.5 && l[2]) || null, end: log.at(-1), turned: G.pos().yaw - yaw0, sub }; G.save(2); G.load(2); out.window.again = G.street.window;
+    // cassettes from before the street: in the hotel nothing changes, one from the end of the office goes on to the street
+    G.toHotel(); G.teleport(43.5, 34.5); G.save(2); const s = tape(2); out.had = s.data.street; delete s.data.street; G.toStreet(20); localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(s)); G.forget(); G.load(2); const h = G.pos(); out.old = !G.street && Math.abs(h.x - 43.5) < 0.1;
+    G.toOffice('office_end'); G.save(2); const e = tape(2); delete e.data.street; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(e)); G.forget(); G.load(2); G.tick(20); out.end = !!G.street;
+    // a broken one: back at the start of the street, not a crash
+    G.save(2); const x = tape(2); x.data.street = { x: 'a', where: 7, entry: 5 }; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(x)); G.forget(); G.load(2); G.tick(0.1); out.broken = G.street?.where === 'road' && Number.isFinite(G.pos().x);
+    // in and out again and again: nothing stays in the memory of the graphics card, no sound goes on
+    const frame = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))), mem = []; for (let i = 0; i < 7; i++) { G.toStreet([0, 64, 110][i % 3]); G.tick(1); await frame(); G.toHotel(); G.tick(0.2); await frame(); const m = G.stats(); mem.push([m.geometries, m.textures, G.programs]); } out.mem = mem; out.jobs = G.stats().jobs;
+    return out;
+  });
+  ok(r.mid.every((m) => m[1]) && r.mid.length === 14, `street: saved in the middle of any scene it goes on from there to the hotel (${r.mid.map(([id, g, e, t]) => `${id}${g ? '' : ' FAIL'} ${e} ${t}s`).join(', ')})`);
+  ok(r.auto[0] === 'road' && /^20:4/.test(r.auto[1]) && r.auto[2] === true, `street: saved by itself at the start and behind the corner (${r.auto})`);
+  ok(r.window.states === '0,1,2,3' && r.window.first[3] && r.window.mid && !r.window.end[2] && !r.window.end[3] && r.window.turned === 0 && !r.window.sub && r.window.again === 3, `street: somebody in the window draws the curtain, the light goes out; once, without a word, your view stays yours (${JSON.stringify(r.window)})`);
+  ok(r.had === null && r.old && r.end && r.broken, `old cassettes: the hotel as it was, the office goes on to the street, a broken one starts the street again (${[r.had, r.old, r.end, r.broken]})`);
+  ok(JSON.stringify(r.mem[3]) === JSON.stringify(r.mem[6]), `street: seven times there and back, nothing stays in memory (${JSON.stringify(r.mem)})`);
+  // the debug panel: places and crews
+  const names = Object.values(PL.debug.street), panel = await p.evaluate((names) => { const G = window.__game, sel = [...document.querySelectorAll('#debug select')].find((s) => s.value === '' && s.options.length === 5); return names.map((n, i) => { sel.selectedIndex = i + 1; [...document.querySelectorAll('#debug .btns button')].find((b) => b.textContent === n).click(); return [Math.round(G.street.way), G.street.crew.map((c) => c.id).join('+')]; }); }, names);
+  ok(panel.join(' ') === '1,ewa+magda+tomek 64,ewa+magda+zbyszek 110,ewa+tomek+zbyszek', `debug: the street, the corner, the gate and the crew (${panel.join(' ')})`);
+  // the pictures: draw calls on the way, on a real screen
+  await p.evaluate(() => { document.querySelector('#debug').style.display = 'none'; });
+  for (const [i, m] of [0, 30, 48, 70, 88, 112].entries()) { await p.evaluate((m) => { const G = window.__game; G.toStreet(m, ['ewa', 'magda', 'tomek']); G.tick(4); }, m); await shot(p, `phone-street-${i + 1}-${m}m`); }
+  await noErrors(p);
 });
 
 // ---------- v0.11: a new tape, the prologue, and all of Act I with each of the four crews ----------
@@ -527,7 +665,7 @@ suite('computer', async () => {
   const r = await p.evaluate(({ calls, answers, phone }) => {
     const G = window.__game, office = new Set(), said = new Set(), idle = {}, hear = (set) => { const x = document.querySelector('#subs b')?.textContent.replace(/[📻: ]/gu, ''); if (x) set.add(x); };
     G.debugPanel(false); G.pause(true);
-    const seconds = window.__office({ calls, answers, phone, each: () => hear(office) }), flags = G.sceneFlags, crew = Object.fromEntries(G.crew.map((c) => [c.role, c.who])), clock = G.clock;
+    const seconds = window.__office({ calls, answers, phone, each: () => hear(office) }) + window.__street({ answers }).seconds, flags = G.sceneFlags, crew = Object.fromEntries(G.crew.map((c) => [c.role, c.who])), clock = G.clock;
     G.save(2); G.load(2); const loaded = JSON.stringify(G.sceneFlags) === JSON.stringify(flags) && G.crew.every((c) => crew[c.role] === c.who);
     G.tick(1.5, { moveY: 1 }); G.tick(20); const each = () => { hear(said); window.__talk(); };
     const order = window.__tasks(each);
@@ -544,7 +682,7 @@ suite('computer', async () => {
     const G = window.__game, stuck = [], said = new Set(), hear = () => { const x = document.querySelector('#subs b')?.textContent.replace(/[📻: ]/gu, ''); if (x) said.add(x); };
     G.toOffice('office_calm'); G.load(2); G.tick(1); G.drain();
     const run = (id, a) => { let t = 0; for (; t < 240 && (G.scene || G.radio.busy || G.radio.ask); t += 0.25) { G.tick(0.25); hear(); if (G.computer) break; window.__talk(a); const w = G.waits; if (w) for (const k in w) G.setFlag(k, w[k]); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } if (t >= 240) stuck.push(id + '/' + a); };
-    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !s.id.startsWith('office_'))) { G.load(2); G.tick(0.5); G.startScene(id); run(id, a); }
+    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence)_/.test(s.id))) { G.load(2); G.tick(0.5); G.startScene(id); run(id, a); }
     for (const a of [0, 1]) for (const id of messages) { G.load(2); G.tick(0.2); G.say(id, true); run(id, a); }
     return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { G.load(2); return G.say(id, true); }) };
   }, Object.keys(RADIO));

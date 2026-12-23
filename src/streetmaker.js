@@ -15,9 +15,8 @@ export const DOORS = { x: 31.5, z: 42 };
 export const at = (s, l = 0) => (s < ROAD.turn ? { x: ROAD.x + l, z: Math.min(ROAD.z - ROAD.turn + s, ROAD.z - l) } : { x: Math.max(ROAD.x + s - ROAD.turn, ROAD.x + l), z: ROAD.z - l });
 export const along = (x, z) => { const a = x - ROAD.x, b = ROAD.z - z; return b > a ? { s: Math.min(ROAD.turn - b, ROAD.turn), l: a } : { s: ROAD.turn + Math.max(0, a), l: b }; };
 // where one can walk: 1 m tiles, like in the hotel. grounds = inside the fence, from the gate to the front door
-const candles = (x, z) => z === 56 && x >= 25 && x <= 28;
 export const walkable = (x, z, grounds) => (grounds ? x >= 23 && x < 50 && z >= 43 && z < 56 && (z >= 46 || (x >= 30 && x < 33))
-  : ((x >= -34 && x < -23 && z >= 0 && z < 66) || (x >= -34 && x < 38 && z >= 56 && z < 66)) && !candles(x, z));
+  : ((x >= -34 && x < -23 && z >= 0 && z < 66) || (x >= -34 && x < 38 && z >= 57 && z < 66) || (x >= 30 && x < 33 && z >= 56)));
 
 // The lamps: where the post stands (s, l), which way its arm reaches is always the road. on: false = the dead one, the last before the hotel
 export const LAMPS = [{ s: 8, l: -6 }, { s: 24, l: 6 }, { s: 40, l: -6 }, { s: 54, l: 6 }, { s: 82, l: 5.9 }, { s: 104, l: -6, on: false }].map((p) => { const q = at(p.s, p.l), r = at(p.s, p.l - Math.sign(p.l) * 1.7); return { ...p, on: p.on !== false, x: q.x, z: q.z, hx: r.x, hz: r.z, y: 6.6 }; });

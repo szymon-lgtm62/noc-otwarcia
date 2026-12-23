@@ -29,6 +29,7 @@ export function createCrew({ scene, level, player, audio, flags }) {
   function draw(p) {
     const { mesh } = p.fig;
     mesh.visible = p.visible;
+    pos.set(0, 0, 0);
     if (p.visible) {
       mesh.position.set(p.x, p.y, p.z); mesh.rotation.y = p.yaw;
       p.fig.pose({ walked: p.walked, gait: p.gait, torch: true, wave: p.waving, t: time + p.i });

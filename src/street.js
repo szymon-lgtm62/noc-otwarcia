@@ -18,7 +18,7 @@ const IN = { A: { x: AXIS(), z: 54.6, yaw: 0 }, B: { x: 45.5, z: 51.2, yaw: 0.98
 function AXIS() { return DOORS.x; }
 const PUFFS = 28, HALL = [69, 80], BURNT = { x: 21, y: 8, z: 10 };
 
-export function createStreet({ camera, renderer, audio, player, warm, flags, talk, dark, checkpoint = () => {} }) {
+export function createStreet({ camera, renderer, audio, player, warm, flags, talk, busy, dark, checkpoint = () => {} }) {
   const S = T.street;
   let o = null, tweens = [], time = 0, jobs = 0; // jobs: a number for each visit, so that nothing planned during one happens in the next
   const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
@@ -209,10 +209,10 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     spots: { gate: V(31.5, 1.5, 56), door: V(DOORS.x, 1.5, DOORS.z) },
     get way() { return o ? o.s.way : 0; },
     get finished() { return !!o?.s.gone; },
-    // what the arrow points at (objectives.js): the corner, the gate, the front door
-    get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
+    // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
+    get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
     // may a talk that waits for this place on the road begin now?
-    ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0,
+    ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0 && !(o.s.window === 0 && o.s.best >= S.window.hold && o.s.best < ROAD.turn + 2), // close to the window everybody waits with the next talk until its light has gone out
     get state() { return o && { ...o.s, puff: undefined, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, climb: c.climb, work: c.work, head: c.hy })), veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.blood.visible, lock: o.lock.position.y }; }, // tests
     crewOf: () => o?.crew,
     enter(d = {}) {
@@ -268,7 +268,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
 
     // ---------- the window: he draws the curtain, then the light goes out. No sound, no word, nobody turns your head ----------
     const W = S.window;
-    if (!s.window && s.where === 'road' && s.best >= W.at && s.best < ROAD.turn - 1 && (!talk() || s.best > W.latest)) { s.window = 1; s.drawn = 0; s.lit = 1; s.wait = 0; s.quiet = W.quiet; }
+    s.hush = busy() ? 0 : (s.hush || 0) + dt; // the last subtitle has gone
+    if (!s.window && s.where === 'road' && s.best >= W.at && s.best < ROAD.turn + 2 && s.hush > 0.7) { s.window = 1; s.drawn = 0; s.lit = 1; s.wait = 0; s.quiet = W.quiet; }
     if (s.window === 1) { s.wait += dt; s.drawn = clamp((s.wait - W.curtain) / W.draw, 0, 1); s.lit = s.wait > W.curtain + W.draw + W.out ? 0 : 1; if (!s.lit) s.window = 2; setWindow(); }
     if (s.window === 2 && s.quiet <= 0) s.window = 3;
     s.slow += ((s.quiet > 0 ? T.audio.street.half : 1) - s.slow) * Math.min(1, dt * 1.6);

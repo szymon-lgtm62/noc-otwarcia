@@ -270,8 +270,8 @@ export const SCENES = [
     steps: [
       { say: ['zbyszek', 'magda'], line: 'q' },
       { choose: [
-        { text: 'give', set: { lighter: 'shared' }, then: [{ act: 'give', wait: 1.6 }, { say: ['zbyszek', 'magda'], line: 'thanks' }] },
-        { text: 'quit', set: { lighter: 'lied' }, then: [{ say: ['zbyszek', 'magda'], line: 'smell' }] },
+        { text: 'give', set: { lighter: 'shared' }, then: [{ act: 'give', wait: 1.6 }, { say: 'same', line: 'thanks' }] },
+        { text: 'quit', set: { lighter: 'lied' }, then: [{ say: 'same', line: 'smell' }] },
       ] },
     ],
   },

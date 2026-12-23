@@ -116,7 +116,7 @@ export const T = {
     fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
     reveal: { glow: [62, 72], sign: [68, 80], hall: [63, 76], front: [74, 93] }, // the hotel comes out of the fog: from … to which metre of the road
     snow: { flakes: 1100, box: 24, fall: 0.75, wind: 0.35, size: 0.035, dark: 0.3 }, // falling snow: how many flakes, how wide the space around you (m), speeds (m/s), size (m), how well one is seen away from the lamps
-    window: { at: 48, latest: 54, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on (nobody speaking), at the latest; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
+    window: { hold: 41, at: 48, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on nobody begins a new talk, from which he moves; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
     crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, run: 3.3, turn: 6, wait: 5, glance: [4, 9] }, // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast, how far they may be ahead before they stop and wait, seconds between two looks around
     gate: { near: 3.4 },  // …this close to the gate everybody has arrived
     door: 1.5,            // metres from the front door: you go in
