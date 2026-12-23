@@ -86,6 +86,8 @@ export function buildDress(map, F, put) {
     put('far', f, E.x, ez, merge([
       box(1.75, 2.35, 0.05, F.iron, { x: ex, y: 2.17, z: ez + 0.02 }), box(1.55, 2.2, 0.06, F.metal, { x: ex, y: 2.1, z: ez + 0.05 }, '#7a8a80'), box(0.02, 2.2, 0.07, F.iron, { x: ex, y: 2.1, z: ez + 0.05 }, 0.4),
       box(1.3, 0.08, 0.1, F.metal, { x: ex, y: 2, z: ez + 0.12 }),
+      // welded shut: a thick, crooked bead down the middle and along both sides, burnt black around it
+      ...[[0, 1], [-0.775, 0.75], [0.775, 0.75]].flatMap(([dx, k]) => [box(0.17 * k, 2.16, 0.012, F.iron, { x: ex + dx, y: 2.1, z: ez + 0.083 }, 0.35), ...Array.from({ length: 44 }, (_, i) => box((0.05 + 0.024 * Math.sin(i * 2.7)) * k, 0.058, 0.03, F.metal, { x: ex + dx + 0.012 * Math.sin(i * 1.3) + 0.009 * Math.sin(i * 4.1), y: 1.06 + i * 0.0485, z: ez + 0.095, rz: 0.35 * Math.sin(i * 1.9) }, i % 5 ? 1.0 : 0.7))]),
     ]));
     put('far', f, E.x, ez, merge([box(1.06, 0.36, 0.06, F.iron, { x: ex, y: 3.55, z: ez + 0.03 }), plane(1, 0.3, F.exit, { x: ex, y: 3.55, z: ez + 0.07 })]));
   });

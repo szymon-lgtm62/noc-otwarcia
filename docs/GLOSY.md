@@ -351,6 +351,58 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `gates_seen_exit_magda` | Magda | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
 | `gates_seen_exit_zbyszek` | Zbyszek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
 
+## Kwestie: sala balowa i balon (v0.14)
+Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem albo półgłosem. Wszystkie teksty są [robocze].
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `ballroom_walk_together` | Zbyszek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
+| `ballroom_walk_together_ewa` | Ewa | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
+| `ballroom_walk_together_magda` | Magda | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
+| `ballroom_walk_together_tomek` | Tomek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
+| `ballroom_walk_stay` | Ewa | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_magda` | Magda | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_tomek` | Tomek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_zbyszek` | Zbyszek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_alone_wait` | Tomek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
+| `ballroom_alone_wait_ewa` | Ewa | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
+| `ballroom_alone_wait_magda` | Magda | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
+| `ballroom_alone_wait_zbyszek` | Zbyszek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
+| `ballroom_dolls_what` | Nowak | Co tu się, kurwa, dzieje? | szeptem, z niedowierzaniem |
+| `ballroom_dolls_kids` | Tomek | To są te dzieci z gazety. | bardzo cicho |
+| `ballroom_dolls_kids_ewa` | Ewa | To są te dzieci z gazety. | bardzo cicho |
+| `ballroom_dolls_kids_magda` | Magda | To są te dzieci z gazety. | bardzo cicho |
+| `ballroom_dolls_kids_zbyszek` | Zbyszek | To są te dzieci z gazety. | bardzo cicho |
+| `ballroom_dolls_only` | Zbyszek | To lalki. To tylko lalki. | szeptem, do siebie |
+| `ballroom_dolls_only_ewa` | Ewa | To lalki. To tylko lalki. | szeptem, do siebie |
+| `ballroom_dolls_only_magda` | Magda | To lalki. To tylko lalki. | szeptem, do siebie |
+| `ballroom_dolls_only_tomek` | Tomek | To lalki. To tylko lalki. | szeptem, do siebie |
+| `fire_exit_shoulder` | Nowak (wybór) | Pchnij barkiem | przycisk, bez nagrania |
+| `fire_exit_kick` | Nowak (wybór) | Kopnij | przycisk, bez nagrania |
+| `fire_exit_call` | Nowak (wybór) | Zawołaj kogoś do pomocy | przycisk, bez nagrania |
+| `fire_exit_help` | Nowak | Pomóż mi. | krótko, przez ramię |
+| `fire_exit_welded` | Tomek | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
+| `fire_exit_welded_ewa` | Ewa | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
+| `fire_exit_welded_magda` | Magda | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
+| `fire_exit_welded_zbyszek` | Zbyszek | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
+| `balloon_who` | Nowak | Kto to zrobił? | szeptem, patrzy na balon |
+| `balloon_react` | Tomek | Nikogo tam nie było. Usłyszelibyśmy. | głos się łamie, każdy po swojemu |
+| `balloon_react_ewa` | Ewa | Trzymał go. Widziałam sznurek w ręce. | głos się łamie, każdy po swojemu |
+| `balloon_react_magda` | Magda | Nie. Nie, nie. Wychodzimy stąd. | głos się łamie, każdy po swojemu |
+| `balloon_react_zbyszek` | Zbyszek | Do wyjścia. Nie biegnij. | głos się łamie, każdy po swojemu |
+| `balloon_react_too` | Zbyszek | Do wyjścia. Nie biegnij. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_react_too_ewa` | Ewa | Trzymał go. Widziałam sznurek w ręce. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_react_too_magda` | Magda | Nie. Nie, nie. Wychodzimy stąd. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_react_too_tomek` | Tomek | Nikogo tam nie było. Usłyszelibyśmy. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_noise` | Ewa | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_magda` | Magda | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_tomek` | Tomek | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_zbyszek` | Zbyszek | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
+| `doll_turned_she` | Tomek | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_ewa` | Ewa | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_magda` | Magda | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_zbyszek` | Zbyszek | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

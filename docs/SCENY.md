@@ -287,7 +287,7 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
   - Tomek: „Nikogo tam nie było. Usłyszelibyśmy.”
   - Zbyszek: „Do wyjścia. Nie biegnij.”
   - {BAZA} przez radio: „Co się dzieje? Dwójka mi śnieży.”
-- **Wyjście [propozycja]:** {PIĘTRO} idzie przodem, coraz szybciej, {PIWNICA} za graczem. W progu {PIĘTRO} świeci na księżniczkę: „Ona patrzyła w drugą stronę.” Jej głowa jest teraz zwrócona ku wrotom. Obróciła się poza wzrokiem.
+- **Wyjście [propozycja]:** {PIĘTRO} idzie przodem, coraz szybciej, {PIWNICA} za graczem. W progu {PIĘTRO} świeci na księżniczkę: „Tamta księżniczka… Patrzyła w drugą stronę.” Jej głowa jest teraz zwrócona ku wrotom. Obróciła się poza wzrokiem.
 - **Dalej:** **koniec pierwszej połowy gry.** W holu 3 s ciszy, autozapis, ekran „Ciąg dalszy nastąpi…”: „Zostań w hotelu” (swobodne chodzenie) albo „Menu”.
 
 ---

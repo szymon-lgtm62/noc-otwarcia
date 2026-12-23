@@ -187,7 +187,7 @@ export const PL = {
     ballroom_dolls: { what: 'Co tu się, kurwa, dzieje?', kids: 'To są te dzieci z gazety.', only: 'To lalki. To tylko lalki.' },
     fire_exit: { shoulder: 'Pchnij barkiem', kick: 'Kopnij', call: 'Zawołaj kogoś do pomocy', help: 'Pomóż mi.', welded: 'Zaspawane. Ktoś je zaspawał.' },
     balloon: { who: 'Kto to zrobił?', react: REACT, react_too: REACT, noise: 'Co się dzieje? Dwójka mi śnieży.' }, // everybody in their own way
-    doll_turned: { she: 'Ona patrzyła w drugą stronę.' },
+    doll_turned: { she: 'Tamta księżniczka… Patrzyła w drugą stronę.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
