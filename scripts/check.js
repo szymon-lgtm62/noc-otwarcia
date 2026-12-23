@@ -1964,7 +1964,7 @@ suite('look', async () => {
   }
   {
     const r = await phone.evaluate(() => {
-      const G = window.__game, out = {}, look = (want, yaw, open = false) => { G.setFlag('gates_look', want); G.setFlag('gates', open); G.teleport(31.5, 26, yaw, 0, 1); G.tick(5); return G.gatesLook; };
+      const G = window.__game, out = {}, look = (want, yaw, open = false) => { const doll = want === 'doll' || G.gatesLook === 'doll'; G.setFlag('gates_look', want); G.setFlag('gates', open); if (doll) G.teleport(45.3, 38.4, Math.PI, 0, 1); else G.teleport(31.5, 26, yaw, 0, 1); G.tick(5); return G.gatesLook; };
       out.start = G.gatesLook;
       out.watched = look('torn', 0); // looking at the gates: nothing changes…
       const edge = (want, x, z, yaw) => { G.setFlag('gates_look', want); G.teleport(x, z, yaw, 0, 1); G.tick(3); return G.gatesLook; };
@@ -1977,7 +1977,7 @@ suite('look', async () => {
       const before = G.dolls, inside = G.gatesSeen.inside;
       look('shut', Math.PI, true);
       out.beside = edge('doll', 33, 17, Math.PI / 2); // in the ballroom, the doll that is to leave is right there
-      out.onSpot = edge('doll', 30, 25.5, Math.PI); // standing where it is to appear
+      out.onSpot = edge('doll', 33.3, 32.5, -Math.PI / 2); // standing where it is to appear, with your back to it
       out.doll = look('doll', Math.PI, true);
       out.fewer = inside - G.gatesSeen.inside; out.open = drawn();
       const after = G.dolls, moved = after.filter((d, i) => d.x !== before[i].x || d.z !== before[i].z);
@@ -2000,7 +2000,7 @@ suite('look', async () => {
   {
     const r = await phone.evaluate(async () => {
       const G = window.__game;
-      G.setFlag('gates_look', 'sealed'); G.setFlag('gates', false); G.teleport(31.5, 30, Math.PI, 0, 1); G.tick(6); // shut first: the tile is free again
+      G.setFlag('gates_look', 'sealed'); G.setFlag('gates', false); G.teleport(45.3, 38.4, Math.PI, 0, 1); G.tick(6); // shut first: the tile is free again
       G.teleport(28.5, 21.5, Math.PI, 0, 1); G.tick(0.5);
       const on = G.pos(); if (Math.hypot(on.x - 28.5, on.z - 21.5) > 0.1) return { top: NaN, moved: NaN };
       G.setFlag('gates', true);
@@ -2010,12 +2010,120 @@ suite('look', async () => {
     });
     ok(r.moved < 1.6 && !r.solid && r.top <= T.runSpeed + 0.01, `a leaf opening onto the player only pushes them aside (${r.moved.toFixed(2)} m, at most ${r.top.toFixed(2)} m/s)`);
   }
-  for (const [file, look, gates, z] of [['look-01-sealed', 'sealed', false, 30], ['look-02-torn', 'torn', false, 26], ['look-03-paper', 'paper', false, 24], ['look-04-open', 'shut', true, 30], ['look-05-doll', 'doll', true, 34]]) {
-    await phone.evaluate(([look, gates]) => { const G = window.__game; G.setFlag('gates_look', look); G.setFlag('gates', gates); G.teleport(31.5, 30, Math.PI, 0, 1); G.tick(5); }, [look, gates]);
+  for (const [file, look, gates, z] of [['look-01-sealed', 'sealed', false, 30], ['look-02-torn', 'torn', false, 26], ['look-03-paper', 'paper', false, 24], ['look-04-open', 'shut', true, 30], ['look-05-doll', 'doll', true, 38]]) {
+    await phone.evaluate(([look, gates]) => { const G = window.__game; G.setFlag('gates_look', look); G.setFlag('gates', gates); G.teleport(45.3, 38.4, Math.PI, 0, 1); G.tick(5); }, [look, gates]);
     await shot(phone, file, 31.5, z, 31.5, 20, 0.03);
     if (gates && look === 'shut') { const s = await phone.evaluate(() => window.__game.stats()); ok(s.calls < 60, `the hall with the gates open: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles`); }
   }
   await noErrors(phone);
+});
+// ---------- v0.10: the dolls change only while nobody looks (docs/ETAP-LALKI.md ch. 7) ----------
+suite('dolls, ten minutes', async () => {
+  const p = await open('desk-dolls-long', 844, 390, false);
+  await startGame(p, false);
+  await nightUnderWay(p);
+  // 10 minutes at 60 steps a second: walking and looking around at random in the ballroom, the hall and the base, all cameras on, dolls coming and going.
+  // Every change is checked against the real pictures (three.js frustums, not eyes.js) of the second before it
+  const r = await p.evaluate(async () => {
+    const G = window.__game, out = { heads: 0, back: 0, moves: 0, balloons: 0, boards: 0, seen: [], early: [], most: 0, wrong: 0, fewer: 0 };
+    let seed = 11; const rnd = (a = 0, b = 1) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
+    G.pause(true); G.setFlag('gates', true); G.setFlag('gates_look', 'shut'); G.setFlag('monitor_on', true); for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live');
+    G.teleport(45.3, 38.4, Math.PI, 0, 1); G.tick(6); G.drain();
+    const home = Object.fromEntries(G.dolls.map((d) => [d.id, d])), PLACES = [[31.5, 15], [31.5, 12], [33, 8.5], [30, 9.5], [36, 16], [34.5, 9], [31.5, 3.4], [32.6, 6], [31.5, 24], [35.5, 32.5], [45.3, 38.4]];
+    let before = G.dolls, balloon = false, creak = false, last = -1e6, input = {}, eyes = [], unseen = {}, lastTurn = null;
+    const STEP = 1 / 60;
+    for (let n = 0; n < 36000; n++) {
+      if (n % 1200 === 0) { const [x, z] = PLACES[Math.floor(rnd(0, PLACES.length))]; G.teleport(x, z, rnd(-3.1, 3.1), rnd(-0.3, 0.3), 1); G.setClock(21, 40); }
+      if (n % 40 === 0) input = { moveX: rnd(-1, 1) * (rnd() < 0.5), moveY: rnd(-0.4, 1) * (rnd() < 0.7), lookX: rnd() < 0.4 ? 0 : rnd(-0.07, 0.07), lookY: rnd(-0.004, 0.004) };
+      if (n % 420 === 0) G.hauntNow('head');
+      if (n % 2400 === 1000) G.setFlag('gates_look', G.sceneFlags.gates_look === 'doll' ? 'shut' : 'doll');
+      if (balloon && n % 3000 === 2999) { G.hauntNow('balloon'); balloon = false; }
+      if (G.radio.state === 'signal') G.pickUp(); if (G.radio.ask) G.action('choose1'); if (G.choice) G.choose(0);
+      G.tick(STEP, input);
+      const now = G.dolls, state = G.haunt, changed = [];
+      now.forEach((d, i) => { const b = before[i]; if (d.look.join() !== b.look.join() || d.x !== b.x || d.z !== b.z) changed.push([d.id, [...G.body(b), ...G.body(d)]]); });
+      if (state.balloon && !balloon) { changed.push(['balloon', G.balloonAt]); out.balloons++; }
+      eyes.push(G.eye()); if (eyes.length > 55) eyes.shift();
+      for (const [id, points] of changed) {
+        if (G.inPicture(points)) out.seen.push(id + ' at ' + n);
+        else if (eyes.some((e) => G.inPicture(points, e))) out.early.push(id + ' at ' + n);
+        const d = now.find((o) => o.id === id), b = before.find((o) => o.id === id);
+        if (d && d.x !== b.x) out.moves++; else if (d) out[d.look.join() === home[id].look.join() ? 'back' : 'heads']++;
+      }
+      const turned = now.filter((d) => d.look.join() !== home[d.id].look.join()).length, inHall = now.filter((d) => d.z > 20).length;
+      out.most = Math.max(out.most, turned);
+      if (inHall + G.gatesSeen.inside !== 19 || inHall !== +(G.gatesLook === 'doll')) out.wrong++; // 19 = all but the boy
+      if (state.creaking && !creak) { out.boards++; out.between = Math.min(out.between ?? 1e9, (n - last) / 60); last = n; }
+      before = now; balloon = state.balloon; creak = state.creaking;
+      if (n % 3000 === 0) await new Promise((d) => setTimeout(d));
+    }
+    return out;
+  });
+  ok(!r.seen.length && !r.early.length && r.heads >= 8 && r.back >= 5 && r.moves >= 5 && r.balloons >= 1, `10 minutes of looking around at random: no doll ever changed in the picture of the player or of a camera, nor within a second of it (${r.heads} heads turned, ${r.back} turned back, ${r.moves} dolls came or went, the balloon let go ${r.balloons}×${r.seen.concat(r.early).length ? '; SEEN: ' + r.seen.concat(r.early).slice(0, 5) : ''})`);
+  ok(r.most === 1, `at most one head is turned at a time (${r.most})`);
+  ok(r.wrong === 0, 'one doll in the hall = one fewer in the ballroom, at every step');
+  ok(r.boards <= 4 && (r.between ?? 999) >= T.dolls.boardEvery[0] - 1, `a floorboard creaks at most once every few minutes (${r.boards}×, at least ${Math.round(r.between)} s apart)`);
+  await noErrors(p);
+});
+suite('dolls', async () => {
+  const p = await open('phone-dolls', 844, 390, true);
+  await startGame(p, true);
+  await nightUnderWay(p);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, out = {}, own = () => JSON.stringify([G.dolls, G.haunt.balloon, G.gatesLook]), BASE = [45.3, 38.4, Math.PI, 0, 1], turned = () => G.dolls.filter((d, i) => d.look.join() !== start[i].look.join());
+    G.pause(true); G.setFlag('gates', true); G.setFlag('gates_look', 'shut'); G.teleport(...BASE); G.tick(6); G.drain();
+    const start = G.dolls;
+    // a head: not before its time, then somebody out of view looks at you
+    G.teleport(31.5, 15, 0, 0, 1); G.tick(20); out.calm = turned().length;
+    G.hauntNow('head'); for (let i = 0; i < 100 && !G.haunt.head; i++) G.tick(0.1);
+    const [d] = turned(), me = G.pos();
+    out.head = d && Math.abs(Math.atan2(Math.sin(d.yaw + d.look[0] - Math.atan2(d.x - me.x, d.z - me.z)), Math.cos(d.yaw + d.look[0] - Math.atan2(d.x - me.x, d.z - me.z))));
+    // the boy: nothing while you stand in front of him, or behind him and watch; then you turn to the exit
+    G.teleport(31.5, 9, Math.PI, 0, 1); G.tick(5); out.front = G.haunt.balloon;
+    G.teleport(31.5, 3.2, Math.PI, 0, 1); G.tick(5); out.watched = G.haunt.balloon;
+    G.teleport(31.5, 3.2, 0, 0, 1); G.tick(0.8); out.soon = G.haunt.balloon; G.tick(0.6); out.free = G.haunt.balloon;
+    // in the hall, unseen, with K1 on: noise first, then the doll, and a clip of it on the tape
+    for (const k of ['computer', 'monitor_on']) G.setFlag(k, true); for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live');
+    G.teleport(...BASE); G.tick(1); G.setFlag('gates_look', 'doll'); out.noise = [];
+    for (let i = 0; i < 40; i++) { G.tick(0.1); out.noise.push((G.disturbed('k1') ? 1 : 0) + (G.gatesLook === 'doll' ? 2 : 0)); }
+    out.noise = out.noise.join('').replace(/(.)\1*/g, '$1'); out.clip = G.monitor.tape.map((c) => c.id).join(); out.fewer = G.gatesSeen.inside; out.inHall = G.dolls.filter((o) => o.z > 20).map((o) => o.id).join();
+    // a cassette brings all of it back, also after everything has changed; an old one without it starts as new
+    const saved = G.snapshot(), as = own(); out.kept = !!saved.haunt.head;
+    G.setFlag('gates_look', 'shut'); G.tick(5); G.hauntNow('balloon'); G.hauntNow('head'); G.tick(8); out.other = own() !== as;
+    G.restoreSnapshot(JSON.parse(JSON.stringify(saved))); out.same = own() === as; G.tick(0.5); out.stays = own() === as;
+    const old = JSON.parse(JSON.stringify(saved)); delete old.haunt; G.restoreSnapshot(old); out.old = !G.haunt.head && !G.haunt.balloon && G.gatesLook === 'doll';
+    return out;
+  });
+  ok(r.calm === 0 && r.head < 0.35, `a head turns to the player, and only at its time (${r.calm} in the first 20 s; ${r.head?.toFixed(2)} rad off the player a moment later)`);
+  ok(!r.front && !r.watched && !r.soon && r.free, 'the boy lets go of the balloon only behind you: after you have passed him and looked away for a second');
+  ok(r.noise === '132' + (r.noise.endsWith('0') ? '0' : '') && r.clip === 'hall_doll' && r.fewer === 18 && r.inHall === 'fireman', `one doll moves to the hall between two moments of noise on K1 and is on the tape (${r.noise}, ${r.clip}, ${r.fewer} left)`);
+  ok(r.kept && r.other && r.same && r.stays && r.old, `a cassette keeps the turned head, the free balloon and the doll in the hall (${JSON.stringify([r.kept, r.other, r.same, r.stays, r.old])})`);
+  // the dolls leave the way free: gates → stage → emergency exit and back, on foot, whichever dolls are where
+  const way = await p.evaluate(() => {
+    const G = window.__game, door = G.level.find('E')[0], out = [];
+    for (const look of ['shut', 'doll']) {
+      G.setFlag('gates_look', look); G.teleport(45.3, 38.4, Math.PI, 0, 1); G.tick(6);
+      G.teleport(31.5, 23.5, 0, 0, 1); G.tick(0.2);
+      for (const [x, z] of [[33.5, 5.5], [door.x + 0.5, door.z + 1.5], [31.5, 23.5]]) { const ok = window.__walk({ x, z, f: 1 }, { max: 60 }), q = G.pos(); out.push(ok && Math.hypot(q.x - x, q.z - z) < 0.8); }
+    }
+    return out;
+  });
+  ok(way.length === 6 && way.every(Boolean), `the dolls leave the way free from the gates to the stage, to the emergency exit and back (${way})`);
+  // the board behind you: it stops the moment you turn round; the balloon and its swaying thread; the cost of the ballroom
+  const b = await p.evaluate(() => {
+    const G = window.__game; G.teleport(31.5, 12, 0, 0, 1); G.tick(0.2); G.hauntNow('board'); const on = G.haunt.creaking; G.tick(0.5); const still = G.haunt.creaking;
+    G.teleport(31.5, 12, Math.PI, 0, 1); G.tick(1 / 60); const off = !G.haunt.creaking; G.teleport(31.5, 12, 0, 0, 1); G.hauntNow('board'); G.tick(4);
+    return { on, still, off, ends: !G.haunt.creaking };
+  });
+  ok(b.on && b.still && b.off && b.ends, `the floorboard behind you falls silent the moment you turn round (${JSON.stringify(b)})`);
+  await p.evaluate(() => { const G = window.__game; G.teleport(31.5, 3.2, Math.PI, 0, 1); G.tick(0.3); if (!G.haunt.balloon) G.hauntNow('balloon'); G.teleport(31.5, 3.2, 0, 0, 1); G.tick(2); });
+  await shot(p, 'dolls-01-balloon', 32.3, 3.7, 31.4, 6.5, 0.1);
+  await shot(p, 'dolls-02-hall', 34.5, 34.4, 32.4, 32.5, -0.1);
+  await p.evaluate(() => { const G = window.__game; G.teleport(31.5, 19.5, 0, 0, 1); G.tick(0.1); });
+  await frames(p, 6);
+  const s = await p.evaluate(() => window.__game.stats());
+  ok(s.calls < 70, `the ballroom from the threshold: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles`);
+  await noErrors(p);
 });
 suite('panel, clock, ending', async () => {
   const phone = await open('phone-panel', 844, 390, true);
@@ -2031,7 +2139,7 @@ suite('panel, clock, ending', async () => {
     await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
     const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
     await phone.tap('#debug [data-tab="tools"]');
-    ok(/start: v0\.9 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+    ok(/start: v0\.10 .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
     ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
     ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
   }

@@ -1,4 +1,5 @@
 import { PL } from './content/pl.js';
+import { body } from './eyes.js';
 import { T } from './tuning.js';
 import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
 import { GATE_LOOKS } from './level.js';
@@ -7,7 +8,8 @@ import { logEntries, perf, VERSION } from './log.js';
 import { pending, night } from './clock.js';
 import { forget } from './save.js';
 import { FIELDS, STATES } from './monitor.js';
-import { CLIPS } from './content/cameras.js';
+import * as THREE from 'three';
+import { CAMS, CLIPS } from './content/cameras.js';
 
 // Debug panel (?debug in the URL, triple tap in the top-left corner, or the ` key):
 // FPS (average and worst of the last 10 s), draw calls, GPU memory, floor picker with the map from above (tap = teleport) and
@@ -90,6 +92,11 @@ export function createDebug(game) {
     level.load(f);
     b.textContent = PL.debug.gatesLook(level.gatesLook);
   });
+  // the dolls (haunt.js): each of these happens as in the game, so only once you are not looking
+  button(PL.debug.dollHead, () => game.haunt.now.head());
+  button(PL.debug.dollBalloon, () => game.haunt.now.balloon());
+  button(PL.debug.dollHall, () => { const f = game.scenes.flags, on = f.gates_look !== 'doll'; f.gates = on; f.gates_look = on ? 'doll' : 'shut'; });
+  button(PL.debug.dollBoard, () => game.haunt.now.board());
   // scenes: jump to a scene, answer the open choice, set a flag ("name=value")
   const pick = document.createElement('select');
   pick.innerHTML = SCENES.map((s) => `<option>${s.id}</option>`).join('');
@@ -165,6 +172,7 @@ export function createDebug(game) {
 ` +
       `${PL.debug.floors[p.f]}: ${game.events.zoneOf(p) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
       `scena ${game.scenes.current || '-'}${game.scenes.choice ? ' · wybór: ' + game.scenes.choice.join(' / ') : ''}\n` +
+      `lalki ${JSON.stringify(game.haunt.state)}\n` +
       `flagi ${JSON.stringify(game.scenes.flags)}`;
     acc = 0;
     if (p.f !== lastFloor) showFloor((lastFloor = p.f));
@@ -200,6 +208,17 @@ export function createDebug(game) {
     get fpsCap() { return game.fpsCap; },
     get rendered() { return game.rendered; },
     get dolls() { return game.dolls.list.map((d) => ({ ...d })); },
+    get haunt() { return game.haunt.state; },
+    hauntNow: (what) => game.haunt.now[what](),
+    // Is any of these points really in the picture of the player or of a camera that is on? For the tests only: real frustums, apart from eyes.js
+    inPicture(points, eye = game.camera) {
+      const inside = (c) => { c.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); return points.some((q) => f.containsPoint(q) && level.lineOfSight(c.position, q)); };
+      const cams = FIELDS.filter((k) => game.scenes.flags[k] === 'live' && !game.monitor.disturbed(k)).map((k) => { const c = CAMS[k === 'k2' && game.scenes.flags.k2_attic ? 'k2_attic' : k], o = new THREE.PerspectiveCamera(c.fov, T.monitor.width / T.monitor.height, 0.05, 40); o.position.set(...c.at); o.lookAt(...c.to); return o; });
+      return [eye, ...cams].some(inside);
+    },
+    eye: () => game.camera.clone(),
+    disturbed: (id) => game.monitor.disturbed(id),
+    body, balloonAt: game.dolls.balloonAt,
     turnHead: (id, look) => game.dolls.turnHead(id, look),
     get gatesLook() { return level.gatesLook; },
     get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn

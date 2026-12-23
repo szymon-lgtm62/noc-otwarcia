@@ -78,6 +78,10 @@ export const T = {
     ambience: 0.5,        // wind and sea
     steps: 0.35,
     creakEvery: [12, 35], // seconds between random building creaks (min, max)
+    hush: 0.15,           // in the ballroom: how much of the wind is left
+    crystals: 0.03,       // …and how loud the whisper of the chandelier is
+    clinkEvery: [5, 16],  // seconds between two crystals touching
+    board: 0.5,           // the floorboard behind your back
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
@@ -128,15 +132,34 @@ export const T = {
     back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
     lead: 3,              // rewinding stops this many seconds before a recorded event
   },
-  // The dolls (dolls.js; who, where and how: content/dolls.js)
+  // The dolls (dolls.js; who, where and how: content/dolls.js; what they do while nobody looks: haunt.js)
   dolls: {
+    eyes: { margin: 9, near: 1.2 }, // what counts as seen (eyes.js): this many degrees off the edge of the picture too, and everything this close (m)
+    unseen: 1,            // seconds that nobody (you, a camera) may have seen a doll before it changes
+    headFirst: [40, 80],  // seconds in the ballroom before the first head turns towards you…
+    headEvery: [70, 140], // …and between one that has turned back and the next
+    headStays: [25, 60],  // how long it looks at you (it turns back unseen too)
+    headNear: [2, 9],     // only dolls this far from you (m)
+    headMost: 1.25,       // the most a head may turn off its body (radians)
+    headLeast: 0.45,      // a smaller change would not be noticed
+    headNever: ['angel', 'pirate'], // one counts with the face to the wall, one lies on the table
+    passed: 4,            // the boy lets go of the balloon once you have been behind him, at most this far (m)
+    sway: 0.07,           // how much its thread sways then (radians)
+    noise: 2.5,           // seconds of noise on a camera that would see a doll come or go
+    boardFirst: [60, 120], // seconds in the ballroom before a floorboard creaks behind you…
+    boardEvery: [180, 320], // …and between two creaks
+    boardFar: [2.5, 4.5], // how far behind you (m)
+    boardLasts: 3.2,      // seconds, unless you turn round
     shine: 1.6,             // how strongly buttons and foil catch the light from afar (0 = not at all)
     glint: 0.6,           // and the most they may shine close to it
     shineColor: 0xffe2b8,
     gloss: 26,            // higher = a smaller, sharper glint
-    pale: 3.2,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
+    pale: 2.2,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
     onTape: 1.3,          // and on a recording this much bigger, or it could not be told from the noise
     far: 4,               // from this many metres on the buttons are drawn larger than they are, or they would be lost
+    farMost: 2.5,         // …by at most this much (added to 1)
+    hallSoot: [1.3, 0.85], // the soot under the one in the hall: how wide (1 = as in the ballroom), how black (0–1)
+    balloonGlow: 0.6,     // how well the balloon can be seen in the dark (0 = not at all)
     soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
   // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking

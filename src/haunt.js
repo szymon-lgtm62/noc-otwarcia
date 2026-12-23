@@ -1,0 +1,111 @@
+import { T } from './tuning.js';
+import { DOLLS } from './content/dolls.js';
+import { SPOTS } from './content/scenes.js';
+import { body } from './eyes.js';
+
+// What the dolls do while nobody looks (docs/ETAP-LALKI.md ch. 7). You only ever see that it has happened:
+//   a head turned towards you: one doll at a time, rarely, and later it is back as it was
+//   the boy has let go of his balloon, once you have walked past him
+//   one of them stands in the hall and is missing in the ballroom (flag gates_look: doll); on K1 between two moments of noise
+//   a floorboard creaks behind you and stops the moment you turn round
+// Everything waits until neither the player nor a camera that is on has seen the doll for a second (T.dolls.unseen).
+export function createHaunt({ level, player, dolls, eyes, audio, monitor, flags, zoneOf }) {
+  const D = T.dolls, BALLROOM = level.rooms.find((r) => r.f === 1 && r.id === '0')?.name, boy = dolls.boy;
+  const rnd = ([a, b]) => a + Math.random() * (b - a), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), own = (id) => DOLLS.find((d) => d.id === id).look;
+  let head = null, wait = 0, target = null, tried = 0, passed = false, board = 0, creak = null, inside = null;
+  const hidden = { head: 0, boy: 0, gates: 0 }; // seconds in a row that nobody has seen it
+  // noise = a camera that has it in the picture gets a moment of noise instead of stopping it for good (K2 looks through the open gates right at the boy)
+  function unseen(key, points, dt, noise = false) {
+    const you = eyes.byPlayer(points), cams = you ? [] : eyes.byCameras(points);
+    if (noise) cams.forEach((id) => monitor.disturb(id, D.noise));
+    hidden[key] = you || cams.length ? 0 : hidden[key] + dt;
+    return hidden[key] >= D.unseen;
+  }
+  const fresh = () => { head = null; wait = rnd(D.headFirst); target = null; passed = false; board = rnd(D.boardFirst); for (const k in hidden) hidden[k] = 0; };
+
+  // ---------- a head turned towards the player ----------
+  // the look a doll would need, or null when it is too far, too much for a neck, or so little that nobody would notice
+  function towards(d) {
+    const p = player.state, dx = p.x - d.x, dz = p.z - d.z, far = Math.hypot(dx, dz), turn = wrap(Math.atan2(-dx, -dz) - d.yaw), [t0, , tilt] = own(d.id);
+    if (d.f !== p.f || far < D.headNear[0] || far > D.headNear[1] || Math.abs(turn) > D.headMost || Math.abs(turn - t0) < D.headLeast) return null;
+    return [turn, Math.atan2(p.y + T.eyeHeight - d.y - 1.1, far), tilt];
+  }
+  function heads(dt) {
+    if (head) { // one is turned: after a while it goes back, unseen as well
+      const d = dolls.list.find((o) => o.id === head.id), out = unseen('head', body(d), dt);
+      if ((head.left -= dt) > 0 || !out) return;
+      dolls.turnHead(d.id, own(d.id));
+      head = null; hidden.head = 0; wait = rnd(D.headEvery);
+      return;
+    }
+    if (zoneOf(player.state) !== BALLROOM || (wait -= dt) > 0) return;
+    if (!target || (tried += dt) > 6) { // someone the player is not looking at; a new one when it takes too long
+      const free = dolls.list.filter((d) => !D.headNever.includes(d.id) && zoneOf(d.tile) === BALLROOM && d.z < level.ballroomDoor.z && towards(d) && !eyes.byPlayer(body(d)) && !eyes.byCameras(body(d)).length);
+      target = free[Math.floor(Math.random() * free.length)] || null;
+      tried = 0; hidden.head = 0;
+      if (!target) { wait = 1; return; } // look again in a second
+    }
+    if (!unseen('head', body(target), dt)) return;
+    const look = towards(target);
+    if (look) { dolls.turnHead(target.id, look); head = { id: target.id, look, left: rnd(D.headStays) }; }
+    target = null; hidden.head = 0;
+  }
+
+  // ---------- the balloon ----------
+  function balloon(dt) {
+    if (!boy || dolls.balloonFree) return;
+    const p = player.state, dx = p.x - boy.x, dz = p.z - boy.z; // passed = you have been behind his back, close to him
+    if (p.f === boy.f && Math.hypot(dx, dz) < D.passed && dx * Math.sin(boy.yaw) + dz * Math.cos(boy.yaw) > 0.5) passed = true;
+    if (passed && unseen('boy', [...body(boy), ...dolls.balloonAt], dt, true)) dolls.freeBalloon(true);
+  }
+
+  // ---------- the ballroom: next to no sound, and a board behind your back ----------
+  function boards(dt) {
+    if (creak) { // you turn round: it stops
+      if ((creak.left -= dt) <= 0) creak = null;
+      else if (eyes.byPlayer([creak.at])) { creak.stop(); creak = null; }
+      return;
+    }
+    if (inside && (board -= dt) <= 0) board = step() ? rnd(D.boardEvery) : 2; // no floor behind you: try again soon
+  }
+  function step() {
+    const p = player.state, a = p.yaw + (Math.random() - 0.5) * 0.7, far = rnd(D.boardFar), at = { x: p.x + Math.sin(a) * far, z: p.z + Math.cos(a) * far, f: p.f };
+    if (zoneOf(at) !== BALLROOM || level.isSolid(at.f, Math.floor(at.x), Math.floor(at.z))) return false;
+    at.y = level.levelAt(at.f, Math.floor(at.x), Math.floor(at.z)) + 0.05;
+    creak = { at, left: D.boardLasts, stop: audio.board(at, D.boardLasts) };
+    return true;
+  }
+
+  const api = {
+    get state() { return { head: head && { ...head }, target: target?.id, passed, balloon: dolls.balloonFree, creaking: !!creak, wait: Math.max(0, Math.round(wait)), board: Math.max(0, Math.round(board)) }; },
+    // May the gates not change now (level.js asks each step while the flag gates_look differs)? Never while the player sees them. When a doll comes or
+    // goes, nobody may see its two places either, and for a second; a camera that would see it gets a moment of noise first.
+    gatesWatched(want, look, dt) {
+      const spots = dolls.spots(want, look).flatMap(body);
+      if (eyes.byPlayer([-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d })))) { hidden.gates = 0; return true; }
+      if (!spots.length) return false;
+      if (!unseen('gates', spots, dt, true)) return true;
+      hidden.gates = 0;
+      if (want === 'doll' && flags.k1 === 'live') monitor.record('hall_doll');
+      return false;
+    },
+    update(dt) {
+      const now = zoneOf(player.state) === BALLROOM;
+      if (now !== inside) audio.ballroom((inside = now), dolls.chandelier);
+      heads(dt); balloon(dt); boards(dt);
+    },
+    // at the next chance, without waiting for its time (debug panel, tests); still only when nobody looks
+    now: { head() { if (head) head.left = 0; wait = 0; }, balloon() { if (dolls.balloonFree) { dolls.freeBalloon(false); passed = false; } else passed = true; }, board() { if (!creak) step(); } },
+    save: () => ({ head: head && { ...head }, wait, passed, balloon: dolls.balloonFree, board }),
+    load(d) {
+      if (head) dolls.turnHead(head.id, own(head.id));
+      creak?.stop(); creak = null; inside = null;
+      fresh();
+      if (d) ({ wait, passed, board } = { wait, passed, board, ...d });
+      dolls.freeBalloon(!!d?.balloon);
+      if (d?.head && DOLLS.some((o) => o.id === d.head.id)) { head = { ...d.head }; dolls.turnHead(head.id, head.look); }
+    },
+  };
+  fresh();
+  return api;
+}

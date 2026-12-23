@@ -123,7 +123,7 @@ export function make(d, F) {
     button(at, normal, size, cell) {
       const g = new THREE.SphereGeometry(size, 9, 3, 0, TAU, 0, Math.PI / 2), p = g.attributes.position, uv = g.attributes.uv, C = F[cell];
       for (let i = 0; i < p.count; i++) uv.setXY(i, lerp(C.u0, C.u1, 0.5 + (p.getX(i) / size) * 0.48), lerp(C.v0, C.v1, 0.5 + (p.getZ(i) / size) * 0.48));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)).setAttribute('sewn', new THREE.Float32BufferAttribute(new Float32Array(p.count).fill(++sewn), 1));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(p.count * 3).fill(1), 3)).setAttribute('sewn', new THREE.Float32BufferAttribute(new Float32Array(p.count).fill(cell === 'foil' ? 0 : ++sewn), 1));
       for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * 0.42); // flat, but it catches the light like a dome
       return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), vec(normal).clone().normalize())).translate(...vec(at).toArray());
     },
@@ -131,7 +131,7 @@ export function make(d, F) {
 
   // ---------- the doll itself ----------
   arms.forEach(([a, b, c], i) => {
-    const f = c.clone().sub(b).normalize(), w = d.reach === i ? f : f.clone().add(V(0, -0.25, 0)).normalize(), side = V(i ? 1 : -1, 0.3, -0.6);
+    const f = c.clone().sub(b).normalize(), w = f.clone().add(V(0, -0.25, 0)).normalize(), side = V(i ? 1 : -1, 0.3, -0.6);
     body.push(tube([[b, 0.026], [mid(b, c), 0.03], [c, 0.018], [c.clone().addScaledVector(w, S.hand * 0.45), 0.032, 0.019], [c.clone().addScaledVector(w, S.hand), 0.021, 0.013]], F.limb, '#a8a6a0', { lump: 0.08, shade: [1, 1, 0.5, 0.9, 0.6] }));
     body.push(tube([[c.clone().addScaledVector(w, S.hand * 0.3), 0.011], [c.clone().addScaledVector(w, S.hand * 0.62).addScaledVector(side, 0.034), 0.009]], F.limb, '#8c8a84', { n: 5 }));
   });
@@ -202,10 +202,10 @@ export const COSTUMES = {
   },
   fireman(k) {
     const { F } = k;
-    k.torso('coatFire', '#e6e2d8', { fat: 1.12 }); k.skirt('coatFire', '#d8d2c6', { len: 0.16, wide: 0.175, ragged: 0.045 }); k.sleeves('coatFire', '#e6e2d8', { to: 0.85, fat: 1.12 }); k.trousers('cloth', '#4c4844'); k.shoes('shoe', '#c8c8c8');
+    k.torso('coatFire', '#e6e2d8', { fat: 1.03 }); k.skirt('coatFire', '#d8d2c6', { len: 0.19, wide: 0.16, ragged: 0.05 }); k.sleeves('coatFire', '#e6e2d8', { to: 0.85, fat: 1.12 }); k.trousers('cloth', '#4c4844'); k.shoes('shoe', '#c8c8c8');
     const red = '#4e2a22';
     k.hood('card', red, { y0: 0.2, open: 0, over: 0.03, ragged: 0, lump: 0.03, rows: 3, n: 12 });
-    k.hat([[0.226, 0.16, 0, 0.034, 0.168], [0.242, 0.146, 0, 0.008, 0.138], [0.264, 0.12, 0, 0, 0.11]], 'card', red, { caps: [0, 0], wave: 0.012, lump: 0.1, shade: [0.3, 0.9] });
+    k.hat([[0.226, 0.158, 0, 0.012, 0.155], [0.242, 0.146, 0, 0.012, 0.14], [0.264, 0.12, 0, 0.004, 0.11]], 'card', red, { caps: [0, 0], wave: 0.012, lump: 0.1, shade: [0.3, 0.9] });
     k.wear(strip([[[0, 0.25, -0.145], 0.012], [[0, 0.35, -0.09], 0.02], [[0, 0.375, 0], 0.024], [[0, 0.345, 0.09], 0.02], [[0, 0.24, 0.15], 0.012]], [1, 0, 0], F.char, '#8a7a5a'));
     k.hood('cloth', '#48423c', { y0: 0.0, y1: 0.21, open: 0.24, over: 0.022, ragged: 0.03 }); // the flap over the neck
     const h = k.arms[1][2].clone().add(V(-0.01, -0.07, 0)); // a toy bucket, empty
@@ -214,17 +214,17 @@ export const COSTUMES = {
   witch(k) {
     k.torso('bag', '#e0e0e8', { fat: 1.05 }); k.skirt('bag', '#e0e0e8', { len: 0.38, wide: 0.23, ragged: 0.07 }); k.sleeves('bag', '#e0e0e8', { to: 0.8, fat: 1.25, ragged: 0.035 }); k.shoes();
     hair(k, HAIR.grey, { y0: -0.08, open: 0.17, ragged: 0.06 });
-    k.hat([[0.214, 0.178, 0, 0, 0.166], [0.232, 0.142, 0, 0, 0.13], [0.3, 0.1, 0.005, 0.02], [0.36, 0.06, 0.03, 0.06], [0.36, 0.035, 0.07, 0.11], [0.3, 0.012, 0.1, 0.15]], 'felt', '#2e2b30', { caps: [0, 1], wave: 0.035, lump: 0.06, shade: [0.35, 0.8, 1, 1, 0.8] });
+    k.hat([[0.214, 0.178, 0, 0, 0.166], [0.232, 0.142, 0, 0, 0.13], [0.3, 0.1, 0.005, 0.02], [0.4, 0.058, 0.02, 0.05], [0.44, 0.034, 0.06, 0.1], [0.4, 0.012, 0.1, 0.15]], 'felt', '#2e2b30', { caps: [0, 1], wave: 0.035, lump: 0.06, shade: [0.35, 0.8, 1, 1, 0.8] });
   },
   cowboy(k) {
     k.torso('plaid', '#ffffff'); k.sleeves('plaid', '#ffffff', { to: 0.9 }); k.trousers('cloth', '#4c5464'); k.shoes('shoe', '#c0a080');
     k.skirt('felt', '#6a5038', { len: -0.02, wide: 0.135, from: 0.88, ragged: 0.03 }); // waistcoat
     k.add(tube([[k.along(0.86), 0.1, 0.09], [k.along(0.99), 0.055, 0.055]], k.F.cloth, '#7a3428', { caps: [0, 0], n: 8, lump: 0.2 }));
     hair(k, HAIR.fair, { y0: 0.09 });
-    k.hat([[0.226, 0.17, 0.01, 0.022, 0.16], [0.238, 0.15, 0, 0.004, 0.138], [0.25, 0.131, 0, 0, 0.12], [0.292, 0.112, 0, 0.012, 0.1], [0.3, 0.075, 0.03, 0.03, 0.055]], 'felt', '#54432f', { caps: [0, 1], wave: 0.015, lump: 0.1, shade: [0.12, 0.6, 0.6, 1, 0.6] });
+    k.hat([[0.226, 0.17, 0, 0.008, 0.155], [0.238, 0.15, 0, 0.008, 0.14], [0.25, 0.131, 0, 0, 0.12], [0.292, 0.112, 0, 0.012, 0.1], [0.3, 0.075, 0.03, 0.03, 0.055]], 'felt', '#54432f', { caps: [0, 1], wave: 0.015, lump: 0.1, shade: [0.12, 0.6, 0.6, 1, 0.6] });
   },
   ladybird(k) {
-    k.torso('knit', '#3c3836'); k.sleeves('knit', '#3c3836', { to: 0.95 }); k.trousers('knit', '#3c3836', { to: 0.9 }); k.shoes(); k.skirt('crepe', '#4a4244', { len: 0.1, wide: 0.17, ragged: 0.05 });
+    k.torso('knit', '#3c3836'); k.sleeves('knit', '#3c3836', { to: 0.95 }); k.trousers('knit', '#3c3836', { to: 0.9 }); k.shoes(); k.skirt('knit', '#2c2826', { len: 0.17, wide: 0.17, ragged: 0.06 });
     for (const s of [1, -1]) { // the shell: two halves of cardboard on strings
       const P = []; for (let i = 0; i <= 6; i++) { const v = i / 6, w = Math.sin(Math.PI * (0.08 + v * 0.84)), row = []; for (let j = 0; j <= 4; j++) { const u = j / 4; row.push(k.along(1.02 - v * 1.2).add(k.turned(s * (0.012 + u * 0.19 * w), 0, 0.095 + 0.09 * w * (1 - u * u) - 0.05 * u))); } P.push(row); }
       k.add(net(P, k.F.dots, '#ffffff', { shade: (i, j) => (s < 0 && i > 2 ? [1, 1, 1, 0.45, 0.2, 0.1, 0.07][i] : j === 4 ? 0.5 : 1) }));
@@ -267,8 +267,8 @@ export const COSTUMES = {
     const { F } = k, fur = '#4c4a4c';
     k.torso('felt', fur, { fat: 1.05 }); k.sleeves('felt', fur, { to: 0.95 }); k.trousers('felt', fur, { to: 0.95 }); k.shoes();
     k.hood('felt', fur, { y0: 0.0, open: 0.16, over: 0.014, ragged: 0 });
-    for (const [s, h, b] of [[1, 0.1, 1], [-1, 0.045, 0.12]]) k.wear(net([[[0.03, 0.29], [0.1, 0.255]], [[0.05, 0.29 + h * 0.6], [0.1, 0.27 + h * 0.5]], [[0.08, 0.29 + h], [0.086, 0.288 + h]]].map((q) => [q[0], q[1]].map(([x, y]) => V(s * x, y, -0.02))), F.felt, fur, { shade: (i) => (i ? b : 1) }));
-    for (const s of [1, -1]) for (const a of [-0.012, 0.012]) k.wear(k.string([[s * 0.035, 0.115, faceZ(0.035, 0.115) - 0.004], [s * 0.1, 0.112 + a, faceZ(0.09, 0.115) - 0.006]], 0.0016, '#403a34'));
+    for (const [s, h, b] of [[1, 0.09, 0.8], [-1, 0.012, 0.08]]) k.wear(net([[[0.03, 0.29], [0.1, 0.255]], [[0.05, 0.29 + h * 0.6], [0.1, 0.27 + h * 0.5]], [[0.08, 0.29 + h], [0.086, 0.288 + h]]].map((q) => [q[0], q[1]].map(([x, y]) => V(s * x, y, -0.02))), F.felt, fur, { shade: (i) => (i ? b : 1) }));
+    for (const a of [-0.012, 0.012]) for (const s of [1]) k.wear(k.string([[s * 0.035, 0.115, faceZ(0.035, 0.115) - 0.004], [s * 0.1, 0.112 + a, faceZ(0.09, 0.115) - 0.006]], 0.0016, '#403a34'));
     tail(k, [k.hip.clone().add(V(0, -0.06, 0.08)), k.hip.clone().add(V(-0.15, -0.09, 0.14)), k.hip.clone().add(V(-0.3, -0.1, 0.05)), k.hip.clone().add(V(-0.36, -0.1, -0.1))], 0.026, fur, 'felt');
   },
   princess(k) {
@@ -284,9 +284,9 @@ export const COSTUMES = {
     k.hood('felt', '#a4a4a8', { y0: 0.215, y1: 0.315, open: 0.02, over: 0.02, ragged: 0, rows: 3, lump: 0.03 });
   },
   pirate(k) {
-    k.torso('sailor', '#ffffff'); k.sleeves('sailor', '#ffffff', { to: 0.8 }); k.trousers('cloth', '#4a3c34', { to: 0.5 }); k.shoes(); k.add(tube([[k.along(0.02), 0.13, 0.108], [k.along(0.14), 0.127, 0.106]], k.F.cloth, '#7a3428', { n: 10, caps: [0, 0], lump: 0.12 }));
+    k.torso('sailor', '#b0aca4'); k.sleeves('sailor', '#b0aca4', { to: 0.8 }); k.trousers('cloth', '#4a3c34', { to: 0.5 }); k.shoes(); k.add(tube([[k.along(0.02), 0.13, 0.108], [k.along(0.14), 0.127, 0.106]], k.F.cloth, '#7a3428', { n: 10, caps: [0, 0], lump: 0.12 }));
     hair(k, HAIR.dark, { y0: 0.02 });
-    k.hood('cloth', '#7a3428', { y0: 0.21, open: 0, over: 0.022, ragged: 0.025, rows: 3 });
+    k.hood('cloth', '#562c26', { y0: 0.21, open: 0, over: 0.022, ragged: 0.025, rows: 3 });
     const s = -k.d.face.gap; k.wear(tube([[[s, 0.178, faceZ(s, 0.178) - 0.008], 0.03, 0.034], [[s, 0.178, faceZ(s, 0.178) - 0.014], 0.026, 0.03]], k.F.felt, '#282422', { n: 8 }), k.string([[0.1, 0.225, -0.066], [0.03, 0.212, -0.112], [s, 0.196, faceZ(s, 0.196) - 0.008], [-0.112, 0.16, -0.06]], 0.0045, '#282422'));
   },
   devil(k) {
@@ -296,7 +296,7 @@ export const COSTUMES = {
     tail(k, [k.hip.clone().add(V(0.05, -0.02, 0.1)), k.hip.clone().add(V(0.2, -0.05, 0.2)), k.hip.clone().add(V(0.24, -0.3, 0.2)), k.hip.clone().add(V(0.3, -0.47, 0.12))], 0.014, red);
   },
   bee(k) {
-    k.torso('bee', '#ffffff', { fat: 1.12 }); k.sleeves('knit', '#3a3632', { to: 0.95 }); k.trousers('knit', '#3a3632', { to: 0.9 }); k.shoes(); k.skirt('bee', '#ffffff', { len: 0.12, wide: 0.16 });
+    k.torso('bee', '#b4ac9c', { fat: 1.12 }); k.sleeves('knit', '#3a3632', { to: 0.95 }); k.trousers('knit', '#3a3632', { to: 0.9 }); k.shoes(); k.skirt('bee', '#8c8478', { len: 0.12, wide: 0.16 });
     for (const s of [1, -1]) { const p = (x, y, z) => k.along(0.75).add(k.turned(s * x, y, z)); k.add(k.string([p(0.02, 0, 0.1), p(0.16, 0.13, 0.17), p(0.3, 0.12, 0.2), p(0.29, -0.02, 0.19), p(0.14, -0.07, 0.15), p(0.02, 0, 0.1)], 0.005, '#8c8474')); } // wings: the film has melted, the wire is left
     k.hood('knit', '#3a3632', { y0: 0.0, open: 0.16, over: 0.014, ragged: 0 });
     k.wear(k.string([[0.04, 0.31, -0.02], [0.06, 0.4, -0.04], [0.04, 0.45, -0.1]], 0.004, '#8c8474'), k.string([[-0.04, 0.31, -0.02], [-0.08, 0.36, -0.03], [-0.15, 0.33, -0.05], [-0.17, 0.27, -0.06]], 0.004, '#8c8474'));
@@ -315,16 +315,16 @@ export const COSTUMES = {
   },
   rider(k) {
     k.torso('cloth', '#38343a'); k.sleeves('cloth', '#38343a', { to: 0.9 }); k.trousers('cloth', '#38343a'); k.shoes(); hair(k, HAIR.dark, { y0: 0.05 });
-    k.wear(tube([[[0, 0.145, 0.003], 0.127, 0.114], [[0, 0.178, 0.003], 0.13, 0.117], [[0, 0.21, 0.003], 0.127, 0.114]], k.F.cloth, '#2a262a', { n: 14, caps: [0, 0], lump: 0.02 })); // the mask, with the buttons sewn on over it
+    k.wear(tube([[[0, 0.145, 0.003], 0.127, 0.114], [[0, 0.178, 0.003], 0.13, 0.117], [[0, 0.21, 0.003], 0.127, 0.114]], k.F.cloth, '#5a3034', { n: 14, caps: [0, 0], lump: 0.02 })); // the mask, with the buttons sewn on over it
     [1, -1].forEach((s) => k.wear(k.button([s * 0.05, 0.178, faceZ(0.05, 0.178) - 0.0085], [s * 0.25, 0.05, -0.9], 0.0195, 'button')));
-    k.hat([[0.222, 0.18, 0, 0.012, 0.17], [0.24, 0.134, 0, 0, 0.123], [0.285, 0.12, 0, 0.01, 0.108], [0.295, 0.08, 0.02, 0.02]], 'felt', '#3c383c', { caps: [0, 1], wave: 0.05, shade: [0.4, 0.8, 1, 1] });
+    k.hat([[0.232, 0.175, 0, 0.006, 0.158], [0.246, 0.134, 0, 0.006, 0.127], [0.285, 0.12, 0, 0.01, 0.108], [0.295, 0.08, 0.02, 0.02]], 'felt', '#3c383c', { caps: [0, 1], wave: 0.02, shade: [0.4, 0.8, 1, 1] });
     const P = []; for (let i = 0; i <= 6; i++) { const v = i / 6, row = []; for (let j = 0; j <= 8; j++) { const u = j / 4 - 1, a = u * lerp(1.5, 1.05, v), w = lerp(0.135, 0.33, v); row.push(k.along(0.93).add(k.turned(Math.sin(a) * w, -v * 0.72 + (i === 6 ? (j % 2) * 0.1 * k.r() : 0), 0.03 + Math.cos(a) * w * 0.8 + (v > 0.2 ? 0.05 : 0)))); } P.push(row); }
     k.add(net(P, k.F.cloth, '#5c2830', { shade: (i) => [0.6, 1, 1, 0.8, 0.6, 0.35, 0.1][i] }));
   },
   sweep(k) {
     k.torso('coatBlack', '#ffffff'); k.skirt('coatBlack', '#ffffff', { len: 0.1, wide: 0.16 }); k.sleeves('coatBlack', '#ffffff', { to: 0.85 }); k.trousers('cloth', '#2c2826'); k.shoes(); hair(k, HAIR.red, { y0: 0.07 });
-    k.hat([[0.205, 0.165, 0, 0, 0.155], [0.232, 0.136, 0, 0, 0.125], [0.28, 0.12, -0.01, 0, 0.113], [0.325, 0.112, -0.03, 0.02, 0.1]], 'felt', '#3c3834', { caps: [0, 1], wave: 0.05, lump: 0.08, shade: [0.35, 0.7, 1, 0.8] });
-    const c = k.along(0.6); for (const q of [0, 0.014]) k.add(k.string(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * TAU; return c.clone().add(k.turned(0.02 + Math.cos(a) * 0.16, Math.sin(a) * 0.2 + q, 0.02 + Math.cos(a + 0.6) * 0.135)); }), 0.006, '#6c6258')); // a coil of wire over the shoulder
+    k.hat([[0.222, 0.16, 0, 0.004, 0.146], [0.238, 0.136, 0, 0.004, 0.127], [0.28, 0.12, -0.01, 0, 0.113], [0.325, 0.112, -0.03, 0.02, 0.1]], 'felt', '#3c3834', { caps: [0, 1], wave: 0.015, lump: 0.08, shade: [0.35, 0.7, 1, 0.8] });
+    const c = k.along(0.45); for (const q of [0, 0.014]) k.add(k.string(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * TAU; return c.clone().add(k.turned(0.02 + Math.cos(a) * 0.16, Math.sin(a) * 0.15 + q, 0.02 + Math.cos(a + 0.6) * 0.135)); }), 0.006, '#6c6258')); // a coil of wire over the shoulder
   },
   policeman(k) {
     k.torso('uniform', '#ffffff', { fat: 1.06 }); k.skirt('uniform', '#c0c0c0', { len: 0.1, wide: 0.16 }); k.sleeves('cloth', '#343c4e', { to: 0.85, fat: 1.08 }); k.trousers('cloth', '#343c4e'); k.shoes(); hair(k, HAIR.fair, { y0: 0.08 });

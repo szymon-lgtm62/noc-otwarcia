@@ -2,6 +2,24 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.10 cz. 1: wygląd lalek)
+
+**Chłopiec z balonem to rycerz** [propozycja]. Dlaczego: folia odbija światło już z progu, a jej szarość nie konkuruje z czerwienią balonu. Strażak jest mocniejszy przy drzwiach, których nie dało się otworzyć. Jak cofnąć: litery na mapie parteru i `src/content/dolls.js`.
+
+**Do holu wychodzi strażak** [propozycja], ta sama lalka, która w sali stoi najbliżej wrót. Zostaje po nim plama sadzy. Jak cofnąć: `LEAVES` w `src/dolls.js`.
+
+**Lalki przestawione na mapie parteru** pod nowe pozy: kółko z luką od strony wejścia, dwa rzędy przy stole, oś wrota–scena pusta. Puste krzesło bez zmian.
+
+**Ręce w kółku prawie się stykają, ale nie do końca** [propozycja]. Dlaczego: przerwa niepokoi bardziej niż uścisk i nic się nie przenika. Jak cofnąć: `hands` w `src/content/dolls.js`.
+
+**Lalka na kamerze: plama sadzy pod nogami, jaśniejsze płótno, na nagraniu o 30% większa; kolory K1 wyblakłe.** Dlaczego: ginęła w szachownicy, a nie wolno jej podświetlać. Jak cofnąć: `pale` i `onTape` w `T.dolls`, `fade` w `T.monitor` (`src/tuning.js`).
+
+**Guziki z daleka są rysowane trochę większe.** Dlaczego: inaczej z 5 m nie byłoby błysku, który ma być widać przed resztą. Jak cofnąć: `far` w `T.dolls`.
+
+**Na talerzach zwęglone resztki zamiast tortu, część pusta.** Dlaczego: poprzednie wyglądały jak jajko sadzone. Jak cofnąć: `src/props.js`.
+
+**Wszystkie lalki w sali to jedna siatka z dwiema kośćmi na lalkę.** Dlaczego: każda głowa obraca się osobno, a rysowanie kosztuje tyle co jedna lalka. Jak cofnąć: nie ma potrzeby.
+
 ## 22.12.2026 (v0.9 cz. 3: sprawdzenie i scalenie)
 
 **Scalenie i wdrożenie v0.9 bez wcześniejszego testu na telefonie** (zgoda Szymona). Jak cofnąć: `git revert -m 1` na scaleniu v0.9, strona wraca do v0.8.

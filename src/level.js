@@ -399,7 +399,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
     },
     // watching() is asked only when there is something to change
     update(dt, want = 'sealed', watching) {
-      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look)) api.set(want);
+      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look, dt)) api.set(want);
       api.show();
       // every few seconds the knob turns as if somebody inside tried it
       t = look === 'knob' && gates.angle === 0 ? (t + dt) % T.gateKnob.every : 0;

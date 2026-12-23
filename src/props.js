@@ -288,7 +288,7 @@ export function buildProps(map, F, part) {
 }
 
 // Which way a seat faces: the long table next to it, otherwise the stage (north). Yaw 0 = north.
-export function seatYaw(map, f, x, z) {
+function seatYaw(map, f, x, z) {
   const table = (dx, dz) => 'lx'.includes(map.at(f, x + dx, z + dz));
   return table(1, 0) ? -Math.PI / 2 : table(-1, 0) ? Math.PI / 2 : table(0, 1) ? Math.PI : 0;
 }

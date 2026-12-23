@@ -30,7 +30,7 @@ Wszystkie siedem było dostępnych.
 
 ## 3. Budowa
 
-- **Wzrost** 1,12–1,32 m. Głowa 32 cm (ok. ¼ wzrostu), podłużna jak worek związany przy szyi, zawsze przekrzywiona. Ręce sięgają prawie do kolan. Stawy przewiązane, więc kończyny są w nich cieńsze.
+- **Wzrost** 1,12–1,32 m. Głowa ok. 29 cm (niecała ¼ wzrostu; większa robiła z lalki zabawkę), podłużna jak worek związany przy szyi, zawsze przekrzywiona. Ręce sięgają prawie do kolan. Stawy przewiązane, więc kończyny są w nich cieńsze.
 - **Płótno:** brudne, z szwem przez środek twarzy, zaciekami sadzy pod guzikami i plamami.
 - **Oczy:** guziki z czterema dziurkami i nitką. Bywa jeden inny, większy, zwisający na nitce albo sam krzyżyk po urwanym.
 - **Sadza** gęstnieje ku ziemi, dolny brzeg każdego stroju jest postrzępiony i czarny.
@@ -102,3 +102,34 @@ Za każdym razem 35 ponumerowanych zrzutów 844 × 390 (20 lalek z 2 m, sala z p
 | Łyse „jajka” pod kapturami | każdy kaptur i włosy zachodzą na czoło |
 | Kąciki ust w górę na 4 twarzach | końce ust zawsze lekko w dół |
 | Czerwony krzyż jak rana, czerwone znaki na skrzynce | krzyż brunatny i mniejszy, skrzynka bez czerwieni |
+
+### Runda 2
+
+Najmocniejsze według oceny: korytarz na K3, sala z progu, krąg z pustym środkiem, twarz wróżki, kucharz.
+
+| Co usłyszeliśmy | Co zmienione |
+|---|---|
+| Duża głowa, krótkie ciało i „kluski” zamiast rąk są słodkie | głowa o 12% mniejsza, kończyny dłuższe i chudsze, wąskie dłonie z osobnym kciukiem |
+| Czapki śmieszne (grzybki, wiadra, bita śmietana) | niższe, oklapłe, nadpalone z jednej strony; stożek wróżki bez czubka; czepek z gładkiego filcu |
+| Pozy „machanie, marsz, ręce na bokach” | rycerz i strażak stoją bez kroku, ręce opuszczone, astronauta zasłania usta |
+| Stroje za czyste, mało śladów pożaru | przypalone dziury z brązowym brzegiem na wszystkich materiałach |
+| K1 pstrokata, postać w niej ginie | kamera kolorowa ma wyblakłe kolory (`fade` w `T.monitor`), jaśniejsze płótno lalki |
+| Skrzydło jak kartka papieru | osobne pióra z tektury, drugie skrzydło spalone |
+| Złota krawędź sceny kradnie wzrok, plamy na ścianach jak duszki | przyciemnione |
+| Strażak dalej jak figurka | podnosi głowę i patrzy na gracza, kask odsunięty z oczu |
+
+### Runda 3
+
+Ocena: niepokój 7/10. Bez uśmiechów, krwi i ran. Najmocniejsze: luka w kręgu, sala z progu, pielęgniarka, korytarz na K3.
+
+| Co usłyszeliśmy | Co zmienione |
+|---|---|
+| Pozy jak taniec i „cześć” (księżniczka, kucharz, krąg) | jedna ręka opuszczona, dłonie kręgu wyraźnie sięgają do sąsiadów |
+| Kapelusze zjeżdżają na oczy (jeździec, kominiarz, wiedźma, kowboj, kucharz) | ronda poziome i wyżej, oczy zawsze odsłonięte |
+| Kot słodki | urwane ucho, wąsy tylko z jednej strony, ręka oparta o podłogę |
+| Biedronka jak w pieluszce, pszczoła i pirat za czyste | dłuższa postrzępiona tunika, kolory brudniejsze |
+| Drut kominiarza jak kabel od słuchawek | niżej, na piersi |
+| Balon za czysty z bliska | ciemniejszy, o jedną piątą mniej widoczny w mroku |
+| K1: lalki trzeba szukać. K4 i noktowizja prześwietlone | lalka w holu stoi na środku dywanu (32,4; 32,5), na jednolitym tle, twarzą do kamery; płótno o trzecią część ciemniejsze niż w rundzie 2 |
+
+Plansza wszystkich lalek: `docs/raport-zrzuty/9-lalki-20.jpg`.
