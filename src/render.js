@@ -9,7 +9,7 @@ const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = `
 uniform sampler2D tScene;
 uniform vec2 res;
-uniform float time, strength, disturbance, nv, gamma, vignette, fade;
+uniform float time, strength, disturbance, nv, gamma, vignette, fade, black;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -29,6 +29,7 @@ void main() {
   c = mix(c, vec3(l), fade);
   c = mix(c, vec3(0.35, 1.0, 0.4) * min(l * 1.6, 1.0), nv); // night vision: green, amplified
   c = pow(c, vec3(1.0 / gamma));                         // player's brightness calibration
+  c *= 1.0 - black;                                      // the picture goes into the dark and comes out of it
   float n = hash(gl_FragCoord.xy + fract(time * 7.13) * 91.7) - 0.5;
   c += n * (0.03 + 0.06 * strength + 0.18 * d + 0.1 * nv);
   c += band * (0.03 + 0.1 * d);
@@ -53,7 +54,7 @@ export function createRenderer(camera) {
   target.texture.colorSpace = THREE.SRGBColorSpace; // 8-bit sRGB storage: no banding in the dark
   const tape = (from, w = 1, h = 1) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false, uniforms: {
     tScene: { value: from.texture }, res: { value: new THREE.Vector2(w, h) }, time: { value: 0 },
-    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, vignette: { value: 1.2 }, fade: { value: 0 },
+    strength: { value: T.vhs.base }, disturbance: { value: 0 }, nv: { value: 0 }, gamma: { value: T.vhs.brightness }, vignette: { value: 1.2 }, fade: { value: 0 }, black: { value: 0 },
   } });
   const screen = tape(target), uniforms = screen.uniforms;
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), screen);

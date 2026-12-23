@@ -18,6 +18,10 @@ import { createSights } from './sights.js';
 import { createObjectives } from './objectives.js';
 import { createComputer } from './computer.js';
 import { createOffice } from './office.js';
+import { createStreet } from './street.js';
+import { ROAD, at as onRoad } from './streetmaker.js';
+import { PEOPLE } from './content/people.js';
+import { SCENES } from './content/scenes.js';
 import { createCrew } from './crew.js';
 import { createMonitor } from './monitor.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
@@ -67,34 +71,39 @@ const events = createEvents({
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
 });
 sights = createSights({ level, camera, events, audio, hud });
-const objectives = createObjectives({ camera, level, player, audio, hud, sights, events, flags: () => scenes.flags });
+// The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
+const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };
+const street = createStreet({ camera, renderer, audio, player, warm, flags: () => scenes.flags, talk: () => radio.current, dark: (v) => { curtain.want = v; }, checkpoint: () => autosave() }); // …and its second place (street.js)
+const objectives = createObjectives({ camera, level, player, audio, hud, sights, events, flags: () => scenes.flags, street });
 const crew = createCrew({ scene, level, player, audio, flags: () => scenes.flags });
 const office = createOffice({ camera, renderer, audio, warm }); // the prologue: a place of its own (office.js)
 Object.assign(office.labels, PL.office.touch);
 const freeHands = () => { input.reset(); try { document.exitPointerLock?.(); } catch {} }; // in front of a screen: the mouse is free for the buttons
 const computer = createComputer({ office, audio, flags: () => scenes.flags, onSit: freeHands });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, computer, checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, computer, toOffice, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
 const fresh = { ...hotel, office: {}, scenes: { ...hotel.scenes, current: 'office_fire' } }; // a new tape, or one with nothing usable on it: the prologue
+const skipped = { ...hotel, scenes: { ...hotel.scenes, flags: { ...hotel.scenes.flags, entry: 'A', hurt: 'magda' } } }; // without the prologue: Ewa, Magda and Tomek have come over the gate
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save(), office: office.save() };
+  return { player: street.on ? hotel.player : player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save(), office: office.save(), street: street.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
   level.load(scenes.flags, d.haunt?.gates); // before anyone is put on the map: a door tile can only be stood on when it is open
   dolls.update();
-  player.load(d.player);
+  if (street.on && !d.street) street.leave(); // the player is back on the map of the hotel
+  if (!d.street) player.load(d.player);
   night.load(d.clock);
   sights.load(d.sights);
   for (const id in sights.done) scenes.flags['saw_' + id] = true;
@@ -105,17 +114,32 @@ function restore(d) {
   monitor.load(d.monitor);
   haunt.load(d.haunt);
   office.load(d.office); // last: it takes the camera over. Not on the cassette (all from before v0.11) = in the hotel
+  street.load(d.street);
+  curtain.set(0);
   vhs.disturbance.value = 0.6; // the tape settles
 }
 // Into the office at one of its scenes (debug panel), and out of it to the hotel: at the end of the prologue, or a jump. What the scenes
 // of the office have set (flags) goes along; the night starts at its beginning
 function toOffice(id, dark = { office_fire: 0, office_phone: 0.75 }[id] ?? 1) { clearClock(); safeRestore({ ...fresh, office: { dark }, scenes: { ...hotel.scenes, current: id } }); showHint(); }
+// Out of the office onto the street: out of the dark (the same dark the office ends in). where = metres on the road, 0 = the start; what was said before that place counts as said
+function toStreet(where = 0, team) {
+  const s = office.on || street.on ? scenes.save() : JSON.parse(JSON.stringify(hotel.scenes));
+  if (team) for (const id in PEOPLE) { s.flags[`with_${id}`] = team.includes(id) || undefined; s.flags[`no_${id}`] = undefined; }
+  clearClock();
+  const q = onRoad(Math.max(0.6, where)), skipped = SCENES.filter((x) => x.trigger?.road !== undefined && x.trigger.road < where).map((x) => x.id), prolog = new Set(SCENES.filter((x) => /^(street|fence)_/.test(x.id)).map((x) => x.id));
+  safeRestore({ ...hotel, street: { x: q.x, z: q.z, yaw: where < ROAD.turn ? Math.PI : -Math.PI / 2, pitch: 0.02, where: 'road', window: where > 50, corner: where > 63 }, scenes: { ...s, done: [...s.done.filter((id) => !prolog.has(id)), ...skipped], current: null } });
+  curtain.set(1, T.street.wake); curtain.want = 0; vhs.disturbance.value = 0;
+  log('street', `ulica, ${Math.round(where)} m`);
+  autosave();
+  showHint();
+}
 function toHotel() {
-  const s = scenes.save(), inOffice = office.on;
+  const s = scenes.save(), inside = office.on || street.on, walked = street.finished;
   if (s.done.includes('office_end')) setPrologueSeen();
   clearClock();
-  safeRestore({ ...hotel, scenes: inOffice ? { ...s, current: null } : hotel.scenes });
-  log('office', 'koniec prologu: hotel');
+  safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
+  if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
+  log('street', 'koniec prologu: hotel');
   autosave();
   showHint();
 }
@@ -126,7 +150,7 @@ function autosave() {
   if (game.state !== 'play' && game.state !== 'paused') return false;
   sinceSave = 0;
   try {
-    const d = snapshot(), clock = office.on ? office.clock : d.clock % 86400;
+    const d = snapshot(), clock = office.on ? office.clock : street.on ? street.clock : d.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
     writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count, ended: !!events.flags.ended });
     log('save', `kaseta ${game.slot}`);
@@ -148,7 +172,7 @@ const showDebug = () => {
   debug.setVisible(true);
 };
 const actions = {
-  radio: () => !office.on && radio.reach(), hint: () => !office.on && objectives.hint(), pause: () => pauseGame(),
+  radio: () => !office.on && !street.on && radio.reach(), hint: () => !office.on && objectives.hint(), pause: () => pauseGame(),
   hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
 game.actions = actions;
@@ -202,7 +226,7 @@ function loadSlot(slot) {
 createMenu({
   settings, onSettings: applySettings,
   onFirstTap: () => { audio.unlock(); audio.musicBox(true); },
-  onNew: (slot, skip) => { game.slot = slot; begin(); safeRestore(skip ? hotel : fresh); showHint(); autosave(); }, // skip = without the prologue: the crew is then Ewa, Magda, Tomek (PL.crew)
+  onNew: (slot, skip) => { game.slot = slot; begin(); safeRestore(skip ? skipped : fresh); showHint(); autosave(); }, // skip = without the prologue: the crew is then Ewa, Magda, Tomek (PL.crew)
   onLoad: loadSlot,
   resumeSlot: playingSlot(),
 });
@@ -285,7 +309,21 @@ function update(dt, inp) {
     office.update(dt, computer.on ? STILL : inp);
     vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
     audio.update(dt);
-    if (!scenes.busy) toHotel(); // no scene comes any more
+    if (!scenes.busy) toStreet(); // no scene comes any more
+    return;
+  }
+  curtain.step(dt);
+  if (street.on) { // …and its second half: only the street, the crew and the player
+    player.update(dt, inp);
+    radio.update(dt);
+    scenes.update(dt);
+    street.update(dt);
+    objectives.update(dt);
+    vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
+    audio.update(dt);
+    const steps = Math.floor(player.state.bob / Math.PI);
+    if (steps !== stepCount) { stepCount = steps; audio.street.step(null, inp.run); }
+    if (street.finished) toHotel();
     return;
   }
   if (monitor.sitting) inp = STILL;
@@ -350,8 +388,9 @@ renderer.setAnimationLoop((t) => {
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
   if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
-  if (!office.on) try { monitor.draw(t); } catch (e) { logError('monitor', e); }
-  if (office.on) render(office.scene, t);
+  const place = office.on ? office : street.on ? street : null; // the prologue is drawn instead of the hotel
+  if (!place) try { monitor.draw(t); } catch (e) { logError('monitor', e); }
+  if (place) render(place.scene, t);
   else if (monitor.sitting) render(monitor.room, t, monitor.view);
   else { level.show(player.state); render(scene, t); }
   game.rendered++;

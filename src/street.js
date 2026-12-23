@@ -1,0 +1,315 @@
+import * as THREE from 'three';
+import { T } from './tuning.js';
+import { later } from './clock.js';
+import { box, plane, merge } from './props.js';
+import { makeStreet, bake, at, along, walkable, ROAD, FENCE, DOORS, LAMPS, LIT, WATCHER } from './streetmaker.js';
+import { makeFigure, figureMap, beamGeometry, beamMaterial } from './figure.js';
+import { cast } from './cast.js';
+import { GROUND } from './legend.js';
+
+// The prologue: the street and the fence (docs/ulica/ULICA-I-PLOT.md, docs/ETAP-ULICA.md). A small place of its own like the office: its own scene, built by
+// enter() and thrown away by leave(); the hotel inside is not drawn meanwhile. The player walks (player.travel), the three of the crew walk along.
+// Scenes (content/scenes.js) start at places on the road ({ trigger: { road: metres } }) and drive the rest with stage({ … }) and act('name'), like the office.
+//   where: 'road' → 'side' (outside the fence, on the east: B and C) → 'grounds' (inside, up to the front door)
+const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), step = ([a, b], v) => ease(clamp((v - a) / (b - a), 0, 1)), rnd = (a, b) => a + Math.random() * (b - a);
+const SIDE = { B: { x: 69.2, z: (FENCE.hole[0] + FENCE.hole[1]) / 2 }, C: { x: 69.4, z: (FENCE.side[0] + FENCE.side[1]) / 2 } };
+const IN = { A: { x: AXIS(), z: 54.6, yaw: 0 }, B: { x: 45.5, z: 51.2, yaw: 0.98 }, C: { x: 45.5, z: 51.2, yaw: 0.98 } }; // where one stands on the grounds afterwards, facing the front door
+function AXIS() { return DOORS.x; }
+const PUFFS = 28, NEON = 3;
+
+export function createStreet({ camera, renderer, audio, player, warm, flags, talk, dark, checkpoint = () => {} }) {
+  const S = T.street;
+  let o = null, tweens = [], time = 0, jobs = 0; // jobs: a number for each visit, so that nothing planned during one happens in the next
+  const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
+  const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (o && j === jobs) fn(); }); };
+  const crewIds = () => { const c = cast(flags()); return ['ewa', 'magda', 'tomek', 'zbyszek'].filter((id) => Object.values(c).includes(id)); };
+  const opener = () => ['magda', 'tomek'].find((id) => crewIds().includes(id)), cutter = () => ['zbyszek', 'tomek'].find((id) => crewIds().includes(id));
+
+  // ---------- where one can walk: the map the player's own rules ask (player.js) ----------
+  const open = (x, z) => { const w = o?.s.where; return w === 'side' ? x >= 68 && x < 71 && z >= 20 && z < 45 : walkable(x, z, w === 'grounds'); };
+  const floor = () => (o?.s.where === 'road' ? 0 : 0.2);
+  const map = {
+    heightAt: (f, tx, tz) => (open(tx, tz) ? floor() : null),
+    reach: (from, tx, tz) => (open(tx, tz) ? { f: GROUND, y: floor() } : null),
+    near({ x, z }) { let best = null, d0 = Infinity; for (let tz = -1; tz < 67; tz++) for (let tx = -36; tx < 72; tx++) if (open(tx, tz)) { const d = Math.hypot(tx + 0.5 - x, tz + 0.5 - z); if (d < d0) { d0 = d; best = { x: tx + 0.5, y: floor(), z: tz + 0.5, f: GROUND }; } } return best; },
+    get hall() { return map.near(at(0.5)); },
+  };
+
+  function build() {
+    const k = makeStreet(), scene = new THREE.Scene(), { own, mat, geo, C } = k;
+    scene.background = new THREE.Color(S.fog.from[0]); scene.fog = new THREE.FogExp2(S.fog.from[0], S.fog.from[1]);
+    const sky = new THREE.HemisphereLight(0x8f9fbd, 0x5a5f6c, S.light.sky), moon = new THREE.DirectionalLight(0x9db2de, S.light.moon); moon.position.set(-0.5, 1, 0.75);
+    scene.add(sky, moon, k.group, k.hotel.group);
+    const add = (m, still = true) => { m.matrixAutoUpdate = !still; m.updateMatrix(); scene.add(m); return m; }, basic = (p) => mat(new THREE.MeshBasicMaterial(p));
+
+    // ---------- falling snow: one cloud of points that goes along with you ----------
+    const N = S.snow.flakes, seeds = new Float32Array(N * 3).map(() => Math.random()), sg = geo(new THREE.BufferGeometry()); sg.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
+    const snow = new THREE.Points(sg, mat(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...k.uniforms, time: { value: 0 }, eye: { value: V(0, 0, 0) }, size: { value: 1 } },
+      vertexShader: `uniform float time, size; uniform vec3 eye; varying vec4 vC; ${LIT}
+void main() { vec3 room = vec3(${S.snow.box.toFixed(1)}, 9.0, ${S.snow.box.toFixed(1)}), p = position * room; float own = fract(position.x * 37.0);
+p.y -= time * ${S.snow.fall.toFixed(2)} * (0.7 + 0.6 * own); p.x += time * ${S.snow.wind.toFixed(2)} + sin(time * 0.9 + position.z * 60.0) * 0.18; p.z += sin(time * 0.7 + position.y * 50.0) * 0.15;
+vec3 mid = vec3(eye.x, 4.2, eye.z); p = mod(p - mid + room * 0.5, room) - room * 0.5 + mid;
+vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = max(1.0, size * (0.6 + 0.8 * own) / -v.z);
+vec3 c = vec3(0.62, 0.7, 0.85) * ${S.snow.dark.toFixed(2)} + lampLight(p, vec3(0.0, 1.0, 0.0), 1.0) * 0.9; float far = 1.0 - smoothstep(0.32, 0.5, length((p - eye).xz) / room.x);
+vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 0.9, -v.z)); }`,
+      fragmentShader: `varying vec4 vC; void main() { if (vC.a < 0.02) discard; gl_FragColor = vC; }` })));
+    snow.frustumCulled = false; add(snow);
+
+    // ---------- everything that glows or steams: lamps, neon, candles, torches, breath. One cloud of soft round points ----------
+    const M = 90, gg = geo(new THREE.BufferGeometry()); for (const [n, c] of [['position', 3], ['color', 3], ['wide', 1]]) gg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(M * c), c).setUsage(THREE.DynamicDrawUsage));
+    const glows = new THREE.Points(gg, mat(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: k.S.halo }, size: { value: 1 } },
+      vertexShader: `attribute vec3 color; attribute float wide; uniform float size; varying vec3 vC; void main() { vec4 v = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = min(500.0, wide * size / -v.z); vC = color; }`,
+      fragmentShader: `uniform sampler2D map; varying vec3 vC; void main() { gl_FragColor = vec4(vC * texture2D(map, gl_PointCoord).a, 1.0); }` })));
+    glows.frustumCulled = false; glows.renderOrder = 3; add(glows);
+
+    // ---------- the window: the only light in the block ahead. Somebody stands in it, turned towards the hotel ----------
+    const w = WATCHER, f = w.z, WW = 2.3, WH = 1.75, y0 = w.y - 0.05, wall = (W, H, x, y) => box(W, H, 0.16, C.panel, { x: w.x + x, y, z: f + 0.08 }, 0.95), rail = (W, H, x, y) => box(W, H, 0.1, C.white, { x: w.x + x, y, z: f }, '#b9b4a8');
+    const frame = k.mesh([wall(3, 2.7 / 2 - WH / 2 + 0.05, 0, y0 + WH / 2 + 0.235), wall(3, 2.7 / 2 - WH / 2 + 0.05, 0, y0 - WH / 2 - 0.235), wall(0.36, 2.7, -1.33, w.y - 0.05), wall(0.36, 2.7, 1.33, w.y - 0.05), rail(WW + 0.1, 0.08, 0, y0 + WH / 2), rail(WW + 0.1, 0.08, 0, y0 - WH / 2), rail(0.07, WH, -WW / 2, y0), rail(0.07, WH, WW / 2, y0), rail(0.05, WH, 0.42, y0), box(WW + 0.3, 0.07, 0.3, C.snow, { x: w.x, y: y0 - WH / 2 - 0.07, z: f - 0.08 })]);
+    const back = new THREE.Mesh(geo(new THREE.PlaneGeometry(3, 2.6)), basic({ color: 0xd89a4c })); back.position.set(w.x, w.y, f + 1.4); back.rotation.y = Math.PI;
+    const who = new THREE.Shape(); // head and shoulders from the side, the nose to the east (from the street: to the left)
+    [[-0.17, -0.9], [-0.2, -0.3], [-0.19, 0.12], [-0.13, 0.24], [-0.075, 0.3], [-0.085, 0.36], [-0.12, 0.45], [-0.11, 0.56], [-0.05, 0.63], [0.03, 0.64], [0.085, 0.59], [0.1, 0.52], [0.098, 0.485], [0.128, 0.445], [0.1, 0.43], [0.106, 0.4], [0.098, 0.385], [0.1, 0.35], [0.05, 0.33], [0.055, 0.26], [0.13, 0.17], [0.17, 0], [0.17, -0.4], [0.16, -0.9]].forEach(([x, y], i) => who[i ? 'lineTo' : 'moveTo'](x, y));
+    const person = new THREE.Mesh(geo(new THREE.ShapeGeometry(who)), basic({ color: 0x120b08, side: THREE.DoubleSide })); person.position.set(w.x + 0.12, w.y + 0.06, f + 0.5); person.scale.set(1.08, 1.08, 1);
+    const cg = geo(new THREE.PlaneGeometry(1, WH + 0.1, 12, 1)), cc = new Float32Array(cg.attributes.position.count * 3); for (let i = 0; i < cc.length / 3; i++) { const v = 0.62 + 0.38 * Math.sin(cg.attributes.position.getX(i) * 40); cc.set([v, v * 0.86, v * 0.7], i * 3); } cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+    const curtain = new THREE.Mesh(cg, basic({ color: 0x8a5a34, vertexColors: true, side: THREE.DoubleSide })); curtain.position.set(w.x, y0, f + 0.22);
+    add(frame); add(back); add(person); add(curtain, false);
+
+    // ---------- on the wind: the torn tapes of the police ----------
+    const SEG = 14, TAPES = [[[29.9, 1.75, 56.16], [33.1, 1.55, 56.16], 0.34], [[33.25, 1.9, 56.15], null, 2.6], [[23.2, 1.5, 56.12], [29.7, 1.2, 56.12], 0.5], [[20.1, 1.3, 56.12], null, 1.7]];
+    const tg = geo(new THREE.BufferGeometry()), tn = TAPES.length * SEG * 6; for (const [n, c] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3], ['baked', 3]]) tg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(tn * c).fill(n === 'color' ? 1 : n === 'baked' ? 0.12 : 0), c));
+    for (let i = 0; i < tn; i++) { const q = i % 6, u = q === 1 || q === 2 || q === 4 ? 1 : 0, v = q === 0 || q === 1 || q === 3 ? 1 : 0; tg.attributes.uv.setXY(i, mix(C.tape.u0, C.tape.u1, u), mix(C.tape.v0, C.tape.v1, v)); tg.attributes.normal.setXYZ(i, 0, 0.3, 0.95); }
+    const cloth = k.solid.clone(); cloth.side = THREE.DoubleSide; cloth.onBeforeCompile = k.solid.onBeforeCompile; cloth.customProgramCacheKey = k.solid.customProgramCacheKey; mat(cloth);
+    const tapes = new THREE.Mesh(tg, cloth); tapes.frustumCulled = false; add(tapes);
+
+    // ---------- the fence: what each of the three ways in changes for good ----------
+    const F = FENCE, H = k.hotel, holeW = F.hole[1] - F.hole[0], fg = new THREE.PlaneGeometry(holeW, 1.6, 6, 1).toNonIndexed(), fu = fg.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * holeW * 1.7, fu.getY(i) * 1.6 * 1.7);
+    fg.translate(holeW / 2, 0, 0).setAttribute('color', new THREE.BufferAttribute(new Float32Array(fu.count * 3).fill(1), 3)); geo(bake(fg, [])); const flat = fg.attributes.position.array.slice();
+    const flap = new THREE.Mesh(fg, k.net); flap.position.set(F.x1, 0.9, F.hole[0]); flap.rotation.y = -Math.PI / 2; flap.frustumCulled = false; add(flap);
+    const side = new THREE.Mesh(geo(bake(merge(H.bars(F.side[1] - F.side[0] - 0.3, 0)), [])), k.solid); side.position.set(F.x1, 0.1, F.side[0] + 0.15); side.rotation.y = -Math.PI / 2; add(side, false);
+    const lock = new THREE.Mesh(geo(bake(H.lock(1.3), [])), k.solid); add(lock, false);
+    const red = [], drop = (x, y, z, s, up) => red.push(plane(s, s * (0.7 + Math.random() * 0.6), C.white, up ? { x, y, z, rx: -Math.PI / 2, ry: 0 } : { x, y, z }, '#6a0d0a')); // a few drops, no more
+    for (const [x, z, s] of [[31.9, 55.35, 0.07], [31.75, 55.1, 0.05], [31.98, 54.9, 0.045], [31.6, 54.45, 0.06], [31.82, 54.3, 0.03], [31.95, 56.5, 0.06], [31.8, 56.75, 0.04]]) drop(x, 0.235, z, s, true); for (const [x, y, s] of [[31.94, 2.42, 0.05], [31.95, 2.2, 0.035], [31.94, 1.95, 0.03]]) for (const e of [-0.06, 0.06]) { drop(x, y, F.z1 + e, s); if (e < 0) red.at(-1).rotateY(0); }
+    const blood = new THREE.Mesh(geo(bake(merge(red), [])), k.solid); add(blood);
+
+    // ---------- the crew ----------
+    const people = mat(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
+    people.onBeforeCompile = (s) => { Object.assign(s.uniforms, k.uniforms); s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vLit; ${LIT}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n\tvLit = lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal), 0.12);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vLit;'); };
+    people.customProgramCacheKey = () => 'street people';
+    const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2)), basic({ color: 0x05070c, alphaMap: k.S.halo, transparent: true, opacity: 0.9, depthWrite: false }), 3);
+    own.push(beams, shade); beams.frustumCulled = shade.frustumCulled = false; beams.visible = false; shade.renderOrder = 1; scene.add(beams, shade);
+    return { k, scene, sky, moon, snow, glows, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
+      s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, blink: 3, neon: 1, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
+  }
+
+  // ---------- the three who come along ----------
+  function hire() {
+    for (const c of o.crew) c.fig.dispose();
+    o.crew = crewIds().map((id, i) => { const fig = makeFigure(id, o.people); o.scene.add(fig.mesh); return { id, i, fig, x: 0, z: 0, yaw: 0, v: 0, gait: 0, walked: Math.random() * 2, stepAt: 0, hy: 0, hp: 0, glance: rnd(1, 5), look: null, talk: 0, give: 0, climb: 0, work: 0, breath: rnd(0, 3), y: 0, busy: null }; });
+  }
+  const slots = () => { // where each of them wants to be: around you on the road, by the gate, on the way to the front door
+    const p = player.state, s = o.s, A = S.crew;
+    if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(); return o.crew.map((c1, i) => (c1.id === s.worker ? { x: G + 0.55, z: c.z, face: { x: G - 2, z: c.z } } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-1.9, 2, 3][i], face: { x: G, z: c.z } })); }
+    if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; if (d < 6) Object.assign(t, [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], { face: { x: DOORS.x, z: 43 } }); return t; });
+    if (s.gather) return [{ x: 29.35, z: 57.55, face: { x: 27, z: 56.6 } }, { x: 33.9, z: 57.5, face: { x: 31.5, z: 52 } }, { x: 35.1, z: 58.9, face: { x: 31.5, z: 52 } }].slice(0, o.crew.length);
+    const q = along(p.x, p.z);
+    return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const s1 = Math.min(ROAD.gate - 2.6, q.s + A.ahead[i]); return { ...at(s1, clamp(l, -4.3, 4.3)), s: s1, mine: along(c.x, c.z).s }; });
+  };
+  const F1 = () => FENCE.x1;
+  const allowed = (x, z) => open(Math.floor(x), Math.floor(z));
+
+  function walk(dt) {
+    const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk();
+    const speaker = said && o.crew.find((c) => c.id === said.who);
+    o.crew.forEach((c, i) => {
+      const w = want[i], ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
+      // on the road: somebody ahead of their place waits (you stand or turn back), they do not walk back to you
+      if (w.mine !== undefined && w.mine > w.s) { if (w.mine - w.s < A.wait || c.v < 0.05) d = 0; }
+      const far = d > 0.3 ? clamp((d - 0.1) * 1.3, 0, 1) : 0, own = Math.hypot(p.vx, p.vz), top = d > 2.2 ? A.run : Math.max(A.walk, own * 1.04);
+      c.v += ((c.busy ? 0 : far * top) - c.v) * Math.min(1, dt * 5);
+      if (d > 0.01 && c.v > 0.02) { const m = Math.min(d, c.v * dt); c.x += (dx / d) * m; c.z += (dz / d) * m; }
+      // nobody walks into anybody
+      const push = (x, z, room, k) => { let ax = c.x - x, az = c.z - z, a = Math.hypot(ax, az); if (a >= room) return; if (a < 0.01) { ax = 0.01; az = i - 1 || 0.5; a = Math.hypot(ax, az); } const m = (room - a) * k; c.x += (ax / a) * m; c.z += (az / a) * m; };
+      if (!c.busy) { for (const b of o.crew) if (b !== c) push(b.x, b.z, A.apart, Math.min(1, dt * 6)); push(p.x, p.z, A.room, Math.min(1, dt * 7)); push(p.x, p.z, 0.62, 1); }
+      if (!c.busy && !allowed(c.x, c.z)) { if (allowed(ox, c.z)) c.x = ox; else if (allowed(c.x, oz)) c.z = oz; else { c.x = ox; c.z = oz; } }
+      const mx = c.x - ox, mz = c.z - oz, moved = Math.hypot(mx, mz), speed = dt ? moved / dt : 0;
+      c.gait += (clamp(speed / 1.25, 0, 1.55) - c.gait) * Math.min(1, dt * 9); c.walked += moved;
+      if (speed > 0.35) c.yaw += wrap(Math.atan2(-mx, -mz) - c.yaw) * Math.min(1, dt * A.turn);
+      else { const f = c.face || w.face || (speaker && speaker !== c && c.i !== 1 ? speaker : null), a = f ? Math.atan2(c.x - f.x, c.z - f.z) : c.yaw; c.yaw += clamp(wrap(a - c.yaw), -1, 1) * Math.min(1, dt * 2.2); }
+      c.y = s.where !== 'road' ? 0.2 : Math.abs(along(c.x, c.z).l) > 3.3 ? 0.05 : 0;
+      if ((c.stepAt += moved) > c.fig.stride) { c.stepAt = 0; if (dt) audio.street.step({ x: c.x, y: c.y, z: c.z }, speed > 1.9); }
+      // the head: to whoever speaks; the one who speaks to you or to the others; otherwise now and then around, to the candles, to the hotel
+      let look = c.look;
+      if (said) look = c === speaker ? (said.to ?? 'you') : speaker || (said.who === 'nowak' ? 'you' : null);
+      else if ((c.glance -= dt) <= 0) { c.glance = rnd(...A.glance); c.around = c.around || s.quiet > 0 ? null : Math.random() < 0.45 ? 'you' : o.crew[(i + 1) % o.crew.length]; }
+      if (!said && !look) look = c.around;
+      const to = look === 'you' ? { x: p.x, y: p.y + T.eyeHeight, z: p.z } : look?.fig ? { x: look.x, y: look.y + look.fig.height * 0.9, z: look.z } : look, hx = to ? to.x - c.x : 0, hz = to ? to.z - c.z : 0;
+      let hy = to ? wrap(Math.atan2(-hx, -hz) - c.yaw) : 0, hp = to ? Math.atan2(to.y - c.y - c.fig.height * 0.9, Math.hypot(hx, hz)) : -0.06; if (Math.abs(hy) > 2) { hy = Math.sign(hy) * 0.9; hp = 0; }
+      const e = Math.min(1, dt * 4.5); c.hy += (hy - c.hy) * e; c.hp += (hp - c.hp) * e;
+      const loud = c === speaker ? Math.max(0, Math.sin(time * 13 + i) * 0.55 + Math.sin(time * 7.3) * 0.45 + 0.15) * (Math.sin(time * 2.1 + i) > -0.75 ? 1 : 0) : 0; c.talk += (loud - c.talk) * Math.min(1, dt * 22);
+      // breath in the frost: more of it from the one who speaks
+      if ((c.breath -= dt * (c === speaker ? 3.4 : 1)) <= 0) { c.breath = rnd(2.6, 3.8); puff(c.fig.mouthAt(tmp), Math.sin(c.yaw + c.hy), Math.cos(c.yaw + c.hy), c === speaker ? 0.75 : 1); }
+      put(c);
+    });
+    o.shade.instanceMatrix.needsUpdate = true;
+  }
+  const tmp = V(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = V(1, 1, 1), UP = V(0, 1, 0);
+  function put(c) {
+    c.fig.mesh.position.set(c.x, c.y + (c.up || 0), c.z); c.fig.mesh.rotation.y = c.yaw;
+    c.fig.pose({ walked: c.walked, gait: c.gait, yaw: c.hy, pitch: c.hp, talk: c.talk, torch: o.s.torches && !c.climb && !c.work, give: c.give, climb: c.climb, work: c.work, t: time + c.i * 2 });
+    o.shade.setMatrixAt(c.i, m4.makeTranslation(c.x, c.y + 0.05, c.z));
+    if (o.s.torches) { c.fig.mesh.updateMatrixWorld(); c.fig.handAt(tmp); o.beams.setMatrixAt(c.i, m4.compose(tmp, q4.setFromAxisAngle(UP, c.yaw), c.climb || c.work ? one.clone().setScalar(0.001) : one)); o.beams.instanceMatrix.needsUpdate = true; }
+  }
+  function puff(p, sx, cz, k = 1) { const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k }); }
+  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (!allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, gait: 0, busy: null, climb: 0, work: 0, up: 0, give: 0, look: null, face: null }); }); };
+
+  // ---------- how the fence looks ----------
+  function setFlap(k) { // 0 = the mesh is whole, 1 = cut and sprung back
+    const p = o.flap.geometry.attributes.position, W = FENCE.hole[1] - FENCE.hole[0]; o.s.cut = k;
+    for (let i = 0; i < p.count; i++) { const x = o.flat[i * 3], y = o.flat[i * 3 + 1], u = x / W, a = k * 2.1 * u * (0.75 - y * 0.3), r = x * (1 - 0.18 * k * u); p.setXYZ(i, Math.cos(a) * r, y - k * u * u * 0.16, -Math.sin(a) * r); }
+    p.needsUpdate = true;
+  }
+  function setSide(k) { o.s.ajar = k; o.side.rotation.y = -Math.PI / 2 - k * 0.62; }
+  function setLock(k) { o.s.lockAt = k; const y = mix(1.15, 0.25, k * k); o.lock.position.set(FENCE.x1 + 0.09 + k * 0.28, y, FENCE.side[1] - 0.13 - k * 0.1); o.lock.rotation.set(-k * 1.5, Math.PI / 2 - k * 0.7, 0); }
+  function marks() { const e = o.s.where === 'grounds' ? o.s.entry : null; setFlap(e === 'B' ? 1 : 0); setSide(e === 'C' ? 1 : 0); setLock(e === 'C' ? 1 : 0); o.blood.visible = e === 'A'; }
+  function torches(on, sound = false) { const s = o.s; s.torches = on; o.beams.visible = on; player.light.intensity = on ? T.flashlight.intensity : 0; if (sound) audio.street.click(null); }
+
+  // ---------- what can happen ----------
+  const byId = (id) => o.crew.find((c) => c.id === id);
+  const ACTS = {
+    // the lighter goes from hand to hand
+    give() { const c = byId(['zbyszek', 'magda'].find((id) => byId(id))); if (!c) return; tween(0.5, (k) => { c.give = ease(k); }); plan(0.7, () => audio.office.lighter()); plan(1.6, () => tween(0.6, (k) => { c.give = 1 - ease(k); })); },
+    // at the gate: they see the candles and the toys
+    candles() { const c = { x: 27, y: 0.4, z: 56.6 }; o.crew.forEach((q, i) => plan(i * 0.7, () => { q.look = c; q.face = i ? null : c; })); },
+    // each of them would go another way: one looks over the gate, one along the mesh, one round to the back
+    ways() { const t = [{ x: 31.5, y: 2.6, z: 56 }, { x: 44, y: 1.4, z: 56 }, { x: 66, y: 1, z: 48 }]; o.crew.forEach((q, i) => { q.look = t[i]; q.face = t[i]; }); },
+    torches() { o.crew.forEach((q, i) => { q.look = null; plan(i * 0.45, () => audio.street.click(q)); }); plan(0.5, () => torches(true)); plan(1.5, () => audio.street.click(null)); },
+    climb() { // A: somebody goes first
+      const c = byId(flags().hurt) || o.crew[0]; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: 31.7, z: 56 }; });
+      const from = { x: c.x, z: c.z }; c.busy = 'climb'; tween(0.9, (k) => { c.x = mix(from.x, 31.95, ease(k)); c.z = mix(from.z, 56.42, ease(k)); c.gait = Math.sin(k * Math.PI); c.walked += 0.012; c.yaw += wrap(0 - c.yaw) * 0.2; }, () => { audio.street.rattle({ x: 31.9, y: 1.6, z: 56 }); tween(2, (k) => { c.climb = Math.min(1, k * 5); c.up = ease(k) * 1.15; if (k > 0.5 && !c.r2) { c.r2 = true; audio.street.rattle({ x: 31.9, y: 2, z: 56 }); } }); });
+    },
+    cut_hand() { audio.street.rattle({ x: 31.9, y: 2.3, z: 56 }); const c = byId(flags().hurt); if (c) { c.climb = 0.5; tween(0.3, (k) => { c.up = 1.15 - 0.22 * k; }); } }, // the wire; nothing is shown
+    over() { // everybody over, in the dark
+      const c = byId(flags().hurt); if (c) tween(0.8, (k) => { c.climb = 1; c.up = 0.93 + 0.5 * k; }); dark(1); plan(S.fade, () => { audio.street.rattle(null); }); plan(S.fade + 0.5, () => audio.street.step(null)); plan(S.fade + 0.95, () => audio.street.step(null));
+    },
+    dark() { dark(1); },
+    cut() { const c = byId(o.s.worker); if (c) { c.busy = 'work'; tween(0.4, (k) => { c.work = k; }); } for (let i = 0; i < 4; i++) plan(0.8 + i * 0.85, () => { audio.street.snip(o.flap.position); tween(0.12, (k) => setFlap(0.03 * (i + k))); }); plan(4.1, () => { audio.street.rattle(o.flap.position); tween(0.45, (k) => setFlap(0.12 + 0.88 * (1 - (1 - k) ** 3 * Math.cos(k * 9)))); }); plan(4.7, () => { if (c) tween(0.4, (k) => { c.work = 1 - k; }, () => { c.busy = null; }); }); },
+    pick() { const c = byId(o.s.worker); if (c) { c.busy = 'work'; tween(0.4, (k) => { c.work = k; }); } audio.street.pick(o.lock.position); },
+    unlock() { audio.street.click(o.lock.position); tween(0.38, setLock, () => audio.street.step(o.lock.position)); const c = byId(o.s.worker); if (c) tween(0.5, (k) => { c.work = 1 - k; }, () => { c.busy = null; }); plan(0.9, () => { audio.street.hinge(o.side.position); tween(1.7, (k) => setSide(ease(k))); }); },
+    laugh() { audio.street.laugh(o.crew.find((c) => c.id === ['magda', 'ewa', 'tomek'].find((id) => byId(id)))); },
+  };
+  function where(w, entry = o.s.entry) { // to another part of the place; the player and the crew stand where it begins
+    const s = o.s; s.where = w; s.entry = entry;
+    if (w === 'side') { s.worker = entry === 'B' ? cutter() : opener(); const c = SIDE[entry]; player.teleport(c.x + 1, c.z + 0.75, 1.5, -0.12, GROUND); marks(); }
+    if (w === 'grounds') { const c = IN[entry] || IN.A; marks(); player.teleport(c.x, c.z, c.yaw, 0.06, GROUND); }
+    settle();
+  }
+
+  const api = {
+    get on() { return !!o; }, get scene() { return o?.scene; }, acts: ACTS, map,
+    spots: { gate: V(31.5, 1.5, 56), door: V(DOORS.x, 1.5, DOORS.z) },
+    get way() { return o ? o.s.way : 0; },
+    get finished() { return !!o?.s.gone; },
+    // what the arrow points at (objectives.js): the corner, the gate, the front door
+    get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
+    // may a talk that waits for this place on the road begin now?
+    ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0,
+    get state() { return o && { ...o.s, puff: undefined, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, climb: c.climb, work: c.work, head: c.hy })), veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.blood.visible, lock: o.lock.position.y }; }, // tests
+    crewOf: () => o?.crew,
+    enter(d = {}) {
+      jobs++;
+      if (!o) { o = build(); o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true); }
+      tweens = []; const s = o.s, w = ['road', 'side', 'grounds'].includes(d.where) ? d.where : 'road';
+      Object.assign(s, { where: w === 'side' ? 'road' : w, entry: 'ABC'.includes(d.entry || '-') ? d.entry : null, window: d.window ? 3 : 0, quiet: 0, gather: false, gone: false, best: 0, corner: !!d.corner, puff: [] });
+      if (w === 'side') Object.assign(d, at(ROAD.gate - 3), { yaw: 0, pitch: 0 }); // saved in the middle of a cut: from the gate again
+      hire(); torches(w === 'grounds'); marks(); setWindow();
+      const p = [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) ? d : { ...at(0.6), yaw: Math.PI, pitch: 0.02 };
+      player.teleport(p.x, p.z, p.yaw, p.pitch, GROUND); s.way = s.best = w === 'road' ? along(player.state.x, player.state.z).s : ROAD.gate;
+      settle(); document.body.classList.add('street');
+      update(0); warm(o.scene);
+    },
+    leave() {
+      if (!o) return;
+      jobs++; tweens = [];
+      o.home.add(camera); player.travel(null, null); camera.near = 0.05; camera.far = 40; camera.updateProjectionMatrix(); player.light.intensity = T.flashlight.intensity;
+      o.crew.forEach((c) => c.fig.dispose()); new Set(o.own).forEach((x) => x.dispose()); o.sky.dispose(); o.moon.dispose(); renderer.renderLists.dispose();
+      o = null; audio.outside(false); document.body.classList.remove('street');
+    },
+    // How things have to be when a scene begins (at once if they are not so already): a loaded cassette starts the scene again from here
+    stage(want) {
+      if (!o) return; const s = o.s;
+      if ('gather' in want) { s.gather = want.gather; if (!want.gather) o.crew.forEach((c) => { c.look = c.face = null; }); }
+      if ('torches' in want && want.torches !== s.torches) torches(want.torches);
+      if ('light' in want) dark(want.light ? 0 : 1);
+      if (want.where && (want.where !== s.where || want.entry !== s.entry)) where(want.where, want.entry || flags().entry);
+    },
+    act(name) { if (!ACTS[name]) throw new Error('street: no act ' + name); if (o) ACTS[name](); },
+    get clock() { return mix(...S.clock, clamp((o?.s.best || 0) / ROAD.gate, 0, 1) * 0.8 + (o?.s.where === 'grounds' ? 0.2 : 0)) * 3600; }, // for the label of the cassette
+    save: () => { if (!o) return null; const p = player.state, s = o.s; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3), where: s.where, entry: s.entry, window: s.window > 0, corner: s.corner }; },
+    load(d) { d ? api.enter({ ...d }) : api.leave(); },
+    update,
+  };
+  return api;
+
+  function setWindow() { const s = o.s, k = s.drawn ?? 0; // k: how far the curtain is drawn
+    const done = s.window === 3, c = done ? 1 : s.window ? ease(clamp(k, 0, 1)) : 0, lit = done ? 0 : s.lit ?? 1;
+    o.curtain.scale.x = mix(0.34, o.WW + 0.1, c); o.curtain.position.x = WATCHER.x + o.WW / 2 - o.curtain.scale.x / 2 + 0.03; // from the west edge over to the other side
+    o.back.material.color.setHex(0xd89a4c).multiplyScalar(mix(0.03, 1, lit)); o.curtain.material.color.setHex(c > 0.02 ? 0x9a6232 : 0x7a4c2a).multiplyScalar(mix(0.09, 1, lit)); o.person.visible = !done && lit > 0.05 && c < 0.98;
+  }
+
+  // ---------- every step of the game ----------
+  function update(dt) {
+    if (!o) return;
+    const s = o.s, p = player.state; time += dt;
+    for (const t of [...tweens]) { t.t += dt; const k = Math.min(1, t.t / t.seconds); t.fn(k); if (k === 1) { tweens = tweens.filter((x) => x !== t); t.done?.(); if (!o) return; } }
+    if (s.where === 'road') { s.way = along(p.x, p.z).s; s.best = Math.max(s.best, s.way); }
+    s.quiet = Math.max(0, s.quiet - dt);
+    if (dt) walk(dt); else o.crew.forEach(put);
+    if (!s.corner && s.best > ROAD.turn + 3) { s.corner = true; checkpoint(); }
+
+    // ---------- the window: he draws the curtain, then the light goes out. No sound, no word, nobody turns your head ----------
+    const W = S.window;
+    if (!s.window && s.where === 'road' && s.best >= W.at && s.best < ROAD.turn - 1 && (!talk() || s.best > W.latest)) { s.window = 1; s.drawn = 0; s.lit = 1; s.wait = 0; s.quiet = W.quiet; }
+    if (s.window === 1) { s.wait += dt; s.drawn = clamp((s.wait - W.curtain) / W.draw, 0, 1); s.lit = s.wait > W.curtain + W.draw + W.out ? 0 : 1; if (!s.lit) s.window = 2; setWindow(); }
+    if (s.window === 2 && s.quiet <= 0) s.window = 3;
+    s.slow += ((s.quiet > 0 ? T.audio.street.half : 1) - s.slow) * Math.min(1, dt * 1.6);
+
+    // ---------- the hotel comes out of the fog ----------
+    const way = s.where === 'road' ? s.way : 200, R = S.reveal, v = o.k.hotel.veil, near = step(S.fog.between, way);
+    for (const n of ['sign', 'hall', 'front']) v[n].value = 1 - step(R[n], way);
+    o.k.hotel.group.visible = way > Math.min(R.sign[0], R.hall[0]);
+    o.k.hotel.parts.front.visible = v.front.value < 0.995; o.k.hotel.doors.forEach((d) => { d.visible = v.front.value < 0.9; });
+    o.scene.fog.color.setHex(S.fog.from[0]).lerp(cTo.setHex(S.fog.to[0]), near); o.scene.background.copy(o.scene.fog.color); o.scene.fog.density = mix(S.fog.from[1], S.fog.to[1], near);
+    if ((s.blink -= dt) <= 0) { s.neon = s.neon > 0.5 ? rnd(0.05, 0.3) : 1; s.blink = s.neon > 0.5 ? (Math.random() < 0.6 ? rnd(0.04, 0.2) : rnd(...S.neon.every)) : rnd(0.04, 0.16); if (s.neon < 0.5 && v.sign.value < 0.4) audio.street.tick(); } // the T stutters
+    o.k.hotel.neon.blink.material.emissive.setScalar(s.neon);
+    const ajar = s.where === 'grounds' || way > 0 ? 0.5 : 0; o.k.hotel.doors[0].rotation.y = ajar * 1.1; o.k.hotel.doors[1].rotation.y = -ajar * 0.7;
+
+    glow(step(R.glow, way), dt); tape();
+    const px = T.renderHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    o.snow.material.uniforms.time.value = time % 3000; o.snow.material.uniforms.eye.value.copy(camera.position); o.snow.material.uniforms.size.value = S.snow.size * px; o.glows.material.uniforms.size.value = px;
+    if (dt && (s.own = (s.own ?? 1.5) - dt) <= 0) { s.own = rnd(3, 4.2); puff(tmp.set(p.x - Math.sin(p.yaw) * 0.35, p.y + 1.42, p.z - Math.cos(p.yaw) * 0.35), Math.sin(p.yaw), Math.cos(p.yaw), 0.6); } // your own breath
+    audio.street.update(dt, { way, veil: v.sign.value, quiet: s.slow, gate: s.where !== 'road' || s.gather, mouth: o.crew.find((c) => c.id === talk()?.who)?.fig.mouthAt(tmp) });
+    if (s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
+  }
+  // ---------- the glows ----------
+  function glow(haze, dt) {
+    const g = o.glows.geometry.attributes, s = o.s, H = o.k.hotel, c = S.light.color; let n = 0;
+    const put = (x, y, z, size, r, gr, b, k) => { g.position.setXYZ(n, x, y, z); g.color.setXYZ(n, r * k, gr * k, b * k); g.wide.setX(n++, size); };
+    const cam = camera.position, thin = (x, z) => Math.exp(-Math.hypot(x - cam.x, z - cam.z) * 0.016);
+    for (const l of LAMPS) if (l.on) { const k = thin(l.hx, l.hz); put(l.hx, l.y - 0.12, l.hz, 3.4, 1, 0.5, 0.16, 0.5 * k); put(l.hx, l.y - 0.1, l.hz, 0.9, 1, 0.78, 0.5, 0.95 * k); }
+    const shown = 1 - H.veil.sign.value, near = clamp(Math.hypot(cam.x - 31.5, cam.z - 41) / 60, 0.2, 1), I = S.neon.haze;
+    if (haze > 0) { put(31.5, 20.4, 41.6, 34 * (0.75 + near * 0.5), 1, 0.52, 0.16, haze * I * (0.35 + 0.65 * (1 - shown * 0.55)) * near); H.neonAt.forEach(([x, y, z], i) => { const k = haze * (i === 1 ? s.neon : 1); put(x, y, z, 5.4, 1, 0.56, 0.18, k * (0.2 + 0.25 * shown)); }); }
+    if (H.group.visible) H.flames.forEach(([x, y, z], i) => { const f = (0.78 + 0.22 * Math.sin(time * 9 + i * 2.7) * Math.sin(time * 5.3 + i)) * (1 - H.veil.front.value * 0.6); put(x, y + 0.02, z, 0.34, 1, 0.42, 0.1, 0.55 * f); put(x, y + 0.03, z, 0.09, 1, 0.8, 0.4, f); });
+    if (s.torches) for (const q of o.crew) if (!q.climb && !q.work) { q.fig.handAt(tmp); put(tmp.x - Math.sin(q.yaw) * 0.16, tmp.y, tmp.z - Math.cos(q.yaw) * 0.16, 0.42, 1, 0.86, 0.6, 0.4); }
+    for (const q of s.puff) { q.t += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y += dt * 0.07; q.vx *= 1 - dt * 1.2; q.vz *= 1 - dt * 1.2; const k = q.t / 1.7; if (k < 1 && n < g.wide.count) put(q.x, q.y, q.z, 0.16 + 0.5 * k, 0.5, 0.56, 0.66, 0.3 * q.k * Math.min(1, k * 8) * (1 - k) ** 1.6); }
+    s.puff = s.puff.filter((q) => q.t < 1.7);
+    o.glows.geometry.setDrawRange(0, n); for (const a of [g.position, g.color, g.wide]) a.needsUpdate = true;
+  }
+  function tape() {
+    if (!o.k.hotel.group.visible) { o.tapes.visible = false; return; }
+    o.tapes.visible = true; const P = o.tapes.geometry.attributes.position, a = [0, 0, 0], b = [0, 0, 0], N = o.SEG, gust = 0.55 + 0.45 * Math.sin(time * 0.6) * Math.sin(time * 0.37 + 1); let i = 0;
+    const at = ([from, to, len], u, q, out) => { if (to) { const sag = Math.sin(u * Math.PI); out[0] = mix(from[0], to[0], u); out[1] = mix(from[1], to[1], u) - sag * len + Math.sin(time * 3.1 + u * 9 + q) * 0.05 * sag * gust; out[2] = mix(from[2], to[2], u) + sag * (0.12 + 0.16 * gust * Math.sin(time * 2.3 + u * 6 + q)); } else { const L = len * u; out[0] = from[0] + L * (0.55 + 0.4 * gust); out[1] = from[1] - L * (0.75 - 0.6 * gust) + Math.sin(time * 5 - u * 7) * 0.13 * u; out[2] = from[2] + 0.05 + Math.sin(time * 4.1 - u * 8 + q) * 0.22 * u; out[1] = Math.max(0.2, out[1]); } };
+    o.TAPES.forEach((t, q) => { for (let k = 0; k < N; k++) { at(t, k / N, q, a); at(t, (k + 1) / N, q, b); const h = 0.075; for (const [w, y] of [[a, h], [b, h], [b, 0], [a, h], [b, 0], [a, 0]]) P.setXYZ(i++, w[0], w[1] + y, w[2]); } });
+    P.needsUpdate = true;
+  }
+}
+const cTo = new THREE.Color();

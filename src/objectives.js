@@ -14,12 +14,14 @@ import { named } from './cast.js';
 // - an optional sound from the target every T.guide.soundEvery s;
 // - "?" after T.hintAfter s without progress (a new task or getting closer), tap = one sentence of help.
 // A scene sets a task ({ task, at, sound }) and ends it ({ done }); with no scene task, the next sight of Act I is the task.
-export function createObjectives({ camera, level, player, audio, hud, sights, events, flags }) {
+// On the street of the prologue (street.js) there is one task, and the arrow points along the road.
+export function createObjectives({ camera, level, player, audio, hud, sights, events, flags, street }) {
   const G = T.guide;
   let scene = null, key = null, since = 0, best = Infinity, soundT = 0, look = '', way = null, wayT = 0;
   const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
+    if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal };
     if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at], sound: scene.sound }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
@@ -34,7 +36,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
   // On a flight already: its far end. No way (a closed door): the straight line.
   const isRun = (n) => RUNS.includes(level.at(n.f, Math.floor(n.x), Math.floor(n.z)));
   function findWay(at) {
-    const p = player.state, path = level.route(p, at);
+    const p = player.state, path = !street?.on && level.route(p, at);
     if (!path) return { left: Math.hypot(at.x - p.x, at.z - p.z) };
     const first = isRun(p) ? 0 : path.findIndex(isRun);
     if (first < 0 || !path[first]) return { left: path.length };
