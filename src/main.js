@@ -59,15 +59,15 @@ const hud = createHud({
   onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
 let sights = null;
 const events = createEvents({
   level, player, audio, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
 });
 sights = createSights({ level, camera, events, audio, hud });
-const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
-const crew = createCrew({ scene, level, player, audio });
+const objectives = createObjectives({ camera, level, player, audio, hud, sights, events, flags: () => scenes.flags });
+const crew = createCrew({ scene, level, player, audio, flags: () => scenes.flags });
 const office = createOffice({ camera, renderer, audio, warm }); // the prologue: a place of its own (office.js)
 Object.assign(office.labels, PL.office.touch);
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, checkpoint: () => autosave() });

@@ -13,6 +13,12 @@ import { CAMS, CLIPS } from '../src/content/cameras.js';
 import * as THREE from 'three';
 import { createLimiter } from '../src/clock.js';
 import { createPlayer } from '../src/player.js';
+import { PEOPLE } from '../src/content/people.js';
+import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
+
+// the four crews that can come out of the prologue
+const CREWS = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek']];
+const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, true]));
 
 // ---------- A2: scene data (no browser): every link, text and spot exists ----------
 {
@@ -32,12 +38,12 @@ import { createPlayer } from '../src/player.js';
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
-      if (st.say) { txt(sc.id, st.line); PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
+      if (st.say) { txt(sc.id, st.line); ROLES.includes(st.say) || PL.names[st.say] || bad.push(`${sc.id}: no name ${st.say}`); }
       if (st.sound || st.task) spot(sc.id, st.at);
       if (st.walk) { spot(sc.id, st.to); if (st.from) spot(sc.id, st.from); }
       if (st.clip) CLIPS[st.clip] || bad.push(`${sc.id}: no clip ${st.clip}`);
       if (st.wave) spot(sc.id, st.at);
-      for (const r of [st.walk, st.follow, st.stay, st.wave].filter(Boolean)) T.crew.people[r] || bad.push(`${sc.id}: no crew role ${r}`);
+      for (const r of [st.walk, st.follow, st.stay, st.wave].filter(Boolean)) ROLES.includes(r) || bad.push(`${sc.id}: no crew role ${r}`);
       for (const k of [st.task, st.done].filter(Boolean)) PL.tasks[k]?.text || bad.push(`${sc.id}: no task text ${k}`);
       if (st.look) { spot(sc.id, st.look); if ((st.seconds || 0) > T.scenes.lookMax) bad.push(`${sc.id}: look too long`); }
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
@@ -54,7 +60,7 @@ import { createPlayer } from '../src/player.js';
 // ---------- v0.7: radio data (no browser): every line has a text and a speaker, answers 2–3 ----------
 {
   const bad = [];
-  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ['baza', 'piwnica', 'pietro'].includes(who) && PL.names[who] || bad.push(`${id}: no speaker ${who}`); };
+  const line = (id, [who, key]) => { PL.radio[id]?.[key] || bad.push(`${id}: no text ${key}`); ROLES.includes(who) || PEOPLE[who] || bad.push(`${id}: no speaker ${who}`); };
   for (const [id, m] of Object.entries(RADIO)) {
     for (const k in m) ['lines', 'important', 'replies'].includes(k) || bad.push(`${id}: unknown field ${k}`);
     if (!m.lines?.length) bad.push(`${id}: no lines`);
@@ -65,6 +71,34 @@ import { createPlayer } from '../src/player.js';
     }
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} radio data: texts, speakers and answers exist (${Object.keys(RADIO).length} messages)${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.11: every line of the hotel with each of the four crews (no browser): somebody says it, and nobody tells another person's life ----------
+{
+  const bad = [], said = {}, hotel = SCENES.filter((s) => !s.id.startsWith('office_'));
+  const LIVES = { magda: /na trzeźwo/i, tomek: /\bmama\b|kuzyn/i, zbyszek: /emerytur|trzydzieści jeden|na otwarciu|nie piłem/i, ewa: /marudz|przedszkol/i };
+  const women = ['ewa', 'magda'], lines = [];
+  for (const s of hotel) for (const st of s.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((o) => o.then || [])])) if (st.say && st.say !== 'ty') lines.push([`${s.id}.${st.line}`, st.say, PL.scenes[s.id][st.line]]);
+  for (const [id, m] of Object.entries(RADIO)) for (const [who, k] of [...m.lines, ...(m.replies || []).flatMap((o) => o.then || [])]) lines.push([`${id}.${k}`, who, PL.radio[id][k]]);
+  for (const team of CREWS) {
+    const f = withCrew(team), c = cast(f), at = team.join('+');
+    if (Object.keys(c).sort().join() !== [...ROLES].sort().join() || [...Object.values(c)].sort().join() !== [...team].sort().join()) bad.push(`${at}: roles ${JSON.stringify(c)}`);
+    for (const [id, who, text] of lines) {
+      const l = lineFor(f, who, text, id);
+      if (!l) { if (ROLES.includes(who) || team.includes(who)) bad.push(`${at}: nobody says ${id}`); continue; }
+      if (typeof l.text !== 'string' || !team.includes(l.who)) bad.push(`${at}: ${id} said by ${l.who}`);
+      if ((women.includes(l.who) ? /łem\b|łbym\b/ : /łam\b|łabym\b/).test(l.text)) bad.push(`${at}: ${l.who} speaks with the wrong ending in ${id}`);
+      for (const p in LIVES) if (p !== l.who && LIVES[p].test(l.text)) bad.push(`${at}: ${l.who} tells the life of ${p} in ${id}`);
+      (said[id] ??= new Set()).add(l.text);
+    }
+    for (const t of Object.values(PL.tasks)) for (const s of [t.text, t.hint]) if (s && /[{}]|undefined/.test(named(s, f))) bad.push(`${at}: task "${named(s, f)}"`);
+    if (!named(PL.tasks.meet.text, f).includes(PL.crew[c.pietro].kim)) bad.push(`${at}: the task to meet names somebody else`);
+  }
+  for (const f of [{}, { with_ewa: true }, { with_ewa: true, with_zbyszek: true }]) if (Object.values(cast(f)).join() !== CREWS[0].join()) bad.push('without three people it is not Ewa, Magda and Tomek');
+  for (const [id, p] of Object.entries(PEOPLE)) if (!PL.crew[id] || !('photo' in p && 'model' in p && p.height && p.jacket)) bad.push(`${id}: incomplete entry`);
+  if (TEAM !== 3 || lines.length < 40) bad.push(`only ${lines.length} lines checked`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} crews: ${lines.length} hotel lines × 4 crews, everybody speaks for themselves (${Object.values(said).filter((s) => s.size > 1).length} said differently by Zbyszek)${bad.length ? ' — ' + bad.join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 

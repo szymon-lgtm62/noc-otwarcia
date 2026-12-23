@@ -182,13 +182,8 @@ export const T = {
     balloonGlow: 0.6,     // how well the balloon can be seen in the dark (0 = not at all)
     soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
-  // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
+  // The crew (crew.js): how they walk. What they look like: content/people.js
   crew: {
-    people: {
-      baza: { height: 1.66, jacket: 0x6a4236 },    // Ewa: brown-red winter coat
-      piwnica: { height: 1.62, jacket: 0x4a5436 }, // Magda: olive parka
-      pietro: { height: 1.84, jacket: 0x343c4a },  // Tomek: grey-blue jacket
-    },
     walk: 1.1,            // m/s
     run: 2.2,             // m/s when following and the player is far ahead
     catchUp: 6,           // metres from the player before they hurry

@@ -4,6 +4,7 @@ import { PL } from './content/pl.js';
 import { CAMS, CLIPS } from './content/cameras.js';
 import { FLOORS, GROUND } from './legend.js';
 import { night } from './clock.js';
+import { ROLES } from './cast.js';
 
 // The monitor of the four cameras in the base (docs/ETAP-MONITOR.md). Its state is kept in the flags of the scenes:
 //   computer: true     the computer is on (green letters on the small screen)
@@ -146,7 +147,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       const [x, z] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
       return { x, z, f, y: FLOORS[f].y, yaw: Math.atan2(-dx, -dz) };
     };
-    for (const role in T.crew.people) {
+    for (const role of ROLES) {
       const p = past(cam, role), real = crew.list.find((q) => q.role === role);
       who[role] = p ? place(p) : real.visible && !real.moving ? real : null;
     }

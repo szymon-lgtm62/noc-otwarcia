@@ -4,7 +4,8 @@ import { FLOORS, GROUND } from '../legend.js';
 // Demo in Hotel X (v0.8): one choice while walking, one ✋ scene at the reception desk, Tomek on the stairs and in the bar.
 //
 // CHEAT SHEET (one step = one line in "steps", done in order):
-//   { say: 'pietro', line: 'q' }            a line: who speaks (names in PL.names: ty, baza, pietro, piwnica; in the office: nowak, boss, wife, radio)
+//   { say: 'pietro', line: 'q' }            a line: who speaks: a role (baza, pietro, piwnica = whoever has it tonight), a person (tomek = only he
+//                                           would say it: when he is not there the line is left out), ty; in the office: nowak, boss, wife, radio, ewa…
 //                                           and the text key in pl.js; add radio: true for 📻 (over the radio:
 //                                           the walkie-talkie signals, the player picks it up and listens);
 //                                           important: true = the radio speaks by itself, no picking up
@@ -41,7 +42,7 @@ import { FLOORS, GROUND } from '../legend.js';
 // player cannot see that spot: use it when someone appears there with walk … from). sets: { … } = flags set when the scene ends. place = a label only.
 // Check after editing: npm run check (says which text, name, spot or scene is missing).
 
-// Radio messages (walkie-talkie, GDD 6.3): id → who speaks (role: baza, piwnica, pietro), in order.
+// Radio messages (walkie-talkie, GDD 6.3): id → who speaks (a role: baza, piwnica, pietro; or a person, for something of their own), in order.
 // Texts in pl.js under PL.radio.<id>.<key>. The game plays one with radio.say('<id>') (events.js) once.
 //   important: true            the radio speaks by itself (no signal, no picking up)
 //   replies: [ … ]             2–3 answers under "🎙 Odpowiedz": text = key in PL.radio.<id>, set = flags (same flags
@@ -69,9 +70,11 @@ export const RADIO = {
   after2340: { lines: [['baza', 'how']] },
   midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']], important: true }, // together with wrapUp: both speak by themselves, in this order
   wrapUp: { lines: [['baza', 'wrap']], important: true }, // the end of Act I waits for it
-  idle1: { lines: [['piwnica', 'sober']] },
-  idle2: { lines: [['baza', 'daylight']] },
-  idle3: { lines: [['pietro', 'mum']] },
+  // their own lives: only that person says it, whatever their role (cast.js)
+  idle1: { lines: [['magda', 'sober']] },
+  idle2: { lines: [['ewa', 'daylight']] },
+  idle3: { lines: [['tomek', 'mum']] },
+  idle4: { lines: [['zbyszek', 'retire']] },
 };
 
 // Spots (update them if the map changes): named points on the maps (metres, like the debug map: x = column, z = row, +0.5 = middle of the tile).

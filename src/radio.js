@@ -1,6 +1,7 @@
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { RADIO } from './content/scenes.js';
+import { lineFor } from './cast.js';
 
 // Walkie-talkie on the belt (GDD 6.3) and the ONE queue for every spoken line: radio messages and scene lines
 // (also face-to-face ones), so only one person ever talks at a time.
@@ -12,7 +13,7 @@ import { RADIO } from './content/scenes.js';
 // player asked for on the radio (listen again, the reply to an answer).
 // A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
-export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = () => false, onReply = () => {} }) {
+export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, onReply = () => {} }) {
   const base = import.meta.env?.BASE_URL ?? '/';
   let voices = new Set(), queue = [], current = null, last = null, mutedFor = 0, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '';
@@ -20,7 +21,7 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
   fetch(base + 'assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((ids) => { voices = new Set(ids); }).catch(() => {});
 
   // A message → its lines; the answers hang on its last line
-  const lines = (id, list, extra = {}) => list.map(([who, key]) => ({ id: `${id}_${key}`, who, text: PL.radio[id]?.[key], radio: true, beat: id, ...extra })).filter((m) => m.text);
+  const lines = (id, list, extra = {}) => list.map(([who, key]) => lineFor(flags(), who, PL.radio[id]?.[key], `${id}_${key}`)).filter(Boolean).map((l) => ({ ...l, radio: true, beat: id, ...extra }));
   function messages(id) {
     const m = RADIO[id], out = m ? lines(id, m.lines, { important: !!m.important }) : [];
     if (out.length && m.replies) out[out.length - 1].replies = m.replies.map((o) => ({ ...o, beat: id }));
@@ -97,8 +98,9 @@ export function createRadio({ audio, hud, sceneOn = () => false, choiceOpen = ()
     // Play a message once (or again with force); now = straight on air, cutting off whatever plays
     say(id, force, now) {
       if (played.has(id) && !force) return false;
-      played.add(id);
       const m = messages(id);
+      if (!m.length) return false; // nobody here would say it
+      played.add(id);
       if (now) { if (current && !current.scene) { keep(current); stop(); } m.forEach((x) => (x.important = true)); queue.unshift(...m); }
       else { // an important message does not wait behind ones nobody has picked up (but lets the talk going on finish)
         const i = m[0]?.important ? queue.findIndex((x) => !x.scene && !x.important && !x.asked && x.beat !== current?.beat) : -1;

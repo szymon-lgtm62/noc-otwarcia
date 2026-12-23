@@ -3,6 +3,7 @@ import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
 import { WALL_H } from './legend.js';
 import { later } from './clock.js';
+import { lineFor } from './cast.js';
 import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
@@ -43,8 +44,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
   // A line goes into the radio's queue (the one queue for everything said); the scene goes on when it has been said.
   // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
   function say(st) {
-    const sc = current;
-    radio.speak({ id: `${sc.id}_${st.line}`, who: st.say, text: text(st.line), voice: st.voice, radio: !!st.radio, important: !!st.important }, () => current === sc && run());
+    const sc = current, id = `${sc.id}_${st.line}`, l = office?.on ? { who: st.say, text: text(st.line), id } : lineFor(flags, st.say, text(st.line), id); // in the office nobody has a role yet
+    if (!l) return run(); // nobody here would say it
+    radio.speak({ ...l, voice: st.voice, radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever

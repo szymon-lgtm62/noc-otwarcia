@@ -3,8 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T } from './tuning.js';
 import { SPOTS } from './content/scenes.js';
 import { SURFACE, GROUND } from './legend.js';
+import { PEOPLE } from './content/people.js';
+import { ROLES as roles, cast } from './cast.js';
 
-// The crew in the hotel (POSTACIE.md, roles baza / piwnica / pietro): ordinary people seen from afar in the dark,
+// The crew in the hotel (roles baza / piwnica / pietro; who has them tonight: cast.js): ordinary people seen from afar in the dark,
 // no faces (SCENARIUSZ-ROBOCZY.md ch. 6: mostly heard on the radio, rarely seen up close). Hidden until a scene
 // places one. All three bodies are one InstancedMesh, their flashlight beams another: 2 draw calls for the crew.
 // Movement: tile by tile along level.route() (all floors, stairs, no closed doors), to a spot or after the player.
@@ -53,13 +55,15 @@ function beam() {
   return g;
 }
 
-export function createCrew({ scene, level, player, audio }) {
-  const C = T.crew, roles = Object.keys(C.people);
+export function createCrew({ scene, level, player, audio, flags }) {
+  const C = T.crew;
+  let who; // role → person
   const bodies = new THREE.InstancedMesh(body(), new THREE.MeshLambertMaterial({ vertexColors: true }), roles.length);
   // no fog on the beams: fog would add its own colour to added light and turn them into solid wedges
   const arms = new THREE.InstancedMesh(arm(), bodies.material, roles.length);
   const beams = new THREE.InstancedMesh(beam(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), roles.length);
-  roles.forEach((r, i) => [bodies, arms].forEach((m) => m.setColorAt(i, new THREE.Color(C.people[r].jacket))));
+  const dress = (f) => { who = cast(f); roles.forEach((r, i) => [bodies, arms].forEach((m) => { m.setColorAt(i, new THREE.Color(PEOPLE[who[r]].jacket)); m.instanceColor.needsUpdate = true; })); }; // everyone in their own jacket
+  dress({});
   for (const m of [bodies, arms, beams]) { m.frustumCulled = false; scene.add(m); } // members move: no stale bounding sphere
   const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, step: 0, repath: 0, waving: 0 }));
   const by = Object.fromEntries(people.map((p) => [p.role, p]));
@@ -69,7 +73,7 @@ export function createCrew({ scene, level, player, audio }) {
   const put = (p, t) => Object.assign(p, { x: t.x, y: t.y, z: t.z, f: t.f });
 
   function draw(p) {
-    const s = p.visible ? C.people[p.role].height / 1.75 : 0, bob = p.visible ? Math.abs(Math.sin(p.walked * Math.PI / C.stride)) * 0.025 : 0;
+    const s = p.visible ? PEOPLE[who[p.role]].height / 1.75 : 0, bob = p.visible ? Math.abs(Math.sin(p.walked * Math.PI / C.stride)) * 0.025 : 0;
     m4.compose(pos.set(p.x, p.y + bob, p.z), q.setFromAxisAngle(up, p.yaw), scl.set(s, s, s));
     bodies.setMatrixAt(p.i, m4);
     beams.setMatrixAt(p.i, m4);
@@ -81,7 +85,7 @@ export function createCrew({ scene, level, player, audio }) {
   people.forEach((p) => draw(p));
 
   const api = {
-    get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, x, y, z, f, visible, follow, moving: path.length > 0 })); },
+    get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, who: who[role], x, y, z, f, visible, follow, moving: path.length > 0 })); },
     // walk to a spot (or a place { x, z, f }); from = appear there first (out of the player's sight); done() on arrival
     walk(role, to, from, done = null) {
       const p = by[role], goal = typeof to === 'string' ? SPOTS[to] : to, start = typeof from === 'string' ? SPOTS[from] : from;
@@ -98,12 +102,13 @@ export function createCrew({ scene, level, player, audio }) {
     wave(role, at, seconds = 20) { const p = by[role], s = SPOTS[at]; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; draw(p); },
     // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
     pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
-    drawn: () => [...bodies.instanceMatrix.array, bodies.visible, bodies.material.emissive.r], // tests: what is really drawn
+    drawn: () => [...bodies.instanceMatrix.array, ...bodies.instanceColor.array, bodies.visible, bodies.material.emissive.r], // tests: what is really drawn
     lit(k) { bodies.material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)
     save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
     load(d = {}) {
+      dress(flags()); // loaded before the crew (main.js)
       for (const p of people) {
         Object.assign(p, { visible: false, follow: false, waving: 0, goal: null, path: [], done: null }, d[p.role] || {});
         if (p.goal) p.path = level.route(p, p.goal) || [];
