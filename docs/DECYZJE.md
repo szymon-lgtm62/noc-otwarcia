@@ -2,6 +2,28 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.13 cz. 3: gazeta, okno, ogień, wrota)
+
+**W obiektyw na zdjęciu patrzy mały strażak** [propozycja]. Dlaczego: to jego lalka stoi najbliżej wrót i to ona patrzy na każdego, kto wchodzi do sali. Wszystkie stroje na zdjęciu są takie jak u lalek. Jak zmienić: `KIDS` w `src/fearmaker.js` (`null` = patrzy w obiektyw).
+
+**Tytuł gazety jest rozmazany, a pod zdjęciem stoi „Dzieci bawiły się do samego końca.”** [robocze]. Dlaczego: nikt nie ma wiedzieć, kto to wydrukował, a podpis brzmi niewinnie dopiero przy pierwszym czytaniu. Jak cofnąć: `newspaper.caption` w `src/content/pl.js`.
+
+**Okno zostaje zabite, gdy gracz czyta gazetę.** Dlaczego: stoi wtedy twarzą do wrót, a ekipa jest na swoich miejscach, więc naprawdę nikt nie patrzy. Gdyby jednak patrzył, deski czekają na odwrócenie wzroku. K1 na chwilę śnieży.
+
+**Gazetę można znaleźć także bez monitora.** Dlaczego: kto po śpiewie zawróci do holu, nie może się zablokować.
+
+**Dziurę w siatce (wejście B) widać z okna, w stronę drzwi głównych.** Dlaczego: w `street.js` leży dalej z boku hotelu i z okna nie byłoby jej widać. To małe oszustwo, którego z gry nie da się zauważyć. Jak cofnąć: `HOLE` w `src/hallwindow.js`.
+
+**Z graczem do piwnicy idzie osoba z piętra.** Dlaczego: osoba od piwnicy powiedziała, że drugi raz tam nie zejdzie, a baza musi patrzeć na kamery.
+
+**Drzwi kotłowni zamykają się same, gdy zaczyna śnieżyć K4** (poza wzrokiem gracza). Dlaczego: światło ma bić spod zamkniętych drzwi. Na początku gry stoją otworem.
+
+**Wrota otwierają się dopiero, gdy gracz wraca do bazy i na nie nie patrzy.** Dlaczego: pierwszy raz ma je zobaczyć otwarte na monitorze. Kto uparcie stoi w holu i patrzy, widzi zamknięte. Liczby: `fear` w `src/tuning.js`.
+
+**Korony nikt nie komentuje, ale zadanie prowadzi do pieca.** Dlaczego: w ciemnej kotłowni łatwo ją przeoczyć. Obraz raz, łagodnie, kieruje się na popiół.
+
+**Zapis w wersji 9.** Kasety z otwartymi wrotami mają całą tę część za sobą, pozostałe ją zagrają.
+
 ## 23.12.2026 (v0.13 cz. 2: niepokój)
 
 **Spotkanie przy recepcji (`meet_pietro`) usunięte.** Dlaczego: kazało wstać od monitora tylko po to, żeby usłyszeć to samo jeszcze raz, i zabierało spokój przed śnieżeniem K4. Osoba z piętra od razu idzie po mikrofony na galerię. Jak cofnąć: historia gita, commit `b1f0251`.

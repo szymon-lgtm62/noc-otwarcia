@@ -84,6 +84,7 @@ export const T = {
     board: 0.5,           // the floorboard behind your back
     hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
+    fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
@@ -251,6 +252,19 @@ export const T = {
     open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.115, -0.15, -0.52], turn: [-0.95, 0.1, 0.32] },
     fist: { from: [0.3, -0.5, -0.36], to: [0.13, -0.16, -0.4], turn: [0.25, 0.85, 0.12] },
     song: { cut: 3, away: 9, most: 55, pace: 1.3, hush: 8 }, // the tune: it breaks off this close to the gates, or so long after you have left the hall, or at the latest then; how many times slower than on the tape recorder
+  },
+  // Now everybody is afraid: the newspaper, the window, the embers, the gates (fear.js; docs/AKT-1.md ch. 8–9). Seconds and metres; how loud: audio.fear
+  fear: {
+    unseen: 1,            // so long nobody may have looked at a thing before it changes
+    known: 3.5,           // …and so long you have seen the newspaper (on K2, or from closer than notice) before it is spoken of
+    notice: 7,
+    page: [-0.004, -0.345, 0.02], // the newspaper in front of your eyes: how high, how far (minus = away), how it leans
+    turn: [0.5, 0.28],    // how far you can look past it, to the sides and up or down (radians)
+    quiet: 40,            // no sound at all while you read it (at most so long)
+    run: 3,               // m/s: somebody runs to the delivery door and back
+    glow: 2.4,            // the light under the door of the boiler room
+    cold: 6,              // nothing at all after you have opened it
+    base: 3.4,            // this close to the door of the base the gates may open behind your back
   },
   // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
   hall: {

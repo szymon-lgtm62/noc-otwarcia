@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 8;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 9;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
@@ -68,6 +68,13 @@ function upgrade(s) {
     s = { ...s, version: 8, data: { ...data, tasks: { task: old(task?.id) || (calm && !past && task?.id === 'back_base') ? { id: 'watch', at: 'monitor' } : task || null }, scenes: {
       flags: { ...f, ...(calm && { calm: true }), ...(f.packed && { tape_out: true }) }, current: old(sc.current) ? null : sc.current ?? null,
       done: [...had.filter((id) => !old(id)), ...(past ? ['k4_snow', 'cable', 'wet_prints', 'wardrobe_open', 'wardrobe_ask', 'scratching', 'smoke', 'hall_song'] : [])] } } };
+  }
+  if (s.version === 8) { // v0.13.3: between the tune in the hall and the open gates there is now the newspaper, the window and the cold furnace (AKT-1.md ch. 8–9).
+    // The gates are open: all of that is over. Otherwise it all comes, also when they were just about to open
+    const { data } = s, sc = data.scenes || {}, f = { ...(sc.flags?.entrance && { fake_signs: false }), ...sc.flags }, had = sc.done || [], past = !!f.gates, now = sc.current === 'ballroom_open' ? null : sc.current ?? null;
+    s = { ...s, version: 9, data: { ...data, ...(had.includes('hall_song') && !past && { tasks: { task: { id: 'back_base', at: 'base' } } }), ...(past && data.tasks?.task?.id === 'monitor' && { tasks: { task: { id: 'rewind', at: 'monitor' } } }), scenes: {
+      flags: past ? { ...f, window_boarded: true, out: 'none', paper: 'nobody', embers: true, fire_out: true, boiler: true, prints: false } : f, current: now,
+      done: past ? [...new Set([...had, 'paper_seen', 'newspaper', 'paper_call', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'child_hands', 'boiler_open', 'cold_furnace', 'ballroom_open'])] : had.filter((id) => id !== 'ballroom_open') } } };
   }
   return s.version === VERSION ? s : null;
 }

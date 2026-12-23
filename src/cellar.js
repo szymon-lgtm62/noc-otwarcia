@@ -12,7 +12,7 @@ const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, cla
 
 export function createCellar({ scene, camera, level, player, audio, eyes, hall, flags, zoneOf }) {
   const C = T.cellar, o = buildCellar(level), S = audio.cellar, CELLAR = 0, HALL = level.rooms.find((r) => r.f === 1 && r.id === '2')?.name;
-  const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 4 === 0), EXIT = { x: 14, z: 33 }, DOORS = { x: WARDROBE.x, z: WARDROBE.z1 };
+  const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 2 === 0), EXIT = { x: 14, z: 33 }, DOORS = { x: WARDROBE.x, z: WARDROBE.z1 };
   const LIFE = { drip: [[2.4, 26.6], [12.2, 30.9], [9.2, 32.4], [16.6, 33.2]], pipe: [[1.2, 30.6], [13.8, 30.6], [7, 24.2]], rat: [[11.5, 24.6], [2.5, 25.5], [12.3, 34.3]] }; // [x, z] where it comes from
 
   // ---------- in front of your eyes ----------
@@ -36,7 +36,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
 
   const ACTS = {
     // The cable of K4: you stand in the corner with your back to the room, and behind it somebody small walks by
-    plug() { S.plug(CABLE); plan(0.35, () => hall.shake(0.015, 0.01)); if (!flags.prints) S.pats([0, 3, 6, 9, 12].map((i) => { const [x, z] = PRINTS[i]; return { x, y: Y + 0.05, z }; })); },
+    plug() { S.plug(CABLE); plan(0.35, () => hall.shake(0.015, 0.01)); if (!flags.prints) S.pats([0, 2, 4, 6, 8].map((i) => { const [x, z] = PRINTS[i]; return { x, y: Y + 0.05, z }; })); },
     gasp() { S.gasp(); },
     // Your hand stops in front of the doors…
     reach() {

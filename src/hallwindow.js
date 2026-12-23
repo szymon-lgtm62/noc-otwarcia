@@ -5,17 +5,17 @@ import { box, merge } from './props.js';
 
 // The window of the hall beside the front door (docs/AKT-1.md ch. 2 and 8). An ordinary window: whole, with snow, the fence and the light of the
 // neon sign behind the glass. The night outside is not a picture on the wall: the glass shows what lies at its own distance, so it moves as you
-// walk past, as behind a real window. One draw call. Flag window_boarded (not set by anything yet: v0.13 part 3): scorched boards across it.
+// walk past, as behind a real window. One draw call. Flag window_boarded (fear.js): scorched boards across it.
 const GLASS = { x: [11 / 64, 53 / 64], y: [1, 2.7] }; // where the pane is on a wall tile (windowShape in textures.js), metres
 export function hallWindow(map, F, material, bake, group) {
   const tiles = map.find('O').filter((t) => map.styleAt(t.f, t.x, t.z - 1) === 'hall'), panes = [];
   if (!tiles.length) return { update() {} };
-  const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012;
+  const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012, HOLE = tiles[0].x + 9; // the hole in the fence is where one can see it through the gaps between the boards, towards the front door
   for (const t of tiles) { const w = GLASS.x[1] - GLASS.x[0], h = GLASS.y[1] - GLASS.y[0]; panes.push(new THREE.PlaneGeometry(w, h).rotateY(Math.PI).translate(t.x + 0.5, Y + GLASS.y[0] + h / 2, z)); }
   const glass = new THREE.Mesh(merge(panes), new THREE.ShaderMaterial({
-    uniforms: { time: { value: 0 }, neon: { value: 1 } },
+    uniforms: { time: { value: 0 }, neon: { value: 1 }, wired: { value: 0 } },
     vertexShader: 'varying vec3 vP; varying vec2 vU; void main() { vP = position; vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float time, neon; varying vec3 vP; varying vec2 vU;
+    fragmentShader: `uniform float time, neon, wired; varying vec3 vP; varying vec2 vU;
 float hash(vec2 p) { p = fract(p * vec2(127.13, 311.71)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
 void main() {
   vec3 d = normalize(vP - cameraPosition); d.z = max(d.z, 0.02);
@@ -35,7 +35,10 @@ void main() {
   }
   // the fence: posts, a rail, the mesh as a grey veil
   float fz = 56.0 - vP.z; vec3 f = vP + d * (fz / d.z); float h = f.y - ${Y.toFixed(1)};
-  if (h > 0.2 && h < 2.6) { float post = step(abs(fract(f.x / 2.5) - 0.5), 0.05), rail = step(abs(h - 2.42), 0.09) + step(abs(h - 1.3), 0.06), net = step(0.72, max(abs(sin((f.x + h) * 7.0)), abs(sin((f.x - h) * 7.0)))) * 0.3; vec3 steel = vec3(0.05, 0.056, 0.07) + sign * 0.07; c = mix(c, steel, clamp(max(post, rail) + net, 0.0, 1.0)); }
+  if (h > 0.2 && h < 2.6) { float post = step(abs(fract(f.x / 2.5) - 0.5), 0.05), rail = step(abs(h - 2.42), 0.09) + step(abs(h - 1.3), 0.06), net = step(0.72, max(abs(sin((f.x + h) * 7.0)), abs(sin((f.x - h) * 7.0)))) * 0.3; vec3 steel = vec3(0.05, 0.056, 0.07) + sign * 0.07;
+    vec2 q = (f.xy - vec2(${HOLE.toFixed(1)}, ${(Y + 1.35).toFixed(2)})) / vec2(2.2, 1.2); float r = length(q) + 0.07 * sin(atan(q.y, q.x) * 7.0); // the hole you came in by (entry B), closed with wire, round and round, criss-cross
+    if (wired > 0.5 && r < 1.0) { float w = 0.0; for (int i = 0; i < 6; i++) { float a = float(i) * 1.13 + 0.4; w = max(w, smoothstep(0.075, 0.03, abs(dot(q, vec2(cos(a), sin(a))) - 0.34 * sin(float(i) * 2.7)))); } steel = steel * 2.4 + sign * 0.2; net = max(w, smoothstep(0.84, 0.95, r)); rail = post = 0.0; }
+    c = mix(c, steel, clamp(max(post, rail) + net, 0.0, 1.0)); }
   // falling snow, four sheets of it one behind the other
   for (int i = 0; i < 4; i++) {
     float z = 0.7 + float(i * i) * 1.1, s = 3.2 - float(i) * 0.45; vec2 q = (vP + d * (z / d.z)).xy; q.y += time * (0.55 + 0.1 * float(i)); q.x += time * 0.16 + sin(time * 0.6 + q.y) * 0.08 + float(i) * 3.7;
@@ -50,14 +53,15 @@ void main() {
   gl_FragColor = vec4(c * exp(-pow(length(vP - cameraPosition) * 0.05, 2.0)), 1.0);
 }` }));
   // scorched boards, nailed on from the inside
-  const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#4a4038', '#2c2522', '#3a322c', '#241f1d', '#453a32'][i]));
+  const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#a08a72', '#76675a', '#8f7d6a', '#6a5d52', '#97836e'][i]));
+  for (const [i, [y, a]] of [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].entries()) for (const s of [-1, 1]) for (const d of [-0.06, 0.05]) { const x = s * (w / 2 - 0.12); wood.push(box(0.03, 0.03, 0.02, F.metal, { x: x0 + w / 2 + x, y: Y + y + d + x * a, z: z - 0.075 - (i % 2) * 0.02 }, 1.6)); } // the heads of the nails
   const boards = new THREE.Mesh(bake.geometry(merge(wood)), material); boards.visible = false;
   group.add(glass, boards);
   let t = 0, blink = 4;
   return {
     get boarded() { return boards.visible; },
-    update(dt, boarded) {
-      boards.visible = !!boarded; t += dt;
+    update(dt, boarded, wired) {
+      boards.visible = !!boarded; glass.material.uniforms.wired.value = boarded && wired ? 1 : 0; t += dt;
       if ((blink -= dt) < -0.25) blink = 2 + Math.random() * 6; // the T of the sign flickers, as from the street
       glass.material.uniforms.time.value = t; glass.material.uniforms.neon.value = T.hall.window.neon * (blink < 0 ? 0.45 + 0.4 * Math.random() : 1);
     },

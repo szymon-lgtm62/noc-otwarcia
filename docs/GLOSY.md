@@ -233,6 +233,124 @@ Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Now
 
 Oddech, dmuchnięcie przy uchu i drapanie są zrobione w kodzie (`src/cellarsound.js`), nie trzeba ich nagrywać.
 
+## Kwestie: gazeta, okno, ogień, wrota (v0.13 cz. 3)
+Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1.md` rozdz. 8–9). W holu wszyscy mówią normalnie, twarzą w twarz, dopiero z daleka przez krótkofalówkę. Tu kończą się żarty: im dalej, tym ciszej i krócej. Wszystkie teksty są [robocze].
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `paper_seen_what` | Ewa | Co tam leży? Pod wrotami. | spokojnie, zwykłe pytanie |
+| `paper_seen_what_magda` | Magda | Co tam leży? Pod wrotami. | spokojnie, zwykłe pytanie |
+| `paper_seen_what_tomek` | Tomek | Co tam leży? Pod wrotami. | spokojnie, zwykłe pytanie |
+| `paper_seen_what_zbyszek` | Zbyszek | Co tam leży? Pod wrotami. | spokojnie, zwykłe pytanie |
+| `paper_call_all` | Nowak | Wszyscy do holu. Natychmiast. | krótko, po szefowsku, już bez żartu |
+| `paper_call_coming` | Tomek | Idę. Co się stało? | zdziwienie |
+| `paper_call_coming_ewa` | Ewa | Idę. Co się stało? | zdziwienie |
+| `paper_call_coming_magda` | Magda | Idę. Co się stało? | zdziwienie |
+| `paper_call_coming_zbyszek` | Zbyszek | Idę. Co się stało? | zdziwienie |
+| `whose_joke_read_ewa` | Ewa | „Najgorętsza noc karnawału”. Pierwszy stycznia. | czyta na głos, coraz ciszej |
+| `whose_joke_read_tomek` | Tomek | „Najgorętsza noc karnawału”. Pierwszy stycznia. | czyta na głos, coraz ciszej |
+| `whose_joke_joke_tomek` | Tomek | Czyj to głupi żart? | zły śmiech bez śmiechu |
+| `whose_joke_joke_magda` | Magda | Czyj to głupi żart? | zły śmiech bez śmiechu |
+| `whose_joke_yours_zbyszek_ewa` | Ewa | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_yours_zbyszek_magda` | Magda | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_yours_zbyszek_tomek` | Tomek | Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_not_mine` | Zbyszek | Torba moja. Gazeta nie. Z dzieci nie robię żartów. | twardo, obrażony ton |
+| `whose_joke_yours_magda_ewa` | Ewa | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_yours_magda_tomek` | Tomek | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
+| `whose_joke_you_sign_ewa` | Ewa | To ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_sign_magda` | Magda | To ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_plain_ewa` | Ewa | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_plain_magda` | Magda | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
+| `whose_joke_not_me` | Nowak | Nie ja. | od razu |
+| `whose_joke_insist_tomek` | Tomek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
+| `whose_joke_insist_zbyszek` | Zbyszek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
+| `whose_joke_doubt_tomek` | Tomek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
+| `whose_joke_doubt_zbyszek` | Zbyszek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
+| `whose_joke_burning_ewa` | Ewa | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
+| `whose_joke_burning_magda` | Magda | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
+| `whose_joke_who_magda` | Magda | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
+| `whose_joke_who_tomek` | Tomek | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
+| `whose_joke_who_ewa` | Ewa | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
+| `whose_joke_boss` | Nowak (wybór) | To szef nas wkręca. | chce w to wierzyć |
+| `whose_joke_fax_zbyszek` | Zbyszek | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
+| `whose_joke_fax_magda` | Magda | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
+| `whose_joke_fax_ewa` | Ewa | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
+| `whose_joke_nobody` | Nowak (wybór) | Nikt z nas tego nie zrobił. | poważnie |
+| `whose_joke_then_who_tomek` | Tomek | To kto? | głos się łamie |
+| `whose_joke_then_who_ewa` | Ewa | To kto? | głos się łamie |
+| `whose_joke_then_who_zbyszek` | Zbyszek | To kto? | głos się łamie |
+| `window_out_out_tomek` | Tomek | Wychodzę. Oknem. | już idzie |
+| `window_out_out_ewa` | Ewa | Wychodzę. Oknem. | już idzie |
+| `boarded_window_were_not_magda` | Magda | Tu nie było desek. | nie rozumie |
+| `boarded_window_were_not_ewa` | Ewa | Tu nie było desek. | nie rozumie |
+| `boarded_window_inside_zbyszek` | Zbyszek | Przybite. Od środka. | rzeczowo |
+| `boarded_window_inside_tomek` | Tomek | Przybite. Od środka. | rzeczowo |
+| `boarded_window_inside_ewa` | Ewa | Przybite. Od środka. | rzeczowo |
+| `boarded_window_delivery_zbyszek` | Zbyszek | Drzwi dostaw! | krzyk przez ramię, biegnie |
+| `boarded_window_delivery_magda` | Magda | Drzwi dostaw! | krzyk przez ramię, biegnie |
+| `boarded_window_stuck_tomek` | Tomek | Ani drgną. | zadyszka po szarpaniu |
+| `boarded_window_stuck_ewa` | Ewa | Ani drgną. | zadyszka po szarpaniu |
+| `boarded_window_burnt_ewa` | Ewa | Osmalone. Jak z pożaru. | cicho |
+| `boarded_window_burnt_magda` | Magda | Osmalone. Jak z pożaru. | cicho |
+| `boarded_window_blood_zbyszek` | Zbyszek | Na klamce jest krew. | świeci na klamkę |
+| `boarded_window_blood_tomek` | Tomek | Na klamce jest krew. | świeci na klamkę |
+| `boarded_window_blood_magda` | Magda | Na klamce jest krew. | świeci na klamkę |
+| `boarded_window_mine` | Magda | Moja. Z płotu. Tylko że ja tej klamki nie dotykałam. | zaczyna rzeczowo, kończy przestraszonym głosem |
+| `boarded_window_wired_magda` | Magda | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
+| `boarded_window_wired_tomek` | Tomek | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
+| `boarded_window_wired_ewa` | Ewa | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
+| `boarded_window_our_hole_ewa` | Ewa | Przecież tamtędy weszliśmy. | ciszej niż poprzednia osoba |
+| `boarded_window_our_hole_zbyszek` | Zbyszek | Przecież tamtędy weszliśmy. | ciszej niż poprzednia osoba |
+| `boarded_window_chain_zbyszek` | Zbyszek | Łańcuch. Od środka. | zadyszka |
+| `boarded_window_chain_magda` | Magda | Łańcuch. Od środka. | zadyszka |
+| `embers_hear_tomek` | Tomek | Słyszycie? Coś się pali. | przerywa ciszę, nasłuchuje |
+| `embers_hear_ewa` | Ewa | Słyszycie? Coś się pali. | przerywa ciszę, nasłuchuje |
+| `embers_below_ewa` | Ewa | Z dołu. Z piwnicy. | pewność, której nie chce |
+| `embers_below_magda` | Magda | Z dołu. Z piwnicy. | pewność, której nie chce |
+| `embers_below_zbyszek` | Zbyszek | Z dołu. Z piwnicy. | pewność, której nie chce |
+| `embers_cams` | Ewa | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
+| `embers_cams_magda` | Magda | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
+| `embers_cams_tomek` | Tomek | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
+| `embers_cams_zbyszek` | Zbyszek | Wracam do kamer. Ale nie w pojedynkę. | udaje rozsądek |
+| `embers_with_you` | Zbyszek | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_ewa` | Ewa | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_magda` | Magda | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_with_you_tomek` | Tomek | Idę z tobą. Na dół drugi raz nie zejdę. | szybko, bez wstydu |
+| `embers_behind` | Tomek | Idę za tobą. | mało przekonująco |
+| `embers_behind_ewa` | Ewa | Idę za tobą. | mało przekonująco |
+| `embers_behind_magda` | Magda | Idę za tobą. | mało przekonująco |
+| `embers_behind_zbyszek` | Zbyszek | Idę za tobą. | mało przekonująco |
+| `child_hands_nothing` | Tomek | …Mówiłeś, że nic tu nie ma. | szeptem, z wyrzutem |
+| `child_hands_nothing_ewa` | Ewa | …Mówiłeś, że nic tu nie ma. | szeptem, z wyrzutem |
+| `child_hands_nothing_magda` | Magda | …Mówiłeś, że nic tu nie ma. | szeptem, z wyrzutem |
+| `child_hands_nothing_zbyszek` | Zbyszek | …Mówiłeś, że nic tu nie ma. | szeptem, z wyrzutem |
+| `cold_furnace_cold` | Tomek | Zimny jak lód. | zdziwienie, ręka na piecu |
+| `cold_furnace_cold_ewa` | Ewa | Zimny jak lód. | zdziwienie, ręka na piecu |
+| `cold_furnace_cold_magda` | Magda | Zimny jak lód. | zdziwienie, ręka na piecu |
+| `cold_furnace_cold_zbyszek` | Zbyszek | Zimny jak lód. | zdziwienie, ręka na piecu |
+| `cold_furnace_cold_me` | Nowak | Zimny jak lód. |  |
+| `ballroom_open_open` | Ewa | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
+| `ballroom_open_open_magda` | Magda | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
+| `ballroom_open_open_tomek` | Tomek | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
+| `ballroom_open_open_zbyszek` | Zbyszek | Drzwi od sali balowej są otwarte. | cicho, bez emocji |
+| `ballroom_open_nobody` | Ewa | Nikt ich nie otwierał. | jeszcze ciszej |
+| `ballroom_open_nobody_magda` | Magda | Nikt ich nie otwierał. | jeszcze ciszej |
+| `ballroom_open_nobody_tomek` | Tomek | Nikt ich nie otwierał. | jeszcze ciszej |
+| `ballroom_open_nobody_zbyszek` | Zbyszek | Nikt ich nie otwierał. | jeszcze ciszej |
+| `gates_rewind_rewind` | Ewa | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_magda` | Magda | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_tomek` | Tomek | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_rewind_rewind_zbyszek` | Zbyszek | Cofnij nagranie. Sam zobacz. | pokazuje głową na monitor |
+| `gates_seen_nobody` | Nowak | Otwierają się same. Nikogo przy nich nie ma. | do siebie, patrzy na obraz |
+| `gates_seen_paper_gone` | Zbyszek | Gazety też już nie ma. | dopiero teraz to widzi |
+| `gates_seen_paper_gone_ewa` | Ewa | Gazety też już nie ma. | dopiero teraz to widzi |
+| `gates_seen_paper_gone_magda` | Magda | Gazety też już nie ma. | dopiero teraz to widzi |
+| `gates_seen_paper_gone_tomek` | Tomek | Gazety też już nie ma. | dopiero teraz to widzi |
+| `gates_seen_exit` | Tomek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `gates_seen_exit_ewa` | Ewa | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `gates_seen_exit_magda` | Magda | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `gates_seen_exit_zbyszek` | Zbyszek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

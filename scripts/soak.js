@@ -46,7 +46,7 @@ let maxCalls = 0;
 const look = async () => { await frames(3); maxCalls = Math.max(maxCalls, await page.evaluate(() => window.__game.stats().calls)); };
 
 const samples = [];
-let cellarRuns = 0, scenesRun = 0, ballroomVisits = 0, events = 0, shots = [0];
+let cellarRuns = 0, fearRuns = 0, scenesRun = 0, ballroomVisits = 0, events = 0, shots = [0];
 const t0 = Date.now();
 for (let minute = 0; minute < MINUTES; minute++) {
   await page.evaluate((minute) => {
@@ -90,6 +90,14 @@ for (let minute = 0; minute < MINUTES; minute++) {
     until(() => G.sceneFlags.smoked, 15); at(23.5, 32.5, -1.4, 0, 1); until(() => G.cellar.song, 10); G.tick(6); at(31.5, 22, 0, 0, 1); const ok = until(() => G.sceneFlags.heard, 90); G.drain(); return !!ok;
   }, [part, minute]);
   const lit = await down(0); await look(); cellarRuns += (await down(1)) && lit ? 1 : 0;
+  // everybody is afraid (v0.13.3): the newspaper in your hands, the window, the embers, the cold furnace, the gates; the picture is drawn with the paper and by the fire
+  const fear = (part) => page.evaluate(([part, minute]) => {
+    const G = window.__game, until = (ok, s = 60, inp) => { for (let t = 0; t < s && !ok(); t += 0.1) { G.tick(0.1, inp); if (G.choice) G.choose(minute % 2); } return ok(); }, at = (x, z, yaw, pitch = 0, f = 1) => { G.teleport(x, z, yaw, pitch, f); G.tick(0.1); }, done = (s) => G.scenesDone.includes(s);
+    if (part === 0) { G.toHall('paper', undefined, { entry: 'ABC'[minute % 3] }); at(45, 37, 0); G.tick(3); at(31.6, 22.6, 0, -0.4); until(() => done('paper_seen'), 30); G.tick(0.3); G.action('hand'); G.tick(2); return G.fear.held; }
+    if (part === 1) { until(() => G.fear.offer, 20); G.action('hand'); until(() => done('whose_joke'), 200); at(26, 32, Math.PI); until(() => done('boarded_window'), 90); at(8, 30, Math.PI, 0, 0); until(() => done('embers'), 90); at(7.5, 33.8, Math.PI, 0, 0); return G.fear.burning && G.fear.sound; }
+    until(() => G.fear.offer, 20); G.action('hand'); G.tick(1); at(7.4, 37.4, Math.PI, -0.4, 0); until(() => done('cold_furnace'), 60); at(39, 35.5, -Math.PI / 2); const ok = until(() => done('ballroom_open'), 60) && G.doors.gates.open; G.drain(); return !!ok;
+  }, [part, minute]);
+  const read = await fear(0); await look(); const burns = await fear(1); await look(); fearRuns += (await fear(2)) && read && burns ? 1 : 0;
   // ballroom in and out
   ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
   await look();
@@ -176,7 +184,7 @@ ok(maxCalls < 100, `draw calls below 100 (max ${maxCalls})`);
 ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time');
 const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
-ok(scenesRun === MINUTES && cellarRuns === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}), the cellar with its fright (${cellarRuns}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(scenesRun === MINUTES && cellarRuns === MINUTES && fearRuns === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}), the cellar with its fright (${cellarRuns}/${MINUTES}), the newspaper to the open gates (${fearRuns}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
 ok(events === MINUTES, `every minute the balloon, the floorboard and the doll of the hall did their part (${events}/${MINUTES})`);
 ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
 ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);

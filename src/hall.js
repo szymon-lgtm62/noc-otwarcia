@@ -23,9 +23,11 @@ const PLACES = {
   desk: [[39.5, 35.4, 'you'], [36.9, 33.5, 'bag'], [35.4, 32.8, 'bag']],         // the first one behind the counter, the bag between you; the others: beside(), so that nobody hides anybody
   wall: [[23.5, 35.4, 'sign'], [25.6, 36.4, 'sign'], [25.4, 33, 'sign']],
   split: [[30.6, 31.2, 'you'], [28.9, 32.2, 'you'], [32.2, 30.6, 'you']],        // a little to the left: three buttons stand on the right
+  paper: [[29.8, 21.8, 'paper'], [33.6, 21.6, 'paper'], [29.4, 24, 'paper']],  // round the newspaper in front of the gates (ch. 8); your place is south of it
+  boards: [[24.4, 36.2, 'window'], [26.9, 35.4, 'window'], [23.1, 34.9, 'window']], // the window again
 };
 const RAM = -Math.PI + 0.95; // turned so that the right shoulder goes first
-const LEAD = { slam: [['zbyszek', 'magda'], ['ewa', 'tomek']], door: [['tomek', 'zbyszek']], window: [['magda', 'tomek']], desk: [['zbyszek', 'magda'], ['ewa', 'tomek']], wall: [['zbyszek', 'magda']] }; // whoever speaks there
+const LEAD = { slam: [['zbyszek', 'magda'], ['ewa', 'tomek']], door: [['tomek', 'zbyszek']], window: [['magda', 'tomek']], desk: [['zbyszek', 'magda'], ['ewa', 'tomek']], wall: [['zbyszek', 'magda']], boards: [['tomek', 'ewa'], ['zbyszek', 'magda']] }, FASTER = { wall: 0.5, paper: 0.95, boards: 0.35 }; // whoever speaks there; and how much more they hurry (m/s)
 const DUST = 160;
 
 export function createHall({ scene, level, player, audio, crew, flags }) {
@@ -77,7 +79,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
       const p = personOf(id), [x, z, face] = near && i ? [...near[i - 1], 'bag'] : PLACES[form][i], to = { x, z, f: GROUND };
       const from = !p.visible && { in: { x: 30.5 + i, z: 37.5, f: GROUND } }[form]; // they come in ahead of you
       if (snap || (!p.visible && !from)) { crew.walk(p.role, to, to); p.path = []; p.goal = null; const q = at(face) || player.state; p.yaw = Math.atan2(p.x - q.x, p.z - q.z); }
-      else if (Math.hypot(p.x - x, p.z - z) > 0.8 || p.f !== GROUND) crew.walk(p.role, to, from || undefined, null, H.pace + (form === 'wall' ? 0.5 : 0) + i * 0.07);
+      else if (Math.hypot(p.x - x, p.z - z) > 0.8 || p.f !== GROUND) crew.walk(p.role, to, from || undefined, null, H.pace + (FASTER[form] || 0) + i * 0.07);
       p.face = face === 'you' ? 'you' : at(face); p.push = 0; p.reach = null; p.busy = false;
     });
     aim();
@@ -138,9 +140,10 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     },
     put_back() { can.visible = true; tween(0.7, (k) => { const e = ease(k); can.position.set(mix(on.can.x, B.x, e), TOP + Math.sin(k * Math.PI) * 0.3 + 0.02, mix(on.can.z, B.z, e)); }, () => { can.visible = false; audio.hall.thump(B); }); },
     divide() { crew.recast(); },
+    release() { s.form = s.eyes = null; for (const p of crew.people) p.aimAt = p.face = null; }, // nobody keeps them together any more
     // Everybody goes to work. Whoever has the base takes the bag along, puts it on the desk there and goes up to the gallery with the first camera
     dismiss() {
-      s.form = s.eyes = null; for (const p of crew.people) p.aimAt = p.face = null;
+      ACTS.release();
       const C = 'baza'; crew.walk(C, { x: 39.5, z: 34.5, f: GROUND }, undefined, () => {
         s.carry = true; can.visible = false; audio.hall.thump(B);
         crew.walk(C, 'base_in', undefined, () => { unpack(); crew.walk(C, 'gallery', undefined, null, 2); }, H.pace);
@@ -166,12 +169,14 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
   const api = {
     acts: ACTS, sign, bag, tape, can,
     get still() { return crew.people.every((p) => !p.visible || !p.path.length); }, // everybody has come to their place
-    shake, // cellar.js too
+    shake, // cellar.js, fear.js too
+    first: (form, i = 0) => personOf(order(form)[i]), // whoever does it
+    dustAt: (at, n) => puff(n, () => ({ x: at.x + rnd(-0.5, 0.5), y: at.y + rnd(-0.3, 0.9), z: at.z - 0.06, vx: rnd(-0.1, 0.1), vy: rnd(-0.2, 0.05), vz: -rnd(0.03, 0.3), life: rnd(1, 2.4) })),
     get holding() { return holding; }, // you are in the middle of it: no walking for a moment
     get state() { return { ...s, holding, sign: sign.done, bag: bag.visible, tape: tape.visible, can: can.visible, kept: kept.visible, dust: dust.visible, playing: !!stopSong, light: lamps.lampPower.value[DOOR_LAMP] }; }, // tests
     stage(want) {
       if ('eyes' in want) s.eyes = want.eyes;
-      if (want.crew) { const first = !s.form; s.form = want.crew; gather(want.crew, first && want.crew !== 'in'); } else aim();
+      if (want.crew) { const first = !s.form; s.form = want.crew; gather(want.crew, first && want.crew !== 'in' && want.crew !== 'paper'); } else aim();
       set();
     },
     act(name) { ACTS[name]?.(); },

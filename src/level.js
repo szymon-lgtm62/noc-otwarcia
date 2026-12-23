@@ -209,6 +209,8 @@ export function loadLevel(texts, scene) {
     // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
     ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
   };
+  const boiler = map.find('D').find((t) => t.f === 0 && t.z === 35);
+  if (boiler) doors.boiler = door('boiler', [boiler], { cell: 'boiler', into: 1, hinge: 0.08, swing: 1.5, speed: T.doors.speed, open: true }); // the boiler room: stands open until nobody looks (fear.js), then shut until scene 12
   const gateLook = dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
   const night = nightOutside(doors.front);
   groups[GROUND].add(night);
@@ -222,7 +224,7 @@ export function loadLevel(texts, scene) {
   // Doors follow the flags; moved(door) = one has just started to open or close; snap = at once (loading a cassette).
   // The details of the gates follow the flag gates_look, but never while the player is watching them.
   map.update = (dt, flags, moved, watching) => {
-    pane.update(dt, flags.window_boarded);
+    pane.update(dt, flags.window_boarded, flags.entry === 'B');
     gateLook.update(dt, flags.gates_look, watching);
     for (const d of Object.values(doors)) {
       const want = flags[d.id] ?? d.start;
@@ -231,10 +233,12 @@ export function loadLevel(texts, scene) {
     }
     night.visible = doors.front.angle > 0;
   };
-  map.load = (flags, look) => { pane.update(0, flags.window_boarded); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
+  map.load = (flags, look) => { pane.update(0, flags.window_boarded, flags.entry === 'B'); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
+  Object.defineProperty(map, 'boarded', { get: () => pane.boarded });
   map.bake = bake;
   // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after
   map.pose = (id, angle) => { doors[id].angle = angle; doors[id].turn(angle); gateLook.show(); };
+  Object.defineProperty(map, 'paperUp', { set(on) { gateLook.taken = on; } }); // the newspaper is in the player's hands (fear.js)
   Object.defineProperty(map, 'gatesLook', { get: () => gateLook.look });
   Object.defineProperty(map, 'gatesSeen', { get: () => gateLook.seen });
 
@@ -388,9 +392,10 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
   };
   const crossA = mesh(strip([-2.75, 2.1], [2.75, 1.0], 0.02)), crossB = mesh(strip([-2.75, 1.15], [2.75, 1.6]));
   const hangA = mesh(strip([-2.74, 2.1], [-2.66, 0.35], 0.02)), hangB = mesh(mergeGeometries([strip([2.75, 1.6], [2.68, 0.02]), plane(1.1, 0.09, F.tape, { x: x + 2.2, y: 0.02, z: z + 0.6, rx: -Math.PI / 2, rz: 0.4 })]));
-  const paper = mesh(box(0.42, 0.008, 0.56, F.paper, { x: x + 0.35, y: 0.022, z: z + 0.42, ry: 0.35 }));
+  const paper = mesh(box(0.6, 0.008, 0.74, F.paper, { x: x + 0.1, y: 0.026, z: z + 1.3, ry: 0.35 }), floorMat, [0.45, 0.45, 0.45]); // on the dark carpet, and paler than it should be: on K2 it is a few pixels
   let look = null, t = 0;
   const api = {
+    taken: false,
     get look() { return look; },
     get seen() { return { cross: +crossA.visible + +crossB.visible, hanging: +hangA.visible + +hangB.visible, paper: paper.visible, knob: knob.rotation.z }; },
     set(want) { look = GATE_LOOKS.includes(want) ? want : 'sealed'; t = 0; api.show(); },
@@ -398,7 +403,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
       const open = gates.angle > 0, whole = look === 'sealed';
       crossA.visible = !open; hangA.visible = open;
       crossB.visible = !open && whole; hangB.visible = open || !whole;
-      paper.visible = !open && look === 'paper';
+      paper.visible = !open && look === 'paper' && !api.taken;
     },
     // watching() is asked only when there is something to change
     update(dt, want = 'sealed', watching) {

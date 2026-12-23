@@ -60,9 +60,10 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | Znak | Co to | Flaga | Kiedy się otwierają |
 |---|---|---|---|
 | `D` | otwarte przejście z framugą | | zawsze otwarte |
-| `G` | wielkie wrota sali balowej (5 pól, jedne drzwi) | `gates` | gdy gracz wejdzie do bazy |
+| `G` | wielkie wrota sali balowej (5 pól, jedne drzwi) | `gates` | scena 13, gdy gracz wraca do bazy z piwnicy i na nie nie patrzy |
 | `B` | drzwi balkonu nad salą | `balcony` | gdy gracz wejdzie do sali balowej |
 | `N` | szafa w piwnicy, za jej tyłem ukryty tunel i bunkier | `wardrobe` | `0.6` = szarpnięta i **pusta**, przejścia nie ma (scena `wardrobe_open`); `true` = tył zniknął, jest przejście (na razie tylko z panelu debug) |
+| `D` w (7, 35) piwnicy | drzwi kotłowni [propozycja] | `boiler` | na początku otwarte; zamykają się poza wzrokiem, zanim K4 zaśnieży; gracz otwiera je w scenie 12 |
 | `W` | drzwi główne | `front` | zatrzaskują się po kilku krokach i zostają zamknięte do końca gry |
 
 **Wygląd wrót** zmienia flaga `gates_look`, zawsze wtedy, gdy gracz na nie nie patrzy:
@@ -71,8 +72,8 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | `sealed` | zamknięte, taśma na krzyż (tak jest na początku) | sceny 1–5 |
 | `torn` | jeden pas taśmy wisi urwany | po scenie 6 |
 | `knob` | co kilka sekund klamka rusza się od środka | scena 7 |
-| `paper` | gazeta wysunięta spod wrót | scena 8 |
-| `shut` | zamknięte, bez gazety | sceny 9–12 |
+| `paper` | przed wrotami leży gazeta | sceny 8–12 |
+| `shut` | zamknięte, bez gazety | nieużywany od v0.13 cz. 3 |
 | `doll` | (razem z `gates: true`) lalka stoi w holu, w sali jest o jedną mniej | po scenie 20 |
 
 Otwarte wrota (`gates: true`) mają zerwaną taśmę i ślady małych dłoni od środka przy każdej wartości. Przykład kroku: `{ set: { gates_look: 'torn' } }`. W panelu debug: przycisk „Wygląd wrót”.

@@ -108,17 +108,54 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Magnetofon naprawdę leży na ladzie: szpulki stoją, dioda nie świeci. Można podejść i popatrzeć.
 - Osoba lękliwa (Ewa: „Ja też to słyszałam.” / bez niej Tomek: „Ja też to słyszałem.”). Ktoś trzeci: „Przesłyszeliście się. Stary budynek, rury.”
 - Wybór: „To było za tymi drzwiami.” → `heard = insist` / „Może i rury.” → `heard = doubt`. Obie drogi prowadzą dalej. **Autozapis.**
-- Do czasu cz. 3 potem gracz wraca do bazy i na K2 otwierają się wrota (scena 13).
+- Potem gracz wraca do bazy, a na K2 pod wrotami coś leży (rozdz. 8).
 
 ## 8. Gazeta i okno (cz. 3) [ustalone]
 1. Gazeta przed wrotami: „Najgorętsza noc karnawału”, zdjęcie dzieci zrobione w trakcie pożaru.
 2. Kłótnia: „Czyj to głupi żart?” Każdy podejrzewa kogoś innego (przecież mieli fałszować). Okazuje się, że nikt. Wszyscy milkną.
 3. Ktoś ma dość: „Wychodzę. Oknem.” **Okno jest zabite osmalonymi deskami.** Scenka i rozmowa.
 
+**[propozycja]** (z promptu v0.13 cz. 3; wszystkie kwestie [robocze]; „/” = kolejność osób: mówi pierwsza, która jest w ekipie i nie mówiła przed chwilą)
+
+*Gazeta*
+- Gracz wchodzi do bazy po śpiewie. **Gazeta pojawia się pod wrotami dopiero teraz**, gdy nikt na nie nie patrzy (ani gracz, ani K2 na monitorze). Gracz siada i widzi ją na K2. {BAZA}: „Co tam leży? Pod wrotami.” Kto zawróci do holu i sam ją zauważy, usłyszy to samo przez radio.
+- ✋ „Podnieś”. Gracz trzyma ją w obu dłoniach przed sobą. Szelest, potem milknie nawet wiatr. Nagłówek „Najgorętsza noc karnawału”, „1 stycznia 2000”, wielkie zdjęcie. **Wydawcy nie ma**: tam, gdzie powinien być tytuł gazety, farba jest rozmazana. Jedno dziecko, **mały strażak**, patrzy prosto w obiektyw. W sali balowej ten sam strażak stoi najbliżej wrót i patrzy na wchodzącego.
+- ✋ „Odłóż”: tylko gracz może ją odłożyć. **Autozapis.**
+
+*Czyj to żart*
+- Nowak: „Wszyscy do holu. Natychmiast.” Osoba z piętra: „Idę. Co się stało?” Przychodzą naprawdę, z latarkami, i stają przy gazecie.
+- Ewa / Tomek czyta: „«Najgorętsza noc karnawału». Pierwszy stycznia.” Tomek / Magda: „Czyj to głupi żart?”
+- Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z martwych dzieci nawet ja nie żartuję.”
+- Potem **gracz**, Ewa / Magda: `fake_signs = true` „To ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
+- Śpiew, Tomek / Zbyszek: `heard = insist` ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
+- **Zwrot**, Ewa / Magda: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
+- Wybór: „To szef nas wkręca.” → `paper = boss` → Zbyszek / Magda: „Szef faksu nie umie obsłużyć.” · „Nikt z nas tego nie zrobił.” → `paper = nobody` → Tomek / Ewa: „To kto?”
+
+*Okno*
+- **Deski pojawiają się, gdy wszyscy stoją przy gazecie**, poza wzrokiem gracza i kamer (K1 na chwilę śnieży).
+- Tomek / Ewa: „Wychodzę. Oknem.” i rusza. Reszta za tą osobą. Zadanie: „Idź z ekipą do okna”.
+- Cisza przy oknie. „Tu nie było desek.” – Zbyszek / Magda: „Przybite. Od środka.” Pierwsza osoba szarpie deskę: ani drgnie. „Ani drgną.” – „Osmalone. Jak z pożaru.”
+- **Skutek płotu:** `entry = A`: „Na klamce jest krew.” Osoba z flagi `hurt`: „Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.” · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
+- **Autozapis.** Ok. 20 s ciszy.
+
 ## 9. Ogień i wrota (cz. 3) [ustalone]
 1. W ciszy słychać trzask żaru, gdzieś z dołu.
 2. Schodzą do piwnicy. Dźwięk się urywa. Piec w kotłowni jest zimny.
 3. Głos z bazy: „Drzwi od sali balowej są otwarte.” Pierwszy raz widać to na kamerze.
+
+**[propozycja]** (z promptu v0.13 cz. 3)
+
+*Ogień*
+- Ledwo słyszalny trzask żaru, z dołu. Tomek / Ewa: „Słyszycie? Coś się pali.” – Ewa / Magda / Zbyszek: „Z dołu. Z piwnicy.”
+- Podział: {BAZA}: „Wracam do kamer. Ale nie w pojedynkę.” – {PIWNICA}: „Idę z tobą. Na dół drugi raz nie zejdę.” – {PIĘTRO} idzie z graczem i świeci obok niego. **W holu nie zostaje nikt.**
+- Im niżej, tym głośniej. Drzwi kotłowni są zamknięte (do rozstawienia kamer stały otworem), spod nich bije słabe, drgające pomarańczowe światło.
+- Mokrych śladów już nie ma. Dłonie na ścianie są, {PIĘTRO} świeci na nie pierwszy raz: gdy gracz nic wcześniej nie powiedział (`told_prints = false`), „…Mówiłeś, że nic tu nie ma.”, a gdy mówił o śladach, tylko milknie.
+- ✋ „Otwórz”. **W tej samej chwili światło i dźwięk znikają.** Ciemno. Na drzwiczkach pieca szron, w popiele nadpalona papierowa korona z balu. Nikt jej nie komentuje. {PIĘTRO}: „Zimny jak lód.” Zadanie: „Wróć do reszty”. **Autozapis.**
+
+*Wrota*
+- Gdy gracz dochodzi do pokoju za recepcją i nie patrzy na wrota, otwierają się. {BAZA}: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.”
+- Gracz siada, {BAZA}: „Cofnij nagranie. Sam zobacz.” Na taśmie wrota otwierają się same, powoli, nikogo nie ma. **Nie ma już też gazety.** {PIWNICA}: „Gazety też już nie ma.”
+- {PIĘTRO}: „Sala ma z tyłu wyjście ewakuacyjne.” Zadanie prowadzi do sali. **Autozapis.**
 
 ## 10. Na później (nie robić, tylko nie zamknąć sobie drogi)
 - **Znaki, których nikt nie malował [ustalone]:** po sali balowej, na piętrze dzieci, świeża farba. „Ile tego namalowałeś?” – „Jeden.” Gdy `fake_signs = false`, znaki i tak się pojawiają. Gdy `true`, jest ich dużo więcej, nawet na suficie.

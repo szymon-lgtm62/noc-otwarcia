@@ -34,6 +34,9 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { act: 'slam' }                         slam, tug, ram, shove, take_tape, play, stop, take_can, put_back, go_paint, divide, dismiss (ACTS in hall.js)
 // In the cellar and with the tune behind the gates (cellar.js):
 //   { act: 'plug' }                         plug, gasp, reach, jerk, scratch, smoke, song (ACTS in cellar.js). What stays is a flag: prints, wardrobe: 0.6 (open and empty), marks, smoked
+// When everybody is afraid (fear.js):
+//   { act: 'pick_up' }                      pick_up, put_down, pull, delivery, hush, marks, boiler (ACTS in fear.js), release (hall.js: nobody keeps them together any more).
+//                                           What stays is a flag: window_boarded, boiler: false (shut) / true (open), embers, fire_out, gates
 // Only in the office of the prologue (office.js); there "look" and ✋ know these spots: door, boss, radio, phone, monitor, window, note
 //   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', cig: true | false, page,
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
@@ -116,6 +119,13 @@ export const SPOTS = {
   cable: { x: 1.2, z: 34.8, y: 1.12, f: 0 },   // the cellar: the plug of camera 4 in the corner…
   wardrobe: { x: 8, z: 24, y: 1.2, f: 0 },     // …the wardrobe…
   cellar_exit: { x: 14, z: 33, f: 0 },         // …and the way out of the storage
+  marks: { x: 13.9, z: 30.8, y: 0.9, f: 0 },   // …the hands on the wall beside it
+  boiler_door: { x: 7.5, z: 35.1, y: 1.1, f: 0 }, // …the door of the boiler room…
+  furnace: { x: 7.55, z: 38.7, y: 0.35, f: 0 },  // …and the ash in front of the furnace
+  paper: { x: 31.6, z: 21.3, y: 0.05 },      // the newspaper in front of the gates
+  delivery: { x: 57.5, z: 37.4 },              // the kitchen: the delivery door
+  base_door: { x: 41.5, z: 35.5 },             // the door of the base
+  base_two: { x: 47.5, z: 36.8 },              // somebody else in the base, out of your way
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
@@ -619,30 +629,184 @@ export const SCENES = [
       { task: 'back_base', at: 'base' },
     ],
   },
+  // ---------- now everybody is afraid (AKT-1.md ch. 8–9): the newspaper, whose joke it is, the window, the embers, the gates; what happens by itself: fear.js ----------
   {
-    id: 'ballroom_open', place: 'Baza', trigger: { after: 'hall_song', enter: 'Baza' }, // only now, so nobody sees them open before the monitor shows it
+    id: 'paper_seen', place: 'Baza', trigger: { after: 'hall_song', enter: 'Baza' },
     steps: [
-      { task: 'monitor', at: 'monitor' },
-      { until: { sitting: true } },
-      { wait: 7 }, // on K2 the knob is moving
-      { if: { gates: undefined }, clip: 'gates_open' },
+      { if: { gates: undefined }, set: { gates_look: 'paper' } }, // it lies there as soon as nobody looks
+      { task: 'watch', at: 'monitor' },
+      { until: { paper_known: true } }, // on K2, or you have come across it yourself
+      { say: 'baza', line: 'what', radio: true, important: true },
+      { task: 'paper', at: 'paper' },
+    ],
+  },
+  {
+    id: 'newspaper', place: 'Hol', next: 'paper_call', trigger: { after: 'paper_seen', hand: 'paper', label: 'hand' },
+    steps: [
+      { act: 'pick_up' },
+      { wait: 4.5 }, // the headline, the date, the photograph
+      { hand: 'paper', label: 'put', held: true }, // held: wherever you stand; nobody takes it out of your hands
+      { act: 'put_down' },
+      { done: 'paper' },
+      { wait: 2.2 },
+    ],
+  },
+  {
+    id: 'paper_call', place: 'Hol', next: 'whose_joke',
+    steps: [
+      { say: 'nowak', line: 'all' },
+      { say: 'pietro', line: 'coming', radio: true, important: true },
+      { stage: { crew: 'paper', eyes: 'paper' } },
+      { task: 'crew', at: 'paper' },
       { wait: 3 },
-      { set: { gates: 1 } },
-      { wait: 7 },
-      { say: 'pietro', line: 'open', radio: true, important: true },
-      { say: 'baza', line: 'rewind', radio: true, important: true },
+      { gathered: 45 },
+      { done: 'crew' },
+      { wait: 2 }, // they look at it. Nobody jokes
+    ],
+  },
+  {
+    id: 'whose_joke', place: 'Hol',
+    steps: [
+      { stage: { crew: 'paper', eyes: 'paper' } },
+      { gathered: 20 },
+      { say: ['ewa', 'tomek'], line: 'read' },
+      { say: ['tomek', 'magda'], line: 'joke' },
+      { if: { with_zbyszek: true }, say: ['ewa', 'magda', 'tomek'], line: 'yours_zbyszek' }, // first whoever owns the tape recorder…
+      { if: { with_zbyszek: true }, say: 'zbyszek', line: 'not_mine' },
+      { if: { with_zbyszek: undefined }, say: ['ewa', 'tomek'], line: 'yours_magda' },
+      { if: { with_zbyszek: undefined }, say: 'magda', line: 'not_mine' },
+      { stage: { eyes: null } },
+      { if: { fake_signs: true }, say: ['ewa', 'magda'], line: 'you_sign' }, // …then you
+      { if: { fake_signs: false }, say: ['ewa', 'magda'], line: 'you_plain' },
+      { say: 'nowak', line: 'not_me' },
+      { if: { heard: 'insist' }, say: ['tomek', 'zbyszek'], line: 'insist' }, // somebody begins to believe you
+      { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
+      { stage: { eyes: 'paper' } },
+      { wait: 1.6 },
+      { say: ['ewa', 'magda'], line: 'burning' },
+      { wait: 2.4 },
+      { say: ['magda', 'tomek', 'ewa'], line: 'who' },
+      { wait: 6 }, // nobody answers
+      { choose: [
+        { text: 'boss', set: { paper: 'boss' }, then: [{ say: ['zbyszek', 'magda', 'ewa'], line: 'fax' }] },
+        { text: 'nobody', set: { paper: 'nobody' }, then: [{ say: ['tomek', 'ewa', 'zbyszek'], line: 'then_who' }] },
+      ] },
+      { wait: 1.5 },
+    ],
+  },
+  {
+    id: 'window_out', place: 'Hol', trigger: { after: 'whose_joke' },
+    steps: [
+      { say: ['tomek', 'ewa'], line: 'out' },
+      { if: { window_boarded: undefined }, look: 'G', seconds: 1.5 }, // you have had the window in view all the time: a glance back at the gates
+      { if: { window_boarded: undefined }, wait: 1.6 },
+      { stage: { crew: 'boards', eyes: 'window' } }, // whoever said it goes first
+      { task: 'window2', at: 'window' },
+    ],
+  },
+  {
+    id: 'boarded_window', place: 'Hol', trigger: { after: 'window_out', near: 'window', distance: 7, flag: { window_boarded: true } },
+    steps: [
+      { stage: { crew: 'boards', eyes: 'window' } },
+      { gathered: 20 },
+      { wait: 2.5 }, // the torches on the boards
+      { say: ['magda', 'ewa'], line: 'were_not' },
+      { say: ['zbyszek', 'tomek', 'ewa'], line: 'inside' },
+      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'delivery' },
+      { if: { entry: 'C' }, act: 'delivery' },
+      { act: 'pull' },
+      { wait: 3.4 },
+      { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
+      { say: ['ewa', 'magda'], line: 'burnt' },
+      { done: 'window2' },
+      { if: { entry: 'A' }, wait: 1.2 }, // what came of the way in
+      { if: { entry: 'A' }, stage: { eyes: 'door' } },
+      { if: { entry: 'A' }, look: 'door', seconds: 1 },
+      { if: { entry: 'A' }, say: ['zbyszek', 'tomek', 'magda'], line: 'blood' },
+      { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
+      { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
+      { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
+      { if: { entry: 'B' }, wait: 1.2 },
+      { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
+      { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },
+      { if: { entry: 'C' }, gathered: 24 },
+      { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'chain' },
+      { act: 'hush' },
+    ],
+    sets: { out: 'none' }, // there is no way out
+  },
+  {
+    id: 'embers', place: 'Hol', trigger: { after: 'boarded_window', flag: { out: 'none' }, delay: 13 },
+    steps: [
+      { set: { embers: true } },
+      { wait: 6 }, // …somewhere below
+      { say: ['tomek', 'ewa'], line: 'hear', radio: true, important: true },
+      { say: ['ewa', 'magda', 'zbyszek'], line: 'below', radio: true, important: true },
+      { say: 'baza', line: 'cams', radio: true, important: true },
+      { say: 'piwnica', line: 'with_you', radio: true, important: true },
+      { act: 'release' },
+      { walk: 'baza', to: 'base_in', pace: 1.5 }, { walk: 'piwnica', to: 'base_two', pace: 1.4 }, { follow: 'pietro' }, // nobody stays in the hall
+      { task: 'fire', at: 'boiler_door' },
+      { wait: 0.8 },
+      { say: 'pietro', line: 'behind', radio: true, important: true },
+    ],
+  },
+  {
+    id: 'child_hands', place: 'Piwnica', trigger: { after: 'embers', near: 'marks', distance: 9, flag: { marks: true, mate_in: true, fire_out: undefined, gates: undefined } },
+    steps: [
+      { stay: 'pietro' },
+      { act: 'marks' }, // the torch of the other one finds the wall
+      { wait: 2.6 },
+      { if: { told_prints: false }, say: 'pietro', line: 'nothing', radio: true, important: true },
+      { if: { told_prints: true }, wait: 1.6 }, // …or just says nothing
+      { follow: 'pietro' },
+    ],
+  },
+  {
+    id: 'boiler_open', place: 'Piwnica', trigger: { after: 'embers', hand: 'boiler_door', label: 'hand', flag: { boiler: false } },
+    steps: [
+      { act: 'boiler' }, // the light and the sound are gone in the same moment
+      { done: 'fire' },
+      { wait: 2.5 },
+      { task: 'furnace', at: 'furnace' },
+    ],
+  },
+  {
+    id: 'cold_furnace', place: 'Piwnica', trigger: { after: 'boiler_open', near: 'furnace', distance: 2.5 },
+    steps: [
+      { look: 'furnace', seconds: 1.1 }, // the frost, and what lies in the ash. Nobody says a word about it
+      { wait: 4.5 },
+      { if: { mate_in: true }, say: 'pietro', line: 'cold', radio: true, important: true },
+      { if: { mate_in: undefined }, say: 'nowak', line: 'cold_me' }, // you have run ahead: nobody else could know
+      { done: 'furnace' },
+      { task: 'back_crew', at: 'base' },
+    ],
+    sets: { gates_due: true }, // they open when you are back at the base and look elsewhere
+  },
+  {
+    id: 'ballroom_open', place: 'Baza', trigger: { after: 'cold_furnace', flag: { gates: true } },
+    steps: [
+      { done: 'back_crew' },
+      { wait: 0.8 },
+      { say: 'baza', line: 'open', radio: true, important: true },
+      { wait: 1.8 },
+      { say: 'baza', line: 'nobody', radio: true, important: true },
       { task: 'rewind', at: 'monitor' },
     ],
   },
+  { id: 'gates_rewind', place: 'Baza', trigger: { after: 'ballroom_open', flag: { sitting: true, seen_gates_open: undefined, gates_skip: undefined } }, steps: [{ say: 'baza', line: 'rewind', radio: true, important: true }] },
   {
     id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true } },
     steps: [
       { done: 'rewind' },
-      { say: 'ty', line: 'nobody' },
-      { say: 'baza', line: 'hinges', radio: true, important: true },
+      { wait: 1.2 },
+      { say: 'nowak', line: 'nobody' },
+      { say: 'piwnica', line: 'paper_gone', radio: true, important: true },
+      { wait: 1.4 },
+      { say: 'pietro', line: 'exit', radio: true, important: true },
     ],
   },
-  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
+  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }], sets: { gates_skip: true } }, // went in without rewinding
   // ---------- the ballroom, until its own scenes (v0.14) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
 ];

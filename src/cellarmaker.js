@@ -10,27 +10,37 @@ const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- wet footprints of a child: from the middle of the storage, out of nowhere, to the wardrobe ----------
 // [x, z, which way they walk (0 = north), 1 right / -1 left]; the last two stand side by side at its doors
-const PATH = [[5.05, 32.25], [6.2, 31.35], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.36;
+const PATH = [[5.05, 32.25], [6.2, 31.35], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.66, APART = 0.115; // metres from one foot to the next, and how far off the line each of them comes down: from afar it has to be steps, not a crack in the floor
 export const PRINTS = (() => {
   const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, 0, z))), n = Math.round(curve.getLength() / STEP), out = [];
-  for (let i = 0; i <= n; i++) { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * 0.055 * side, p.z + d.x * 0.055 * side, Math.atan2(-d.x, -d.z), side]); }
-  return [...out, [8.09, 24.42, 0.05, 1], [7.93, 24.4, -0.08, -1]];
+  for (let i = 0; i <= n; i++) { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * APART * side, p.z + d.x * APART * side, Math.atan2(-d.x, -d.z), side]); }
+  return [...out, [8.13, 24.42, -0.1, 1], [7.89, 24.4, 0.12, -1]];
 })();
-// One bare foot: [across, along (toes at -z), half width, half length] of every spot of water, for a right foot
-const FOOT = [[0.002, 0.082, 0.027, 0.03], [0.009, 0.048, 0.024, 0.028], [0.013, 0.012, 0.0235, 0.032], [0.004, -0.03, 0.04, 0.027], [-0.012, -0.045, 0.026, 0.02], [-0.026, -0.089, 0.0135, 0.017], [-0.003, -0.097, 0.0095, 0.0115], [0.0145, -0.092, 0.009, 0.011], [0.029, -0.083, 0.008, 0.01], [0.041, -0.07, 0.0075, 0.009]], SIZE = 1.3;
+// One bare foot, a right one: the outline of the sole [across, along], toes towards -z, and the toes [across, along, half width, half length]
+const SOLE = [[0, 0.112], [0.024, 0.1], [0.03, 0.074], [0.026, 0.045], [0.031, 0.012], [0.045, -0.022], [0.049, -0.047], [0.034, -0.062], [0.004, -0.07], [-0.026, -0.072], [-0.04, -0.056], [-0.036, -0.028], [-0.016, 0.004], [-0.008, 0.036], [-0.022, 0.066], [-0.025, 0.092]];
+const TOES = [[-0.03, -0.099, 0.0155, 0.019], [-0.002, -0.106, 0.0105, 0.0135], [0.02, -0.099, 0.0098, 0.0125], [0.039, -0.086, 0.0092, 0.0112], [0.0555, -0.067, 0.0088, 0.01]], SIZE = 1.5; // larger than life by a third: on a phone it is a few pixels
 function buildPrints() {
-  const P = [], N = [], r = mulberry32(12), rim = 10;
-  // a flat drop of water: dark in the middle; its normals lean outwards only at the edge, as on a round one, so that the flashlight always finds a thin glint there
-  const drop = (x, z, a, b, ry, h = 0.004) => {
-    const c = Math.cos(ry), s = Math.sin(ry), at = (k, m) => { const q = (k / rim) * PI * 2, w = 0.9 + 0.14 * Math.sin(q * 3 + x * 90), u = Math.cos(q) * a * w, v = Math.sin(q) * b * w; return [[x + (u * c + v * s) * m, Y + 0.002, z + (v * c - u * s) * m], m < 1 ? [0, 1, 0] : [(Math.cos(q) * c + Math.sin(q) * s) * 0.9, 0.44, (-Math.cos(q) * s + Math.sin(q) * c) * 0.9]]; };
-    for (let k = 0; k < rim; k++) { const [p0, n0] = at(k, 1), [p1, n1] = at(k + 1, 1), [q0, m0] = at(k, 0.72), [q1, m1] = at(k + 1, 0.72); P.push(x, Y + h, z, ...q1, ...q0, ...q0, ...q1, ...p1, ...q0, ...p1, ...p0); N.push(0, 1, 0, ...m1, ...m0, ...m0, ...m1, ...n1, ...m0, ...n1, ...n0); }
+  const P = [], N = [], C = [], r = mulberry32(12);
+  // a flat patch of water: it shines dully all over, darker at the edge; round it the concrete has drunk some of it
+  const patch = (pts, y, inner, outer, k0 = 0.82) => {
+    const m = pts.reduce((o, [x, z]) => [o[0] + x / pts.length, o[1] + z / pts.length], [0, 0]), n = pts.length, at = (i, k) => { const [x, z] = pts[i % n]; return [m[0] + (x - m[0]) * k, y, m[1] + (z - m[1]) * k]; };
+    const v = (p, [s, a], out) => { P.push(...p); N.push(out ? out[0] * 0.8 : 0, out ? 0.6 : 1, out ? out[1] * 0.8 : 0); C.push(s, s, s, a); };
+    for (let i = 0; i < n; i++) {
+      const j = i + 1, o = [i, j].map((q) => { const [x, z] = pts[q % n], l = Math.hypot(x - m[0], z - m[1]) || 1; return [(x - m[0]) / l, (z - m[1]) / l]; });
+      v([m[0], y, m[1]], inner); v(at(j, k0), inner); v(at(i, k0), inner);
+      v(at(i, k0), inner); v(at(j, k0), inner); v(at(j, 1), outer, o[1]); v(at(i, k0), inner); v(at(j, 1), outer, o[1]); v(at(i, 1), outer, o[0]);
+    }
   };
+  const oval = (a, b, n = 9) => Array.from({ length: n }, (_, i) => { const q = (i / n) * PI * 2; return [Math.cos(q) * a, Math.sin(q) * b]; });
   for (const [x, z, yaw, side] of PRINTS) {
-    const c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = (u, v) => [x + u * c + v * s, z - u * s + v * c];
-    for (const [u, v, a, b] of FOOT) { const [px, pz] = put(u * side * k, v * k); drop(px, pz, a * k, b * k, yaw); }
-    for (let i = 0; i < 3; i++) { const [px, pz] = put((r() - 0.5) * 0.3, (r() - 0.5) * 0.4), a = 0.003 + r() * 0.006; drop(px, pz, a, a, 0, 0.003); } // drips
+    const c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = ([u, v]) => { u *= side * k; v *= k; return [x + u * c + v * s, z - u * s + v * c]; };
+    const turn = (list) => (side > 0 ? list : [...list].reverse()).map(put); // a left foot is a mirrored right one: the other way round, so that it still faces up
+    patch(turn(oval(0.085, 0.155, 14)), Y + 0.002, [0, 0.5], [0, 0], 0.55);
+    patch(turn([...SOLE].reverse()), Y + 0.005, [1, 0.95], [0.1, 0.95]);
+    for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), Y + 0.005, [1, 0.95], [0.1, 0.95], 0.7);
+    if (r() < 0.6) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.4, a = 0.004 + r() * 0.005; patch(turn(oval(a, a, 6).map(([p, q]) => [u + p, v + q])), Y + 0.004, [1, 0.9], [0.1, 0.9]); } // a drip
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
   return g;
 }
 
@@ -94,11 +104,11 @@ function buildFixtures(F, bake) {
 }
 
 // ---------- in front of your eyes: a hand that reaches for the doors; the same hand with a lighter; the cigarette in your mouth ----------
-const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
+export const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
 export const LIGHTER = V(-0.03, 0.15, -0.045); // the top of the lighter in the fist: there the flame stands
-function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
+export function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
+export const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; }; // no light painted on it
 export function buildHands(F) {
-  const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; };
   const open = merge([...hand(F.sheet, { curl: [[0.02, 0.12, 0.08], [-0.04, 0.08, 0.08], [0.02, 0.12, 0.08], [0.1, 0.18, 0.12]], spread: [0.1, 0.01, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.012], dir: [0.6, 0.72, -0.35], bend: [0.15, 0.3] }, tint: SKIN, nails: NAIL }), sleeve(F)]);
   const fist = merge([...hand(F.sheet, { curl: [[0.95, 1.25, 0.7], [1.1, 1.3, 0.75], [1.2, 1.3, 0.8], [1.25, 1.3, 0.8]], spread: [0.04, 0, -0.02, -0.05], thumb: { at: [0.036, 0.042, -0.02], dir: [0.12, 0.82, -0.55], bend: [0.1, 0.35] }, tint: SKIN, nails: NAIL }), sleeve(F),
     box(0.022, 0.1, 0.036, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.07, z: LIGHTER.z }, '#a9aab0'), box(0.0225, 0.003, 0.0365, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.032, z: LIGHTER.z }, '#4a4b50'), box(0.018, 0.022, 0.028, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.012, z: LIGHTER.z - 0.002 }, '#6b6d72'), cyl(0.008, 0.008, 0.014, 8, F.iron, { x: LIGHTER.x, y: LIGHTER.y - 0.003, z: LIGHTER.z + 0.014, rz: PI / 2 }, 2.4)]);
@@ -116,7 +126,7 @@ export function glowMap() {
 // Everything that lies or hangs in the cellar, in the group of its floor
 export function buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
-  const prints = add(new THREE.Mesh(buildPrints(), new THREE.MeshPhongMaterial({ color: 0x050505, specular: 0xb4bcc2, shininess: 26, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  const prints = add(new THREE.Mesh(buildPrints(), new THREE.MeshPhongMaterial({ color: 0x3a4650, vertexColors: true, specular: 0x4c5a66, shininess: 2.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
   const marks = add(new THREE.Mesh(plane, withBaked(new THREE.MeshLambertMaterial({ map: paintMarks(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));

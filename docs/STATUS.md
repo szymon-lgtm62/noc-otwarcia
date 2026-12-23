@@ -1,6 +1,60 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 2 „Niepokój” gotowa i scalona** (tag `v0.13.2`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 cz. 3 „Gazeta, okno, ogień, wrota”** (`AKT-1.md` rozdz. 8–9). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 3 „Gazeta, okno, ogień, wrota” gotowa i scalona** (tag `v0.13.3`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.14 „Sala balowa”** (`SCENY.md` 14–16). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.13 cz. 3 „Gazeta, okno, ogień, wrota” (23.12.2026, tag `v0.13.3`)
+Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialogi: `AKT-1.md` rozdz. 8–9, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
+
+- **Gazeta** leży pod wrotami, najpierw widać ją na K2. Gracz trzyma ją w dłoniach: tytuł, data i zdjęcie dzieci w tych samych strojach, co lalki. Za nimi już się pali. Mały strażak patrzy prosto w obiektyw. Milknie nawet wiatr, a odłożyć może ją tylko gracz.
+- **Kłótnia:** ekipa naprawdę przychodzi. Podejrzany jest najpierw właściciel magnetofonu, potem gracz. Wracają wybory ze znaku (`fake_signs`) i ze śpiewu (`heard`). Wybór zapisuje flagę `paper` (`boss` albo `nobody`).
+- **Okno** jest zabite osmalonymi deskami od środka. Skutek płotu: krew na klamce (A), zadrutowana dziura widoczna przez szparę (B) albo łańcuch na drzwiach dostaw (C).
+- **Ogień:** cisza, trzask żaru z dołu, pomarańczowe światło spod drzwi kotłowni. Osoba, która schodzi z graczem, widzi dłonie na ścianie. Po otwarciu drzwi światło i dźwięk znikają. Piec jest zimny, na drzwiczkach szron, w popiele korona z papieru.
+- **Wrota** otwierają się za plecami. Gracz widzi to pierwszy raz na nagraniu z K2.
+- **Mokre ślady** w piwnicy to teraz osobne stopy dziecka: lewa, prawa, palce i połysk.
+
+**Przebieg w czasie** (idąc spokojnie, od końca śpiewu):
+
+| Czas | Co się dzieje |
+|---|---|
+| 0:00–0:20 | droga do bazy, spokój |
+| 0:20–0:30 | gazeta na K2 |
+| 0:55 | gazeta w dłoniach, zupełna cisza (tak długo, jak chce gracz) |
+| 1:05–2:15 | ekipa przychodzi, kłótnia, 6 s ciszy po „w trakcie pożaru” |
+| 2:20–2:55 | okno zabite deskami, szarpanie |
+| 2:55–3:15 | cisza bez wiatru, potem ledwo słyszalny trzask |
+| 3:15–3:35 | „Coś się pali”, podział |
+| 3:35–4:05 | droga na dół, coraz głośniej, dłonie na ścianie |
+| 4:05 | drzwi kotłowni: światło i dźwięk znikają |
+| 4:10–5:00 | zimny piec, korona, spokojna droga na górę |
+| 5:00–5:45 | „Drzwi od sali balowej są otwarte”, nagranie |
+
+**Dwa niezależne przeglądy.** Kod: stare kasety zapisane po naprawie kabla blokowały grę przy kotłowni, ekipa pojawiała się przy gazecie zamiast przyjść, osoba towarzysząca do końca patrzyła na ścianę w piwnicy, a wiatr nie wracał. Wszystko naprawione i dopisane do testów. Osoba, która nie zna gry: najbardziej straszyła ją cisza po otwarciu kotłowni i czerń w otwartych wrotach. Nie poznawała pieca, popiołu, krwi i desek, więc zostały narysowane od nowa. Cztery kwestie brzmią teraz naturalniej.
+
+| | v0.13 cz. 2 | v0.13 cz. 3 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 61 | 61 |
+| Rozmiar builda | 1060 kB (gzip 328 kB) | 1090 kB (gzip 339 kB) |
+| Asercje w `npm run check` | 490 | 540 |
+
+**Testy:** nowe zestawy `fear …` (4 składy, każda osoba w piwnicy, trzy wejścia przez płot, oba wybory, ucieczka, bieg, zapis w każdym kroku, stare kasety; nic nie zmienia się na oczach gracza). `npm run soak` przechodzi teraz także od gazety do otwartych wrót. Przebieg całego aktu z czasem zapisuje się w `screenshots/przebieg.txt`.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Panel debug (3 stuknięcia w lewy górny róg) → „A1 gazeta”. Usiądź przed monitorem, a potem podnieś gazetę. Czy czytasz tytuł bez mrużenia oczu? Które dziecko patrzy na Ciebie?
+2. Odłóż ją i zostań z ekipą. Czy kłótnia brzmi jak prawdziwi ludzie?
+3. Idź za nimi do okna. Czy od razu widać, że jest zabite?
+4. Zejdź do piwnicy. Czy słychać ogień coraz bliżej i czy widać światło pod drzwiami? Otwórz je. Czy ta cisza działa?
+5. Wróć na górę i obejrzyj nagranie z K2.
+
+### Znane problemy
+- Jasność kotłowni i głośność żaru na prawdziwym telefonie są nieznane. Liczby: `fear.glow` i `audio.fear` w `src/tuning.js`.
+- Po otwarciu wrót radio wraca do dawnych rozmów z v0.5 (ktoś klaszcze, światło pod 203). Znikną w v0.14.
+- Flaga `paper` niczego jeszcze nie zmienia.
+
+### Do decyzji Szymona
+- **Kto patrzy w obiektyw:** ★ strażak, bo jego lalka stoi najbliżej wrót i patrzy na wchodzących.
+- **Podpis pod zdjęciem „Dzieci bawiły się do samego końca.”:** ★ zostaje [robocze].
+- **Gazeta nie ma widocznej nazwy:** ★ tak, tytuł jest rozmazany.
+- **Skąd widać zadrutowaną dziurę (wejście B):** ★ przez szparę w oknie, choć na ulicy jest dalej z boku.
 
 ## v0.13 cz. 2 „Niepokój” (23.12.2026, tag `v0.13.2`)
 Gracz pierwszy raz naprawdę się boi, ale nikt mu się nie pokazuje, a ekipa mu nie wierzy. Opis i dialogi: `AKT-1.md` rozdz. 5–7, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
@@ -510,7 +564,7 @@ street_snow: {
 ## Jak zmienić dialogi w Akcie I
 Teksty są w `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami.
 
-1. Znajdź rozmowę: `enter_hall` (huk drzwi), `door_try` (wyważanie), `window_plan` (okno), `hall_talk` (luksus i dzieci), `tape` (magnetofon i spray), `split` (kto do piwnicy), `cams_online` (kamery i machanie), `first_unease` (drzwi na K3), `k4_snow` (śnieży piwnica), `cable` („Jest obraz.”), `wardrobe_ask` (po szafie), `hall_song` (melodia zza wrót), `tape_look` (magnetofon na ladzie), `ballroom_open` (wrota).
+1. Znajdź rozmowę: `enter_hall` (huk drzwi), `door_try` (wyważanie), `window_plan` (okno), `hall_talk` (luksus i dzieci), `tape` (magnetofon i spray), `split` (kto do piwnicy), `cams_online` (kamery i machanie), `first_unease` (drzwi na K3), `k4_snow` (śnieży piwnica), `cable` („Jest obraz.”), `wardrobe_ask` (po szafie), `hall_song` (melodia zza wrót), `tape_look` (magnetofon na ladzie), `paper_seen`, `newspaper` i `paper_call` (gazeta), `whose_joke` (kłótnia), `window_out` i `boarded_window` (okno), `embers` (coś się pali), `child_hands` (dłonie na ścianie), `cold_furnace` (piec), `ballroom_open` i `gates_seen` (wrota). Pierwsza strona gazety: `newspaper` na końcu pliku.
 2. Jeden tekst w apostrofach = każdy mówi tak samo. `{ tomek: '…', zbyszek: '…' }` = każdy po swojemu. Przykład:
 ```js
 hall_talk: {
