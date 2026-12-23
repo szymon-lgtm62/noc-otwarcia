@@ -66,7 +66,7 @@ function upgrade(s) {
     const { data } = s, sc = data.scenes || {}, f = sc.flags || {}, had = sc.done || [], task = data.tasks?.task, past = !!f.gates || had.includes('ballroom_open') || sc.current === 'ballroom_open';
     const old = (id) => id === 'meet' || id === 'meet_pietro', calm = had.includes('first_unease');
     s = { ...s, version: 8, data: { ...data, tasks: { task: old(task?.id) || (calm && !past && task?.id === 'back_base') ? { id: 'watch', at: 'monitor' } : task || null }, scenes: {
-      flags: calm ? { ...f, calm: true } : f, current: old(sc.current) ? null : sc.current ?? null,
+      flags: { ...f, ...(calm && { calm: true }), ...(f.packed && { tape_out: true }) }, current: old(sc.current) ? null : sc.current ?? null,
       done: [...had.filter((id) => !old(id)), ...(past ? ['k4_snow', 'cable', 'wet_prints', 'wardrobe_open', 'wardrobe_ask', 'scratching', 'smoke', 'hall_song'] : [])] } } };
   }
   return s.version === VERSION ? s : null;

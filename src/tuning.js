@@ -241,6 +241,7 @@ export const T = {
     back: 1.05,           // how far from the wardrobe you stand when you pull at it
     silence: 4,         // nothing at all after it has flown open
     scratch: 3,           // the long scratch
+    turnBack: 4,          // whoever comes this close to the way out (m) without having seen the prints is turned round to them once
     eyes: 0.6,            // how much more you see in the dark down there than elsewhere (0 = the same)
     dark: 0.72,           // how much of the last bit of light goes when you lower the flashlight
     flame: 4.2,           // the light of the lighter
@@ -249,7 +250,7 @@ export const T = {
     // the hand in front of your eyes (metres from the eye: right, up, back) and how it is turned (radians)
     open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.115, -0.15, -0.52], turn: [-0.95, 0.1, 0.32] },
     fist: { from: [0.3, -0.5, -0.36], to: [0.13, -0.16, -0.4], turn: [0.25, 0.85, 0.12] },
-    song: { cut: 3, away: 9, most: 55, pace: 1.3 }, // the tune: it breaks off this close to the gates, or so long after you have left the hall, or at the latest then; how many times slower than on the tape recorder
+    song: { cut: 3, away: 9, most: 55, pace: 1.3, hush: 8 }, // the tune: it breaks off this close to the gates, or so long after you have left the hall, or at the latest then; how many times slower than on the tape recorder
   },
   // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
   hall: {

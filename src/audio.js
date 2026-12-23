@@ -459,6 +459,7 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambNow(), 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
+    get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
     step, board, ballroom, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },

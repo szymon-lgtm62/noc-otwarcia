@@ -243,7 +243,7 @@ export function createDebug(game) {
     set cooldown(v) { game.events.cooldown = v; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
-    get silent() { return game.audio.silent; },
+    get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
     silence: (seconds) => game.audio.silence(seconds),
     zone: (p = player.state) => game.events.zoneOf(p),
     pause: (on) => { game.paused = on; },

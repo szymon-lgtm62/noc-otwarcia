@@ -1475,6 +1475,15 @@ suite('cellar moments', async () => {
     // whoever takes the cable and runs without looking at the floor: the view turns to it at the way out; nobody gets out before
     at('cable', 2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.cable_fixed); const far = []; let looked = false;
     for (let i = 0; i < 260 && !G.sceneFlags.prints_seen; i++) { const q = G.pos(), yaw = Math.atan2(-(14.5 - q.x), -(33 - q.z)); if (!looked) G.teleport(q.x, q.z, yaw, 0.6, 0); G.tick(0.1, { moveY: 1, run: true }); looked ||= G.sceneFlags.prints && G.pos().pitch < 0.4 && i > 20; far.push(G.pos().x); } out.blind = [!!G.sceneFlags.prints_seen, Math.max(...far) < 14];
+    // looks into the room all the way to the door and turns round only there (the prints come behind their back, 8 m away): held once, never for ever; the same from a cassette saved there
+    const late = []; for (const [x, z] of [[13.4, 33], [13.6, 32.6], [12.6, 33.4], [10.4, 33.2]]) for (const load of [false, true]) {
+      at('cable', 2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.cable_fixed); G.teleport(x, z, Math.atan2(-(6 - x), -(31.5 - z)), -0.1, 0); G.tick(1.2); const before = !!G.sceneFlags.prints; G.teleport(x, z, -1.57, 0, 0); let t = 0; for (; t < 4 && !G.sceneFlags.prints; t += 0.1) G.tick(0.1);
+      if (load) G.restoreSnapshot(JSON.parse(JSON.stringify(G.snapshot()))); const seen = until(() => G.sceneFlags.prints_seen, 12); until(() => !G.scene, 10); const q = G.pos(); G.teleport(q.x, q.z, 1.57, 0, 0); G.tick(1, { moveY: 1 }); late.push([!before, seen !== null && seen < 3, Math.hypot(G.pos().x - q.x, G.pos().z - q.z) > 0.5].join());
+    } out.late = late;
+    // the wardrobe from the side, or while you look at the floor: the hand and the doors are in the middle of the picture when it opens
+    out.side = [[9.5, 24.7, 0.35], [6.6, 25.2, -0.6], [9.2, 25.3, 1], [8, 25.9, 0]].map(([x, z, yaw]) => { at('wardrobe', x, z, Math.atan2(-(8 - x), -(24.1 - z))); if (!document.querySelector('#choices [data-hand]')) return 'no hand'; G.teleport(x, z, G.pos().yaw, -0.8, 0); G.action('hand'); until(() => G.sceneFlags.wardrobe); const q = G.pos(), d = Math.atan2(-(8 - q.x), -(24.1 - q.z)) - q.yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.25 && Math.abs(q.pitch) < 0.7; }).join();
+    // back at the cable, for what comes next
+    at('cable', 2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.prints_seen, 1); G.teleport(4, 33.6, -0.8, -0.3, 0); G.tick(0.1); G.teleport(4, 33.6, 2.5, 0, 0); until(() => G.sceneFlags.prints, 20); G.teleport(3, 33.4, -1, -0.3, 0); until(() => G.sceneFlags.prints_seen, 10);
     // …and away up the stairs with the wardrobe still shut: allowed; the prints and the task wait
     until(() => G.task?.id === 'prints', 20); const up = window.__walk({ x: 31.5, z: 33.5, f: 1 }, { run: true, max: 90 }); G.tick(20); out.fled = [up, G.scene, G.task?.id, G.sceneFlags.wardrobe === undefined]; window.__walk({ x: 8.5, z: 25.5, f: 0 }, { run: true, max: 90 }); G.teleport(8, 25.4, 0, 0, 0); G.tick(0.2); out.back = [G.cellar.shown.prints, document.querySelector('#choices [data-hand]')?.textContent.trim()];
     // the wardrobe: a moment, then open within a fifth of a second; empty; nobody walks through; then silence
@@ -1493,13 +1502,16 @@ suite('cellar moments', async () => {
     // the tune: from the stairs, close to the gates, going away, standing still
     const cut = (x, z, f = 1, wait = 0) => { at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(x, z, 0, 0, f); return until(() => G.sceneFlags.song_cut, 90); };
     out.song = { near: cut(31.5, 21.9), edge: cut(31.5, 25.5), gone: cut(45, 37), still: cut(31.5, 30.5) };
-    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
+    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
     out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.subtitle.includes('Szpulki'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
     return out;
   });
   ok(r.calm[0] >= 30 && r.calm[0] <= 40 && !r.calm[1], `cellar: ${r.calm[0]} s of calm before K4 snows, nobody says a word (${r.calm[1]})`);
   ok(!r.quiet[0] && !r.quiet[1], `cellar: until the gates open no bell and no small talk get in the way (${r.quiet})`);
   ok(r.blind.every(Boolean) && r.fled.join() === 'true,,prints,true' && r.back[0] && r.back[1]?.includes(PL.scenes.wardrobe_open.hand), `cellar: whoever runs is shown the prints at the way out, may flee upstairs, and finds it all when they come back (${JSON.stringify([r.blind, r.fled, r.back])})`);
+  ok(r.late.length === 8 && r.late.every((s) => s === 'true,true,true'), `cellar: whoever sees the prints for the first time from the way out is shown them once and can walk on, also from a cassette saved there (${r.late.join(' ')})`);
+  ok(r.side === 'true,true,true,true', `cellar: the wardrobe opens in the middle of the picture, wherever you stood (${r.side})`);
+  ok(r.hall.join() === 'true,false', `cellar: after the tune the wind and the creaking of the building come back (${r.hall})`);
   ok(r.jerk[0] > 1 && r.jerk[0] < 2 && r.jerk[1] < 0.25 && r.jerk[2] && r.jerk[3] && r.swing && r.hush >= 1.5 && r.hush < 3.5, `cellar: the hand waits ${r.jerk[0]} s, the wardrobe is open in ${r.jerk[1]} s and empty, one hanger swings, then silence (${r.hush + 2} s to the first word)`);
   ok(r.inside > 24.2 && r.tunnel, `cellar: nobody walks into the wardrobe, there is no way into the tunnel (z ${r.inside})`);
   ok(r.smoke.every((s) => s[0] && s[1] && s[2] <= 10 && s[3] >= 1.8 && s[4] && s[5] === 0 && !s[6] && s.length === 7), `cellar: nobody leaves without the cigarette, whichever way they come; it takes at most 10 s, the flame shows the wall for 2 s, the marks are there only with it, then you can walk (${JSON.stringify(r.smoke)})`);

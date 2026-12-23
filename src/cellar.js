@@ -20,8 +20,9 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   for (const [w, h, c, y] of [[0.24, 0.28, 0x3a1605, 0.016], [0.034, 0.092, 0xff8a26, 0.02], [0.016, 0.052, 0xffe9b0, 0.01], [0.014, 0.015, 0x3a62ff, -0.014]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: o.glow, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.y = y; m.renderOrder = 21; flame.add(m); }
   view.add(...Object.values(hands), cig, flame); view.visible = false; camera.add(view);
   hands.fist.rotation.set(...C.fist.turn); hands.open.rotation.set(...C.open.turn); cig.rotation.set(-1.32, 0, 0.12);
+  hands.fist.position.set(...C.fist.from); hands.open.position.set(...C.open.from); cig.position.set(0.012, -0.24, -0.125); // out of the picture until they are needed
 
-  let tweens = [], jobs = 0, time = 0, holding = null, unseen = 0, looked = 0, away = 0, breath = 0, life = 3, swing = 0, creak = 0, bulb = 1, fire = 0, lean = 0, tune = null, near = false, tape = true;
+  let tweens = [], jobs = 0, time = 0, holding = null, unseen = 0, looked = 0, away = 0, breath = 0, life = 3, swing = 0, creak = 0, bulb = 1, fire = 0, lean = 0, tune = null, near = false, tape = true, shown = false, tuned = 0;
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
   const dist = (p) => (player.state.f === CELLAR ? Math.hypot(player.state.x - p.x, player.state.z - p.z) : Infinity);
@@ -31,7 +32,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   const angles = (x, y, z) => { const p = player.state, dx = x - p.x, dz = z - p.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(y - p.y - T.eyeHeight, Math.hypot(dx, dz)) }; };
   const hold = (turn, up) => { holding = { turn, up, yaw: null, pitch: null }; };
   const free = () => { holding = null; };
-  const show = (what, on) => { what.visible = on; view.visible = [...Object.values(hands), cig, flame].some((m) => m.visible); };
+  const show = (what, on) => { if (what.visible === on && !on) return; what.visible = on; view.visible = [...Object.values(hands), cig, flame].some((m) => m.visible); };
 
   const ACTS = {
     // The cable of K4: you stand in the corner with your back to the room, and behind it somebody small walks by
@@ -39,8 +40,9 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     gasp() { S.gasp(); },
     // Your hand stops in front of the doors…
     reach() {
-      const p = player.state, W = WARDROBE; hold(0.7, 0.4); stand(W.x, W.z1 + C.back, 0.7); show(hands.open, true); // its right knob
-      player.lookAt({ x: W.x, y: Y + 1.2, z: W.z1 }, 0.7); plan(0.72, () => { if (holding) holding.yaw = holding.pitch = null; });
+      const p = player.state, W = WARDROBE, z = W.z1 + C.back; hold(0.7, 0.4); stand(W.x, z, 0.7); show(hands.open, true); // its right knob
+      player.lookAt({ x: p.x, y: Y + 1.2, z: p.z + W.z1 - z }, 0.7); // as from where you will stand
+      plan(0.72, () => { if (holding) holding.yaw = holding.pitch = null; });
       const A = C.open, put = (k, back) => hands.open.position.set(mix(A.from[0], A.to[0], k) + back * 0.012, mix(A.from[1], A.to[1], k) - back * 0.02, mix(A.from[2], A.to[2], k) + back * 0.05);
       tween(0.62, (k) => put(ease(k) * 0.86, 0), () => tween(0.45, (k) => put(0.86, Math.sin(k * Math.PI)), () => tween(0.14, (k) => put(mix(0.86, 1, k), 0), () => S.touch({ x: W.x, y: Y + 1.1, z: W.z1 }))));
     },
@@ -77,17 +79,17 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
   function footprints(dt) {
     if (!flags.cable_fixed || flags.prints_seen) return;
     if (!flags.prints) { unseen = eyes.byPlayer(all) ? 0 : unseen + dt; if (unseen > C.unseen) flags.prints = true; return; }
-    looked = pts.some((q) => before(q, 7)) ? looked + dt : 0;
-    if (looked > 0.35) flags.prints_seen = true;
-    else if (!player.looking && dist(EXIT) < 2.3 && player.state.x < 14) player.lookAt({ ...pts[1], y: pts[1].y }, 1.3); // about to leave without having seen them
+    looked = pts.some((q) => before(q, 9)) ? looked + dt : 0;
+    if (looked > 0.35 || (shown && !player.looking)) flags.prints_seen = true; // shown once is enough: nobody may be held at the way out for ever
+    else if (!player.looking && dist(EXIT) < C.turnBack && player.state.x < EXIT.x) { shown = true; player.lookAt(pts[1], 1.3); } // about to leave without having seen them
   }
   function song(dt) {
     if (!tune) return;
     const p = player.state, G = level.ballroomDoor, d = Math.hypot(Math.max(0, Math.abs(p.x - G.x) - 2.5), p.z - G.z - 0.5), k = clamp(1 - (d - C.song.cut) / 13, 0, 1), [far, close] = T.audio.cellar.song, v = mix(far, close, k * k), m = mix(0.84, 0.66, k); // k: 0 at the stairs … 1 in front of the gates
     tune.t += dt; if (zoneOf(p) !== HALL) away += dt; else away = 0;
     if ((tune.left -= dt) <= 0) { tune.stop = audio.hall.song({ x: G.x, y: 1.5, z: G.z - 0.7 }, { near: 5, volume: v, muffle: m, pace: C.song.pace, detune: -60, wobble: 30 }); tune.left = tune.stop.lasts + 0.5; }
-    else tune.stop.tune(v, m);
-    if (tune.t > 2 && (d < C.song.cut || away > C.song.away || tune.t > C.song.most) && (tune.stop.sounding(tune.stop.lasts + 0.5 - tune.left) || tune.t > C.song.most + 3)) { tune.stop(); tune = null; flags.song_cut = true; }
+    else if ((tuned -= dt) <= 0) { tuned = 0.2; tune.stop.tune(v, m); }
+    if (tune.t > 2 && (d < C.song.cut || away > C.song.away || tune.t > C.song.most) && (tune.stop.sounding(tune.stop.lasts + 0.5 - tune.left) || tune.t > C.song.most + 3)) { tune.stop(); tune = null; flags.song_cut = true; plan(C.song.hush, () => audio.lull(false)); }
   }
   function light(dt) { // the last lamp of light.js: the flame, or the bulb over the stairs
     const p = player.state, at = lamps.lampAt.value[DOOR_LAMP], power = lamps.lampPower.value, here = p.f === CELLAR || (p.x > 13 && p.x < 22 && p.z > 23 && p.z < 36 && p.y < 3);
@@ -122,7 +124,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
     offTape(on) { tape = !on; looks(); }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
     load() {
-      jobs++; tweens = []; fire = lean = 0; swing = 0; near = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
+      jobs++; tweens = []; fire = lean = 0; swing = 0; near = shown = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
       bulb = flags.bulb_out ? 0 : 1; o.swing.rotation.x = 0; for (const m of [...Object.values(hands), cig, flame]) show(m, false);
       looks(); light(0);
     },
