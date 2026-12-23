@@ -19,7 +19,8 @@ Rekomendacja: B. Mniej tekstu, a wybór nadal ma sens. Dwie nowe postacie: Szymo
 - **C.** **W pułapce płaczu:** to ona idzie pomóc płaczącemu dziecku zamiast gracza.
 Rekomendacja: A (winda to scena ze scenariusza, a monitor zostawiamy na mocniejsze sceny 27–28).
 
-### 3. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (scena 9)
+### ~~3. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (scena 9)~~
+**Rozstrzygnięte 23.12.2026** (`AKT-1.md` rozdz. 8): gazeta, kłótnia „czyj to żart” i okno zabite deskami. Śpiew ze wszystkich krótkofalówek zostaje na później.
 - **A.** ★ **Śpiew w krótkofalówkach:** wszystkie radia naraz łapią dziecięcy śpiew z balu, choć nikt nie nadaje. 6 s, urywa się.
 - **B.** **Monitor:** na jedną klatkę wszystkie 4 kamery pokazują salę balową pełną dzieci.
 - **C.** **Dziecko postaci 1 znika na minutę** i wraca z czymś z sali balowej (tylko gdy jest w składzie).
@@ -77,6 +78,8 @@ Rekomendacja: A.
 - **B.** ★ **Między wizytami:** lalki pojawiają się w nowych miejscach i obracają głowy, gdy nikt nie patrzy (gracz ani kamera). Nikt nigdy nie widzi ruchu. Bez pościgów do finału.
 - **C.** Pościgi jak w dawnej wersji (ruch, gdy nie patrzysz).
 **Wybrane: B** (Szymon, 23.12.2026). Zrobione w v0.10: `ETAP-LALKI.md` rozdz. 7.
+
+**Nowe 23.12.2026** [ustalone, `AKT-1.md`]: szafę można otworzyć już w pierwszej wizycie i jest pusta; tunel jest ukryty za jej tyłem. W finale wszystkie ślady prowadzą do szafy, w środku brzmi pusto i coś odpukuje. Poniżej otwarte jest tylko, jak otwiera się przejście.
 
 ### 12. Co dzieje się w piwnicy po scenie z lalką przed kamerą (28) i jak otworzyć przejście za szafą
 - **A.** ★ Lalka stoi przy szafie; gdy gracz się odwróci i spojrzy znowu, szafa jest odsunięta, a lalki nie ma. Za szafą tunel.

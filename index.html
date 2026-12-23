@@ -21,7 +21,7 @@
       position: fixed; inset: 0; width: 100%; height: 100%;
       image-rendering: pixelated; touch-action: none; display: block;
     }
-    #msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 38%; text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+    #msg { position: fixed; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: calc(max(14px, env(safe-area-inset-top)) + 48px); text-align: center; color: #e8e8e0; font: bold 16px monospace; pointer-events: none; text-shadow: 1px 1px 0 #000; }
     @keyframes blink { 50% { opacity: 0; } }
     /* Start screen: VCR on-screen display */
     #menu { position: fixed; inset: 0; z-index: 8; background: #000; color: #e6e6e6; font: bold 18px/1.4 monospace; display: flex; align-items: center; justify-content: center; text-align: center; text-shadow: 2px 2px 0 #222; }
@@ -35,12 +35,13 @@
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
-    /* scene choices: right half (the left thumb walks), left of the guide arrow, above the subtitles */
-    #choices { position: fixed; left: 50%; right: calc(max(16px, env(safe-area-inset-right)) + 80px); top: max(72px, env(safe-area-inset-top)); bottom: max(140px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 8px; z-index: 4; pointer-events: none; }
+    /* scene choices and ✋: the bottom right corner, under the right thumb (the left one walks), beside the guide arrow. The middle of the picture and
+       whoever speaks stay in view; the subtitles move to the left meanwhile */
+    #choices { position: fixed; width: max-content; max-width: 272px; right: calc(max(8px, env(safe-area-inset-right)) + 46px); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; z-index: 4; pointer-events: none; }
     #choices button { pointer-events: auto; }
     #choices kbd { display: none; font: 12px monospace; color: #e8c070; }
     @media (pointer: fine) { #choices kbd { display: inline; } }
-    #choices button[data-i] { width: min(100%, 340px); }
+    #choices button[data-i] { min-width: 150px; }
     #choices[hidden] { display: none; }
     #choices button { min-height: 52px; padding: 6px 12px; text-align: left; background: #000b; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font: 15px/1.25 serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     #choices button b { font: bold 13px monospace; color: #e8c070; margin-right: 6px; }
@@ -59,6 +60,7 @@
     #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
     #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
+    #choices.asks:not([hidden]) ~ #subs { right: 340px; }
     body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
@@ -101,10 +103,10 @@
     .sitting #walkie { left: calc(max(10px, env(safe-area-inset-left)) + 53px); }
     .sitting #subs, .sitting #msg { z-index: 3; }
     .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 34px; }
-    .sitting #choices { left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
+    .sitting #choices { width: auto; max-width: none; left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
     .sitting.four #choices { bottom: calc(50% + 16px); } /* all four: over the upper pictures, so that whoever stands on K3 is not covered */
     .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
-    .sitting #choices:not([hidden]) ~ #subs { bottom: 104px; }
+    .sitting #choices:not([hidden]) ~ #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 104px; }
     .sitting.four #choices ~ #subs { bottom: 34px; }
     /* the computer in the office (computer.js): the same screen as on the desk, close up. Everything that is tapped is at least 48 px high */
     #computer { --side: max(118px, calc(env(safe-area-inset-left) + 112px), calc(env(safe-area-inset-right) + 64px)); position: fixed; inset: 0; z-index: 2; touch-action: none; font: bold 16px/1.2 monospace; color: #cdd6e6; }

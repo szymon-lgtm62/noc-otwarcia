@@ -65,7 +65,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
       return true;
     },
     save: () => ({ task: scene }),
-    load(d) { scene = d?.task || null; key = null; way = null; },
+    load(d) { scene = d?.task || null; key = undefined; way = null; },
     update(dt) {
       const t = current(), id = t?.id ?? null;
       if (id !== key) { // a new task (or none): the hint clock starts again

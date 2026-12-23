@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.13.1] 2026-12-23: Akt I, cz. 1: Wejście i sprzęt
+- Szef w biurze każe sfałszować nawiedzenie: „Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie”.
+- Drzwi główne zatrzaskują się po kilku krokach i zostają zamknięte do końca gry. Wybór: sprawdzić albo zostawić. Próba wyważenia barkiem z drugą osobą, kurz, huk, lekki ruch obrazu. Do drzwi można wracać i szarpać.
+- Okno obok wiatrołapu: śnieg, płot, światło neonu. Stan „zabite osmalonymi deskami” czeka na flagę `window_boarded`.
+- Rozmowa w holu o luksusie i o dzieciach. Ekipa stoi, świeci latarkami na to, o czym mówi, patrzy na mówiącego i schodzi graczowi z drogi. Latarki naprawdę oświetlają ściany.
+- Torba na ladzie, magnetofon z własną melodią dziecięcą, czerwony spray. Wybór: malować albo nie. Znak zostaje na zachodniej ścianie i widać go na K1.
+- Gracz wybiera, kto idzie do piwnicy. Role w hotelu wynikają z tego wyboru. Ekipa odchodzi na miejsca, potem słychać ją przez krótkofalówkę.
+- Rozstawianie kamer i machanie dopasowane do nowego podziału, nowa kwestia o znaku.
+- Okienko wyboru w prawym dolnym rogu: nie zasłania ludzi ani środka obrazu.
+- Usunięte: scenki „demo”, „Też to słyszysz?”, stare zadania z oglądaniem drzwi, recepcji, zegara i baru oraz stare komunikaty radiowe z wejścia.
+- Zapis w wersji 7, starsze kasety wczytują się dalej. Panel debug: wejście, torba, podział, kamery. Nowe testy (`hall …`) i zdjęcia `scripts/hall-shots.js`.
+
 ## [v0.12] 2026-12-23: Prolog: ulica i płot
 - Ulica: osobne małe miejsce między biurem a hotelem. Bloki z wielkiej płyty, latarnie, zaspy, padający śnieg, zakręt, garaże i działki. Światło latarni policzone raz.
 - Hotel X z zewnątrz według szkicu: wieżyczki, szczyt, złote szyby, daszek na kolumnach, neon z trzema działającymi literami, spalona sala z tyłu. Wychodzi z mgły w kolejności: neon, sala, front.

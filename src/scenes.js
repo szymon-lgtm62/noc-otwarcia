@@ -21,9 +21,10 @@ export const SOUNDS = {
 };
 
 // office, street = the prologue (office.js, street.js): while one of them is on, spots, stage and act are its own; in the office only scenes started by
-// hand or by another scene run (✋ and "look" are its own too), on the street also those that wait for a place on the road (trigger.road).
-export function createScenes({ hud, audio, radio, player, objectives, crew, zoneOf, sees = () => false, desk = () => null, office, street, computer, checkpoint }) {
+// hand or by another scene run (✋ and "look" are its own too), on the street also those that wait for a place on the road (trigger.road). In the hotel stage and act belong to the entrance hall (hall.js).
+export function createScenes({ hud, audio, radio, player, objectives, crew, hall, zoneOf, sees = () => false, desk = () => null, office, street, computer, checkpoint }) {
   const place = () => (office?.on ? office : street?.on ? street : null);
+  const over = (s) => done.has(s.id) && !s.repeat; // repeat: true = may be started again and again
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
   let current = null, steps = [], queue = [], choice = null, until = null, hand = null, offer = null;
   const done = new Set(), flags = {}, waited = {};
@@ -75,14 +76,14 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       if (st.stay) crew.stay(st.stay);
       if (st.walk) { // wait: true = the scene goes on when they arrive
         const sc = current;
-        crew.walk(st.walk, st.to, st.from, st.wait ? () => current === sc && run() : null);
+        crew.walk(st.walk, st.to, st.from, st.wait ? () => current === sc && run() : null, st.pace);
         if (st.wait) return;
       }
-      if (st.wave) crew.wave(st.wave, st.at, st.seconds);
+      if (st.wave) crew.wave(st.wave, st.at, st.seconds, st.both);
       if (st.clip) desk()?.record(st.clip);
       if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
-      if (st.stage) place()?.stage(st.stage);
-      if (st.act) place()?.act(st.act);
+      if (st.stage) (place() || hall)?.stage(st.stage);
+      if (st.act) (place() || hall)?.act(st.act);
       if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
       if (st.hand) {
         hand = { ...st };
@@ -101,9 +102,10 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
         return;
       }
       if (st.until && !matches(st.until)) { until = st.until; return; }
+      if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return later(0.2, run); } // until the crew stands where it should, at most so many seconds
       if (st.say) return say(st);
       if (st.wait && !st.walk) return later(st.wait, run);
-      if (st.choose) { choice = st.choose; hud.choices(api.choice, st.radio); return; }
+      if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); hud.choices(api.choice, st.radio); return; }
     }
   }
   function finish(next) {
@@ -111,13 +113,14 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     done.add(current.id);
     current = choice = hand = until = null;
     if (!radio.owns) hud.choices(null); // the radio may be showing its own buttons
-    if (next) start(next);
+    if (next) start(next); else checkpoint(); // …and at the end of the last one of a row
   }
   function start(id) {
     if (current) { if (!queue.includes(id)) queue.push(id); return; }
-    current = byId[id]; last = null;
-    steps = [...current.steps];
+    current = byId[id] || null; last = null;
+    if (!current) return logError('scene', new Error('unknown: ' + id)); // from a cassette of another version
     checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
+    steps = [...current.steps];
     run();
   }
 
@@ -125,7 +128,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
     get busy() { return !!current || queue.length > 0; },
     get current() { return current?.id || null; },
     get waitsFor() { return until; }, // flags an "until" step waits for
-    get choice() { return choice && choice.map((o) => PL.scenes[current.id]?.[o.text] ?? o.text); },
+    get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : PL.scenes[current.id]?.[o.text] ?? o.text); },
     done,
     flags,
     start,
@@ -151,7 +154,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       computer?.shut();
       hud.choices(null);
       steps = [];
-      queue = d.current ? [d.current] : [];
+      queue = byId[d.current] ? [d.current] : [];
     },
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
     useHand() { const o = offer; offer = null; o?.go(); return !!o; },
@@ -160,7 +163,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       if (until && matches(until)) { until = null; run(); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run
-        if (!queue.length && !place()) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && s.trigger.road === undefined && !done.has(s.id) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
+        if (!queue.length && !place()) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && s.trigger.road === undefined && !over(s) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
         if (queue.length) start(queue.shift());
       }
       if (office?.on) {
@@ -173,7 +176,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, zone
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
-        const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !done.has(s.id) && fires(s.trigger) && reach(s.trigger));
+        const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !over(s) && fires(s.trigger) && reach(s.trigger));
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
       const d = desk(); // the monitor: sit down in front of it when nothing else is at hand

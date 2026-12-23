@@ -51,7 +51,7 @@ Sceny (`SCENY.md`) używają ról, bo skład zależy od gracza:
 | **{PIWNICA}** | rozstawia K2 (drzwi sali balowej) i K4 (piwnica) | znika pierwsza (scena 22) | postać 2 (nie ma nic do stracenia, idzie sama) |
 | **{PIĘTRO}** | rozstawia K3 na piętrze 1, „sprawdź, czy mnie widać” | spada ze strychu (scena 24) | postać 3 (boi się, a trafia na piętro z pokojami dzieci) |
 
-Przy innym składzie: **Zbyszek przejmuje rolę osoby, której nie ma** [propozycja]. Kwestie osobiste mówi tylko ta osoba; gdy jej nie ma, przepadają. Gdy w składzie nie ma postaci 3, jej strach przy pierwszej kamerze przejmuje najbardziej lękliwa osoba z wybranych [ustalone].
+**Kto idzie do piwnicy, wybiera gracz** [ustalone, 23.12.2026, `AKT-1.md` rozdz. 4]. Dwie pozostałe osoby dzielą się bazą i piętrem: w bazie zostaje Ewa, bez niej Zbyszek, bez niego Magda [propozycja]. Kolumna „Domyślnie” to układ dla starych kaset. Kwestie osobiste mówi tylko ta osoba; gdy jej nie ma, przepadają. Gdy w składzie nie ma postaci 3, jej strach przy pierwszej kamerze przejmuje najbardziej lękliwa osoba z wybranych [ustalone].
 
 ---
 

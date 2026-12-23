@@ -1,0 +1,102 @@
+// node scripts/hall-shots.js [name …]: pictures of the entrance hall at the beginning of Act I (docs/AKT-1.md ch. 1–4), 844×390 as on a phone, in screenshots/hall/ (OUT=name: another folder there; W, H: another size). Run `vite build` first.
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { mkdirSync } from 'node:fs';
+
+const only = process.argv.slice(2), out = `screenshots/${process.env.OUT || 'hall'}`, Z = ['magda', 'tomek', 'zbyszek'];
+// name, where to begin (debug jumps: entrance, bag, split, cameras), what to do, one after another; the picture is taken at the end:
+//   number = let so many seconds go by; { scene, choice: n } = play until this scene is on / it asks, and answer; { at: [x, z, yaw, pitch] } = stand there; { until: text } = until this is said; walk: seconds ahead
+const SHOTS = [
+  ['01-in', 'entrance', [0.6]],
+  ['02-hall', 'entrance', [{ walk: 1.6 }, 1.5]],
+  ['03-slammed', 'entrance', [{ ask: 'enter_hall' }]],
+  ['03a-door-look', 'entrance', [{ scene: 'enter_hall' }, 2.6]],
+  ['04-tug', 'entrance', [{ ask: 'enter_hall' }, { pick: 0 }, { at: [31.5, 39.3, Math.PI, 0] }, 4]],
+  ['05-ram-run', 'entrance', [{ ask: 'enter_hall' }, { pick: 0 }, { at: [31.5, 39.3, Math.PI, 0] }, 4, { hand: true }, 1.5 + 1.62]],
+  ['06-ram-hit', 'entrance', [{ ask: 'enter_hall' }, { pick: 0 }, { at: [31.5, 39.3, Math.PI, 0] }, 4, { hand: true }, 1.5 + 1.84]],
+  ['06a-ram-side', 'entrance', [{ ask: 'enter_hall' }, { pick: 0 }, { at: [31.5, 39.3, Math.PI, 0] }, 4, { hand: true }, 1.5 + 1.76, { from: [32.9, 1.6, 38.2], to: [30.9, 1.1, 40.6] }]],
+  ['07-stuck', 'entrance', [{ ask: 'enter_hall' }, { pick: 0 }, { at: [31.5, 39.3, Math.PI, 0] }, 4, { hand: true }, { until: 'Zaklinowało' }, 0.6]],
+  ['08-window', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, 2, { at: [27.4, 33.6, 2.6, 0.05] }, { until: 'oknem' }, 0.6]],
+  ['08a-window-near', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [25.2, 35.3, Math.PI, 0.05] }, 1]],
+  ['08b-boarded', 'entrance', [{ flag: ['window_boarded', true] }, { at: [25.2, 34.6, Math.PI, 0.05] }, 1]],
+  ['09-luxury', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [27, 34.4, 2.6, 0] }, { until: 'luksus' }, { at: [31.5, 35.6, 0, 0.12] }, 1]],
+  ['10-children', 'entrance', [{ ask: 'enter_hall' }, { pick: 1 }, { at: [27, 34.4, 2.6, 0] }, { until: 'luksus' }, { at: [31.5, 34.6, 0, 0.04] }, { until: 'dzieci' }, 0.6, { at: [31.5, 34.6, 0, 0.04] }, 0.4]],
+  ['11-bag', 'bag', [2, { at: [35.3, 35, -1.9, -0.05] }, 0.3]],
+  ['12-tape', 'bag', [{ until: 'Co to jest' }, 0.5, { at: [35.8, 35.4, -1.75, -0.1] }, 0.2]],
+  ['13-spray-ask', 'bag', [{ ask: 'tape' }]],
+  ['14-paint', 'bag', [{ ask: 'tape' }, { pick: 0 }, { at: [27.8, 34.2, 1.7, 0.02] }, { sign: 0.45 }]],
+  ['14a-paint-near', 'bag', [{ ask: 'tape' }, { pick: 0 }, { at: [25.4, 34.3, 1.75, 0.03] }, { sign: 0.72 }]],
+  ['15-sign', 'split', [{ at: [27, 33.4, 1.9, 0.02] }, 0.6]],
+  ['15a-sign-near', 'split', [{ at: [24.4, 35, 1.571, 0.02] }, 0.6]],
+  ['16-split', 'split', [{ ask: 'split' }, 1]],
+  ['16z-split', 'split', [{ ask: 'split' }, 1], { crew: Z }],
+  ['17-going', 'split', [{ ask: 'split' }, { pick: 1 }, 7]],
+  ['17a-gone', 'split', [{ ask: 'split' }, { pick: 1 }, 14]],
+  ['18-monitor', 'cameras', [{ online: 'k4' }, 2]],
+  ['19-wave', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 1.6]],
+  ['19a-ask', 'cameras', [{ ask: 'cams_online' }]],
+  ['19z-wave', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 1.6], { crew: Z, cellar: 'tomek' }],
+  ['19b-wave-one', 'cameras', [{ ask: 'cams_online' }, { one: 2 }, { pick: 1 }, 1.6]],
+  ['20-k1', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 7, { one: 0 }, 1.5]],
+  ['21-kept', 'cameras', [{ at: [44, 38.7, Math.PI - 0.1, -0.35] }, 0.5]],
+];
+const server = await preview({ preview: { port: 4178 } });
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
+mkdirSync(out, { recursive: true });
+const todo = SHOTS.filter(([name]) => !only.length || only.some((x) => name.startsWith(x)));
+await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { // four pages at once
+const page = await browser.newPage({ viewport: { width: +process.env.W || 844, height: +process.env.H || 390 }, hasTouch: !process.env.W });
+page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  console:', m.text().slice(0, 600)));
+page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
+await page.goto(server.resolvedUrls.local[0] + '?debug');
+await page.waitForFunction(() => window.__game?.ready);
+await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
+await page.click('[data-slot="1"]');
+await page.click('#menu button:text-is("▶ GRAJ")');
+await page.waitForFunction(() => window.__game.state === 'play');
+while (todo.length) {
+  const [name, where, steps, o = {}] = todo.shift();
+  const s = await page.evaluate(async ([where, steps, o]) => {
+    const G = window.__game;
+    G.debugPanel(false); G.pause(true);
+    if (G.monitor.sitting) G.stand();
+    G.toHall(where, o.crew, { cellar: o.cellar }); G.setFlag('window_boarded', undefined);
+    const wait = (ok, max = 60) => { for (let i = 0; i < max * 10 && !ok(); i++) G.tick(0.1); return ok(); };
+    let bad = '';
+    const need = (ok, what) => { if (!ok) bad += ` !! ${what}`; };
+    // walks to whatever the game waits for (stands near the target of the task)
+    const near = { enter: [31.5, 35.5, 0], window: [27.5, 34, 2.6], bag: [35.3, 35, -1.9], sign: [27, 34, 2], gather: [31.5, 35, 0] };
+    const follow = () => { const n = near[G.task?.id], p = G.pos(); if (n && !G.task.seen && Math.hypot(p.x - n[0], p.z - n[1]) > 2.5) G.teleport(n[0], n[1], n[2], 0, 1); };
+    // in the base: whatever the task asks for
+    const desk = () => {
+      if (G.monitor.sitting) return;
+      const t = G.task?.id, on = t === 'computer' || t === 'program';
+      G.teleport(on ? 46.6 : 45, 38.9, Math.PI - (on ? 0.1 : 0), -0.3, 1);
+      if (document.querySelector('#choices [data-hand]')) G.action('hand');
+    };
+    for (const st of steps) {
+      if (typeof st === 'number') G.tick(st);
+      else if (st.walk) G.tick(st.walk, { moveY: 1 });
+      else if (st.at) { const [x, z, yaw, pitch] = st.at; G.teleport(x, z, yaw, pitch, 1); G.tick(0.05); }
+      else if (st.scene) need(wait(() => { follow(); return G.scene === st.scene; }), st.scene);
+      else if (st.until) need(wait(() => { follow(); return G.subtitle.includes(st.until); }), st.until);
+      else if (st.ask) need(wait(() => { if (st.ask === 'cams_online') desk(); else follow(); return G.scene === st.ask && G.choice; }, 120), st.ask);
+      else if (st.online) need(wait(() => { desk(); return G.sceneFlags[st.online] === 'live'; }, 120), st.online);
+      else if ('pick' in st) need(G.choose(st.pick), 'pick');
+      else if (st.hand) need(G.action('hand') !== false, 'hand');
+      else if (st.sign) need(wait(() => G.hall.sign >= st.sign, 40), 'sign');
+      else if ('one' in st) G.enlarge(st.one);
+      else if (st.flag) G.setFlag(...st.flag);
+      else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });
+    }
+    document.getElementById('hint').hidden = true;
+    await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(d))));
+    return { ...G.stats(), scene: G.scene, choice: G.choice, bad, sub: G.subtitle, task: G.task?.id };
+  }, [where, steps, o]);
+  await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
+  console.log(`${name}: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles, ${s.scene || ''} ${s.task || ''} ${s.choice || ''} "${s.sub}"${s.bad}`);
+}
+}));
+await browser.close();
+await new Promise((done) => server.httpServer.close(done));
+process.exit(0);

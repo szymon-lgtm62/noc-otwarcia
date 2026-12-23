@@ -12,7 +12,6 @@ const LIGHTS = [
   { at: [31.5, 9.4, 34], r: 17, c: MOON, k: 'moon', i: 0.28 },          // …and the galleries
   { at: [31.5, 3, 25.5], r: 9, c: DUST, k: 'moon', i: 0.5 },            // …thrown back by the carpet: the leaves of the gates, the wallpaper beside them
   { at: [31.5, 5, 32], r: 14, c: DUST, k: 'moon', i: 0.3 },
-  { at: [31.5, 1.7, 40.8], r: 6, c: MOON, k: 'moon', i: 0.5 },          // the open front door
   { at: [31.5, 3.2, 1.5], r: 4.5, c: GREEN, k: 'exit', i: 1, box: [25, 0, 38, 3.1] }, // behind the curtain
   { at: [31.5, 2.6, 1.4], r: 15, c: GREEN, k: 'exit', i: 0.55, to: [31.5, 0.4, 9], cos: 0.97, box: [25, 3, 38, 19] }, // through the gap, along the axis
   { at: [31.5, 5.6, 10], r: 13, c: DUST, k: 'ballroom', i: 0.5 },       // ballroom: just enough to tell the curtain and the dolls from the dark
@@ -28,8 +27,8 @@ const LIGHTS = [
   { at: [9.5, 10.2, 33.5], r: 20, c: MOON, k: 'attic', i: 3, to: [9.5, 7, 33.5], cos: 0.9 }, // …a patch of moon on the boards ahead of the door
   { at: [18, 9.8, 30], r: 7, c: MOON, k: 'moon', i: 0.14 },             // top of the service stairs
 ];
-// The moonlit strip on the floor along the axis, front door → gates: brighter towards the gates, soft at the sides
-const strip = (x, y, z) => (y > 0.2 || y < -0.1 || z < 19.5 || z > 41 ? 0 : Math.max(0, 1 - Math.abs(x - 31.5) / 2.6) * (z > 37 ? 0.5 : 0.55 + 0.45 * Math.min(1, (37 - z) / 13)));
+// The moonlit strip on the floor along the axis of the hall (from the high windows): brighter towards the gates, soft at the sides
+const strip = (x, y, z) => (y > 0.2 || y < -0.1 || z < 19.5 || z > 41 ? 0 : Math.max(0, 1 - Math.abs(x - 31.5) / 2.6) * (z > 37 ? 0 : 0.55 + 0.45 * Math.min(1, (37 - z) / 13)));
 
 export function createBaker(map) {
   const lights = LIGHTS.map((l) => ({ ...l, seen: new Map() }));
@@ -87,11 +86,34 @@ export function createBaker(map) {
   };
 }
 
-// Teach a Lambert or Phong material to add the baked light (× its own colour)
+// Lights that move, but cheaper than real ones: the torches of the three (crew.js) and the night coming in through the open front door
+// (hall.js; it goes out when the door slams). No shadows; the back of a wall stays dark. at, to (a direction), power: one for each, 0 = off
+export const LAMPS = 4, DOOR_LAMP = 3;
+const vec = () => Array.from({ length: LAMPS }, () => new THREE.Vector3());
+export const lamps = { lampAt: { value: vec() }, lampTo: { value: vec() }, lampPower: { value: Array(LAMPS).fill(0) } };
+const LAMP = `
+uniform vec3 lampAt[${LAMPS}], lampTo[${LAMPS}];
+uniform float lampPower[${LAMPS}];
+varying vec3 vBaked, vWorld, vFacing;
+vec3 lampLight() {
+  vec3 sum = vec3(0.0), n = normalize(vFacing);
+  for (int i = 0; i < ${LAMPS}; i++) {
+    if (lampPower[i] <= 0.0) continue;
+    vec3 d = lampAt[i] - vWorld; float far = max(length(d), 0.6); d /= far;
+    float cone = i == ${DOOR_LAMP} ? 0.55 : smoothstep(${Math.cos(T.crew.torch.angle).toFixed(4)}, ${Math.cos(T.crew.torch.angle * 0.45).toFixed(4)}, dot(-d, lampTo[i]));
+    if (i != ${DOOR_LAMP}) cone += ${T.crew.torch.spill.toFixed(3)} / (1.0 + far); // …and what the walls throw back: whoever stands near it can be seen
+    sum += (i == ${DOOR_LAMP} ? vec3(0.36, 0.5, 0.8) : vec3(1.0, 0.8, 0.52)) * lampPower[i] * cone * max(dot(n, d) * 0.85 + 0.15, 0.0) * pow(far, -1.4);
+  }
+  return sum;
+}`;
+
+// Teach a Lambert or Phong material to add the baked light and the lamps (× its own colour)
 export function withBaked(mat) {
   mat.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 baked;\nvarying vec3 vBaked;\nvoid main() {\n\tvBaked = baked;');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vBaked;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vBaked;');
+    Object.assign(s.uniforms, lamps);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec3 baked;\nvarying vec3 vBaked, vWorld, vFacing;\nvoid main() {\n\tvBaked = baked;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n\tmat4 toWorld = modelMatrix;\n#ifdef USE_INSTANCING\n\ttoWorld = modelMatrix * instanceMatrix;\n#endif\n\tvWorld = (toWorld * vec4(transformed, 1.0)).xyz; vFacing = mat3(toWorld) * objectNormal;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', LAMP + '\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * (vBaked + lampLight());');
   };
   return mat;
 }

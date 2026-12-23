@@ -31,7 +31,7 @@ Jesteś kierownikiem działu w telewizji TV.pl. W styczniu 2000 roku z trzyosobo
 | Bieg | mocne wychylenie joysticka | Shift |
 | **Interakcja** (drzwi, komputer, gazeta, kabel kamery) | przycisk „ręka”, pojawia się przy obiekcie | E |
 | **Krótkofalówka** (sięgnij: posłuchaj/odpowiedz) | przycisk radia, miga przy sygnale | R |
-| **Wybór** w scence | 2–3 duże przyciski na dole ekranu | klik / 1–3 |
+| **Wybór** w scence | 2–3 duże przyciski w prawym dolnym rogu (nie zasłaniają ludzi ani środka obrazu) | klik / 1–3 |
 | **Monitor** (w bazie) | stuknij pole kamery = powiększ; ◀ przewiń / ▶ do teraz | mysz / strzałki |
 | Podpowiedź | przycisk „?” (pojawia się po ok. 2 min błądzenia) | H |
 | Pauza | ❚❚ | P / Esc |
@@ -82,7 +82,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 ### 6.6 Ekipa [ustalone]
 - 3 osoby wybrane z 5 w prologu (`PROLOG-BIURO.md`). Bez statystyk i zdolności.
 - Wszyscy na początku nie wierzą. Każda postać reaguje po swojemu (`POSTACIE.md`).
-- W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Na ulicy idą obok gracza (`ulica/ULICA-I-PLOT.md`).
+- W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Gracz wybiera, kto idzie do piwnicy (flaga `cellar`), i z tego wynikają role [ustalone, `AKT-1.md`]. W holu rozmawiają twarzą w twarz, bez radia. Na ulicy idą obok gracza (`ulica/ULICA-I-PLOT.md`).
 - **Znikają jak w filmie** (ktoś pyta „gdzie on jest?”, znany głos, hałas, cisza). Kolejność: {PIWNICA} (scena 22) → {PIĘTRO} (24) → {BAZA} (27). Gracz zostaje sam przed finałem.
 - [propozycja] Po zniknięciu zostaje rzecz tej osoby w miejscu zniknięcia.
 

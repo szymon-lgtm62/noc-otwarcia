@@ -6,9 +6,9 @@ import { night } from './clock.js';
 // Triggers: rooms (zones), time, where you look, how many times you turned around.
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
 export function createEvents({ level, player, audio, ui, radio }) {
-  const E = T.entrance, S = T.scares, door = level.doors.front;
-  const flags = { entrance: 'waiting', played: 0, turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
-  let t = 0, cues = [], outside = null;
+  const S = T.scares, door = level.doors.front;
+  const flags = { turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
+  let outside = null;
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();
@@ -31,25 +31,11 @@ export function createEvents({ level, player, audio, ui, radio }) {
   // turning around: more than ~150° within 1.5 s counts as one turn
   let turnAcc = 0, turnWin = 0, lastYaw = null;
 
-  function startEntrance() {
-    flags.entrance = 'running';
-    t = 0;
-    cues = [
-      [E.musicAt, () => audio.music(level.ballroomDoor, E.musicLength)], // behind the ballroom gates
-      [E.scratchAt, () => { // behind the wall to the left of where you look now, sliding forward along it
-        const q = player.state, f = fwd(), left = { x: -f.z, z: f.x };
-        audio.scratch({ x: q.x + left.x * 2.2 - f.x * 2, y: q.y + 1.1, z: q.z + left.z * 2.2 - f.z * 2 }, { x: q.x + left.x * 2.2 + f.x * 3, y: q.y + 1.1, z: q.z + left.z * 2.2 + f.z * 3 }, E.scratchLength);
-      }],
-      [E.silenceAt, () => audio.silence(E.silenceLength)],
-      [E.silenceAt + E.silenceLength, () => { flags.entrance = 'done'; ui.flag('entrance', true); strong(); radio.say('afterEntrance'); ui.checkpoint(); }] /* the save must already hold the message */,
-    ];
-  }
-
   // ---------- scares ----------
   const scares = [
-    { // #4 the reception bell rings by itself — after you have turned around a couple of times in the hall
+    { // #4 the reception bell rings by itself — after you have turned around a couple of times in the hall, once the cameras are up
       id: 'bell',
-      when: () => level.bell && zoneOf(player.state) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
+      when: () => level.bell && ui.flag('cams_done') && zoneOf(player.state) === HALL && flags.turns >= S.bellTurns && flags.time > S.bellAfter
         && !lookingAt(level.bell.x, level.bell.z, 0.3) && Math.hypot(level.bell.x - player.state.x, level.bell.z - player.state.z) > 4,
       run: () => { audio.bell(level.bell); flags.bell = true; radio.sayLater('bell', 4); },
     },
@@ -58,36 +44,23 @@ export function createEvents({ level, player, audio, ui, radio }) {
   return {
     flags,
     zoneOf,
-    // a scare is going on (the entrance scene, or a strong scare a moment ago): guidance keeps quiet
-    get scaring() { return flags.entrance === 'running' || flags.time - flags.scareAt < T.guide.scareQuiet; },
+    // a strong scare a moment ago: guidance keeps quiet
+    get scaring() { return flags.time - flags.scareAt < T.guide.scareQuiet; },
     // Saving: flags of the old scripted moments and which scares already happened
     save: () => ({ flags: JSON.parse(JSON.stringify(flags)), scares: scares.filter((x) => x.done).map((x) => x.id) }),
     load({ flags: f, scares: done }) {
       Object.assign(flags, JSON.parse(JSON.stringify(f))); // not structuredClone: needs iOS 15.4+
-      if (flags.entrance === 'running') { flags.entrance = 'done'; ui.flag('entrance', true); radio.say('afterEntrance'); } // saved mid-scene: skip the rest of it
       scares.forEach((x) => (x.done = done.includes(x.id)));
-      t = 999; cues = [];
       lastYaw = null;
       outside = null;
     },
-    trigger(name) { if (name === 'entrance' && flags.entrance === 'waiting') startEntrance(); },
     set cooldown(v) { flags.cooldown = v; },
     update(dt) {
       flags.time += dt;
       const p = player.state, here = zoneOf(p);
       const air = door.open && here === VESTIBULE; // the wind comes in through the open front door
       if (air !== outside) audio.outdoor((outside = air));
-      if (flags.entrance === 'waiting') {
-        flags.played += dt;
-        // also from the hall: an old cassette starts there, and a fast player may be there already
-        if (flags.played > 1 && (here === HALL || (here === VESTIBULE && p.z < level.start.z - E.triggerSteps))) startEntrance();
-        return;
-      }
-      if (flags.entrance === 'running') {
-        t += dt;
-        while (cues.length && cues[0][0] <= t) cues.shift()[1]();
-        return;
-      }
+      if (!ui.atWork()) return; // the door, the bag, who goes where (scenes up to "split"): until then only scenes
 
       // turning around (in the hall); a big jump in one frame is a teleport/rewind, not a turn
       if (lastYaw !== null) {

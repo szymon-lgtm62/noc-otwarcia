@@ -158,7 +158,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     // Scene choices: big buttons with the number key for the keyboard; null hides them
     choices(list, radio) {
       drawn = undefined; // whatever was in this place is gone: hand() draws it again
-      choices.hidden = !list;
+      choices.hidden = !list; choices.classList.toggle('asks', !!list);
       choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
     },
     // Walkie-talkie: in hand (drawn at the bottom), a message waiting (📻 blinks), someone talking (red light)
@@ -172,7 +172,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     hand(label) {
       if (label === drawn) return;
       drawn = label;
-      choices.hidden = !label;
+      choices.hidden = !label; choices.classList.remove('asks');
       choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
     showPause() { show('main'); unsure(); refresh(); pause.hidden = false; },

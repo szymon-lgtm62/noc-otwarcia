@@ -1,6 +1,6 @@
 // npm run soak: 20 minutes of play at fast-forward on an emulated phone (844×390, touch), then asserts that
 // nothing grows: GPU geometries and textures, game-clock jobs, audio connections; no console errors; < 100 draw calls.
-// Route each "minute": walk every room of every floor (doors open and shut in turn), the demo scenes, pause/resume,
+// Route each "minute": walk every room of every floor (doors open and shut in turn), the entrance hall with a sign painted and somebody else in the cellar each time, pause/resume,
 // save/load, into the ballroom and out. Browser: CHROME_PATH or Chromium from `npx playwright-core install chromium`.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
@@ -65,17 +65,21 @@ for (let minute = 0; minute < MINUTES; minute++) {
     await page.evaluate((f) => { const G = window.__game, r = G.level.rooms.find((o) => o.f === f); G.teleport(r.x, r.z, f, 0, f); }, f);
     await look();
   }
-  // demo scenes (the entrance first, then "Też to słyszysz?" with either answer, the guestbook at the desk)
+  // the entrance hall from the front door to everybody at work (v0.13): the bang, the door, the recorder, the can, the three places; either answer each time
   scenesRun += await page.evaluate((minute) => {
     const G = window.__game;
     G.drain(); // messages from the walk (ballroom, idle talk) wait on the belt until someone picks up
-    if (minute === 0) G.setFlag('pietro_down', true); // Tomek comes down: the v0.7 demo (crew walking, tasks) runs along
-    if (G.flags.entrance === 'waiting') G.setFlag('entrance', true);
-    G.startScene(minute % 3 === 2 ? 'guestbook' : 'hear');
-    for (let i = 0; i < 60 && !G.choice && G.scene; i++) G.tick(0.25);
-    if (G.choice) G.choose(minute % 2);
-    const ran = !!G.scene || G.scenesDone.length > 0;
-    G.tick(12);
+    const near = { enter: [31.5, 35.5, 0], door: [31.5, 39.3, Math.PI], window: [27.5, 34, 2.6], bag: [35.3, 35, -1.9], sign: [27, 34, 2], gather: [31.5, 35, 0] };
+    G.toHall('entrance');
+    for (let i = 0; i < 2000 && !G.sceneFlags.packed; i++) {
+      const n = near[G.task?.id], p = G.pos();
+      if (n && Math.hypot(p.x - n[0], p.z - n[1]) > (G.task.id === 'door' ? 0.5 : 2.5)) G.teleport(n[0], n[1], n[2], 0, 1);
+      G.tick(0.1);
+      if (G.scene === 'door_try' && document.querySelector('#choices [data-hand]')) G.action('hand');
+      if (G.choice) G.choose(minute % G.choice.length);
+    }
+    const ran = !!G.sceneFlags.packed;
+    G.startScene('guestbook'); G.tick(12);
     G.drain(); // pick up the radio for whatever waits (scene lines, messages), answer, let the scenes end
     return ran ? 1 : 0;
   }, minute);
@@ -154,7 +158,8 @@ const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if 
 const warm = samples[Math.min(2, samples.length - 1)], end = samples[samples.length - 1];
 const most = (k) => Math.max(...samples.slice(2).map((s) => s[k]));
 ok(most('geometries') <= warm.geometries + 2 && end.geometries <= warm.geometries + 2, `geometries do not grow (${warm.geometries} → ${end.geometries}, at most ${most('geometries')})`);
-ok(most('textures') <= warm.textures + 1, `textures do not grow (${warm.textures} → ${end.textures})`);
+const firstTextures = Math.max(...samples.slice(0, 3).map((s) => s.textures)); // 17–19 from minute to minute: one for each of the crew drawn since they were last dressed
+ok(most('textures') <= firstTextures + 1, `textures do not grow (${firstTextures} → ${end.textures})`);
 ok(most('jobs') <= warm.jobs + 10, `game-clock jobs do not pile up (${warm.jobs} → ${end.jobs}, at most ${most('jobs')})`);
 if (most('audio') > warm.audio + 40 || process.env.SOAK_DEBUG) console.log('     live audio connections:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
 // a slow leak (1 connection a minute) must fail too: the lowest count of the last 5 minutes vs minutes 3-7
@@ -164,7 +169,7 @@ ok(maxCalls < 100, `draw calls below 100 (max ${maxCalls})`);
 ok(samples.every((s) => s.state === 'play'), 'the game kept playing all the time');
 const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
-ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: a demo scene ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
+ok(scenesRun === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
 ok(events === MINUTES, `every minute the balloon, the floorboard and the doll of the hall did their part (${events}/${MINUTES})`);
 ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
 ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);

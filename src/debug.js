@@ -84,6 +84,7 @@ export function createDebug(game) {
   team.innerHTML = [`<option value="">${PL.debug.crew}</option>`, ...TEAMS.map((t) => `<option value="${t}">${t.split(',').map((id) => PL.crew[id].kto).join(', ')}</option>`)].join('');
   btns.append(team);
   for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined));
+  for (const [id, name] of Object.entries(PL.debug.hall)) button(name, () => game.toHall(id, team.value ? team.value.split(',') : undefined));
   button(PL.debug.hotel, () => game.toHotel());
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { night.time += 600; });
@@ -204,14 +205,14 @@ export function createDebug(game) {
     get state() { return game.state; },
     get clock() { return night.time; },
     get flags() { return { ...game.events.flags }; },
-    get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, passable: !level.isSolid(d.f, d.tiles[0].x, d.tiles[0].z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
+    get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, leaf: d.leaves[0].mesh.rotation.y, passable: !level.isSolid(d.f, d.tiles[0].x, d.tiles[0].z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
     get audioState() { return game.audio.ctx.state; },
     get scene() { return game.scenes.current; },
     scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
-    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; },
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
@@ -267,7 +268,7 @@ export function createDebug(game) {
       for (let i = 0; i < 600 && (r.busy || sc.busy || r.ask); i++) {
         if (sc.waitsFor) game.monitor.sit(); // a scene waits for you in front of the monitor
         if (sc.choice) sc.choose(0);
-        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask === 'replies') r.choose(2) || r.choose(1); // the last answer (after the entrance: Tomek stays upstairs, no demo)
+        else if (r.state === 'signal') { r.reach(); r.choose(0); } else if (r.ask === 'replies') r.choose(2) || r.choose(1); // the last answer
         else if (r.ask) r.choose(r.ask === 'listen' ? 0 : 1);
         this.tick(0.5);
       }

@@ -47,13 +47,15 @@ export function createPlayer(camera, hotel, scene) {
   scene.add(light, light.target);
   const aim = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3();
 
+  const jolt = { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 }; // moves the picture, not the player (hall.js): metres, radians
   function updateCamera(dt, snap) {
     const sp = Math.hypot(p.vx, p.vz), amp = Math.min(sp / T.walkSpeed, 1.6);
     const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     const side = Math.sin(p.bob) * T.bobSide * amp;
     p.eye = snap ? p.y : p.eye + (p.y - p.eye) * (1 - Math.exp(-dt / T.eyeSmooth)); // a step (the stage) does not jerk the picture
     camera.position.set(p.x + c * side, p.eye + T.eyeHeight + Math.sin(p.bob * 2) * T.bobHeight * amp, p.z - s * side);
-    camera.rotation.set(p.pitch, p.yaw, Math.sin(p.bob) * 0.004 * amp, 'YXZ');
+    camera.position.x += jolt.x - s * jolt.ahead; camera.position.y += jolt.y; camera.position.z += jolt.z - c * jolt.ahead;
+    camera.rotation.set(p.pitch + jolt.pitch, p.yaw, Math.sin(p.bob) * 0.004 * amp + jolt.roll, 'YXZ');
 
     camera.getWorldDirection(fwd);
     right.set(c, 0, -s);
@@ -127,7 +129,7 @@ export function createPlayer(camera, hotel, scene) {
   // to another place with a map and a scene of its own (street.js); null = back in the hotel
   function travel(map, to) { level = map || hotel; (to || scene).add(light, light.target); look = null; }
 
-  return { state: p, light, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
+  return { state: p, light, jolt, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
     // no place at all, or not one on these maps (an older cassette): the middle of the hall, facing the ballroom gates
     load(d) {
       const on = d && [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) && FLOORS[d.f] && level.heightAt(d.f, Math.floor(d.x), Math.floor(d.z)) !== null;

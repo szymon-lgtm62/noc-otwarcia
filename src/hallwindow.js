@@ -1,0 +1,65 @@
+import * as THREE from 'three';
+import { T } from './tuning.js';
+import { FLOORS } from './legend.js';
+import { box, merge } from './props.js';
+
+// The window of the hall beside the front door (docs/AKT-1.md ch. 2 and 8). An ordinary window: whole, with snow, the fence and the light of the
+// neon sign behind the glass. The night outside is not a picture on the wall: the glass shows what lies at its own distance, so it moves as you
+// walk past, as behind a real window. One draw call. Flag window_boarded (not set by anything yet: v0.13 part 3): scorched boards across it.
+const GLASS = { x: [11 / 64, 53 / 64], y: [1, 2.7] }; // where the pane is on a wall tile (windowShape in textures.js), metres
+export function hallWindow(map, F, material, bake, group) {
+  const tiles = map.find('O').filter((t) => map.styleAt(t.f, t.x, t.z - 1) === 'hall'), panes = [];
+  if (!tiles.length) return { update() {} };
+  const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012;
+  for (const t of tiles) { const w = GLASS.x[1] - GLASS.x[0], h = GLASS.y[1] - GLASS.y[0]; panes.push(new THREE.PlaneGeometry(w, h).rotateY(Math.PI).translate(t.x + 0.5, Y + GLASS.y[0] + h / 2, z)); }
+  const glass = new THREE.Mesh(merge(panes), new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 }, neon: { value: 1 } },
+    vertexShader: 'varying vec3 vP; varying vec2 vU; void main() { vP = position; vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float time, neon; varying vec3 vP; varying vec2 vU;
+float hash(vec2 p) { p = fract(p * vec2(127.13, 311.71)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
+void main() {
+  vec3 d = normalize(vP - cameraPosition); d.z = max(d.z, 0.02);
+  vec3 sign = vec3(1.0, 0.56, 0.2) * neon;
+  float up = d.y / d.z;
+  vec3 c = mix(vec3(0.02, 0.025, 0.042), vec3(0.006, 0.009, 0.02), smoothstep(0.0, 0.7, up)); // the clouds over the town, the dark above them
+  c += sign * 0.05 * exp(-max(up, 0.0) * 3.0);
+  // the blocks of flats beyond the fence: a black edge, two windows still lit
+  vec3 far = vP + d * (60.0 / d.z); float roof = 7.0 + 5.0 * step(0.5, fract(far.x * 0.018 + 0.2)) + 3.0 * step(0.6, fract(far.x * 0.043));
+  if (far.y < roof) { c = vec3(0.012, 0.014, 0.022) + sign * 0.006; vec2 w = floor(far.xy * vec2(0.4, 0.36)); if (hash(w) > 0.965 && fract(far.x * 0.4) < 0.55 && fract(far.y * 0.36) < 0.5) c = vec3(0.4, 0.25, 0.1); }
+  // the snow on the ground, lit by the sign over the front door (to the left of here as seen from inside)
+  float t = d.y < -0.001 ? (vP.y - ${(Y + 0.25).toFixed(2)}) / -d.y : 1e4; vec3 g = vP + d * t;
+  if (g.z < ${(tiles[0].z + 60).toFixed(1)}) {
+    float bump = sin(g.x * 1.3 + g.z * 0.7) * 0.5 + sin(g.z * 1.9 - g.x * 0.6) * 0.3 + sin(g.x * 4.1 + g.z * 3.3) * 0.2, glow = exp(-length(g.xz - vec2(31.5, 46.0)) * 0.11);
+    c = vec3(0.042, 0.054, 0.085) * (0.85 + 0.22 * bump) + sign * glow * (0.62 + 0.2 * bump);
+    c *= mix(1.0, 0.45, smoothstep(6.0, 40.0, g.z - 38.0));
+  }
+  // the fence: posts, a rail, the mesh as a grey veil
+  float fz = 56.0 - vP.z; vec3 f = vP + d * (fz / d.z); float h = f.y - ${Y.toFixed(1)};
+  if (h > 0.2 && h < 2.6) { float post = step(abs(fract(f.x / 2.5) - 0.5), 0.05), rail = step(abs(h - 2.42), 0.09) + step(abs(h - 1.3), 0.06), net = step(0.72, max(abs(sin((f.x + h) * 7.0)), abs(sin((f.x - h) * 7.0)))) * 0.3; vec3 steel = vec3(0.05, 0.056, 0.07) + sign * 0.07; c = mix(c, steel, clamp(max(post, rail) + net, 0.0, 1.0)); }
+  // falling snow, four sheets of it one behind the other
+  for (int i = 0; i < 4; i++) {
+    float z = 0.7 + float(i * i) * 1.1, s = 3.2 - float(i) * 0.45; vec2 q = (vP + d * (z / d.z)).xy; q.y += time * (0.55 + 0.1 * float(i)); q.x += time * 0.16 + sin(time * 0.6 + q.y) * 0.08 + float(i) * 3.7;
+    vec2 cell = floor(q * s); float n = hash(cell + float(i) * 19.0); vec2 e = fract(q * s) - 0.5 - (vec2(n, fract(n * 47.0)) - 0.5) * 0.7;
+    if (n < ${(0.55 * T.hall.window.snow).toFixed(3)}) c += (vec3(0.2, 0.23, 0.3) + sign * 0.22) * smoothstep(0.012 * s + 0.055, 0.01, length(e)) * (1.0 - 0.16 * float(i));
+  }
+  // the pane: frost in its corners, the bars, a cold edge
+  vec2 b = min(vU, 1.0 - vU); float frost = smoothstep(0.2, 0.0, min(b.x, b.y * 1.6)) * (0.35 + 0.65 * hash(floor(vU * vec2(42.0, 82.0))));
+  c = mix(c, vec3(0.13, 0.16, 0.22) + sign * 0.03, frost * 0.55);
+  float bar = step(abs(vU.x - 0.5), 0.03) + step(abs(vU.y - 0.6), 0.016) + step(b.x, 0.022) + step(b.y, 0.012);
+  c = mix(c, vec3(0.018, 0.012, 0.009), clamp(bar, 0.0, 1.0));
+  gl_FragColor = vec4(c * exp(-pow(length(vP - cameraPosition) * 0.05, 2.0)), 1.0);
+}` }));
+  // scorched boards, nailed on from the inside
+  const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#4a4038', '#2c2522', '#3a322c', '#241f1d', '#453a32'][i]));
+  const boards = new THREE.Mesh(bake.geometry(merge(wood)), material); boards.visible = false;
+  group.add(glass, boards);
+  let t = 0, blink = 4;
+  return {
+    get boarded() { return boards.visible; },
+    update(dt, boarded) {
+      boards.visible = !!boarded; t += dt;
+      if ((blink -= dt) < -0.25) blink = 2 + Math.random() * 6; // the T of the sign flickers, as from the street
+      glass.material.uniforms.time.value = t; glass.material.uniforms.neon.value = T.hall.window.neon * (blink < 0 ? 0.45 + 0.4 * Math.random() : 1);
+    },
+  };
+}

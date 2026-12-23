@@ -109,7 +109,7 @@ function body(id) {
     tomek() { // tall and stooping, a navy down jacket, a cap
       legs('denim', '#5a6680', 0.95); boots('leather', '#4a3a2c', 0.2); hands('knit', '#33353a');
       const Q = [], S = []; for (let i = 0; i <= 16; i++) { const y = mix(0.8, 1.44, i / 16), k = i % 4, puff = [0, 0.022, 0.028, 0.022][k], w = mix(0.19, 0.2, i / 16) - (i > 12 ? (i - 12) * 0.018 : 0); Q.push([V(0, y, 0), w + puff, w * 0.74 + puff]); S.push(k ? 1 : 0.45); }
-      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.48, -0.006), 0.104, 0.106], [V(0, 1.57, -0.014), 0.098, 0.108]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.176 }, '#8a8f98'), 'torso');
+      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.48, -0.006), 0.104, 0.106], [V(0, 1.57, -0.014), 0.098, 0.108]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.17 }, '#39435e'), 'torso');
       both((s, q) => { for (const [bone, y0, y1, x0, x1] of [['arm', 1.425, 1.1, 0.14, 0.222], ['fore', 1.14, 0.88, 0.222, 0.232]]) { const R = [], sh = []; for (let i = 0; i <= 8; i++) { const k = i % 4; R.push([V(s * mix(x0, x1, Math.min(1, (i / 8) * 1.6)), mix(y0, y1, i / 8), 0.005), 0.066 + [0, 0.018, 0.022, 0.018][k] - (bone === 'arm' && i < 2 ? 0.03 - i * 0.012 : 0)]); sh.push(k ? 1 : 0.5); } T(R, 'nylon', J, bone + q, { n: 8, shade: sh }); } });
       over('knit', P.cap, { y0: 0.155, more: 0.017, y1: 0.236 }); { const [y, a, b] = [CHIN + 0.176, 0.095, 0.115]; T([[V(0, y - 0.026, 0.006), a, b], [V(0, y + 0.026, 0.006), a - 0.001, b - 0.001]], 'knit', P.cap, 'head', { n: 14, caps: [0, 0], shade: [0.7, 0.75] }); } over('hair', hair, { y0: 0.04, y1: 0.16, open: 0.27, more: 0.006 });
       T([[V(0, CHIN + 0.262, 0.004), 0.02], [V(0, CHIN + 0.285, 0.004), 0.03], [V(0, CHIN + 0.305, 0.004), 0.016]], 'fleece', '#c8c4bc', 'head', { n: 8 });
@@ -146,22 +146,27 @@ export function makeFigure(id, material) {
   return {
     id, mesh, bones: b, height: PEOPLE[id].height, stride: M.stride * k,
     // walked = metres, gait = 0 standing … 1 walking … 1.6 running, yaw / pitch of the head, talk = how open the mouth is (0–1), torch = lit and in the hand,
-    // wave / climb / work / give (0–1), t = time (breathing)
-    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, wave = 0, climb = 0, work = 0, give = 0, t = 0 } = {}) {
+    // wave / climb / work / give (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms,
+    // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down)
+    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, t = 0 } = {}) {
       const w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait), legR = Math.sin(w) * a, breath = Math.sin(t * 1.7 + k * 9) * 0.012;
       b.legR.rotation.x = legR; b.legL.rotation.x = -legR; b.shinR.rotation.x = -(0.06 + Math.max(0, Math.cos(w)) * 1.5 * a); b.shinL.rotation.x = -(0.06 + Math.max(0, -Math.cos(w)) * 1.5 * a);
       b.hips.position.y = BONES.hips[2] - (1 - Math.cos(a * 0.9)) * 0.42 + Math.abs(Math.cos(w)) * 0.03 * Math.min(1, gait); b.hips.rotation.set(0, Math.sin(w) * 0.07 * gait, 0);
       b.torso.rotation.set(-M.stoop - 0.04 * gait + breath - 0.14 * work, -Math.sin(w) * 0.13 * gait, 0);
-      b.head.rotation.set(clamp(pitch, -0.7, 0.5) + M.stoop * 0.75 + talk * 0.05, clamp(yaw, -1.25, 1.25), 0, 'YXZ');
+      b.head.rotation.set(clamp(pitch, -0.7, 0.75) + M.stoop * 0.75 + talk * 0.05, clamp(yaw, -1.25, 1.25), 0, 'YXZ');
       b.mouth.scale.set(1 - talk * 0.12, 0.15 + talk * 1.1, 1);
       const sw = Math.sin(w) * 0.42 * gait;
       if (M.arms === 'pockets') { arm('L', -0.3 - sw * 0.12, 0.14, 0.95, 0.5); arm('R', -0.3 + sw * 0.12, 0.14, 0.95, 0.5); } else { arm('L', sw, 0.07, 0.18 + 0.12 * gait); arm('R', -sw, 0.07, 0.18 + 0.12 * gait); }
       if (M.arms === 'strap') arm('R', 0.55, 0.16, 2.0, 0.55);
-      if (torch) arm('R', 0.05 - sw * 0.2, 0.1, 1.02, 0.1);
+      b.legL.rotation.z = -0.5 * push; b.legR.rotation.z = 0.06 * push; // wide apart: the left one pushes off
+      if (torch) arm('R', 0.05 - sw * 0.2 + clamp(aim + 0.5, -0.3, 1.5), 0.1, 1.02, 0.1);
+      if (reach) arm('R', reach[0] + M.stoop, reach[1], 0.12);
+      if (push) { b.torso.rotation.x -= 0.12 * push; b.torso.rotation.z = -0.52 * push; b.head.rotation.z = 0.36 * push; b.hips.position.y -= 0.1 * push; arm('R', 0.25 * push, -0.12, 2.2 * push + 0.2, 0.7); arm('L', 0.4 * push, -0.1, 1.75 * push + 0.2, 0.9); } // both arms held tight to the chest
       if (give) arm('L', mix(0, 1.1, give), 0.05, mix(0.2, 0.5, give));
       if (work) { const j = Math.sin(t * 5) * 0.08; arm('L', 0.75 + j, -0.12, 0.9, 0.2); arm('R', 0.75 - j, -0.12, 0.9, 0.2); }
       if (climb) { arm('L', 2.3 + Math.sin(t * 3) * 0.3, 0.1, 0.7); arm('R', 2.3 - Math.sin(t * 3) * 0.3, 0.1, 0.7); b.legR.rotation.x = 0.7 + Math.sin(t * 3) * 0.5; b.legL.rotation.x = 0.7 - Math.sin(t * 3) * 0.5; b.shinL.rotation.x = b.shinR.rotation.x = -1; }
       if (wave > 0) arm('L', 0, 2.6 + 0.45 * Math.sin(wave * 4.6), 0.1);
+      if (wave > 0 && both) { arm('R', 0, 2.6 - 0.45 * Math.sin(wave * 4.6), 0.1); b.hips.rotation.z = Math.sin(wave * 4.6) * 0.09; b.head.rotation.z = -Math.sin(wave * 4.6) * 0.16; } else b.hips.rotation.z = 0; // like at a wedding
       b.torch.scale.setScalar(torch ? 1 : 0.0001);
     },
     mouthAt(out = V()) { return b.mouth.getWorldPosition(out); },
@@ -177,4 +182,4 @@ export function beamGeometry(L, k0 = 0.03) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
-export const beamMaterial = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); // no fog: it would add its own colour to added light and turn the beams into solid wedges
+export const beamMaterial = () => Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), { onBeforeCompile: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvColor.rgb *= smoothstep(1.2, 3.5, -mvPosition.z);'); } }); // fades out close to your eyes: a beam that passes by must not lie across the whole picture; no fog: it would add its own colour to added light and turn the beams into solid wedges
