@@ -6,7 +6,7 @@
 // the dark, gain = brightness of the picture. Places from docs/HOTEL.md ch. 3.
 // k1 has two things in its picture that must stay there: the sign on the west wall (upper left; T.hall.sign) and the middle of the hall.
 export const CAMS = {
-  k1: { at: [37.8, 4.4, 32.5], to: [27.2, 1.25, 33.5], fov: 47, f: 2, on: 1, sees: [1, 2, 3], color: true, lamp: 0, dark: 2.6, gain: 1.9 },
+  k1: { at: [37.8, 3.95, 32.4], to: [26, 0.95, 33.6], fov: 40, f: 2, on: 1, sees: [1, 2, 3], color: true, lamp: 0, dark: 2.6, gain: 1.9 },
   k2: { at: [34.3, 1.9, 29.3], to: [31.2, 1.75, 20], fov: 60, f: 1, sees: [1, 2, 3], lamp: 16, dark: 4, gain: 1 },
   k3: { at: [1.35, 5.75, 33], to: [17, 4.7, 33], fov: 58, f: 2, sees: [2], lamp: 16, dark: 4, gain: 1.2 },
   k4: { at: [1.35, -1, 34.55], to: [9.4, -2.6, 28.4], fov: 72, f: 0, sees: [0], lamp: 34, dark: 1.6, gain: 1.35 },

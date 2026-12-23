@@ -83,6 +83,7 @@ export const T = {
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
     hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
+    cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.16, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.1, 0.42] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
@@ -124,7 +125,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 14, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself; push = how close (m) you push a door ajar open
+  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 14, creep: 0.12, jerk: 13, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself, the wardrobe jerked open; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -230,6 +231,24 @@ export const T = {
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
+  // The first fright: the cellar and the tune behind the gates (cellar.js; docs/AKT-1.md ch. 5–7). Seconds and metres; how loud: audio.cellar.
+  // How long it is calm before K4 snows: "delay" of the scene k4_snow in content/scenes.js
+  cellar: {
+    bulb: { power: 2.6, fade: 2.6 }, // the bulb over the stairs: its light, how slowly it dies when you have passed it
+    life: [3, 9],         // between two drips, knocks in the pipes, rats
+    unseen: 1,            // you must not have looked at the floor for this long before the wet prints are there
+    hush: 3.6,            // this close to the wardrobe everything goes quiet and you hear your own breath
+    back: 1.05,           // how far from the wardrobe you stand when you pull at it
+    silence: 2.6,         // nothing at all after it has flown open
+    scratch: 3,           // the long scratch
+    flame: 4.2,           // the light of the lighter
+    // the cigarette, from its beginning: the flame, somebody blows it out, a spark, nothing; stand = where you stop
+    smoke: { light: 1.5, blow: 4, spark: 5.4, nothing: 6.5, stand: [12.45, 31.75], up: 0.12, side: 0.1 }, // …and where on the marks you look
+    // the hand in front of your eyes (metres from the eye: right, up, back) and how it is turned (radians)
+    open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.07, -0.1, -0.5], turn: [-1.05, 0.1, 0.25] },
+    fist: { from: [0.3, -0.5, -0.36], to: [0.17, -0.2, -0.36], turn: [-0.3, -0.5, 0.2], wick: [0, 0.16, -0.05] },
+    song: { cut: 3, away: 9, most: 55, pace: 1.3 }, // the tune: it breaks off this close to the gates, or so long after you have left the hall, or at the latest then; how many times slower than on the tape recorder
+  },
   // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
@@ -238,7 +257,7 @@ export const T = {
     hit: 0.02,            // how far the leaves of the door give way under a shoulder (radians)
     dust: 70,             // specks of dust shaken off the door by one blow
     paint: 7.5,           // seconds the sign takes to spray
-    sign: { x: 22.03, y: 1.82, z: 34.95, size: 1.9 }, // where on the west wall (its middle, metres on the map) and how big
+    sign: { x: 22.03, y: 1.82, z: 34.95, size: 2.3 }, // where on the west wall (its middle, metres on the map) and how big
     window: { snow: 1, neon: 1 }, // the hall window: how thick the snow, how bright the light of the neon sign
   },
 };

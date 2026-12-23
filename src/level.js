@@ -204,7 +204,7 @@ export function loadLevel(texts, scene) {
     // the leaves stand open into the hall, their inner side towards whoever comes along the carpet; the two tiles they stand on cannot be crossed
     gates: door('gates', 'G', { mat: gateMat, cell: 'gate', back: 'gateIn', height: WALL_H - 0.04, into: 1, hinge: 0.9, swing: 1.68, speed: T.doors.gates, creep: T.doors.gatesSlow, blocks: [g0.x - 1, g1.x + 1].map((x) => ({ f: g0.f, x, z: g0.z + 2 })) }),
     balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
-    wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed }),
+    wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed, creep: T.doors.jerk, whole: true }), // flag 0.6: jerked open, empty, and no way through (cellar.js puts a back into it); true: the way into the tunnel
     front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open until you are inside; then it slams (scene enter_hall) and stays shut till the end of the game. Nobody walks out
     // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
     ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
@@ -323,8 +323,8 @@ function rails(map, at, partAt) {
 // A door across a row of equal tiles: one leaf for one tile, two leaves for more. It swings to the side `into` (+1 south,
 // -1 north) and can be walked through once it is mostly open.
 // back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open;
-// creep = speed when it is only set ajar (a number instead of true).
-function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, blocks = [] }) {
+// creep = speed when it is only set ajar (a number instead of true); whole = ajar it does not let anybody through, however wide.
+function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, whole = false, blocks = [] }) {
   const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y;
   const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
     const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06).toNonIndexed(), uv = geo.attributes.uv, N = geo.attributes.normal;
@@ -347,7 +347,7 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
   d.swing = swing;
   const apply = () => {
     d.turn(d.angle);
-    const free = way && d.open && d.angle > swing * 0.5;
+    const free = way && (whole ? d.want === true : d.open) && d.angle > swing * 0.5;
     if (free === map.isSolid(f, x0, z)) { map.setOpen(tiles, free); if (blocks.length) map.setOpen(blocks, !free); }
   };
   const target = () => swing * +(d.want || 0); // want: true, false, or a part of the way (0.35 = ajar)

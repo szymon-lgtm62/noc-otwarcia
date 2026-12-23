@@ -41,13 +41,13 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     bag: merge([box(0.3, 0.22, 0.56, F.cloth, { x, y: y + 0.11, z }, '#5c6048'), box(0.22, 0.05, 0.5, F.cloth, { x, y: y + 0.235, z }, '#484b3a'), box(0.03, 0.012, 0.44, F.metal, { x: x - 0.04, y: y + 0.264, z }, '#8c8c8c'), // canvas, a zip
       ...[-0.13, 0.13].flatMap((dz) => [box(0.315, 0.235, 0.035, F.cloth, { x, y: y + 0.12, z: z + dz }, '#211f1c')]), ...[-0.06, 0.06].map((dx) => box(0.018, 0.018, 0.27, F.cloth, { x: x + dx, y: y + 0.31, z }, '#211f1c')), ...[-0.13, 0.13].flatMap((dz) => [-0.06, 0.06].map((dx) => box(0.018, 0.07, 0.018, F.cloth, { x: x + dx, y: y + 0.28, z: z + dz }, '#211f1c')))]),
     tape: merge([box(0.13, 0.05, 0.235, F.metal, { y: 0.025 }, '#d2cfc6'), box(0.085, 0.008, 0.11, F.leather, { x: -0.012, y: 0.053, z: 0.045 }, '#1a1a1c'), ...[0.022, 0.07].map((z) => cyl(0.014, 0.014, 0.006, 8, F.metal, { x: -0.012, y: 0.059, z }, '#c8c4ba')), // a flat one with a window for the cassette
-      cyl(0.036, 0.036, 0.006, 12, F.leather, { x: 0, y: 0.053, z: -0.062 }, '#17171a'), ...[0, 1, 2, 3].map((i) => box(0.02, 0.014, 0.022, F.metal, { x: -0.056, y: 0.056, z: 0.09 - i * 0.026 }, i ? '#b8b4aa' : '#b3201c'))]),
+      cyl(0.036, 0.036, 0.006, 12, F.leather, { x: 0, y: 0.053, z: -0.062 }, '#17171a'), ...[0, 1, 2, 3].map((i) => box(0.02, 0.014, 0.022, F.metal, { x: -0.056, y: 0.056, z: 0.09 - i * 0.026 }, i ? '#b8b4aa' : '#b3201c')), cyl(0.005, 0.005, 0.004, 6, F.leather, { x: 0.05, y: 0.051, z: 0.095 }, '#3a0d0b')]), // the last one: its little lamp, dark when nothing plays
     can: merge([cyl(0.031, 0.031, 0.15, 10, F.metal, { y: 0.075 }, '#b01a18'), cyl(0.03, 0.031, 0.016, 10, F.metal, { y: 0.158 }, '#c9c6bd'), cyl(0.024, 0.026, 0.034, 8, F.metal, { y: 0.182 }, '#b01a18'), cyl(0.0315, 0.0315, 0.05, 10, F.metal, { y: 0.075 }, '#d8d4c8')]),
   });
   const B = at('bag'), TOP = B.y, lit = (g, p) => { g.translate(p.x, p.y, p.z); level.bake.geometry(g).translate(-p.x, -p.y, -p.z); const m = new THREE.Mesh(g, level.floorMat); m.position.set(p.x, p.y, p.z); m.visible = false; level.groups[GROUND].add(m); return m; };
   const on = { tape: { x: B.x - 0.02, y: TOP, z: B.z - 0.55 }, can: { x: B.x - 0.3, y: TOP, z: B.z - 0.36 } };
   const raw = things(0, 0, 0); raw.tape.scale(1.35, 1.35, 1.35); const bag = lit(raw.bag, { x: B.x, y: TOP, z: B.z }), tape = lit(raw.tape, on.tape), can = lit(raw.can, on.can);
-  const D = { x: 43.55, y: at('base').y - 0.31, z: 40.3 }, there = things(0, 0, 0), kept = lit(merge([there.bag.rotateY(0.3), there.tape.translate(0.34, 0, 0.02), there.can.translate(-0.3, 0, 0.1)]), D); // everything in the base, once they have divided the work
+  const D = { x: 43.55, y: at('base').y - 0.31, z: 40.3 }, there = things(0, 0, 0), kept = lit(merge([there.bag.rotateY(0.3), there.can.translate(-0.3, 0, 0.1)]), D); // …in the base, once they have divided the work; the recorder stays on the counter all night (docs/AKT-1.md ch. 7)
 
   // ---------- the sign on the west wall ----------
   const sign = makeSign({ size: H.sign.size }).put([H.sign.x, H.sign.y, H.sign.z], [1, 0, 0], -0.05, level.bake);
@@ -142,7 +142,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     dismiss() {
       s.form = s.eyes = null; for (const p of crew.people) p.aimAt = p.face = null;
       const C = 'baza'; crew.walk(C, { x: 39.5, z: 34.5, f: GROUND }, undefined, () => {
-        s.carry = true; tape.visible = can.visible = false; audio.hall.thump(B);
+        s.carry = true; can.visible = false; audio.hall.thump(B);
         crew.walk(C, 'base_in', undefined, () => { unpack(); crew.walk(C, 'gallery', undefined, null, 2); }, H.pace);
       }, H.pace);
     },
@@ -158,14 +158,15 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
   function set() {
     const f = flags(), before = !f.packed;
     bag.visible = before; kept.visible = !before; bag.position.set(B.x, TOP, B.z); bag.rotation.y = 0;
-    if (!before || !f.tape_out) tape.visible = can.visible = false;
-    else { tape.visible = true; tape.position.set(on.tape.x, on.tape.y, on.tape.z); tape.rotation.z = 0; can.visible = f.fake_signs === undefined; can.position.set(on.can.x, on.can.y, on.can.z); }
+    if (!f.tape_out) tape.visible = can.visible = false;
+    else { tape.visible = true; tape.position.set(on.tape.x, on.tape.y, on.tape.z); tape.rotation.z = 0; can.visible = before && f.fake_signs === undefined; can.position.set(on.can.x, on.can.y, on.can.z); }
     sign.draw(f.sign_hall ? 1 : 0);
   }
 
   const api = {
     acts: ACTS, sign, bag, tape, can,
     get still() { return crew.people.every((p) => !p.visible || !p.path.length); }, // everybody has come to their place
+    shake, // cellar.js too
     get holding() { return holding; }, // you are in the middle of it: no walking for a moment
     get state() { return { ...s, holding, sign: sign.done, bag: bag.visible, tape: tape.visible, can: can.visible, kept: kept.visible, dust: dust.visible, playing: !!stopSong, light: lamps.lampPower.value[DOOR_LAMP] }; }, // tests
     stage(want) {
@@ -190,7 +191,8 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
       if (up) { lift = Math.min(1, lift + dt * 3); up.reach = [mix(0.95, 1.5, ease(lift)), -0.16]; up.fig.handAt(hand); tape.position.set(mix(on.tape.x, hand.x - 0.04, lift), mix(on.tape.y, hand.y, lift), mix(on.tape.z, hand.z, lift)); tape.rotation.z = lift * 1.35; } else lift = 0; // its face to you
       if (s.carry) { const p = crew.people.find((q) => q.role === 'baza'); bag.position.set(p.x + Math.cos(p.yaw) * -0.3, p.y + 0.42, p.z + Math.sin(p.yaw) * 0.3); bag.rotation.y = p.yaw; }
       if (s.eyes === 'around' && (change -= dt) <= 0) { change = 2.2; const p = crew.people[(Math.random() * 3) | 0]; p.aimAt = at(AROUND[(Math.random() * AROUND.length) | 0]); }
-      lamps.lampAt.value[DOOR_LAMP].set(31.5, 1.7, 42.3); lamps.lampPower.value[DOOR_LAMP] = door.want ? H.doorLight * door.angle : 0;
+      lamps.lampPower.value[DOOR_LAMP] = door.want ? H.doorLight * door.angle : 0; // cellar.js comes after and may use the same lamp
+      if (door.want) { lamps.lampAt.value[DOOR_LAMP].set(31.5, 1.7, 42.3); lamps.lampTint.value.set(0.36, 0.5, 0.8); }
       dust.visible = speck.some((q) => q.t < q.life);
       if (dust.visible) {
         const P = dg.attributes.position, C = dg.attributes.color;

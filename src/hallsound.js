@@ -13,16 +13,18 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
   const TUNE = [[76, 1], [72, 1], [76, 1], [72, 1], [77, 1], [74, 1], [71, 2], [76, 1], [72, 1], [76, 1], [72, 1], [75, 1], [71, 1], [69, 2], [0, 1]], BEAT = 0.34;
   const midi = (m) => 440 * 2 ** ((m - 69) / 12);
   // pos = where it plays from. volume 0–1; near = metres up to which it is at full strength (small = a toy on the counter, big = fills the hall);
-  // detune = cents off (the tape is old: it also wavers, wobble); muffle = 0 clear … 1 behind a heavy door; seconds = when it is cut off (left out: once through).
-  // Returns stop()
-  function song(pos, { volume = 1, near = 1.5, detune = -35, wobble = 22, muffle = 0, seconds = TUNE.reduce((a, [, b]) => a + b, 0) * BEAT } = {}) {
-    const t0 = now() + 0.12, end = t0 + seconds, spot = place(makeSpot(), pos), bus = makeBus(0), low = filter('lowpass', 4200 * (1 - muffle) ** 2 + 260), high = filter('highpass', 260 * (1 - muffle) + 60), wet = 0.25 + muffle * 0.7;
+  // detune = cents off (the tape is old: it also wavers, wobble); muffle = 0 clear … 1 behind a heavy door; pace = how many times slower; seconds = when it is cut off (left out: once through).
+  // Returns stop(); stop.lasts = its seconds, stop.tune(volume, muffle) = as you come closer, stop.sounding(t) = t seconds after it began: is that in the middle of a note?
+  function song(pos, { volume = 1, near = 1.5, detune = -35, wobble = 22, muffle = 0, pace = 1, seconds = TUNE.reduce((a, [, b]) => a + b, 0) * BEAT * pace } = {}) {
+    const notes = [], beat = BEAT * pace, cut = (m) => 4200 * (1 - m) ** 2 + 260;
+    const t0 = now() + 0.12, end = t0 + seconds, spot = place(makeSpot(), pos), bus = makeBus(0), low = filter('lowpass', cut(muffle)), high = filter('highpass', 260 * (1 - muffle) + 60), wet = 0.25 + muffle * 0.7;
     spot.setRefDistance(near);
-    const unplug = route(chain(bus, high, low), pos, wet, spot), v = volume * A.song;
+    const live = gain(1), unplug = route(chain(bus, live, high, low), pos, wet, spot), v = volume * A.song;
     bus.gain.setValueAtTime(0, t0); bus.gain.linearRampToValueAtTime(v, t0 + 0.06); bus.gain.setValueAtTime(v, end - 0.05); bus.gain.linearRampToValueAtTime(0, end);
     const slow = osc('sine', 0.7), quick = osc('sine', 6.3), depth = gain(wobble), flutter = gain(wobble * 0.25), pitch = [slow, quick]; chain(slow, depth); chain(quick, flutter);
     for (let t = t0, i = 0; t < end; i++) {
-      const [m, b] = TUNE[i % TUNE.length], long = b * BEAT;
+      const [m, b] = TUNE[i % TUNE.length], long = b * beat;
+      if (m) notes.push([t - t0, t - t0 + long]);
       if (m) for (const [type, k, loud, last] of [['triangle', 1, 0.5, 1], ['sine', 2, 0.16, 0.8], ['sine', 5.02, 0.05, 0.25]]) { // a thin voice, "la", with the ring of a toy in it
         const o = osc(type, midi(m) * k), g = gain(0); o.detune.value = detune; depth.connect(o.detune); flutter.connect(o.detune);
         if (k === 1) { o.frequency.setValueAtTime(midi(m) * 0.955, t); o.frequency.exponentialRampToValueAtTime(midi(m), t + 0.07); } // slides up to the note as children do
@@ -32,14 +34,15 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
     }
     const hiss = noise(), hg = gain(0.05 * (1 - muffle)); chain(hiss, filter('highpass', 2600), hg, bus); // the tape itself
     for (const s of [slow, quick, hiss]) { s.start(t0); s.stop(end + 0.1); }
-    hiss.addEventListener('ended', () => { unplug(); [bus, high, depth, flutter, spot.panner, spot.gain].forEach((n) => n.disconnect()); spot.parent?.remove(spot); });
-    return () => { bus.gain.cancelScheduledValues(now()); bus.gain.setTargetAtTime(0, now(), 0.01); pitch.concat(hiss).forEach((s) => { try { s.stop(now() + 0.08); } catch {} }); };
+    hiss.addEventListener('ended', () => { unplug(); [bus, live, high, depth, flutter, spot.panner, spot.gain].forEach((n) => n.disconnect()); spot.parent?.remove(spot); });
+    const stop = () => { bus.gain.cancelScheduledValues(now()); bus.gain.setTargetAtTime(0, now(), 0.01); pitch.concat(hiss).forEach((s) => { try { s.stop(now() + 0.08); } catch {} }); };
+    return Object.assign(stop, { lasts: seconds, tune(v2, m) { live.gain.setTargetAtTime(v2 / volume, now(), 0.3); low.frequency.setTargetAtTime(cut(m), now(), 0.3); }, sounding: (at) => notes.some(([a, b]) => at > a + 0.2 && at < b - 0.1) });
   }
 
   // people beside you: one place for the voice, wherever the one who speaks is
   let voice = null;
   return {
-    song,
+    song, puff, boom,
     get input() { if (!voice) { voice = makeSpot(); voice.setRefDistance(2); voice.bus = makeBus(A.voice / T.audio.street.voice); voice.bus.connect(voice.getOutput()); } return voice.bus; },
     mouth(pos) { if (voice) place(voice, pos); },
     // The front door slams: one blow. Two heavy leaves into the frame, the lock falls to, the empty hall answers; then nothing
