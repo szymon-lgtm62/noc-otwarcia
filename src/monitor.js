@@ -114,6 +114,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   const placeOf = (i) => (FIELDS[i] === 'k2' && flags.k2_attic ? 'k2_attic' : FIELDS[i]);
 
   // ---------- the tape: seconds of play since the start of the night; since = when the last camera came on (nothing older on it); back = how far it is rewound, 0 = now ----------
+  const noise = {}; // cameras with noise for a moment: { k1: seconds left }; not saved
   let time = 0, since = 0, tape = [], back = 0, wind = 0, held = 0, from = 0; // wind: -1 back, 1 forward; held = seconds the button is down, from = where that began
   const furthest = () => Math.min(time - since, Math.max(M.back, ...tape.map((c) => time - c.at + M.lead)));
   function press(dir) { if (dir === wind) return; wind = dir; held = 0; from = back; audio.tape(!!dir); if (dir) step(-dir * M.step); else fresh = 4; }
@@ -189,6 +190,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     get tape() { return tape.map((c) => ({ ...c })); },
     // something happens in front of a camera right now: remember it on the tape
     record(id) { tape = tape.filter((c) => c.id !== id); if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
+    // only noise in the picture of a camera for a few seconds (a doll comes or goes there, haunt.js)
+    disturb(id, seconds) { if (!noise[id]) audio.zap(big); noise[id] = seconds; },
+    disturbed: (id) => !!noise[id],
     wind: press,
     letGo,
     sit() {
@@ -220,11 +224,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     load(d) {
       ({ time, since, tape } = { time: 0, since: 0, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
       tape = tape.filter((c) => CLIPS[c.id]);
+      for (const id in noise) delete noise[id];
       api.stand(); heard = null; api.update(0);
     },
     update(dt) {
       wait += dt;
       time += dt;
+      for (const id in noise) if ((noise[id] -= dt) <= 0) delete noise[id];
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
       if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
         const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(k.cam);
@@ -233,7 +239,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       }
       shared.tape.value = wind ? wind * 2 : back ? 1 : 0;
       FIELDS.forEach((k, i) => {
-        shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k])));
+        const at = time - back, torn = back ? tape.some((c) => CLIPS[c.id].cam === k && CLIPS[c.id].snow && at > c.at + CLIPS[c.id].snow[0] && at < c.at + CLIPS[c.id].snow[1]) : noise[k];
+        shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k] === 'live' && torn ? 'snow' : flags[k])));
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });

@@ -44,7 +44,7 @@ Plan budynku i kamer: `HOTEL.md`. Postacie i szef: `POSTACIE.md`.
 
 ### Jak działają w grze
 - **Pierwsze spotkanie jest w sali balowej**, gdy sala się otworzy (scena 14). Potem lalki zaczynają pojawiać się w hotelu.
-- **Na razie stoją w miejscu** [ustalone]. Dawny ruch (losowy, blokujący drzwi) jest do przeprojektowania; nowy ruch: [otwarte] (`DO-DECYZJI.md`).
+- **Stoją w miejscu. Nikt nigdy nie widzi, jak się ruszają** [ustalone 23.12.2026]: zmieniają się tylko poza wzrokiem gracza i włączonych kamer (`ETAP-LALKI.md` rozdz. 7).
 - **Trik psychologiczny: rozpacz kontra zagrożenie [ustalone].** Dzieci płaczą, a gracz chce im pomóc. Gdy próbuje pomóc, chcą zrobić mu krzywdę („dwubiegunowość”). Przykład: dziewczynka płacze w rogu pokoju, gracz wybiera „pomóż”, płacz zamienia się w śmiech i dzieje się coś złego. Szczegóły później.
 - [propozycja] Płacz zawsze dochodzi z miejsca, do którego trzeba podejść tyłem do reszty pokoju. Raz w grze płacz jest prawdziwy (np. dziecko postaci 1), co miesza graczowi w głowie.
 - **Aura nawiedzenia narasta** [ustalone]: współczucie i rozpacz → strach → pewność, że hotel jest nawiedzony, a dzieci oddano złu.

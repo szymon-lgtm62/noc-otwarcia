@@ -88,8 +88,8 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 
 ### 6.7 Lalki [ustalone]
 - Lalki szmaciane w nadpalonych strojach karnawałowych (`SWIAT.md`). Pierwsze spotkanie w sali balowej (scena 14), potem pojawiają się w innych miejscach.
-- **Na razie bez ruchu.** Nie gonią, nie blokują drzwi. Strach daje bezruch, zmiana miejsca między wizytami i to, co pokazują kamery.
-- Trik z płaczem (pomóż → pułapka). [otwarte] Nowy ruch lalek (`DO-DECYZJI.md`).
+- **Nikt nigdy nie widzi ruchu** [ustalone 23.12.2026]. Nie gonią, nie atakują, nie blokują drzwi. Zmieniają się tylko wtedy, gdy od sekundy nie widzi ich ani gracz, ani włączona kamera: głowa zwrócona do gracza (jedna naraz, rzadko), balon puszczony za plecami gracza, lalka w nowym miejscu. Szczegóły i liczby: `ETAP-LALKI.md` rozdz. 7.
+- Trik z płaczem (pomóż → pułapka).
 
 ### 6.8 Zdarzenia i straszaki
 - Wyzwalacze: wejście w strefę, koniec innej sceny, flaga, czas, patrzenie w kierunek, odwrócenie się.

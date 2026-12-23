@@ -176,6 +176,7 @@ export const PL = {
     flag: 'Ustaw flagę',
     clock: 'Zegar +10 min',
     floors: ['Piwnica', 'Parter', 'Piętro 1', 'Piętro 2', 'Strych'], // in the order of FLOORS (legend.js)
+    dollHead: 'Lalka: głowa', dollBalloon: 'Lalka: balon', dollHall: 'Lalka: do holu', dollBoard: 'Lalka: deska',
     gatesLook: (look) => `Wygląd wrót: ${look}`,
     doors: { gates: 'Wrota sali', balcony: 'Balkon', wardrobe: 'Szafa', front: 'Drzwi główne', room101: 'Pokój 101' },
     monitor: 'Monitor', attic: 'K2 na strych', cam: (id, s) => `${id.toUpperCase()}: ${{ live: 'działa', snow: 'śnieży', dead: 'zgasła' }[s] || 'brak sygnału'}`,

@@ -33,7 +33,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - **Pierwsze spotkanie z lalkami jest w sali balowej**, gdy sala się otworzy. Potem lalki zaczynają się pojawiać i coś się z nimi dzieje (do rozwinięcia).
 - [ustalone] Pula strojów (zaakceptowana; bez znanych postaci z filmów i bajek): czarownica, lekarz, pielęgniarka, pirat, kowboj, księżniczka, rycerz, aniołek, diabełek, biedronka, pszczółka, kotek, krasnoludek, policjant, **strażak** (najbardziej gorzki), astronauta, kominiarz, wróżka, kucharz, Zorro-podobny „zamaskowany jeździec” bez nazwy.
 - Na początku nikt o nich nie mówi i nie wiadomo, skąd są.
-- **Na razie stoją w miejscu.** Obecny ruch (losowy, blokuje drzwi) jest do przeprojektowania.
+- **Stoją w miejscu. Nikt nigdy nie widzi, jak się ruszają** [ustalone przez Szymona 23.12.2026]: zmieniają się tylko wtedy, gdy nie patrzy ani gracz, ani włączona kamera. Bez pościgów i ataków (`ETAP-LALKI.md` rozdz. 7).
 - **[ustalone] Lalki są złe.** Okultyści przejęli dusze dzieci i oddali je złu (szatanowi). Dzieci straciły kontrolę nad swoimi duszami. Dlatego lalki straszą: ktoś przebiega za plecami, słychać śpiew, dziecko coś mówi. Mamy się ich bać, a w trakcie gry dowiadujemy się o nich coraz więcej.
 - **[ustalone] Trik psychologiczny: rozpacz kontra zagrożenie.** Dzieci płaczą, a gracz chce im pomóc. Gdy próbuje pomóc, chcą zrobić mu krzywdę („dwubiegunowość”). Przykład sceny: dziewczynka płacze w rogu pokoju, gracz wybiera „pomóż”, płacz zamienia się w śmiech i dzieje się coś złego, bo zwabiła go rozpaczą. Szczegóły i kierunek później, nic jeszcze nie jest zamknięte.
 - **[ustalone] Aura nawiedzenia** narasta przez całą grę: najpierw współczucie i rozpacz, potem strach, potem pewność, że hotel jest nawiedzony, a dzieci zostały oddane złu.
@@ -229,7 +229,7 @@ Do opisania w kolejnych notatkach głosowych.
 3. Postacie 4–7.
 4. Nazwa hotelu (rok rozstrzygnięty: pożar 31.12.1999, akcja ok. 14.01.2000).
 5. Szczegóły finału w bunkrze i zakończenia.
-6. Na czym polega nowy ruch lalek.
+6. ~~Na czym polega nowy ruch lalek~~: **rozstrzygnięte** 23.12.2026 (`DO-DECYZJI.md` nr 11B).
 7. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (przed zamkniętymi drzwiami głównymi).
 8. Jak znika pierwsza osoba z ekipy (przed strychem).
 9. Co dzieje się w piwnicy po scenie z kamerą i lalką (droga do bunkra, finał, zakończenia).

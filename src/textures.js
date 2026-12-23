@@ -19,13 +19,13 @@ export function mulberry32(a) {
   };
 }
 
-const rgba = (hex, a = 1) => {
+export const rgba = (hex, a = 1) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
 };
 const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
-class Atlas {
+export class Atlas {
   constructor(cw, ch, seed) {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
     this.r = mulberry32(seed);
@@ -88,7 +88,7 @@ function grain(g, r) {
 }
 
 // ---------- painting helpers ----------
-function blotches(g, w, h, r, n, color, alpha, size) {
+export function blotches(g, w, h, r, n, color, alpha, size) {
   for (let i = 0; i < n; i++) {
     const x = r() * w, y = r() * h, s = size * (0.3 + r());
     const grd = g.createRadialGradient(x, y, 0, x, y, s);
@@ -98,7 +98,7 @@ function blotches(g, w, h, r, n, color, alpha, size) {
     g.fillRect(x - s, y - s, s * 2, s * 2);
   }
 }
-function streaks(g, w, h, r, n, color, alpha) {
+export function streaks(g, w, h, r, n, color, alpha) {
   for (let i = 0; i < n; i++) {
     const x = (r() * w) | 0, y0 = r() * h * 0.3, len = h * (0.2 + r() * 0.6);
     const grd = g.createLinearGradient(0, y0, 0, y0 + len);
@@ -115,7 +115,7 @@ function vgrad(g, w, y0, y1, color, a0, a1) {
   g.fillStyle = grd;
   g.fillRect(0, y0, w, y1 - y0);
 }
-function blob(g, cx, cy, rad, r, n = 11) {
+export function blob(g, cx, cy, rad, r, n = 11) {
   g.beginPath();
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2, d = rad * (0.5 + r() * 0.7);
@@ -123,7 +123,7 @@ function blob(g, cx, cy, rad, r, n = 11) {
   }
   g.closePath();
 }
-function cracks(g, w, h, r, n, color, alpha) {
+export function cracks(g, w, h, r, n, color, alpha) {
   g.strokeStyle = rgba(color, alpha);
   g.lineWidth = 1;
   for (let i = 0; i < n; i++) {
@@ -207,7 +207,7 @@ const WALL_STYLES = {
       g.fillStyle = grd;
       g.beginPath(); g.moveTo(x - 20, h); g.quadraticCurveTo(x - 8, h * 0.6, x, y); g.quadraticCurveTo(x + 8, h * 0.6, x + 20, h); g.fill();
     }
-    g.fillStyle = rgba('#8a6c2e', 0.6);
+    g.fillStyle = rgba('#6a5428', 0.4);
     g.fillRect(0, h - WAIN - 1, w, 2);
   },
   bar(g, w, h, r) { // dining room: brown wallpaper over boards
@@ -270,7 +270,7 @@ const WALL_STYLES = {
   },
 };
 
-function ageWall(g, w, h, r, damaged) {
+function ageWall(g, w, h, r, damaged, tear = ['#5e5848', '#4e4a3e']) {
   const k = damaged ? 2 : 1;
   blotches(g, w, h, r, 4 * k, '#1a1208', 0.35, 14);
   streaks(g, w, h, r, 3 * k, '#22180c', 0.35);
@@ -281,7 +281,7 @@ function ageWall(g, w, h, r, damaged) {
       g.fillStyle = rgba('#000000', 0.4);
       blob(g, cx + 1, cy + 2, rad, r);
       g.fill();
-      g.fillStyle = pick(r, ['#5e5848', '#4e4a3e']);
+      g.fillStyle = pick(r, tear);
       blob(g, cx, cy, rad, r);
       g.fill();
     }
@@ -375,7 +375,7 @@ function gateLeaf(g, w, h, r, inside) {
 function buildWallAtlases() {
   const A = new Atlas(64, 168, 101), B = new Atlas(64, 168, 303); // the rooms of the hotel; service rooms, cellar, attic, bunker
   const wall = (at, name, damaged, shape) => at.add(name + (shape ? shape.id : damaged ? '1' : '0'),
-    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged); },
+    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged, name === 'soot' ? ['#2e2822', '#26211c'] : undefined); },
     shape && ((g, w, h) => windowShape(g, w, h, true, shape)));
   for (const name of ['hall', 'green', 'violet', 'base', 'soot', 'bar']) { wall(A, name, false); wall(A, name, true); }
   for (const name of ['tiles', 'plaster', 'damp', 'bunker', 'attic']) { wall(B, name, false); wall(B, name, true); }

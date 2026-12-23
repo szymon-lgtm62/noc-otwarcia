@@ -45,7 +45,6 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
   const halfView = () => Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect); // half the horizontal field of view
 
   const api = {
-    inView: (at) => Math.abs(angleTo(at)) < halfView() + 0.15, // on screen, or just off its edge
     get current() { const t = current(); return t && { id: t.id, text: t.text, at: t.at }; },
     get scaring() { return events.scaring || player.looking; },
     set(id, at, sound) { scene = { id, at, sound }; },

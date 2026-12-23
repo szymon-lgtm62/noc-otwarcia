@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T } from './tuning.js';
-import { part } from './dolls.js';
 import { SPOTS } from './content/scenes.js';
 import { SURFACE, GROUND } from './legend.js';
 
@@ -10,6 +9,17 @@ import { SURFACE, GROUND } from './legend.js';
 // places one. All three bodies are one InstancedMesh, their flashlight beams another: 2 draw calls for the crew.
 // Movement: tile by tile along level.route() (all floors, stairs, no closed doors), to a spot or after the player.
 
+// A shape centred between a and b, tinted
+function part(geo, color, [ax, ay, az], [bx, by, bz] = [ax, ay, az]) {
+  if (by !== ay || bz !== az || bx !== ax) {
+    const dir = new THREE.Vector3(bx - ax, by - ay, bz - az);
+    geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()));
+  }
+  geo.translate((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+  const c = new THREE.Color(color), n = geo.attributes.position.count;
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => c.toArray()[i % 3]), 3));
+  return geo.toNonIndexed();
+}
 // One adult, 1.75 m, front = local -z; jacket grey so the instance colour gives each one their own (dull) jacket
 function body() {
   const jacket = 0x6c6c6c, hair = 0x241a14, trousers = 0x3a3a3e, skin = 0xb89a84, shoes = 0x222222, lamp = 0x4a4a4a;

@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { SURFACE, FLOORS } from './legend.js';
-import { SPOTS } from './content/scenes.js';
 import { createRenderer } from './render.js';
 import { loadLevel } from './level.js';
 import { createPlayer } from './player.js';
@@ -11,6 +10,8 @@ import { createAudio } from './audio.js';
 import { createEvents } from './events.js';
 import { createMenu, createHud, goFullscreen } from './ui.js';
 import { createDolls } from './dolls.js';
+import { createEyes } from './eyes.js';
+import { createHaunt } from './haunt.js';
 import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createSights } from './sights.js';
@@ -66,18 +67,14 @@ const events = createEvents({
 sights = createSights({ level, camera, events, audio, hud });
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events });
 const crew = createCrew({ scene, level, player, audio });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => objectives.inView(at) && level.lineOfSight(camera.position, at), checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
   onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
-// May the gates not change now? In view: either end or the middle of them, or a doll that comes or goes (looks = the new and the old one)
-const GATE_POINTS = [-2.5, 0, 2.5].map((d) => ({ ...SPOTS.G, x: SPOTS.G.x + d }));
-const seesGates = (...looks) => {
-  const spots = dolls.spots(...looks), p = player.state;
-  return [...GATE_POINTS, ...spots].some((at) => objectives.inView(at) && level.lineOfSight(camera.position, at)) || spots.some((at) => Math.hypot(at.x - p.x, at.z - p.z) < 1.5);
-};
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, radio, sights, objectives, crew, monitor, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
+const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const fresh = snapshot(); // the night as it starts: a cassette with nothing usable on it begins here (no page reload)
@@ -85,11 +82,11 @@ const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save() };
+  return { player: player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
-  level.load(scenes.flags); // before anyone is put on the map: a door tile can only be stood on when it is open
+  level.load(scenes.flags, d.haunt?.gates); // before anyone is put on the map: a door tile can only be stood on when it is open
   dolls.update();
   player.load(d.player);
   night.load(d.clock);
@@ -100,6 +97,7 @@ function restore(d) {
   objectives.load(d.tasks);
   crew.load(d.crew);
   monitor.load(d.monitor);
+  haunt.load(d.haunt);
   vhs.disturbance.value = 0.6; // the tape settles
 }
 // Saves only during a night (playing or paused), never in the menu or on the end screen.
@@ -257,10 +255,12 @@ function update(dt, inp) {
   if (monitor.sitting) inp = STILL;
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
-  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), seesGates);
+  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), haunt.gatesWatched);
   const kids = level.doors.room101, at = player.state;
   if (kids?.open && kids.want !== true && at.f === kids.f && Math.hypot(at.x - kids.x, at.z - kids.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();
+  dolls.sway(dt);
+  haunt.update(dt);
   events.update(dt);
   if (game.state !== 'play') return; // the night may have just ended
   radio.update(dt);

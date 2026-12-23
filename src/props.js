@@ -121,10 +121,11 @@ export function buildProps(map, F, part) {
           break;
         }
         case 'h': repeat('stools', x, z, m4(cx, 0, cz, r() * 6)); break;
-        case 'm': case 'n': case 'Y': repeat('chairs', x, z, m4(cx, 0, cz, seatYaw(map, f, x, z) + (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break;
+        case 'm': case 'n': case 'Y': { const [sx, sz, yaw] = seatAt(map, f, x, z); repeat('chairs', x, z, m4(sx, 0, sz, yaw + (r() - 0.5) * (c === 'n' ? 0.6 : 0.1))); break; }
         case 'l': { // long table under a scorched cloth down to the floor, plates on both sides
           const side = at(x - 1, z) === 'l' ? 0.18 : -0.18; // towards the seats
-          add(x, z, merge([box(1, 0.78, 1, F.cloth, { x: cx, y: 0.39, z: cz }, '#8a8078'), cyl(0.15, 0.1, 0.025, 10, F.marble, { x: cx + side, y: 0.795, z: cz }, 0.8), ball(0.06, F.leather, { x: cx + side, y: 0.81, z: cz }, 0.5)]));
+          add(x, z, merge([box(1, 0.78, 1, F.cloth, { x: cx, y: 0.39, z: cz }, '#8a8078'), cyl(0.14, 0.1, 0.02, 10, F.marble, { x: cx + side, y: 0.793, z: cz }, '#8a8172'),
+            ...((x * 7 + z * 5) % 3 ? [box(0.09, 0.022, 0.05, F.cloth, { x: cx + side, y: 0.81, z: cz + 0.02, ry: x + z * 1.7 }, '#2a2622')] : [])])); // what was on it has burnt to a crust
           break;
         }
         case 't': {
@@ -287,9 +288,15 @@ export function buildProps(map, F, part) {
 }
 
 // Which way a seat faces: the long table next to it, otherwise the stage (north). Yaw 0 = north.
-export function seatYaw(map, f, x, z) {
+function seatYaw(map, f, x, z) {
   const table = (dx, dz) => 'lx'.includes(map.at(f, x + dx, z + dz));
   return table(1, 0) ? -Math.PI / 2 : table(-1, 0) ? Math.PI / 2 : table(0, 1) ? Math.PI : 0;
+}
+
+// Where exactly it stands: [x, z, yaw]; at the long table drawn up to it
+export function seatAt(map, f, x, z) {
+  const yaw = seatYaw(map, f, x, z), k = [-1, 1].some((d) => map.at(f, x + d, z) === 'l') ? 0.2 : 0;
+  return [x + 0.5 - Math.sin(yaw) * k, z + 0.5 - Math.cos(yaw) * k, yaw];
 }
 
 const pickOf = (r, list) => list[(r() * list.length) | 0];

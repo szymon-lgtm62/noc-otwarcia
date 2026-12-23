@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { createMap } from '../src/map.js';
 import { createPlayer } from '../src/player.js';
 import { FLOORS, GROUND, FLOOR_STYLE, FURNITURE, OPEN } from '../src/legend.js';
+import { DOLLS } from '../src/content/dolls.js';
+import { COSTUMES, lookOf } from '../src/dollmaker.js';
 import { SPOTS, SCENES } from '../src/content/scenes.js';
 import { T } from '../src/tuning.js';
 
@@ -184,6 +186,20 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
   const put = (F, x, z, c) => (rows, f) => (f !== F ? rows : rows.split('\n').map((r, i) => (i === z ? r.slice(0, x) + c + r.slice(x + 1) : r)).join('\n'));
   const plain = build((r) => r), quiet = !said.length;
   ok(!plain && quiet, `the hotel is built without a complaint${plain || said.length ? ': ' + (plain || said[0]) : ''}`);
+  // the 20 dolls of docs/ETAP-LALKI.md, each at its place; every head turns on its own, the balloon is a thing of its own
+  const level = loadLevel(texts, new THREE.Scene()), dolls = createDolls({ level }), ids = dolls.list.map((d) => d.id), ball = level.groups.ballroom;
+  ok(new Set(ids).size === 20 && DOLLS.every((d) => ids.includes(d.id) && COSTUMES[d.id]) && new Set(Object.values(COSTUMES).map(String)).size === 20 && DOLLS.every((d) => dolls.list.some((o) => o.id === d.id && `${o.tile.x},${o.tile.z}` === d.tile)), '20 dolls in 20 different costumes, each on its own letter of the map');
+  const empty = map.find('n').filter((t) => t.x > 22 && t.x < 30), near = dolls.list.filter((d) => empty.some((t) => Math.hypot(d.x - t.x - 0.5, d.z - t.z - 0.5) < 0.8)).map((d) => d.id);
+  ok(empty.length === 1 && !near.length, `one chair at the long table is empty and nobody is near it${near.length ? ': ' + near : ''}`);
+  const gate = { x: 31.5, z: 20 }, facing = dolls.list.filter((d) => new THREE.Vector3(0, 0, -1).applyQuaternion(lookOf(d)).applyAxisAngle(new THREE.Vector3(0, 1, 0), d.yaw).setY(0).angleTo(new THREE.Vector3(gate.x - d.x, 0, gate.z - d.z)) < 0.55).map((d) => d.id);
+  ok(facing.length >= 2 && facing.length <= 3 && facing.includes('knight') && facing.includes('fireman'), `two or three dolls face the way in, the others look elsewhere (${facing.join(', ')})`);
+  const mesh = ball.children.filter((o) => o.isSkinnedMesh).sort((a, b) => b.skeleton.bones.length - a.skeleton.bones.length)[0], N = mesh.geometry.attributes.position.count, first = dolls.list.filter((d) => d.id !== 'knight')[0];
+  const now = () => { mesh.updateMatrixWorld(true); mesh.skeleton.update(); return Array.from({ length: N }, (_, i) => mesh.getVertexPosition(i, new THREE.Vector3())); }, moved = (a, b) => { const bones = new Set(); a.forEach((p, i) => p.distanceTo(b[i]) > 0.01 && bones.add(mesh.geometry.attributes.skinIndex.getX(i))); return [...bones].join(); };
+  const before = now(), look = [...first.look]; dolls.turnHead(first.id, [look[0] + 0.8, look[1], look[2]]); const turned = moved(before, now()); dolls.turnHead(first.id, look);
+  ok(before.every((p, i) => p.distanceTo(new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position, i)) < 1e-3) && turned === '1' && moved(before, now()) === '', `a head turns alone: nothing else of the doll, and no other doll (bones that moved: ${turned})`);
+  ok(ball.children.includes(dolls.balloon) && dolls.balloon.geometry.attributes.position.count > 100, 'the balloon is an object of its own');
+  const dollTris = ball.children.filter((o) => o.isSkinnedMesh).reduce((n, o) => n + o.geometry.index.count / 3, 0);
+  ok(dollTris < 45000, `20 dolls are ${Math.round(dollTris / 1000)}k triangles in ${ball.children.filter((o) => o.isSkinnedMesh).length} draw calls`);
   const EDITS = {
     ...Object.fromEntries([...'xqEAOKLDmC'].map((c) => [`no ${c}`, (rows) => rows.replaceAll(c, 'EOKL'.includes(c) ? '#' : c === 'q' ? 'o' : ',')])),
     'no furniture': (rows) => rows.replace(/[csrieayjH*PTtbnlMRkpg]/g, ','),

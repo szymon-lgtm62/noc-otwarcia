@@ -1,6 +1,48 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 22.12.2026. **v0.9 gotowa i scalona do `main` (tag `v0.9`).** Następny krok: **v0.10 lalki** (`PLAN-PRZEBUDOWY.md`). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.10 gotowa i scalona do `main` (tag `v0.10`).** Następny krok: **v0.11 sceny 1–9** (`PLAN-PRZEBUDOWY.md`, `SCENY.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.10 „Lalki” (23.12.2026, tag `v0.10`)
+Scalone za zgodą Szymona bez wcześniejszego testu na telefonie. Cały opis: `ETAP-LALKI.md`. Plansza: `raport-zrzuty/9-lalki-20.jpg`.
+
+- **20 lalek szmacianych**, każda w innym nadpalonym stroju, z własną pozą i twarzą: guziki zamiast oczu, prosty szew zamiast ust. Guziki błyskają w latarce, zanim widać resztę. Trzy rundy oceny przez kogoś, kto nie zna gry.
+- **Zasada: nikt nigdy nie widzi, jak lalka się rusza**, ani gracz, ani włączona kamera. Zmiana następuje dopiero po sekundzie poza wzrokiem.
+- **Głowy:** co jakiś czas jedna lalka patrzy na gracza, potem wraca do swojej pozy.
+- **Balon:** gdy gracz minie chłopca i odwróci wzrok, balon wisi nad głową, a sznurek się kołysze.
+- **Hol:** strażak znika z sali i stoi na dywanie w holu. Kamera K1 na chwilę szumi, a na taśmie zostaje klip. Lalkę na K1 widać bez podświetlania.
+- **Dźwięk sali:** prawie cisza, szmer kryształów, rzadki skrzyp deski za plecami, który urywa się przy odwróceniu.
+- **Panel debug:** „Lalka: głowa / balon / do holu / deska”. Trzy pierwsze czekają, aż przestaniesz patrzeć.
+
+Po niezależnym przeglądzie (23.12.2026) naprawione: lalka mogła się zmienić na oczach kogoś patrzącego w dół z galerii albo balkonu; obrócona głowa w kadrze kamery zostawała tak na zawsze; zapis w chwili czekania stawiał lalkę w holu bez klipu; lalka mogła stanąć w członku ekipy; na taśmie K1 nagle malała; uszkodzony zapis głowy kasował całą kasetę.
+
+| | v0.9 | v0.10 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 51 | 58 (limit 100) |
+| Sala balowa z progu | nie mierzone | 30 |
+| Rozmiar builda | 755 kB (gzip 211 kB) | 811 kB (gzip 231 kB) |
+| Asercje w `npm run check` | 244 | 265 |
+
+**Testy:** `npm run check` przechodzi. `npm run soak`: przechodzi (20 minut rozgrywki ze zdarzeniami lalek i 5 minut przed monitorem, nic nie rośnie). FPS na telefonie zmierzy dopiero Szymon.
+
+### Test na telefonie (5 kroków, wieczorem, w słuchawkach)
+1. „Nowa taśma”, przejdź Akt I aż wrota się otworzą. Stań w progu sali i poświeć w głąb. Co widzisz najpierw i czy masz ochotę wejść?
+2. Podejdź do trzech lalek na mniej niż 2 metry (strażak przy wejściu, ktoś przy stole, krąg po prawej). Czy któraś jest śmieszna albo słodka? Napisz która.
+3. Wejdź na scenę, obejdź chłopca, popatrz na zielone wyjście przez 3 sekundy i się odwróć. Czy widzisz, co się zmieniło?
+4. Pochodź po sali 3–4 minuty i co chwilę się oglądaj. Czy któraś lalka patrzy inaczej niż przedtem? Czy słyszysz deskę za plecami i czy milknie, gdy się odwrócisz?
+5. Stuknij 3 razy w lewy górny róg, wybierz „Monitor” i „Lalka: do holu”, idź do bazy i cofnij K1. Potem wyjdź do holu. Przy okazji przeczytaj FPS w sali balowej.
+
+### Znane problemy
+- Lalki i sala nie były jeszcze oglądane na prawdziwym telefonie: FPS w sali balowej to najważniejsza liczba z tego testu.
+- Gra startuje trochę dłużej niż v0.9 (na komputerze ok. 0,5 s), bo rysuje 20 lalek w kodzie. Na telefonie możliwa ok. sekunda [szacunek, niezmierzone].
+- Na cofniętej taśmie K2 sala wygląda tak jak teraz: nie pamięta, że chłopiec wcześniej trzymał balon.
+- Klip lalki w holu powstaje tylko wtedy, gdy K1 działa w chwili zmiany. Pamiętać przy scenie 20.
+- Uchylone wrota do połowy kąta liczą się jak ściana. Przy scenach 13–14 nie zmieniać nic w sali, gdy się otwierają.
+- Bez panelu debug lalka w holu jeszcze się nie pojawi: wywoła ją scena 20 (późniejszy etap).
+
+### Do decyzji Szymona
+- **Szum na kamerze w chwili zmiany** [propozycja]: K1 i K2 na 2,5 s śnieżą, gdy lalka coś robi przed nimi. ★ Zostawić: bez tego przy włączonych kamerach nic się nie wydarzy.
+- **Kto wychodzi do holu** [propozycja]: ★ strażak, najbardziej gorzki. Można wskazać inną stojącą lalkę.
+- **Jak często obraca się głowa:** ★ mniej więcej raz na 1,5–3 minuty w sali. Po teście powiedz: rzadziej czy częściej (`headEvery` w `T.dolls`).
 
 ## v0.9 cz. 3 „Sprawdzenie i scalenie” (22.12.2026, tag `v0.9`)
 Scalone za zgodą Szymona bez wcześniejszego testu na telefonie.
@@ -38,7 +80,6 @@ Scalone za zgodą Szymona bez wcześniejszego testu na telefonie.
 ### Znane problemy
 - Zielony ekran komputera świeci w bazie także, zanim go włączysz (poświata jest policzona na stałe).
 - Kto zapisze grę w środku sceny z monitorem, usłyszy ją po wczytaniu od początku.
-- Lalka na K1 (hol z góry) jest mała i zlewa się z szachownicą. Do rozwiązania w v0.10, przed sceną 20.
 
 ## v0.9 cz. 2 „Monitor, przewijanie i scenki” (22.12.2026, gałąź `etap-v0.9`)
 - **Monitor w bazie:** 4 kamery, każda odświeża się raz na sekundę, tylko gdy gracz jest w bazie. K1 w kolorze, K2–K4 w zielonej noktowizji, z podpisem, datą i godziną.
@@ -99,7 +140,6 @@ Cała trasa: **12:39 marszu**, 6:27 biegiem (samo chodzenie, bez czytania i wybo
 
 ### Znane problemy
 - FPS, jasność i czas startu na prawdziwym telefonie niesprawdzone. Światło liczy się przy starcie ok. 0,4–0,7 s na komputerze, na telefonie może trwać kilka razy dłużej.
-- Lalki to zastępniki bez strojów (v0.10). Monitor w bazie tylko stoi (v0.9).
 - Kamera gracza może musnąć koniec otwartego skrzydła wrót (kilka centymetrów).
 - Drzwi zamknięte za plecami gracza mogą go odciąć w sali albo tunelu. Dziś zamyka je tylko panel debug; pilnować w v0.12, gdy zaczną to robić sceny.
 - Przy patrzeniu w dół klatki ze strychu poręcz zasłania środek obrazu. Dźwięk z innego piętra jest cichszy, ale nie stłumiony. Światło księżyca nie zmienia się po otwarciu wrót.

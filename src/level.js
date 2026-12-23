@@ -228,7 +228,7 @@ export function loadLevel(texts, scene) {
     }
     night.visible = doors.front.angle > 0;
   };
-  map.load = (flags) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(flags.gates_look); };
+  map.load = (flags, look) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
   map.bake = bake;
   // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after
   map.pose = (id, angle) => { doors[id].angle = angle; doors[id].turn(angle); gateLook.show(); };
@@ -399,7 +399,7 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
     },
     // watching() is asked only when there is something to change
     update(dt, want = 'sealed', watching) {
-      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look)) api.set(want);
+      if (want !== look && GATE_LOOKS.includes(want) && !watching?.(want, look, dt)) api.set(want);
       api.show();
       // every few seconds the knob turns as if somebody inside tried it
       t = look === 'knob' && gates.angle === 0 ? (t + dt) % T.gateKnob.every : 0;

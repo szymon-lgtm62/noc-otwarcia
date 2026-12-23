@@ -107,6 +107,7 @@ export function createAudio(camera, scene) {
   }
 
   let paused = false, unlocked = false, started = false, ambLevel = 1, silentUntil = 0, nextCreak = 8;
+  const ambNow = () => (hushed ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
   const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
 
   // ---------- one-shot sounds ----------
@@ -121,6 +122,49 @@ export function createAudio(camera, scene) {
     play(chain(o, bp, g), pos, 0.5);
     o.start(t);
     o.stop(t + dur + 0.3);
+  }
+
+  // A floorboard behind you, slowly taking somebody's weight. Returns stop(): cut off in the middle
+  function board(pos, seconds) {
+    const t = now(), o = osc('sawtooth', 26), bp = filter('bandpass', 620, 8), g = gain(0), cut = gain(1);
+    o.frequency.setValueAtTime(26, t); bp.frequency.setValueAtTime(620, t); g.gain.setValueAtTime(0.0001, t);
+    for (let k = 0.35; k < seconds - 0.3; k += 0.35) { // it gives way in little jerks
+      o.frequency.linearRampToValueAtTime(rnd(13, 38), t + k);
+      bp.frequency.linearRampToValueAtTime(rnd(480, 860), t + k);
+      g.gain.linearRampToValueAtTime(rnd(0.12, 1) * T.audio.board, t + k);
+    }
+    g.gain.linearRampToValueAtTime(0.0001, t + seconds);
+    play(chain(o, bp, g, cut), pos, 0.35);
+    o.start(t);
+    o.stop(t + seconds + 0.1);
+    return () => { cut.gain.setTargetAtTime(0, now(), 0.012); try { o.stop(now() + 0.08); } catch {} };
+  }
+
+  // The ballroom: nearly silent (the wind is far away, the building does not creak), only the crystals of the chandelier whisper
+  let crystals = null, hushed = false, tink = 0;
+  function ballroom(on, pos) {
+    hushed = on;
+    if (now() >= silentUntil) setAmb(ambNow(), 2);
+    if (!pos || (!crystals && !on)) return;
+    if (!crystals) {
+      const spot = place(makeSpot(), pos), n = noise(), slow = osc('sine', 0.09), depth = gain(0.5), swell = gain(0.6);
+      spot.setRefDistance(4);
+      crystals = gain(0); crystals.spot = spot; crystals.at = pos;
+      chain(slow, depth, swell.gain);
+      chain(n, filter('bandpass', 6800, 5), swell, crystals, spot.getOutput());
+      n.start(); slow.start();
+    }
+    crystals.gain.setTargetAtTime(on ? T.audio.crystals : 0, now(), 1);
+  }
+  // two crystals touch
+  function clink() {
+    const t = now(), f = rnd(3800, 6400);
+    for (const [m, v] of [[1, 1], [1.47, 0.5]]) {
+      const o = osc('sine', f * m), g = gain(0);
+      env(g, t, 0.003, v * T.audio.crystals * 1.6, rnd(0.15, 0.5));
+      play(chain(o, g), crystals.at, 0.6, crystals.spot);
+      o.start(t); o.stop(t + 0.6);
+    }
   }
 
   const STEPS = { wood: [520, 1.2, 0.08, 0.9], stone: [1700, 0.9, 0.05, 0.7], tile: [2600, 1.0, 0.04, 0.6], concrete: [900, 0.7, 0.06, 0.8], carpet: [260, 0.7, 0.1, 0.5] };
@@ -414,15 +458,15 @@ export function createAudio(camera, scene) {
       sources.forEach((s) => s.start(t));
       setAmb(T.audio.ambience, 4);
     },
-    outdoor(open) { outdoor.frequency.setTargetAtTime(open ? 3500 : 320, now(), 0.3); ambLevel = open ? 1 : 0.55; if (now() >= silentUntil) setAmb(ambLevel * T.audio.ambience, 1); }, // the wind through the front door, or only through the walls
+    outdoor(open) { outdoor.frequency.setTargetAtTime(open ? 3500 : 320, now(), 0.3); ambLevel = open ? 1 : 0.55; if (now() >= silentUntil) setAmb(ambNow(), 1); }, // the wind through the front door, or only through the walls
     // Total silence (even the wind) for `seconds`, then a slow return
     silence(seconds) {
       silentUntil = now() + seconds;
       setAmb(0, 0.15);
-      later(seconds, () => setAmb(ambLevel * T.audio.ambience, 8)); // game clock: the silence waits in the pause
+      later(seconds, () => setAmb(ambNow(), 8)); // game clock: the silence waits in the pause
     },
     get silent() { return now() < silentUntil; },
-    step, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
+    step, board, ballroom, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     // A recorded radio line: decoded and played through the radio bus. Resolves to its length, or 0 on any failure.
@@ -449,6 +493,7 @@ export function createAudio(camera, scene) {
       }
       // random creaks somewhere around the listener
       if (!started || now() < silentUntil) return;
+      if (hushed) { if (crystals && (tink -= dt) <= 0) { tink = rnd(...T.audio.clinkEvery); clink(); } return; }
       nextCreak -= dt;
       if (nextCreak <= 0) {
         nextCreak = rnd(...T.audio.creakEvery);
