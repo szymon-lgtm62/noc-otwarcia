@@ -99,7 +99,7 @@ export const T = {
     blinkEvery: [14, 34], // seconds between two stutters of the fluorescent lamp
     haze: 0.05,           // how smoky the air is
     light: { sky: 1.25, tube: 3.4, day: 1.5, lamp: 2.9, crt: 0.8 }, hall: 5,
-    smoke: 190, burnFast: 3.2, // seconds one cigarette lasts; how much faster when nobody smokes it
+    smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls
     smokeLook: 0.16,      // how well the smoke can be seen
     ringEvery: 4,         // seconds between two rings of the telephone
   },

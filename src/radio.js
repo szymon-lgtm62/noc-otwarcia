@@ -1,6 +1,7 @@
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { RADIO } from './content/scenes.js';
+import { PEOPLE } from './content/people.js';
 import { lineFor } from './cast.js';
 
 // Walkie-talkie on the belt (GDD 6.3) and the ONE queue for every spoken line: radio messages and scene lines
@@ -39,13 +40,13 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
-    const cur = current, voice = m.radio ? 'walkie' : m.voice || 'face'; // where it comes from (audio.js); face to face without a recording: the subtitle only
+    const cur = current, voice = m.radio ? 'walkie' : m.voice || 'face', pitch = PEOPLE[m.who]?.pitch; // where it comes from (audio.js); face to face without a recording: the subtitle only
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
       audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
         if (current !== cur) return;
-        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length, voice);
+        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length, voice, pitch);
       });
-    else audio.radioVoice(current.length, voice);
+    else audio.radioVoice(current.length, voice, pitch);
   }
   function stop() { audio.radioStop(); current = null; }
   function end() {

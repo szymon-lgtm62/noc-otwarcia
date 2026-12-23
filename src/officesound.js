@@ -60,10 +60,10 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     set.next += 4 * beat;
   }
   // somebody talks on the radio (or in the receiver) and there is no recording yet: syllables without words
-  function murmur(seconds, voice) {
+  function murmur(seconds, voice, pitch = voice === 'set' ? 118 : 205) {
     if (voice !== 'set' && voice !== 'phone') return [];
-    const t = now(), n = noise(), v = osc('sawtooth', voice === 'set' ? 118 : 205), bp = filter('bandpass', 700, 2.2), g = gain(0), end = gain(voice === 'set' ? 1.6 : 0.16);
-    for (let k = t; k < t + seconds; k += rnd(0.11, 0.24)) { g.gain.setTargetAtTime(Math.random() < 0.16 ? 0.0001 : rnd(0.12, 0.3), k, 0.03); bp.frequency.setTargetAtTime(rnd(420, 1500), k, 0.04); v.frequency.setTargetAtTime((voice === 'set' ? 118 : 205) * rnd(0.88, 1.12), k, 0.08); }
+    const t = now(), n = noise(), v = osc('sawtooth', pitch), bp = filter('bandpass', 700, 2.2), g = gain(0), end = gain(voice === 'set' ? 1.6 : 0.16);
+    for (let k = t; k < t + seconds; k += rnd(0.11, 0.24)) { g.gain.setTargetAtTime(Math.random() < 0.16 ? 0.0001 : rnd(0.12, 0.3), k, 0.03); bp.frequency.setTargetAtTime(rnd(420, 1500), k, 0.04); v.frequency.setTargetAtTime(pitch * rnd(0.88, 1.12), k, 0.08); }
     g.gain.setTargetAtTime(0.0001, t + seconds, 0.05);
     const breath = gain(0.35);
     n.connect(breath); breath.connect(bp); n.addEventListener('ended', () => { n.disconnect(); breath.disconnect(); });
@@ -94,5 +94,27 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     ring(pos) { const t = now(), len = 1.15, trem = osc('square', 23), depth = gain(0.5), body = gain(0.5), g = gain(0); bell = g; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(A.ring, t + 0.01); g.gain.setValueAtTime(A.ring, t + len); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.7); depth.gain.setValueAtTime(0.5, t); depth.gain.setValueAtTime(0, t + len); chain(trem, depth, body.gain); for (const [f, v] of [[1120, 0.5], [1405, 0.45], [2810, 0.16], [3370, 0.12], [5620, 0.05]]) { const o = osc('sine', f), k = gain(v); chain(o, k, body); body.shared = true; o.start(t); o.stop(t + len + 0.8); if (f === 1120) { chain(body, g); play(g, pos, 0.1); o.addEventListener('ended', () => { body.disconnect(); g.disconnect(); }); g.oneShot = o; } } trem.start(t); trem.stop(t + len + 0.8); },
     receiver(pos) { if (bell) { bell.gain.cancelScheduledValues(now()); bell.gain.setTargetAtTime(0, now(), 0.02); bell = null; } puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.8, 0.04); puff(pos, 0.07, 'lowpass', 700, 1, 0.002, 0.7, 0.06); tone(pos, 0.02, 'sine', 1120, 0.001, 0.08, 0.3); },
     busy() { for (let i = 0; i < 4; i++) tone(null, i * 0.7, 'sine', 425, 0.01, 0.05, 0.32, 0); puff(null, -0, 'bandpass', 1700, 3, 0.001, 0.25, 0.04); },
-      };
+    key() { puff(null, 0, 'bandpass', 2300, 2, 0.001, 0.3, 0.025); puff(null, 0.07, 'bandpass', 1500, 2, 0.001, 0.15, 0.03); }, // of the keyboard
+    // three numbers on the dial (it is wound up, then ticks its way back), and at the other end it rings until somebody lifts the receiver
+    dial(pos) {
+      let at = 0;
+      for (const n of [3, 1, 4]) { puff(pos, at, 'bandpass', 1300, 1.5, 0.06, 0.22, 0.1); for (let i = 0; i < n + 1; i++) puff(pos, at + 0.24 + i * 0.06, 'bandpass', 2500, 5, 0.001, 0.4, 0.014); at += 0.34 + n * 0.07; }
+      for (const s of [0.5, 2.1]) { const t = now() + at + s, o = osc('sine', 425), g = gain(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 0.84); play(chain(o, g), null, 0); o.start(t); o.stop(t + 0.9); }
+      puff(null, at + 3.2, 'bandpass', 1600, 2, 0.001, 0.3, 0.04, 0);
+    },
+    // under the black picture at the end: concrete stairs, doors of a car, its engine
+    stair() { puff(null, 0, 'bandpass', rnd(600, 900), 1, 0.003, 0.5, 0.07, 0.8); tone(null, 0, 'sine', rnd(85, 110), 0.003, 0.35, 0.08, 0.5); },
+    carDoor() { puff(null, 0, 'bandpass', 1900, 2, 0.002, 0.35, 0.03, 0.05); tone(null, 0.03, 'sine', rnd(66, 80), 0.003, 1.1, 0.16, 0.08); puff(null, 0.03, 'lowpass', 700, 0.8, 0.002, 1, 0.11, 0.08); },
+    engine(seconds) {
+      const t = now(), run = t + 1.25, end = t + seconds, o = osc('sawtooth', 21), o2 = osc('square', 10.5), n = noise(), g = gain(0), wind = gain(0.25), lp = filter('lowpass', 240, 1.2);
+      for (let k = 0; k < 6; k++) { g.gain.linearRampToValueAtTime(0.5, t + k * 0.2 + 0.05); g.gain.linearRampToValueAtTime(0.12, t + k * 0.2 + 0.18); } // the starter turns it over
+      g.gain.linearRampToValueAtTime(0.95, run + 0.12); g.gain.linearRampToValueAtTime(0.6, run + 0.6);
+      for (const [x, k] of [[o, 1], [o2, 0.5]]) { x.frequency.setValueAtTime(21 * k, t); x.frequency.setValueAtTime(48 * k, run); x.frequency.linearRampToValueAtTime(29 * k, run + 0.7); x.frequency.setValueAtTime(29 * k, end - 2.4); x.frequency.linearRampToValueAtTime(58 * k, end - 0.6); }
+      g.gain.setValueAtTime(0.6, end - 2.4); g.gain.linearRampToValueAtTime(0.75, end - 1.7); g.gain.linearRampToValueAtTime(0, end); // and drives away
+      n.connect(wind); wind.connect(lp); o2.connect(lp); n.addEventListener('ended', () => { n.disconnect(); wind.disconnect(); o2.disconnect(); });
+      play(chain(o, lp, g), null, 0.06);
+      for (const x of [o, o2, n]) { x.start(t); x.stop(end + 0.1); }
+      set?.talk.push(o, o2, n); // cut off with everything else when the office is left
+    },
+  };
 }

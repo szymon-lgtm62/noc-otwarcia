@@ -16,6 +16,7 @@ import { createRadio } from './radio.js';
 import { createScenes } from './scenes.js';
 import { createSights } from './sights.js';
 import { createObjectives } from './objectives.js';
+import { createComputer } from './computer.js';
 import { createOffice } from './office.js';
 import { createCrew } from './crew.js';
 import { createMonitor } from './monitor.js';
@@ -70,14 +71,15 @@ const objectives = createObjectives({ camera, level, player, audio, hud, sights,
 const crew = createCrew({ scene, level, player, audio, flags: () => scenes.flags });
 const office = createOffice({ camera, renderer, audio, warm }); // the prologue: a place of its own (office.js)
 Object.assign(office.labels, PL.office.touch);
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, checkpoint: () => autosave() });
-const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf,
-  onSit: () => { input.reset(); try { document.exitPointerLock?.(); } catch {} } }); // the mouse is free for the buttons
+const freeHands = () => { input.reset(); try { document.exitPointerLock?.(); } catch {} }; // in front of a screen: the mouse is free for the buttons
+const computer = createComputer({ office, audio, flags: () => scenes.flags, onSit: freeHands });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, computer, checkpoint: () => autosave() });
+const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, toOffice, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, computer, toOffice, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
@@ -153,11 +155,11 @@ game.actions = actions;
 // the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
 function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings,
-  (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor.sitting && code.startsWith('Arrow') : monitor.key(code, down)), () => office.on);
+  (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor.sitting && code.startsWith('Arrow') : computer.key(code, down) || monitor.key(code, down)), () => office.on);
 for (const [id, k] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);
 if (new URLSearchParams(location.search).has('debug')) showDebug();
 // desktop: losing the mouse (Esc) pauses the game
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock && !monitor.sitting) pauseGame(); });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && game.state === 'play' && input.hadLock && !monitor.sitting && !computer.on) pauseGame(); });
 
 // "Back" (iPhone: swipe from the left edge, Android: from either edge or the back button) must not leave
 // the game: one extra history entry, added in the tap that starts the game. "Back" from it pauses the game and
@@ -271,7 +273,7 @@ document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug,
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
-const STILL = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 }; // in front of the monitor
+const STILL = { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 }; // in front of the monitor or the computer
 function update(dt, inp) {
   if (game.state !== 'play') return; // menu, pause or end screen: nothing moves, the game clock stands
   clockTick(dt);
@@ -279,7 +281,8 @@ function update(dt, inp) {
   if (office.on) { // the prologue: of the hotel nothing moves
     radio.update(dt);
     scenes.update(dt);
-    office.update(dt, inp);
+    computer.update(dt);
+    office.update(dt, computer.on ? STILL : inp);
     vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
     audio.update(dt);
     if (!scenes.busy) toHotel(); // no scene comes any more

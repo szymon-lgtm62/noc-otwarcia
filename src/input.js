@@ -3,6 +3,9 @@ import { T } from './tuning.js';
 // Touch: left half = joystick that appears under the thumb, right half = look around.
 // Sitting (seated(), the office of the prologue): the whole screen looks around.
 // Both work at the same time (Pointer Events, one pointer each). Desktop: WASD + mouse (pointer lock) + Shift.
+// For panels over the picture: the element `sel` this finger was lifted on, or null. Buttons count on pointerup (no click comes while another finger is down)
+export const pressed = (e, sel) => { const b = e.target.closest?.(sel); return b && document.elementFromPoint(e.clientX, e.clientY)?.closest(sel) === b ? b : null; };
+
 export function createInput(canvas, onSecretTap, onAction = () => {}, settings = { sensitivity: 1 }, grab = () => false, seated = () => false) {
   let hadLock = false;
   let lookX = 0, lookY = 0, joy = null, look = null, used = false, taps = [];

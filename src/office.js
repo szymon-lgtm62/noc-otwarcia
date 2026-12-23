@@ -155,6 +155,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     burn() { o.s.burn = T.office.burnFast; }, // nobody smokes it any more: it burns down by itself
     // steps in the corridor, then somebody behind the glass
     approach() { for (let i = 0; i < 6; i++) later(i * 0.52, () => o && step({ x: -3.6 + i * 0.44, y: 0, z: -3.6 })); later(1.7, () => o && tween(1.5, (k) => setGhost(ease(k)))); },
+    ill() { audio.office.cough(null); }, // in the receiver
     cough() { audio.office.cough(o.s.near ? spots.boss : spots.door); },
     enter() { // without knocking
       audio.office.doorOpens(spots.door); later(0.12, () => o && tween(0.55, (k) => { setDoor(ease(k) * 1.72); if (k > 0.25) setGhost(0); }));
@@ -174,11 +175,27 @@ export function createOffice({ camera, renderer, audio, warm }) {
     ring() { o.s.ring = true; o.s.nextRing = 0; },
     stop_ring() { o.s.ring = false; },
     pick_up() { o.s.ring = false; o.s.shiver = 0; audio.office.receiver(spots.phone); const h = o.handset, from = h.position.clone(); tween(0.55, (k) => { h.position.set(from.x + ease(k) * 0.12, from.y + ease(k) * 0.34, from.z + ease(k) * 0.62); h.rotation.set(0, ease(k) * 0.9, ease(k) * 0.8); if (k === 1) h.visible = false; }); },
+    dial() { ACTS.pick_up(); later(0.7, () => o && audio.office.dial(spots.phone)); },
+    put_down() { audio.office.receiver(spots.phone); putBack(); },
     hang_up() { audio.office.busy(); later(2.6, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); }); },
-    list() { page(1); },
-    night() { o.s.dark = 1; },
-    lights_out() { audio.office.click(spots.door); o.s.off = true; later(0.9, () => o && tween(0.8, (k) => { o.s.fade = k; })); for (let i = 0; i < 5; i++) later(1.2 + i * 0.5, () => o && step({ x: -1, y: 0, z: -1.5 - i * 0.6 })); later(3.3, () => o && audio.office.slam(spots.door)); },
+    list() { audio.beep(1, 900); tween(1, (k) => { o.s.crt = k < 1 && Math.sin(k * 31) < 0 ? 0.15 : 1; if (k > 0.5 && !o.s.page) page(1); }); }, // the monitor blinks and shows the staff
+    night() { const from = o.s.dark; tween(4, (k) => { o.s.dark = Math.max(o.s.dark, mix(from, 1, k)); }); },
+    // the end of a cigarette into the ashtray
+    stub() {
+      o.s.pose = 'tray'; later(0.5, () => { if (!o) return; audio.office.tap(); audio.office.paper(); const y = POSES.tray.at.y; tween(0.7, (k) => { o.arm0.position.y = y - 0.012 * Math.abs(Math.sin(k * 9)); }); });
+      later(1.25, () => { if (o) smokes(false); }); later(1.6, () => { if (o) o.s.pose = 'rest'; });
+    },
+    another() { // …and a new one, that lasts through the telephone calls
+      ACTS.stub(); later(1.65, () => { if (!o) return; o.s.pose = 'mouth'; smokes(true); ACTS.lighter(); }); later(3.7, () => { if (!o) return; o.s.pose = 'rest'; ACTS.exhale(); });
+    },
+    take_note() { audio.office.paper(); const n = o.note, from = n.position.clone(), to = V(0.06, 0.93, -0.1), a = n.rotation.x; tween(1.5, (k) => { n.position.lerpVectors(from, to, ease(k)); n.position.y += Math.sin(k * Math.PI) * 0.12; n.rotation.x = mix(a, -0.5, ease(k)); o.L.lamp.shadow.needsUpdate = true; if (k === 1) { n.visible = false; o.s.note = 'gone'; } }); },
+    lights_out() { audio.office.click(spots.door); o.s.off = true; later(0.9, () => o && tween(0.8, (k) => { o.s.fade = k; })); for (let i = 0; i < 5; i++) later(1.2 + i * 0.5, () => o && step({ x: -1, y: 0, z: -1.5 - i * 0.6 })); later(3.3, () => o && audio.office.slam(spots.door));
+      for (let i = 0; i < 11; i++) later(4.3 + i * 0.34 + (i > 5 ? 0.4 : 0), () => o && audio.office.stair()); // two flights
+      for (const at of [9.2, 9.9, 10.3]) later(at, () => o && audio.office.carDoor());
+      later(11, () => o && audio.office.engine(4.8));
+    },
   };
+  const smokes = (on) => { const s = o.s; s.cig = on ? 1 : 0; s.ashLen = 0.004; s.burn = T.office.burnSlow; o.cig.visible = on; };
   function putBack() { const h = o.handset; h.visible = true; h.position.set(0, 0.127, -0.045); h.rotation.set(0, 0, 0); }
   function slammed() { setGhost(0); audio.office.slam(spots.door); o.s.shake = 0.5; o.s.blink = 0; }
   function breathe() { const c = V(0, 0, -1).applyQuaternion(camera.quaternion); o.s.puff = Array.from({ length: 14 }, (_, i) => ({ t: -i * 0.07, p: camera.position.clone().addScaledVector(c, 0.16).add(V(0.01, -0.07, 0)), v: c.clone().multiplyScalar(0.42 + Math.random() * 0.2).add(V((Math.random() - 0.5) * 0.16, 0.02 + Math.random() * 0.12, 0)) })); }
@@ -199,7 +216,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
       if (!o) { o = build(); o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
       Object.assign(o.s, { black: false, fade: 0, dark: clamp(+d.dark || T.office.dusk, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, cig: 1, ashLen: 0.004, shiver: 0, blinks: 0 });
-      o.puffs.visible = o.flame.visible = false; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
+      o.puffs.visible = o.flame.visible = false; o.cig.visible = o.note.visible = true; o.s.crt = 1; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
       o.arm0.position.copy(POSES.rest.at); o.arm0.quaternion.copy(POSES.rest.q);
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
       audio.indoors(true); audio.office.start(spots.lamp, AT.radio); audio.office.radio('off'); audio.office.loud(0.5); o.s.radio = 'off';
@@ -220,18 +237,19 @@ export function createOffice({ camera, renderer, audio, warm }) {
       const s = o?.s; if (!s) return;
       if ('black' in want && want.black !== s.black) { s.black = want.black; if (want.black) s.fade = 1; else tween(T.office.wake, (k) => { s.fade = 1 - ease(k); }); }
       if ('boss' in want && (want.boss !== s.boss || (want.boss && s.near < 1))) { s.boss = want.boss; setBoss(want.boss ? 1 : 0); setDoor(want.boss ? 1.72 : 0); setGhost(0); }
-      if ('note' in want && want.note !== s.note) { s.note = want.note; setNote(want.note === 'down' ? 1 : 0); }
-      if ('cig' in want) { if (want.cig < s.cig) s.cig = want.cig; s.burn = want.cig === 1 ? 1 : s.burn; }
+      if ('note' in want && want.note !== s.note) { s.note = want.note; o.note.visible = want.note !== 'gone'; setNote(want.note === 'up' ? 0 : 1); }
+      if ('cig' in want && (want.cig !== o.cig.visible || s.burn !== T.office.burnSlow)) smokes(want.cig);
       if ('radio' in want && want.radio !== s.radio) { s.radio = want.radio; audio.office.radio(want.radio); if (want.radio === 'music') audio.office.loud(0.5); }
       if ('page' in want && want.page !== s.page) page(want.page);
     },
     act(name) { if (!ACTS[name]) throw new Error('office: no act ' + name); if (o) ACTS[name](); },
     acts: ACTS,
-    lookAt(at, seconds) { lean = null; const d = at.clone().sub(EYE); look = { t: seconds, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) - 0.06 }; },
-    facing: (name) => ahead(spots[name]) < 0.3,
+    lookAt(at, seconds) { if (lean) lean.out = true; const d = at.clone().sub(EYE); look = { t: seconds, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) - 0.06 }; },
+    toScreen(on) { if (on) leanTo(V(0, DESK + SCREEN.y, SCREEN.z + 0.36), spots.monitor, 30, Infinity); else if (lean) lean.out = true; }, // the head close to the computer (computer.js), and back
+    facing: (name) => !lean && ahead(spots[name]) < 0.3,
     offer() { // the ✋ button: the thing in the middle of the view
       if (!o || o.s.boss || o.s.black || o.s.off || o.s.fade > 0.3 || lean || o.s.pose !== 'rest') return null;
-      const t = THINGS.filter(([, spot]) => spot !== 'ash' || o.s.cig > 0.02).map((x) => [x, ahead(spots[x[1] === 'papers' ? 'chart' : x[0]])]).filter(([x, a]) => a < x[3]).sort((a, b) => a[1] - b[1])[0]?.[0];
+      const t = THINGS.filter(([, spot]) => (spot !== 'ash' || o.s.cig > 0.02) && (spot !== 'note' || o.s.note !== 'gone')).map((x) => [x, ahead(spots[x[1] === 'papers' ? 'chart' : x[0]])]).filter(([x, a]) => a < x[3]).sort((a, b) => a[1] - b[1])[0]?.[0];
       return t ? { label: api.labels[t[1]], go: () => { api.onTouch?.(t[1]); ACTS[t[2]](); } } : null;
     },
     labels: {},
@@ -275,7 +293,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     if (Math.abs(tube - s.tubeLevel) > 0.2 || dt === 0) audio.office.hum(tube * (1 - (s.fade || 0) * 0.5)); s.tubeLevel = tube;
     const on = s.off ? 0 : 1;
     o.L.sky.intensity = (I.sky * mix(1, 0.45, d)) * mix(0.25, 1, tube); o.L.tube.intensity = I.tube * mix(1, 0.7, d) * tube; o.L.day.intensity = I.day * (1 - d) ** 1.3 + 0.05; o.L.lamp.intensity = I.lamp * on; o.L.crt.intensity = I.crt * (0.96 + Math.random() * 0.04) * mix(1, 1.7, d);
-    o.tubeLight.material.color.setRGB(0.96, 1, 0.9).multiplyScalar(0.12 + 0.88 * tube); o.bulb.material.color.setRGB(1, 0.86, 0.6).multiplyScalar(on ? 1 : 0.1); o.beam.visible = !!on; o.crt.material.emissiveIntensity = 0.9 + Math.random() * 0.03;
+    o.tubeLight.material.color.setRGB(0.96, 1, 0.9).multiplyScalar(0.12 + 0.88 * tube); o.bulb.material.color.setRGB(1, 0.86, 0.6).multiplyScalar(on ? 1 : 0.1); o.beam.visible = !!on; o.crt.material.emissiveIntensity = (0.9 + Math.random() * 0.03) * s.crt;
     o.day.material.color.setRGB(mix(1, 0.1, d), mix(1, 0.12, d), mix(1, 0.22, d)); o.scene.background.setRGB(mix(0.18, 0.004, d), mix(0.22, 0.005, d), mix(0.3, 0.012, d)); o.slush.material.color.setRGB(mix(0.6, 0.12, d), mix(0.66, 0.12, d), mix(0.75, 0.16, d));
     o.flats.material.color.setScalar(clamp((s.dark + 0.05) / 0.7, 0, 1) * 0.95);
     o.lamps.forEach((l, i) => { const want = s.dark > T.office.streetLamps[i] ? 1 : 0, u = l.userData; if (want && !u.on) { u.on = 0.01; } if (u.on && u.on < 1) u.on = Math.min(1, u.on + dt / 2.2); const f = u.on < 1 && u.on > 0 ? (Math.random() < 0.45 ? 0.25 : 1) * u.on : u.on; l.material.color.setRGB(1, 0.6, 0.25).multiplyScalar(f * 0.95); if (!want) u.on = 0; });

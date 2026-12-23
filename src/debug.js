@@ -204,6 +204,8 @@ export function createDebug(game) {
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get choice() { return game.scenes.choice; },
+    get waits() { return game.scenes.waitsFor; },
+    get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
     get sceneFlags() { return { ...game.scenes.flags }; },
     get scenesDone() { return [...game.scenes.done]; },
     startScene: (id) => game.scenes.start(id),

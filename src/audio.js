@@ -350,9 +350,9 @@ export function createAudio(camera, scene) {
     n.start(t, rnd(0, 1.5), seconds + 0.1);
   }
   // voice: 'walkie' (left out), in the office 'set' = from the radio on the desk, 'phone' = in the receiver; 'wall' and 'face': no murmur, only the subtitle
-  function radioVoice(seconds, voice = 'walkie') {
+  function radioVoice(seconds, voice = 'walkie', pitch) {
     radioStop();
-    if (voice !== 'walkie') { radioNodes = office.murmur(seconds, voice); return; }
+    if (voice !== 'walkie') { radioNodes = office.murmur(seconds, voice, pitch); return; }
     const t = now(), n = noise(), bp = filter('bandpass', 900, 1.5), g = gain(0), hiss = noise(), hg = gain(0.03);
     for (let k = t; k < t + seconds; k += rnd(0.12, 0.26)) { // syllables: bursts with pauses between words
       const v = Math.random() < 0.18 ? 0.0001 : rnd(0.08, 0.2);

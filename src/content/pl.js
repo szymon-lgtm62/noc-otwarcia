@@ -35,6 +35,29 @@ export const PL = {
     },
     office_slam: { today: 'DZISIAJ!' },
     office_phone: { hand: 'Odbierz', coat: 'Siedzi w kurtce przy drzwiach. Od godziny.', stay: 'Muszę zostać. Tylko dziś.', hangs: '(odkłada słuchawkę)' },
+    office_crew: { screen: 'Popatrz na monitor' },
+    office_call_ewa: {
+      today: 'Dzisiaj? Nie mam go z kim zostawić…',
+      bring: 'Weź go ze sobą.', find: 'Znajdź kogoś, masz godzinę.',
+      fine: '…Dobra. Ale jak będzie marudził, to twoja wina.', nobody: 'Nie mam nikogo. Wezmę go.',
+    },
+    office_call_magda: {
+      plans: 'Spalony hotel w nocy? I tak nie miałam planów.',
+      manage: 'Dasz radę?', need: 'Potrzebuję cię.',
+      about_me: 'Pytasz o hotel czy o mnie?', long_ago: 'Dawno nikt mi tego nie mówił.',
+    },
+    office_call_tomek: {
+      refuse: '…A mogę odmówić?',
+      may: 'Możesz.', jobs: 'Szef pyta o etaty, Tomek.',
+      thanks: 'Dziękuję.', coming: '…Rozumiem. Będę.',
+    },
+    office_call_zbyszek: {
+      opening: 'Hotel X? Byłem tam. Na otwarciu.',
+      how: 'I jak było?', sober: 'Jesteś trzeźwy?',
+      gold: 'Złoto. Dużo złota. Dobra, będę.', friday: 'Jest piątek, szefie. Będę.',
+    },
+    office_call_pawel: { fever: '(kaszel) Szefie, mam czterdzieści stopni. Dziś nie dam rady.' },
+    office_note: { take: 'Podnieś kartkę', leave: 'Zostaw ją' },
     hear: { q: { tomek: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', zbyszek: 'Szefie, słyszysz to? Na dole. Jakby ktoś puścił muzykę.' }, yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
     hear_no: { still: { tomek: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.', zbyszek: '…A ja dalej słyszę. Teraz bliżej. I nie, nic nie piłem.' } },
@@ -93,7 +116,7 @@ export const PL = {
   },
   // The office of the prologue: ✋ on the things on the desk, and what is written on them (officemaker.js)
   office: {
-    touch: { ash: 'Strzepnij popiół', papers: 'Przejrzyj papiery', note: 'Kartka od córki' },
+    touch: { ash: 'Strzepnij popiół', papers: 'Przejrzyj papiery', note: 'Kartka od córki', screen: 'Popatrz na monitor' },
     note: ['Tato,', 'pamiętasz', 'o piątku?'], // drawn letter by letter: a new letter needs its strokes in STROKES (officemaker.js)
     month: 'STYCZEŃ 2000', folder: 'TECZKA',
     chart: { title: 'OGLĄDALNOŚĆ', sub: 'tydzień 2 · dane w %', pen: 'CO TO JEST?!', rows: [['Powtórka serialu', 19.4], ['Teleturniej', 17.8], ['Wiadomości TV.pl', 6.2, true], ['Pogoda', 11.3]] },
@@ -101,7 +124,20 @@ export const PL = {
       plan: 'RAMÓWKA PT 14.01.2000', keys: 'F1 Pomoc   F10 Koniec',
       rows: [['17:00 Teleturniej', 'ok'], ['18:00 Serial', 'ok'], ['19:00 Reportaż', 'BRAK'], ['19:30 Pogoda', 'ok'], ['20:00 Film', 'ok']],
       staff: 'PRACOWNICY', duty: 'DYŻUR PIĄTEK', keys2: 'Enter Teczka   F10 Koniec',
-      people: [['EWA', 'montaż'], ['MAGDA', 'asystentka'], ['TOMEK', 'technik'], ['ZBYSZEK', 'operator'], ['PAWEŁ', 'dźwięk']],
+      // close up, on the whole phone (computer.js)
+      team: 'EKIPA', going: 'JEDZIE', full: 'Ekipa w komplecie', file: 'TECZKA', list: '◀\uFE0E LISTA', call: '☎\uFE0E ZADZWOŃ', up: 'ODSUŃ SIĘ',
+    },
+    // The files of the staff: post = on the list, job = in the file, facts = one line each, pencil = written by hand (pen: true = with a pen;
+    // a new letter needs its strokes in handwriting.js), no = the word on the list when this person does not go
+    files: {
+      ewa: {
+        post: 'montaż', job: 'montażystka', pencil: 'nie bierz jej tam',
+        facts: ['Samotna matka.', 'Spóźnienia: 11', ...['06.09', '14.09', '29.09', '11.10', '19.10', '02.11', '15.11', '24.11', '03.12', '13.12', '21.12'].map((d) => `${d} dziecko`)],
+      },
+      magda: { post: 'asystentka', job: 'asystentka', pencil: 'druga szansa, ostatnia', pen: true, facts: ['1996–1998: sekretariat', '1998–1999: przerwa, bez wyjaśnienia', 'od 10.1999: znowu w TV.pl'] },
+      tomek: { post: 'technik', job: 'technik', no: 'NIE JEDZIE', facts: ['Prośby o zaliczkę: 3', '03.1999 leczenie matki: ODMOWA', '08.1999 leczenie matki: ODMOWA', '12.1999 leczenie matki: ODMOWA'] },
+      zbyszek: { post: 'operator', job: 'operator', facts: ['Staż pracy: 31 lat', 'Do emerytury: 1 rok', 'Nagana: alkohol'] },
+      pawel: { post: 'dźwięk', job: 'dźwiękowiec', no: 'CHORY', facts: ['Oceny roczne: 5, 5, 5', 'Najlepsze w całym dziale.'] },
     },
   },
   lost: 'Obraz zgasł. Gra jest zapisana.\nDotknij, żeby wrócić',

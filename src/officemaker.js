@@ -4,6 +4,7 @@ import { Atlas, mulberry32, rgba, blotches, streaks, cracks } from './textures.j
 import { skin, place, box, cyl, plane, ring, merge } from './props.js';
 import { tube, net } from './dollmaker.js';
 import { PL } from './content/pl.js';
+import { write } from './handwriting.js';
 
 // The office of TV.pl (docs/PROLOG-BIURO.md): shapes and pictures only; what happens in it: office.js.
 // Metres. The player sits at (0, EYE, 0) and looks towards -z: the desk, behind it the wall with the door (left), the window on the right wall.
@@ -121,30 +122,11 @@ function paintDesk() {
   return A;
 }
 
-// The note of a daughter, eight years old. Drawn letter by letter with a crayon: a font would look like a font
-const STROKES = { // in a box 1 wide, 1 high (0 = top); lower-case letters start at 0.4, tails go below 1
-  T: [[0, 0.02, 1, 0], [0.5, 0, 0.45, 1]], a: [[0.9, 0.5, 0.5, 0.38, 0.1, 0.62, 0.2, 0.95, 0.6, 0.95, 0.88, 0.6], [0.9, 0.42, 0.95, 1]], t: [[0.45, 0.05, 0.4, 0.85, 0.75, 1], [0.05, 0.42, 0.85, 0.36]],
-  o: [[0.5, 0.4, 0.1, 0.6, 0.2, 0.95, 0.6, 1, 0.9, 0.7, 0.75, 0.42, 0.45, 0.42]], ',': [[0.4, 0.9, 0.2, 1.25]], p: [[0.15, 0.42, 0.18, 1.45], [0.16, 0.6, 0.5, 0.38, 0.9, 0.6, 0.7, 0.95, 0.2, 0.92]],
-  m: [[0.02, 0.42, 0.05, 1], [0.05, 0.6, 0.28, 0.4, 0.45, 0.6, 0.46, 1], [0.46, 0.6, 0.7, 0.4, 0.92, 0.6, 0.95, 1]], i: [[0.5, 0.5, 0.5, 1], [0.44, 0.1, 0.58, 0.16]], ę: [[0.12, 0.7, 0.88, 0.66, 0.7, 0.4, 0.3, 0.42, 0.1, 0.75, 0.4, 1, 0.85, 0.92], [0.65, 1, 0.5, 1.2, 0.8, 1.28]],
-  s: [[0.85, 0.48, 0.4, 0.38, 0.2, 0.55, 0.75, 0.75, 0.7, 0.98, 0.12, 0.95]], z: [[0.1, 0.42, 0.88, 0.4, 0.12, 0.98, 0.92, 0.96]], ą: [[0.9, 0.5, 0.5, 0.38, 0.1, 0.62, 0.2, 0.95, 0.6, 0.95, 0.88, 0.6], [0.9, 0.42, 0.95, 1, 0.8, 1.2, 1.1, 1.28]],
-  k: [[0.15, 0.02, 0.18, 1], [0.8, 0.42, 0.2, 0.7, 0.85, 1]], u: [[0.12, 0.42, 0.15, 0.85, 0.45, 1, 0.8, 0.8], [0.82, 0.42, 0.88, 1]], '?': [[0.15, 0.2, 0.5, 0, 0.85, 0.22, 0.5, 0.55, 0.48, 0.72], [0.48, 0.94, 0.5, 0.99]],
-};
+// The note of a daughter, eight years old, in crayon
 function paintNote(g, w, h, r) {
   fill(g, w, h, '#e6dfa8'); blotches(g, w, h, r, 6, '#c2b66c', 0.3, 30);
   g.strokeStyle = rgba('#7f9db0', 0.35); g.lineWidth = 1; for (let y = 14; y < h; y += 12) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 1); g.stroke(); } // torn out of an exercise book
-  g.lineCap = g.lineJoin = 'round';
-  PL.office.note.forEach((line, row) => {
-    const size = [25, 17.5, 18][row], step = size * 0.74; let x = [18, 7, 9][row], y = [20, 51, 82][row];
-    for (const ch of line) {
-      const at = STROKES[ch], k = (n) => n + (r() - 0.5) * 0.09, tilt = (r() - 0.5) * 0.22, up = (r() - 0.5) * 4, big = 0.92 + r() * 0.2;
-      for (const s of at || []) {
-        g.beginPath();
-        for (let i = 0; i < s.length; i += 2) { const px = k(s[i]) * size * 0.58 * big, py = k(s[i + 1]) * size * big; g.lineTo(x + px - tilt * (py - size / 2), y + py + up); }
-        g.strokeStyle = rgba('#233f86', 0.9); g.lineWidth = 2.6; g.stroke();
-      }
-      x += ch === 'i' || ch === ',' ? step * 0.6 : ch === 'm' ? step * 1.1 : ch === ' ' ? step * 0.7 : step;
-    }
-  });
+  PL.office.note.forEach((line, row) => write(g, line, { x: [18, 7, 9][row], y: [20, 51, 82][row], size: [25, 17.5, 18][row], r, ink: rgba('#233f86', 0.9), width: 2.6 }));
   g.strokeStyle = rgba('#c0392b', 0.85); g.lineWidth = 2.2; g.beginPath(); g.moveTo(108, 38); g.bezierCurveTo(94, 25, 102, 18, 108, 26); g.bezierCurveTo(115, 18, 122, 26, 108, 38); g.stroke(); // a heart
 }
 
@@ -180,7 +162,7 @@ function outside() {
 
 // The picture on the monitor: 0 the programme of the day, 1 the staff on duty (P3)
 export function paintScreen(g, w, h, page) { // big letters: on a phone the whole screen is about a hundred pixels wide
-  const P = PL.office.screen, bar = '#aeb9cc', blue = '#13236b', rows = page ? P.people : P.rows, top = page ? 58 : 32, step = page ? 23 : 27, lit = page ? 0 : 2;
+  const P = PL.office.screen, bar = '#aeb9cc', blue = '#13236b', rows = page ? Object.entries(PL.office.files).map(([id, f]) => [PL.crew[id].kto.toUpperCase(), f.post]) : P.rows, top = page ? 58 : 32, step = page ? 23 : 27, lit = page ? 0 : 2;
   fill(g, w, h, blue); fill(g, w, 26, bar); text(g, page ? P.staff : P.plan, 6, 14, 20, blue);
   if (page) text(g, P.duty, 6, 41, 20, '#f0dc84');
   rows.forEach(([a, b], i) => { const y = top + step / 2 + i * step, on = i === lit; if (on) { g.fillStyle = bar; g.fillRect(3, y - step / 2 + 1, w - 6, step - 2); } text(g, a, 7, y, 19, on ? blue : '#cdd6e6'); text(g, b, w - 7, y, 17, on ? '#8a1a12' : '#93a4d0', { align: 'right' }); });
