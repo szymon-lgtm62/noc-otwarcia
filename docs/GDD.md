@@ -82,7 +82,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 ### 6.6 Ekipa [ustalone]
 - 3 osoby wybrane z 5 w prologu (`PROLOG-BIURO.md`). Bez statystyk i zdolności.
 - Wszyscy na początku nie wierzą. Każda postać reaguje po swojemu (`POSTACIE.md`).
-- W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Na ulicy i w scenach wspólnych widać ich z daleka, w półmroku [propozycja].
+- W hotelu rozdzielają się (role {BAZA}, {PIWNICA}, {PIĘTRO}; `POSTACIE.md`); słyszymy ich głównie przez radio. Na ulicy idą obok gracza (`ulica/ULICA-I-PLOT.md`).
 - **Znikają jak w filmie** (ktoś pyta „gdzie on jest?”, znany głos, hałas, cisza). Kolejność: {PIWNICA} (scena 22) → {PIĘTRO} (24) → {BAZA} (27). Gracz zostaje sam przed finałem.
 - [propozycja] Po zniknięciu zostaje rzecz tej osoby w miejscu zniknięcia.
 

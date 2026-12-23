@@ -61,6 +61,9 @@ src/
   map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
   office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; dłoń, szef, zmierzch, kartka
                    # (bryły i rysunki: officemaker.js, dźwięki: officesound.js, pismo odręczne: handwriting.js)
+  street.js        # ulica i płot (prolog): osobne miejsce, ekipa w marszu, okno, trzy wejścia
+                   # (ulica: streetmaker.js, tekstury: streetskins.js, hotel z zewnątrz: hotelfront.js, dźwięki: streetsound.js)
+  figure.js        # sylwetki ekipy, te same na ulicy i w hotelu; tu wejdą modele .glb
   computer.js      # komputer w biurze: lista pracowników, teczki, „ZADZWOŃ”, licznik 0/3
   cast.js          # kto jest kim w hotelu: osoba → rola według składu z prologu, kto mówi którą kwestię
   level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać

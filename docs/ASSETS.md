@@ -5,6 +5,7 @@ Zasada: tylko CC0 (domena publiczna) albo nasze własne. Każdy plik dopisujemy 
 | Plik | Źródło (link) | Autor | Licencja | Etap |
 |---|---|---|---|---|
 | (brak plików) | Grafika: tekstury rysowane w kodzie (`src/textures.js`). Dźwięk: synteza Web Audio (`src/audio.js`). | własne | — | v0.1–v0.2 |
+| (brak plików) | Ulica, hotel z zewnątrz, ekipa i ich dźwięki: wszystko z kodu (`src/streetskins.js`, `src/streetmaker.js`, `src/hotelfront.js`, `src/figure.js`, `src/streetsound.js`). Szkice w `docs/ulica/`: Szymon, tylko do wglądu, nie trafiają do gry. | własne | — | v0.12 |
 
 Sprawdzone źródła CC0:
 - Quaternius: https://quaternius.com (modele low-poly)

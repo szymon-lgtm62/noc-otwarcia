@@ -82,26 +82,26 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 
 ### P4 · Czarny ekran
 `id: office_end` · [ustalone] · **w grze od v0.11 cz. 2**
-- Sam dźwięk: kroki na klatce, drzwi samochodu, silnik. 14 s. **Dalej:** P5. Do czasu ulicy (v0.12): od razu wejście do hotelu.
+- Sam dźwięk: kroki na klatce, drzwi samochodu, silnik. 14 s. **Dalej:** P5.
 
-### P5 · Szara ulica, marsz z ekipą
-`id: street` · [ustalone]
-- **Miejsce:** szara ulica: bloki, garaże, kiosk, latarnie, mgła. Jedna droga, do bloków nie da się wejść. Na końcu Hotel X: złoty neon z połową niedziałających liter, czarne okna sali balowej z sadzą nad nimi, taśmy policyjne.
-- **Wyzwalacz:** koniec P4.
-- **Mówią:** ekipa idzie obok i przed graczem (z daleka albo od tyłu, w półmroku, bez zbliżeń na twarze [propozycja]). 2–3 rozmowy zależne od składu, np. postać 3 dzwoni z budki do szpitala w sprawie matki [propozycja], postać 2 żartuje z „duchów”, dziecko postaci 1 pyta, czy w hotelu są inne dzieci.
-- **Wybory:** odpowiedzi w rozmowie, żeby gracz utożsamił się z ekipą (np. pocieszyć / zbyć / zażartować). Ustawiają relacje (`trust_<postać>`).
-- **Dźwięk:** kroki, pies, który przestaje szczekać, gdy przechodzicie [propozycja], latarnie gasną za wami [propozycja].
-- **Strach:** normalność, która powoli cichnie.
-- **Dalej:** P6 przy płocie.
+### P5 · Ulica, marsz z ekipą
+`id: street_*` · [ustalone], dialogi [robocze] · **pełny opis: `ulica/ULICA-I-PLOT.md`** (ma pierwszeństwo), plan: `ETAP-ULICA.md`
+- **Miejsce:** 60 m między blokami, zakręt w lewo, 60 m wzdłuż działek do bramy. Śnieg, pomarańczowe latarnie, ostatnia nie świeci. Hotelu nie widać przed zakrętem.
+- **Wyzwalacz:** koniec P4. Rozmowy uruchamia miejsce na drodze, zawsze po kolei.
+- **Mówią:** wybrana trójka obok gracza. Śnieg → **zapalniczka (wybór)** → szef → coś o sobie → okno (cisza) → za zakrętem → widać hotel → **„zawracamy?” (wybór)**.
+- **Wybory:** `lighter = shared | lied`, `turn_back = honest | promise | human`. Każda odpowiedź prowadzi dalej.
+- **Okno [ustalone]:** na pierwszym piętrze ktoś patrzy w stronę hotelu, zasłania zasłonę, gaśnie światło. Nikt tego nie komentuje, kamera się nie obraca.
+- **Dźwięk:** śnieg pod butami, buczenie latarni, telewizor za ścianą, pies (milknie w pół szczeknięcia za zakrętem), daleki pociąg, brzęczenie neonu.
+- **Strach:** normalność, która powoli cichnie. Nic nadprzyrodzonego.
+- **Dalej:** P6 przy bramie.
 
 ### P6 · Płot: jak wchodzimy
-`id: fence` · [ustalone]
-- **Miejsce:** płot wokół hotelu, brama na łańcuchu (wejścia A, B, C: `HOTEL.md` rozdz. 1).
-- **Wyzwalacz:** dojście do bramy.
-- **Mówią:** ekipa radzi, każdy co innego.
-- **Wybory:** **A** przeskoczyć płot przy bramie / **B** zrobić dziurę w płocie (strona wschodnia, na wysokości okien jadalni [propozycja]) / **C** inna droga: brama dostaw przy kuchni. Wybór „wraca później” [ustalone]. [propozycja] Skutki: A = ktoś rozcina dłoń o drut (jego krew na klamce wróci w scenie 11); B = w scenie 12 ekipa chce uciec dziurą, a za kratą jadalni widać, że dziurę ktoś zastawił; C = tylne drzwi dostaw były wtedy otwarte, a w scenie 12 są zamknięte na łańcuch od środka.
-- **Dźwięk:** pierwszy raz w grze sam wiatr. Cała ekipa milknie przy bramie.
-- **Dalej:** scena 1. Ustawia `entry = A|B|C`.
+`id: fence_*` · [ustalone], skutki [propozycja] · **pełny opis: `ulica/ULICA-I-PLOT.md` rozdz. 6**
+- **Miejsce:** wysoka siatka, brama na łańcuchu, taśmy na wietrze, 20 zapalonych zniczy w śniegu, pluszaki (wejścia A, B, C: `HOTEL.md` rozdz. 1).
+- **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, potem wszyscy włączają latarki.
+- **Wybory:** **A** „Przez płot.” (ktoś rozcina dłoń, krew na bramie i śniegu, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
+- **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = w scenie 12 dziurę ktoś zastawił; C = w scenie 12 drzwi dostaw są zamknięte na łańcuch od środka.
+- **Dalej:** z każdej strony kilkanaście metrów po terenie do uchylonych drzwi, potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
 
 ---
 

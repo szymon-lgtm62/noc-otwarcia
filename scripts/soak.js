@@ -102,6 +102,10 @@ for (let minute = 0; minute < MINUTES; minute++) {
   await page.evaluate(() => { const G = window.__game; G.sit(); G.record('gates_open'); G.tick(12); G.wind(-1); G.tick(2); });
   await cameras(); await look();
   shots = await page.evaluate(() => { const G = window.__game; G.wind(0); G.stand(); return G.monitor.shots; });
+  // the street of the prologue and back into the same hotel (v0.12)
+  await page.evaluate((minute) => { const G = window.__game; G.save(2); G.toStreet([0, 40, 64, 100][minute % 4]); G.tick(8, { moveY: 1 }); }, minute);
+  await look();
+  await page.evaluate(() => { const G = window.__game; G.load(2); G.tick(1); });
   // pause and resume with real taps, save and load
   await page.evaluate(() => { window.__game.pause(false); window.__game.action('pause'); });
   await page.tap('#pause [data-go="resume"]');

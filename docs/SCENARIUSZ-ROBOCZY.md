@@ -44,8 +44,8 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 ## 4. Przebieg (szkielet) [ustalone]
 1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 16:00, zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Nikt nie wspomina o niczym nadprzyrodzonym.**
 2. **Wybór ekipy** na komputerze: trzy osoby z pięciu (Ewa, Magda, Tomek, Zbyszek, Paweł), do każdej się dzwoni.
-3. Scenka, potem **szara ulica** do Hotelu X. **Rozmowa z ekipą w marszu, z wyborami odpowiedzi**, żeby gracz się z nimi utożsamił.
-4. **Wejście na teren z wyborem:** przeskoczyć płot, zrobić dziurę w płocie albo inna droga. Wybór wraca później.
+3. Czarny ekran, potem **zaśnieżona ulica** do Hotelu X (pełny opis: **`ulica/ULICA-I-PLOT.md`**). **Rozmowa z ekipą w marszu, z wyborami odpowiedzi**, żeby gracz się z nimi utożsamił.
+4. **Wejście na teren z wyborem:** przez płot, dziura w siatce albo brama dostaw. Wybór wraca później.
 5. Hotel: nikt w ekipie **nie wierzy**, że coś tu jest. Uświadomienie przychodzi dopiero w środku.
 6. **Finał:** ukryty pokój w piwnicy. Za szafą w ścianie jest tunel do **bunkra z lat 80.**, pokoju okultystów (worki zwisające do góry nogami, znaki). Gracz dostaje w tył głowy, potem krótka scenka. [otwarte] Co dalej.
 
@@ -189,7 +189,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Wybierasz trzy osoby z pięciu, dzwoniąc do nich z biura (`PROLOG-BIURO.md`, 23.12.2026; wcześniej 3 z 7). Bez statystyk. Liczy się charakter, głos, rozmowy i strata.
 - Znikają jak w filmie: ktoś pyta „gdzie on jest?”, słychać jego znany głos, potem hałas.
 - **Wszyscy na początku nie wierzą** w nic nadprzyrodzonego.
-- [propozycja] Na ulicy widzimy ich z daleka lub od tyłu, w półmroku, bez zbliżeń na twarze. W hotelu rozdzielają się i głównie ich słyszymy (radio). Po zniknięciu zostaje ich rzecz (np. ich kamera z ostatnim nagraniem).
+- [ustalone] Na ulicy idą obok gracza i trochę z przodu, każdy do poznania po sylwetce i ubraniu. Twarze chowają szalik, kaptur, czapka i półmrok (`ulica/ULICA-I-PLOT.md`). W hotelu rozdzielają się i głównie ich słyszymy (radio). Po zniknięciu zostaje ich rzecz (np. ich kamera z ostatnim nagraniem).
 
 ## 7. Główny bohater [ustalone: ma być bardzo ludzki, bez cukierkowości]
 - Kierownik działu w TV.pl. **Nowak** [robocze nazwisko], żona, córka, brak czasu (23.12.2026). W piątek miał odebrać córkę; na monitorze ma jej kartkę „Tato, pamiętasz o piątku?”.
@@ -235,4 +235,4 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 7. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (przed zamkniętymi drzwiami głównymi).
 8. Jak znika pierwsza osoba z ekipy (przed strychem).
 9. Co dzieje się w piwnicy po scenie z kamerą i lalką (droga do bunkra, finał, zakończenia).
-10. Prolog: biuro **rozstrzygnięte** 23.12.2026 (`PROLOG-BIURO.md`; ostateczne dialogi napisze Szymon). Otwarte: ulica i płot.
+10. Prolog: biuro **rozstrzygnięte** 23.12.2026 (`PROLOG-BIURO.md`; ostateczne dialogi napisze Szymon). Ulica i płot **rozstrzygnięte** (`ulica/ULICA-I-PLOT.md`; dialogi robocze). Otwarte: skutki wyboru przy płocie.

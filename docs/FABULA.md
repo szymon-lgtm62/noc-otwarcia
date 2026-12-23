@@ -26,8 +26,8 @@ Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `d
 - **P1 Bomba** (`PROLOG-BIURO.md`). Piątek, 16:00, Nowak pali przy biurku, na monitorze kartka od córki „Tato, pamiętasz o piątku?”. Wchodzi szef bez twarzy i chce sensacji. W radiu wiadomość o Hotelu X. „Zbieraj ekipę.” „Kiedy?” „DZISIAJ!”
 - **P2 Telefon od żony.** Córka siedzi w kurtce przy drzwiach. Odebrać albo nie: wraca w nocy w hotelu.
 - **P3 „Zbieraj ekipę”:** teczki na komputerze i telefony. Trzy osoby z pięciu: Ewa, Magda, Tomek, Zbyszek, Paweł (chory, nie jedzie).
-- **P4 Czarny ekran**, potem **P5 szara ulica** do Hotelu X: rozmowa z ekipą w marszu, z wyborami odpowiedzi, żeby gracz się z nimi utożsamił.
-- **P6 Płot:** przeskoczyć, zrobić dziurę albo wejść bramą dostaw. Wybór wraca później.
+- **P4 Czarny ekran**, potem **P5 zaśnieżona ulica** do Hotelu X (`ulica/ULICA-I-PLOT.md`): rozmowa z ekipą w marszu, dwa wybory, postać w oknie, która patrzy w stronę hotelu, i hotel wychodzący zza zakrętu.
+- **P6 Płot:** przy bramie znicze i cisza. Przez płot (ktoś rozcina dłoń), przez dziurę w siatce albo bramą dostaw. Wybór wraca później.
 
 ### Akt I: Rozstawienie (12–15 min)
 1. **Wejście.** Drzwi główne **nie zamykają się** za nami. Przepych, sadza, taśmy. Nikt nie wierzy.

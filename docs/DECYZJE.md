@@ -2,6 +2,38 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 23.12.2026 (v0.12: ulica i płot)
+
+**Układ i wygląd: tabela metrów w `ETAP-ULICA.md` rozdz. „Układ”** [propozycja]. Współrzędne są te same co na mapie parteru, więc hotel z zewnątrz pasuje do wnętrza. Jak cofnąć: liczby na górze `src/streetmaker.js`.
+
+**Hotel wychodzi z mgły według przebytej drogi, a nie odległości.** Dlaczego: kolejność „neon, sala, front” jest wtedy zawsze taka sama, na każdym telefonie i dla każdego tempa. Jak stroić: `T.street.reveal`.
+
+**Spalona sala ma z zewnątrz mury do 15 m i jeszcze wyższe belki, a garaże są trzy.** Dlaczego: na rzucie sala stoi za hotelem, więc z drogi widać ją tylko między garażami a narożnikiem budynku, na odcinku ok. 65–90 m. Sprzed bramy jej nie widać (na szkicu widać, ale rzut ma pierwszeństwo). Jak cofnąć: `ruin` w `src/hotelfront.js`.
+
+**Ekipa ogląda się na spaloną salę, gdy wychodzi z mgły** [propozycja]. Dlaczego: sala jest po lewej, poza środkiem ekranu, a widoku gracza nie obracamy. Jak cofnąć: `HALL` w `src/street.js`.
+
+**Ważne rozmowy (2, 4, 6, 7) nigdy nie przepadają, drobne (1, 3, 5) może minąć ktoś, kto biegnie** [propozycja]. Jak cofnąć: usuń `until` w scenach `street_…`.
+
+**Przy oknie nikt nie zaczyna nowej rozmowy, dopóki nie zgaśnie światło** (od 41. do ok. 60. metra). Jak stroić: `T.street.window`.
+
+**B i C mają krótkie ściemnienie i osobny kawałek za płotem od wschodu.** Gracz zostaje przy siatce i patrzy, jak ktoś tnie albo otwiera kłódkę. Kłódka C puszcza po kwestii Magdy. Gdy Magdy nie ma, Tomek robi to bez słowa, bo opis nie daje mu tekstu.
+
+**„Ona w ogóle była zamknięta?” mówi Ewa, a bez niej Zbyszek** [propozycja]. Opis nie mówi, kto. Jak zmienić: `fence_c` w `src/content/scenes.js`.
+
+**Rady „każdy radzi co innego” są bez słów:** każdy patrzy w inną stronę (brama, siatka, tył), a warianty czyta gracz. Dlaczego: opis nie podaje kwestii, a nie chciałem dopisywać tekstu za was.
+
+**Na ulicy ekipa ma nowe sylwetki, te same w hotelu.** Jedna osoba = jeden obiekt z ruchomymi kośćmi, najwyżej 4 wywołania rysowania na ekipę (było 3). Model `.glb` wejdzie później w `makeFigure` w `src/figure.js`.
+
+**Obraz ściemnia się przed płotem i przed drzwiami hotelu, a hotel wyłania się z ciemności.** Dlaczego: bez skoku jasności między śniegiem a wiatrołapem. Jak stroić: `T.street.fade`.
+
+**Za spaloną salą jest blada łuna miasta.** Dlaczego: czarna sala na czarnym niebie ginęła na telefonie. Jak stroić: `T.street.town`.
+
+**Przy wspinaniu gra sama cofa gracza o dwa–trzy kroki od bramy.** Dlaczego: z bliska nie widać było, kto się wspina. Jak cofnąć: `climb` w `src/street.js`.
+
+**Twarze z bliska: Ewa ma szalik, a Tomek kołnierz prawie do ust, wnętrze kaptura Magdy jest ciemne.** Dlaczego: otwarte usta wyglądały śmiesznie (zgodnie z poleceniem: chować w ubraniu).
+
+**Pominięty prolog = wejście przez bramę (`entry = A`) i skaleczona Magda (`hurt = magda`)**, zgodnie z domyślną ekipą.
+
 ## 23.12.2026 (v0.11 cz. 2: „Zbieraj ekipę”)
 
 **Następny etap to ulica i płot (v0.12); Akt I to teraz v0.13, Akt II v0.14** [ustalone przez Szymona]. Starsze dokumenty etapów mają dawne numery. Jak cofnąć: kolejność w `ROADMAP.md` i `PLAN-PRZEBUDOWY.md`.

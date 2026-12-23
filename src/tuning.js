@@ -83,6 +83,7 @@ export const T = {
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
+    street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
 
   // The prologue: the office (office.js). Angles in radians
@@ -103,6 +104,22 @@ export const T = {
     smokeLook: 0.16,      // how well the smoke can be seen
     remind: 20,           // seconds of looking elsewhere before the view goes back to what the game waits for (the monitor)
     ringEvery: 4,         // seconds between two rings of the telephone
+  },
+
+  // The prologue: the street and the fence (street.js, streetmaker.js, hotelfront.js). "Road" = metres walked from the start (the corner is at 60, the gate at 120)
+  street: {
+    clock: [20.75, 21.4], // the hour written on the cassette, from the start to the front door
+    wake: 2.4, fade: 0.9, // seconds: the picture comes out of the dark; goes into it at the fence and at the front door
+    far: 170,             // metres: how far the camera sees at all
+    light: { color: 0xff9a45, lamp: 1.5, candles: 0.5, cone: 0.05, sky: 1.6, moon: 1.05 }, // the sodium lamps (colour, strength on the ground, how well the cone in the air is seen), candles, the light of the night
+    neon: { color: '#ffb648', light: 9, haze: 0.5, every: [2, 7] }, // what works of the sign: colour, its light on the roof, the glow in the fog, seconds between flickers of the T
+    town: { color: '#8d8fa0', light: 0.55, at: [46, 9, -16], size: [110, 46] }, // the pale light on the clouds behind the burnt hall: colour, strength, where, how wide and high (m)
+    fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
+    reveal: { glow: [62, 72], sign: [68, 80], hall: [63, 76], front: [74, 93] }, // the hotel comes out of the fog: from … to which metre of the road
+    snow: { flakes: 1100, box: 24, fall: 0.75, wind: 0.35, size: 0.035, dark: 0.3 }, // falling snow: how many flakes, how wide the space around you (m), speeds (m/s), size (m), how well one is seen away from the lamps
+    window: { hold: 41, at: 48, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on nobody begins a new talk, from which he moves; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
+    crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, run: 3.3, turn: 6, wait: 5, glance: [4, 9] }, // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast, how far they may be ahead before they stop and wait, seconds between two looks around
+    door: 1.5,            // metres from the front door: you go in
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
@@ -191,7 +208,6 @@ export const T = {
     followNear: 2.5,      // following: stop this close to the player…
     followFar: 3.5,       // …and set off again when farther than this
     repath: 1,            // seconds between new routes while following
-    stride: 0.7,          // metres per footstep
     beam: 3,              // length of the flashlight beam (m)
   },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)

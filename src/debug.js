@@ -18,6 +18,8 @@ import { CAMS, CLIPS } from './content/cameras.js';
 // "true" → true, "3" → 3, anything else stays text
 const parseValue = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(v) ? +v : v);
 
+const PLACES = { start: 0, corner: 64, gate: 110 }, TEAMS = ['ewa,magda,tomek', 'ewa,magda,zbyszek', 'ewa,tomek,zbyszek', 'magda,tomek,zbyszek']; // metres on the road; the four crews there can be
+
 export function createDebug(game) {
   const { level, player, renderer, scene, fx } = game;
   const panel = document.createElement('div');
@@ -77,6 +79,11 @@ export function createDebug(game) {
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
   for (const [id, name] of Object.entries(PL.debug.office)) button(name, () => game.toOffice(id));
+  // the street: three places on the road, with the three people picked here (the first one = as they were chosen in the office)
+  const team = document.createElement('select');
+  team.innerHTML = [`<option value="">${PL.debug.crew}</option>`, ...TEAMS.map((t) => `<option value="${t}">${t.split(',').map((id) => PL.crew[id].kto).join(', ')}</option>`)].join('');
+  btns.append(team);
+  for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined));
   button(PL.debug.hotel, () => game.toHotel());
   button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { night.time += 600; });
@@ -146,7 +153,7 @@ export function createDebug(game) {
       `Ekran: ${innerWidth}×${innerHeight} @${devicePixelRatio} · obraz ${renderer.domElement.width}×${renderer.domElement.height} · limit ${game.fpsCap} kl./s`,
       `FPS (10 s): średnio ${f.avg}, najgorzej ${f.worst} · najdłuższa klatka ${Math.round(perf.longest)} ms`,
       `Rysowanie: ${info.calls} wywołań, ${(info.triangles / 1000).toFixed(1)}k trójkątów · ${memory()}`,
-      `Gra: ${game.state} · kaseta ${game.slot} · ${PL.debug.floors[p.f]} x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p) || '-'} · ${game.office.on ? 'biuro' : 'hotel'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
+      `Gra: ${game.state} · kaseta ${game.slot} · ${PL.debug.floors[p.f]} x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} · ${game.events.zoneOf(p) || '-'} · ${game.office.on ? 'biuro' : game.street.on ? 'ulica' : 'hotel'} · scena ${game.scenes.current || '-'} · dźwięk ${game.audio.ctx.state}`,
       'Dziennik:',
       logText(),
     ].join('\n');
@@ -203,6 +210,8 @@ export function createDebug(game) {
     scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
+    get street() { return game.street.on ? game.street.state : null; },
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },

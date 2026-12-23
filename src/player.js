@@ -7,7 +7,8 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // angle to -π..π
 
 // Player = circle on the tile grid of the floor they stand on. Moves, slides along walls and railings, climbs stairs
 // (map.js reach() = the one rule), carries the flashlight. y = feet, f = floor (index in FLOORS), eye = smoothed height of the feet.
-export function createPlayer(camera, level, scene) {
+export function createPlayer(camera, hotel, scene) {
+  let level = hotel; // the map one walks on: the hotel, or for a while another place (travel)
   const p = { x: level.start.x, y: level.start.y, z: level.start.z, f: level.start.f, eye: level.start.y, yaw: level.start.yaw, pitch: 0, vx: 0, vz: 0, bob: 0, run: 0 };
 
   // Push the circle out of every tile it overlaps that cannot be stepped on from the last place (2 passes handle corners)
@@ -123,7 +124,10 @@ export function createPlayer(camera, level, scene) {
   }
   teleport(p.x, p.z, p.yaw, 0, p.f);
 
-  return { state: p, light, update, teleport, lookAt, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
+  // to another place with a map and a scene of its own (street.js); null = back in the hotel
+  function travel(map, to) { level = map || hotel; (to || scene).add(light, light.target); look = null; }
+
+  return { state: p, light, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
     // no place at all, or not one on these maps (an older cassette): the middle of the hall, facing the ballroom gates
     load(d) {
       const on = d && [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) && FLOORS[d.f] && level.heightAt(d.f, Math.floor(d.x), Math.floor(d.z)) !== null;

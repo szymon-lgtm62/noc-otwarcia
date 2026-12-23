@@ -32,7 +32,14 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { hand: 'phone', label: 'key', within: 30, late: 'scene id' }   …and when nobody takes it in 30 s, another scene comes
 //   { say: 'wife', line: 'q', voice: 'phone' }   where it is heard from: 'set' (the radio on the desk), 'phone', 'wall' (left out: in the room)
 //   { computer: true }                    the list of the staff on the computer (computer.js); see office_list
-// The office ends (and the hotel begins) when no scene comes after the last one.
+// The office ends (and the street begins) when no scene comes after the last one.
+// Only on the street of the prologue (street.js); how to change its dialogues: docs/STATUS.md
+//   trigger: { road: 9, until: 60 }         starts at a place on the road, metres from the start (the corner is at 60, the gate at 120); until (may be left
+//                                           out): whoever runs past this metre before it has begun does not hear it any more. One after another, in this order
+//   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before (each may have their own words in pl.js);
+//                                           say: 'same' = the one who spoke before goes on; nowak = you
+//   { first: { hurt: ['magda', 'ewa'] } }   sets a flag to the first of these people who is here
+//   { stage: { gather, torches, light, where: 'road' | 'side' | 'grounds', entry } }, { act: 'climb' }   ACTS in street.js
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
 // Doors follow flags of the same name: { set: { gates: true } } opens the ballroom gates (also: balcony, wardrobe, front, room101);
 // a number = slowly, by itself: gates: 1 wide open, room101: 0.35 ajar.
@@ -256,6 +263,82 @@ export const SCENES = [
       { act: 'lights_out', wait: 15.8 }, // the dark: stairs, the doors of the car, the engine
     ],
   },
+  // ---------- the prologue: the street and the fence (docs/ulica/ULICA-I-PLOT.md). The numbers = where on the road ----------
+  { id: 'street_snow', place: 'Ulica', trigger: { road: 0 }, steps: [{ wait: 3 }, { say: ['magda', 'zbyszek', 'tomek'], line: 'q' }, { say: ['tomek', 'ewa', 'zbyszek'], line: 'a' }] },
+  {
+    id: 'street_lighter', place: 'Ulica', trigger: { road: 9 }, // the first lamp
+    steps: [
+      { say: ['zbyszek', 'magda'], line: 'q' },
+      { choose: [
+        { text: 'give', set: { lighter: 'shared' }, then: [{ act: 'give', wait: 1.6 }, { say: 'same', line: 'thanks' }] },
+        { text: 'quit', set: { lighter: 'lied' }, then: [{ say: 'same', line: 'smell' }] },
+      ] },
+    ],
+  },
+  { id: 'street_boss', place: 'Ulica', trigger: { road: 22, until: 56 }, steps: [{ say: ['tomek', 'ewa'], line: 'q' }, { say: ['magda', 'zbyszek'], line: 'a' }] }, // the second lamp
+  { id: 'street_self', place: 'Ulica', trigger: { road: 34 }, steps: [{ say: ['ewa', 'tomek', 'magda'], line: 'q' }, { if: { tomek: 'forced' }, say: 'same', line: 'forced' }] }, // the third lamp: one of them says something of their own
+  // …here somebody stands in a window (T.street.window): nobody says a word
+  { id: 'street_corner', place: 'Ulica', trigger: { road: 59, until: 100 }, steps: [{ wait: 1.6 }, { say: ['magda', 'tomek', 'ewa'], line: 'q' }, { say: ['zbyszek', 'tomek'], line: 'a' }] },
+  { id: 'street_hotel', place: 'Ulica', trigger: { road: 85 }, steps: [{ wait: 2.2 }, { say: 'nowak', line: 'here' }, { wait: 0.6 }, { say: ['tomek', 'zbyszek', 'magda'], line: 'sure' }] },
+  {
+    id: 'street_back', place: 'Ulica', trigger: { road: 93 },
+    steps: [
+      { say: ['magda', 'ewa', 'tomek'], line: 'q' },
+      { choose: [
+        { text: 'fired', set: { turn_back: 'honest' }, then: [{ say: 'same', line: 'fired_a' }] },
+        { text: 'hour', set: { turn_back: 'promise' }, then: [{ say: 'same', line: 'hour_a' }] },
+        { text: 'home', set: { turn_back: 'human' }, then: [{ act: 'laugh', wait: 0.8 }, { say: 'same', line: 'home_a' }] },
+      ] },
+    ],
+  },
+  {
+    id: 'fence_gate', place: 'Brama', trigger: { road: 114 },
+    steps: [
+      { stage: { gather: true, torches: false }, wait: 2.6 }, // for the first time only the wind
+      { act: 'candles', wait: 5 },
+      { act: 'torches', wait: 2.4 },
+      { act: 'ways', wait: 1.4 },
+      { choose: [{ text: 'over', set: { entry: 'A' }, next: 'fence_a' }, { text: 'cut', set: { entry: 'B' }, next: 'fence_b' }, { text: 'back', set: { entry: 'C' }, next: 'fence_c' }] },
+    ],
+  },
+  {
+    id: 'fence_a', place: 'Brama', next: 'fence_in',
+    steps: [
+      { stage: { gather: true, torches: true } },
+      { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
+      { act: 'climb', wait: 0.9 }, { look: 'gate', seconds: 1, wait: 2 },
+      { act: 'cut_hand', wait: 0.5 },
+      { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
+      { say: 'zbyszek', line: 'lift' },
+      { act: 'over', wait: 2.6 },
+    ],
+  },
+  {
+    id: 'fence_b', place: 'Siatka', next: 'fence_in',
+    steps: [
+      { stage: { torches: true } },
+      { act: 'dark', wait: 1.6 }, // round the corner of the fence, in the dark
+      { stage: { where: 'side', entry: 'B', light: true }, wait: 1.3 },
+      { act: 'cut', wait: 6 },
+      { act: 'dark', wait: 1.8 },
+    ],
+  },
+  {
+    id: 'fence_c', place: 'Brama dostaw', next: 'fence_in',
+    steps: [
+      { stage: { torches: true } },
+      { act: 'dark', wait: 1.6 },
+      { stage: { where: 'side', entry: 'C', light: true }, wait: 1.3 },
+      { act: 'pick', wait: 1.2 },
+      { say: 'magda', line: 'ask' },
+      { act: 'unlock', wait: 1.4 },
+      { say: ['ewa', 'zbyszek', 'tomek'], line: 'locked' },
+      { wait: 0.8 },
+      { act: 'dark', wait: 1.8 },
+    ],
+  },
+  { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', torches: true, light: true } }] }, // from here on you walk to the front door yourself
+  // ---------- the hotel ----------
   {
     id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
     steps: [

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { later } from './clock.js';
 import { createOfficeSound } from './officesound.js';
+import { createStreetSound } from './streetsound.js';
 
 // All sound is synthesised with Web Audio (no files, no licences).
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
@@ -76,9 +77,10 @@ export function createAudio(camera, scene) {
     p.positionX.setValueAtTime(pos.x, t); p.positionY.setValueAtTime(y, t); p.positionZ.setValueAtTime(pos.z, t);
     return spot;
   };
+  const spotAt = (pos) => place(pool[poolIndex++ % pool.length], pos);
   // Returns unplug(): it runs by itself when a one-shot sound ends; music and other buses call it themselves
   function play(node, pos, wet = 0.3, spot) {
-    if (pos) node.connect((spot || place(pool[poolIndex++ % pool.length], pos)).getOutput());
+    if (pos) node.connect((spot || spotAt(pos)).getOutput());
     else node.connect(out);
     const w = wet ? gain(wet) : null;
     if (w) chain(node, w, reverb);
@@ -108,7 +110,7 @@ export function createAudio(camera, scene) {
   }
 
   let paused = false, unlocked = false, started = false, ambLevel = 1, silentUntil = 0, nextCreak = 8;
-  const ambNow = () => (indoors ? T.audio.office.outside : hushed ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
+  const ambNow = () => (street ? T.audio.street.wind * streetSound.level : indoors ? T.audio.office.outside : hushed ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
   const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
 
   // ---------- one-shot sounds ----------
@@ -142,7 +144,7 @@ export function createAudio(camera, scene) {
   }
 
   // The ballroom: nearly silent (the wind is far away, the building does not creak), only the crystals of the chandelier whisper
-  let crystals = null, hushed = false, tink = 0, indoors = false;
+  let crystals = null, hushed = false, tink = 0, indoors = false, street = false, streetWind = 0;
   function ballroom(on, pos) {
     hushed = on;
     if (now() >= silentUntil) setAmb(ambNow(), 2);
@@ -170,7 +172,7 @@ export function createAudio(camera, scene) {
 
   const STEPS = { wood: [520, 1.2, 0.08, 0.9], stone: [1700, 0.9, 0.05, 0.7], tile: [2600, 1.0, 0.04, 0.6], concrete: [900, 0.7, 0.06, 0.8], carpet: [260, 0.7, 0.1, 0.5] };
   function step(surface, run, pos = null) { // pos: someone else's steps, heard from where they walk
-    const [f, q, d, v] = STEPS[surface] || STEPS.wood, t = now(), spot = pos && place(pool[poolIndex++ % pool.length], pos); // one place in the pool per step
+    const [f, q, d, v] = STEPS[surface] || STEPS.wood, t = now(), spot = pos && spotAt(pos); // one place in the pool per step
     const n = noise(false), g = gain(0);
     env(g, t, 0.004, v * T.audio.steps * (run ? 1.4 : 1) * rnd(0.8, 1.1), d);
     play(chain(n, filter('bandpass', f * rnd(0.85, 1.15), q), g), pos, 0.15, spot);
@@ -352,7 +354,7 @@ export function createAudio(camera, scene) {
   // voice: 'walkie' (left out), in the office 'set' = from the radio on the desk, 'phone' = in the receiver; 'wall' and 'face': no murmur, only the subtitle
   function radioVoice(seconds, voice = 'walkie', pitch) {
     radioStop();
-    if (voice !== 'walkie') { radioNodes = office.murmur(seconds, voice, pitch); return; }
+    if (voice !== 'walkie') { radioNodes = voice === 'street' ? streetSound.murmur(seconds, pitch) : office.murmur(seconds, voice, pitch); return; }
     const t = now(), n = noise(), bp = filter('bandpass', 900, 1.5), g = gain(0), hiss = noise(), hg = gain(0.03);
     for (let k = t; k < t + seconds; k += rnd(0.12, 0.26)) { // syllables: bursts with pauses between words
       const v = Math.random() < 0.18 ? 0.0001 : rnd(0.08, 0.2);
@@ -433,8 +435,9 @@ export function createAudio(camera, scene) {
     }
   }
 
-  const office = createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, makeSpot, makeBus, out });
-  const BAND = { walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
+  const kit = { ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
+  const office = createOfficeSound(kit), streetSound = createStreetSound(kit);
+  const BAND = { street: [90, 9000], walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
 
   // Tab in background: stop all sound
   document.addEventListener('visibilitychange', () => {
@@ -477,7 +480,9 @@ export function createAudio(camera, scene) {
     step, board, ballroom, slam, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
-    office,
+    office, street: streetSound,
+    // on the street of the prologue: only what is there, no building to creak
+    outside(on) { street = on; if (on) { streetSound.start(); outdoor.frequency.setTargetAtTime(3500, now(), 0.3); ambLevel = 1; } else streetSound.stop(); if (started) setAmb(ambNow(), 1); },
     // in the office of the prologue: no creaks of an old building, the street far below
     indoors(on) { indoors = on; if (started) setAmb(ambNow(), 1); if (!on) office.stop(); },
     // A recorded line: decoded and played as it sounds where it comes from (radio, receiver, behind the wall…). Resolves to its length, or 0 on any failure.
@@ -487,7 +492,7 @@ export function createAudio(camera, scene) {
         radioStop();
         const src = ctx.createBufferSource();
         src.buffer = buf;
-        chain(src, filter('highpass', BAND[voice][0]), filter('lowpass', BAND[voice][1]), voice === 'walkie' ? radioBus : voice === 'set' ? office.input : voiceBus);
+        chain(src, filter('highpass', BAND[voice][0]), filter('lowpass', BAND[voice][1]), voice === 'walkie' ? radioBus : voice === 'set' ? office.input : voice === 'street' ? streetSound.input || voiceBus : voiceBus);
         src.start();
         radioNodes = [src];
         return buf.duration;
@@ -503,6 +508,7 @@ export function createAudio(camera, scene) {
         place(m.spot, { x: m.from.x + (m.to.x - m.from.x) * f, y: m.from.y, z: m.from.z + (m.to.z - m.from.z) * f });
       }
       // random creaks somewhere around the listener
+      if (street) { if (streetSound.level !== streetWind && started) { streetWind = streetSound.level; setAmb(ambNow(), 0.5); } return; } // the rest of it: street.js
       if (indoors) { office.update(); return; }
       if (!started || now() < silentUntil) return;
       if (hushed) { if (crystals && (tink -= dt) <= 0) { tink = rnd(...T.audio.clinkEvery); clink(); } return; }

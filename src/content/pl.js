@@ -58,6 +58,28 @@ export const PL = {
     },
     office_call_pawel: { fever: '(kaszel) Szefie, mam czterdzieści stopni. Dziś nie dam rady.' },
     office_note: { take: 'Podnieś kartkę', leave: 'Zostaw ją' },
+    // The street and the fence (docs/ulica/ULICA-I-PLOT.md). Working texts. { tomek: '…', ewa: '…' } = each in their own words
+    street_snow: {
+      q: 'Ale najebało tego śniegu.',
+      a: { tomek: 'Mam go już w butach.', ewa: 'Dzisiaj nawet pługi mają wolne.', zbyszek: 'To jest śnieg? W siedemdziesiątym dziewiątym był śnieg.' },
+    },
+    street_lighter: { q: 'Ma ktoś ogień? Moja zdechła.', give: 'Trzymaj.', thanks: 'Ratujesz życie.', quit: 'Rzuciłem.', smell: 'Taa. Cały pokój ci się dymi.' },
+    street_boss: { q: 'Szef pewnie już w domu. Pod kocem.', a: { magda: 'On nawet nie wie, jaki dziś dzień.', zbyszek: 'Mój szósty szef. Każdy siedzi pod kocem.' } },
+    street_self: {
+      q: { ewa: 'Mały został u sąsiadki. W ostatniej chwili się zlitowała.', tomek: 'Chcę zdążyć zadzwonić do szpitala.', magda: 'Rok temu o tej porze… Nieważne. Zimno.' },
+      forced: { tomek: 'Skoro już muszę tu być.' }, // right after his line, when he was forced to come
+    },
+    street_corner: { q: 'Kto stawia hotel na takim zadupiu?', a: { zbyszek: 'Ktoś, kto dostał ziemię za grosze.', tomek: 'Ktoś, kto chciał przyoszczędzić.' } },
+    street_hotel: { here: 'To chyba tu.', sure: '…Nie. To na pewno tu.' },
+    street_back: {
+      q: 'Wracamy. Powiemy, że było zamknięte.',
+      fired: 'Szef mnie za to wywali.', fired_a: 'Nas też. Dobra, chodź.',
+      hour: 'Godzina i nas nie ma.', hour_a: 'Trzymam cię za słowo.',
+      home: 'Też bym wolał do domu.', home_a: 'No to chodź, zanim zamarzniemy.',
+    },
+    fence_gate: { over: 'Przez płot.', cut: 'Tniemy siatkę.', back: 'Od tyłu, przez dostawy.' },
+    fence_a: { cut: 'Kurwa… Nic mi nie jest.', lift: 'Podsadźcie dziadka.' },
+    fence_c: { ask: 'Nie pytaj, skąd umiem.', locked: 'Ona w ogóle była zamknięta?' },
     hear: { q: { tomek: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', zbyszek: 'Szefie, słyszysz to? Na dole. Jakby ktoś puścił muzykę.' }, yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
     hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
     hear_no: { still: { tomek: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.', zbyszek: '…A ja dalej słyszę. Teraz bliżej. I nie, nic nie piłem.' } },
@@ -114,6 +136,7 @@ export const PL = {
       again: 'Dalej nic nie słyszysz?',
     },
   },
+  street: { phone: 'TELEFON' }, // painted on the phone box
   // The office of the prologue: ✋ on the things on the desk, and what is written on them (officemaker.js)
   office: {
     touch: { ash: 'Strzepnij popiół', papers: 'Przejrzyj papiery', note: 'Kartka od córki', screen: 'Popatrz na monitor' },
@@ -180,6 +203,7 @@ export const PL = {
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
   // {pietro}, {pietro kogo}, {pietro kim} = the name of whoever has this role tonight (forms: crew above)
   tasks: {
+    street: { text: 'Idź z ekipą do hotelu', hint: 'Idź drogą przed siebie. Za blokami skręca w lewo, w stronę hotelu.' }, // the prologue
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
     computer: { text: 'Włącz komputer w bazie', hint: 'Komputer to mały ekran na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
     program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
@@ -245,7 +269,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',
