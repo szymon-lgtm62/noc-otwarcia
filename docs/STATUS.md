@@ -1,6 +1,49 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.12 „Prolog: ulica i płot” gotowy i scalony** (tag `v0.12`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 „Akt I: Rozstawienie”** (sceny 1–9, `SCENY.md`, `PLAN-PRZEBUDOWY.md` rozdz. 4). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 1 „Wejście i sprzęt” gotowa i scalona** (tag `v0.13.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.13 cz. 2 „Niepokój”** (`AKT-1.md` rozdz. 5–7: drzwi na K3, piwnica i pusta szafa, śpiew zza wrót). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.13 cz. 1 „Wejście i sprzęt” (23.12.2026, tag `v0.13.1`)
+Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wyjdzie drzwiami, i w dobrym nastroju rozstawia z ekipą kamery. Opis i dialogi: `AKT-1.md` rozdz. 0–4, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
+
+- **Szef:** „Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie”.
+- **Drzwi:** huk za plecami po wejściu do holu. Można je sprawdzić (barkiem, z drugą osobą) albo zostawić. Zamknięte do końca gry, zawsze da się podejść i szarpnąć.
+- **Okno:** całe, za nim śnieg, płot i światło neonu. Deski czekają na flagę `window_boarded` (część 3).
+- **Hol:** ekipa świeci na to, o czym mówi, odwraca głowy do mówiącego i ustępuje z drogi. Kto stoi obok, mówi bez krótkofalówki.
+- **Magnetofon i spray:** własna melodia (`song()` w `src/hallsound.js`: głośność, odległość, rozstrojenie, tłumienie), która wróci zza wrót. Znak albo zostaje na zachodniej ścianie i na K1, albo spray wraca do torby.
+- **Znak:** jeden rysunek w `src/signs.js`, gotowy do postawienia gdziekolwiek, także na suficie i w wersji starej.
+- **Podział:** wybierasz, kto idzie do piwnicy, reszta dzieli się sama. Role w hotelu wynikają z tego wyboru.
+- **Kamery:** zgłoszenia po kolei, „Pomachaj”, a po namalowaniu znaku „Znak wygląda jak prawdziwy”.
+- **Dalej bez zmian:** drzwi na K3, spotkanie przy recepcji, otwarte wrota i sala z lalkami.
+- **Usunięte:** scenki „demo”, „Też to słyszysz?”, zadania „obejrzyj drzwi, recepcję, zegar, bar” i radio, które się z tym kłóciło.
+
+@@REVIEW@@
+
+| | v0.12 | v0.13 cz. 1 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 57 | @@CALLS@@ (hol z ekipą: 34; limit 100) |
+| Rozmiar builda | 1000 kB (gzip 303 kB) | @@SIZE@@ |
+| Asercje w `npm run check` | 331 | @@N@@ |
+
+**Testy:** `npm run check` przechodzi (nowe zestawy `hall …`: 4 składy, każda osoba w piwnicy, oba wybory przy drzwiach i przy sprayu, odejście w środku rozmowy, bieg, zapis w każdej scenie, stare kasety). `npm run soak` @@SOAK@@. FPS na telefonie nie był mierzony.
+
+### Test na telefonie (5 kroków, słuchawki)
+1. „Nowa taśma” i biuro do końca, albo panel debug (3 stuknięcia w lewy górny róg) → „A1 wejście”. Wejdź do środka. Czy huk drzwi robi wrażenie i czy od razu wiesz, co się stało?
+2. Wybierz „Sprawdźmy je” i szarpnij. Czy wyważanie wygląda na ciężkie? Potem podejdź do okna: czy je zapamiętasz?
+3. Przy torbie posłuchaj melodii. Zanuć ją po minucie. Potem wybierz „Malujemy” i patrz na ścianę.
+4. Wyślij kogoś do piwnicy, usiądź przed monitorem, wybierz „Pomachaj”. Czy to ciepła chwila? Czy na K1 widać znak?
+5. Czy okienko wyboru nie zasłania ludzi i czy trafiasz kciukiem? Na koniec przeczytaj FPS w holu z całą ekipą (3 stuknięcia w lewy górny róg).
+
+### Znane problemy
+- Holu nikt jeszcze nie widział na prawdziwym telefonie: FPS i jasność są nieznane. Safari na iPhonie sprawdzone tylko z kodu.
+- Na K1 znak to mała czerwona plama, bo kamera stoi 16 m od ściany, a obraz ma niską rozdzielczość.
+- Bez nagrań głosy to pomruk dochodzący od osoby.
+- Znak i melodia jeszcze niczego nie zmieniają w dalszych scenach. To przyjdzie w częściach 2 i 3.
+
+### Do decyzji Szymona
+- **Kto dostaje bazę, a kto piętro:** ★ bazę bierze pierwsza wolna osoba z kolejności Ewa, Zbyszek, Magda, Tomek. Ostatnia idzie na piętro.
+- **Szczegół znaku:** ★ jedno ramię pentagramu przedłużone i zagięte w hak, jak w propozycji z `AKT-1.md`.
+- **Kto maluje:** ★ osoba, która wyjęła spray, gracz tylko decyduje i patrzy.
+- **Kwestie przy kamerach dla nowych układów** (np. Ewa w piwnicy, Magda w bazie) są moje [robocze]. ★ Zostają, dopóki nie napiszesz swoich. Lista: `GLOSY.md`.
 
 ## v0.12 „Prolog: ulica i płot” (23.12.2026, tag `v0.12`)
 Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekipą do hotelu. Opis: `ulica/ULICA-I-PLOT.md`, plan i metry: `ETAP-ULICA.md`, decyzje: `DECYZJE.md`.
@@ -398,6 +441,21 @@ street_snow: {
 3. **Kto mówi:** w `src/content/scenes.js` przy tej samej nazwie jest lista, np. `say: ['magda', 'zbyszek', 'tomek']`. Mówi pierwsza osoba z listy, która jest w ekipie. Zmień kolejność, żeby mówił ktoś inny. `'same'` znaczy „ta sama osoba co przed chwilą”.
 4. **Gdzie zaczyna się rozmowa:** liczba w `trigger: { road: 22 }` to metr drogi od startu (zakręt jest na 60, brama na 120). `until: 56` znaczy: kto minął 56. metr, już jej nie usłyszy.
 5. Przycisk gracza niech ma do ok. 40 znaków. Na końcu uruchom `npm run check`. Test ulicy porównuje kwestie z opisem słowo w słowo, więc po zmianie tekstu popraw też listę `SAY` w `scripts/check.js`.
+
+## Jak zmienić dialogi w Akcie I
+Teksty są w `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami.
+
+1. Znajdź rozmowę: `enter_hall` (huk drzwi), `door_try` (wyważanie), `window_plan` (okno), `hall_talk` (luksus i dzieci), `tape` (magnetofon i spray), `split` (kto do piwnicy), `cams_online` (kamery i machanie), `first_unease` i `meet_pietro` (drzwi na K3), `ballroom_open` (wrota).
+2. Jeden tekst w apostrofach = każdy mówi tak samo. `{ tomek: '…', zbyszek: '…' }` = każdy po swojemu. Przykład:
+```js
+hall_talk: {
+  luxury: 'O kurwa. Ale luksus.',
+  gold: { zbyszek: 'Tyle złota i ani jednego sprawnego grzejnika.', tomek: 'Kto to wszystko odkurzał?' },
+},
+```
+3. **Kto mówi** ustala `src/content/scenes.js`, przy tej samej nazwie. W holu jest lista, np. `say: ['magda', 'zbyszek']`: mówi pierwsza osoba, która jest w ekipie. Od podziału zadań są tam role: `baza`, `piwnica`, `pietro`.
+4. Tekst pod przyciskiem gracza niech ma do ok. 40 znaków.
+5. Zmień to samo zdanie w `docs/AKT-1.md` i w `docs/GLOSY.md`, potem uruchom `npm run check`. Test porównuje rozdziały 0–4 `AKT-1.md` z grą słowo w słowo i pokaże zdanie, które się nie zgadza.
 
 ## Jak dodać własne nagranie
 Nagranie (klip) to lista „co i kiedy było widać” przed jedną kamerą. Gracz zobaczy je po cofnięciu taśmy. Na „teraz” kamera pokazuje prawdę, więc po klipie ustaw to samo w grze.

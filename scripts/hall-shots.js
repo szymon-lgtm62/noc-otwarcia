@@ -36,6 +36,7 @@ const SHOTS = [
   ['19-wave', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 1.6]],
   ['19a-ask', 'cameras', [{ ask: 'cams_online' }]],
   ['19z-wave', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 1.6], { crew: Z, cellar: 'tomek' }],
+  ['19b-wave-one', 'cameras', [{ ask: 'cams_online' }, { one: 2 }, { pick: 1 }, 1.6]],
   ['20-k1', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 7, { one: 0 }, 1.5]],
   ['21-kept', 'cameras', [{ at: [44, 38.7, Math.PI - 0.1, -0.35] }, 0.5]],
 ];

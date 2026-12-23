@@ -109,7 +109,7 @@ function body(id) {
     tomek() { // tall and stooping, a navy down jacket, a cap
       legs('denim', '#5a6680', 0.95); boots('leather', '#4a3a2c', 0.2); hands('knit', '#33353a');
       const Q = [], S = []; for (let i = 0; i <= 16; i++) { const y = mix(0.8, 1.44, i / 16), k = i % 4, puff = [0, 0.022, 0.028, 0.022][k], w = mix(0.19, 0.2, i / 16) - (i > 12 ? (i - 12) * 0.018 : 0); Q.push([V(0, y, 0), w + puff, w * 0.74 + puff]); S.push(k ? 1 : 0.45); }
-      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.48, -0.006), 0.104, 0.106], [V(0, 1.57, -0.014), 0.098, 0.108]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.176 }, '#8a8f98'), 'torso');
+      T(Q, 'nylon', J, coat, { n: 14, caps: [0, 1], shade: S, lump: 0.03 }); T([[V(0, 1.42, 0), 0.115, 0.1], [V(0, 1.48, -0.006), 0.104, 0.106], [V(0, 1.57, -0.014), 0.098, 0.108]], 'nylon', J, 'torso', { n: 12, caps: [0, 0], shade: [0.6, 1, 0.8] }); add(box(0.014, 0.68, 0.014, C.leather, { y: 1.12, z: -0.17 }, '#39435e'), 'torso');
       both((s, q) => { for (const [bone, y0, y1, x0, x1] of [['arm', 1.425, 1.1, 0.14, 0.222], ['fore', 1.14, 0.88, 0.222, 0.232]]) { const R = [], sh = []; for (let i = 0; i <= 8; i++) { const k = i % 4; R.push([V(s * mix(x0, x1, Math.min(1, (i / 8) * 1.6)), mix(y0, y1, i / 8), 0.005), 0.066 + [0, 0.018, 0.022, 0.018][k] - (bone === 'arm' && i < 2 ? 0.03 - i * 0.012 : 0)]); sh.push(k ? 1 : 0.5); } T(R, 'nylon', J, bone + q, { n: 8, shade: sh }); } });
       over('knit', P.cap, { y0: 0.155, more: 0.017, y1: 0.236 }); { const [y, a, b] = [CHIN + 0.176, 0.095, 0.115]; T([[V(0, y - 0.026, 0.006), a, b], [V(0, y + 0.026, 0.006), a - 0.001, b - 0.001]], 'knit', P.cap, 'head', { n: 14, caps: [0, 0], shade: [0.7, 0.75] }); } over('hair', hair, { y0: 0.04, y1: 0.16, open: 0.27, more: 0.006 });
       T([[V(0, CHIN + 0.262, 0.004), 0.02], [V(0, CHIN + 0.285, 0.004), 0.03], [V(0, CHIN + 0.305, 0.004), 0.016]], 'fleece', '#c8c4bc', 'head', { n: 8 });
@@ -158,10 +158,10 @@ export function makeFigure(id, material) {
       const sw = Math.sin(w) * 0.42 * gait;
       if (M.arms === 'pockets') { arm('L', -0.3 - sw * 0.12, 0.14, 0.95, 0.5); arm('R', -0.3 + sw * 0.12, 0.14, 0.95, 0.5); } else { arm('L', sw, 0.07, 0.18 + 0.12 * gait); arm('R', -sw, 0.07, 0.18 + 0.12 * gait); }
       if (M.arms === 'strap') arm('R', 0.55, 0.16, 2.0, 0.55);
-      b.legL.rotation.z = -0.3 * push; b.legR.rotation.z = 0.1 * push;
+      b.legL.rotation.z = -0.5 * push; b.legR.rotation.z = 0.06 * push; // wide apart: the left one pushes off
       if (torch) arm('R', 0.05 - sw * 0.2 + clamp(aim + 0.5, -0.3, 1.5), 0.1, 1.02, 0.1);
       if (reach) arm('R', reach[0] + M.stoop, reach[1], 0.12);
-      if (push) { b.torso.rotation.x -= 0.2 * push; b.torso.rotation.z = -0.36 * push; b.head.rotation.z = 0.3 * push; b.hips.position.y -= 0.05 * push; arm('R', 0.55 * push, -0.05, 1.9 * push + 0.2, 0.3); arm('L', 0.95 * push, -0.1, 0.9 * push + 0.2, 0.2); }
+      if (push) { b.torso.rotation.x -= 0.12 * push; b.torso.rotation.z = -0.52 * push; b.head.rotation.z = 0.36 * push; b.hips.position.y -= 0.1 * push; arm('R', 0.25 * push, -0.12, 2.2 * push + 0.2, 0.7); arm('L', 0.4 * push, -0.1, 1.75 * push + 0.2, 0.9); } // both arms held tight to the chest
       if (give) arm('L', mix(0, 1.1, give), 0.05, mix(0.2, 0.5, give));
       if (work) { const j = Math.sin(t * 5) * 0.08; arm('L', 0.75 + j, -0.12, 0.9, 0.2); arm('R', 0.75 - j, -0.12, 0.9, 0.2); }
       if (climb) { arm('L', 2.3 + Math.sin(t * 3) * 0.3, 0.1, 0.7); arm('R', 2.3 - Math.sin(t * 3) * 0.3, 0.1, 0.7); b.legR.rotation.x = 0.7 + Math.sin(t * 3) * 0.5; b.legL.rotation.x = 0.7 - Math.sin(t * 3) * 0.5; b.shinL.rotation.x = b.shinR.rotation.x = -1; }

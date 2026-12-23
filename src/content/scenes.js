@@ -92,6 +92,7 @@ export const SPOTS = {
   door: { x: 31.5, z: 41, y: 1.15 },     // the front door, from inside
   window: { x: 25, z: 36.95, y: 1.9 },   // the window of the hall beside it
   bag: { x: 38.5, z: 36.4, y: 1.07 },   // the bag on the counter of the reception
+  recorder: { x: 38.48, z: 35.85, y: 1.1 }, // …and the tape recorder next to it
   sign: { x: 22.1, z: 34.95, y: 1.7 },    // where the sign is painted: the west wall (exactly: T.hall.sign)
   gather: { x: 31.5, z: 32.5 },          // the middle of the hall, where the work is divided
   lamp: { x: 31.5, z: 27.5, y: 6 },      // what the torches rest on: the chandelier…
@@ -415,7 +416,7 @@ export const SCENES = [
       { stage: { crew: 'desk', eyes: 'bag' }, done: 'bag', wait: 1 },
       { gathered: 7 },
       { act: 'take_tape', wait: 1.7 },
-      { act: 'play', wait: 4.4 }, // no warning. The tune: hallsound.js, song()
+      { look: 'recorder', seconds: 1.3, act: 'play', wait: 4.4 }, // no warning. The tune: hallsound.js, song()
       { say: ['ewa', 'tomek'], line: 'what' },
       { act: 'stop' },
       { say: ['zbyszek', 'magda'], line: 'calm' },

@@ -30,6 +30,7 @@ const DUST = 160;
 
 export function createHall({ scene, level, player, audio, crew, flags }) {
   const H = T.hall, door = level.doors.front, F = level.cells, start = { form: null, eyes: null };
+  let up = null; // who holds the playing recorder up, for everybody to hear
   let s = { ...start }, tweens = [], jobs = 0, holding = false, kick = null, stopSong = null, time = 0;
   const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
@@ -39,13 +40,13 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
   const things = (x, y, z) => ({
     bag: merge([box(0.3, 0.22, 0.56, F.cloth, { x, y: y + 0.11, z }, '#5c6048'), box(0.22, 0.05, 0.5, F.cloth, { x, y: y + 0.235, z }, '#484b3a'), box(0.03, 0.012, 0.44, F.metal, { x: x - 0.04, y: y + 0.264, z }, '#8c8c8c'), // canvas, a zip
       ...[-0.13, 0.13].flatMap((dz) => [box(0.315, 0.235, 0.035, F.cloth, { x, y: y + 0.12, z: z + dz }, '#211f1c')]), ...[-0.06, 0.06].map((dx) => box(0.018, 0.018, 0.27, F.cloth, { x: x + dx, y: y + 0.31, z }, '#211f1c')), ...[-0.13, 0.13].flatMap((dz) => [-0.06, 0.06].map((dx) => box(0.018, 0.07, 0.018, F.cloth, { x: x + dx, y: y + 0.28, z: z + dz }, '#211f1c')))]),
-    tape: merge([box(0.13, 0.05, 0.235, F.metal, { y: 0.025 }, '#6d6c6a'), box(0.085, 0.008, 0.11, F.leather, { x: -0.012, y: 0.053, z: 0.045 }, '#1a1a1c'), ...[0.022, 0.07].map((z) => cyl(0.014, 0.014, 0.006, 8, F.metal, { x: -0.012, y: 0.059, z }, '#c8c4ba')), // a flat one with a window for the cassette
+    tape: merge([box(0.13, 0.05, 0.235, F.metal, { y: 0.025 }, '#d2cfc6'), box(0.085, 0.008, 0.11, F.leather, { x: -0.012, y: 0.053, z: 0.045 }, '#1a1a1c'), ...[0.022, 0.07].map((z) => cyl(0.014, 0.014, 0.006, 8, F.metal, { x: -0.012, y: 0.059, z }, '#c8c4ba')), // a flat one with a window for the cassette
       cyl(0.036, 0.036, 0.006, 12, F.leather, { x: 0, y: 0.053, z: -0.062 }, '#17171a'), ...[0, 1, 2, 3].map((i) => box(0.02, 0.014, 0.022, F.metal, { x: -0.056, y: 0.056, z: 0.09 - i * 0.026 }, i ? '#b8b4aa' : '#b3201c'))]),
     can: merge([cyl(0.031, 0.031, 0.15, 10, F.metal, { y: 0.075 }, '#b01a18'), cyl(0.03, 0.031, 0.016, 10, F.metal, { y: 0.158 }, '#c9c6bd'), cyl(0.024, 0.026, 0.034, 8, F.metal, { y: 0.182 }, '#b01a18'), cyl(0.0315, 0.0315, 0.05, 10, F.metal, { y: 0.075 }, '#d8d4c8')]),
   });
   const B = at('bag'), TOP = B.y, lit = (g, p) => { g.translate(p.x, p.y, p.z); level.bake.geometry(g).translate(-p.x, -p.y, -p.z); const m = new THREE.Mesh(g, level.floorMat); m.position.set(p.x, p.y, p.z); m.visible = false; level.groups[GROUND].add(m); return m; };
   const on = { tape: { x: B.x - 0.02, y: TOP, z: B.z - 0.55 }, can: { x: B.x - 0.3, y: TOP, z: B.z - 0.36 } };
-  const raw = things(0, 0, 0), bag = lit(raw.bag, { x: B.x, y: TOP, z: B.z }), tape = lit(raw.tape, on.tape), can = lit(raw.can, on.can);
+  const raw = things(0, 0, 0); raw.tape.scale(1.35, 1.35, 1.35); const bag = lit(raw.bag, { x: B.x, y: TOP, z: B.z }), tape = lit(raw.tape, on.tape), can = lit(raw.can, on.can);
   const D = { x: 43.55, y: at('base').y - 0.31, z: 40.3 }, there = things(0, 0, 0), kept = lit(merge([there.bag.rotateY(0.3), there.tape.translate(0.34, 0, 0.02), there.can.translate(-0.3, 0, 0.1)]), D); // everything in the base, once they have divided the work
 
   // ---------- the sign on the west wall ----------
@@ -99,13 +100,13 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     tug() { audio.hall.tug(at('door')); for (const [t, k] of [[0.05, 1], [0.47, 0.8], [0.65, 1]]) plan(t, () => { shake(-0.09 * k, 0.012 * k); tween(0.16, (q) => leaves(0.006 * Math.sin(q * Math.PI)), () => leaves(0)); }); },
     // Together: you step aside, both take a run-up, twice
     ram() {
-      const p = personOf(order('door')[0]), pl = player.state, from = { x: pl.x, z: pl.z }, go = { x: 30.75, z: 39.35 }, hit = { x: 31.05, z: 40.62 }, you = { x: 32.4, z: 38.95 }, look = { yaw: pl.yaw, pitch: pl.pitch }, side = Math.PI - 0.62; // half to the door, half to the other one
+      const p = personOf(order('door')[0]), pl = player.state, from = { x: pl.x, z: pl.z }, go = { x: 30.7, z: 38.9 }, hit = { x: 31.05, z: 40.62 }, you = { x: 32.4, z: 38.95 }, look = { yaw: pl.yaw, pitch: pl.pitch }, side = Math.PI - 0.62; // half to the door, half to the other one
       holding = true; p.busy = true; p.path = []; p.goal = null; const p0 = { x: p.x, z: p.z, yaw: p.yaw };
       const place = (x, z) => { p.x = x; p.z = z; };
       tween(0.9, (k) => { const e = ease(k); pl.x = mix(from.x, you.x, e); pl.z = mix(from.z, you.z, e); place(mix(p0.x, go.x, e), mix(p0.z, go.z, e)); p.yaw = p0.yaw + Math.atan2(Math.sin(RAM - p0.yaw), Math.cos(RAM - p0.yaw)) * e; p.gait = Math.sin(k * Math.PI) * 0.5; p.walked += 0.008; pl.yaw = look.yaw + Math.atan2(Math.sin(side - look.yaw), Math.cos(side - look.yaw)) * e; pl.pitch = mix(look.pitch, -0.08, e); });
       [1.5, 3.3].forEach((t, i) => {
-        plan(t - 0.45, () => tween(0.45, (k) => { p.push = ease(k); place(go.x - 0.1 * ease(k), go.z - 0.16 * ease(k)); player.jolt.ahead = -0.12 * ease(k); })); // back, to take a run
-        plan(t, () => tween(0.24, (k) => { const e = k * k; place(mix(go.x - 0.1, hit.x, e), mix(go.z - 0.16, hit.z, e)); p.gait = 1.4; p.walked += 0.05; p.push = 1; player.jolt.ahead = mix(-0.12, 0.42, e); }, () => {
+        plan(t - 0.45, () => tween(0.45, (k) => { p.push = ease(k); place(go.x - 0.1 * ease(k), go.z - 0.3 * ease(k)); player.jolt.ahead = -0.12 * ease(k); })); // back, to take a run
+        plan(t, () => tween(0.24, (k) => { const e = k * k; place(mix(go.x - 0.1, hit.x, e), mix(go.z - 0.3, hit.z, e)); p.gait = 1.4; p.walked += 0.05; p.push = 1; player.jolt.ahead = mix(-0.12, 0.42, e); }, () => {
           p.gait = 0; blow(p, i ? 1 : 0.8);
           tween(0.8, (k) => { const e = ease(k); place(mix(hit.x, go.x, e), mix(hit.z, go.z, e)); p.push = 1 - (i ? e : e * 0.4); }); // thrown back
         }));
@@ -116,8 +117,8 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     // Out of the bag, on the counter: the tape recorder, then the can
     take_tape() { take(tape, on.tape, 1); },
     take_can() { take(can, on.can, -1); },
-    play() { const p = personOf(order('desk')[0]); p.reach = [0.95, -0.16]; plan(0.35, () => { p.reach = null; audio.hall.key(on.tape); stopSong = audio.hall.song({ ...on.tape }, { near: 2.2 }); shake(0, 0.004); }); },
-    stop() { stopSong?.(); stopSong = null; audio.hall.key(on.tape); },
+    play() { const p = personOf(order('desk')[0]); p.reach = [0.95, -0.16]; plan(0.35, () => { up = p; audio.hall.key(on.tape); stopSong = audio.hall.song({ ...on.tape }, { near: 2.2 }); shake(0, 0.004); }); },
+    stop() { if (up) up.reach = null; up = null; set(); stopSong?.(); stopSong = null; audio.hall.key(on.tape); },
     // Whoever paints walks to the wall with the can; it begins when they are there and you can see it (or after a while anyway). Then flag sign_hall
     go_paint() { s.paint = 'go'; s.wait = 0; },
     shake_can() { const p = personOf(order('wall')[0]); s.paint = 'ready'; p.reach = [0.7, 0.1]; audio.hall.shake(p); let i = 0; tween(0.6, (k) => { p.reach = [0.7 + 0.25 * Math.sin(k * 38), 0.1]; if (!i++) carry(); }); },
@@ -147,7 +148,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     },
   };
   const unpack = () => { s.carry = false; flags().packed = true; set(); };
-  const hand = new THREE.Vector3();
+  const hand = new THREE.Vector3(); let lift = 0;
   function carry() { const p = personOf(order('wall')[0]); can.visible = true; p.fig.handAt(hand); can.position.set(hand.x, hand.y - 0.06, hand.z); }
   function take(thing, to, side) {
     const p = personOf(order('desk')[0]); p.reach = [0.8, -0.1]; thing.visible = true; thing.position.set(B.x, TOP + 0.05, B.z);
@@ -158,7 +159,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     const f = flags(), before = !f.packed;
     bag.visible = before; kept.visible = !before; bag.position.set(B.x, TOP, B.z); bag.rotation.y = 0;
     if (!before || !f.tape_out) tape.visible = can.visible = false;
-    else { tape.visible = true; tape.position.set(on.tape.x, on.tape.y, on.tape.z); can.visible = f.fake_signs === undefined; can.position.set(on.can.x, on.can.y, on.can.z); }
+    else { tape.visible = true; tape.position.set(on.tape.x, on.tape.y, on.tape.z); tape.rotation.z = 0; can.visible = f.fake_signs === undefined; can.position.set(on.can.x, on.can.y, on.can.z); }
     sign.draw(f.sign_hall ? 1 : 0);
   }
 
@@ -175,7 +176,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     act(name) { ACTS[name]?.(); },
     save: () => ({ form: s.form, eyes: s.eyes }),
     load(d) {
-      jobs++; tweens = []; holding = false; kick = null; stopSong?.(); stopSong = null; speck.forEach((q) => (q.t = q.life = 1)); Object.assign(player.jolt, { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 });
+      jobs++; tweens = []; up = null; holding = false; kick = null; stopSong?.(); stopSong = null; speck.forEach((q) => (q.t = q.life = 1)); Object.assign(player.jolt, { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 });
       s = { ...start, form: PLACES[d?.form] ? d.form : null, eyes: d?.eyes || null };
       if (s.form) gather(s.form, false);
       if (flags().entrance && !flags().packed) { unpack(); if (flags().cellar) crew.walk('baza', 'gallery'); } // saved while the bag was on its way
@@ -186,6 +187,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
       for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       if (kick) { kick.t += dt; const k = Math.exp(-kick.t * 7) * Math.cos(kick.t * 26); player.jolt.pitch = kick.pitch * k; player.jolt.roll = kick.roll * k; if (!holding && kick.t > 0) player.jolt.ahead = kick.ahead * Math.exp(-kick.t * 6); else player.jolt.ahead = mix(player.jolt.ahead, 0, Math.min(1, dt * 5)); if (kick.t > 1.2) { kick = null; if (!holding) player.jolt.ahead = 0; } }
       if (s.paint === 'go') { const p = personOf(order('wall')[0]), pl = player.state; carry(); s.wait += dt; if (!p.path.length && (Math.hypot(pl.x - H.sign.x, pl.z - H.sign.z) < 9 || s.wait > 16)) { ACTS.shake_can(); plan(0.9, ACTS.paint); } }
+      if (up) { lift = Math.min(1, lift + dt * 3); up.reach = [mix(0.95, 1.5, ease(lift)), -0.16]; up.fig.handAt(hand); tape.position.set(mix(on.tape.x, hand.x - 0.04, lift), mix(on.tape.y, hand.y, lift), mix(on.tape.z, hand.z, lift)); tape.rotation.z = lift * 1.35; } else lift = 0; // its face to you
       if (s.carry) { const p = crew.people.find((q) => q.role === 'baza'); bag.position.set(p.x + Math.cos(p.yaw) * -0.3, p.y + 0.42, p.z + Math.sin(p.yaw) * 0.3); bag.rotation.y = p.yaw; }
       if (s.eyes === 'around' && (change -= dt) <= 0) { change = 2.2; const p = crew.people[(Math.random() * 3) | 0]; p.aimAt = at(AROUND[(Math.random() * AROUND.length) | 0]); }
       lamps.lampAt.value[DOOR_LAMP].set(31.5, 1.7, 42.3); lamps.lampPower.value[DOOR_LAMP] = door.want ? H.doorLight * door.angle : 0;
