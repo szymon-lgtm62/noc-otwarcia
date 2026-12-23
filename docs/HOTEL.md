@@ -53,10 +53,11 @@ Wysokości podłóg: piwnica −3,5 m; parter 0; piętro 1 +3,5; piętro 2 i str
 ### Parter (czerwień i złoto)
 | Pomieszczenie | Co tam jest | Sceny |
 |---|---|---|
-| **Wiatrołap** i drzwi główne | drzwi otwarte przy wejściu, zamknięte w scenie 10 | 1, 10 |
+| **Wiatrołap** i drzwi główne | drzwi zatrzaskują się po kilku krokach i są zamknięte do końca gry [ustalone, `AKT-1.md`] | 1, 2 |
 | **Hol** (19 × 17 m, 3 kondygnacje) | czerwony chodnik na osi, żyrandol, dwa biegi schodów po bokach wrót: **lewy na piętro 1 do pokoi dzieci, prawy na piętro 1 i dalej na piętro 2**. Foyer nie ma: sceny 7–9 są tu, przed wrotami | 1, 7–9, 11, 20 |
-| Okno obok wejścia | na lewo od wiatrołapu; w scenie 11 zabite deskami | 11 |
-| Recepcja | lada z mosiężnym dzwonkiem po prawej, za nią drzwi do bazy | 2 |
+| Okno obok wejścia | na lewo od wiatrołapu; na wejściu całe (widać śnieg, płot, światło neonu), w scenie 11 zabite osmalonymi deskami | 1, 11 |
+| Recepcja | lada z mosiężnym dzwonkiem po prawej, za nią drzwi do bazy; na ladzie torba, magnetofon i spray | 2 |
+| Zachodnia ściana holu | miejsce na znak sprayem, w polu kamery K1 | 2, 4 |
 | **Baza** | setup, monitor 4 kamer; **dwa wejścia: z recepcji i z kuchni** | 3–5, 13, 17, 20, 27 |
 | **Sala balowa** (19 × 18 m, 7 m wysokości) | patrz niżej; wrota szerokie na 5 m | 14–16 |
 | Jadalnia z barem | jedno pomieszczenie, okna z kratami | 12 |
@@ -94,7 +95,7 @@ Jedno duże pomieszczenie: deski, skrzynie, meble pod prześcieradłami. Szczyt 
 
 ### Piwnica (otwarta od początku)
 - Klatka → **składzik** (krzesła, graty, **szafa pod północną ścianą**) → **kotłownia**. Pralni nie ma.
-- Szafa zamknięta do sceny 29; za nią **tunel** (ok. 28 m) i **bunkier z lat 80. dokładnie pod salą balową** [ustalone].
+- Szafę da się otworzyć już w scenie 6 i jest **pusta** (zwykły tył) [ustalone, `AKT-1.md` rozdz. 6]. Tunel jest ukryty za tyłem i nic go nie zdradza do sceny 29; za nią **tunel** (ok. 28 m) i **bunkier z lat 80. dokładnie pod salą balową** [ustalone].
 - Klimat: `SWIAT.md` rozdz. 8.
 
 ## 3. Kamery (4 sztuki) [ustalone: liczba, role i przeniesienie K2 na strych; dokładne pozycje: propozycja]

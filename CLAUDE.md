@@ -7,18 +7,19 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 
 1. **Hotel X**, post-PRL-owski kicz (złoto, okrągłe złote klamki, żyrandole, ciężkie bordowe zasłony). W sylwestra 1999/2000 spłonęła w nim sala balowa z dziećmi z wycieczki na balu karnawałowym; drzwi były zablokowane, za pożarem stali okultyści. Akcja: ok. 14.01.2000.
 2. Gracz to **kierownik działu w TV.pl**. Prolog: biuro (`docs/PROLOG-BIURO.md`), szef bez twarzy z wyborami, wybór ekipy **3 z 5** (bez statystyk), szara ulica, płot.
-3. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
-4. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
-5. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
-6. Gra opiera się na **scenkach z wyborami** (w wielu można chodzić). Gracz **zawsze wie, dokąd iść** (zadanie, strzałka, dźwięk, światło).
-7. Budynek: hol z windą i schodami w centrum, **pionowa klatka** strych → piętro 1 → parter → piwnica, piwnica otwarta od początku, **bunkier** z lat 80. za szafą. Gra trwa 30–60 minut.
-8. Oznaczenia w dokumentach: **[ustalone]**, **[propozycja]**, **[otwarte]**. Zachowuj je przy każdej zmianie.
+3. Szef kazał **sfałszować nawiedzenie** (magnetofon, spray), a nikt nie wierzy w duchy. **Drzwi główne zatrzaskują się na początku i są zamknięte do końca gry.** Szafa w piwnicy się otwiera i jest pusta, tunel jest ukryty za jej tyłem.
+4. Zagrożenie to **złe lalki szmaciane** w nadpalonych strojach karnawałowych dzieci. Na razie **stoją**; straszą bezruchem, płaczem-pułapką i tym, co widać na kamerach.
+5. **Brak ekwipunku** i zbierania kluczy. Latarka zawsze zapalona. **Krótkofalówka** przy pasku (sięgnij: posłuchaj albo odpowiedz).
+6. **Setup z 4 kamerami statycznymi** w pokoju za recepcją: monitor 2 × 2 i przewijanie nagrań. Nikt nie nosi kamery w ręku.
+7. Gra opiera się na **scenkach z wyborami** (w wielu można chodzić). Gracz **zawsze wie, dokąd iść** (zadanie, strzałka, dźwięk, światło).
+8. Budynek: hol z windą i schodami w centrum, **pionowa klatka** strych → piętro 1 → parter → piwnica, piwnica otwarta od początku, **bunkier** z lat 80. za szafą. Gra trwa 30–60 minut.
+9. Oznaczenia w dokumentach: **[ustalone]**, **[propozycja]**, **[otwarte]**. Zachowuj je przy każdej zmianie.
 
 **Scenariusz ma pierwszeństwo.** `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria) nadpisuje inne dokumenty. Zmiany fabuły i mechanik najpierw w dokumentach (`SCENARIUSZ-ROBOCZY.md`, `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem w kodzie. Nie zamieniaj [propozycji] ani [otwartych] spraw w kod jako ustalonych bez zapisu w `docs/DECYZJE.md`.
 
 ## Dokumenty do przeczytania przed pracą
 
-1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST).
+1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST). Dla Aktu I (sceny 1–13) dokładny przebieg i dialogi są w `docs/AKT-1.md`, który ma pierwszeństwo przed `SCENY.md`.
 2. `docs/PLAYTEST.md`: najnowsze uwagi z testów na telefonie. Mają pierwszeństwo przed planem.
 3. `docs/STATUS.md` i `docs/ROADMAP.md`: gdzie jesteśmy, który etap teraz.
 4. `docs/PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co usunąć, nowe systemy, etapy z kryteriami ukończenia.

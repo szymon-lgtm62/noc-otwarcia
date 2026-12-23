@@ -1,0 +1,98 @@
+# Akt I: od wejścia do otwartych wrót (v0.13)
+
+Źródło: głosówki Szymona z 23.12.2026. **Ten plik ma pierwszeństwo przed starszym opisem scen 1–13 w `SCENY.md` i przed zasadą „drzwi główne zostają otwarte”.**
+**[ustalone]** = decyzja Szymona. **[propozycja]** = budujemy tak, dopóki nie zmieni. **Wszystkie dialogi są [robocze]**: najpierw napisy na ekranie, głosy później. Każda kwestia ma id i trafia do `GLOSY.md`.
+
+| Część | Zawartość |
+|---|---|
+| **v0.13 cz. 1** | słowa szefa, wejście, drzwi, magnetofon i spray, podział zadań, kamery (rozdz. 1–4) |
+| **v0.13 cz. 2** | pierwszy niepokój, piwnica, śpiew (rozdz. 5–7) |
+| **v0.13 cz. 3** | gazeta, okno, ogień, otwarte wrota (rozdz. 8–9) |
+| później | rozdz. 10 |
+
+## Zasada całego aktu [ustalone]
+**Nikt nie wierzy w duchy.** To jest praca, którą trzeba skończyć. Każdy znak ma zwykłe wytłumaczenie (przeciąg, stary mechanizm, przesłyszałeś się). Boi się najwyżej jedna osoba. Dopiero po gazecie boją się wszyscy.
+
+Kolejność osób przy kwestii: mówi pierwsza, która jest w ekipie. Składów jest cztery.
+
+---
+
+## 0. Biuro: szef zleca fałszywkę [ustalone]
+Obecna kwestia `office_bomb_plan` („Policja milczy…”) dostaje ciąg dalszy. Szef **sam nie wierzy w duchy** i niczym nie zdradza, że ma z hotelem związek. Nie mówi „jeśli tam nic nie ma”.
+
+> **SZEF:** Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery.
+> **SZEF:** Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie. Szmery, cienie, znaki na ścianach. Do rana ma być bomba.
+
+Reszta sceny bez zmian (wybór „Tam zginęły dzieci.” / „Kiedy?”). Wiadomość w radiu nadal mówi tylko o zwykłej tragedii.
+
+## 1. Wejście [ustalone]
+Latarki wchodzą w ciemny hol: złoto, żyrandol, bordowe zasłony, a na wprost wielkie wrota z taśmą i sadzą.
+- Magda → Zbyszek: „O kurwa. Ale luksus.”
+- Zbyszek: „Tyle złota i ani jednego sprawnego grzejnika.” / Tomek: „Kto to wszystko odkurzał?”
+- Ewa → Tomek: „Tu zginęły dzieci. Dwa tygodnie temu.”
+- Magda → Tomek → Zbyszek (kto jeszcze nie mówił dwa razy): „Dobra. Robimy swoje i do domu.”
+
+## 2. Drzwi [ustalone]
+1. Po kilku krokach, **zanim zacznie się rozmowa z rozdz. 1**, drzwi za plecami zatrzaskują się. Jeden mocny huk, echo, cisza. To drugi mały znak po postaci w oknie.
+2. Zbyszek → Magda: „Przeciąg.” Osoba lękliwa (Ewa → Tomek): „Jaki przeciąg? Przecież nie wieje.”
+3. **WYBÓR:**
+   - *„Sprawdźmy je.”* → `door_try = true`. Gracz podchodzi i szarpie: ani drgną. Tomek → Zbyszek próbuje razem z nim barkiem, dwa uderzenia, nic. „Stary mechanizm. Zaklinowało się na amen.”
+   - *„Zostaw. Do roboty.”* → `door_try = false`. Kto potem sam podejdzie do drzwi, może szarpnąć: to samo, krócej.
+4. **Okno jako złudna droga ucieczki [ustalone].** Ktoś świeci na okno obok wiatrołapu. Magda → Tomek: „Jest okno. Najwyżej wyjdziemy oknem.” Gracz musi to okno zobaczyć i zapamiętać: całe, zwykłe, widać przez nie śnieg i płot. **W części 3 będzie zabite deskami.**
+5. Ktoś kończy: „Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.”
+
+Drzwi są od tej chwili zamknięte do końca gry. Nie da się wyjść i gracz wie dlaczego.
+
+## 3. Magnetofon i spray [ustalone]
+Przy recepcji, na ladzie stoi torba ze sprzętem.
+1. Zbyszek → Magda wyjmuje mały magnetofon i bez uprzedzenia włącza: kilka sekund dziecięcej piosenki, stara taśma, lekko rozstrojona. **Własna melodia, napisana w kodzie, bez słów.** To ta sama melodia, która później gra naprawdę.
+2. Osoba, która nie wiedziała (Ewa → Tomek): „Kurwa! Co to jest?!”
+   - „Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.”
+3. Obok kładzie czerwony spray. „A tym machniemy jakiś znak na ścianie. Pentagram albo coś.”
+4. Sprzeciw. Tomek (wierzący): „Ja tego nie maluję. I wy też nie powinniście.” / bez Tomka Ewa: „Tu zginęły dzieci. Serio chcecie po tym mazać?”
+5. **WYBÓR [ustalone]:**
+   - *„Malujemy. Taka robota.”* → `fake_signs = true`. Syk sprayu, na zachodniej ścianie holu, w polu kamery K1, zostaje **jeden** nierówny znak ze świeżą farbą. Kto maluje, robi to „z głowy”, bez zastanowienia.
+   - *„Nie. Bez tego.”* → `fake_signs = false`. Spray wraca do torby.
+6. Znak: **jeden stały wzór na całą grę** (pentagram z jednym własnym, łatwym do zapamiętania szczegółem [propozycja: jedno ramię przedłużone i zagięte]). Ten sam wróci na piętrze dzieci i w bunkrze.
+
+## 4. Podział zadań i kamery
+**Podział [ustalone].** Gracz wybiera **tylko, kto rozstawi kamerę w piwnicy**. Reszta dzieli się sama. Wybór z trzech imion, każda osoba reaguje po swojemu:
+- Ewa: „Jasne. Samotna matka do piwnicy.” · Magda: „Zawsze chciałam zobaczyć hotel od zaplecza.” · Tomek: „…Dobra. Tylko mówcie do mnie przez radio.” · Zbyszek: „Trzydzieści jeden lat i znowu piwnica.”
+- Flaga `cellar = <osoba>`. Ta osoba dostaje w tej grze rolę {PIWNICA}, dwie pozostałe dzielą się {BAZA} i {PIĘTRO}. Kwestie osobiste nadal idą za osobą, nie za rolą.
+
+**Sprzęt.** Zadanie: „Rozstaw sprzęt w pokoju za recepcją”. Komputer, program, monitor z czterema polami „BRAK SYGNAŁU” (już działa).
+
+**Kamery po kolei (już działa, do dopasowania).** Zgłoszenia przez krótkofalówkę, obrazy zapalają się jeden po drugim. {PIĘTRO}: „Sprawdź, czy mnie widać.” Wybór *„Widzę cię.”* / *„Pomachaj.”* → macha [ustalone]. Ma być ciepło i trochę śmiesznie: to ostatnia dobra chwila.
+Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
+
+---
+
+## 5. Pierwszy niepokój (cz. 2)
+Na K3 same uchylają się drzwi pokoju dzieci. „Znowu przeciąg?” Teraz pierwszy raz nikt nie jest pewien, ale praca idzie dalej.
+
+## 6. Piwnica (cz. 2) [ustalone]
+1. K4 śnieży, gracz idzie sam poprawić kabel. Rury, kapanie, szczury, żarówka gaśnie.
+2. Po naprawie widzi **mokre ślady małych butów**. Kończą się przy szafie.
+3. Podchodzi. Chwila ciszy. Szarpnięcie, drzwi szafy otwarte w sekundę: **pusto**, zwykły tył. Gracz odruchowo sprawdza, co ma za sobą. Nic.
+4. Drapanie po ścianie, jakby paznokciem albo nożem. Skąd, nie wiadomo.
+5. **Papieros:** bohater chce się uspokoić. Płomień oświetla ścianę obok i **dopiero wtedy widać ślady palców i paznokci**, których wcześniej nie było. Płomień gaśnie, jakby ktoś dmuchnął. Nie ma tu okien. Druga próba: sama iskra.
+6. Szafa ma za tyłem ukryty tunel. **Nic go teraz nie zdradza.**
+
+## 7. Śpiew (cz. 2) [ustalone]
+Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofonu. „Wyłącz to!” – „To nie ja. Magnetofon leży w bazie, wyłączony.” – „Co, kurwa?” Słyszała to jeszcze najwyżej jedna osoba. Reszta: „Przesłyszałeś się.”
+
+## 8. Gazeta i okno (cz. 3) [ustalone]
+1. Gazeta przed wrotami: „Najgorętsza noc karnawału”, zdjęcie dzieci zrobione w trakcie pożaru.
+2. Kłótnia: „Czyj to głupi żart?” Każdy podejrzewa kogoś innego (przecież mieli fałszować). Okazuje się, że nikt. Wszyscy milkną.
+3. Ktoś ma dość: „Wychodzę. Oknem.” **Okno jest zabite osmalonymi deskami.** Scenka i rozmowa.
+
+## 9. Ogień i wrota (cz. 3) [ustalone]
+1. W ciszy słychać trzask żaru, gdzieś z dołu.
+2. Schodzą do piwnicy. Dźwięk się urywa. Piec w kotłowni jest zimny.
+3. Głos z bazy: „Drzwi od sali balowej są otwarte.” Pierwszy raz widać to na kamerze.
+
+## 10. Na później (nie robić, tylko nie zamknąć sobie drogi)
+- **Znaki, których nikt nie malował [ustalone]:** po sali balowej, na piętrze dzieci, świeża farba. „Ile tego namalowałeś?” – „Jeden.” Gdy `fake_signs = false`, znaki i tak się pojawiają. Gdy `true`, jest ich dużo więcej, nawet na suficie.
+- **Bunkier [ustalone]:** ten sam znak, ale stary, z lat 80.
+- **Szafa w finale [ustalone]:** dużo śladów, wszystkie do szafy. Gracz sam albo z ostatnią osobą. Puka, brzmi pusto. Coś odpukuje z drugiej strony.
+- Śpiew ze wszystkich krótkofalówek, ktoś przebiega, mocniejsze ślady ognia przy wrotach, wygląd krótkofalówki i monitora, dziecko Ewy, twarze i modele, głosy.

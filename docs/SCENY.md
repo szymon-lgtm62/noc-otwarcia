@@ -23,7 +23,7 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 - **{BAZA}**: rozstawia K1, wraca do pokoju z setupem i pilnuje monitorów. Znika ostatnia (scena 27).
 - **{PIWNICA}**: rozstawia K2 i K4. Znika pierwsza (scena 22).
 - **{PIĘTRO}**: rozstawia K3 („sprawdź, czy mnie widać”), w scenie 23 przenosi K2 na strych. Spada ze strychu (scena 24).
-- Domyślny skład: postać 1 = {BAZA} (zostaje z dzieckiem w bazie), postać 2 = {PIWNICA}, postać 3 = {PIĘTRO}. **Zbyszek przejmuje rolę osoby, której nie ma w składzie** [propozycja] (`PROLOG-BIURO.md`).
+- **Od v0.13 kto idzie do piwnicy, wybiera gracz** (`cellar`) [ustalone]. Domyślny skład (stare kasety): postać 1 = {BAZA} (zostaje z dzieckiem w bazie), postać 2 = {PIWNICA}, postać 3 = {PIĘTRO}. **Zbyszek przejmuje rolę osoby, której nie ma w składzie** [propozycja] (`PROLOG-BIURO.md`).
 - **{LĘKLIWY}** to postać 3, a bez niej najbardziej lękliwa osoba ze składu [ustalone]. **{SCEPTYK}** to ta, która uspokaja i racjonalizuje.
 
 **Zasady dla wszystkich scen [ustalone]:** brak ekwipunku, latarka zawsze świeci, krótkofalówka przy pasku (sięgasz po nią przyciskiem), podczas większości rozmów można chodzić joystickiem, gracz zawsze wie, dokąd iść (zadanie na ekranie + strzałka). Wybór to 2–3 duże przyciski; bez limitu czasu [propozycja], chyba że scena mówi inaczej.
@@ -100,33 +100,35 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Miejsce:** wysoka siatka, brama na łańcuchu, taśmy na wietrze, 20 zapalonych zniczy w śniegu, pluszaki (wejścia A, B, C: `HOTEL.md` rozdz. 1).
 - **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, potem wszyscy włączają latarki.
 - **Wybory:** **A** „Przez płot.” (ktoś rozcina dłoń, krew na bramie i śniegu, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
-- **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = w scenie 12 dziurę ktoś zastawił; C = w scenie 12 drzwi dostaw są zamknięte na łańcuch od środka.
+- **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = dziurę ktoś zastawił; C = drzwi dostaw są zamknięte na łańcuch od środka [otwarte: gdzie to widać, odkąd nie ma sceny szukania wyjścia].
 - **Dalej:** z każdej strony kilkanaście metrów po terenie do uchylonych drzwi, potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
 
 ---
 
 # AKT I: ROZSTAWIENIE (12–15 min)
 
-### 1 · Wejście do holu
-`id: enter_hall` · [ustalone]
+**Sceny 1–13: dokładny przebieg i dialogi są w `AKT-1.md`, który ma pierwszeństwo.** Tu zostaje skrót, miejsca i kamery.
+
+### 1 · Wejście, drzwi i okno
+`id: enter_hall, door_*, window_plan, hall_talk` · [ustalone] · `AKT-1.md` rozdz. 1–2
 - **Miejsce:** wiatrołap → hol.
 - **Obraz:** **na wprost wejścia, między dwoma biegami schodów, wielkie wrota sali balowej** [ustalone]: zamknięte, taśma na krzyż, sadza od dołu [propozycja]. Kompozycja: `hotel-projekt-C/widoki/01-hol-wrota-zamkniete.jpg`.
-- **Wyzwalacz:** przejście przez drzwi główne.
-- **Mówią:** ekipa komentuje przepych: złote klamki, żyrandol, bordowe zasłony, taśmy policyjne. **Nikt nie wierzy**, że coś tu jest. Żarty, zwykła rozmowa.
-- **Wybory:** brak (albo jedna odpowiedź na żart).
-- **Dźwięk:** echo holu, wiatr przez otwarte drzwi. **Drzwi główne zostają otwarte** [ustalone].
-- **Strach:** żaden. Kicz i smutek miejsca. Złoto błyszczy w latarce, reszta tonie w ciemności.
-- **Dalej:** scena 2. Zadanie: „Porozmawiaj z ekipą przy recepcji”.
+- **Wyzwalacz:** kilka kroków w głąb. **Drzwi główne zatrzaskują się: jeden huk, echo, cisza. Są zamknięte do końca gry** [ustalone].
+- **Wybory:** *„Sprawdźmy je.”* (`door_try = true`, szarpanie i dwa uderzenia barkiem) / *„Zostaw. Do roboty.”* (`door_try = false`; do drzwi można wrócić i szarpnąć).
+- **Okno** obok wiatrołapu jest całe, widać śnieg, płot i światło neonu: „Najwyżej wyjdziemy oknem.” Zapamiętać na scenę 11.
+- **Mówią:** ekipa komentuje przepych i tragedię. **Nikt nie wierzy** w duchy.
+- **Strach:** mały drugi znak (po postaci w oknie na ulicy). Ma zwykłe wytłumaczenie: przeciąg, stary mechanizm.
+- **Dalej:** scena 2. **Autozapis.**
 
-### 2 · Odprawa: kamery
-`id: briefing` · [ustalone: gracz daje zadania; przydział otwarty]
-- **Miejsce:** lada recepcji.
-- **Wyzwalacz:** podejście do recepcji.
-- **Mówią:** gracz rozdziela 4 kamery na 3 osoby: {BAZA} K1 (hol, z galerii piętra 1), {PIWNICA} K2 (wrota sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1, widok na klatkę). Gracz rozstawia setup.
-- **Wybory [propozycja]:** uproszczony przydział: gracz wybiera tylko, **kto idzie do piwnicy** (najbardziej samotne miejsce). Reszta ról ustawia się sama. Pełny przydział (kierunek 1 ze scenariusza) w `DO-DECYZJI.md`.
-- **Dźwięk:** kroki rozchodzącej się ekipy, potem cisza holu.
-- **Strach:** pierwsze „wysłałem ich”.
-- **Dalej:** scena 3. Zadanie: „Rozstaw sprzęt w pokoju za recepcją” + strzałka.
+### 2 · Magnetofon, spray i podział zadań
+`id: tape, spray_*, split` · [ustalone] · `AKT-1.md` rozdz. 3–4
+- **Miejsce:** lada recepcji; torba ze sprzętem.
+- **Mówią:** magnetofon z dziecięcą melodią i czerwony spray: szef chciał duchów. Jedna osoba się sprzeciwia.
+- **Wybory:** *„Malujemy. Taka robota.”* (`fake_signs = true`: jeden znak na zachodniej ścianie holu, w polu K1) / *„Nie. Bez tego.”* (`fake_signs = false`). Potem: **kto rozstawi kamerę w piwnicy** (`cellar = <osoba>`, rola {PIWNICA}); dwie pozostałe osoby dzielą się {BAZA} i {PIĘTRO}.
+- **Kamery:** {BAZA} K1 (hol, z galerii piętra 1), {PIWNICA} K2 (wrota sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1).
+- **Dźwięk:** melodia z taśmy: ta sama wróci zza wrót (scena 7). Syk sprayu. Kroki rozchodzącej się ekipy.
+- **Strach:** pierwsze „wysłałem ich”. Nastrój jest dobry.
+- **Dalej:** scena 3. Zadanie: „Rozstaw sprzęt w pokoju za recepcją” + strzałka. **Autozapis.**
 
 ### 3 · Setup w bazie
 `id: setup` · [ustalone]
@@ -143,7 +145,8 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Miejsce:** baza, monitor.
 - **Wyzwalacz:** koniec sceny 3.
 - **Mówią:** przez krótkofalówkę, kolejno: „K1 stoi” ({BAZA}, potem wraca do bazy i staje w drzwiach), „K2 stoi”, „K4 stoi, piwnica jak piwnica” ({PIWNICA}), na końcu {PIĘTRO}: „Sprawdź, czy mnie widać”.
-- **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie).
+- **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie). To ostatnia dobra chwila.
+- Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 - **Dźwięk:** trzask + sygnał przy każdym zgłoszeniu.
 - **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 wrota sali z taśmą, K4 spokojny składzik, K3 długi korytarz z {PIĘTRO} na końcu (K2, K3 i K4 w zielonej noktowizji [ustalone]).
 - **Strach:** ciepło i spokój, które potem stracimy.
@@ -161,19 +164,20 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** scena 6.
 
 ### 6 · Piwnica: popraw kabel
-`id: cellar_first` · [ustalone: piwnica otwarta i pusta; zadanie: propozycja]
+`id: cellar_first` · [ustalone] · `AKT-1.md` rozdz. 6
 - **Miejsce:** hol → klatka służbowa (prawy bieg w dół) → piwnica (składzik).
 - **Wyzwalacz:** obraz K4 zaczyna śnieżyć. {BAZA}: „Piwnica śnieży. Sprawdzisz kabel? Ja nie zostawię monitorów”.
 - **Mówią:** prawie nikt. Gracz idzie sam. Komentarz bohatera (napis): „Śmierdzi jak na starym strychu”.
 - **Wybory:** brak. Czynność: popraw kabel przy K4 (przycisk „ręka”).
 - **Dźwięk:** rury, w których coś chodzi, kapanie, szczury, ciche drapanie. Żarówka nad schodami gaśnie, gdy gracz ją mija [ustalone].
 - **Kamery:** po poprawieniu K4 znów pokazuje spokojny składzik.
-- **Strach:** **nic się nie dzieje** i to jest celowe. Gracz poznaje miejsce finału, zanim stanie się straszne (aura tajemnicy). Szafa pod północną ścianą jest widoczna, ale zwykła.
+- **Potem [ustalone]:** mokre ślady małych butów kończą się przy szafie. Szarpnięcie: **szafa się otwiera i jest pusta**, zwykły tył. Drapanie po ścianie. Zapalniczka: w jej świetle ślady palców na ścianie, płomień gaśnie. Tunelu za tyłem szafy **nic nie zdradza**.
+- **Strach:** gracz poznaje miejsce finału, zanim stanie się straszne.
 - **Zmiana świata [propozycja]:** gdy gracz jest w piwnicy, jeden pas taśmy na wrotach zostaje urwany.
 - **Dalej:** scena 7 w drodze powrotnej.
 
 ### 7 · Sala balowa zza wrót
-`id: ballroom_sounds` · [ustalone: subtelnie i z gustem]
+`id: ballroom_sounds` · [ustalone: subtelnie i z gustem] · `AKT-1.md` rozdz. 7: zza wrót gra **ta sama melodia co z magnetofonu**, który leży wyłączony w bazie. „Przesłyszałeś się.”
 - **Miejsce:** hol przed zamkniętymi wrotami sali balowej [propozycja: foyer usunięte].
 - **Wyzwalacz:** powrót z piwnicy przez hol po scenie 6. [propozycja] Muzyczka zaczyna się, gdy gracz wychodzi z klatki do holu: dźwięk sam prowadzi go pod wrota, 12 m w bok od drogi do bazy.
 - **Mówią:** gracz (wybór) pyta przez radio.
@@ -194,54 +198,36 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Strach:** coś, co nie ma prawa istnieć. Gracz pierwszy raz widzi stroje, które za chwilę zobaczy na lalkach.
 - **Dalej:** scena 9, gdy ekipa dojdzie.
 
-### 9 · Strach naprawdę
-`id: real_fear` · [ustalone: reakcja ekipy i wybór; co straszy: otwarte]
+### 9 · Czyj to żart
+`id: real_fear` · [ustalone] · `AKT-1.md` rozdz. 8
 - **Miejsce:** hol przed wrotami.
 - **Wyzwalacz:** ekipa przy graczu.
-- **Mówią:** „Co się dzieje? Takiej gazety nie powinno być. Przecież te dzieci nie żyją.” Od tego momentu bohaterowie boją się naprawdę.
-- **Co strasznego się dzieje [otwarte; propozycja]:** wszystkie krótkofalówki naraz łapią dziecięcy śpiew (piosenka z balu), choć nikt nie nadaje. Trwa 6 s i urywa się.
-- **Wybory:** *„Wynosimy się stąd”* / *„Ktoś nas wkręca. Znajdę go”* (`stubborn = true`: w scenie 10 ekipa ma do gracza pretensje).
-- **Dźwięk:** śpiew z trzech radiotelefonów naraz, rozstrojony; potem nagła cisza.
-- **Strach:** pierwszy prawdziwy szczyt fali. Po nim 60–90 s bez straszaków.
-- **Dalej:** scena 10. **Autozapis.**
+- **Mówią:** „Czyj to głupi żart?” Każdy podejrzewa kogoś innego, przecież mieli fałszować. Okazuje się, że nikt. Wszyscy milkną. „Wychodzę. Oknem.”
+- **Strach:** pierwszy prawdziwy szczyt fali. Od gazety boją się wszyscy. Po nim 60–90 s bez straszaków.
+- **Na później [ustalone]:** śpiew ze wszystkich krótkofalówek naraz.
+- **Dalej:** scena 11. **Autozapis.**
 
 ---
 
 # AKT II: ZAMKNIĘCI (8–10 min) → koniec pierwszej połowy
 
 ### 10 · Drzwi główne
-`id: front_locked` · [ustalone]
-- **Miejsce:** wiatrołap.
-- **Wyzwalacz:** zadanie „Wyjdźcie z hotelu”, podejście do drzwi.
-- **Mówią:** zdziwienie ekipy; {SCEPTYK} racjonalizuje („Zatrzasnęły się. Przeciąg”).
-- **Wybory:** brak. Czynność: szarpnij drzwi (nie puszczają).
-- **Dźwięk:** szarpanie, metal, echo w holu.
-- **Kamery [propozycja]:** K1 pokazuje ekipę biegnącą przez środek holu w stronę drzwi. Samych drzwi głównych nie widać (zasłania je galeria), więc osoba w bazie pyta przez radio, co się stało.
-- **Strach:** drzwi były otwarte, gdy wchodziliśmy (scena 1). Zasada „wyjście jest za plecami” pęka.
-- **Dalej:** scena 11.
+Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026].
 
 ### 11 · Okno zabite deskami
-`id: boarded_window` · [ustalone]
-- **Miejsce:** okno w holu, na lewo od wiatrołapu dla kogoś, kto wchodzi (`HOTEL.md`).
-- **Wyzwalacz:** ktoś mówi: „Oknem!”; gracz odwraca się do okna.
+`id: boarded_window` · [ustalone] · `AKT-1.md` rozdz. 8 · w kodzie czeka flaga `window_boarded`
+- **Miejsce:** okno w holu, na lewo od wiatrołapu dla kogoś, kto wchodzi (`HOTEL.md`). W scenie 1 było całe i wszyscy je widzieli.
+- **Wyzwalacz:** „Wychodzę. Oknem.”
 - **Mówią:** szok, przekleństwa. „Przecież tu nie było desek.”
-- **Wybory:** brak.
 - **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na klamce drzwi jest rozmazana krew osoby, która rozcięła dłoń na płocie.
 - **Dźwięk:** cisza, oddechy.
 - **Strach:** to samo miejsce, mała zmiana (`STRACH.md` zasada 9). Hotel zamknął nas od środka.
 - **Dalej:** scena 12.
 
-### 12 · Szukanie wyjścia
-`id: find_exit` · [ustalone wstępnie: szczegóły do rozwinięcia]
-- **Miejsce [propozycja]:** pętla **okno → jadalnia z barem (okna z kratami) → kuchnia (drzwi dostaw na łańcuchu) → tylne wejście do bazy**. Zadania i strzałka prowadzą tą pętlą, bo kończy się w bazie bez przechodzenia przez hol: otwarte wrota gracz ma zobaczyć najpierw na kamerze (scena 13 [ustalone]), a z holu widać je gołym okiem.
-- **Wyzwalacz:** koniec sceny 11.
-- **Mówią:** ekipa się boi i kłóci. Każda postać reaguje inaczej (`POSTACIE.md`).
-- **Wybory [propozycja]:** *„Trzymamy się razem”* / *„Rozdzielamy się, szybciej znajdziemy”* (rozdzielenie: gracz idzie sam przez jadalnię i kuchnię, słyszy resztę tylko przez radio).
-- **Dźwięk:** łańcuch na drzwiach dostaw, kraty.
-- **Skutek wyboru z płotu:** patrz P6. Dziurę w płocie (`entry = B`) widać przez wschodnie, zakratowane okna jadalni [propozycja].
-- **Strach:** zamknięcie i bezradność; pierwsze kłótnie.
-- **Wrota:** cały czas zamknięte, także dla gracza, który zamiast kuchnią wróci przez hol.
-- **Dalej:** wszyscy wracają do bazy → scena 13.
+### 12 · Ogień
+`id: embers` · [ustalone] · `AKT-1.md` rozdz. 9 (zastępuje dawne „Szukanie wyjścia”)
+- W ciszy słychać trzask żaru, gdzieś z dołu. Schodzą do piwnicy, dźwięk się urywa, piec w kotłowni jest zimny.
+- **Dalej:** głos z bazy: „Drzwi od sali balowej są otwarte.” → scena 13.
 
 ### 13 · Wrota sali są otwarte
 `id: ballroom_open` · [ustalone]
@@ -361,7 +347,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 
 ### 26 · Piwnica: ślad się urywa
 `id: trail_ends` · [ustalone]
-- Ślad krwi prowadzi klatką do piwnicy, przez środek składziku, i urywa się przy szafie pod północną ścianą. „Przecież tu nie ma przejścia.” Krótka rozmowa (wybór: *„Odsuńmy szafę”* → „nie da się ruszyć” / *„Sprawdźmy kamery”*). Idziemy do bazy.
+- Ślad krwi prowadzi klatką do piwnicy, przez środek składziku, i urywa się przy szafie pod północną ścianą. „Przecież tu nie ma przejścia.” Krótka rozmowa (wybór: *„Odsuńmy szafę”* → otwiera się jak wtedy: pusto / *„Sprawdźmy kamery”*). Idziemy do bazy.
 
 ### 27 · Nagrania
 `id: tapes` · [ustalone: wersja hybrydowa]
@@ -378,7 +364,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 ### 29 · Szafa i tunel
 `id: tunnel` · [ustalone: miejsce; jak otworzyć: otwarte]
 - Ukryte wejście za szafą w ścianie piwnicy → tunel (ok. 28 m) → **bunkier z lat 80.**, pokój okultystów: worki zwisające do góry nogami, znaki.
-- [ustalone] Bunkier leży **dokładnie pod salą balową**: rytuał odbywał się pod stopami tańczących dzieci. W tunelu z góry sypie się kurz i słychać cichą muzyczkę z sali [propozycja]. Szafa jest zamknięta do tej sceny.
+- [ustalone] Bunkier leży **dokładnie pod salą balową**: rytuał odbywał się pod stopami tańczących dzieci. W tunelu z góry sypie się kurz i słychać cichą muzyczkę z sali [propozycja]. Szafa otwiera się od sceny 6 i jest pusta; tunel jest ukryty za jej tyłem do tej sceny. W finale wszystkie ślady prowadzą do szafy, w środku brzmi pusto i coś odpukuje [ustalone].
 
 ### 30 · Cios
 `id: the_blow` · [ustalone: cios w tył głowy i krótka scenka; reszta otwarta]

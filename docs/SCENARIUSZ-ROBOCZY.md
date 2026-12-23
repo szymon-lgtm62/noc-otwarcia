@@ -42,7 +42,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady.
 
 ## 4. Przebieg (szkielet) [ustalone]
-1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 16:00, zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Nikt nie wspomina o niczym nadprzyrodzonym.**
+1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 16:00, zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Szef sam nie wierzy w duchy, ale każe je sfałszować** („Ludzie chcą duchów, więc im je dacie”) [ustalone, 23.12.2026, `AKT-1.md` rozdz. 0].
 2. **Wybór ekipy** na komputerze: trzy osoby z pięciu (Ewa, Magda, Tomek, Zbyszek, Paweł), do każdej się dzwoni.
 3. Czarny ekran, potem **zaśnieżona ulica** do Hotelu X (pełny opis: **`ulica/ULICA-I-PLOT.md`**). **Rozmowa z ekipą w marszu, z wyborami odpowiedzi**, żeby gracz się z nimi utożsamił.
 4. **Wejście na teren z wyborem:** przez płot, dziura w siatce albo brama dostaw. Wybór wraca później.
@@ -50,15 +50,17 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 6. **Finał:** ukryty pokój w piwnicy. Za szafą w ścianie jest tunel do **bunkra z lat 80.**, pokoju okultystów (worki zwisające do góry nogami, znaki). Gracz dostaje w tył głowy, potem krótka scenka. [otwarte] Co dalej.
 
 ## 4a. Wejście do hotelu i rozstawienie sprzętu [ustalone]
+**Od 23.12.2026 dokładny przebieg i dialogi od wejścia do otwartych wrót są w `AKT-1.md`. Ten plik ma tu pierwszeństwo.**
 - **[ustalone] Wielkie wrota sali na wprost wejścia (wariant C).**
 - **[ustalone] Bunkier leży dokładnie pod salą balową** (za szafą tunel, ok. 28 m).
 - **[ustalone] Kamera K2 spod wrót trafia na strych** przed upadkiem w klatce (scena 23). Kamer jest nadal 4.
 - **[ustalone] Pokoje:** na piętrze 1 trzy pokoje dzieci (101, 102, 103) i pokój wychowawczyni 104; na piętrze 2 apartamenty 201 i 203, bez 202.
-- **Drzwi NIE zamykają się od razu po wejściu.** Zamknięte drzwi to późniejszy wątek: po jakimś wyborze gracz próbuje wyjść, odkrywa, że drzwi są zamknięte, i rozmawia o tym z ekipą (do rozpisania później).
+- **[ustalone, 23.12.2026] Drzwi główne zatrzaskują się po kilku krokach i są zamknięte do końca gry.** Można je sprawdzić i szarpnąć, nie puszczą. Złudna droga ucieczki to okno obok wiatrołapu: na wejściu całe, później zabite osmalonymi deskami. (Zastępuje dawne „drzwi nie zamykają się od razu”).
+- **[ustalone, 23.12.2026] Szef kazał sfałszować nawiedzenie:** szmery, cienie, znaki na ścianach. Ekipa ma w torbie magnetofon z dziecięcą melodią i czerwony spray. Nikt nie wierzy w duchy.
 - **Brak ekwipunku i zbierania przedmiotów** (odchodzimy od wersji z bateriami do podnoszenia).
 - **Latarka zawsze zapalona.**
 - **Krótkofalówka przy pasku spodni:** gdy ktoś mówi, słychać trzask i sygnał, a gracz musi po nią sięgnąć (przycisk): posłuchać albo odpowiedzieć (wybór kwestii).
-- **Scenka po wejściu:** krótka rozmowa, gracz daje każdej z 3 osób zadanie rozstawienia kamery. Kamer jest na razie **4** (zakres 3–5).
+- **Scenka po wejściu:** krótka rozmowa, gracz wybiera **tylko, kto rozstawi kamerę w piwnicy** [ustalone, 23.12.2026]; reszta dzieli się sama. Kamer jest **4**.
 - **Gracz rozstawia „setup”** w pierwszym pokoju: stare komputery i monitory z firmy. Prowadzi go strzałka lub zadanie („Idź do pokoju i rozstaw sprzęt”). Proste czynności: włącz komputer, uruchom program, kliknij.
 - **Kamery pojawiają się po kolei:** ktoś mówi przez krótkofalówkę „kamera stoi”, a na monitorze zapala się kolejny obraz. Jedna osoba wraca do pokoju z setupem. Ostatnia prosi przez radio: „sprawdź, czy mnie widać”. Gracz widzi ją na ekranie.
 - **Pierwszy niepokój:** na obrazie delikatnie ruszają się drzwi albo drzwi szafy. Ekipa racjonalizuje: „przeciąg, stary hotel”. Zwykła, ludzka rozmowa.
@@ -69,7 +71,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 ### [propozycja] Rozstawienie 4 kamer
 - **[ustalone wstępnie] Pokój z setupem (baza): pokój za recepcją** albo inny oczywisty pokój przy wejściu. [otwarte] Czy recepcja jest otwarta, czy zamknięta.
 - **[ustalone] Układ pokoi i pięter jest wciąż do edycji.** To był pierwszy zarys.
-- **[ustalone wstępnie] Kto idzie z którą kamerą:** losowo albo jedna stała osoba bierze ostatnią kamerę (ta z cutscenki „sprawdź, czy mnie widać”).
+- **[ustalone, 23.12.2026] Kto idzie z którą kamerą:** osoba wybrana przez gracza bierze piwnicę (flaga `cellar`), dwie pozostałe dzielą się bazą i piętrem.
 - [otwarte] Może 5 kandydatów zamiast 7 i jedna osoba nie może iść (np. okazuje się chora).
 - **K1: hol** z widokiem na schody główne i windę. Każdy tędy przechodzi, więc najlepiej widać zmiany.
 - **K2: drzwi spalonej sali balowej** z taśmą policyjną. „Rana” hotelu.
@@ -182,7 +184,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - **Parter** (czerwień i złoto): hol, recepcja, jadalnia, kuchnia, **spalona sala balowa** (czerń, sadza, taśma policyjna).
 - **Piętro 1** (zieleń): pokoje dzieci z wycieczki (łóżka, [ustalone] plecaki i puste worki po kostiumach), pokój wychowawczyni, galeria nad spaloną salą.
 - **Piętro 2** (fiolet i ciemne drewno): apartamenty, ślady okultystów, znaki widoczne w noktowizji.
-- **Piwnica:** kotłownia (tu zaczął się pożar?), szafa, tunel i bunkier.
+- **Piwnica:** kotłownia (tu zaczął się pożar?), szafa, tunel i bunkier. **Szafę da się otworzyć i jest pusta; tunel jest ukryty za jej tyłem** [ustalone, 23.12.2026].
 - Pętle zamiast ślepych zaułków, 6–8 zapamiętywalnych pomieszczeń na piętro, winda jako scena (staje między piętrami), miejsce na przyszłe wątki (strych, zamknięte skrzydło).
 
 ## 6. Ekipa: zasady [ustalone]

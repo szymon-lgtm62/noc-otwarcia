@@ -49,7 +49,10 @@ Mało rzeczy, ale każda dopracowana. To pierwsze wrażenie z gry.
 Dłoń szefa z sygnetem pogłaśnia radio. Papieros w dłoni gracza wypala się sam.
 
 > **SZEF:** No i masz. Zbieraj ekipę. I zabierasz się za to.
-> **SZEF:** Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery i do rana mamy materiał, którego nie ma nikt.
+> **SZEF:** Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery.
+> **SZEF:** Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie. Szmery, cienie, znaki na ścianach. Do rana ma być bomba.
+
+[ustalone, 23.12.2026, `AKT-1.md` rozdz. 0] Szef sam nie wierzy w duchy i niczym nie zdradza, że ma z hotelem związek. Radio nadal mówi tylko o zwykłej tragedii.
 
 **Wybór 2:**
 - „Tam zginęły dzieci.” → **SZEF:** „Właśnie dlatego.” → `asked_children = true`
@@ -118,7 +121,7 @@ Trzy nazwiska na ekranie. Dłoń gasi papierosa. Na podłodze leży kartka „Ta
 
 ## Role w hotelu [propozycja], w grze od v0.11 cz. 2
 
-Hotel używa ról {BAZA}, {PIWNICA}, {PIĘTRO}. Domyślnie: Ewa = BAZA, Magda = PIWNICA, Tomek = PIĘTRO. **Zbyszek przejmuje rolę osoby, której nie ma w składzie.**
+Hotel używa ról {BAZA}, {PIWNICA}, {PIĘTRO}. **Od v0.13 kto idzie do piwnicy, wybiera gracz** (flaga `cellar`) [ustalone]; dwie pozostałe osoby dzielą się bazą i piętrem [propozycja: Ewa, potem Zbyszek, potem Magda zostają w bazie]. Do wyboru (i na starych kasetach) domyślnie: Ewa = BAZA, Magda = PIWNICA, Tomek = PIĘTRO, a Zbyszek przejmuje rolę osoby, której nie ma.
 Kwestie osobiste (np. Tomek o matce) mówi tylko ta osoba. Gdy jej nie ma, kwestia przepada, a scena idzie dalej.
 Tę samą kwestię w tej samej roli Zbyszek mówi po swojemu (w `pl.js` dwa teksty obok siebie: `{ tomek: '…', zbyszek: '…' }`) [propozycja].
 Dziecko Ewy w hotelu to osobny, późniejszy etap.

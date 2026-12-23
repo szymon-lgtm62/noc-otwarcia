@@ -10,16 +10,17 @@ Najmocniej działa **oczekiwanie** na coś złego, a nie samo pojawienie się za
 ## 12 zasad
 
 ### 1. Najpierw normalność
-Prolog (biuro, kawa, papieros, radio o roku 2000, szef, ulica) jest celowo zwyczajny. Na wejściu do hotelu ekipa żartuje, nikt nie wierzy, drzwi zostają otwarte. Gracz potrzebuje „normalnego świata”, żeby poczuć, kiedy przestaje być normalnie.
+Prolog (biuro, kawa, papieros, radio o roku 2000, szef, ulica) jest celowo zwyczajny. Na wejściu do hotelu ekipa żartuje i nikt nie wierzy w duchy: przyjechali je sfałszować. Drzwi zatrzaskują się od razu, ale ma to zwykłe wytłumaczenie („przeciąg”, „stary mechanizm”), a obok jest całe okno (`AKT-1.md`). Gracz potrzebuje „normalnego świata”, żeby poczuć, kiedy przestaje być normalnie.
 
 ### 2. Przywiązanie do ludzi
 Ekipę **wybierasz sam** i czytasz ich teczki: dziecko, nałóg, chora matka. W marszu ulicą rozmawiasz z nimi i odpowiadasz. Kiedy ktoś znika, gracz traci kogoś, kogo sam zabrał i sam gdzieś wysłał (przydział kamer). Postacie są ludzkie, bez cukierkowości (`POSTACIE.md`).
 
 ### 3. Fałszywe bezpieczeństwo
-Baza z monitorami i {BAZA} w drzwiach to bezpieczne miejsce. Właśnie tam, przy monitorach, znika ostatnia osoba (scena 27). Drzwi główne otwarte przy wejściu, zamknięte, gdy chcemy wyjść.
+Baza z monitorami i {BAZA} w drzwiach to bezpieczne miejsce. Właśnie tam, przy monitorach, znika ostatnia osoba (scena 27). Drzwi są zamknięte od początku, ale nikt się tym nie przejmuje, bo **jest okno**. Gdy ktoś naprawdę chce wyjść, okno jest zabite osmalonymi deskami.
 
 ### 4. Zasady, które się uczysz, a potem pękają
-- „Wyjście jest za plecami” → drzwi zamknięte, okno zabite deskami.
+- „Najwyżej wyjdziemy oknem” → okno zabite deskami.
+- „To my robimy duchy” (magnetofon, jeden znak na ścianie) → ta sama melodia zza wrót, znaki, których nikt nie malował.
 - „Kamery pokazują, że nic tu nie ma” → kamery pokazują to, czego nikt nie widział.
 - „Płaczącemu dziecku trzeba pomóc” → płacz to pułapka. A raz płacz jest prawdziwy.
 - „Lalki to tylko lalki” → balon unosi się pod sufitem.

@@ -29,7 +29,7 @@ Zasada kolejności: **najpierw fundament (systemy), potem treść.** Po każdym 
 | **Klauny**: ruch, polowanie, atak, „KONIEC TAŚMY” po ataku | `clowns.js` (355 linii), `main.js` (attack, dying) | lalki na razie stoją; śmierć: `DO-DECYZJI.md` nr 4 |
 | Modele klaunów → **lalki** | `clowns.js` (budowa brył), `textures.js` (atlas klaunów) | zostaje sposób (instancje + atlas strojów), zmienia się wygląd: lalka szmaciana, 20 strojów |
 | Straszaki starej fabuły (dzwonek, manekin w holu, 23 → 24, 23:40, apartament 214) | `events.js`, `pl.js` | nowa fabuła; sam mechanizm stref, cooldownu i odwróceń zostaje |
-| **Trzaśnięcie drzwi przy wejściu** | `events.js` (scena wejścia) | drzwi nie zamykają się od razu [ustalone]; trzask wróci w scenie 10 |
+| **Trzaśnięcie drzwi przy wejściu** | `events.js` (scena wejścia) | wrócił w v0.13: drzwi zatrzaskują się na dobre zaraz po wejściu (`AKT-1.md`) |
 | Mapa `ground.txt` ✓ i plakat „starej” historii (usunięty w v0.8) | `src/levels/`, `textures.js` | nowy układ z `HOTEL.md` |
 | Zegar nocy 10× i koniec o 23:59 | `clock.js` (od v0.9), `events.js` | czas płynie scenami, nie zegarem |
 
