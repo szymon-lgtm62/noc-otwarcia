@@ -22,12 +22,12 @@ Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekip�
 
 | | v0.11 | v0.12 |
 |---|---|---|
-| Wywołania rysowania, najwięcej | 58 | @@CALLS@@ |
-| Rozmiar builda | 909 kB (gzip 267 kB) | @@SIZE@@ |
-| Asercje w `npm run check` | 328 | @@ASSERT@@ |
+| Wywołania rysowania, najwięcej | 58 | 57 (ulica: 34; limit 100) |
+| Rozmiar builda | 909 kB (gzip 267 kB) | 1000 kB (gzip 303 kB) |
+| Asercje w `npm run check` | 328 | 331 |
 | Długość ulicy i płotu | – | ok. 2–2,5 minuty marszem, 1,5 minuty biegiem |
 
-@@TESTS@@
+**Testy:** `npm run check` przechodzi (nowe zestawy `street …`: 4 składy, 3 wejścia, oba wybory, bieg, stanie, schodzenie z drogi, zapis w każdej rozmowie, stare kasety, siedem wejść i wyjść bez wzrostu pamięci). `npm run soak` przechodzi (20 minut, od v0.12 także z ulicą). Nie puszczaj obu naraz: komputer nie nadąża i testy zgłaszają przekroczony czas. FPS na telefonie nie był mierzony.
 
 ### Test na telefonie (5 kroków, słuchawki)
 1. „Nowa taśma”, przejdź biuro (albo panel debug: 3 stuknięcia w lewy górny róg → „ulica”). Idź przed siebie. Czy od razu wiadomo, dokąd iść, i czy droga jest czytelna w jasnym pokoju?
