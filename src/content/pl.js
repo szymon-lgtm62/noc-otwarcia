@@ -13,8 +13,8 @@ export const PL = {
   // Who speaks (subtitle "Name: text")
   get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', radio: 'Radio', ...Object.fromEntries(Object.entries(this.crew).map(([id, n]) => [id, n.kto])) }; },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
-  // In the hotel there are three people of four, and Zbyszek takes the place of whoever is not. So a line is either one text for
-  // everybody, or { tomek: '…', zbyszek: '…' }: each says it in their own words (cast.js)
+  // In the hotel there are three people of four, and you decide who goes to the cellar: almost everybody may have to say anything. So a line is either
+  // one text for everybody, or { tomek: '…', zbyszek: '…' }: each says it in their own words (cast.js)
   scenes: {
     // The prologue (PROLOG-BIURO.md). Working texts: change them here only, nothing else needs to know
     office_boss: {
@@ -81,60 +81,64 @@ export const PL = {
     fence_gate: { over: 'Przez płot.', cut: 'Tniemy siatkę.', back: 'Od tyłu, przez dostawy.' },
     fence_a: { cut: 'Kurwa… Nic mi nie jest.', lift: 'Podsadźcie dziadka.' },
     fence_c: { ask: 'Nie pytaj, skąd umiem.', locked: 'Ona w ogóle była zamknięta?' },
-    hear: { q: { tomek: 'Też to słyszysz? Na dole. Jakby ktoś puścił muzykę.', zbyszek: 'Szefie, słyszysz to? Na dole. Jakby ktoś puścił muzykę.' }, yes: 'Słyszę. Za drzwiami sali.', no: 'Nic nie słyszę.' },
-    hear_yes: { record: 'Postawimy pod wrotami kamerę. Jak coś tam gra, będzie na taśmie.' },
-    hear_no: { still: { tomek: '…Bo ja dalej słyszę. Teraz bliżej. Jakby przy moim uchu.', zbyszek: '…A ja dalej słyszę. Teraz bliżej. I nie, nic nie piłem.' } },
+    // Act I, the beginning (docs/AKT-1.md ch. 1–4): the exact words of Szymon. Working texts; how to change them: docs/STATUS.md
+    enter_hall: { draught: 'Przeciąg.', wind: 'Jaki przeciąg? Przecież nie wieje.', check: 'Sprawdźmy je.', leave: 'Zostaw. Do roboty.' },
+    door_try: { hand: 'Szarpnij za klamkę', stuck: 'Stary mechanizm. Zaklinowało się na amen.' },
+    door_tug: { hand: 'Szarpnij za klamkę' },
+    window_plan: { window: 'Jest okno. Najwyżej wyjdziemy oknem.', work: 'Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.' },
+    hall_talk: {
+      luxury: 'O kurwa. Ale luksus.',
+      gold: { zbyszek: 'Tyle złota i ani jednego sprawnego grzejnika.', tomek: 'Kto to wszystko odkurzał?' },
+      children: 'Tu zginęły dzieci. Dwa tygodnie temu.',
+      home: 'Dobra. Robimy swoje i do domu.',
+    },
+    tape: {
+      what: 'Kurwa! Co to jest?!',
+      calm: 'Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.',
+      spray: 'A tym machniemy jakiś znak na ścianie. Pentagram albo coś.',
+      no: { tomek: 'Ja tego nie maluję. I wy też nie powinniście.', ewa: 'Tu zginęły dzieci. Serio chcecie po tym mazać?' },
+      paint: 'Malujemy. Taka robota.', leave: 'Nie. Bez tego.',
+    },
+    // who goes to the cellar: each takes it in their own way
+    split: { ewa: 'Jasne. Samotna matka do piwnicy.', magda: 'Zawsze chciałam zobaczyć hotel od zaplecza.', tomek: '…Dobra. Tylko mówcie do mnie przez radio.', zbyszek: 'Trzydzieści jeden lat i znowu piwnica.' },
     // v0.9: the monitor in the base (SCENY.md 3, 4, 5 and a test of 13)
     computer_on: { hand: 'Włącz komputer' },
     program_on: { hand: 'Uruchom program' },
     cams_online: {
-      k1: { ewa: 'Jedynka stoi. Powinieneś widzieć hol.', zbyszek: 'Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala.' },
-      k2: { magda: 'Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.', zbyszek: 'Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem.' },
-      k4: { magda: 'Czwórka też stoi. Piwnica jak piwnica.', zbyszek: 'Czwórka też stoi. Kręciłem w gorszych piwnicach.' },
+      k1: { ewa: 'Jedynka stoi. Powinieneś widzieć hol.', magda: 'Jedynka stoi. Hol w kadrze, złoto aż kapie.', zbyszek: 'Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala.' },
+      k2: { ewa: 'Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju.', tomek: 'Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej.', magda: 'Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.', zbyszek: 'Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem.' },
+      k4: { ewa: 'Czwórka też stoi. Piwnica, kurz i nic więcej.', tomek: 'Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów.', magda: 'Czwórka też stoi. Piwnica jak piwnica.', zbyszek: 'Czwórka też stoi. Kręciłem w gorszych piwnicach.' },
       k3: 'Trójka wisi. Pierwsze piętro, korytarz z pokojami.',
       visible: 'Sprawdź, czy mnie widać.',
       see: 'Widzę cię.', wave: 'Pomachaj.',
-      good: { tomek: 'To dobrze. Głupio tu tak stać samemu.', zbyszek: 'No. Całe życie za kamerą, a teraz przed.' },
-      waving: { tomek: 'Macham. Jak na weselu u kuzyna.', zbyszek: 'Macham, macham. Trzydzieści jeden lat pracy i na co mi przyszło.' },
+      good: { tomek: 'To dobrze. Głupio tu tak stać samemu.', magda: 'No i dobrze. Drugi raz się nie czeszę.', zbyszek: 'No. Całe życie za kamerą, a teraz przed.' },
+      waving: { tomek: 'Macham. Jak na weselu u kuzyna.', magda: 'Macham. Pozdrawiam całą redakcję i pana kierownika.', zbyszek: 'Macham, macham. Trzydzieści jeden lat pracy i na co mi przyszło.' },
+      sign: 'Znak wygląda jak prawdziwy.',
       watch: 'Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.',
     },
     first_unease: {
-      saw: { tomek: 'Widziałeś? Te drzwi obok mnie. Ja tu nie zostaję.', zbyszek: 'Widziałeś, szefie? Te drzwi obok mnie. Nikt ich nie dotykał.' },
+      saw: { tomek: 'Widziałeś? Te drzwi obok mnie. Ja tu nie zostaję.', magda: 'Widziałeś? Te drzwi obok mnie. Ja ich nie ruszałam.', zbyszek: 'Widziałeś, szefie? Te drzwi obok mnie. Nikt ich nie dotykał.' },
       draught: 'Przeciąg. Stary hotel.',
       back: 'To przeciąg, wracaj.', stay: 'Zostań jeszcze chwilę, nagrywa się.', nothing: 'Nic nie widziałem.',
-      coming: { tomek: 'Wracam. Podejdź do recepcji, dobrze?', zbyszek: 'Wracam. Podejdź do recepcji, szefie.' },
-      staying: { tomek: 'Dobra. Chwilę. Tylko mów coś do mnie.', zbyszek: 'Dobra, postoję. Ale chwilę, szefie. Nie dłużej.' },
-      enough: { tomek: 'Wystarczy. Schodzę. Podejdź do recepcji, dobrze?', zbyszek: 'Starczy tego. Schodzę. Podejdź do recepcji.' },
-      ajar: { tomek: 'Nie? Przecież stoją otworem. Schodzę. Podejdź do recepcji, dobrze?', zbyszek: 'Nie? To przetrzyj ekran, bo stoją otworem. Schodzę. Podejdź do recepcji.' },
+      coming: { tomek: 'Wracam. Podejdź do recepcji, dobrze?', magda: 'Wracam. Spotkajmy się przy recepcji.', zbyszek: 'Wracam. Podejdź do recepcji, szefie.' },
+      staying: { tomek: 'Dobra. Chwilę. Tylko mów coś do mnie.', magda: 'Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek.', zbyszek: 'Dobra, postoję. Ale chwilę, szefie. Nie dłużej.' },
+      enough: { tomek: 'Wystarczy. Schodzę. Podejdź do recepcji, dobrze?', magda: 'Starczy tych atrakcji. Schodzę. Podejdź do recepcji.', zbyszek: 'Starczy tego. Schodzę. Podejdź do recepcji.' },
+      ajar: { magda: 'Nie? To przetrzyj ekran, stoją otworem. Schodzę. Podejdź do recepcji.', tomek: 'Nie? Przecież stoją otworem. Schodzę. Podejdź do recepcji, dobrze?', zbyszek: 'Nie? To przetrzyj ekran, bo stoją otworem. Schodzę. Podejdź do recepcji.' },
     },
     meet_pietro: {
-      locked: { tomek: 'Te drzwi były zamknięte. Ciągnąłem za klamkę, jak wieszałem kamerę.', zbyszek: 'Te drzwi były zamknięte. Zawsze sprawdzam, co mam za plecami, jak wieszam kamerę.' },
+      locked: { tomek: 'Te drzwi były zamknięte. Ciągnąłem za klamkę, jak wieszałem kamerę.', magda: 'Te drzwi były zamknięte. Ciągnęłam za klamkę, jak wieszałam kamerę.', zbyszek: 'Te drzwi były zamknięte. Zawsze sprawdzam, co mam za plecami, jak wieszam kamerę.' },
       pushed: 'A ty kazałeś mi tam stać.',
-      mics: { tomek: 'Pewnie masz rację, stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.', zbyszek: 'Niech będzie, że stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.' },
+      mics: { magda: 'Dobra, stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.', tomek: 'Pewnie masz rację, stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.', zbyszek: 'Niech będzie, że stary zamek. Idę po mikrofony na galerię. Ty lepiej wróć do monitora.' },
     },
     ballroom_open: {
-      open: { tomek: 'Drzwi od sali balowej są otwarte! Przed chwilą były zamknięte!', zbyszek: 'Szefie, drzwi od sali balowej są otwarte. Przed chwilą były zamknięte. Patrzyłem na nie.' },
+      open: { tomek: 'Drzwi od sali balowej są otwarte! Przed chwilą były zamknięte!', magda: 'Ej, drzwi od sali balowej są otwarte! Przed chwilą były zamknięte. Patrzyłam na nie!', zbyszek: 'Szefie, drzwi od sali balowej są otwarte. Przed chwilą były zamknięte. Patrzyłem na nie.' },
       rewind: 'Nikogo z nas tam nie ma. Cofnij nagranie z dwójki, zobacz, kto to był.',
     },
     gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', hinges: 'Stare zawiasy. Jak już są otwarte, to zajrzyj do środka.' },
-    // v0.7 demo: Tomek is tired, polite and explains everything away (POSTACIE.md); nothing supernatural in his mouth
-    demo_meet: { down: 'Schodzę, jak mówiłeś. Idę do recepcji, tam się spotkamy.' },
-    demo_bar: {
-      power: 'W jadalni, za barem, buczy lodówka, czyli gdzieś jest prąd. Pójdę zobaczyć, ty rozglądaj się dalej.',
-      glasses: 'Jestem przy barze. Na ladzie stoją dwie szklanki herbaty. Jeszcze letnie. Pewnie stróż tu nocuje. Wracać, czy przyjdziesz?',
-      back: 'Wracaj do recepcji.',
-      wait: 'Czekaj, idę do ciebie.',
-      coming: 'Dobra, wracam. Szklanki zostawiam, niech stróż ma.',
-      here: 'Jestem. Nikogo tam nie było. Tylko te szklanki.',
-      knocking: 'Czekam. Będę pukał w ladę, idź na dźwięk.',
-    },
-    demo_follow: { see: 'Widzisz? Dwie szklanki. Ktoś tu siedział przed nami, pewnie stróż na obchodzie. Chodź, wracamy.' },
-    demo_end: { stay: 'Zostanę przy recepcji. Jakby co, jestem na kanale.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
       below: 'Pod spodem ktoś dopisał dziecięcym pismem: „Wrócimy”.',
-      again: 'Dalej nic nie słyszysz?',
     },
   },
   street: { phone: 'TELEFON' }, // painted on the phone box
@@ -206,25 +210,24 @@ export const PL = {
   tasks: {
     street: { text: 'Idź z ekipą do hotelu', hint: 'Idź drogą przed siebie. Za blokami skręca w lewo, w stronę hotelu.' }, // the prologue
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
+    enter: { text: 'Wejdź do holu', hint: 'Idź przed siebie, przez wiatrołap do holu. Ekipa jest już w środku.' },
+    door: { text: 'Sprawdź drzwi wejściowe', hint: 'Wróć do wiatrołapu, stań przed drzwiami i stuknij ✋.' },
+    window: { text: 'Podejdź do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa na nie świeci.' },
+    bag: { text: 'Podejdź do torby na ladzie', hint: 'Torba ze sprzętem stoi na ladzie recepcji, w holu po prawej od wejścia.' },
+    sign: { text: 'Idź z ekipą pod ścianę', hint: 'Ekipa stoi w holu pod zachodnią ścianą, obok okna i sof.' },
+    gather: { text: 'Wróć do ekipy', hint: 'Ekipa czeka na środku holu, przed wielkimi wrotami.' },
+    cellar: { text: 'Wybierz, kto rozstawi kamerę w piwnicy', hint: 'Stuknij jedno z trzech imion. Pozostali podzielą się resztą.' },
     computer: { text: 'Włącz komputer w bazie', hint: 'Komputer to mały ekran na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
     program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
     monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
     watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju za recepcją i popatrz na wszystkie cztery obrazy.' },
-    meet: { text: 'Spotkaj się {pietro kim} przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. {pietro} schodzi z pierwszego piętra, zaczekaj na niego przy ladzie.' },
+    meet: { text: 'Spotkaj się {pietro kim} przy recepcji', hint: 'Wstań od monitora i wyjdź do holu. {pietro} schodzi z pierwszego piętra. Zaczekaj przy ladzie.' },
     back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
-    demo_reception: { text: 'Podejdź do {pietro kogo} przy recepcji', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. {pietro} stoi przy niej z latarką.' },
-    demo_wait: { text: 'Zaczekaj na {pietro kogo} przy recepcji', hint: '{pietro} wraca z jadalni. Stań przy recepcji, w holu po prawej od wejścia.' },
-    demo_bar: { text: 'Idź do {pietro kogo} do baru', hint: 'Bar jest w jadalni. Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. {pietro} puka w ladę.' },
-    demo_back: { text: 'Wróć {pietro kim} do recepcji', hint: 'Recepcja jest w holu, po prawej od wejścia. {pietro} idzie za tobą.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
   sights: {
-    door: { task: 'Obejrzyj drzwi wejściowe od środka', title: 'Drzwi wejściowe', hint: 'Wróć do wiatrołapu przy wejściu, podejdź do drzwi i chwilę na nie popatrz.' },
-    reception: { task: 'Obejrzyj recepcję', title: 'Recepcja', hint: 'Recepcja to długa lada w holu, po prawej od wejścia. Podejdź i popatrz na dzwonek na ladzie.' },
-    clock: { task: 'Obejrzyj zegar w holu', title: 'Zegar w holu', hint: 'Zegar stoi w holu przy lewej ścianie, za lewymi schodami. Podejdź i popatrz na tarczę.' },
-    bar: { task: 'Obejrzyj bar w jadalni', title: 'Bar', hint: 'Do jadalni wchodzi się z holu, szerokim przejściem po prawej, za recepcją. Podejdź do lady baru i popatrz na nią.' },
-    base: { task: 'Obejrzyj pokój za recepcją', title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Można też wejść od kuchni: z jadalni na prawo. Podejdź do stołu z monitorem.' },
+    base: { task: 'Rozstaw sprzęt w pokoju za recepcją', title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Wejdź i podejdź do stołu z monitorem.' },
     ballroom: { task: 'Zajrzyj do sali balowej', title: 'Sala balowa', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Wejdź i popatrz na lalki na środku sali.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
@@ -234,28 +237,18 @@ export const PL = {
   radio: {
     listen: '▶ Posłuchaj',
     answer: '🎙 Odpowiedz',
-    afterEntrance: {
-      inside: 'Jesteś w środku? Dobra. My jeszcze nosimy sprzęt z vana. Rozejrzyj się, na nas nie czekaj.',
-      cables: { magda: 'Czterdzieści metrów kabla i ani jednego gniazdka. Uwielbiam tę robotę.', zbyszek: 'Czterdzieści metrów kabla i ani jednego gniazdka z prądem. Na otwarciu świeciło się tu wszystko.' },
-      hello: { tomek: 'Halo? Słychać mnie? Jestem na pierwszym piętrze, na galerii nad holem. Rozkładam mikrofony. Zimno tu jak w kościele.', zbyszek: 'Jestem na pierwszym piętrze, na galerii nad holem. Rozkładam mikrofony. Na otwarciu było tu cieplej.' },
-      come_down: 'Zejdź do holu. Nie łaź tam sam.',
-      stay: 'Dobra. Rozkładaj dalej.',
-      later: 'Dobra, tylko skończę tutaj. Dziesięć minut.',
-      ok: 'Jasne. Jakby co, jestem na kanale.',
-    },
-    firstLook: { first: { ewa: 'I jak tam na dole? Tylko bez biegania, mamy całą noc.', zbyszek: 'I jak tam na dole, szefie? Nie ma pośpiechu, noc długa.' } },
     ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
     bell: {
       bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
       me: 'To ja. Zahaczyłem o ladę.',
       not_me: 'Nie ja. Byłem po drugiej stronie holu.',
-      calm: { magda: 'No i super. Bo już miałam się zacząć bać.', zbyszek: 'No to dobrze. Bo już myślałem, że ktoś chce się zameldować.' },
-      rat: { magda: 'Aha. To pewnie szczur z talentem.', zbyszek: 'Aha. No to przeciąg. Dzwonki są lekkie.' },
+      calm: { ewa: 'To dobrze. Mam dość wrażeń jak na jeden wieczór.', tomek: 'Aha. To dobrze. Tak tylko pytałem.', magda: 'No i super. Bo już miałam się zacząć bać.', zbyszek: 'No to dobrze. Bo już myślałem, że ktoś chce się zameldować.' },
+      rat: { ewa: 'Aha. To przeciąg. Takie dzwonki są lekkie.', tomek: 'Nie ty? To pewnie przeciąg. Prawda?', magda: 'Aha. To pewnie szczur z talentem.', zbyszek: 'Aha. No to przeciąg. Dzwonki są lekkie.' },
     },
-    footsteps: { steps: { tomek: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.', zbyszek: 'Pod podłogą coś chodzi. Ciężko. Rury. W takich budynkach to zawsze rury.' } },
+    footsteps: { steps: { magda: 'Pod podłogą coś chodzi. Ciężko. Albo rury, albo kierownik zmiany.', tomek: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.', zbyszek: 'Pod podłogą coś chodzi. Ciężko. Rury. W takich budynkach to zawsze rury.' } },
     cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
     after2340: { how: 'Jak idzie? Dużo ci zostało?' },
-    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { magda: 'Zaraz północ. Wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Zaraz północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
+    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { ewa: 'Zaraz północ. O tej porze normalni ludzie śpią.', tomek: 'Zaraz północ. Może już byśmy się zwijali?', magda: 'Zaraz północ. Wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Zaraz północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
     wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
     idle2: { daylight: 'Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
@@ -270,7 +263,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, crew: 'Skład', hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',

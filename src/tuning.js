@@ -82,6 +82,7 @@ export const T = {
     crystals: 0.03,       // …and how loud the whisper of the chandelier is
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
+    hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
@@ -123,7 +124,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 9, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself; push = how close (m) you push a door ajar open
+  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 14, creep: 0.12, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -162,6 +163,7 @@ export const T = {
     width: 160, height: 120, // pixels of one camera picture
     every: 1,             // seconds between two pictures of the same camera
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
+    sign: 1.7,            // how brightly the painted sign shows on a camera
     people: 0.09,         // how much people stand out in it
     fade: 0.62,           // an old camera: how much of its colour is gone (0 = none, 1 = black and white)
     lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
@@ -209,6 +211,9 @@ export const T = {
     followFar: 3.5,       // …and set off again when farther than this
     repath: 1,            // seconds between new routes while following
     beam: 3,              // length of the flashlight beam (m)
+    // power = how strongly their torches light the walls, angle = how wide (radians), spill = how much of it lights whoever stands beside, rest = where they point when there is nothing to look at (radians, down),
+    // notice = this close (m) they look at you, room = and this close they step aside, hear = this close they simply talk to you, without the radio
+    torch: { power: 5, angle: 0.42, spill: 0.12, rest: -0.35, notice: 9, room: 0.75, hear: 6, glance: [3, 7] },
   },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
@@ -225,14 +230,15 @@ export const T = {
     putAway: 15,          // …or this long when it waits for the player (listen / answer) and nothing happens
   },
 
-  // First entrance scene (seconds after the first steps into the hotel; the front door stays open)
-  entrance: {
-    triggerSteps: 0.9,    // metres walked forward from the start before it begins
-    musicAt: 2.5,
-    musicLength: 15,
-    scratchAt: 19,
-    scratchLength: 6,
-    silenceAt: 26,
-    silenceLength: 5,
+  // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
+  hall: {
+    pace: 1.5,            // m/s: how fast the crew walks about while you are together
+    doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
+    shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)
+    hit: 0.02,            // how far the leaves of the door give way under a shoulder (radians)
+    dust: 70,             // specks of dust shaken off the door by one blow
+    paint: 7.5,           // seconds the sign takes to spray
+    sign: { x: 22.03, y: 1.82, z: 34.95, size: 1.9 }, // where on the west wall (its middle, metres on the map) and how big
+    window: { snow: 1, neon: 1 }, // the hall window: how thick the snow, how bright the light of the neon sign
   },
 };

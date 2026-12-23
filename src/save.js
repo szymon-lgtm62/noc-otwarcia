@@ -2,7 +2,7 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
-const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 6;
+const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 7;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
@@ -51,6 +51,15 @@ function upgrade(s) {
     }
     const beats = (list) => (list || []).map((b) => (b === 'firstShot' ? 'firstLook' : b));
     s = { ...s, version: 6, info: s.info && { ...info, sights: count }, data: { ...data, clock: cam?.clock, sights: shots || {}, radio: { played: beats(radio?.played), waiting: beats(radio?.waiting), open: beats(radio?.open) } } };
+  }
+  if (s.version === 6) { // v0.13: Act I begins with the door that slams, the bag and the cameras (AKT-1.md). Whoever has been let into the hotel already
+    // (the first scares are over) has all that behind them: the door is shut, everybody is at work. Before that, or in the prologue: nothing changes
+    const { data } = s, sc = data.scenes || {}, E = data.events?.flags || {}, inside = E.entrance === 'done' || sc.flags?.entrance === true, gone = (id) => /^(hear|demo_)/.test(id || '');
+    const { entrance, pietro_down, tomek_back, heard, ...flags } = sc.flags || {}, { entrance: e, played, ...own } = E, task = data.tasks?.task;
+    s = { ...s, version: 7, data: { ...data, events: { ...data.events, flags: own }, tasks: { task: task && !gone(task.id) ? task : null }, scenes: {
+      flags: inside ? { ...flags, entrance: true, front: false, packed: true } : flags,
+      done: [...(sc.done || []).filter((id) => !gone(id)), ...(inside ? ['arrive', 'enter_hall', 'window_plan', 'hall_talk', 'tape', 'split'] : [])],
+      current: gone(sc.current) ? null : sc.current ?? null } } };
   }
   return s.version === VERSION ? s : null;
 }

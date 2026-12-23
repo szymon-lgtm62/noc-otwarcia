@@ -23,6 +23,7 @@ import { ROAD, at as onRoad } from './streetmaker.js';
 import { PEOPLE } from './content/people.js';
 import { SCENES } from './content/scenes.js';
 import { createCrew } from './crew.js';
+import { createHall } from './hall.js';
 import { createMonitor } from './monitor.js';
 import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
@@ -64,39 +65,40 @@ const hud = createHud({
   onResume: () => resume(), onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, onReply: (set) => Object.assign(scenes.flags, set) });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, beside: (id) => !office.on && !street.on && crew.beside(id), onReply: (set) => Object.assign(scenes.flags, set) });
 let sights = null;
 const events = createEvents({
   level, player, audio, radio,
-  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k, v) => { scenes.flags[k] = v; }, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
+  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k) => scenes.flags[k], atWork: () => !!scenes.flags.entrance, checkpoint: () => autosave(), sightsDone: () => sights.allDone, ending: () => ending() },
 });
-sights = createSights({ level, camera, events, audio, hud });
+sights = createSights({ level, camera, atWork: () => !!scenes.flags.entrance, audio, hud });
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
 const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };
 const street = createStreet({ camera, renderer, audio, player, warm, flags: () => scenes.flags, talk: () => radio.current, busy: () => scenes.busy || radio.busy, dark: (v) => { curtain.want = v; }, checkpoint: () => autosave() }); // …and its second place (street.js)
 const objectives = createObjectives({ camera, level, player, audio, hud, sights, events, flags: () => scenes.flags, street });
-const crew = createCrew({ scene, level, player, audio, flags: () => scenes.flags });
+const crew = createCrew({ scene, level, player, audio, flags: () => scenes.flags, talk: () => radio.current });
+const hall = createHall({ scene, level, player, audio, crew, flags: () => scenes.flags }); // the beginning of Act I (hall.js)
 const office = createOffice({ camera, renderer, audio, warm }); // the prologue: a place of its own (office.js)
 Object.assign(office.labels, PL.office.touch);
 const freeHands = () => { input.reset(); try { document.exitPointerLock?.(); } catch {} }; // in front of a screen: the mouse is free for the buttons
 const computer = createComputer({ office, audio, flags: () => scenes.flags, onSit: freeHands });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, hall, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands });
-sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; radio.say('firstLook'); autosave(); };
+sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, hall, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, toHall, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
 const fresh = { ...hotel, office: {}, scenes: { ...hotel.scenes, current: 'office_fire' } }; // a new tape, or one with nothing usable on it: the prologue
 const skipped = { ...hotel, scenes: { ...hotel.scenes, flags: { ...hotel.scenes.flags, entry: 'A', hurt: 'magda' } } }; // without the prologue: Ewa, Magda and Tomek have come over the gate
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
-// Every module saves and loads its own state; main.js only puts the pieces together (save version 6; a module
+// Every module saves and loads its own state; main.js only puts the pieces together (save version 7; a module
 // missing from an older cassette, like tasks or crew, starts as new)
 function snapshot() {
-  return { player: street.on ? hotel.player : player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), monitor: monitor.save(), haunt: haunt.save(), office: office.save(), street: street.save() };
+  return { player: street.on ? hotel.player : player.save(), clock: night.time, sights: sights.save(), events: events.save(), radio: radio.save(), scenes: scenes.save(), tasks: objectives.save(), crew: crew.save(), hall: hall.save(), monitor: monitor.save(), haunt: haunt.save(), office: office.save(), street: street.save() };
 }
 function restore(d) {
   scenes.load(d.scenes); // first: the doors follow its flags, and events may set one while loading
@@ -111,6 +113,7 @@ function restore(d) {
   events.load(d.events);
   objectives.load(d.tasks);
   crew.load(d.crew);
+  hall.load(d.hall);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
   office.load(d.office); // last: it takes the camera over. Not on the cassette (all from before v0.11) = in the hotel
@@ -140,6 +143,21 @@ function toHotel() {
   safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
   if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
   log('street', 'koniec prologu: hotel');
+  autosave();
+  showHint();
+}
+// Debug and tests: into the entrance hall at one of its moments (docs/AKT-1.md ch. 1–4), with what has been decided by then. team = three people, cellar = who goes down
+function toHall(id, team, { cellar, door_try = false, fake_signs = true } = {}) {
+  const flags = { ...skipped.scenes.flags }, n = ['entrance', 'bag', 'split', 'cameras'].indexOf(id), done = [], all = team || ['ewa', 'magda', 'tomek'];
+  for (const p in PEOPLE) flags[`with_${p}`] = all.includes(p) || undefined;
+  if (n > 0) { Object.assign(flags, { front: false, door_try, door_done: true }); done.push('arrive', 'enter_hall', door_try ? 'door_try' : 'door_leave', 'window_plan', 'hall_talk'); }
+  if (n > 1) { Object.assign(flags, { tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
+  if (n > 2) { Object.assign(flags, { cellar: cellar || all[1], entrance: true, packed: true }); done.push('split'); }
+  const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, { x: 31.5, z: 35, yaw: 0 }, { x: 37, z: 31.5, yaw: -2.4 }][n];
+  clearClock();
+  safeRestore({ ...hotel, player: at ? { ...hotel.player, ...at } : hotel.player, hall: [null, { form: 'desk', eyes: 'bag' }, { form: 'split', eyes: 'around' }, null][n], scenes: { flags, done, current: null } });
+  if (n === 1) objectives.set('bag', 'bag');
+  if (n > 2) for (const [role, spot] of [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
   autosave();
   showHint();
 }
@@ -327,9 +345,11 @@ function update(dt, inp) {
     return;
   }
   if (monitor.sitting) inp = STILL;
+  else if (hall.holding) inp = { ...inp, moveX: 0, moveY: 0 };
+  hall.update(dt);
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
-  level.update(dt, scenes.flags, (door) => (door.id === 'front' && !door.open ? audio.slam(door) : audio.doorCreak(door)), haunt.gatesWatched);
+  level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && audio.doorCreak(door), haunt.gatesWatched);
   const kids = level.doors.room101, at = player.state;
   if (kids?.open && kids.want !== true && at.f === kids.f && Math.hypot(at.x - kids.x, at.z - kids.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();

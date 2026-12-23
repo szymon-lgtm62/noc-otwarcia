@@ -5,6 +5,7 @@ import { buildProps, box, plane } from './props.js';
 import { buildDress, roomDoor, kidsDoor, gateTrim, gateKnob } from './dress.js';
 import { createBaker, withBaked } from './light.js';
 import { createMap } from './map.js';
+import { hallWindow } from './hallwindow.js';
 import { T } from './tuning.js';
 import { FLOORS, GROUND, WALL_H, DOOR_H, WALLS, WINDOWS, DOORS, VOID, RUNS } from './legend.js';
 
@@ -204,22 +205,24 @@ export function loadLevel(texts, scene) {
     gates: door('gates', 'G', { mat: gateMat, cell: 'gate', back: 'gateIn', height: WALL_H - 0.04, into: 1, hinge: 0.9, swing: 1.68, speed: T.doors.gates, creep: T.doors.gatesSlow, blocks: [g0.x - 1, g1.x + 1].map((x) => ({ f: g0.f, x, z: g0.z + 2 })) }),
     balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
     wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed }),
-    front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open from the start; nobody walks out (the street comes with the prologue)
+    front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open until you are inside; then it slams (scene enter_hall) and stays shut till the end of the game. Nobody walks out
     // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
     ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
   };
   const gateLook = dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
   const night = nightOutside(doors.front);
   groups[GROUND].add(night);
+  const pane = hallWindow(map, F, floorMat, bake, groups[GROUND]);
   const gates = doors.gates;
   Object.assign(map, {
-    doors, groups, screens, terminal: F.terminal, floorMaps: atlas.floor.maps,
+    doors, groups, screens, pane, cells: F, floorMat, terminal: F.terminal, floorMaps: atlas.floor.maps,
     bell: props.bell,
     ballroomDoor: { f: GROUND, x: gates.x, y: 1.6, z: gates.z }, // where the ballroom is heard from
   });
   // Doors follow the flags; moved(door) = one has just started to open or close; snap = at once (loading a cassette).
   // The details of the gates follow the flag gates_look, but never while the player is watching them.
   map.update = (dt, flags, moved, watching) => {
+    pane.update(dt, flags.window_boarded);
     gateLook.update(dt, flags.gates_look, watching);
     for (const d of Object.values(doors)) {
       const want = flags[d.id] ?? d.start;
@@ -228,7 +231,7 @@ export function loadLevel(texts, scene) {
     }
     night.visible = doors.front.angle > 0;
   };
-  map.load = (flags, look) => { for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
+  map.load = (flags, look) => { pane.update(0, flags.window_boarded); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
   map.bake = bake;
   // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after
   map.pose = (id, angle) => { doors[id].angle = angle; doors[id].turn(angle); gateLook.show(); };

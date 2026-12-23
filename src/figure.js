@@ -146,22 +146,27 @@ export function makeFigure(id, material) {
   return {
     id, mesh, bones: b, height: PEOPLE[id].height, stride: M.stride * k,
     // walked = metres, gait = 0 standing … 1 walking … 1.6 running, yaw / pitch of the head, talk = how open the mouth is (0–1), torch = lit and in the hand,
-    // wave / climb / work / give (0–1), t = time (breathing)
-    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, wave = 0, climb = 0, work = 0, give = 0, t = 0 } = {}) {
+    // wave / climb / work / give (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms,
+    // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down)
+    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, t = 0 } = {}) {
       const w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait), legR = Math.sin(w) * a, breath = Math.sin(t * 1.7 + k * 9) * 0.012;
       b.legR.rotation.x = legR; b.legL.rotation.x = -legR; b.shinR.rotation.x = -(0.06 + Math.max(0, Math.cos(w)) * 1.5 * a); b.shinL.rotation.x = -(0.06 + Math.max(0, -Math.cos(w)) * 1.5 * a);
       b.hips.position.y = BONES.hips[2] - (1 - Math.cos(a * 0.9)) * 0.42 + Math.abs(Math.cos(w)) * 0.03 * Math.min(1, gait); b.hips.rotation.set(0, Math.sin(w) * 0.07 * gait, 0);
       b.torso.rotation.set(-M.stoop - 0.04 * gait + breath - 0.14 * work, -Math.sin(w) * 0.13 * gait, 0);
-      b.head.rotation.set(clamp(pitch, -0.7, 0.5) + M.stoop * 0.75 + talk * 0.05, clamp(yaw, -1.25, 1.25), 0, 'YXZ');
+      b.head.rotation.set(clamp(pitch, -0.7, 0.75) + M.stoop * 0.75 + talk * 0.05, clamp(yaw, -1.25, 1.25), 0, 'YXZ');
       b.mouth.scale.set(1 - talk * 0.12, 0.15 + talk * 1.1, 1);
       const sw = Math.sin(w) * 0.42 * gait;
       if (M.arms === 'pockets') { arm('L', -0.3 - sw * 0.12, 0.14, 0.95, 0.5); arm('R', -0.3 + sw * 0.12, 0.14, 0.95, 0.5); } else { arm('L', sw, 0.07, 0.18 + 0.12 * gait); arm('R', -sw, 0.07, 0.18 + 0.12 * gait); }
       if (M.arms === 'strap') arm('R', 0.55, 0.16, 2.0, 0.55);
-      if (torch) arm('R', 0.05 - sw * 0.2, 0.1, 1.02, 0.1);
+      b.legL.rotation.z = -0.3 * push; b.legR.rotation.z = 0.1 * push;
+      if (torch) arm('R', 0.05 - sw * 0.2 + clamp(aim + 0.5, -0.3, 1.5), 0.1, 1.02, 0.1);
+      if (reach) arm('R', reach[0] + M.stoop, reach[1], 0.12);
+      if (push) { b.torso.rotation.x -= 0.2 * push; b.torso.rotation.z = -0.36 * push; b.head.rotation.z = 0.3 * push; b.hips.position.y -= 0.05 * push; arm('R', 0.55 * push, -0.05, 1.9 * push + 0.2, 0.3); arm('L', 0.95 * push, -0.1, 0.9 * push + 0.2, 0.2); }
       if (give) arm('L', mix(0, 1.1, give), 0.05, mix(0.2, 0.5, give));
       if (work) { const j = Math.sin(t * 5) * 0.08; arm('L', 0.75 + j, -0.12, 0.9, 0.2); arm('R', 0.75 - j, -0.12, 0.9, 0.2); }
       if (climb) { arm('L', 2.3 + Math.sin(t * 3) * 0.3, 0.1, 0.7); arm('R', 2.3 - Math.sin(t * 3) * 0.3, 0.1, 0.7); b.legR.rotation.x = 0.7 + Math.sin(t * 3) * 0.5; b.legL.rotation.x = 0.7 - Math.sin(t * 3) * 0.5; b.shinL.rotation.x = b.shinR.rotation.x = -1; }
       if (wave > 0) arm('L', 0, 2.6 + 0.45 * Math.sin(wave * 4.6), 0.1);
+      if (wave > 0 && both) { arm('R', 0, 2.6 - 0.45 * Math.sin(wave * 4.6), 0.1); b.hips.rotation.z = Math.sin(wave * 4.6) * 0.09; b.head.rotation.z = -Math.sin(wave * 4.6) * 0.16; } else b.hips.rotation.z = 0; // like at a wedding
       b.torch.scale.setScalar(torch ? 1 : 0.0001);
     },
     mouthAt(out = V()) { return b.mouth.getWorldPosition(out); },
@@ -177,4 +182,4 @@ export function beamGeometry(L, k0 = 0.03) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
-export const beamMaterial = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); // no fog: it would add its own colour to added light and turn the beams into solid wedges
+export const beamMaterial = () => Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), { onBeforeCompile: (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tvColor.rgb *= smoothstep(1.2, 3.5, -mvPosition.z);'); } }); // fades out close to your eyes: a beam that passes by must not lie across the whole picture; no fog: it would add its own colour to added light and turn the beams into solid wedges

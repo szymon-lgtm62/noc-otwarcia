@@ -7,17 +7,12 @@ import { night } from './clock.js';
 
 // The sights of Act I, "go up to it and look": a sight counts when you stand close, nothing hides it and it stays in the
 // middle of the view for about a second. They come one by one as tasks (objectives.js); only the current one counts.
-export function createSights({ level, camera, events, audio, hud }) {
+export function createSights({ level, camera, atWork, audio, hud }) {
   const S = T.sights;
   // the middle of all tiles with these letters, at a height above their floor
   const mid = (letters, y) => { const t = [...letters].flatMap(level.find), n = t.length; return n ? { f: t[0].f, x: t.reduce((a, b) => a + b.x, 0) / n + 0.5, y: FLOORS[t[0].f].y + y, z: t.reduce((a, b) => a + b.z, 0) / n + 0.5 } : null; };
-  const door = mid('W', 1.2);
   const LIST = [ // near = how close to stand (metres)
-    { id: 'door', at: door && { ...door, z: door.z - 0.6 }, near: 3.5, when: () => events.flags.entrance === 'done' }, // its inner side
-    { id: 'reception', at: level.bell, near: 3 },
-    { id: 'clock', at: mid('g', 1.6), near: 3 },
-    { id: 'bar', at: mid('b', 1.1), near: 4 },
-    { id: 'base', at: SPOTS.base, near: 3 },      // then the scenes of the monitor go on (content/scenes.js)
+    { id: 'base', at: SPOTS.base, near: 3, when: () => atWork() }, // after the work has been divided; then the scenes of the monitor go on (content/scenes.js)
     { id: 'ballroom', at: mid('mMC', 1.3), near: 6, when: () => level.doors.gates.open }, // the middle of the dolls
   ].filter((s) => s.at);
   const done = {}; // id → time of the night when it was seen (the order of LIST is the order of the tasks)

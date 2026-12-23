@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
+import { shine } from './signs.js';
 import { CAMS, CLIPS } from './content/cameras.js';
 import { FLOORS, GROUND } from './legend.js';
 import { night } from './clock.js';
@@ -163,7 +164,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
       if (back) rewound(cam);
-      crew.lit(c.color ? 0 : M.people);
+      crew.lit(c.color ? 0 : M.people); shine(M.sign);
       eye.position.set(...c.at); eye.lookAt(...c.to); eye.fov = c.fov; eye.updateProjectionMatrix();
       Object.assign(L, M.lamp, { intensity: c.lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...c.to); // brightness only: switching the light off would rebuild every shader
       ambient.intensity = T.ambient.intensity * c.dark;
@@ -173,7 +174,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       shots[i]++;
     } finally {
       if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); crew.pose(); dolls.pose(); }
-      crew.lit(0);
+      crew.lit(0); shine();
       Object.assign(L, { intensity, distance, angle, penumbra, decay }); L.position.copy(P); L.target.position.copy(aim);
       ambient.intensity = light;
       if (fog) fog.density = density;

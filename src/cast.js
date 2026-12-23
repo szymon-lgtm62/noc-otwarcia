@@ -3,7 +3,8 @@ import { PEOPLE } from './content/people.js';
 
 // Who is who in the hotel (docs/PROLOG-BIURO.md, "Role w hotelu"). Scenes and radio messages speak of roles (baza, piwnica, pietro); which
 // person that is depends on whom the player called in the prologue: flags with_ewa, with_magda, with_tomek, with_zbyszek (three of them).
-// Without three (the prologue skipped, an older cassette) it is Ewa, Magda and Tomek.
+// Without three (the prologue skipped, an older cassette) it is Ewa, Magda and Tomek. From the scene "split" on the flag cellar says who is down in the
+// cellar and the other two share the rest (docs/AKT-1.md ch. 4); before it, and on older cassettes, everybody has their usual place.
 //   who speaks: a role = whoever has it; a person = something only they would say: when they are not there, the line is left out
 //   a text: one string for everybody, or { tomek: '…', zbyszek: '…' }, each in their own words
 export const TEAM = 3;
@@ -11,8 +12,12 @@ const OWNERS = Object.keys(PEOPLE).filter((id) => PEOPLE[id].role);
 export const ROLES = OWNERS.map((id) => PEOPLE[id].role);
 
 export const team = (flags) => Object.keys(PEOPLE).filter((id) => flags[`with_${id}`]);
+// Who shares the work when somebody has gone down to the cellar: the base first, in this order; the other one gets floor 1
+const BASE_FIRST = ['ewa', 'zbyszek', 'magda', 'tomek'];
 export function cast(flags) { // role → person
   const t = team(flags), full = t.length === TEAM, spare = t.find((id) => !PEOPLE[id].role);
+  const all = full ? t : OWNERS;
+  if (all.includes(flags.cellar)) { const [baza, pietro] = BASE_FIRST.filter((id) => all.includes(id) && id !== flags.cellar); return { baza, piwnica: flags.cellar, pietro }; } // the player has divided the work (scene split)
   return Object.fromEntries(OWNERS.map((id) => [PEOPLE[id].role, !full || t.includes(id) ? id : spare]));
 }
 // One line for this crew: { who, text, id } or null when nobody here would say it. id = the name of its recording: another one when

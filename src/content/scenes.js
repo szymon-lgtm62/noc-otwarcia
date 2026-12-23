@@ -1,13 +1,12 @@
 import { FLOORS, GROUND } from '../legend.js';
 
 // Scenes as data (full format: docs/ETAP-SCENY.md). Texts live in pl.js under PL.scenes.<scene id>.<key>.
-// Demo in Hotel X (v0.8): one choice while walking, one ✋ scene at the reception desk, Tomek on the stairs and in the bar.
 //
 // CHEAT SHEET (one step = one line in "steps", done in order):
 //   { say: 'pietro', line: 'q' }            a line: who speaks: a role (baza, pietro, piwnica = whoever has it tonight), a person (tomek = only he
 //                                           would say it: when he is not there the line is left out), ty; in the office: nowak, boss, wife, radio, ewa…
 //                                           and the text key in pl.js; add radio: true for 📻 (over the radio:
-//                                           the walkie-talkie signals, the player picks it up and listens);
+//                                           the walkie-talkie signals, the player picks it up and listens; whoever stands beside you says it without one);
 //                                           important: true = the radio speaks by itself, no picking up
 //   { wait: 2 }                             a pause in seconds
 //   { sound: 'knock', at: 'G' }             a sound (music, scratch, bell, knock) from a spot below, or at: 'player'
@@ -23,8 +22,16 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
 //   { wave: 'pietro', at: 'k3_cam', seconds: 12 }   turns to a spot and waves
 //   { clip: 'kids_door' }                   puts a recording on the tape of the monitor, from this moment (CLIPS in cameras.js)
+//   { gathered: 5 }                         waits until the crew stands where the last stage sent it, at most 5 seconds (the entrance hall)
 //   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
 //   { set: { flag: value } }                set a flag
+//   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before; 'same' = that one again
+//   { choose: [ { who: 'ewa', set: … }, … ] }   an answer that is a person: her name, only when she is here
+//   repeat: true (on the scene itself)       = it may be started again and again (the front door)
+//   { walk: …, pace: 1.5 }                  faster than usual (m/s);  { wave: …, both: true } with both arms
+// In the entrance hall at the beginning (hall.js):
+//   { stage: { crew: 'desk', eyes: 'bag' } } where they stand (PLACES in hall.js) and what their torches rest on (a spot, or 'around')
+//   { act: 'slam' }                         slam, tug, ram, shove, take_tape, play, stop, take_can, put_back, go_paint, divide, dismiss (ACTS in hall.js)
 // Only in the office of the prologue (office.js); there "look" and ✋ know these spots: door, boss, radio, phone, monitor, window, note
 //   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', cig: true | false, page,
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
@@ -56,15 +63,6 @@ import { FLOORS, GROUND } from '../legend.js';
 //   replies: [ … ]             2–3 answers under "🎙 Odpowiedz": text = key in PL.radio.<id>, set = flags (same flags
 //                              as scenes), then = what the other side says back, like lines
 export const RADIO = {
-  afterEntrance: {
-    lines: [['baza', 'inside'], ['piwnica', 'cables'], ['pietro', 'hello']],
-    important: true, // right after the first scares in the doorway
-    replies: [
-      { text: 'come_down', set: { pietro_down: true }, then: [['pietro', 'later']] },
-      { text: 'stay', set: { pietro_down: false }, then: [['pietro', 'ok']] },
-    ],
-  },
-  firstLook: { lines: [['baza', 'first']] },
   ballroomEnter: { lines: [['pietro', 'clapping']] },
   bell: {
     lines: [['piwnica', 'bell']],
@@ -91,13 +89,26 @@ export const RADIO = {
 export const SPOTS = {
   G: { x: 31.5, z: 20.5, y: 1.6 },       // the ballroom gates, seen from the hall
   bell: { x: 38.5, z: 35.5, y: 1.0 },    // reception desk: the bell and the guestbook
-  bar: { x: 53.5, z: 26.5, y: 1.1 },     // in front of the bar counter in the dining room
+  door: { x: 31.5, z: 41, y: 1.15 },     // the front door, from inside
+  window: { x: 25, z: 36.95, y: 1.9 },   // the window of the hall beside it
+  bag: { x: 38.5, z: 36.4, y: 1.07 },   // the bag on the counter of the reception
+  sign: { x: 22.1, z: 34.95, y: 1.7 },    // where the sign is painted: the west wall (exactly: T.hall.sign)
+  gather: { x: 31.5, z: 32.5 },          // the middle of the hall, where the work is divided
+  lamp: { x: 31.5, z: 27.5, y: 6 },      // what the torches rest on: the chandelier…
+  gold: { x: 28.2, z: 24, y: 2.6 },      // …the gilded railings of the stairs…
+  stairs: { x: 36, z: 28, y: 1.2 },
+  carpet: { x: 31.5, z: 26, y: 0 },
+  high: { x: 31.5, z: 36.9, y: 8 },      // …the high windows over the door
+  gallery: { x: 38.5, z: 32.5, f: 2 },   // where K1 hangs
+  k2_place: { x: 33.5, z: 30.5 },        // where K2 stands, in front of the gates
+  boiler: { x: 10.5, z: 38.5, f: 0 },    // the cellar, beside the stove
+  base_in: { x: 43.5, z: 36.5 },         // the base, just inside the door
   base: { x: 45, z: 40.2, y: 1.1 },      // the desk with the monitor in the room behind the reception
   monitor: { x: 45.2, z: 40.1, y: 1.2 }, // the big screen on that desk…
   computer: { x: 46.85, z: 40.1, y: 1.1 }, // …and the small one, the computer
   k3: { x: 7.5, z: 33.5, f: 2 },         // floor 1, the corridor in front of camera 3…
   k3_cam: { x: 1.35, z: 33, f: 2 },      // …and the camera itself
-  upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: Tomek with his microphones
+  upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: the microphones
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
@@ -340,54 +351,125 @@ export const SCENES = [
   },
   { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', torches: true, light: true } }] }, // from here on you walk to the front door yourself
   // ---------- the hotel ----------
+  // Act I, the beginning (docs/AKT-1.md ch. 1–4; how to change its dialogues: docs/STATUS.md). The door slams → the window → the talk about the hall →
+  // the bag on the counter: tape recorder and spray → who goes to the cellar. Each part waits for the player to come; the talks do not stop anybody.
+  // hall.js: stage crew = where they stand, eyes = what their torches rest on ('around' = here and there); act = what happens
+  { id: 'arrive', place: 'Hol', trigger: { flag: { entrance: undefined } }, steps: [{ stage: { crew: 'in', eyes: 'around' }, task: 'enter', at: 'gather' }] },
   {
-    id: 'hear', place: 'Hol', trigger: { flag: { entrance: true, gates: undefined, k2: undefined }, near: 'G', distance: 12 }, // (k2: Ewa still plans to put a camera there) from behind the shut gates: heard on the way to the clock, never once they have opened
+    id: 'enter_hall', place: 'Hol', trigger: { after: 'arrive', enter: 'Hol' },
     steps: [
-      { sound: 'music', at: 'G' },
-      { wait: 2 },
-      { say: 'pietro', line: 'q', radio: true, important: true }, // the music plays right now: no time to pick up
-      { choose: [
-        { text: 'yes', set: { heard: true }, next: 'hear_yes' },
-        { text: 'no', set: { heard: false }, next: 'hear_no' },
-      ], radio: true },
+      { stage: { crew: 'in', eyes: 'around' }, done: 'enter', wait: 0.7 },
+      { set: { front: false }, act: 'slam', wait: 1.1 }, // one bang, an echo, then silence
+      { look: 'door', seconds: 1.4, wait: 0.7 },
+      { stage: { crew: 'slam', eyes: 'door' }, wait: 0.5 },
+      { gathered: 4 },
+      { say: ['zbyszek', 'magda'], line: 'draught' },
+      { say: ['ewa', 'tomek'], line: 'wind' },
+      { choose: [{ text: 'check', set: { door_try: true }, next: 'door_try' }, { text: 'leave', set: { door_try: false }, next: 'door_leave' }] },
     ],
   },
   {
-    id: 'hear_yes', place: 'Hol',
+    id: 'door_try', place: 'Wiatrołap', sets: { door_done: true },
     steps: [
-      { say: 'baza', line: 'record', radio: true },
-      { sound: 'knock', at: 'G' },
+      { stage: { crew: 'door', eyes: 'door' }, task: 'door', at: 'door' },
+      { hand: 'door', label: 'hand' },
+      { done: 'door', act: 'tug', wait: 1.5 },
+      { act: 'ram', wait: 5 }, // two shoulders, two blows
+      { say: ['tomek', 'zbyszek'], line: 'stuck' },
+      { stage: { crew: 'window', eyes: 'window' }, task: 'window', at: 'window' },
+    ],
+  },
+  { id: 'door_leave', place: 'Hol', sets: { door_done: true }, steps: [{ stage: { crew: 'window', eyes: 'window' }, task: 'window', at: 'window' }] },
+  // the door stays as it is till the end of the game; whoever comes back may pull at it again and again
+  { id: 'door_tug', place: 'Wiatrołap', trigger: { hand: 'door', label: 'hand', flag: { front: false } }, repeat: true, steps: [{ act: 'tug', wait: 1.3 }, { if: { door_try: false, door_known: undefined }, set: { door_known: true }, act: 'shove', wait: 1.2 }] },
+  {
+    id: 'window_plan', place: 'Hol', trigger: { flag: { door_done: true }, enter: 'Hol', near: 'window', distance: 5.5 },
+    steps: [
+      { stage: { crew: 'window', eyes: 'window' }, done: 'window', wait: 0.5 },
+      { look: 'window', seconds: 1.4, wait: 0.6 },
+      { gathered: 4 },
+      { say: ['magda', 'tomek'], line: 'window' }, // to be remembered: whole now, boarded up in part 3 (flag window_boarded)
+      { wait: 1.2 },
+      { say: ['zbyszek', 'ewa', 'tomek'], line: 'work' },
     ],
   },
   {
-    id: 'hear_no', place: 'Hol',
+    id: 'hall_talk', place: 'Hol', trigger: { after: 'window_plan' },
     steps: [
-      { say: 'pietro', line: 'still', radio: true },
-      { wait: 1.5 },
-      { sound: 'scratch', at: 'player' },
+      { stage: { crew: 'hall', eyes: 'lamp' }, task: 'bag', at: 'bag' },
+      { wait: 1.8 },
+      { gathered: 4 },
+      { say: ['magda', 'zbyszek'], line: 'luxury' },
+      { stage: { eyes: 'gold' }, wait: 0.5 },
+      { say: ['zbyszek', 'tomek'], line: 'gold' },
+      { stage: { eyes: 'G' }, wait: 1.6 }, // the gates: the tape, the soot
+      { say: ['ewa', 'tomek'], line: 'children' },
+      { wait: 1.4 },
+      { say: ['magda', 'tomek', 'zbyszek'], line: 'home' },
+      { stage: { crew: 'desk', eyes: 'bag' } },
     ],
   },
   {
-    id: 'guestbook', place: 'Hol', trigger: { hand: 'bell', label: 'hand' },
+    id: 'tape', place: 'Recepcja', trigger: { after: 'hall_talk', near: 'bag', distance: 4.5 }, sets: { tape_out: true },
+    steps: [
+      { stage: { crew: 'desk', eyes: 'bag' }, done: 'bag', wait: 1 },
+      { gathered: 7 },
+      { act: 'take_tape', wait: 1.7 },
+      { act: 'play', wait: 4.4 }, // no warning. The tune: hallsound.js, song()
+      { say: ['ewa', 'tomek'], line: 'what' },
+      { act: 'stop' },
+      { say: ['zbyszek', 'magda'], line: 'calm' },
+      { act: 'take_can', wait: 1.2 },
+      { say: 'same', line: 'spray' },
+      { say: ['tomek', 'ewa'], line: 'no' },
+      { choose: [{ text: 'paint', set: { fake_signs: true }, next: 'spray_paint' }, { text: 'leave', set: { fake_signs: false }, next: 'spray_no' }] },
+    ],
+  },
+  {
+    id: 'spray_paint', place: 'Hol', sets: { spray_done: true },
+    steps: [
+      { stage: { crew: 'wall', eyes: 'sign' }, task: 'sign', at: 'sign' },
+      { act: 'go_paint', until: { sign_hall: true } }, // one sign, in the picture of K1
+      { done: 'sign', wait: 1.4 },
+      { stage: { crew: 'split', eyes: 'around' }, task: 'gather', at: 'gather' },
+    ],
+  },
+  { id: 'spray_no', place: 'Recepcja', sets: { spray_done: true }, steps: [{ stage: { crew: 'desk', eyes: 'bag' }, act: 'put_back', wait: 1.3 }, { stage: { crew: 'split', eyes: 'around' }, task: 'gather', at: 'gather' }] },
+  {
+    id: 'split', place: 'Hol', trigger: { flag: { spray_done: true, entrance: undefined }, near: 'gather', distance: 5 },
+    steps: [
+      { stage: { crew: 'split', eyes: 'around' }, task: 'cellar', at: 'gather', wait: 0.6 },
+      { gathered: 4 },
+      { choose: ['ewa', 'magda', 'tomek', 'zbyszek'].map((who) => ({ who, set: { cellar: who }, then: [{ act: 'divide' }, { say: who, line: who }] })) }, // from here on the roles follow from it (cast.js)
+      { done: 'cellar' },
+      { walk: 'piwnica', to: 'k2_place' }, // the camera in front of the gates first, then the cellar
+      { wait: 0.8 },
+      { walk: 'pietro', to: 'k3', pace: 1.4 },
+      { wait: 0.6 },
+      { set: { entrance: true }, act: 'dismiss' }, // the base: the bag, then the first camera. entrance: everybody is at work, the night goes on by itself
+    ],
+  },
+  {
+    id: 'guestbook', place: 'Hol', trigger: { hand: 'bell', label: 'hand', flag: { entrance: true } },
     steps: [
       { look: 'bell', seconds: 1.2 },
       { say: 'ty', line: 'last' },
       { wait: 1 },
       { say: 'ty', line: 'below' },
-      { if: { heard: false }, say: 'pietro', line: 'again', radio: true },
     ],
     sets: { read_book: true },
   },
-  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.12 ----------
-  // The way: look at the room → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
+  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: scene split ----------
+  // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
   // reception → back in the base the gates open → rewind K2 → the ballroom.
-  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } }, // setup: from now on the demo with Tomek does not begin and take the task away
+  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } },
   {
     id: 'computer_on', place: 'Baza', trigger: { hand: 'computer', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
     steps: [
       { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
       { task: 'program', at: 'computer' },
-      { walk: 'pietro', to: 'k3' },
+      { walk: 'pietro', to: 'k3', pace: 1.4 },
+      { walk: 'piwnica', to: 'boiler' }, // out of the picture of K4
       { wait: 2 },
     ],
   },
@@ -399,8 +481,10 @@ export const SCENES = [
       { until: { sitting: true } },
       { done: 'monitor' },
       { task: 'watch', at: 'monitor' },
-      { wait: 2 },
+      { until: { packed: true } }, // the bag has reached this room
+      { walk: 'baza', to: 'gallery', wait: true, pace: 2 },
       { say: 'baza', line: 'k1', radio: true, important: true },
+      { walk: 'baza', to: 'base_in', pace: 1.7 }, // comes back and stands behind you
       { set: { k1: 'live' } },
       { wait: 2.5 },
       { say: 'piwnica', line: 'k2', radio: true, important: true },
@@ -411,13 +495,14 @@ export const SCENES = [
       { walk: 'pietro', to: 'k3', wait: true },
       { wait: 1.5 },
       { say: 'pietro', line: 'k3', radio: true, important: true },
-      { wave: 'pietro', at: 'k3_cam', seconds: 14 },
+      { wave: 'pietro', at: 'k3_cam', seconds: 9 },
       { set: { k3: 'live' } },
       { say: 'pietro', line: 'visible', radio: true, important: true },
       { choose: [
         { text: 'see', then: [{ say: 'pietro', line: 'good', radio: true, important: true }] },
-        { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 12 }, { say: 'pietro', line: 'waving', radio: true, important: true }] },
+        { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 13, both: true }, { say: 'pietro', line: 'waving', radio: true, important: true }] },
       ], radio: true },
+      { if: { fake_signs: true }, say: 'baza', line: 'sign', radio: true, important: true }, // looks at K1
       { say: 'baza', line: 'watch', radio: true, important: true },
     ],
     sets: { cams_done: true },
@@ -480,54 +565,4 @@ export const SCENES = [
   { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
   // ---------- the ballroom, until its own scenes (v0.14) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
-  // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down; until the computer is on: setup) ----------
-  { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true, setup: undefined }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view
-  {
-    id: 'demo_meet', place: 'Hol', trigger: { after: 'demo_upstairs', flag: { pietro_down: true, setup: undefined }, enter: 'Hol', delay: 8 }, // he needs a moment
-    steps: [
-      { walk: 'pietro', to: 'bell' },
-      { say: 'pietro', line: 'down', radio: true },
-      { task: 'demo_reception', at: 'bell' },
-    ],
-  },
-  {
-    id: 'demo_bar', place: 'Hol', trigger: { after: 'demo_meet', flag: { setup: undefined }, near: 'bell', distance: 3.5 },
-    steps: [
-      { done: 'demo_reception' },
-      { say: 'pietro', line: 'power' },
-      { walk: 'pietro', to: 'bar', wait: true }, // his steps and his light go away into the dining room
-      { wait: 3 },
-      { say: 'pietro', line: 'glasses', radio: true },
-      { choose: [
-        { text: 'back', set: { tomek_back: true }, then: [ // he comes back by himself
-          { say: 'pietro', line: 'coming', radio: true },
-          { task: 'demo_wait', at: 'bell' },
-          { walk: 'pietro', to: 'bell', wait: true },
-          { done: 'demo_wait' },
-          { say: 'pietro', line: 'here' },
-        ] },
-        { text: 'wait', set: { tomek_back: false }, then: [ // the player goes to him, the knocking leads the way
-          { say: 'pietro', line: 'knocking', radio: true },
-          { task: 'demo_bar', at: 'bar', sound: 'knock' },
-        ] },
-      ], radio: true },
-    ],
-  },
-  {
-    id: 'demo_follow', place: 'Jadalnia z barem', trigger: { after: 'demo_bar', flag: { tomek_back: false, setup: undefined }, near: 'bar', distance: 3 },
-    steps: [
-      { done: 'demo_bar' },
-      { say: 'pietro', line: 'see' },
-      { follow: 'pietro' },
-      { task: 'demo_back', at: 'bell' },
-    ],
-  },
-  {
-    id: 'demo_end', place: 'Hol', trigger: { after: 'demo_follow', flag: { setup: undefined }, near: 'bell', distance: 3.5 },
-    steps: [
-      { done: 'demo_back' },
-      { say: 'pietro', line: 'stay' },
-      { walk: 'pietro', to: 'bell' }, // stops following, goes to the desk
-    ],
-  },
 ];
