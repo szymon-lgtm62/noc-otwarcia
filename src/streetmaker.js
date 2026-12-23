@@ -106,8 +106,8 @@ function ground(C, r) {
 }
 // a heap of snow across the road: nobody has cleared any further
 function heap(C, x, z, w, d, h, r) {
-  const g = skin(new THREE.PlaneGeometry(w, d, 14, 5), C.snow), p = g.attributes.position; g.rotateX(-Math.PI / 2);
-  for (let i = 0; i < p.count; i++) { const a = p.getX(i) / w * 2, b = p.getZ(i) / d * 2, k = Math.max(0, 1 - b * b) ** 0.7 * Math.max(0, 1 - a ** 6); p.setY(i, h * k * (0.8 + 0.35 * lumps(p.getX(i) * 0.9 + x, p.getZ(i) * 0.9 + z)) - 0.05); }
+  const g = skin(new THREE.PlaneGeometry(w, d, 16, 8), C.snow), p = g.attributes.position; g.rotateX(-Math.PI / 2);
+  for (let i = 0; i < p.count; i++) { const a = p.getX(i) / w * 2, b = p.getZ(i) / d * 2, k = Math.max(0, 1 - b * b) ** 0.7 * Math.max(0, 1 - a ** 6); p.setY(i, h * k * (0.85 + 0.2 * lumps(p.getX(i) * 0.6 + x, p.getZ(i) * 0.6 + z)) - 0.05); }
   g.computeVertexNormals(); g.translate(x, 0, z);
   const clods = Array.from({ length: 12 }, () => { const s = 0.18 + r() * 0.32; return box(s * 1.4, s, s, C.snow2, { x: x + (r() - 0.5) * w * 0.85, y: 0.12 + r() * h * 0.5, z: z + (r() - 0.5) * d * 0.75, ry: r() * 3, rz: r() - 0.5 }, 0.85); });
   return [g, ...clods];
@@ -175,7 +175,7 @@ export function makeStreet() {
   left.push(...flats(C, { x: -43, z: 8, ry: Math.PI / 2, cols: 9, style: 'balcony', paint: '#c9a86a', r, lit: { '1,1': 'tv', '4,0': 'lit0', '7,2': 'lit2', '4,3': 'lit1', '2,2': 'lit3' } }), ...flats(C, { x: -43, z: 40, ry: Math.PI / 2, cols: 8, style: 'balcony', paint: '#8fa39a', r, lit: { '1,2': 'lit1', '4,1': 'lit0', '6,3': 'lit2' } }));
   right.push(...flats(C, { x: -14, z: 6, ry: -Math.PI / 2, cols: 9, style: 'stairs', tint: 0.95, r, lit: { '2,1': 'lit2', '6,2': 'lit0', '4,4': 'tv', '7,0': 'lit1' } }), ...flats(C, { x: -14, z: 33, ry: -Math.PI / 2, cols: 6, style: 'stairs', tint: 1.02, r, lit: { '3,1': 'lit3', '4,2': 'lit0' } }));
   const none = Object.fromEntries(Array.from({ length: 35 }, (_, k) => [`${k % 7},${(k / 7) | 0}`, k % 7 === 2 ? 'stairs' : 'dark' + (k * 7 + 3) % 5])); // the only light in this wall is his
-  ahead.push(...flats(C, { x: ROAD.x, z: WATCHER.z + 5.5, ry: Math.PI, cols: 7, style: 'plain', r, skip: '3,1', lit: { ...none, '6,4': 'lit3' } }));
+  ahead.push(...flats(C, { x: ROAD.x, z: WATCHER.z + 5.5, ry: Math.PI, cols: 7, style: 'plain', r, skip: '3,1', lit: none }));
   for (const [x, z, ry, cols, floors] of [[-78, 24, Math.PI / 2, 14, 10], [-52, 92, Math.PI, 12, 8], [-6, -30, 0, 14, 8]]) ahead.push(...flats(C, { x, z, ry, cols, floors, r, far: true, tint: 0.7 })); // more of the same in the fog
   left.push(...hedge(C, -35.6, 1, -35.6, 20, r), ...hedge(C, -35.6, 29, -35.6, 50, r)); right.push(...hedge(C, -21.2, 27, -21.2, 41, r));
   for (const [x, z, h, to] of [[-36.6, 24.2, 7, left], [-35.9, 52.5, 8.5, left], [-20.6, 22, 7.5, right], [-20.8, 43.6, 6.5, right], [-37, 63, 8, ahead], [-20.5, 1, 6.5, right], [-16.5, 66.6, 6, ahead]]) to.push(...tree(C, x, z, h, r));
@@ -187,7 +187,8 @@ export function makeStreet() {
   small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r), ...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r)); // behind the start, and where the road ends
 
   // ---------- the second part: garages, a hedge, gardens with empty huts ----------
-  for (let i = 0; i < 5; i++) { const x = -17.6 + i * 3.3, h = 2.5 + (i % 2) * 0.12; small.push(box(3.3, h, 6, C.concrete, { x, y: h / 2 + 0.2, z: 48 }, 0.75), box(2.5, 2.05, 0.08, C.garage, { x, y: 1.2, z: 51.02 }, ['#9fb0a4', '#a08a78', '#8e98a8', '#9fb0a4', '#a89a80'][i]), box(3.3, 0.26, 6.2, C.snow, { x, y: h + 0.33, z: 48.05 }), box(3.2, 0.12, 0.14, C.roof, { x, y: h + 0.14, z: 51.1 })); }
+  for (let i = 0; i < 3; i++) { const x = -17.6 + i * 3.3, h // three, as on the plan: the burnt hall has to be seen past them
+      = 2.5 + (i % 2) * 0.12; small.push(box(3.3, h, 6, C.concrete, { x, y: h / 2 + 0.2, z: 48 }, 0.75), box(2.5, 2.05, 0.08, C.garage, { x, y: 1.2, z: 51.02 }, ['#9fb0a4', '#a08a78', '#8e98a8', '#9fb0a4', '#a89a80'][i]), box(3.3, 0.26, 6.2, C.snow, { x, y: h + 0.33, z: 48.05 }), box(3.2, 0.12, 0.14, C.roof, { x, y: h + 0.14, z: 51.1 })); }
   small.push(...hedge(C, -1, 53.4, 3.4, 53.4, r), ...tree(C, 0.8, 50, 7, r));
   fence(C, posts, nets, [-15, 67.5], [40, 67.5], 1.5, 0.75);
   for (const [x, z, ry, w, paint] of [[-9, 73, 0.12, 3.4, '#8a9a86'], [3.5, 75, -0.1, 4, '#a08c70'], [16.5, 72.6, 0.06, 3.2, '#8796a0'], [29, 75.5, 0.2, 3.8, '#9a8a80']]) {
@@ -211,7 +212,9 @@ export function makeStreet() {
   const own = [S.map, S.glow, S.mesh, S.halo], mat = (m) => (own.push(m), m), geo = (g) => (own.push(g), g);
   const solid = mat(outdoors(new THREE.MeshLambertMaterial({ map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true })));
   const net = mat(withBaked(new THREE.MeshLambertMaterial({ map: S.mesh, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true })));
-  const air = mat(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false }));
+  const air = mat(new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, // the cones: no hard edge, thinner far away
+    vertexShader: 'attribute vec3 color; varying vec3 vC; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); float k = abs(dot(normalize((normalMatrix * normal).xz), normalize(v.xz))); vC = color * k * k * k * exp(v.z * 0.016) * smoothstep(0.5, 5.0, -v.z); gl_Position = projectionMatrix * v; }',
+    fragmentShader: 'varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0); }' }));
   const mesh = (parts, m = solid) => new THREE.Mesh(geo(m === air ? merge(parts) : bake(merge(parts.map((g) => (g.index ? g.toNonIndexed() : g))), lights)), m);
   const group = new THREE.Group();
   group.add(...[ground(C, r), left, right, ahead, small, posts].map((p) => mesh(p)), mesh(nets, net), mesh(cones, air));

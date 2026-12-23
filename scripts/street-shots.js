@@ -11,7 +11,7 @@ const SHOTS = [
   ['01-start', 0, 0, 2.6, {}],
   ['02-start-talk', 0, 0, 5, { hud: true }],
   ['03-lamp1', 9, 1, 2, { quiet: true }],
-  ['04-choice', 9.5, 0, 4.5, { hud: true, crew: ['magda', 'tomek', 'zbyszek'] }],
+  ['04-choice', 9.2, 0, 4.5, { hud: true, crew: ['magda', 'tomek', 'zbyszek'] }],
   ['05-lamp2', 23, -1, 2, { quiet: true }],
   ['06-lamp3', 36, 1, 2, { quiet: true }],
   ['07-block', 30, 0, 1, { quiet: true, look: [Math.PI + 0.9, 0.2] }],
@@ -21,25 +21,29 @@ const SHOTS = [
   ['11-corner', 57, 0, 1, { quiet: true, look: [-2.35, 0.02] }],
   ['12-after-corner', 64, 0, 1, { quiet: true }],
   ['13-glow', 70, 0, 1, { quiet: true, look: [-E + 0.25, 0.1] }],
-  ['14-hall', 77, 0, 1, { quiet: true, look: [-E + 0.4, 0.08] }],
+  ['14-hall', 77, 0, 1, { quiet: true, look: [-E + 0.6, 0.08] }],
+  ['14a-hall-early', 71, 0, 1, { quiet: true, look: [-E + 0.8, 0.08] }],
+  ['14b-straight', 78, 0, 1, { quiet: true }],
   ['15-front', 88, 0, 1, { quiet: true, look: [-E + 0.4, 0.12] }],
   ['16-front-near', 100, 0, 1, { quiet: true, look: [-E + 0.75, 0.16] }],
   ['17-gate', 116, 0, 1, { quiet: true, look: [-0.35, 0.18] }],
   ['18-candles', 113, 1.2, 1, { quiet: true, look: [-0.9, -0.2] }],
-  ['19-gate-choice', 116, 0, 14, { hud: true, look: [-0.1, 0.05] }],
-  ['20-climb', 116, 0, 14, { look: [0, 0.05], choose: [0, 2.8] }],
-  ['21-after-a', 116, 0, 14, { hud: true, choose: [0, 14] }],
-  ['22-cut', 116, 0, 14, { choose: [1, 5] }],
-  ['23-after-b', 116, 0, 14, { choose: [1, 14] }],
-  ['24-pick', 116, 0, 14, { choose: [2, 4.2], crew: ['magda', 'tomek', 'zbyszek'] }],
-  ['25-after-c', 116, 0, 14, { choose: [2, 14], crew: ['magda', 'tomek', 'zbyszek'] }],
-  ['26-front-full', 120, 0, 1, { quiet: true, from: [31.5, 1.7, 68], to: [31.5, 9, 42], hide: true }],
-  ['27-hall-side', 120, 0, 1, { quiet: true, from: [2, 1.7, 62], to: [18, 5, 20], hide: true }],
+  ['19-gate-choice', 114.2, 0, 14, { hud: true, look: [-0.1, 0.05] }],
+  ['20-climb', 114.2, 0, 14, { look: [0, 0.05], choose: [0, 2.8] }],
+  ['21-after-a', 114.2, 0, 14, { hud: true, choose: [0, 14] }],
+  ['22-cut', 114.2, 0, 14, { choose: [1, 5] }],
+  ['23-after-b', 114.2, 0, 14, { choose: [1, 14] }],
+  ['24-pick', 114.2, 0, 14, { choose: [2, 4.2], crew: ['magda', 'tomek', 'zbyszek'] }],
+  ['25-after-c', 114.2, 0, 14, { choose: [2, 14], crew: ['magda', 'tomek', 'zbyszek'] }],
+  ['26-front-full', 120, 0, 1, { quiet: true, from: [31.5, 1.7, 65], to: [31.5, 9, 42], hide: true }],
+  ['27-hall-side', 120, 0, 1, { quiet: true, from: [-12, 1.7, 61], to: [22, 7, 14], hide: true }],
   ...['ewa', 'magda', 'tomek', 'zbyszek'].flatMap((id) => [[`3${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-near`, 9, 0, 1.5, { quiet: true, near: [id, 1.5] }], [`4${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-5m`, 9, 0, 1.5, { quiet: true, near: [id, 5] }]]),
 ];
 const server = await preview({ preview: { port: 4177 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 mkdirSync(out, { recursive: true });
+const todo = SHOTS.filter(([name]) => !only.length || only.some((x) => name.startsWith(x)));
+await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { // four pages at once
 const page = await browser.newPage({ viewport: { width: +process.env.W || 844, height: +process.env.H || 390 } });
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  console:', m.text().slice(0, 600)));
 page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
@@ -49,8 +53,8 @@ await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');
 await page.click('#menu button:text-is("▶ GRAJ")');
 await page.waitForFunction(() => window.__game.state === 'play');
-for (const [name, road, left, wait, o] of SHOTS) {
-  if (only.length && !only.some((x) => name.startsWith(x))) continue;
+while (todo.length) {
+  const [name, road, left, wait, o] = todo.shift();
   const s = await page.evaluate(async ([road, left, wait, o, ALL]) => {
     const G = window.__game, Q = G.streetParts();
     G.debugPanel(false); G.pause(true);
@@ -61,12 +65,12 @@ for (const [name, road, left, wait, o] of SHOTS) {
     if (o.look) G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f);
     window.__ready ??= Q.ready; Q.ready = o.quiet ? () => false : window.__ready;
     G.tick(2.4 + wait);
-    if (o.look) G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f);
+    if (o.look) { G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); G.tick(0.05); }
     if (o.choose) { G.choose(o.choose[0]); G.tick(o.choose[1]); }
     if (o.near) {
       const c = Q.crewOf().find((c) => c.id === o.near[0]), d = o.near[1];
       for (const other of Q.crewOf()) if (other !== c) other.fig.mesh.visible = false;
-      const a = c.yaw + 0.35; G.view({ from: [c.x - Math.sin(a) * d, d > 3 ? 1.6 : 1.55, c.z - Math.cos(a) * d], to: [c.x, d > 3 ? 1 : 1.35, c.z], fov: d > 3 ? 40 : 50 });
+      c.fig.pose({ walked: 0.3, gait: d > 3 ? 1 : 0, yaw: 0.25, pitch: 0, talk: d > 3 ? 0 : 0.5, t: 1 }); const a = c.yaw + 0.35; G.view({ from: [c.x - Math.sin(a) * d, d > 3 ? 1.6 : 1.55, c.z - Math.cos(a) * d], to: [c.x, d > 3 ? 1 : 1.35, c.z], fov: d > 3 ? 40 : 50 });
     }
     if (o.from) { if (o.hide) for (const c of Q.crewOf()) c.fig.mesh.visible = false; G.view({ from: o.from, to: o.to, fov: 62 }); }
     document.getElementById('hint').hidden = true;
@@ -78,6 +82,7 @@ for (const [name, road, left, wait, o] of SHOTS) {
   await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
   console.log(`${name}: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles, ${s.way?.toFixed(1)} m ${s.scene || ''} ${s.choice || ''}`);
 }
+}));
 await browser.close();
 await new Promise((done) => server.httpServer.close(done));
 process.exit(0);

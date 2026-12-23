@@ -65,7 +65,7 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   cornice(front, 2.6, 11.3, { x: AX - 4.5, z: FRONT }, 1.1); cornice(front, 2.6, 11.3, { x: AX + 4.5, z: FRONT }, 1.1);
   hang(front, win('round', 1.7, 1.7, 'gold'), { x: AX, y: 14.1, z: FRONT });
   const gw = 5.9, gh = 7.5, gy = 4.4;
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) front.push(plane(gw / 3, gh / 4, C['mirror' + ((i * 2 + j) % 3)], { x: AX + (i - 1) * (gw / 3), y: gy + (j + 0.5) * (gh / 4), z: FRONT + 0.05 }));
+  front.push(plane(gw, gh, C.mirror, { x: AX, y: gy + gh / 2, z: FRONT + 0.05 })); // one reflection of the sky across all the panes
   for (let i = 0; i <= 3; i++) front.push(box(i % 3 ? 0.1 : 0.26, gh + 0.2, i % 3 ? 0.14 : 0.3, C.gold, { x: AX + (i - 1.5) * (gw / 3), y: gy + gh / 2, z: FRONT + 0.1 }));
   for (let j = 0; j <= 4; j++) front.push(box(gw + 0.3, j % 4 ? 0.1 : 0.26, j % 4 ? 0.14 : 0.3, C.gold, { x: AX, y: gy + (j * gh) / 4, z: FRONT + 0.1 }));
 
@@ -95,9 +95,9 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
 
   // ---------- the burnt ballroom: black walls broken off at the top, no roof, beams, boarded windows with soot above them ----------
   function ruin(x0, z0, x1, z1, holes) {
-    const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / 1.4), ry = Math.atan2(-(z1 - z0), x1 - x0); let top = 7.4 + r() * 1.5;
+    const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round(len / 1.4), ry = Math.atan2(-(z1 - z0), x1 - x0); let top = 11 + r() * 2;
     for (let i = 0; i < n; i++) {
-      const w = len / n, next = Math.max(5.4, Math.min(10.2, top + (r() - 0.5) * 3.2)), k = (i + 0.5) / n, g = new THREE.BoxGeometry(w, 1, 0.5, 1, 3, 1), p = g.attributes.position;
+      const w = len / n, next = Math.max(9, Math.min(15, top + (r() - 0.5) * 3.6)), k = (i + 0.5) / n, g = new THREE.BoxGeometry(w, 1, 0.5, 1, 3, 1), p = g.attributes.position;
       for (let v = 0; v < p.count; v++) p.setY(v, (p.getY(v) + 0.5) * (p.getX(v) < 0 ? top : next));
       hall.push(place(skin(g, C[r() < 0.35 ? 'sooty' : 'char'], 0.9), { x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, ry }), place(box(Math.hypot(w, next - top), 0.13, 0.46, C.snow, { rz: Math.atan2(next - top, w) }, 0.62), { x: x0 + (x1 - x0) * k, y: (top + next) / 2 + 0.05, z: z0 + (z1 - z0) * k, ry }));
       top = next;
@@ -106,8 +106,8 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   }
   ruin(21, 0, 21, 19, [0.16, 0.42, 0.68, 0.9]); ruin(42, 19, 42, 0, [0.3, 0.7]); ruin(42, 0, 21, 0, [0.25, 0.75]);
   // (0.5 m thick, the outer side is the one the windows are on: west, east, north)
-  for (let i = 0; i < 9; i++) { const x = 22.5 + r() * 16, z = 1.5 + i * 1.9, h = 8.5 + r() * 4.5; hall.push(box(0.3, h, 0.26, C.beam, { x, y: h / 2 + 0.4, z, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.35 })); }
-  for (let i = 0; i < 6; i++) hall.push(box(9 + r() * 5, 0.28, 0.26, C.beam, { x: 25 + r() * 9, y: 7.2 + r() * 2.2, z: 2 + i * 2.9, rz: 0.2 + r() * 0.45, ry: (r() - 0.5) * 0.5 })); // trusses that have come down on one side
+  for (let i = 0; i < 9; i++) { const x = 22.5 + r() * 16, z = 1.5 + i * 1.9, h = 14 + r() * 5; hall.push(box(0.3, h, 0.26, C.beam, { x, y: h / 2 + 0.4, z, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.35 })); }
+  for (let i = 0; i < 6; i++) hall.push(box(9 + r() * 5, 0.28, 0.26, C.beam, { x: 25 + r() * 9, y: 11 + r() * 2.6, z: 2 + i * 2.9, rz: 0.2 + r() * 0.45, ry: (r() - 0.5) * 0.5 })); // trusses that have come down on one side
 
   // ---------- the neon on the roof: only H, T and X still work ----------
   const NY = 20.3, letter = (name, x) => { const b = 0.23, H = 2.1, w = 1.25, q = (W0, h, dx, dy, rz = 0) => [W0, h, dx, dy, rz]; const L = { H: [q(b, H, -w / 2, 0), q(b, H, w / 2, 0), q(w, b, 0, 0)], O: [q(b, H - 0.5, -w / 2, 0), q(b, H - 0.5, w / 2, 0), q(w - 0.4, b, 0, H / 2 - b / 2), q(w - 0.4, b, 0, -H / 2 + b / 2), ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, c]) => q(0.4, b, a * (w / 2 - 0.13), c * (H / 2 - 0.24), -a * c * 0.8))], T: [q(b, H, 0, 0), q(w + 0.1, b, 0, H / 2 - b / 2)], E: [q(b, H, -w / 2, 0), ...[-1, 0, 1].map((k) => q(w - (k ? 0 : 0.2), b, k ? 0 : -0.1, k * (H / 2 - b / 2)))], L: [q(b, H, -w / 2, 0), q(w, b, 0, -H / 2 + b / 2)], X: [q(b, H * 1.12, 0, 0, 0.53), q(b, H * 1.12, 0, 0, -0.53)] }[name]; return (cell, tint, z) => L.map(([W0, h, dx, dy, rz]) => box(W0, h, 0.14, C[cell], { x: AX + x + dx, y: NY + dy, z, rz }, tint)); };

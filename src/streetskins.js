@@ -98,8 +98,9 @@ export function paintStreet() {
   add('cream', (g, w, h, r) => { fill(g, w, h, '#d3bd98'); blotches(g, w, h, r, 6, '#8d7a5c', 0.3, 14); streaks(g, w, h, r, 5, '#5f4f3a', 0.25); });
   add('tin', (g, w, h, r) => { fill(g, w, h, '#5c2c2e'); for (let i = 0; i < 4; i++) { rect(g, '#8a4a48', i * 16, 0, 1.5, h); rect(g, '#2c1315', i * 16 + 1.5, 0, 1.5, h); } streaks(g, w, h, r, 7, '#2a1212', 0.4); blotches(g, w, h, r, 5, '#7d4a3a', 0.3, 12); });
   add('gold', (g, w, h, r) => { fill(g, w, h, '#c2942e'); const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#f0cf74'); k.addColorStop(0.45, '#b98822'); k.addColorStop(0.6, '#8a6016'); k.addColorStop(1, '#c99b3a'); g.fillStyle = k; g.fillRect(0, 0, w, h); blotches(g, w, h, r, 5, '#5d3d0c', 0.35, 12); });
-  for (const n of [0, 1, 2]) add('mirror' + n, (g, w, h, r) => { // a golden mirror pane: each reflects the sky a little differently
-    fill(g, w, h, ['#7d5e1e', '#6a4e18', '#8c6c26'][n]); const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#e0bb5c80'); k.addColorStop(0.35 + n * 0.12, '#f3dc9a70'); k.addColorStop(0.42 + n * 0.12, '#0000'); k.addColorStop(1, '#2d1f0870'); g.fillStyle = k; g.fillRect(0, 0, w, h); blotches(g, w, h, r, 3, '#2a1c06', 0.35, 20);
+  add('mirror', (g, w, h, r) => { // golden mirror glass: a dull sky and one slanting gleam
+    const k = g.createLinearGradient(0, 0, 0, h); k.addColorStop(0, '#8a6a26'); k.addColorStop(0.6, '#6a4e18'); k.addColorStop(1, '#4e380f'); g.fillStyle = k; g.fillRect(0, 0, w, h); blotches(g, w, h, r, 5, '#2a1c06', 0.3, 20);
+    for (const [x, d, c] of [[20, 17, '#d9b65a78'], [44, 5, '#d9b65a50']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x + 16, 0); g.lineTo(x + 16 + d, 0); g.lineTo(x - 22 + d, h); g.lineTo(x - 22, h); g.fill(); }
   });
   add('glass', glass); add('glass2', (g, w, h, r) => { glass(g, w, h, r, '#0d1118'); g.fillStyle = '#4a1f2470'; g.fillRect(0, 0, w * 0.24, h); g.fillRect(w * 0.76, 0, w * 0.24, h); }); // heavy curtains behind it
   add('char', (g, w, h, r) => { fill(g, w, h, '#15120f'); blotches(g, w, h, r, 10, '#000000', 0.6, 16); blotches(g, w, h, r, 5, '#4a3a32', 0.35, 10); cracks(g, w, h, r, 5, '#060504', 0.9); noise(g, w, h, r, 30, '#2c2520', '#0a0807'); });

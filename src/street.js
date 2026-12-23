@@ -16,7 +16,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), step = ([a, b], v) => 
 const SIDE = { B: { x: 69.2, z: (FENCE.hole[0] + FENCE.hole[1]) / 2 }, C: { x: 69.4, z: (FENCE.side[0] + FENCE.side[1]) / 2 } };
 const IN = { A: { x: AXIS(), z: 54.6, yaw: 0 }, B: { x: 45.5, z: 51.2, yaw: 0.98 }, C: { x: 45.5, z: 51.2, yaw: 0.98 } }; // where one stands on the grounds afterwards, facing the front door
 function AXIS() { return DOORS.x; }
-const PUFFS = 28, NEON = 3;
+const PUFFS = 28, HALL = [69, 80], BURNT = { x: 21, y: 8, z: 10 };
 
 export function createStreet({ camera, renderer, audio, player, warm, flags, talk, dark, checkpoint = () => {} }) {
   const S = T.street;
@@ -50,7 +50,7 @@ export function createStreet({ camera, renderer, audio, player, warm, flags, tal
 void main() { vec3 room = vec3(${S.snow.box.toFixed(1)}, 9.0, ${S.snow.box.toFixed(1)}), p = position * room; float own = fract(position.x * 37.0);
 p.y -= time * ${S.snow.fall.toFixed(2)} * (0.7 + 0.6 * own); p.x += time * ${S.snow.wind.toFixed(2)} + sin(time * 0.9 + position.z * 60.0) * 0.18; p.z += sin(time * 0.7 + position.y * 50.0) * 0.15;
 vec3 mid = vec3(eye.x, 4.2, eye.z); p = mod(p - mid + room * 0.5, room) - room * 0.5 + mid;
-vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = max(1.0, size * (0.6 + 0.8 * own) / -v.z);
+vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = clamp(size * (0.6 + 0.8 * own) / -v.z, 1.0, 3.0);
 vec3 c = vec3(0.62, 0.7, 0.85) * ${S.snow.dark.toFixed(2)} + lampLight(p, vec3(0.0, 1.0, 0.0), 1.0) * 0.9; float far = 1.0 - smoothstep(0.32, 0.5, length((p - eye).xz) / room.x);
 vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 0.9, -v.z)); }`,
       fragmentShader: `varying vec4 vC; void main() { if (vC.a < 0.02) discard; gl_FragColor = vC; }` })));
@@ -95,7 +95,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const people = mat(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
     people.onBeforeCompile = (s) => { Object.assign(s.uniforms, k.uniforms); s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vLit; ${LIT}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n\tvLit = lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal), 0.12);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vLit;'); };
     people.customProgramCacheKey = () => 'street people';
-    const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2)), basic({ color: 0x05070c, alphaMap: k.S.halo, transparent: true, opacity: 0.9, depthWrite: false }), 3);
+    const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2)), basic({ color: 0x05070c, map: k.S.halo, transparent: true, opacity: 0.85, depthWrite: false }), 3);
     own.push(beams, shade); beams.frustumCulled = shade.frustumCulled = false; beams.visible = false; shade.renderOrder = 1; scene.add(beams, shade);
     return { k, scene, sky, moon, snow, glows, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
       s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, blink: 3, neon: 1, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
@@ -108,7 +108,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   }
   const slots = () => { // where each of them wants to be: around you on the road, by the gate, on the way to the front door
     const p = player.state, s = o.s, A = S.crew;
-    if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(); return o.crew.map((c1, i) => (c1.id === s.worker ? { x: G + 0.55, z: c.z, face: { x: G - 2, z: c.z } } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-1.9, 2, 3][i], face: { x: G, z: c.z } })); }
+    if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(); return o.crew.map((c1, i) => (c1.id === s.worker ? { x: G + 0.55, z: c.z, face: { x: G - 2, z: c.z } } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-2.8, 3.2, 4][i], face: { x: G, z: c.z } })); }
     if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; if (d < 6) Object.assign(t, [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], { face: { x: DOORS.x, z: 43 } }); return t; });
     if (s.gather) return [{ x: 29.35, z: 57.55, face: { x: 27, z: 56.6 } }, { x: 33.9, z: 57.5, face: { x: 31.5, z: 52 } }, { x: 35.1, z: 58.9, face: { x: 31.5, z: 52 } }].slice(0, o.crew.length);
     const q = along(p.x, p.z);
@@ -141,7 +141,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       let look = c.look;
       if (said) look = c === speaker ? (said.to ?? 'you') : speaker || (said.who === 'nowak' ? 'you' : null);
       else if ((c.glance -= dt) <= 0) { c.glance = rnd(...A.glance); c.around = c.around || s.quiet > 0 ? null : Math.random() < 0.45 ? 'you' : o.crew[(i + 1) % o.crew.length]; }
-      if (!said && !look) look = c.around;
+      if (!said && !look) look = s.where === 'road' && s.way > HALL[0] && s.way < HALL[1] ? BURNT : c.around; // the burnt hall comes out of the fog: all of them look that way
       const to = look === 'you' ? { x: p.x, y: p.y + T.eyeHeight, z: p.z } : look?.fig ? { x: look.x, y: look.y + look.fig.height * 0.9, z: look.z } : look, hx = to ? to.x - c.x : 0, hz = to ? to.z - c.z : 0;
       let hy = to ? wrap(Math.atan2(-hx, -hz) - c.yaw) : 0, hp = to ? Math.atan2(to.y - c.y - c.fig.height * 0.9, Math.hypot(hx, hz)) : -0.06; if (Math.abs(hy) > 2) { hy = Math.sign(hy) * 0.9; hp = 0; }
       const e = Math.min(1, dt * 4.5); c.hy += (hy - c.hy) * e; c.hp += (hp - c.hp) * e;

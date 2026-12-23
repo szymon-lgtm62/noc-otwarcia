@@ -126,7 +126,7 @@ function toStreet(where = 0, team) {
   const s = office.on || street.on ? scenes.save() : JSON.parse(JSON.stringify(hotel.scenes));
   if (team) for (const id in PEOPLE) { s.flags[`with_${id}`] = team.includes(id) || undefined; s.flags[`no_${id}`] = undefined; }
   clearClock();
-  const q = onRoad(Math.max(0.6, where)), skipped = SCENES.filter((x) => x.trigger?.road !== undefined && x.trigger.road < where).map((x) => x.id), prolog = new Set(SCENES.filter((x) => /^(street|fence)_/.test(x.id)).map((x) => x.id));
+  const q = onRoad(Math.max(0.6, where)), skipped = SCENES.filter((x) => x.trigger?.road !== undefined && x.trigger.road < where - 0.5).map((x) => x.id), prolog = new Set(SCENES.filter((x) => /^(street|fence)_/.test(x.id)).map((x) => x.id));
   safeRestore({ ...hotel, street: { x: q.x, z: q.z, yaw: where < ROAD.turn ? Math.PI : -Math.PI / 2, pitch: 0.02, where: 'road', window: where > 50, corner: where > 63 }, scenes: { ...s, done: [...s.done.filter((id) => !prolog.has(id)), ...skipped], current: null } });
   curtain.set(1, T.street.wake); curtain.want = 0; vhs.disturbance.value = 0;
   log('street', `ulica, ${Math.round(where)} m`);

@@ -306,7 +306,7 @@ export const SCENES = [
     steps: [
       { stage: { gather: true, torches: true } },
       { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
-      { act: 'climb', wait: 2.9 },
+      { act: 'climb', look: 'gate', seconds: 1.4, wait: 2.9 },
       { act: 'cut_hand', wait: 0.5 },
       { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
       { say: 'zbyszek', line: 'lift' },
