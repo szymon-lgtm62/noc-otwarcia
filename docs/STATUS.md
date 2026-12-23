@@ -27,7 +27,7 @@ Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wy
 | Rozmiar builda | 1000 kB (gzip 303 kB) | 1030 kB (gzip 311 kB) |
 | Asercje w `npm run check` | 331 | 427 |
 
-**Testy:** `npm run check` przechodzi (nowe zestawy `hall …`: 4 składy, każda osoba w piwnicy, oba wybory przy drzwiach i przy sprayu, odejście w środku rozmowy, bieg, zapis w każdej scenie, stare kasety). `npm run soak` @@SOAK@@. FPS na telefonie nie był mierzony.
+**Testy:** `npm run check` przechodzi (nowe zestawy `hall …`: 4 składy, każda osoba w piwnicy, oba wybory przy drzwiach i przy sprayu, odejście w środku rozmowy, bieg, zapis w każdej scenie, stare kasety). `npm run soak`: 20 minut gry i 5 minut przed monitorem, geometrie, dźwięki i zadania zegara nie rosną. Liczba tekstur waha się między 17 a 19 bez wzrostu; ostatni przebieg zgłosił to jako błąd, bo porównywał z przypadkowo niską minutą. Próg w teście jest poprawiony, ale pełnego przebiegu z nowym progiem jeszcze nie było. FPS na telefonie nie był mierzony.
 
 ### Test na telefonie (5 kroków, słuchawki)
 1. „Nowa taśma” i biuro do końca, albo panel debug (3 stuknięcia w lewy górny róg) → „A1 wejście”. Wejdź do środka. Czy huk drzwi robi wrażenie i czy od razu wiesz, co się stało?
