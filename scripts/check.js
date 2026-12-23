@@ -419,7 +419,8 @@ suite('office things', async () => {
   const old = await o.context().newPage(); await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await old.goto(o.url()); await old.waitForTimeout(500); const said = await old.evaluate(() => document.body.innerText); await old.close();
   ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
-  // the next tape may skip it
+  // the next tape may skip it, once this one has been to its end
+  await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); });
   const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
   await n.evaluate(() => window.__game.debugPanel(false));
   await n.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await n.tap('[data-slot="3"]');
