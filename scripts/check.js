@@ -976,11 +976,12 @@ suite('monitor', async () => {
     G.setFlag('gates', false);
     const d = G.snapshot(); d.scenes.done.push('setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'meet_pietro', 'ballroom_open', 'hear'); G.restoreSnapshot(d);
     G.crewWalk('pietro', 'k3', 'k3'); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(8);
+    window.__w = G.monitorPicture(0).w;
     window.__frame = () => new Promise((done) => { const n = G.rendered, f = () => (G.rendered > n ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); });
     window.__pics = async () => { for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
     window.__mean = (d) => [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); });
     // how different two pictures are around the gates (the middle of K2), 0–255
-    window.__far = (a, b) => { let s = 0, n = 0; for (let y = 45; y < 80; y++) for (let x = 60; x < 112; x++) { s += Math.abs(a[(y * 160 + x) * 4 + 1] - b[(y * 160 + x) * 4 + 1]); n++; } return s / n; };
+    window.__far = (a, b) => { let s = 0, n = 0; const w = window.__w, k = w / 160; for (let y = 45 * k | 0; y < 80 * k; y++) for (let x = 60 * k | 0; x < 112 * k; x++) { s += Math.abs(a[(y * w + x) * 4 + 1] - b[(y * w + x) * 4 + 1]); n++; } return s / n; };
   });
   // once a second, one at a time, only in the base
   const rate = await m.evaluate(async () => {
@@ -1055,7 +1056,7 @@ suite('monitor', async () => {
       const with1 = await median3(i);
       out['k' + (i + 1)] = [diff(control, empty, again), diff(with1, empty, again)];
       G.wind(1); for (let k = 0; k < 80 && G.monitor.wind; k++) G.tick(0.1); G.wind(0);
-      window.__dolls = window.__dolls || []; const c = document.createElement('canvas'); c.width = 160; c.height = 120; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(with1), 160, 120), 0, 0); window.__dolls.push(c.toDataURL());
+      window.__dolls = window.__dolls || []; const c = document.createElement('canvas'); c.width = window.__w; c.height = window.__w * 0.75; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(with1), window.__w, window.__w * 0.75), 0, 0); window.__dolls.push(c.toDataURL());
     }
     delete G.clips.test; G.record('test'); /* off the tape too */ G.stand(); return out;
   });

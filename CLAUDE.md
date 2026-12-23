@@ -102,7 +102,7 @@ docs/
 - **Mniej niż 100 wywołań rysowania** (`renderer.info.render.calls`). Ściany jednego piętra scalaj w jedną geometrię, powtarzalne obiekty rób przez `InstancedMesh`.
 - Światła: latarka (`SpotLight`) + słabe światło otoczenia + **mgła**. Bez cieni czasu rzeczywistego, chyba że jako opcja „wysoka jakość”.
 - Tekstury maks. 512 px, filtr `NearestFilter`. Całość gry (pobranie) poniżej 20 MB.
-- Kamery statyczne (podgląd na monitorze) renderuj rzadko: 1 klatka na sekundę, małe tekstury (np. 160×120).
+- Kamery statyczne (podgląd na monitorze) renderuj rzadko: 1 klatka na sekundę, małe tekstury (dziś 208×156).
 - Zwalniaj zasoby (`dispose()`) przy zmianie poziomu.
 
 ## Skille (zainstalowane globalnie u Szymona, 11.12.2026)
