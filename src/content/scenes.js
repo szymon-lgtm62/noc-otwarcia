@@ -122,7 +122,7 @@ export const SCENES = [
     ],
     sets: { read_book: true },
   },
-  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.11 ----------
+  // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: v0.12 ----------
   // The way: look at the room → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
   // reception → back in the base the gates open → rewind K2 → the ballroom.
   { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } }, // setup: from now on the demo with Tomek does not begin and take the task away
@@ -222,7 +222,7 @@ export const SCENES = [
     ],
   },
   { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }] }, // went in without rewinding
-  // ---------- the ballroom, until its own scenes (v0.12) ----------
+  // ---------- the ballroom, until its own scenes (v0.13) ----------
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
   // ---------- demo: Tomek works on the gallery of floor 1 and comes down the main stairs (only if told to over the radio: pietro_down; until the computer is on: setup) ----------
   { id: 'demo_upstairs', place: 'Galeria', trigger: { flag: { entrance: true, setup: undefined }, unseen: 'upstairs' }, steps: [{ walk: 'pietro', from: 'upstairs', to: 'upstairs' }] }, // never pops up in view

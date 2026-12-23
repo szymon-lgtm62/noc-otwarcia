@@ -47,13 +47,16 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.10 Lalki** (23.12.2026, tag `v0.10`; opis: `ETAP-LALKI.md`): 20 lalek szmacianych w różnych strojach, sala zatrzymana w balu, zmiany tylko poza wzrokiem gracza i kamer. Test na telefonie: Szymon.
 
 ### Treść
-- [ ] **← teraz: v0.11 Akt I: Rozstawienie** (sceny 1–9).
-- [ ] **v0.12 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
-- [ ] **v0.13 Prolog** (P1–P6): biuro, szef, wybór ekipy, ulica, płot.
+- [ ] **← teraz: v0.11 Prolog: biuro** (P1–P3; opis: `PROLOG-BIURO.md`, plan: `ETAP-BIURO.md`):
+  - [ ] cz. 1 **Miejsce i szef:** biuro, P1 „Bomba”, P2 telefon od żony, nowa taśma zaczyna się w biurze.
+  - [ ] cz. 2 **„Zbieraj ekipę”:** teczki, telefony, trzy osoby z pięciu, role w hotelu według składu.
+- [ ] **v0.12 Akt I: Rozstawienie** (sceny 1–9).
+- [ ] **v0.13 Akt II: Zamknięci** (sceny 10–16) → koniec pierwszej połowy.
+- [ ] **v0.14 Prolog: ulica i płot** (P4–P6).
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
 
 ## Później (bez obietnic)
 - Druga połowa: akty III–IV i finał (sceny 17–30), po decyzjach z `DO-DECYZJI.md`.
-- Postacie 4–7, nagrania głosów, zakończenia, balans, ustawienia jakości, ikona i manifest.
+- Nagrania głosów, zakończenia, balans, ustawienia jakości, ikona i manifest.
 - v1.0: testy na 3+ telefonach, publikacja dla znajomych.

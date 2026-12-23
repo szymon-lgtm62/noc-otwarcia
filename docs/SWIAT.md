@@ -11,11 +11,13 @@ Plan budynku i kamer: `HOTEL.md`. Postacie i szef: `POSTACIE.md`.
 
 ## 2. Biuro działu (prolog) [ustalone]
 
-- Mały pokój w budynku TV.pl, ok. 16:00, gracz siedzi sam.
-- Szare, przybrudzone ściany z lamperią, świetlówka, która czasem mruga, okno z widokiem na zmierzch (timelapse: ciemnieje, zapalają się latarnie, gęstnieje mgła).
-- Na biurku: raporty i teczki, popielniczka pełna niedopałków, zapalony papieros, kubek kawy z fusami, telefon z kablem, monitor CRT w beżowej obudowie, lampka.
-- Radio (inna stacja): wiadomości z trzaskami. [propozycja] Rok 2000 i pluskwa milenijna, która się nie spełniła, a między nimi „minęły dwa tygodnie od pożaru w Hotelu X”.
-- Kamera patrzy na biurko i ręce. **Zasada jakości:** mało obiektów, ale każdy dopracowany. To pierwsze wrażenie z gry.
+Pełny opis: `PROLOG-BIURO.md` (23.12.2026).
+- Brudna, stara klitka z PRL-u w budynku TV.pl, piątek ok. 16:00, gracz siedzi sam.
+- Lamperia w kolorze starej musztardy, wyżej szare zacieki, brzęcząca świetlówka, która czasem mruga. Drzwi z mleczną szybą, za nimi korytarz.
+- Okno: mokry śnieg i zmierzch, który w trakcie sceny przechodzi w noc; zapalają się latarnie.
+- Biurko: gruby beżowy monitor CRT z kartką „Tato, pamiętasz o piątku?”, klawiatura, papiery i teczki, pełna popielniczka, papieros w dłoni, kubek z zaschniętą kawą, telefon z kablem, radio, lampka.
+- Radio: zwykła wiadomość o tragedii w Hotelu X i śledztwie. Bez plotek i bez duchów.
+- **Zasada jakości:** mało rzeczy, ale każda dopracowana. To pierwsze wrażenie z gry.
 
 ## 3. Pożar i śledztwo [ustalone]
 

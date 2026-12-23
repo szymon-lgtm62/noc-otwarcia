@@ -10,23 +10,24 @@ Każda postać ma te same pola, żeby sceny i kwestie dało się pisać spójnie
 
 ---
 
-## Główny bohater: kierownik działu w TV.pl
+## Główny bohater: Nowak, kierownik działu w TV.pl
 
-- **Kto [ustalone]:** kierownik działu w TV.pl. Ma pod sobą zespół, a nad sobą szefa. Gracz widzi tylko jego ręce i to, co on widzi.
+- **Kto [ustalone]:** kierownik działu w TV.pl. Ma pod sobą zespół, a nad sobą szefa. Gracz widzi tylko jego dłoń i to, co on widzi, nigdy twarzy. **Nowak** to robocze nazwisko (23.12.2026, `PROLOG-BIURO.md`). Żona, córka, brak czasu.
 - **Karta psychologiczna [otwarte; szkic: propozycja]:**
   - **Kto:** ok. 40 lat, wypalony, przemęczony. Pali, pije kawę.
   - **Czego chce:** spokoju, utrzymać posadę, jeszcze raz poczuć, że ta praca ma sens.
   - **Czego się boi:** że jest jak jego szef. Że wysyła ludzi tam, gdzie sam nie chce iść, i ma z tym kłopot.
-  - **Rana:** coś prywatnego, co wychodzi w rozmowach i w hotelu (rozwód? dziecko, które rzadko widuje? dług?). [propozycja] Córka w wieku dzieci z wycieczki, której nie widział w sylwestra.
+  - **Rana [ustalone 23.12.2026]:** praca zamiast domu. Żona się nie odzywa, córka czeka w kurtce przy drzwiach („Tato, pamiętasz o piątku?”), a on zostaje w pracy. Wraca w nocy (telefon na recepcji, późniejszy etap).
   - **Jak mówi:** krótko, zmęczonym głosem; jego kwestie to głównie wybory gracza i napisy.
   - **Łuk w grze:** wybory pokazują, kim jest: troskliwym szefem, cynikiem czy kimś, kto chce tylko materiału.
-- **Otwarte pytania:** jaka rana; czy ma imię wpisywane przez gracza (`STRACH.md` zasada 12); czy widzimy go choć raz (odbicie w lustrze w złotej ramie?).
+- **Otwarte pytania:** ostateczne nazwisko; czy ma imię wpisywane przez gracza (`STRACH.md` zasada 12); czy widzimy go choć raz (odbicie w lustrze w złotej ramie?).
 
 ## Szef: dyrektor programowy TV.pl
 
-- **Kto [ustalone wcześniej, zgodne ze scenariuszem]:** roboczo Ryszard Mazur, ok. 55 lat. Zaczynał w państwowej telewizji za PRL-u, teraz walczy o oglądalność. Wymagający, cyniczny, ironiczny. Mówi krótko, zwraca się do gracza po nazwisku. Pali, kaszle.
+- **Kto [ustalone wcześniej, zgodne ze scenariuszem]:** roboczo Ryszard Mazur (w grze podpisany po prostu „Szef”), ok. 55 lat. Zaczynał w państwowej telewizji za PRL-u, teraz walczy o oglądalność. Wymagający, cyniczny, ironiczny. Mówi krótko, zwraca się do gracza po nazwisku. Pali, kaszle.
 - **Głos [ustalone]:** AI (np. ElevenLabs) + napisy, obowiązkowo. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu.
-- **Jak go widzimy [ustalone]:** nie patrzymy na niego. Najwyżej cień i dłoń kładąca teczkę na biurku.
+- **Jak go widzimy [ustalone]:** bez twarzy, zawsze. Cień w mlecznej szybie drzwi, fragment marynarki, dłoń z **sygnetem**. [propozycja] Ten sam sygnet wraca w bunkrze okultystów.
+- **Czego chce w prologu [ustalone 23.12.2026]:** „bomby”, o której w poniedziałek będzie mówił cały kraj. Wchodzi bez pukania, wychodzi bez pożegnania.
 - **Sekret [ustalone]:** wysyła nas do hotelu, a pod koniec okazuje się, że jest z tym związany. [propozycja] Związany z okultystami: był na otwarciu hotelu, zna właścicieli, w bunkrze jest jego ślad (zdjęcie, podpis, głos na kasecie).
 - **Otwarte:** na czym dokładnie polega związek; czy pojawia się w finale.
 
@@ -34,7 +35,7 @@ Każda postać ma te same pola, żeby sceny i kwestie dało się pisać spójnie
 
 ## Ekipa: zasady [ustalone]
 
-- **Wybierasz 3 z 7** na komputerze w biurze. **Bez statystyk** i zdolności. [otwarte] Może 5 kandydatów zamiast 7 (jedna osoba nie może iść, np. okazuje się chora).
+- **Wybierasz trzy osoby z pięciu** [ustalone 23.12.2026]: otwierasz teczkę na komputerze i dzwonisz (`PROLOG-BIURO.md` P3). **Bez statystyk** i zdolności. Paweł jest chory i nie jedzie, Tomek może odmówić, jeśli mu na to pozwolisz.
 - **Wszyscy na początku nie wierzą** w nic nadprzyrodzonego.
 - **Znikają jak w filmie:** ktoś pyta „gdzie on jest?”, słychać jego znany głos, potem hałas, potem cisza.
 - **Krótkofalówka:** w hotelu ekipa rozdziela się i głównie ją słyszymy. Gdy ktoś mówi, słychać trzask i sygnał; gracz sięga po krótkofalówkę i słucha albo odpowiada (`GDD.md` 6.3).
@@ -50,7 +51,7 @@ Sceny (`SCENY.md`) używają ról, bo skład zależy od gracza:
 | **{PIWNICA}** | rozstawia K2 (drzwi sali balowej) i K4 (piwnica) | znika pierwsza (scena 22) | postać 2 (nie ma nic do stracenia, idzie sama) |
 | **{PIĘTRO}** | rozstawia K3 na piętrze 1, „sprawdź, czy mnie widać” | spada ze strychu (scena 24) | postać 3 (boi się, a trafia na piętro z pokojami dzieci) |
 
-Przy innym składzie: [otwarte] (`DO-DECYZJI.md`). Gdy w składzie nie ma postaci 3, jej strach przy pierwszej kamerze przejmuje najbardziej lękliwa osoba z wybranych [ustalone].
+Przy innym składzie: **Zbyszek przejmuje rolę osoby, której nie ma** [propozycja]. Kwestie osobiste mówi tylko ta osoba; gdy jej nie ma, przepadają. Gdy w składzie nie ma postaci 3, jej strach przy pierwszej kamerze przejmuje najbardziej lękliwa osoba z wybranych [ustalone].
 
 ---
 
@@ -93,15 +94,17 @@ Przy innym składzie: [otwarte] (`DO-DECYZJI.md`). Gdy w składzie nie ma postac
 - **Imię [ustalone 22.12.2026]:** **Tomek** (rocznik ok. 1971; `DO-DECYZJI.md` nr 31).
 - **Otwarte:** imię (do akceptacji); czy to matka, czy inna bliska osoba.
 
-## Postacie 4–7 [otwarte]
+## Zbyszek, operator [ustalone 23.12.2026]
 
-Do opisania w kolejnych notatkach głosowych Szymona i Darii. Puste miejsca:
+- **Kto:** operator, 31 lat pracy, rok do emerytury. Nagana za alkohol.
+- **Hotel X:** był tam na otwarciu. Mówi o tym za cicho: „Złoto. Dużo złota.” (`asked_zbyszek`)
+- **Jak mówi [propozycja]:** wolno, sucho, bez złudzeń. „Jest piątek, szefie. Będę.”
+- **Rola:** przejmuje rolę osoby, której nie ma w składzie [propozycja].
+- **Otwarte:** rzecz po zniknięciu, scena zniknięcia, co widział na otwarciu.
 
-| # | Kto | Karta | Rola domyślna | Rzecz |
-|---|---|---|---|---|
-| 4 | [otwarte] | [otwarte] | [otwarte] | [otwarte] |
-| 5 | [otwarte] | [otwarte] | [otwarte] | [otwarte] |
-| 6 | [otwarte] | [otwarte] | [otwarte] | [otwarte] |
-| 7 | [otwarte] | [otwarte] | [otwarte] | [otwarte] |
+## Paweł, dźwiękowiec [ustalone 23.12.2026]
 
-Każda nowa postać potrzebuje: kwestii do każdej sceny z ekipą (`SCENY.md`), reakcji na pozostałe postacie i swojej sceny zniknięcia. To dużo tekstu i nagrań, dlatego [otwarte] liczba kandydatów (5 czy 7) ma znaczenie dla pracy (`DO-DECYZJI.md`).
+- **Kto:** dźwiękowiec, najlepsze oceny w dziale. Kaszle, ma 40 stopni gorączki i **nie jedzie**.
+- **Po co jest:** żeby zabrakło tej jednej osoby, która by się przydała. [propozycja] W nocy w hotelu słychać w radiu jego głos (późniejszy etap).
+
+Każda postać, która jedzie, potrzebuje kwestii do każdej sceny z ekipą (`SCENY.md`), reakcji na pozostałe i swojej sceny zniknięcia. Dlatego kandydatów jest pięcioro, a nie siedmioro.
