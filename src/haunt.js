@@ -39,7 +39,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
       head = null; hidden.head = 0; wait = rnd(D.headEvery);
       return;
     }
-    if (zoneOf(player.state) !== BALLROOM || (wait -= dt) > 0) return;
+    if (zoneOf(player.state) !== BALLROOM || !flags.first_half || (wait -= dt) > 0) return; // until the balloon only what the scenes do (ballroom.js)
     if (!target || (tried += dt) > 6) { // someone the player is not looking at; a new one when it takes too long
       const free = dolls.list.filter((d) => !D.headNever.includes(d.id) && zoneOf(d.tile) === BALLROOM && d.z < level.ballroomDoor.z && towards(d) && !eyes.byPlayer(body(d)) && !eyes.byCameras(body(d)).length);
       target = free[Math.floor(Math.random() * free.length)] || null;
@@ -57,6 +57,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
     if (!boy || dolls.balloonFree) return;
     const p = player.state, dx = p.x - boy.x, dz = p.z - boy.z; // passed = you have been behind his back, close to him
     if (p.f === boy.f && Math.hypot(dx, dz) < D.passed && dx * Math.sin(boy.yaw) + dz * Math.cos(boy.yaw) > 0.5) passed = true;
+    if (flags.balloon_due) passed = true; else if (!flags.first_half) return;
     if (passed && unseen('boy', [...body(boy), ...dolls.balloonAt], dt, true)) dolls.freeBalloon(true);
   }
 
@@ -67,7 +68,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
       else if (eyes.byPlayer([creak.at])) { creak.stop(); creak = null; }
       return;
     }
-    if (inside && (board -= dt) <= 0) board = step() ? rnd(D.boardEvery) : 2; // no floor behind you: try again soon
+    if (inside && flags.first_half && (board -= dt) <= 0) board = step() ? rnd(D.boardEvery) : 2; // no floor behind you: try again soon
   }
   function step() {
     const p = player.state, a = p.yaw + (Math.random() - 0.5) * 0.7, far = rnd(D.boardFar), at = { x: p.x + Math.sin(a) * far, z: p.z + Math.cos(a) * far, f: p.f };
@@ -97,6 +98,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
       if (flags.gates_look === level.gatesLook) hidden.gates = 0; // nothing to wait for (any more)
       heads(dt); balloon(dt); boards(dt);
     },
+    turn(id, look) { if (head) dolls.turnHead(head.id, own(head.id)); dolls.turnHead(id, look); head = { id, look, left: 1e9 }; hidden.head = 0; }, // by a scene (ballroom.js): it stays like that
     // at the next chance, without waiting for its time (debug panel, tests); still only when nobody looks
     now: { head() { if (head) head.left = 0; wait = 0; }, balloon() { if (dolls.balloonFree) { dolls.freeBalloon(false); passed = false; } else passed = true; }, board() { if (!creak) step(); } },
     save: () => ({ head: head && { ...head }, wait, passed, balloon: dolls.balloonFree, board, gates: level.gatesLook }), // gates: what is really there, the flag may still be waiting (main.js)

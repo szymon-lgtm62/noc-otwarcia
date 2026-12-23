@@ -62,7 +62,7 @@ export const T = {
     start: 21.5,          // 21:30
     speed: 10,            // seconds of the night per real second
     hold: 23.33,          // …but not past 23:20 until the ballroom gates have opened
-    rush: 40,             // …and this fast when everything in Act I has been seen
+    end: 23.83,           // …and never past 23:50: the second half of the game is not there yet
   },
 
   // VHS picture
@@ -85,6 +85,7 @@ export const T = {
     hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
+    ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
@@ -133,10 +134,7 @@ export const T = {
     cooldown: [60, 90],   // seconds of calm after a strong scare
     bellTurns: 2,         // the reception bell rings after you turn around this many times...
     bellAfter: 60,        // ...and at least this many seconds into the game
-    radioSilence: 10,     // 23:40: the radio goes dead for this many seconds
     idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
-    wrapPause: 2,         // end of Act I: seconds of quiet after the last radio message before the ending
-    wrapGiveUp: 40,       // ...or the ending comes anyway after this many seconds
   },
 
   save: { every: 60, nearBell: 3 }, // autosave at the reception: at most every 60 s, within 3 m of the bell
@@ -265,6 +263,19 @@ export const T = {
     glow: 2.4,            // the light under the door of the boiler room
     cold: 6,              // nothing at all after you have opened it
     base: 3.4,            // this close to the door of the base the gates may open behind your back
+  },
+  // The ballroom and the balloon (ballroom.js; docs/SCENY.md 14–16)
+  ballroom: {
+    slow: 0.72,           // how fast you walk among the dolls (1 = as anywhere), until the balloon
+    soft: 0.5,            // …and how loud your steps are
+    torch: 7,             // a doll this close (m) in the middle of your torch counts as found…
+    lit: 0.8,             // …after so many seconds; or after `dark` seconds in the room anyway
+    dark: 10,
+    seen: 0.7,            // so long you have to look at the free balloon
+    turn: 9,              // seconds after the squeak: somebody else turns round first…
+    giveUp: 18,           // …and the scene goes on without you
+    hurry: 0.12,          // on the way out they walk so much faster every second (m/s)
+    turns: 'princess',    // whose head has turned to the gates when you leave
   },
   // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
   hall: {

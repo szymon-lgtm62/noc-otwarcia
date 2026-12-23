@@ -6,6 +6,7 @@ import { createStreetSound } from './streetsound.js';
 import { createHallSound } from './hallsound.js';
 import { createCellarSound } from './cellarsound.js';
 import { createFearSound } from './fearsound.js';
+import { createBallSound } from './ballsound.js';
 
 // All sound is synthesised with Web Audio (no files, no licences).
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
@@ -174,15 +175,15 @@ export function createAudio(camera, scene) {
   }
 
   const STEPS = { wood: [520, 1.2, 0.08, 0.9], stone: [1700, 0.9, 0.05, 0.7], tile: [2600, 1.0, 0.04, 0.6], concrete: [900, 0.7, 0.06, 0.8], carpet: [260, 0.7, 0.1, 0.5] };
-  function step(surface, run, pos = null) { // pos: someone else's steps, heard from where they walk
+  function step(surface, run, pos = null, soft = 1) { // pos: someone else's steps, heard from where they walk
     const [f, q, d, v] = STEPS[surface] || STEPS.wood, t = now(), spot = pos && spotAt(pos); // one place in the pool per step
     const n = noise(false), g = gain(0);
-    env(g, t, 0.004, v * T.audio.steps * (run ? 1.4 : 1) * rnd(0.8, 1.1), d);
+    env(g, t, 0.004, v * soft * T.audio.steps * (run ? 1.4 : 1) * rnd(0.8, 1.1), d);
     play(chain(n, filter('bandpass', f * rnd(0.85, 1.15), q), g), pos, 0.15, spot);
     n.start(t, rnd(0, 1.5), d + 0.1);
     if (surface !== 'carpet') { // body of the step
       const o = osc('sine', rnd(90, 130)), og = gain(0);
-      env(og, t, 0.003, v * T.audio.steps * 0.5, 0.06);
+      env(og, t, 0.003, v * soft * T.audio.steps * 0.5, 0.06);
       play(chain(o, og), pos, 0, spot);
       o.start(t);
       o.stop(t + 0.12);
@@ -419,7 +420,7 @@ export function createAudio(camera, scene) {
   }
 
   const kit = { ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
-  const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit), cellar = createCellarSound({ ...kit, puff: hall.puff, boom: hall.boom }), fear = createFearSound({ ...kit, puff: hall.puff, boom: hall.boom });
+  const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit), cellar = createCellarSound({ ...kit, puff: hall.puff, boom: hall.boom }), fear = createFearSound({ ...kit, puff: hall.puff, boom: hall.boom }), ballhall = createBallSound({ ...kit, puff: hall.puff, boom: hall.boom });
   const BAND = { street: [90, 9000], hall: [80, 9000], walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
 
   // Tab in background: stop all sound
@@ -465,7 +466,7 @@ export function createAudio(camera, scene) {
     step, board, ballroom, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
-    office, street: streetSound, hall, cellar, fear, mouth: hall.mouth,
+    office, street: streetSound, hall, cellar, fear, ballhall, mouth: hall.mouth,
     // on the street of the prologue: only what is there, no building to creak
     outside(on) { street = on; if (on) { streetSound.start(); outdoor.frequency.setTargetAtTime(3500, now(), 0.3); ambLevel = 1; } else streetSound.stop(); if (started) setAmb(ambNow(), 1); },
     // in the office of the prologue: no creaks of an old building, the street far below
