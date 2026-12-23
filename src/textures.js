@@ -424,7 +424,7 @@ function diamonds(g, w, h, color, line = '#b08d3a') {
 }
 function rough(g, w, h, r, color) { // concrete
   concrete(g, w, h, r, color);
-  cracks(g, w, h, r, 2, '#1a1916', 0.6);
+  cracks(g, w, h, r, 2, '#1a1916', 0.25); // faint: in the cellar nothing on the floor may look like a trail
   blotches(g, w, h, r, 2, '#2a2218', 0.4, 16);
 }
 const FLOORS = {

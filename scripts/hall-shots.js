@@ -55,6 +55,7 @@ const SHOTS = [
   // the prints, the wardrobe
   ['40-prints', 'wardrobe', [{ at: [2, 33.4, -0.95, -0.3, 0] }, 0.6]],
   ['40a-prints-near', 'wardrobe', [{ at: [6.5, 32.4, 0, -0.75, 0] }, 0.6]],
+  ['40c-prints-close', 'wardrobe', [{ at: [7.6, 27.9, 0, -0.95, 0] }, 0.6]],
   ['40b-prints-end', 'wardrobe', [{ at: [7.9, 27.4, 0, -0.45, 0] }, 0.6]],
   ['41-shut', 'wardrobe', [{ at: [8, 26.3, 0, 0, 0] }, 0.6]],
   ['42-hand', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 1.25]],
