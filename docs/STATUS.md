@@ -1,6 +1,55 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 23.12.2026. **v0.13 cz. 3 „Gazeta, okno, ogień, wrota” gotowa i scalona** (tag `v0.13.3`, za zgodą Szymona bez wcześniejszego testu na telefonie). Następny krok: **v0.14 „Sala balowa”** (`SCENY.md` 14–16). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.14 „Sala balowa” gotowa i scalona** (tag `v0.14`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **v0.14.1 „Przejście całości”** (bez nowych scen). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.14 „Sala balowa” (24.12.2026, tag `v0.14`)
+Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14–16, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
+
+- **Próg:** z graczem idą dwie osoby, trzecia zostaje przy kamerach. Między lalkami nie da się biegać, kroki są cichsze.
+- **Pierwszy widok:** cisza, dopóki latarka nie znajdzie lalki. Potem trzy krótkie kwestie z pauzami i zadanie „Dojdź do wyjścia za kurtyną”.
+- **Drzwi ewakuacyjne** mają gruby spaw. Trzy sposoby (bark, kopnięcie, pomoc drugiej osoby) różnią się obrazem i dźwiękiem, wynik jest ten sam.
+- **Balon:** cisza, dwa piski gumy za plecami. Chłopiec stoi tak samo, a balon wisi nad nim. Nikt nie widzi, jak to się dzieje.
+- **Wyjście:** każdy reaguje po swojemu, ekipa idzie coraz szybciej. Księżniczka patrzy teraz na wrota.
+- **Koniec:** trzy sekundy ciszy w holu, zapis i „Ciąg dalszy nastąpi…”. Można zostać w hotelu albo wrócić do menu.
+
+**Przebieg w czasie** (idąc spokojnie, od końca nagrania z K2):
+
+| Czas | Co się dzieje |
+|---|---|
+| 0:00–0:33 | „Idziemy razem”, droga przez hol, próg |
+| 0:33–0:50 | pierwsze lalki, trzy kwestie i cisza między nimi |
+| 0:50–1:15 | droga między lalkami, scena, kurtyna |
+| 1:18–1:28 | drzwi, uderzenia, „Zaspawane.” |
+| 1:28–1:36 | cisza, pisk gumy, gracz się odwraca |
+| 1:36–2:05 | reakcje, radio, wyjście coraz szybciej |
+| 2:26 | „Ta księżniczka…” |
+| 2:33 | „Ciąg dalszy nastąpi…” |
+
+@@PRZEGLADY@@
+
+| | v0.13 cz. 3 | v0.14 |
+|---|---|---|
+| Wywołania rysowania, najwięcej | 61 | @@CALLS@@ |
+| Rozmiar builda | 1090 kB (gzip 339 kB) | @@SIZE@@ |
+| Asercje w `npm run check` | 540 | @@N@@ |
+
+**Testy:** nowe zestawy `ballroom …` (4 składy, każda osoba w piwnicy, trzy sposoby przy drzwiach, bieg, ucieczka, wejście bez oglądania nagrania, nieodwracanie się, zapis w każdym kroku, stare kasety, skoki z panelu). Balon i głowa zmieniają się tylko poza wzrokiem gracza. `npm run soak` przechodzi teraz także scenę z balonem aż do napisu.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Panel debug (3 stuknięcia w lewy górny róg) → „A2 sala”. Wejdź do sali. Czy widzisz lalki jedna po drugiej, czy jest za ciemno?
+2. Przejdź między nimi na scenę, za kurtynę. Czy masz ochotę się cofnąć?
+3. Spróbuj otworzyć drzwi. Czy widać, że są zaspawane? Czy uderzenia niosą się po sali?
+4. Poczekaj. Czy słychać pisk za plecami i czy od razu wiesz, co się zmieniło?
+5. Wyjdź z sali i spójrz na lalkę, na którą świeci ekipa. Na końcu wybierz „Zostań w hotelu”.
+
+### Znane problemy
+- Głośność pisku i uderzeń oraz jasność sali na prawdziwym telefonie są nieznane. Liczby: `audio.ballroom` i `ballroom` w `src/tuning.js`.
+- Flaga `paper` niczego jeszcze nie zmienia. Jej skutek należy do Aktu III.
+
+### Do decyzji Szymona
+- **Kto się obraca:** ★ księżniczka, bo stoi przy drodze powrotnej.
+- **Koniec pierwszej połowy zaraz po wyjściu z sali:** ★ tak, zamiast czekania do północy.
+- **Po napisie można zostać w hotelu:** ★ tak, obok przycisku „Menu”.
 
 ## v0.13 cz. 3 „Gazeta, okno, ogień, wrota” (23.12.2026, tag `v0.13.3`)
 Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialogi: `AKT-1.md` rozdz. 8–9, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
@@ -47,7 +96,6 @@ Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialo
 
 ### Znane problemy
 - Jasność kotłowni i głośność żaru na prawdziwym telefonie są nieznane. Liczby: `fear.glow` i `audio.fear` w `src/tuning.js`.
-- Po otwarciu wrót radio wraca do dawnych rozmów z v0.5 (ktoś klaszcze, światło pod 203). Znikną w v0.14.
 - Flaga `paper` niczego jeszcze nie zmienia.
 
 ### Do decyzji Szymona
@@ -560,6 +608,9 @@ street_snow: {
 3. **Kto mówi:** w `src/content/scenes.js` przy tej samej nazwie jest lista, np. `say: ['magda', 'zbyszek', 'tomek']`. Mówi pierwsza osoba z listy, która jest w ekipie. Zmień kolejność, żeby mówił ktoś inny. `'same'` znaczy „ta sama osoba co przed chwilą”.
 4. **Gdzie zaczyna się rozmowa:** liczba w `trigger: { road: 22 }` to metr drogi od startu (zakręt jest na 60, brama na 120). `until: 56` znaczy: kto minął 56. metr, już jej nie usłyszy.
 5. Przycisk gracza niech ma do ok. 40 znaków. Na końcu uruchom `npm run check`. Test ulicy porównuje kwestie z opisem słowo w słowo, więc po zmianie tekstu popraw też listę `SAY` w `scripts/check.js`.
+
+## Jak zmienić dialogi w sali balowej
+Tak samo jak w Akcie I (niżej). Nazwy rozmów w `src/content/pl.js`: `ballroom_walk` („Idziemy razem”), `ballroom_alone` (kto wszedł sam), `ballroom_dolls` (pierwszy widok), `fire_exit` (drzwi), `balloon` (balon), `doll_turned` (księżniczka). Reakcja każdej osoby na balon jest w jednym miejscu: `REACT` na początku tego pliku. Zmień to samo zdanie w `docs/SCENY.md` i `docs/GLOSY.md`.
 
 ## Jak zmienić dialogi w Akcie I
 Teksty są w `src/content/pl.js`. Zmieniasz tylko słowa między apostrofami.

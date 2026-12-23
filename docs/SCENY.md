@@ -281,13 +281,13 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Wybory:** brak.
 - **W kodzie (od v0.10):** balon odlatuje sam, gdy gracz był za chłopcem i od sekundy na niego nie patrzy. Potem `game.haunt.state.balloon` jest prawdą.
 - **Strach:** pierwszy dowód, że lalki „żyją”, a nikt nie widział ruchu.
-- **Przebieg w v0.14 [propozycja], kwestie [robocze]:** 4 s ciszy, potem pisk gumy za plecami, dwa razy, krótko i cicho. Gdy gracz się nie odwraca, po 9 s robi to {PIĘTRO} i świeci na balon. Gracz: „Kto to zrobił?” Każda osoba reaguje po swojemu:
-  - Ewa: „Trzymał go. Widziałam sznurek w ręce.”
+- **Przebieg w v0.14 [propozycja], kwestie [robocze]:** 4 s ciszy, potem pisk gumy za plecami, dwa razy, krótko i cicho. Gdy gracz się nie odwraca, po 9 s robi to {PIĘTRO} i świeci na balon. Gracz: „On go trzymał. Kto to zrobił?” Każda osoba reaguje po swojemu:
+  - Ewa: „Miał sznurek w ręce. Widziałam.”
   - Magda: „Nie. Nie, nie. Wychodzimy stąd.”
-  - Tomek: „Nikogo tam nie było. Usłyszelibyśmy.”
+  - Tomek: „Nikogo tam nie było. Przecież byśmy usłyszeli.”
   - Zbyszek: „Do wyjścia. Nie biegnij.”
-  - {BAZA} przez radio: „Co się dzieje? Dwójka mi śnieży.”
-- **Wyjście [propozycja]:** {PIĘTRO} idzie przodem, coraz szybciej, {PIWNICA} za graczem. W progu {PIĘTRO} świeci na księżniczkę: „Tamta księżniczka… Patrzyła w drugą stronę.” Jej głowa jest teraz zwrócona ku wrotom. Obróciła się poza wzrokiem.
+  - {BAZA} przez radio: „Co się tam dzieje? Na dwójce mam sam śnieg.”
+- **Wyjście [propozycja]:** {PIĘTRO} idzie przodem, coraz szybciej, {PIWNICA} za graczem. W progu {PIĘTRO} świeci na księżniczkę: „Ta księżniczka… Wcześniej patrzyła w drugą stronę.” Jej głowa jest teraz zwrócona ku wrotom. Obróciła się poza wzrokiem.
 - **Dalej:** **koniec pierwszej połowy gry.** W holu 3 s ciszy, autozapis, ekran „Ciąg dalszy nastąpi…”: „Zostań w hotelu” (swobodne chodzenie) albo „Menu”.
 
 ---

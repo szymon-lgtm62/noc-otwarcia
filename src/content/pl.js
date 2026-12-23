@@ -1,6 +1,6 @@
 // All in-game Polish text lives here.
 // The balloon hangs in the air: what each of them says
-const REACT = { ewa: 'Trzymał go. Widziałam sznurek w ręce.', magda: 'Nie. Nie, nie. Wychodzimy stąd.', tomek: 'Nikogo tam nie było. Usłyszelibyśmy.', zbyszek: 'Do wyjścia. Nie biegnij.' };
+const REACT = { ewa: 'Miał sznurek w ręce. Widziałam.', magda: 'Nie. Nie, nie. Wychodzimy stąd.', tomek: 'Nikogo tam nie było. Przecież byśmy usłyszeli.', zbyszek: 'Do wyjścia. Nie biegnij.' };
 
 export const PL = {
   rotate: 'Obróć telefon',
@@ -186,8 +186,8 @@ export const PL = {
     ballroom_alone: { wait: 'Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.' },
     ballroom_dolls: { what: 'Co tu się, kurwa, dzieje?', kids: 'To są te dzieci z gazety.', only: 'To lalki. To tylko lalki.' },
     fire_exit: { shoulder: 'Pchnij barkiem', kick: 'Kopnij', call: 'Zawołaj kogoś do pomocy', help: 'Pomóż mi.', welded: 'Zaspawane. Ktoś je zaspawał.' },
-    balloon: { who: 'Kto to zrobił?', react: REACT, react_too: REACT, noise: 'Co się dzieje? Dwójka mi śnieży.' }, // everybody in their own way
-    doll_turned: { she: 'Tamta księżniczka… Patrzyła w drugą stronę.' },
+    balloon: { who: 'On go trzymał. Kto to zrobił?', react: REACT, react_too: REACT, noise: 'Co się tam dzieje? Na dwójce mam sam śnieg.' }, // everybody in their own way
+    doll_turned: { she: 'Ta księżniczka… Wcześniej patrzyła w drugą stronę.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',

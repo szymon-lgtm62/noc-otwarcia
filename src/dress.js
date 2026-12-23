@@ -83,11 +83,14 @@ export function buildDress(map, F, put) {
       ...Array.from({ length: Math.round(w) + 1 }, (_, i) => box(0.05, 0.76, 0.05, F.gold, { x: x0 + 0.03 + i * ((w - 0.06) / Math.round(w)), y: 0.5, z: z1 + 0.02 }, 0.3)),
     ]));
     const E = map.find('E')[0], ex = E.x + 0.5, ez = E.z + 1;
+    const bead = (x, y, n, w) => Array.from({ length: n }, (_, i) => box(w + 0.008 * Math.sin(i * 2.7), 0.042, 0.03, F.metal, { x: x + 0.006 * Math.sin(i * 1.3) + 0.004 * Math.sin(i * 4.1), y: y + (i - (n - 1) / 2) * 0.034, z: ez + 0.112, rz: 0.2 * Math.sin(i * 1.9) }, i % 4 ? 0.62 : 0.4));
     put('far', f, E.x, ez, merge([
       box(1.75, 2.35, 0.05, F.iron, { x: ex, y: 2.17, z: ez + 0.02 }), box(1.55, 2.2, 0.06, F.metal, { x: ex, y: 2.1, z: ez + 0.05 }, '#7a8a80'), box(0.02, 2.2, 0.07, F.iron, { x: ex, y: 2.1, z: ez + 0.05 }, 0.4),
       box(1.3, 0.08, 0.1, F.metal, { x: ex, y: 2, z: ez + 0.12 }),
-      // welded shut: a thick, crooked bead down the middle and along both sides, burnt black around it
-      ...[[0, 1], [-0.775, 0.75], [0.775, 0.75]].flatMap(([dx, k]) => [box(0.17 * k, 2.16, 0.012, F.iron, { x: ex + dx, y: 2.1, z: ez + 0.083 }, 0.35), ...Array.from({ length: 44 }, (_, i) => box((0.05 + 0.024 * Math.sin(i * 2.7)) * k, 0.058, 0.03, F.metal, { x: ex + dx + 0.012 * Math.sin(i * 1.3) + 0.009 * Math.sin(i * 4.1), y: 1.06 + i * 0.0485, z: ez + 0.095, rz: 0.35 * Math.sin(i * 1.9) }, i % 5 ? 1.0 : 0.7))]),
+      ...[-0.6, 0.6].map((dx) => box(0.09, 0.2, 0.13, F.iron, { x: ex + dx, y: 2, z: ez + 0.1 }, 0.8)), // what the bar hangs on
+      // welded shut: two steel flats across both leaves and the frame, a thin bead down the middle, everything burnt black around it
+      ...[1.5, 2.72].flatMap((y, i) => [box(1.86, 0.2, 0.01, F.iron, { x: ex, y, z: ez + 0.084, rz: i ? 0.035 : -0.05 }, 0.25), box(1.78, 0.11, 0.035, F.iron, { x: ex, y, z: ez + 0.1, rz: i ? 0.035 : -0.05 }, 1.5), ...[-0.86, -0.4, 0.4, 0.86].flatMap((dx) => bead(ex + dx, y + dx * (i ? 0.035 : -0.05), 5, 0.034))]),
+      box(0.1, 2.16, 0.012, F.iron, { x: ex, y: 2.1, z: ez + 0.083 }, 0.3), ...bead(ex, 2.1, 62, 0.026),
     ]));
     put('far', f, E.x, ez, merge([box(1.06, 0.36, 0.06, F.iron, { x: ex, y: 3.55, z: ez + 0.03 }), plane(1, 0.3, F.exit, { x: ex, y: 3.55, z: ez + 0.07 })]));
   });

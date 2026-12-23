@@ -385,23 +385,23 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 | `fire_exit_welded_ewa` | Ewa | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
 | `fire_exit_welded_magda` | Magda | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
 | `fire_exit_welded_zbyszek` | Zbyszek | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
-| `balloon_who` | Nowak | Kto to zrobił? | szeptem, patrzy na balon |
-| `balloon_react` | Tomek | Nikogo tam nie było. Usłyszelibyśmy. | głos się łamie, każdy po swojemu |
-| `balloon_react_ewa` | Ewa | Trzymał go. Widziałam sznurek w ręce. | głos się łamie, każdy po swojemu |
+| `balloon_who` | Nowak | On go trzymał. Kto to zrobił? | szeptem, patrzy na balon |
+| `balloon_react` | Tomek | Nikogo tam nie było. Przecież byśmy usłyszeli. | głos się łamie, każdy po swojemu |
+| `balloon_react_ewa` | Ewa | Miał sznurek w ręce. Widziałam. | głos się łamie, każdy po swojemu |
 | `balloon_react_magda` | Magda | Nie. Nie, nie. Wychodzimy stąd. | głos się łamie, każdy po swojemu |
 | `balloon_react_zbyszek` | Zbyszek | Do wyjścia. Nie biegnij. | głos się łamie, każdy po swojemu |
 | `balloon_react_too` | Zbyszek | Do wyjścia. Nie biegnij. | zaraz po poprzedniej osobie, ciszej |
-| `balloon_react_too_ewa` | Ewa | Trzymał go. Widziałam sznurek w ręce. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_react_too_ewa` | Ewa | Miał sznurek w ręce. Widziałam. | zaraz po poprzedniej osobie, ciszej |
 | `balloon_react_too_magda` | Magda | Nie. Nie, nie. Wychodzimy stąd. | zaraz po poprzedniej osobie, ciszej |
-| `balloon_react_too_tomek` | Tomek | Nikogo tam nie było. Usłyszelibyśmy. | zaraz po poprzedniej osobie, ciszej |
-| `balloon_noise` | Ewa | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
-| `balloon_noise_magda` | Magda | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
-| `balloon_noise_tomek` | Tomek | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
-| `balloon_noise_zbyszek` | Zbyszek | Co się dzieje? Dwójka mi śnieży. | przez krótkofalówkę, zaniepokojony głos |
-| `doll_turned_she` | Tomek | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
-| `doll_turned_she_ewa` | Ewa | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
-| `doll_turned_she_magda` | Magda | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
-| `doll_turned_she_zbyszek` | Zbyszek | Tamta księżniczka… Patrzyła w drugą stronę. | staje w progu, szeptem |
+| `balloon_react_too_tomek` | Tomek | Nikogo tam nie było. Przecież byśmy usłyszeli. | zaraz po poprzedniej osobie, ciszej |
+| `balloon_noise` | Ewa | Co się tam dzieje? Na dwójce mam sam śnieg. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_magda` | Magda | Co się tam dzieje? Na dwójce mam sam śnieg. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_tomek` | Tomek | Co się tam dzieje? Na dwójce mam sam śnieg. | przez krótkofalówkę, zaniepokojony głos |
+| `balloon_noise_zbyszek` | Zbyszek | Co się tam dzieje? Na dwójce mam sam śnieg. | przez krótkofalówkę, zaniepokojony głos |
+| `doll_turned_she` | Tomek | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_ewa` | Ewa | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_magda` | Magda | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
+| `doll_turned_she_zbyszek` | Zbyszek | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
 
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.

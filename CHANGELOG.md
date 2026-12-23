@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.14] 2026-12-24: Akt II: Sala balowa
+- Do sali idą z graczem dwie osoby. Od progu wolniej i ciszej, bez biegu. Cisza, dopóki latarka nie znajdzie pierwszej lalki.
+- Drzwi ewakuacyjne za kurtyną, zaspawane. Trzy sposoby: bark, kopnięcie, pomoc drugiej osoby. Flaga `exit_try`.
+- Balon: pisk gumy za plecami, chłopiec stoi tak samo, a balon wisi nad nim. Każda osoba reaguje po swojemu.
+- W drodze do wyjścia jedna lalka patrzy na wrota, choć wcześniej patrzyła gdzie indziej.
+- Koniec pierwszej połowy: „Ciąg dalszy nastąpi…”, zapis, „Zostań w hotelu” albo menu.
+- Zniknęły stare komunikaty radiowe z v0.5 i czekanie na północ.
+- Panel debug: sala, drzwi, balon, wyjście. Nowe testy `ballroom …`.
+
 ## [v0.13.3] 2026-12-23: Akt I, cz. 3: Gazeta, okno, ogień, wrota
 - Gazeta pod wrotami: widać ją na K2, gracz trzyma ją w dłoniach i sam odkłada. Zdjęcie z balu ma stroje naszych lalek.
 - Ekipa przychodzi do holu i kłóci się, czyj to żart. Wracają wybory `fake_signs` i `heard`, nowa flaga `paper`.
