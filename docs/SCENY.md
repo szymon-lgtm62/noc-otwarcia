@@ -38,9 +38,8 @@ Każda scena ma te same pola. W kodzie staną się obiektem w `src/content/scene
 | sceny 1–5 | zamknięte, taśma policyjna na krzyż, sadza od dołu |
 | po scenie 6 | jeden pas taśmy wisi urwany |
 | scena 7 | muzyczka zza wrót; na K2 klamka rusza się od środka |
-| scena 8 | spod wrót wysunięta gazeta |
-| sceny 9–12 | zamknięte |
-| od sceny 13 | otwarte na oścież (skrzydła do holu), w środku ciemno; po wewnętrznej stronie skrzydeł ślady małych dłoni w sadzy |
+| sceny 8–12 | przed wrotami leży gazeta |
+| od sceny 13 | gazety nie ma; otwarte na oścież (skrzydła do holu), w środku ciemno; po wewnętrznej stronie skrzydeł ślady małych dłoni w sadzy |
 | po scenie 20 | w holu stoi lalka, a w sali jest o jedną mniej |
 
 Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_look` = `sealed`, `torn`, `knob`, `paper`, `shut`, `doll` (opis: `MAPY.md`, „Drzwi”). Od sceny 13 dochodzi `gates: true`.
@@ -187,21 +186,21 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Kamery:** K2: klamka porusza się od środka. Nikt o tym nie mówi; gracz ma to zauważyć sam, jeśli spojrzy później na monitor.
 - **Zmiana świata:** po powrocie z piwnicy jeden pas taśmy na wrotach jest urwany (`gates_look: knob` ma go już w sobie).
 - **Strach:** sala jest „raną” hotelu. Coś tam jest, a prawie nikt inny tego nie słyszy.
-- **Dalej:** scena 8. Do czasu v0.13 cz. 3: powrót do bazy i scena 13 (otwarte wrota).
+- **Dalej:** scena 8.
 
 ### 8 · Gazeta
-`id: newspaper` · [ustalone]
-- **Miejsce:** hol, podłoga przed wrotami. [propozycja] Gazeta wysuwa się spod wrót (wcześniej jej nie było), bez dźwięku: gracz po prostu zauważa ją na podłodze.
-- **Wyzwalacz:** podejście; przycisk „ręka”.
-- **Mówią:** nikt. Potem gracz woła ekipę przez radio („Chodźcie do sali balowej”).
+`id: paper_seen` → `newspaper` → `paper_call` · [ustalone] · **w grze od v0.13 cz. 3**, dokładny przebieg i kwestie: `AKT-1.md` rozdz. 8
+- **Miejsce:** baza (K2), potem hol, podłoga przed wrotami. [propozycja] Gazety wcześniej nie było. Pojawia się, gdy nikt nie patrzy.
+- **Wyzwalacz:** powrót do bazy po śpiewie; potem ✋ przy gazecie.
+- **Mówią:** {BAZA}: „Co tam leży? Pod wrotami.” Potem gracz: „Wszyscy do holu. Natychmiast.”
 - **Wybory:** brak.
 - **Obraz:** bohater bierze gazetę, widzimy ją na pierwszym planie, tło z boku. Nagłówek **„Najgorętsza noc karnawału”**, data 1 stycznia 2000 rano, a zdjęcie zrobiono **w trakcie pożaru**. Gazeta wygląda, jakby wydrukowano ją **przed** balem. Nikt nie wie, kto ją wydał. Przebrane dzieci w sali balowej; jedno dziecko patrzy prosto w obiektyw [ustalone].
 - **Dźwięk:** szelest papieru, potem cisza (nawet wiatr).
 - **Strach:** coś, co nie ma prawa istnieć. Gracz pierwszy raz widzi stroje, które za chwilę zobaczy na lalkach.
-- **Dalej:** scena 9, gdy ekipa dojdzie.
+- **Dalej:** scena 9, gdy ekipa dojdzie. Odłożyć gazetę może tylko gracz. **Autozapis.**
 
 ### 9 · Czyj to żart
-`id: real_fear` · [ustalone] · `AKT-1.md` rozdz. 8
+`id: whose_joke` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 8 · flagi `fake_signs`, `heard`, `paper`
 - **Miejsce:** hol przed wrotami.
 - **Wyzwalacz:** ekipa przy graczu.
 - **Mówią:** „Czyj to głupi żart?” Każdy podejrzewa kogoś innego, przecież mieli fałszować. Okazuje się, że nikt. Wszyscy milkną. „Wychodzę. Oknem.”
@@ -217,25 +216,27 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026].
 
 ### 11 · Okno zabite deskami
-`id: boarded_window` · [ustalone] · `AKT-1.md` rozdz. 8 · w kodzie czeka flaga `window_boarded`
+`id: window_out` → `boarded_window` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 8 · flaga `window_boarded`
 - **Miejsce:** okno w holu, na lewo od wiatrołapu dla kogoś, kto wchodzi (`HOTEL.md`). W scenie 1 było całe i wszyscy je widzieli.
 - **Wyzwalacz:** „Wychodzę. Oknem.”
 - **Mówią:** szok, przekleństwa. „Przecież tu nie było desek.”
 - **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na klamce drzwi jest rozmazana krew osoby, która rozcięła dłoń na płocie.
 - **Dźwięk:** cisza, oddechy.
 - **Strach:** to samo miejsce, mała zmiana (`STRACH.md` zasada 9). Hotel zamknął nas od środka.
-- **Dalej:** scena 12.
+- **Skutek płotu [propozycja]:** A krew na klamce drzwi, B zadrutowana dziura w siatce, C łańcuch na drzwiach dostaw.
+- **Dalej:** scena 12, po ok. 20 s ciszy. **Autozapis.**
 
 ### 12 · Ogień
-`id: embers` · [ustalone] · `AKT-1.md` rozdz. 9 (zastępuje dawne „Szukanie wyjścia”)
+`id: embers` → `child_hands` → `boiler_open` → `cold_furnace` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 9 (zastępuje dawne „Szukanie wyjścia”)
 - W ciszy słychać trzask żaru, gdzieś z dołu. Schodzą do piwnicy, dźwięk się urywa, piec w kotłowni jest zimny.
+- [propozycja] W popiele leży nadpalona papierowa korona z balu. Nikt jej nie komentuje.
 - **Dalej:** głos z bazy: „Drzwi od sali balowej są otwarte.” → scena 13.
 
 ### 13 · Wrota sali są otwarte
-`id: ballroom_open` · [ustalone]
+`id: ballroom_open` → `gates_seen` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 9
 - **Miejsce:** baza, monitor.
-- **Wyzwalacz:** wejście do bazy, z kuchni albo z holu. **Dopiero w tej chwili otwierają się wrota** (flaga) [propozycja], więc nikt nie zobaczy ich otwartych przed monitorem.
-- **Mówią:** ktoś krzyczy: „Drzwi od sali balowej są otwarte!”. {BAZA} przewija nagranie K2 (◀): wrota otwierają się same, powoli, nikogo przy nich nie ma. Ktoś przypomina: sala ma z tyłu drzwi ewakuacyjne.
+- **Wyzwalacz:** powrót z piwnicy, u progu bazy. **Dopiero w tej chwili otwierają się wrota** (flaga) [propozycja], poza wzrokiem gracza.
+- **Mówią:** {BAZA}, cicho: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.” Gracz przewija nagranie K2 (◀): wrota otwierają się same, powoli, nikogo przy nich nie ma. Ktoś przypomina: sala ma z tyłu drzwi ewakuacyjne.
 - **Wybory:** gracz może sam przewinąć (◀ / ▶). Brak wyboru fabularnego.
 - **Kamery:** K2 teraz: wrota otwarte na oścież i ciemność za nimi.
 - **Strach:** jedyna droga prowadzi tam, gdzie słychać było dzieci.
