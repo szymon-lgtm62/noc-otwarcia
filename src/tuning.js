@@ -127,6 +127,15 @@ export const T = {
     back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
     lead: 3,              // rewinding stops this many seconds before a recorded event
   },
+  // The dolls (dolls.js; who, where and how: content/dolls.js)
+  dolls: {
+    shine: 4,             // how strongly buttons and foil catch the light from afar (0 = not at all)
+    glint: 0.4,           // and the most they may shine close to it
+    shineColor: 0xffe2b8,
+    gloss: 12,            // higher = a smaller, sharper glint
+    far: 4,               // from this many metres on the buttons are drawn larger than they are, or they would be lost
+    soften: 1.3,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
+  },
   // The crew (crew.js): heights in metres, jacket colours (dark, ordinary), walking
   crew: {
     people: {
