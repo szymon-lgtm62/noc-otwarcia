@@ -31,10 +31,10 @@ export const CLIPS = {
   gates_open: { cam: 'k2', seconds: 12, gates: [[0, 0], [3, 0], [9, 1]] },                                 // scene 13
   // scene 27, what the four cameras saw of the fall. When: fall.js
   fall_k2: { cam: 'k2_attic', seconds: 12.5, zoom: { to: [17.5, 7.9, 31.7], fov: 12 }, snow: [[6.6, 7.6], [8.8, 10]], // alone at the railing; a push by nobody; a torn picture; somebody small in a costume; nobody
-    pietro: [[0, 17.5, 31.5, 0, 0, 0], [5, 17.5, 31.5, 0, 0, 0], [5.6, 17.5, 31.35, 0, 0.35, 0], [6.6, 17.5, 31.1, 0, 0.8, 0], [6.7]], doll: [[0], [7.2, 17.4, 31.7], [9.2, 17.4, 31.7], [9.3]] },
+    pietro: [[0, 17.5, 31.5, 0, 0, 0], [5, 17.5, 31.5, 0, 0, 0], [5.5, 17.5, 31.4, 0, 0.22, 0], [6.3, 17.5, 31.3, 0, 0.5, 0], [6.6, 17.5, 31.2, 0, 0.75, 0], [6.7]], doll: [[0], [7.2, 17.4, 31.7], [9.2, 17.4, 31.7], [9.3]] },
   fall_k3: { cam: 'k3', seconds: 13, zoom: { to: [18.2, 3.75, 32.4], fov: 11 },                                 // on the landing; a small hand from the stairs
     pietro: [[0, 17.9, 32.8, 0, 0, 1], [5.4, 17.9, 32.8, 0, 0, 1], [6.2, 18.15, 32.5, -0.3, 0, 1], [7.2, 18.15, 32.5, -0.3, 0, 1], [8, 18.6, 32, -0.6, 0, 1], [9, 18.6, 32, -0.6, 0, 1], [9.8, 19.3, 31.2, -0.6, 0, 1], [10.6, 19.7, 29.8, -0.4, 0, 1], [10.7]],
     arm: [[0], [4, 18, 32.6], [5.4, 18, 32.6], [6.2, 18.25, 32.3], [7.2, 18.25, 32.3], [8, 18.7, 31.8], [9, 18.7, 31.8], [9.8, 19.4, 31], [10.6, 19.8, 29.6], [10.7]] },
-  fall_k1: { cam: 'k1', seconds: 9, zoom: { to: [21, 1.2, 33], fov: 19 }, leaf: [[0, 0], [2.5, 0], [7.5, 1]] }, // nobody; only the door of the service stairs
+  fall_k1: { cam: 'k1', seconds: 7, zoom: { to: [21, 1.2, 33], fov: 15 }, leaf: [[0, 0], [1.5, 0], [5.5, 1]] }, // nobody; only the door of the service stairs
   fall_k4: { cam: 'k4', seconds: 60 },                                                                            // nothing. Then her face (fall.js)
 };

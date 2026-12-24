@@ -185,7 +185,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       }
       const d = desk(); // the monitor: sit down in front of it when nothing else is at hand
       if (d?.sitting) offer = null;
-      else if (!offer && d && flags.monitor_on && reach({ hand: 'monitor' })) offer = { label: PL.monitor.sit, go: d.sit };
+      else if (!offer && d && flags.monitor_on && !flags.alone && reach({ hand: 'monitor' })) offer = { label: PL.monitor.sit, go: d.sit };
       if (!choice) hud.hand(offer?.label || null);
     },
   };

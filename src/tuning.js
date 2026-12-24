@@ -277,8 +277,9 @@ export const T = {
     dark: 1,              // …that second
     hush: 5,              // …of silence after the fall
     words: 1.5,           // seconds you still hear them, however fast you run
+    tug: 0.72,            // seconds from one pull to the next
     tugs: 8,              // on their way to the cellar
-    torch: 1.6,           // the light of the torch on the landing
+    torch: 4,             // the light of the torch on the landing
     giggle: 0.5,          // how loud they laugh in the walkie-talkie
     empty: 5.6, stays: 7, // camera 4: nothing for so long, then her face
     gloom: [0.35, 0.06],  // …and how dark the cellar is then: the room, the lamp of the camera

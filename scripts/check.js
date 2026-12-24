@@ -690,7 +690,7 @@ suite('street saves', async () => {
   writeFileSync(`screenshots/przebieg-${team.join('-')}.txt`, r.log.join('\n'));
   const named = Object.entries(flags).filter(([k, v]) => r.flags[k] !== v || r.kept[k] !== v).map(([k]) => k + '=' + r.flags[k]);
   ok(!named.length && r.loaded && JSON.stringify(r.crew) === JSON.stringify(who) && Math.abs(r.clock - T.night.start * 3600) < 60, `crew ${team}: from a new tape to the hotel in ${Math.round(r.seconds)} s of play; the flags of the prologue are in the hotel, also after loading (${JSON.stringify(r.crew)}) ${named}`);
-  const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak].includes(n));
+  const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak, PL.names.child].includes(n));
   ok(!others.length && team.every((id) => r.said.includes(PL.crew[id].kto)), `crew ${team}: in the hotel only they speak (${r.said})`);
   ok(r.ended && !r.order.some((o) => /: /.test(o)) && r.order.includes('cable') && r.order.includes('song') && r.order.includes('leave'), `crew ${team}: all of Act I can be played to its end (${r.order.length} tasks, ${r.order.slice(-1)})`);
   // everything of the hotel that is not in Act I: every scene and message by itself, with other answers
@@ -707,7 +707,7 @@ suite('street saves', async () => {
     return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { again(); return G.say(id, true); }) };
   }, { messages: Object.keys(RADIO), team });
   const own = { idle1: 'magda', idle2: 'ewa', idle3: 'tomek', idle4: 'zbyszek' };
-  ok(!all.stuck.length && !all.said.some((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak].includes(n)), `crew ${team}: no scene and no message gets stuck, nobody else speaks (${all.said}) ${all.stuck}`);
+  ok(!all.stuck.length && !all.said.some((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak, PL.names.child].includes(n)), `crew ${team}: no scene and no message gets stuck, nobody else speaks (${all.said}) ${all.stuck}`);
   ok(all.idle.join() === Object.keys(own).filter((k) => team.includes(own[k])).join(), `crew ${team}: their own lives only from themselves (${all.idle})`);
   await noErrors(p);
 }));
@@ -1666,7 +1666,7 @@ suite('ballroom moments', async () => { // running ahead, running away, staring,
 const kidsPlayer = (p) => p.evaluate(() => {
   const G = window.__game;
   // from where you are to the title with the tasks alone; answers = { scene: which one }; each change of the signs, the girl, the others in her room, the one in the hall and the prints is looked at in the picture
-  window.__kids = ({ answers = {}, run = false, each, till = () => over(), max = 40 } = {}) => {
+  window.__kids = ({ answers = {}, run = false, each, till = () => G.ended || G.scenesDone.includes('attic_camera'), max = 40 } = {}) => {
     const over = () => G.ended || G.scenesDone.includes('attic_camera'); // v0.16 goes on from there
     const said = [], bad = [], when = {}, at = {}, K = G.kidsParts(), look = () => { const s = G.kids; return { corridor: s.signs.includes('corridor'), behind: s.signs.includes('behind'), landing: s.signs.includes('landing'), girl: s.dolls.girl, ring: s.dolls.ring, hall: G.gatesLook === 'doll', up: s.up }; };
     const D = G.dollParts(), points = { corridor: () => K.places.corridor, behind: () => K.places.behind, landing: () => K.places.landing, girl: () => G.body(D.up[0]), ring: () => D.up.slice(1).flatMap(G.body), hall: () => D.spots('doll').slice(1).flatMap(G.body), up: () => K.steps };
@@ -1829,18 +1829,19 @@ const fallPlayer = (p) => p.evaluate(() => {
 CREWS.forEach((team, n) => suite('fall ' + team.join(' '), async () => {
   const p = await open('phone-fall-' + team.join('-'), 844, 390, true);
   await startGame(p, true); await fallPlayer(p);
-  const runs = await p.evaluate(({ team, n }) => {
-    const G = window.__game, out = [];
+  const { runs, log } = await p.evaluate(({ team, n }) => {
+    const G = window.__game, out = [], log = window.__course();
     G.debugPanel(false); G.pause(true);
     for (const [i, who] of team.entries()) {
-      const o = { cellar: who, wife_call: i % 2 ? 'answered' : 'ignored' }, answers = { fall_voice: (i + n) % 2, trail_ends: i % 2, phone: (i + (n >> 1)) % 2 };
+      log.push(`--- ${who}`); const o = { cellar: who, wife_call: i % 2 ? 'answered' : 'ignored' }, answers = { fall_voice: (i + n) % 2, trail_ends: i % 2, phone: (i + (n >> 1)) % 2 };
       G.toHall('attic', team, o); for (let k = 0; k < 600 && !G.scenesDone.includes('attic_camera'); k++) { const t = G.task; if (t?.id === 'attic') G.teleport(13, 33, Math.PI / 2, 0, 4); G.tick(0.2); if (G.choice) G.choose(0); }
       G.tick(0.2); const cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), before = G.ended;
       out.push({ who, o, answers, cast, before, phone: i < 2, ...window.__fall({ answers, run: i === 2, phone: i < 2 }), things: G.fall.things });
       if (G.ended) G.stay();
     }
-    return out;
+    return { runs: out, log };
   }, { team, n });
+  writeFileSync(`screenshots/przebieg-3-${team.join('-')}.txt`, log.join('\n'));
   if (process.env.SHOW) for (const r of runs) console.log(r.who, JSON.stringify(r.cast), r.seconds + ' s', r.order.join(' → '), '\n', JSON.stringify(r.when), r.scene, JSON.stringify(r.pos), '\n  ' + r.said.join('\n  '));
   const S = PL.scenes, crew = PL.crew;
   for (const r of runs) {
@@ -1884,7 +1885,7 @@ suite('fall loudness', async () => { // the only sudden fright: the face on came
     const G = window.__game, A = G.sounds(), F = A.fall, out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
     G.debugPanel(false); G.pause(true); G.toHall('doll'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
     const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0, n = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); n++; } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
-    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('face', () => F.face()); await measure('slam', () => F.slam(at())); await measure('crack', () => F.crack(at())); await measure('land', () => F.land(at())); await measure('cry', () => F.cry(at(), 200)); await measure('ring', () => A.office.ring(at()), 2.4); await measure('drag', () => F.drag([at(), at()])); await measure('rustle', () => F.rustle(), 2.4); await measure('creak', () => F.creak(at())); await measure('laugh', () => A.kids.laugh(at(), 1.5));
+    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('face', () => F.face()); await measure('slam', () => F.slam(at())); await measure('crack', () => F.crack(at())); await measure('land', () => F.land(at())); await measure('cry', () => F.cry(at(), 200)); await measure('ring', () => A.office.ring(at()), 2.4); await measure('drag', () => F.tug(at(), 3)); await measure('rustle', () => F.rustle(), 2.4); await measure('creak', () => F.creak(at())); await measure('laugh', () => A.kids.laugh(at(), 1.5));
     let stop; await measure('line', () => { stop = F.line(); }); stop(); await measure('notes', () => A.hall.song(at(), { volume: 0.5, muffle: 0.35, near: 3, seconds: 0.68 }));
     return out;
   });
@@ -1902,7 +1903,7 @@ suite('fall moments', async () => { // staring at the railing, running away, run
     const rail = () => { G.toHall('rail'); until(() => F().fall_due, 60, () => G.task?.id === 'rail' && G.teleport(15.9, 33.2, -0.75, -0.1, 4)); }, lost = () => G.crew.find((c) => c.role === 'pietro').visible;
     G.debugPanel(false); G.pause(true);
     // staring at them: they fall in the second without light, and only then
-    rail(); let sawLit = 0; out.stared = until(() => F().fell, 40, () => { G.teleport(15.9, 33.2, -0.75, -0.1, 4); }); out.dark = G.fall.dark > 0 && G.fall.light === 0; G.tick(3); out.back = G.fall.light > 0; out.stare = go();
+    rail(); let sawLit = 0; out.stared = until(() => F().fell, 40, () => { G.teleport(15.9, 33.2, -0.75, -0.1, 4); }); out.dark = G.fall.dark > 0 && G.fall.light === 0 && !G.fall.others; G.tick(3); out.lit = G.fall.others; out.back = G.fall.light > 0; out.stare = go();
     // turning round by yourself, at once: not before the feet have been heard
     rail(); G.teleport(15.9, 33.2, 2.4, 0, 4); out.turned = until(() => F().fell, 40, () => G.teleport(15.9, 33.2, 2.4, 0, 4)); let hush = 0; until(() => G.radio.current, 20, () => hush += 0.1); out.hush = hush; out.turn = go();
     // away from it before anything happens, right to the landing under it: nobody lies there in front of you
@@ -1917,6 +1918,12 @@ suite('fall moments', async () => { // staring at the railing, running away, run
     G.toHall('alone'); G.teleport(37, 34.2, -Math.PI / 2, -0.2, 1); G.tick(0.5); G.action('hand'); G.tick(1); const x0 = G.pos().x; G.tick(1, { moveY: -1 }); out.held = [P.holding, Math.abs(G.pos().x - x0) < 0.05, F().hotel_phone]; G.save(3); G.load(3); G.tick(1); out.again = go();
     // she is solid, stands still while you look, and is gone in the dark when you will not look away
     G.toHall('doll'); G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); G.tick(0.2); const solid = G.level.isSolid(0, 5, 32); let moved = 0, k0 = JSON.stringify(G.dollParts().drawn()); const t = until(() => F().doll_gone, 40, () => { G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); if (!F().doll_gone && JSON.stringify(G.dollParts().drawn()) !== k0) moved++; }); out.doll = [solid, G.level.isSolid(0, 6, 32), t, moved, G.fall.dark > 0]; out.after = go();
+    // backing away from her through the door of the storage, eyes on her: she stays
+    G.toHall('doll'); let gone = 0; for (let x = 9; x < 17; x += 0.12) { G.teleport(x, 32.9, Math.PI / 2, -0.05, 0); G.tick(0.1); if (F().doll_gone && !(G.fall.dark > 0) && G.inPicture(P.points.she)) gone++; } out.backing = [gone, G.fall.met > 1];
+    // a cassette saved just before the fall: they are asked again, and nothing happens while they still talk
+    rail(); G.tick(1); G.save(3); G.load(3); G.tick(0.1); out.due = [F().fall_due, F().at_rail]; G.tick(2); const early = until(() => F().fell, 6); out.due.push(early); out.reload = go();
+    // past the torch and on along the smear without a stop: the way to the wardrobe is known anyway
+    G.toHall('fallen'); until(() => F().fell, 5); G.teleport(16, 30, -2.6, -0.3, 2); until(() => F().gone_pietro, 60, () => G.teleport(16, 30, -2.6, -0.3, 2)); G.teleport(17.5, 32.4, 0, 0, 2); G.tick(0.2); G.teleport(8, 26.5, 0, 0, 0); out.past = until(() => done('trail_ends'), 60) !== null; out.passer = go();
     // a cassette from the end of v0.15: on it goes, no title
     G.toHall('rail'); const d = JSON.parse(JSON.stringify(G.snapshot())); Object.assign(d.scenes.flags, { title_shown: 15 }); d.scenes.current = null; d.tasks = { task: null }; d.events.flags.ended = true;
     localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 9, savedAt: 1, info: { ended: true }, data: d })); G.forget(); G.load(3); out.old = [until(() => G.task?.id === 'rail', 40) !== null, G.ended]; out.goes = go();
@@ -1924,12 +1931,12 @@ suite('fall moments', async () => { // staring at the railing, running away, run
     return out;
   });
   const { jumps, ...rest } = r; if (process.env.SHOW) console.log(JSON.stringify(rest), jumps);
-  for (const k of ['stare', 'turn', 'flee', 'runner', 'tape', 'phone', 'again', 'after', 'goes']) ok(r[k] === true, `fall: whoever stares, runs or turns back still gets to the end (${k}: ${r[k]})`);
-  ok(r.stared > T.fall.stare - 0.5 && r.dark && r.back && r.turned >= T.fall.steps && r.hush >= 3, `fall: never before the feet, never in the light while you look; then at least three seconds of nothing (${JSON.stringify([r.stared, r.dark, r.back, r.turned, r.hush])})`);
+  for (const k of ['stare', 'turn', 'flee', 'runner', 'tape', 'phone', 'again', 'after', 'goes', 'reload', 'passer']) ok(r[k] === true, `fall: whoever stares, runs or turns back still gets to the end (${k}: ${r[k]})`);
+  ok(r.stared > T.fall.stare - 0.5 && r.dark && r.lit && r.back && r.turned >= T.fall.steps && r.hush >= 3, `fall: never before the feet, never in the light while you look; then at least three seconds of nothing (${JSON.stringify([r.stared, r.dark, r.back, r.turned, r.hush])})`);
   ok(!r.under && r.fled2 && !r.run[0] && r.run[1] && r.run[2] && r.run[3] && r.run[4], `fall: nobody ever sees them lie there, however fast; a few of their words are heard, the torch still sways (${JSON.stringify([r.under, r.fled, r.fled2, r.run])})`);
   ok(!r.up[0] && !r.up[1], `fall: getting up from the empty picture starts the wait again (${r.up})`);
   ok(!r.nobody && !r.call[0] && !r.call[1] && !r.call[2] && r.rings && r.ignored === 'ignored' && r.held[0] && r.held[1] && r.held[2] === 'answered', `alone: the walkie-talkie gives only noise; the telephone (${JSON.stringify([r.nobody, r.call, r.rings, r.ignored, r.held])})`);
-  ok(r.doll[0] && r.doll[1] && !r.doll[3] && r.doll[4] && r.old[0] && !r.old[1], `the one in front of the lens never moves while you look; a cassette from the end of v0.15 goes on without a title (${JSON.stringify([r.doll, r.old])})`);
+  ok(r.doll[0] && r.doll[1] && !r.doll[3] && r.doll[4] && !r.backing[0] && r.backing[1] && !r.due[0] && !r.due[1] && r.due[2] === null && r.past && r.old[0] && !r.old[1], `the one in front of the lens never moves while you look; a cassette from the end of v0.15 goes on without a title (${JSON.stringify([r.doll, r.backing, r.due, r.past, r.old])})`);
   ok(jumps.join() === ['rail:Strych', 'fallen:Klatka: strych:-:fall_voice', 'smear:Klatka: piętro 1:-:landing', 'tapes:Hol:to_base', 'alone:Baza:k4', 'doll:Klatka: piwnica:k4'].map((s, i) => (jumps[i]?.startsWith(s) ? jumps[i] : s)).join(), `debug: jumps to every scene of it (${jumps})`);
   await noErrors(p);
 });

@@ -144,7 +144,7 @@ export const SPOTS = {
   rail_you: { x: 16.4, z: 32.8, f: 4 },        // …and beside it
   landing: { x: 17.9, z: 32.8, y: 0.2, f: 2 }, // the landing under it, floor 1
   phone: { x: 38.47, z: 34.3, y: 1.12 },       // the telephone on the counter of the reception…
-  cord: { x: 38.05, z: 33.89, y: 0.78 },       // …and the end of its cord
+  cord: { x: 37.6, z: 34, y: 0.02 },          // …and the end of its cord, on the floor
   crate: { x: 6.6, z: 32.9, y: 0.8, f: 0 },    // the cellar: where camera 4 stands now
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
@@ -1276,7 +1276,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'landing', place: 'Klatka', trigger: { after: 'taken', near: 'landing', distance: 3.4 },
+    id: 'landing', place: 'Klatka', trigger: { after: 'taken', flag: { at_landing: true } },
     steps: [
       { done: 'wounded', quiet: true },
       { wait: 3 },

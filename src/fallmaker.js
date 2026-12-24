@@ -60,11 +60,11 @@ function buildLeft(F) {
 // ---------- on a recording only: a small arm that reaches up from the stairs. Its hand is at 0,0,0; it comes from +z ----------
 function buildArm(F) { return merge([cyl(0.045, 0.062, 0.5, 8, F.sheet, { y: 0.03, z: 0.3, rx: PI / 2 - 0.1 }, '#c9b98f'), ball(0.062, F.sheet, { z: 0.02 }, '#e6d9b4'), ...[-0.045, -0.015, 0.018, 0.048].map((x) => cyl(0.014, 0.016, 0.1, 6, F.sheet, { x, y: 0.02, z: -0.065, rx: -PI / 2 + 0.4 }, '#e6d9b4'))]); }
 
-// ---------- camera 4, taken down: on a crate, its lens at the height of a child's face ----------
+// ---------- camera 4, taken down: on a tripod, its lens at the height of a child's face ----------
 function buildTaken(F, cam) {
-  const { x, y, z } = CRATE, slat = (i, s) => box(0.52, 0.1, 0.02, F.wood, { x, y: y + 0.08 + i * 0.145, z: z + s * 0.25 }, 0.8 + 0.1 * (i % 2)), side = (i, s) => box(0.02, 0.1, 0.5, F.wood, { x: x + s * 0.26, y: y + 0.08 + i * 0.145, z }, 0.7 + 0.1 * (i % 2)), rows = [0, 1, 2, 3, 4];
-  return merge([...rows.flatMap((i) => [slat(i, -1), slat(i, 1), side(i, -1), side(i, 1)]), box(0.54, 0.02, 0.52, F.wood, { x, y: y + 0.735, z }, 0.95),
-    cam.rotateY(PI / 2).translate(x - 0.02, y + 0.82, z), cyl(0.008, 0.008, 0.5, 5, F.leather, { x: x + 0.3, y: y + 0.55, z: z + 0.05, rz: 0.35 }, 0.35), cyl(0.008, 0.008, 0.6, 5, F.leather, { x: x + 0.66, y: y + 0.02, z: z + 0.2, rx: PI / 2, ry: 1 }, 0.35)]); // the cable, torn out
+  const { x, y, z } = CRATE, top = y + 0.76, legs = [0, 2.1, 4.2].map((a) => { const g = cyl(0.014, 0.014, 0.84, 6, F.metal, { y: -0.4 }, 0.5); return g.rotateZ(0.34).rotateY(a).translate(x, top, z); }); // the tripod: nothing hides whoever stands behind it
+  return merge([...legs, cyl(0.035, 0.035, 0.09, 8, F.metal, { x, y: top, z }, 0.5),
+    cam.rotateY(PI / 2).translate(x - 0.02, y + 0.82, z), cyl(0.008, 0.008, 0.7, 5, F.leather, { x: x + 0.14, y: y + 0.45, z: z + 0.05, rz: 0.12 }, 0.35), cyl(0.008, 0.008, 0.6, 5, F.leather, { x: x + 0.45, y: y + 0.02, z: z + 0.15, rx: PI / 2, ry: 1 }, 0.35)]); // the cable, torn out
 }
 
 // ---------- the telephone on the counter: red like the one in the office. Its cord hangs over the edge, and ends there ----------
@@ -74,8 +74,8 @@ function buildPhone(F) {
   const turn = (g) => g.rotateY(-PI / 2 - 0.25).scale(1.25, 1.25, 1.25).translate(PHONE.x, PHONE.y, PHONE.z);
   const body = [box(0.2, 0.05, 0.18, P, { y: 0.025 }, red), box(0.17, 0.05, 0.12, P, { y: 0.07, z: -0.02 }, red), cyl(0.05, 0.054, 0.014, 20, P, { y: 0.068, z: 0.05, rx: 0.45 }, dark), cyl(0.03, 0.03, 0.006, 16, P, { y: 0.078, z: 0.054, rx: 0.45 }, '#d8cfb4'),
     ...Array.from({ length: 10 }, (_, i) => { const a = -0.6 + i * 0.5; return cyl(0.0065, 0.0065, 0.004, 6, P, { x: Math.sin(a) * 0.04, y: 0.077 + Math.cos(a) * 0.017, z: 0.053 - Math.cos(a) * 0.036, rx: 0.45 }, '#d8cfb4'); }), ...[-0.055, 0.055].map((x) => box(0.024, 0.03, 0.05, P, { x, y: 0.105, z: -0.03 }, dark))].map(turn);
-  const cord = wire([[38.52, 1.082, 34.2], [38.4, 1.078, 34.0], [38.22, 1.078, 33.94], [38.08, 1.078, 33.9], [38.045, 1.04, 33.9], [38.035, 0.9, 33.91], [38.03, 0.76, 33.89]]);
-  const ends = [[-0.012, 0.004], [0.002, -0.008], [0.012, 0.007]].map(([a, b]) => cyl(0.004, 0.003, 0.07, 4, F.gold, { x: 38.03 + a, y: 0.73, z: 33.89 + b * 1.6, rx: b * 26, rz: -a * 26 }, 1.6)); // three bare wires
+  const cord = wire([[38.52, 1.082, 34.2], [38.4, 1.078, 34.0], [38.22, 1.078, 33.94], [38.08, 1.078, 33.9], [38.045, 1.04, 33.9], [38.035, 0.5, 33.92], [38.02, 0.06, 33.9], [37.93, 0.014, 33.86], [37.72, 0.012, 33.9], [37.6, 0.014, 33.99]]);
+  const ends = [[-0.012, 0.004], [0.002, -0.008], [0.012, 0.007]].map(([a, b]) => cyl(0.004, 0.003, 0.07, 4, F.gold, { x: 37.575 + b, y: 0.016, z: 34.015 + a * 1.6, rx: PI / 2, ry: 0, rz: 0.7 + a * 20 }, 1.6)); // three bare wires
   const receiver = [cyl(0.0165, 0.0165, 0.17, 8, P, { y: 0.138, z: -0.03, rz: PI / 2 }, red), ...[-0.085, 0.085].map((x) => cyl(0.029, 0.026, 0.034, 12, P, { x, y: 0.126, z: -0.03 }, red))].map(turn);
   return { body: merge([...body, ...cord, ...ends]), receiver: merge(receiver) };
 }
@@ -85,6 +85,10 @@ const LEAF = { x: 20.93, z: 34, w: 1.46 };
 const buildLeaf = (F) => merge([box(0.045, 2.1, LEAF.w, F.darkWood, { y: 1.05, z: LEAF.w / 2 }, 1.5), ...[0.55, 1.5].map((y) => box(0.052, 0.7, LEAF.w - 0.34, F.wood, { y, z: LEAF.w / 2 }, 0.8)), ball(0.035, F.gold, { x: 0.05, y: 1.02, z: LEAF.w - 0.09 }, 1), ball(0.035, F.gold, { x: -0.05, y: 1.02, z: LEAF.w - 0.09 }, 1)]);
 
 // the chair in front of the monitors, and how high one sits
+const hungScarf = (F) => { // over the back of the chair: on the floor of the lift it lies in a loop, here it hangs
+  const { x, z } = CHAIR, band = (h, y, dz, ends) => [box(0.15, h, 0.02, F.sheet, { x: x + 0.04, y: y - h / 2, z: z - 0.19 + dz }, '#c42420'), ...[0.1, 0.17].map((d) => box(0.152, 0.03, 0.023, F.sheet, { x: x + 0.04, y: y - h + d, z: z - 0.19 + dz }, '#6e0d0a')), ...[-0.06, -0.03, 0, 0.03, 0.06].map((d) => box(0.012, 0.07, 0.012, F.sheet, { x: x + 0.04 + d, y: y - h - 0.03, z: z - 0.19 + dz }, '#a81c18'))];
+  return merge([...band(0.52, G0 + 0.985, -0.035), ...band(0.34, G0 + 0.985, 0.035), box(0.15, 0.02, 0.09, F.sheet, { x: x + 0.04, y: G0 + 0.985, z: z - 0.19 }, '#c42420')]);
+};
 export const CHAIR = { x: 45.5, z: 39.5, y: G0 + 0.472 };
 
 export function buildFall(level, cam) {
@@ -97,8 +101,8 @@ export function buildFall(level, cam) {
   const leaves = [[LEAF.z, 1], [LEAF.z - 3, -1]].map(([z, s]) => { const m = add(g.stairs, new THREE.Mesh(bake(buildLeaf(F).rotateY(s < 0 ? PI : 0).translate(LEAF.x, G0, z)).translate(-LEAF.x, -G0, -z), mat)); m.position.set(LEAF.x, G0, z); m.visible = true; return m; }),
     leaf = { get shut() { return Math.abs(leaves[0].rotation.y) / PI; }, set shut(k) { leaves.forEach((m, i) => { m.rotation.y = (i ? 1 : -1) * PI * k; }); } };
   // what the one from the base has left on the chair
-  const things = Object.fromEntries(['ewa', 'magda', 'tomek', 'zbyszek'].map((id) => [id, add(g[1], new THREE.Mesh(bake(belonging(F, id, CHAIR).translate(0, CHAIR.y, 0)), mat))]));
-  const arm = add(g.stairs, new THREE.Mesh(buildArm(F), new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x8a8a8a }))), taken = add(g[0], new THREE.Mesh(bake(buildTaken(F, cam)), mat));
+  const things = Object.fromEntries(['ewa', 'magda', 'tomek', 'zbyszek'].map((id) => [id, add(g[1], new THREE.Mesh(bake(id === 'ewa' ? hungScarf(F) : belonging(F, id, CHAIR).translate(0, CHAIR.y, 0)), mat))]));
+  const arm = add(g.stairs, new THREE.Mesh(buildArm(F).scale(1.35, 1.35, 1.35), new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xc8c8c8 }))), taken = add(g[0], new THREE.Mesh(bake(buildTaken(F, cam)), mat));
   // the piece of railing that breaks: one of many equal ones
   let whole = null; const m = new THREE.Matrix4(), p = new THREE.Vector3();
   g.stairs.traverse((o) => { if (o.isInstancedMesh && !whole) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); p.setFromMatrixPosition(m); if (Math.abs(p.x - RAIL.x) < 0.3 && Math.abs(p.z - RAIL.z) < 0.2 && Math.abs(p.y - RAIL.y) < 0.3) { whole = { mesh: o, i, at: m.clone() }; break; } } });

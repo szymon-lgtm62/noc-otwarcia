@@ -27,9 +27,10 @@
 | `filmed_signs` | 21 | na później (zakończenia) |
 | `lost`, `let_go` | 22, kto zniknął i czy gracz go puścił | rzecz osobista, wyrzut |
 | `k2_attic` | 23 | K2 pokazuje strych |
-| `fallen`, `base_told` | 24–25 | rzecz osobista, ton {BAZA} |
+| `went_down` (`for_them` / `base_stays`), `wardrobe_checked` | 25, 26, wybory | na później (zakończenia) |
+| `gone_pietro`, `gone_baza` | 25, 27 | kto zniknął, nie mówi i nigdzie nie stoi |
 | `alone` | 27 | nikt już nie mówi |
-| `hotel_phone` (`answered` / `ignored`) | 27a | na później (zakończenia) |
+| `hotel_phone` (`answered` / `ignored`), `told_child` (`soon` / `who`) | 27a | na później (zakończenia) |
 
 ---
 
@@ -172,6 +173,7 @@ Smuga prowadzi klatką do piwnicy, przez magazyn i **urywa się przy szafie**. S
 3. **K1:** hol, przez kadr pusto; tylko drzwi na klatkę się zamykają. {BAZA}: „Do piwnicy. Przełącz na piwnicę!”
 4. **K4:** pusty magazyn, smuga. Długo nic, cisza. **Twarz lalki tuż przed obiektywem. Zostaje.** Jedyny nagły strach w grze: bez pisku, stłumione uderzenie, nie głośniejsze niż szafa. Potem K4 gaśnie.
 - **[propozycja, 24.12.2026]** Gracz sam przewija i sam decyduje, kiedy patrzeć dalej; każda taśma dopowiada jedną rzecz. Na K4 najpierw **co najmniej 5 s pustego obrazu**, potem twarz: zostaje i patrzy.
+- **[propozycja]** Obraz jest przybliżony, żeby na telefonie było widać osobę, a nie plamę. Taśma sama staje tuż przed zdarzeniem.
 - **[propozycja]** {BAZA} znika, gdy gracz patrzy w monitor. Po tej scenie **nikt nie odpowiada na radio**: gracz może wołać, słyszy tylko szum.
 - Trzask drzwi za plecami. {BAZA} nie ma. Na krześle rzecz osobista. Gracz jest sam (`alone`).
 
@@ -179,11 +181,11 @@ Smuga prowadzi klatką do piwnicy, przez magazyn i **urywa się przy szafie**. S
 Gracz idzie sam przez hol do piwnicy. Na ladzie dzwoni stary telefon, ten, o którym w bazie padło, że jest głuchy (scena 17). Zwykły dzwonek, nie za głośny.
 - ✋ „Odbierz” albo przejść obok. Kto przejdzie, słyszy dzwonek aż do schodów, tam urywa się w połowie. Flaga `hotel_phone` = `answered` / `ignored`.
 - Po odebraniu: szum. Gdy `wife_call = ignored`, najpierw dziecko: „Mama dzwoniła. Nie odebrałeś.” Potem zawsze: „Tato? Czekam przy drzwiach. Jest piątek.”
-- **Wybór:** „Zaraz będę.” / „Kto mówi?” W obu przypadkach cisza, dwie nuty dziecięcej melodii z magnetofonu i koniec. Bohater patrzy w dół: kabel telefonu jest ucięty.
+- **Wybór:** „Zaraz będę.” / „Kto mówi?” W obu przypadkach cisza, dwie nuty dziecięcej melodii z magnetofonu i koniec. Bohater patrzy w dół: kabel telefonu leży na podłodze, ucięty.
 - Bez krzyku i bez potwora. Ma ścisnąć w gardle.
 
 ## 28. Piwnica (`cellar_doll`)
-Zadanie „Sprawdź kamerę w piwnicy”. Kamera obrócona do ściany pokoju, tuż przed nią stoi lalka i patrzy w obiektyw. Nic się nie dzieje. Gdy gracz odwróci wzrok i spojrzy znowu, już jej nie ma. **(v0.16) Napis** (po v0.17 przechodzi do ciosu).
+Zadanie „Sprawdź kamerę w piwnicy”. Kamera zdjęta ze ściany, na statywie [propozycja, 24.12.2026], tuż przed nią stoi lalka i patrzy w obiektyw. Nic się nie dzieje. Gdy gracz odwróci wzrok i spojrzy znowu, już jej nie ma. **(v0.16) Napis** (po v0.17 przechodzi do ciosu).
 
 | Czas od strychu | Co | Napięcie |
 |---|---|---|

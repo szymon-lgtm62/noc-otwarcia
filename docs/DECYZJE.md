@@ -2,6 +2,20 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 24.12.2026 (v0.16: klatka, sceny 24–28)
+Szczegóły i dialogi: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
+- **Gra nie obraca kamery przy upadku** (prośba Szymona). Kto uparcie patrzy, temu po 18 s gaśnie na sekundę latarka. *Zmiana czasu:* `T.fall` w `src/tuning.js`.
+- **Ranny znika, zanim podest wejdzie w pole widzenia**, w którąkolwiek stronę gracz patrzy. Jego słowa słychać jeszcze ok. 1,5 s, żeby zdanie zawsze się urwało.
+- **Nagrania są przybliżone** (jak cyfrowe zbliżenie). *Dlaczego:* bez tego na telefonie widać tylko plamy. *Cofnięcie:* `zoom` przy klipach `fall_…` w `src/content/cameras.js`.
+- **K2 na strychu stoi metr bliżej drzwi**, bo słup zasłaniał barierkę.
+- **Taśma sama staje przed zdarzeniem także przy przewijaniu do przodu.** Dawniej tylko do tyłu.
+- **Każdą taśmę ogląda się osobno**, następna pojawia się po kwestii. Twarz na K4 wychodzi po 5,6 s pustego obrazu bez przewijania. Wstanie od monitora liczy ten czas od nowa.
+- **Drzwi między holem a klatką** dostały dwa skrzydła, otwarte przez całą grę. Zamykają się tylko na nagraniu.
+- **Kamera K4 stoi potem na statywie**, a lalka tuż przed nią. *Dlaczego:* za skrzynką lalka wyglądała jak sprzedawca za ladą.
+- **Kabel telefonu sięga podłogi** i dopiero tam widać, że jest ucięty. *Dlaczego:* wcześniej koniec było widać przed odebraniem.
+- **Gdy gracz jest sam, nie da się już usiąść do monitora.** *Dlaczego:* przycisk odciągał od zadania.
+- **Dwie rzeczy obok siebie (telefon, księga gości):** przycisk dotyczy tej, na którą gracz patrzy.
+
 ## 24.12.2026 (v0.15: dzieci, sceny 17–23)
 Szczegóły i dialogi: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
 - **Napis „Ciąg dalszy nastąpi…” wędruje** na koniec ostatniego gotowego etapu. Jedno miejsce: `PART` w `src/content/scenes.js` i flaga `title` w ostatniej scenie. *Dlaczego:* prośba Szymona. Stare kasety z końca pierwszej połowy grają dalej od „Wróć z ekipą do bazy”.

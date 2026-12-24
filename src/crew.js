@@ -103,7 +103,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
   let dark = false; // all torches out (kids.js)
   const api = {
     people, // hall.js moves them about
-    set dark(on) { dark = on; },
+    set dark(on) { dark = on; }, get dark() { return dark; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
     // is this person right here, so that they simply say it, without the walkie-talkie?

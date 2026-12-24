@@ -10,10 +10,10 @@ export function createFallSound({ now, rnd, noise, filter, gain, chain, play, sp
     cry(at, pitch) { const p = spotAt(at); voice(p, 0.16, [pitch * 1.5, pitch * 2.15, pitch * 1.6], 0.42, A.cry, [760, 1240], 2400, 0.9); },
     // …and what comes after it, one floor down, on boards
     land(at) { const p = spotAt(at), v = A.land; boom(p, 0.62, 78, 34, 1.3 * v, 0.5, 1); puff(p, 0.62, 'lowpass', 420, 0.8, 0.002, 1.1 * v, 0.16, 1); boom(p, 0.95, 96, 44, 0.6 * v, 0.3, 1); for (let i = 0; i < 5; i++) puff(p, 0.72 + i * 0.11 + rnd(0, 0.04), 'bandpass', rnd(380, 900), 3, 0.003, (0.42 - i * 0.07) * v, 0.09, 0.9); boom(p, 1.35, 70, 40, 0.4 * v, 0.35, 1); },
-    // something heavy is pulled away, a tug at a time, over the landing and down the stairs. way = the places it passes
-    drag(way) {
-      const v = A.drag;
-      way.forEach((at, i) => { const p = spotAt(at), t = i * 0.72, k = v * (1 - (0.45 * i) / way.length); puff(p, t, 'bandpass', rnd(520, 760), 0.9, 0.16, 0.8 * k, 0.34, 0.5); puff(p, t + 0.05, 'lowpass', 260, 0.8, 0.12, 0.7 * k, 0.3, 0.5); if (i > 2) { boom(p, t + 0.36, 92, 46, 0.7 * k, 0.16, 0.6); boom(p, t + 0.52, 84, 44, 0.45 * k, 0.14, 0.6); } });
+    // something heavy is pulled away, a tug at a time, over the landing and down the stairs. at = where, i = which one
+    tug(at, i) {
+      const p = spotAt(at), k = A.drag * (1 - 0.055 * i);
+      puff(p, 0, 'bandpass', rnd(520, 760), 0.9, 0.16, 0.8 * k, 0.34, 0.5); puff(p, 0.05, 'lowpass', 260, 0.8, 0.12, 0.7 * k, 0.3, 0.5); if (i > 2) { boom(p, 0.36, 92, 46, 0.7 * k, 0.16, 0.6); boom(p, 0.52, 84, 44, 0.45 * k, 0.14, 0.6); }
     },
     // on the open walkie-talkie: cloth, nails on plastic
     rustle() { for (let i = 0; i < 9; i++) puff(null, i * 0.23 + rnd(0, 0.12), 'bandpass', rnd(1500, 3200), 3, 0.02, rnd(0.1, 0.3) * A.rustle, rnd(0.05, 0.16), 0.1); },

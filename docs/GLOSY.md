@@ -648,6 +648,67 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `attic_camera_have_magda` | Magda | Mam strych. Tylko belki i kurz. | przez krótkofalówkę, z ulgą |
 | `attic_camera_have_zbyszek` | Zbyszek | Mam strych. Tylko belki i kurz. | przez krótkofalówkę, z ulgą |
 
+## Kwestie: druga połowa, sceny 24–28 (v0.16)
+Opis scen: `AKT-2.md`. Tekst jest [robocze]. Od pustego krzesła w bazie mówi już tylko Nowak i dziecko w słuchawce.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `attic_fall_rail_magda` | Magda | Stań przy barierce. Zobaczę, czy dwójka łapie schody. | rzeczowo, przez krótkofalówkę |
+| `attic_fall_rail` | Ewa | Stań przy barierce. Zobaczę, czy dwójka łapie schody. | rzeczowo, przez krótkofalówkę |
+| `attic_fall_rail_zbyszek` | Zbyszek | Stań przy barierce. Zobaczę, czy dwójka łapie schody. | rzeczowo, przez krótkofalówkę |
+| `attic_fall_seen` | Tomek | Stoję. Widać mnie? | spokojnie, plecami do gracza |
+| `attic_fall_seen_magda` | Magda | Stoję. Widać mnie? | spokojnie, plecami do gracza |
+| `attic_fall_seen_zbyszek` | Zbyszek | Stoję. Widać mnie? | spokojnie, plecami do gracza |
+| `attic_fall_stay_magda` | Magda | Widać. Zostań tak chwilę. | zwyczajnie, bez napięcia |
+| `attic_fall_stay` | Ewa | Widać. Zostań tak chwilę. | zwyczajnie, bez napięcia |
+| `attic_fall_stay_zbyszek` | Zbyszek | Widać. Zostań tak chwilę. | zwyczajnie, bez napięcia |
+| `fall_voice_what_magda` | Magda | Co to było? Co to był za huk? | nagle, podnosi się z krzesła |
+| `fall_voice_what` | Ewa | Co to było? Co to był za huk? | nagle, podnosi się z krzesła |
+| `fall_voice_what_zbyszek` | Zbyszek | Co to było? Co to był za huk? | nagle, podnosi się z krzesła |
+| `fall_voice_name` | Nowak | (imię: osoba z piętra)! | krzyk w dół klatki |
+| `fall_voice_here` | Tomek | …Jestem. | słabo, z daleka, po długiej pauzie |
+| `fall_voice_here_magda` | Magda | …Jestem. | słabo, z daleka, po długiej pauzie |
+| `fall_voice_here_zbyszek` | Zbyszek | …Jestem. | słabo, z daleka, po długiej pauzie |
+| `fall_voice_leg` | Tomek | Chyba noga. Tylko nie mówcie mojej mamie. | przez zęby, próbuje żartować |
+| `fall_voice_leg_magda` | Magda | Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie. | przez zęby, próbuje żartować |
+| `fall_voice_leg_zbyszek` | Zbyszek | Noga. Rok mi został, kurwa. | przez zęby, próbuje żartować |
+| `fall_voice_slipped_magda` | Magda | Potknął/Potknęła się. Prawda? Powiedz, że się potknął/potknęła. | szybko, prosi, żeby to była prawda |
+| `fall_voice_slipped` | Ewa | Potknął/Potknęła się. Prawda? Powiedz, że się potknął/potknęła. | szybko, prosi, żeby to była prawda |
+| `fall_voice_slipped_zbyszek` | Zbyszek | Potknął/Potknęła się. Prawda? Powiedz, że się potknął/potknęła. | szybko, prosi, żeby to była prawda |
+| `fall_voice_near_magda` | Magda | Stałeś dwa metry dalej. | cicho, to nie jest pytanie |
+| `fall_voice_near` | Ewa | Stałeś dwa metry dalej. | cicho, to nie jest pytanie |
+| `fall_voice_near_zbyszek` | Zbyszek | Stałeś dwa metry dalej. | cicho, to nie jest pytanie |
+| `fall_voice_turned` | Nowak | Byłem odwrócony. | bez usprawiedliwiania |
+| `dragged_talk` | Tomek | Zimno tu. Pospieszysz się? Bo chyba ktoś… | ciepło, zmęczony głos; urwać w pół słowa, bez krzyku i bez hałasu |
+| `dragged_talk_magda` | Magda | Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki… | ciepło, zmęczony głos; urwać w pół słowa, bez krzyku i bez hałasu |
+| `dragged_talk_zbyszek` | Zbyszek | Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to… | ciepło, zmęczony głos; urwać w pół słowa, bez krzyku i bez hałasu |
+| `taken_name_magda` | Magda | (imię: osoba z piętra)! (imię: osoba z piętra)! | krzyk do krótkofalówki, za drugim razem głos pęka |
+| `taken_name` | Ewa | (imię: osoba z piętra)! (imię: osoba z piętra)! | krzyk do krótkofalówki, za drugim razem głos pęka |
+| `taken_name_zbyszek` | Zbyszek | (imię: osoba z piętra)! (imię: osoba z piętra)! | krzyk do krótkofalówki, za drugim razem głos pęka |
+| `landing_what_magda` | Magda | Co tam jest? Mów do mnie. | szeptem, bardzo szybko |
+| `landing_what` | Ewa | Co tam jest? Mów do mnie. | szeptem, bardzo szybko |
+| `landing_what_zbyszek` | Zbyszek | Co tam jest? Mów do mnie. | szeptem, bardzo szybko |
+| `landing_torch` | Nowak | Latarka. I but. | tępo, tylko to, co widzi |
+| `trail_ends_no_way` | Nowak | Przecież tu nie ma przejścia. | do siebie |
+| `trail_ends_back_magda` | Magda | Wracaj. Proszę cię. | cicho, błaga |
+| `trail_ends_back` | Ewa | Wracaj. Proszę cię. | cicho, błaga |
+| `trail_ends_back_zbyszek` | Zbyszek | Wracaj. Proszę cię. | cicho, błaga |
+| `tapes_waited_magda` | Magda | Nie oglądałam bez ciebie. Cofnij. | nie odrywa oczu od monitora |
+| `tapes_waited` | Ewa | Nie oglądałam bez ciebie. Cofnij. | nie odrywa oczu od monitora |
+| `tapes_waited_zbyszek` | Zbyszek | Nie oglądałem bez ciebie. Cofnij. | nie odrywa oczu od monitora |
+| `tape_k2_no_magda` | Magda | Cofnij. …Nie. Nie cofaj. | pierwsze słowo rozkaz, reszta szeptem |
+| `tape_k2_no` | Ewa | Cofnij. …Nie. Nie cofaj. | pierwsze słowo rozkaz, reszta szeptem |
+| `tape_k2_no_zbyszek` | Zbyszek | Cofnij. …Nie. Nie cofaj. | pierwsze słowo rozkaz, reszta szeptem |
+| `tape_k3_who_magda` | Magda | Kto go/ją ciągnie? | prawie bez głosu |
+| `tape_k3_who` | Ewa | Kto go/ją ciągnie? | prawie bez głosu |
+| `tape_k3_who_zbyszek` | Zbyszek | Kto go/ją ciągnie? | prawie bez głosu |
+| `tape_k1_down_magda` | Magda | Do piwnicy. Przełącz na piwnicę! | nagle zrozumienie, coraz głośniej |
+| `tape_k1_down` | Ewa | Do piwnicy. Przełącz na piwnicę! | nagle zrozumienie, coraz głośniej |
+| `tape_k1_down_zbyszek` | Zbyszek | Do piwnicy. Przełącz na piwnicę! | nagle zrozumienie, coraz głośniej |
+| `tape_k4_name` | Nowak | (imię: osoba z bazy)? | niegłośno, do pustego krzesła |
+| `phone_mum` | Dziecko | Mama dzwoniła. Nie odebrałeś. | dziecko 5–6 lat, spokojnie, bez wyrzutu; przez telefon |
+| `phone_friday` | Dziecko | Tato? Czekam przy drzwiach. Jest piątek. | dziecko 5–6 lat, ufnie, trochę sennie; nigdy strasznie |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

@@ -204,7 +204,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (after('prints')) { Object.assign(flags, { prints_up: true, prints_up_seen: true, k2: 'dead' }); done.push('stairs_prints', 'to_attic'); }
   if (after('attic')) { Object.assign(flags, { k2_attic: true, k2: 'live' }); done.push('attic_camera'); }
   if (after('rail')) { Object.assign(flags, { at_rail: true, fell: true, fell_at: -60 }); done.push('attic_fall'); }
-  if (after('fallen')) { Object.assign(flags, { on_stairs: true, went_down: 'for_them', pulled: true, gone_pietro: true, cut_at: -40 }); done.push('fall_voice', 'dragged', 'taken'); }
+  if (after('fallen')) { Object.assign(flags, { on_stairs: true, went_down: 'for_them', pulled: true, at_landing: true, gone_pietro: true, cut_at: -40 }); done.push('fall_voice', 'dragged', 'taken'); }
   if (after('smear')) { flags.wardrobe_checked = true; done.push('landing', 'trail_ends'); }
   if (after('tapes')) { Object.assign(flags, { seen_fall_k2: true, seen_fall_k3: true, seen_fall_k1: true, face: true, gone_baza: true, cam_taken: true, alone: true, k4: 'dead' }); done.push('tapes', 'tape_k2', 'tape_k3', 'tape_k1', 'tape_k4'); }
   if (after('alone')) flags.hotel_phone = 'ignored';
