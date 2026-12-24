@@ -229,6 +229,8 @@ export const PL = {
     tape_k1: { down: 'Do piwnicy. Przełącz na piwnicę!' },
     tape_k4: { name: '{baza o}?' },
     phone: { pick: 'Odbierz', mum: 'Mama dzwoniła. Nie odebrałeś.', friday: 'Tato? Czekam przy drzwiach. Jest piątek.', soon: 'Zaraz będę.', who: 'Kto mówi?' },
+    knock: { hand: 'Zapukaj', hollow: 'Pusto.' }, push_back: { hand: 'Pchnij' }, under_hall: { under: 'To jest pod salą.' },
+    photo: { hand: 'Obejrzyj zdjęcie', put: 'Odłóż' }, hooks: { twenty: 'Dwadzieścia. Tyle co lalek.' },
     // Everybody is afraid (AKT-1.md ch. 8–9)
     paper_seen: { what: 'Co tam leży? Pod wrotami.' },
     newspaper: { hand: 'Podnieś', put: 'Odłóż' },
@@ -341,6 +343,10 @@ export const PL = {
   // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
   // {pietro}, {pietro kogo}, {pietro kim} = the name of whoever has this role tonight (forms: crew above)
+  bunker: { // what can be read down there (bunkermaker.js)
+    hotel: 'HOTEL X', caption: 'OTWARCIE HOTELU',
+    names: ['Ania', 'Bartek', 'Kasia', 'Michał', 'Ola', 'Paweł', 'Justyna', 'Kamil', 'Monika', 'Łukasz', 'Agata', 'Marcin', 'Karolina', 'Dawid', 'Natalia', 'Kuba', 'Sylwia', 'Adrian', 'Patrycja', 'Grześ'],
+  },
   tasks: {
     street: { text: 'Idź z ekipą do hotelu', hint: 'Idź drogą przed siebie. Za blokami skręca w lewo, w stronę hotelu.' }, // the prologue
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
@@ -391,6 +397,11 @@ export const PL = {
     tape_k4: { text: 'Zobacz nagranie z kamery K4', hint: 'Stuknij obraz K4. Przytrzymaj ▶▶ albo ◀◀, aż taśma sama stanie. Puść i patrz.' },
     look_round: { text: 'Wstań i rozejrzyj się', hint: 'Stuknij „Wstań”, żeby odejść od monitora.' },
     k4: { text: 'Sprawdź kamerę w piwnicy', hint: 'Kamera K4 jest w magazynie w piwnicy. Zejdź tam klatką służbową z holu.' },
+    last_prints: { text: 'Zobacz, dokąd prowadzą ślady', hint: 'Wszystkie mokre ślady w magazynie kończą się przy szafie. Podejdź i zapukaj.' },
+    behind: { text: 'Zajrzyj za tył szafy', hint: 'Dwie deski z tyłu szafy są uchylone. Podejdź i pchnij je.' },
+    tunnel: { text: 'Idź tunelem do końca', hint: 'Za szafą jest wąski tunel. Prowadzi pod salę balową. W każdej chwili możesz zawrócić.' },
+    photo: { text: 'Rozejrzyj się', hint: 'Na stole przy świecy leży zdjęcie. Podejdź i je obejrzyj.' },
+    names: { text: 'Przeczytaj karteczki', hint: 'Na ścianie po lewej od wejścia wiszą małe wieszaki. Pod każdym jest karteczka.' },
     attic: { text: 'Idź po śladach na strych', hint: 'Wejdź klatką służbową na samą górę. Ślady kończą się przed drzwiami strychu.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
@@ -425,7 +436,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota', ballroom: 'A2 sala', exit: 'A2 drzwi', balloon: 'A2 balon', leave: 'A2 wyjście', argument: 'A3 kłótnia', kids: 'A3 pokój 101', ladder: 'A3 krata', signs: 'A3 znaki', cry: 'A3 płacz', back: 'A3 schody', k1: 'A3 nagranie', burnt: 'A3 203', lift: 'A3 winda', empty: 'A3 pusta', prints: 'A3 ślady', attic: 'A3 strych', rail: 'A4 barierka', fallen: 'A4 głos', smear: 'A4 podest', tapes: 'A4 nagrania', alone: 'A4 telefon', doll: 'A4 lalka' }, crew: 'Skład', hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota', ballroom: 'A2 sala', exit: 'A2 drzwi', balloon: 'A2 balon', leave: 'A2 wyjście', argument: 'A3 kłótnia', kids: 'A3 pokój 101', ladder: 'A3 krata', signs: 'A3 znaki', cry: 'A3 płacz', back: 'A3 schody', k1: 'A3 nagranie', burnt: 'A3 203', lift: 'A3 winda', empty: 'A3 pusta', prints: 'A3 ślady', attic: 'A3 strych', rail: 'A4 barierka', fallen: 'A4 głos', smear: 'A4 podest', tapes: 'A4 nagrania', alone: 'A4 telefon', doll: 'A4 lalka', knock: 'A5 szafa', tunnel: 'A5 tunel', bunker: 'A5 bunkier', photo: 'A5 zdjęcie', blow: 'A5 cios' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',

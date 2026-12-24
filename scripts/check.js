@@ -242,7 +242,7 @@ async function open(name, width, height, mobile, query = '?debug', context) {
         if (next()) continue;
         if (id.startsWith('look:')) quiet();
         face(at); G.tick(1.3); each();
-        if (['computer', 'program', 'monitor', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire', 'rewind_k1', 'lift_item'].includes(id) || id.startsWith('tape_')) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
+        if (['computer', 'program', 'monitor', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire', 'rewind_k1', 'lift_item', 'last_prints', 'behind', 'photo'].includes(id) || id.startsWith('tape_')) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
         if (id === 'paper' && G.fear.held) { until(() => G.fear.offer); G.tick(1); each(); G.action('hand'); } // read, and put back
         if (!until(next)) { order.push(id + ': nothing happens'); break; }
         if (id.startsWith('look:')) quiet();
@@ -702,7 +702,7 @@ suite('street saves', async () => {
     const start = JSON.stringify(d), again = () => { if (G.ended) G.stay(); G.restoreSnapshot(JSON.parse(start)); };
     again(); G.tick(1); G.drain();
     const run = (id, a) => { let t = 0; for (; t < 240 && (G.scene || G.radio.busy || G.radio.ask); t += 0.25) { G.tick(0.25); hear(); if (G.computer) break; window.__talk(a); const w = G.waits; if (w) for (const k in w) G.setFlag(k, w[k]); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } if (t >= 240) stuck.push(id + '/' + a); };
-    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence|door|spray)_|^(arrive|enter_hall|window_plan|hall_talk|tape|split)$/.test(s.id))) { again(); G.tick(0.5); if (id === 'lift_empty') G.teleport(39.5, 21.5, -Math.PI / 2, 0, 1); G.startScene(id); run(id, a); }
+    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence|door|spray)_|^(arrive|enter_hall|window_plan|hall_talk|tape|split)$/.test(s.id))) { again(); G.tick(0.5); if (id === 'lift_empty') G.teleport(39.5, 21.5, -Math.PI / 2, 0, 1); if (['knock', 'push_back'].includes(id)) G.teleport(8.4, 25.7, 0, 0, 0); if (id === 'photo') G.teleport(33.3, 10.5, -Math.PI / 2, -0.4, 0); G.startScene(id); run(id, a); }
     for (const a of [0, 1]) for (const id of messages) { again(); G.tick(0.2); G.say(id, true); run(id, a); }
     return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { again(); return G.say(id, true); }) };
   }, { messages: Object.keys(RADIO), team });
@@ -723,11 +723,11 @@ suite('hotel', async () => {
     const push = (name, x, z, f, yaw) => { G.teleport(x, z, yaw, 0, f); return G.tick(3, { moveY: 1 }); };
     const night = G.snapshot(), start = pass(), front = G.doors.front.open;
     const B = at('B'), N = at('N');
-    const shut = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z > B.z + 1, wardrobe: push('n', N.x + 0.5, N.z + 1.5, 0, 0).z > N.z + 1 };
+    const shut = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z > B.z + 1, wardrobe: push('n', N.x + 1.5, N.z + 1.5, 0, 0).z > N.z + 1 };
     for (const k of ['gates', 'balcony', 'wardrobe']) G.setFlag(k, true);
     G.tick(4);
     const open = pass();
-    const through = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z < B.z, wardrobe: push('n', N.x + 0.5, N.z + 1.5, 0, 0).z < N.z };
+    const through = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z < B.z, wardrobe: push('n', N.x + 1.5, N.z + 1.5, 0, 0).z < N.z };
     const saved = G.snapshot();
     G.restoreSnapshot(night); G.tick(0.1); const back = pass();
     G.restoreSnapshot(saved); const again = Object.fromEntries(Object.entries(G.doors).map(([k, v]) => [k, v.passable && v.angle > 0.5])); // at once, no swinging
@@ -839,7 +839,7 @@ suite('hotel', async () => {
   await h.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); for (const k of ['gates', 'balcony', 'wardrobe']) G.setFlag(k, true); G.setTask('test_way', 'upstairs'); G.tick(4); });
   await shot(h, 'phone-41-arrow-up', 31.5, 33.5, 40, 33);
   await shot(h, 'phone-42-balcony', 23.4, 12.5, 34, 8, -0.35, 2);
-  await shot(h, 'phone-43-tunnel', 7.9, 25.2, 7.9, 12, 0, 0);
+  await shot(h, 'phone-43-tunnel', 8.5, 21.6, 8.5, 12, 0, 0);
   await shot(h, 'phone-44-bunker', 26.5, 8, 36, 13, 0, 0);
   await shot(h, 'phone-45-gates-open', 31.5, 27, 31.5, 8);
   // from the gates, 14 m away: the balloon and the boy draw the eye, more than the green exit behind them; the nearest doll can be told from the dark
@@ -1804,7 +1804,7 @@ suite('kids moments', async () => { // running ahead, running away, staring, com
 const fallPlayer = (p) => p.evaluate(() => {
   const G = window.__game;
   // from where you are to the title with the tasks alone: turns round when the small feet come, looks away from her in the cellar. phone = picks it up
-  window.__fall = ({ answers = {}, run = false, phone = false, turn = true, each, till = () => G.ended, max = 30 } = {}) => {
+  window.__fall = ({ answers = {}, run = false, phone = false, turn = true, each, till = () => G.scenesDone.includes('cellar_doll'), max = 30 } = {}) => { // v0.17 goes on from there
     const said = [], bad = [], when = {}, P = G.fallParts(), role = (r) => G.crew.find((q) => q.role === r), look = () => ({ broken: G.fall.broken, lies: !!G.sceneFlags.fell && role('pietro').visible, blood: G.fall.blood, doll: G.fall.taken && !G.sceneFlags.doll_gone, baza: role('baza').visible });
     const points = { broken: () => P.points.edge, lies: () => [], blood: () => [], doll: () => P.points.she, baza: () => G.body(role('baza')) };
     let last = '', was = look(), t = 0, blank = 0, called = false;
@@ -1823,7 +1823,7 @@ const fallPlayer = (p) => p.evaluate(() => {
     };
     const order = window.__tasks(step, max, till, run);
     for (let i = 0; i < 150 && !till(); i++) { G.tick(0.2); step(); }
-    return { said, bad: [...new Set(bad)], order, when, blank, seconds: Math.round(t), done: G.scenesDone, flags: { ...G.sceneFlags }, ended: G.ended, scene: G.scene, pos: G.pos() };
+    return { said, bad: [...new Set(bad)], order, when, blank, seconds: Math.round(t), done: G.scenesDone, flags: { ...G.sceneFlags }, ended: till(), scene: G.scene, pos: G.pos() };
   };
 });
 CREWS.forEach((team, n) => suite('fall ' + team.join(' '), async () => {
@@ -1850,7 +1850,7 @@ CREWS.forEach((team, n) => suite('fall ' + team.join(' '), async () => {
     const want = [S.attic_fall.rail, S.attic_fall.seen, S.attic_fall.stay, ...(r.who === team[2] ? [] : [S.fall_voice.what, S.fall_voice.name, S.fall_voice.here, own(S.fall_voice.leg, C.pietro), S.fall_voice.slipped, S.fall_voice.near, S.fall_voice.turned]), own(S.dragged.talk, C.pietro), S.taken.name, S.landing.what, S.landing.torch, S.trail_ends.no_way, S.trail_ends.back, own(S.tapes.waited, C.baza), S.tape_k2.no, S.tape_k3.who, S.tape_k1.down, S.tape_k4.name, ...(r.phone ? [...(r.o.wife_call === 'ignored' ? [S.phone.mum] : []), S.phone.friday] : [])].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])) && !r.said.some((s) => /[{}|]|undefined/.test(s)), `fall ${team}, ${r.who} was lost in the lift: every line, in this order (${want})`);
     const after = r.said.slice(line(S.tape_k1.down) + 1).filter((s) => !/^(Nowak|Dziecko|Ty)/.test(s)); ok(!after.length, `fall ${team}, ${r.who}: once the base is empty only Nowak speaks (${after})`);
-    ok(!r.before && !r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.title_shown === PART && F.alone && F.doll_gone && F.gone_pietro && F.gone_baza && r.things.join() === C.baza && F.hotel_phone === (r.phone ? 'answered' : 'ignored') && r.blank >= 5, `fall ${team}, ${r.who}: from the attic to the title with the tasks alone; nothing changes in sight; five seconds of nothing before the face (${r.blank}; ${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s; ${r.bad}; ${r.things}; ${F.hotel_phone})`);
+    ok(!r.before && !r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && !F.title_shown && F.alone && F.doll_gone && F.gone_pietro && F.gone_baza && r.things.join() === C.baza && F.hotel_phone === (r.phone ? 'answered' : 'ignored') && r.blank >= 5, `fall ${team}, ${r.who}: from the attic to the empty place in front of the camera with the tasks alone; nothing changes in sight; five seconds of nothing before the face (${r.blank}; ${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s; ${r.bad}; ${r.things}; ${F.hotel_phone})`);
   }
   await noErrors(p);
 }));
@@ -1941,6 +1941,125 @@ suite('fall moments', async () => { // staring at the railing, running away, run
   await noErrors(p);
 });
 
+// ---------- v0.17: behind the wardrobe, the tunnel, the bunker, the blow (AKT-2.md, scenes 29–30) ----------
+const bunkerPlayer = (p) => p.evaluate(() => {
+  const G = window.__game;
+  // from where you are to the title with the tasks alone. photo = looks at it
+  window.__bunker = ({ run = false, each, till = () => G.ended, max = 12 } = {}) => {
+    const said = [], bad = [], P = G.bunkerParts(); let last = '', t = 0, was = G.bunker.trails, title = 0;
+    const step = () => {
+      const s = G.subtitle, b = G.bunker, f = G.sceneFlags; if (s && s !== last) said.push(s); last = s; t += 0.2;
+      if (b.held && document.querySelector('#choices [data-hand]')) { G.tick(1); G.action('hand'); }
+      b.trails.forEach((on, i) => { if (on && !was[i] && !(G.fall.dark > 0) && G.inPicture(P.feet[i], undefined, false)) bad.push('footprints appear in sight'); }); was = b.trails;
+      if (G.crew.some((c) => c.visible)) bad.push('somebody is here'); const c = G.radio.current?.who; if (c && c !== 'nowak') bad.push(c + ' speaks');
+      if (f.struck && G.dark < 1 && !G.ended) bad.push('not black after the blow'); if (b.song && f.song_over) bad.push('the song goes on');
+      if (G.ended) title++;
+      each?.();
+    };
+    const order = window.__tasks(step, max, till, run);
+    for (let i = 0; i < 400 && !till(); i++) { G.tick(0.2); step(); }
+    return { said, bad: [...new Set(bad)], order, seconds: Math.round(t), flags: { ...G.sceneFlags }, ended: till(), scene: G.scene, pos: G.pos() };
+  };
+});
+CREWS.forEach((team, n) => suite('bunker ' + team.join(' '), async () => {
+  const p = await open('phone-bunker-' + team.join('-'), 844, 390, true);
+  await startGame(p, true); await bunkerPlayer(p);
+  const { runs, log } = await p.evaluate(({ team }) => {
+    const G = window.__game, out = [], log = window.__course(); G.debugPanel(false); G.pause(true);
+    for (const [i, who] of team.entries()) {
+      log.push(`--- ${who}`); G.toHall('doll', team, { cellar: who }); G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); G.tick(2); G.teleport(10, 32.5, -0.6, 0, 0);
+      const before = G.ended; out.push({ who, before, ...window.__bunker({ run: i === 2 }), dark: G.dark }); if (G.ended) { G.stay(); G.tick(4); out.at(-1).light = G.dark; out.at(-1).again = G.ended; }
+    }
+    return { runs: out, log };
+  }, { team, n });
+  writeFileSync(`screenshots/przebieg-4-${team.join('-')}.txt`, log.join('\n'));
+  if (process.env.SHOW) for (const r of runs) console.log(r.who, r.seconds + ' s', r.order.join(' → '), r.scene, JSON.stringify(r.pos), r.bad.join(), '\n  ' + r.said.join('\n  '));
+  const S = PL.scenes, words = [S.knock.hollow, S.under_hall.under, S.hooks.twenty];
+  for (const r of runs) {
+    ok(r.said.length === 3 && r.said.every((s, i) => s.endsWith(': ' + words[i])), `bunker ${team}, ${r.who} was lost: only Nowak speaks, three times (${r.said.join(' | ')})`);
+    ok(!r.before && !r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && r.flags.title_shown === PART && r.flags.struck && r.dark === 1 && !r.light && !r.again, `bunker ${team}, ${r.who}: from the footprints to the blow and the title with the tasks alone; the light comes back for whoever stays (${r.order.join(' → ')}; ${r.seconds} s; ${r.bad}; ${r.scene}; ${JSON.stringify(r.pos)}; ${[r.dark, r.light, r.again]})`);
+  }
+  await noErrors(p);
+}));
+suite('bunker saves', async () => {
+  const p = await open('phone-bunker-saves', 844, 390, true);
+  await startGame(p, true); await bunkerPlayer(p);
+  const r = await p.evaluate(() => {
+    const G = window.__game, cuts = [], seen = {}, autos = new Set(); G.debugPanel(false); G.pause(true); G.toHall('knock');
+    window.__bunker({ each: () => { if (G.ended) return; const s = G.scene || 'after ' + G.scenesDone.slice(-1); seen[s] = (seen[s] || 0) + 1; if ([2, 14, 40].includes(seen[s])) cuts.push([s, seen[s], JSON.parse(JSON.stringify(G.snapshot()))]); const d = JSON.parse(localStorage.getItem('noc-otwarcia.tape.1') || 'null')?.data; if (d) for (const id of d.scenes.done) autos.add(id); } });
+    if (G.ended) G.stay();
+    return { autos: [...autos], saves: cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(d); const black = G.dark; G.tick(0.1); const e = window.__bunker(); return [s + '@' + n, e.ended && !e.bad.length && !e.order.some((o) => o.includes(': ')) && black === (s === 'the_blow' ? 1 : 0), black, e.bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }) };
+  });
+  ok(r.saves.length >= 12 && r.saves.every((s) => s[1]), `bunker: saved in the middle of any scene and between them, it goes on to the title (${r.saves.length} cassettes; ${r.saves.filter((s) => !s[1]).map((s) => s.join(' ')).join(' | ')})`);
+  const must = ['all_prints', 'knock', 'push_back', 'under_hall', 'bunker', 'photo', 'hooks'];
+  ok(must.every((id) => r.autos.includes(id)), `bunker: the game saves by itself after every scene (${must.filter((id) => !r.autos.includes(id))})`);
+  await noErrors(p);
+});
+suite('bunker loudness', async () => { // nothing down there is louder than the wardrobe of the first act
+  const loud = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await loud.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode) { const an = (window.__an ??= this.context.createAnalyser()); an.fftSize = 2048; c.call(this, an); } return c.call(this, to, ...a); }; }); const p = await open('phone-bunker-loud', 844, 390, true, '?debug', loud);
+  await startGame(p, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, A = G.sounds(), B = A.bunker, out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
+    G.debugPanel(false); G.pause(true); G.toHall('knock'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
+    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
+    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('knock', () => B.knock(at())); await measure('answer', () => B.knock(at(), true)); await measure('ajar', () => B.ajar(at())); await measure('push', () => B.push(at()));
+    const over = (n) => Array.from({ length: n }, () => ({ x: G.pos().x, y: G.pos().y + 3.9, z: G.pos().z })); await measure('feet', () => { B.feet(over(3), 1); B.feet(over(3), 1); }); await measure('paper', () => B.paper()); await measure('step', () => B.step(at())); await measure('blow', () => B.blow()); await measure('snap', () => B.snap());
+    return out;
+  });
+  if (process.env.SHOW) console.log(JSON.stringify(r));
+  ok(r.wardrobe[1] > 0.01 && Object.entries(r).every(([k, v]) => k === 'wardrobe' || (v[0] <= r.wardrobe[0] * 1.05 && v[1] <= r.wardrobe[1] * 1.05)) && r.feet[1] < r.step[1], `behind the wardrobe nothing is louder than the wardrobe, the small feet are the quietest (peak, rms: ${JSON.stringify(r)})`);
+  ok(Object.entries(r).every(([k, v]) => k === 'nothing' || v[1] > r.nothing[1] * 1.1 + 0.001), 'every sound behind the wardrobe can be heard');
+  await noErrors(p);
+});
+suite('bunker moments', async () => { // walking off after the knock, waiting, standing still in the tunnel, going back, leaving the photograph alone, backs to the wall; old cassettes; the panel
+  const p = await open('phone-bunker-moments', 844, 390, true);
+  await startGame(p, true); await bunkerPlayer(p);
+  const r = await p.evaluate(async () => {
+    const drawn = async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); return G.visible(); };
+    const G = window.__game, out = {}, F = () => G.sceneFlags, B = () => G.bunker, done = (id) => G.scenesDone.includes(id), way = () => !!G.level.route({ f: 0, x: 8.5, z: 26.5 }, { x: 8.5, z: 12.5, f: 0 }), hand = () => !!document.querySelector('#choices [data-hand]');
+    const until = (cond, s = 60, each) => { for (let t = 0; t < s; t += 0.1) { if (cond()) return Math.round(t * 10) / 10; G.tick(0.1); each?.(); } return null; };
+    const go = (o) => { const e = window.__bunker(o); const fine = e.ended && !e.bad.length && !e.order.some((x) => x.includes(': ')); if (G.ended) G.stay(); return fine || [e.scene, e.bad.join(), e.order.join(' '), JSON.stringify(e.pos)].join(' '); };
+    const look = (z = 25.7) => G.teleport(8.4, z, 0, -0.05, 0);
+    G.debugPanel(false); G.pause(true);
+    // you knock and walk off: it answers all the same, four seconds after the last word; no way through before you push; nobody hurries you
+    G.toHall('knock'); out.shut = [B().back, way(), B().under]; look(); G.tick(1); out.offer = hand(); G.action('hand'); until(() => G.radio.current, 10); until(() => !G.radio.current, 10); G.teleport(12, 30, 2, 0, 0);
+    out.wait = until(() => F().answered, 20, () => { if (B().back && !F().answered) out.early = true; }); G.tick(1); out.ajar = [B().back, way()]; G.tick(60); out.calm = [G.scene, G.task?.id, F().wardrobe === true, B().back, G.radio.current?.text ?? null];
+    look(); G.tick(0.3); out.push = hand(); G.action('hand'); G.tick(3); out.open = [way(), B().back, G.level.isSolid(0, 7, 23), G.doors.wardrobe.passable];
+    // the tunnel: the feet go while you go and stop when you stop, the tune does not; back in the cellar it is quiet, and the door is still open
+    G.teleport(14, 10.5, -Math.PI / 2, 0, 0); G.tick(1, { moveY: 1 }); const w = [B().walked > 0, B().song]; G.tick(0.7); w.push(B().walked > 0, B().song); out.feet = w; G.teleport(8.5, 27, 0, 0, 0); G.tick(1); out.home = [B().song, way(), G.lulled]; G.teleport(39, 34, 0, 0, 1); G.tick(0.5); out.drawn = (await drawn()).includes('under'); G.teleport(31, 11, 0, 0, 0); G.tick(0.2); out.below = (await drawn()).join(); out.tunnel = go();
+    // the photograph: you stand, the tune breaks off; loaded meanwhile it lies on the table again
+    G.toHall('photo'); G.teleport(33.3, 10.5, -Math.PI / 2, -0.4, 0); G.tick(1.5); const song = B().song; G.action('hand'); G.tick(1.2); const x0 = G.pos().x; G.tick(1, { moveY: -1 }); out.photo = [song, B().held, B().song, Math.abs(G.pos().x - x0) < 0.05]; G.save(3); G.load(3); G.tick(0.5); out.table = [B().held, hand()]; out.photographer = go();
+    // the blow: never before twenty seconds, one step first, then at the latest in a good second; sooner when you turn. Nobody is there
+    G.toHall('blow'); let quick = 0; const heard = [], snd = G.sounds().bunker, own = { ...snd }; for (const k of ['step', 'blow', 'snap']) snd[k] = (...a) => { heard.push(k); own[k](...a); }; const t1 = until(() => B().step, 60, () => { quick += 0.1; }), t2 = until(() => F().struck, 5); out.blow = [t1, t2, G.dark, G.crew.filter((c) => c.visible).length]; until(() => G.ended, 20); out.end = G.ended; Object.assign(snd, own); out.heard = heard.join(); G.stay(); G.tick(4); const a = G.pos(); G.tick(1, { moveY: -1 }); const b = G.pos(); G.tick(70); out.after = [G.dark, Math.hypot(a.x - b.x, a.z - b.z) > 0.3, G.ended, G.scene];
+    G.toHall('blow'); until(() => B().step, 60); G.tick(0.3, { lookX: 1.2 }); out.turned = until(() => F().struck, 5); until(() => G.ended, 20); G.stay();
+    // back to the wall, far from the cards; or up in the cellar: nothing happens there, and it waits for you
+    G.toHall('blow'); G.teleport(25.4, 7, -Math.PI / 2, 0, 0); out.wall = until(() => F().struck, 80); until(() => G.ended, 20); G.stay();
+    G.toHall('blow'); G.teleport(8.5, 27, 0, 0, 0); out.away = until(() => F().struck, 90); out.back = go();
+    // whoever does not touch the photograph but has seen the room
+    G.toHall('photo'); let k = 0; out.none = until(() => F().struck, 140, () => { const q = [[27, 13], [31, 8], [35.5, 12.6], [30.6, 11]][Math.floor(k++ / 40) % 4]; G.teleport(q[0], q[1], 0.5, 0, 0); }); until(() => G.ended, 20); out.none2 = G.ended; G.stay(); G.tick(4); for (const s of [[33.3, 10.5], [31, 7.6]]) { G.teleport(...s, 0, 0, 0); G.tick(10); } out.once = !G.ended && !G.dark && !G.scene;
+    // saved right after the answer, and right after the push: on from there, nothing is asked twice
+    out.halves = ['answered', 'pushed'].map((f) => { G.toHall('knock'); look(); until(() => F()[f], 40, () => { if (hand()) G.action('hand'); }); G.save(3); G.load(3); look(); let asked = 0; const end = until(() => done('push_back'), 20, () => { if (hand()) { asked++; G.action('hand'); } }); return end !== null && G.task?.id === 'tunnel' && asked === (f === 'answered' ? 1 : 0) || [f, end, asked, G.task?.id].join(':'); });
+    // a cassette from the end of v0.16: on it goes
+    G.toHall('knock'); const d = JSON.parse(JSON.stringify(G.snapshot())); Object.assign(d.scenes.flags, { title_shown: 16 }); d.scenes.current = null; d.tasks = { task: null }; d.events.flags.ended = true;
+    localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 9, savedAt: 1, info: { ended: true }, data: d })); G.forget(); G.load(3); out.old = [until(() => G.task?.id === 'last_prints', 20) !== null, G.ended]; out.goes = go();
+    out.jumps = ['knock', 'tunnel', 'bunker', 'photo', 'blow'].map((id) => { G.toHall(id); G.tick(1); return [id, G.zone(), G.task?.id ?? '-'].join(':'); });
+    return out;
+  });
+  const { jumps, ...rest } = r; if (process.env.SHOW) console.log(JSON.stringify(rest), jumps);
+  for (const k of ['tunnel', 'photographer', 'back', 'goes']) ok(r[k] === true, `bunker: whoever turns back or loads still gets to the end (${k}: ${r[k]})`);
+  ok(!r.shut[0] && !r.shut[1] && !r.shut[2] && r.offer && r.wait >= 4 && r.wait < 6 && !r.early && r.ajar[0] > 0 && r.ajar[0] < 0.3 && !r.ajar[1], `the wardrobe: you knock, four seconds of nothing, it knocks back; only then the back is ajar, and still no way through (${JSON.stringify([r.shut, r.offer, r.wait, r.ajar])})`);
+  ok(r.calm[0] === 'push_back' && r.calm[1] === 'behind' && !r.calm[2] && r.calm[3] < 0.3 && !r.calm[4] && r.push && r.open[0] && r.open[1] > 1.3 && r.open[2] && r.open[3], `going in is your own decision: a minute later nothing has happened; pushed, the right half is open (${JSON.stringify([r.calm, r.push, r.open])})`);
+  ok(r.feet.join() === 'true,true,false,true' && !r.home[0] && r.home[1] && !r.home[2] && !r.drawn && r.below.includes('under') && !r.below.includes('cellar'), `the tunnel: the feet above stop when you stop, nothing shuts behind you, it is drawn only when needed (${JSON.stringify([r.feet, r.home, r.drawn, r.below])})`);
+  ok(r.photo.join() === 'true,true,false,true' && !r.table[0] && r.table[1], `the photograph: the tune breaks off when you lift it, you stand (${JSON.stringify([r.photo, r.table])})`);
+  ok(r.blow[0] >= T.bunker.soon - 0.2 && r.blow[0] < 40 && r.blow[1] <= T.bunker.turn + 0.2 && r.blow[2] === 1 && !r.blow[3] && r.end && !r.after[0] && r.after[1] && !r.after[2] && !r.after[3] && r.turned <= 0.3, `the blow: time to look round, one step, darkness, nobody; afterwards the hotel goes on without a second one (${JSON.stringify([r.blow, r.after, r.turned])})`);
+  ok(r.heard === 'step,blow,snap', `the blow: one step is heard, then the blow, then the tape (${r.heard})`);
+  ok(r.wall >= T.bunker.last - 1 && r.away === null && r.none >= T.bunker.last - 1 && r.none2 && r.once, `the blow finds you with your back to the wall and without the photograph, but only in the bunker (${JSON.stringify([r.wall, r.away, r.none, r.once])})`);
+  ok(r.halves.join() === 'true,true', `the wardrobe: a cassette saved right after the answer or the push goes on from there (${r.halves})`);
+  ok(r.old[0] && !r.old[1], `a cassette from the end of v0.16 goes on without a title (${r.old})`);
+  ok(jumps.join() === 'knock:Magazyn:last_prints,tunnel:Magazyn:tunnel,bunker:Tunel:tunnel,photo:Bunkier:photo,blow:Bunkier:names', `debug: jumps to every scene behind the wardrobe (${jumps})`);
+  await noErrors(p);
+});
+
 // ---------- v0.13.2: a save in every scene of it, and cassettes from v0.13.1 ----------
 suite('cellar saves', async () => {
   const p = await open('phone-cellar-saves', 844, 390, true);
@@ -1989,7 +2108,7 @@ suite('cellar cassettes', async () => { // from v0.13.1 (save version 7)
     out.old = old; out.cellar = { ...G.cellar.shown, door: G.doors.wardrobe.angle };
     return out;
   });
-  ok(Object.values(r.old).every((o) => o[0]) && /cable/.test(r.old['to the reception'][2]) && /cable/.test(r.old['back to the base'][2]) && !/cable/.test(r.old['gates on K2'][2]) && !/cable/.test(r.old['gates open'][2]) && !r.cellar.prints && !r.cellar.door, `cassettes from v0.13.1: nobody has to be met any more, the cellar comes, or is behind them once the gates are open (${JSON.stringify(r.old)})`);
+  ok(Object.values(r.old).every((o) => o[0]) && /cable/.test(r.old['to the reception'][2]) && /cable/.test(r.old['back to the base'][2]) && !/cable/.test(r.old['gates on K2'][2]) && !/cable/.test(r.old['gates open'][2]) && !r.cellar.prints && Math.abs(r.cellar.door - 0.6 * 3.05) < 0.05, `cassettes from v0.13.1: nobody has to be met any more, the cellar comes, or is behind them once the gates are open (${JSON.stringify(r.old)})`);
   await noErrors(p);
 });
 
@@ -2022,7 +2141,7 @@ suite('cellar moments', async () => {
     until(() => G.task?.id === 'prints', 20); const up = window.__walk({ x: 31.5, z: 33.5, f: 1 }, { run: true, max: 90 }); G.tick(20); out.fled = [up, G.scene, G.task?.id, G.sceneFlags.wardrobe === undefined]; window.__walk({ x: 8.5, z: 25.5, f: 0 }, { run: true, max: 90 }); G.teleport(8, 25.4, 0, 0, 0); G.tick(0.2); out.back = [G.cellar.shown.prints, document.querySelector('#choices [data-hand]')?.textContent.trim()];
     // the wardrobe: a moment, then open within a fifth of a second; empty; nobody walks through; then silence
     G.action('hand'); const slow = until(() => G.sceneFlags.wardrobe); let fast = 0; for (; fast < 1 && G.doors.wardrobe.angle < 1.8; fast += 1 / 60) G.tick(1 / 60); out.jerk = [slow, +fast.toFixed(2), G.cellar.shown.inside, G.silent]; const sw = []; for (let i = 0; i < 20; i++) { G.tick(0.1); sw.push(Math.abs(G.cellar.swing)); } out.swing = Math.max(...sw) > 0.3; out.hush = until(() => G.subtitle);
-    G.simulate({ moveY: 1, run: true }, 3, () => {}); out.inside = +G.pos().z.toFixed(2); out.tunnel = !G.level.route(G.pos(), { x: 8, z: 12.5, f: 0 });
+    G.simulate({ moveY: 1, run: true }, 3, () => {}); out.inside = +G.pos().z.toFixed(2); out.tunnel = !G.level.route(G.pos(), { x: 8.5, z: 12.5, f: 0 });
     // straight to the way out: nobody leaves without the cigarette, from anywhere, walking or running
     const smoke = []; for (const [x, z, run] of [[13.2, 32.4, true], [13.2, 33.7, false], [10, 33.5, true], [13.5, 29.6, true], [7.5, 27, true]]) {
       at('smoke', x, z, -1.57); let hold = 0, most = 0, y0 = null, turn = 0, started = null, dark = 0; const line = [];
@@ -3391,7 +3510,7 @@ suite('panel, clock, ending', async () => {
     const r = await phone.evaluate(() => {
       const G = window.__game;
       G.debugPanel(false); G.pause(true);
-      G.toHall('doll'); G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); G.tick(2); G.teleport(10, 32.5, -Math.PI / 2, 0, 0); // the last scene that is ready: you see her, and look away
+      G.toHall('blow'); // the last scene that is ready: in front of the cards
       for (let i = 0; i < 400 && !G.ended; i++) G.tick(0.2);
       return { state: G.state, ended: G.ended };
     });
@@ -3400,7 +3519,7 @@ suite('panel, clock, ending', async () => {
     ok(es.ended === PART && es.flag && es.playing === 'null', `the ending is saved (the cassette shows it and does not end again) and there is no "Kontynuuj" (${JSON.stringify(es)})`);
     await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
     await phone.tap('#ending [data-stay]');
-    const on = await phone.evaluate(() => { const G = window.__game, a = G.pos(), t = G.clock; G.pause(true); G.tick(1, { moveY: 1 }); G.tick(20); const b = G.pos(); return { state: G.state, moved: Math.hypot(a.x - b.x, a.z - b.z) > 0.5, again: G.ended, clock: G.clock > t, half: G.sceneFlags.first_half, scene: G.scene }; });
+    const on = await phone.evaluate(() => { const G = window.__game, a = G.pos(), t = G.clock; G.pause(true); G.tick(1, { moveY: -1 }); G.tick(20); const b = G.pos(); return { state: G.state, moved: Math.hypot(a.x - b.x, a.z - b.z) > 0.5, again: G.ended, clock: G.clock > t, half: G.sceneFlags.first_half, scene: G.scene }; });
     ok(on.state === 'play' && on.moved && !on.again && on.clock && on.half && !on.scene, `after the title you can stay in the hotel, and it does not end twice (${JSON.stringify(on)})`);
   }
   await noErrors(phone);

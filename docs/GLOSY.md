@@ -709,6 +709,15 @@ Opis scen: `AKT-2.md`. Tekst jest [robocze]. Od pustego krzesła w bazie mówi j
 | `phone_mum` | Dziecko | Mama dzwoniła. Nie odebrałeś. | dziecko 5–6 lat, spokojnie, bez wyrzutu; przez telefon |
 | `phone_friday` | Dziecko | Tato? Czekam przy drzwiach. Jest piątek. | dziecko 5–6 lat, ufnie, trochę sennie; nigdy strasznie |
 
+## Kwestie: druga połowa, sceny 29–30 (v0.17)
+Opis scen: `AKT-2.md`. Tekst jest [robocze]. Mówi tylko Nowak, trzy razy. „Dwadzieścia.” to jego ostatnie zdanie.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `knock_hollow` | Nowak | Pusto. | !! |
+| `under_hall_under` | Nowak | To jest pod salą. | !! |
+| `hooks_twenty` | Nowak | Dwadzieścia. Tyle co lalek. | !! |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

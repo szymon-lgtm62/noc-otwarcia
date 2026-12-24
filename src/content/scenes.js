@@ -145,6 +145,10 @@ export const SPOTS = {
   landing: { x: 17.9, z: 32.8, y: 0.2, f: 2 }, // the landing under it, floor 1
   phone: { x: 38.47, z: 34.3, y: 1.12 },       // the telephone on the counter of the reception…
   cord: { x: 37.6, z: 34, y: 0.02 },          // …and the end of its cord, on the floor
+  under_ball: { x: 21, z: 10.5, f: 0 },        // the tunnel, where the ballroom begins above it…
+  bunker_in: { x: 26.5, z: 10.8, f: 0 },       // …and where it ends
+  photo: { x: 34.25, z: 10.5, y: 0.78, f: 0 }, // the table in the bunker…
+  hooks: { x: 31, z: 6.4, y: 1.3, f: 0 },      // …and the twenty small hangers
   crate: { x: 6.6, z: 32.9, y: 0.8, f: 0 },    // the cellar: where camera 4 stands now
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
@@ -155,7 +159,7 @@ const CALL = { stage: DESK, look: 'phone', seconds: 1.5, act: 'dial', wait: 5.6 
 
 // The last part of the story that is ready: the title "Ciąg dalszy nastąpi…" comes after the scene that sets title: PART (main.js: ending). An older cassette that ended earlier goes on.
 // One part further = move that flag to the new last scene and raise the number
-export const PART = 16;
+export const PART = 17;
 
 export const SCENES = [
   // ---------- the prologue: the office of TV.pl (PROLOG-BIURO.md, ETAP-BIURO.md) ----------
@@ -1389,8 +1393,57 @@ export const SCENES = [
     steps: [
       { until: { doll_gone: true } }, // you have seen her, and looked away
       { done: 'k4', quiet: true },
-      { wait: 4.5 },
+      { wait: 3 },
     ],
+  },
+  // behind the wardrobe (bunker.js)
+  { id: 'all_prints', place: 'Piwnica', trigger: { after: 'cellar_doll' }, steps: [{ task: 'last_prints', at: 'wardrobe' }] },
+  {
+    id: 'knock', place: 'Piwnica', trigger: { after: 'all_prints', near: 'wardrobe', distance: 3 },
+    steps: [
+      { if: { answered: undefined }, hand: 'wardrobe', label: 'hand', distance: 2.1 }, // (a cassette saved after the answer goes on from there)
+      { if: { answered: undefined }, act: 'knock', wait: 1.6 },
+      { if: { answered: undefined }, say: 'nowak', line: 'hollow' },
+      { if: { answered: undefined }, act: 'answer' }, // four seconds of nothing; then the same three knocks from the other side
+      { until: { answered: true } },
+      { done: 'last_prints', quiet: true },
+      { wait: 2.5 },
+    ],
+  },
+  {
+    id: 'push_back', place: 'Piwnica', trigger: { after: 'knock' }, // nobody hurries you
+    steps: [
+      { task: 'behind', at: 'wardrobe' },
+      { if: { pushed: undefined }, hand: 'wardrobe', label: 'hand', distance: 2.1 },
+      { if: { pushed: undefined }, act: 'push' },
+      { done: 'behind', quiet: true },
+      { wait: 1.8 },
+      { task: 'tunnel', at: 'bunker_in' },
+    ],
+  },
+  { id: 'under_hall', place: 'Tunel', trigger: { after: 'push_back', near: 'under_ball', distance: 2 }, steps: [{ say: 'nowak', line: 'under' }] },
+  { id: 'bunker', place: 'Bunkier', trigger: { after: 'push_back', enter: 'Bunkier' }, steps: [{ done: 'tunnel', quiet: true }, { set: { in_bunker: true } }, { task: 'photo', at: 'photo' }] },
+  {
+    id: 'photo', place: 'Bunkier', trigger: { after: 'bunker', near: 'photo', distance: 3, flag: { struck: undefined } }, cut: ['struck', 'the_blow'],
+    steps: [
+      { hand: 'photo', label: 'hand', distance: 1.8 },
+      { act: 'lift' }, // …and the song above breaks off
+      { wait: 4 },
+      { hand: 'photo', label: 'put', held: true },
+      { act: 'lay' },
+      { done: 'photo', quiet: true },
+      { wait: 1.5 },
+      { set: { photo_seen: true } },
+      { task: 'names', at: 'hooks' },
+    ],
+  },
+  {
+    id: 'hooks', place: 'Bunkier', trigger: { after: 'photo', near: 'hooks', distance: 2.4, flag: { struck: undefined } }, cut: ['struck', 'the_blow'],
+    steps: [{ wait: 5 }, { say: 'nowak', line: 'twenty' }, { set: { counted: true } }], // the last word
+  },
+  {
+    id: 'the_blow', place: 'Bunkier', trigger: { flag: { struck: true } }, // it is black (bunker.js)
+    steps: [{ done: 'names', quiet: true }, { done: 'photo', quiet: true }, { wait: 1.7 }, { act: 'snap' }, { wait: 1.5 }, { act: 'wake' }],
     sets: { title: PART },
   },
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },

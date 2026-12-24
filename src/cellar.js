@@ -108,18 +108,17 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     const now = tense && (!closed || d < (near ? C.hush + 1 : C.hush)); // the nearer to the wardrobe, the quieter; afterwards until the cigarette is over
     if (now !== near) { near = now; audio.lull(now); }
     if (near && (breath -= dt) <= 0) { breath = 2.9; if (closed || !flags.asked) S.breath(closed ? clamp(1.4 - d / C.hush, 0.35, 1) : 0.9); }
-    if (!tense && (life -= dt) <= 0) { life = C.life[0] + Math.random() * (C.life[1] - C.life[0]); const k = Math.random(), kind = k < 0.62 ? 'drip' : k < 0.88 ? 'pipe' : 'rat', [x, z] = LIFE[kind][(Math.random() * LIFE[kind].length) | 0]; S[kind]({ x, y: kind === 'pipe' ? Y + 3 : Y + 0.05, z }); }
+    if (!tense && !audio.silent && (life -= dt) <= 0) { life = C.life[0] + Math.random() * (C.life[1] - C.life[0]); const k = Math.random(), kind = k < 0.62 ? 'drip' : k < 0.88 ? 'pipe' : 'rat', [x, z] = LIFE[kind][(Math.random() * LIFE[kind].length) | 0]; S[kind]({ x, y: kind === 'pipe' ? Y + 3 : Y + 0.05, z }); }
   }
 
   const looks = () => { // how things are, from the flags alone
     o.prints.visible = !!flags.prints && tape; o.marks.visible = !!flags.marks && tape;
-    const whole = flags.wardrobe !== true; o.inside.visible = o.swing.visible = whole; // true = the back has gone: the tunnel
   };
   const api = {
     acts: ACTS, parts: o, points: all, hands, // tests
     act(name) { ACTS[name]?.(); },
     get holding() { return !!holding; },
-    get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: o.inside.visible } }; }, // tests
+    get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: Math.abs(o.back.rotation.y) < 0.01 } }; }, // tests; inside: its back is an ordinary back
     // while a moment holds you: no walking, and the view only goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
     offTape(on) { tape = !on; looks(); }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it

@@ -2,6 +2,19 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 24.12.2026 (v0.17: szafa i bunkier, sceny 29–30)
+Szczegóły: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
+- **Tył szafy uchyla się na oczach gracza**, od ostatniego stuknięcia z drugiej strony. *Dlaczego:* wypycha go stuknięcie, a nie lalka, i gracz sam to wywołał. *Cofnięcie:* `answer` w `src/bunker.js`.
+- **Tunel ma metr szerokości i 2,1 m wysokości** (na mapie była szerokość dwóch metrów). *Cofnięcie:* `src/levels/cellar.txt` i `docs/hotel-projekt-C/mapy/piwnica.txt`.
+- **Otwiera się tylko prawa połowa tyłu szafy**, lewa zostaje. Wieszaki wiszą dalej.
+- **Jedna świeca się pali.** Prowadzi wzrok do stołu i mówi, że ktoś tu był przed chwilą. Gaśnie razem z krokiem za plecami.
+- **Twarz na zdjęciu zasłania odbity flesz.** *Dlaczego:* wygląda na przypadek, a nie na potwora. Sygnet: ten sam kształt i kolor co w biurze (złote kółko, ciemny romb).
+- **Na zdjęciu nie ma roku**, bo w żadnym dokumencie nie jest ustalony.
+- **„Dwadzieścia. Tyle co lalek.”** *Dlaczego:* osoba, która nie zna projektu, nie wiedziała, o jaką liczbę chodzi.
+- **Cios** najwcześniej 20 s po odłożeniu zdjęcia, najpóźniej po 45 s w bunkrze, tylko w bunkrze. Kto nie tknie zdjęcia, ale obejdzie pokój, też go dostanie. *Zmiana czasów:* `T.bunker` w `src/tuning.js`.
+- **Kto po napisie zostaje w hotelu, budzi się w bunkrze.** Światło wraca przez 3 s, droga z powrotem jest otwarta, nic więcej się nie dzieje.
+- **Zakończenia nie są w grze** (prośba Szymona). Trzy propozycje i lista flag: `STATUS.md`.
+
 ## 24.12.2026 (v0.16: klatka, sceny 24–28)
 Szczegóły i dialogi: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
 - **Gra nie obraca kamery przy upadku** (prośba Szymona). Kto uparcie patrzy, temu po 18 s gaśnie na sekundę latarka. *Zmiana czasu:* `T.fall` w `src/tuning.js`.

@@ -107,10 +107,12 @@ function frontPage() {
 // Two hands and the paper between them; the origin = the middle of the page, x right, y up, z towards you
 // Hands beside a page that shines by itself: their light is painted on them, too, or the torch right behind them burns one and leaves the other black
 function lit(g) { const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) { const k = 0.1 + 0.52 * Math.max(0, n.getY(i) * 0.45 + n.getZ(i) * 0.75 + 0.2); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * 0.95, c.getZ(i) * k * 0.88); } return g; }
-export function buildPage(F, map) {
+export const buildPage = (F, map) => holdUp(F, map, frontPage(), PAGE);
+// anything flat that is held up in both hands (also the photograph in the bunker)
+export function holdUp(F, map, front, PAGE, bulge = 1) {
   const group = new THREE.Group(), geo = new THREE.PlaneGeometry(PAGE.w, PAGE.h, 16, 6), P = geo.attributes.position;
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setZ(i, -0.022 * (1 - (x / PAGE.w * 2) ** 2) - Math.max(0, y / PAGE.h) ** 2 * 0.05 + Math.sin(x * 34 + y * 11) * 0.0014); } // it bulges, and the upper edge falls away
-  const page = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: frontPage(), color: 0xd8d2c4, fog: false, side: THREE.DoubleSide }));
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setZ(i, bulge * (-0.022 * (1 - (x / PAGE.w * 2) ** 2) - Math.max(0, y / PAGE.h) ** 2 * 0.05 + Math.sin(x * 34 + y * 11) * 0.0014)); } // it bulges, and the upper edge falls away
+  const page = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: front, color: 0xd8d2c4, fog: false, side: THREE.DoubleSide }));
   const grip = (side) => { // palms behind the page, the thumbs over its edges
     const g = merge([...hand(F.sheet, { side, curl: [[0.5, 0.5, 0.3], [0.55, 0.5, 0.3], [0.6, 0.5, 0.3], [0.65, 0.5, 0.3]], spread: [0.06, 0, -0.04, -0.09], thumb: { at: [0.036, 0.03, 0.004], dir: [0.42, 0.85, 0.36], bend: [0.12, 0.2] }, tint: SKIN, nails: NAIL }), sleeve(F)]);
     return lit(g.rotateY(side * 0.35).rotateZ(side * 0.62).translate(side * (PAGE.w / 2 + 0.034), -PAGE.h / 2 + 0.03, -0.012));

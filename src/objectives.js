@@ -37,7 +37,12 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     const p = player.state, path = !street?.on && level.route(p, at);
     if (!path) return { left: Math.hypot(at.x - p.x, at.z - p.z) };
     const first = isRun(p) ? 0 : path.findIndex(isRun);
-    if (first < 0 || !path[first]) return { left: path.length };
+    if (first < 0 || !path[first]) { // behind the wardrobe there is only one way, round a corner: point at the farthest bit of it you can see
+      if (!level.tunnel || p.f !== 0) return { left: path.length };
+      const eye = { x: p.x, y: p.y + 1.6, z: p.z }; let i = path.length - 1;
+      while (i > 0 && !level.lineOfSight(eye, { ...path[i], y: path[i].y + 1.2 })) i--;
+      return { left: path.length, aim: path[i] };
+    }
     let last = first;
     while (path[last + 1] && isRun(path[last])) last++;
     return { left: path.length, stairs: isRun(p) ? path[last] : path[first], up: path[last].y > p.y };
@@ -77,7 +82,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
         const p = player.state, d = t.left ?? way.left;
         if (d < best - G.progress || best === Infinity) { best = d; since = 0; help.hidden = true; } // getting closer = progress
         else if ((since += dt) > T.hintAfter) help.hidden = false;
-        a = angleTo(way.stairs || t.at);
+        a = angleTo(way.stairs || way.aim || t.at);
         if (way.stairs) label = way.up ? PL.tasks.up : PL.tasks.down;
         const close = !way.stairs && Math.hypot(t.at.x - p.x, t.at.z - p.z) < G.near;
         show = !close && (!!way.stairs || Math.abs(a) > halfView() * G.inView) && !api.scaring;
