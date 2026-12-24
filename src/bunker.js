@@ -71,7 +71,8 @@ export function createBunker({ camera, level, player, audio, cellar, fall, flags
     // behind you, wherever there is room for somebody
     const at = [0, 0.7, -0.7, 1.4, -1.4].map((a) => ({ x: p.x + Math.sin(p.yaw + a) * 1.3, y: Y + 0.05, z: p.z + Math.cos(p.yaw + a) * 1.3 })).find((q) => !level.isSolid(0, Math.floor(q.x), Math.floor(q.z)));
     if (!at) return;
-    step = { t: 0, yaw: p.yaw, out: !fall.inView([CANDLE]) }; // somebody puts the candle out, unless you are looking at it S.step(at);
+    step = { t: 0, yaw: p.yaw, out: !fall.inView([CANDLE]) }; // somebody puts the candle out, unless you are looking at it
+    S.step(at);
   }
 
   const api = {
