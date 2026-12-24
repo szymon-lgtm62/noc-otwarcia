@@ -8,7 +8,7 @@ export function createBunkerSound({ rnd, spotAt, puff, boom }) {
     // knuckles on thin boards with nothing behind them. far = through the boards, from over there
     knock(at, far) { const p = spotAt(at), v = A.knock * (far ? 0.8 : 1); for (const t of this.beat) { boom(p, t, far ? 150 : 210, far ? 88 : 120, 0.9 * v, far ? 0.26 : 0.2, far ? 1 : 0.7); puff(p, t, far ? 'lowpass' : 'bandpass', far ? 420 : 900, far ? 0.8 : 2, 0.001, (far ? 0.5 : 0.7) * v, far ? 0.05 : 0.035, far ? 0.9 : 0.5); } },
     // …two boards of the back jump out by a finger's width
-    ajar(at) { const p = spotAt(at); puff(p, 0, 'bandpass', 1300, 3, 0.001, 0.5 * A.knock, 0.05, 0.5); puff(p, 0.05, 'bandpass', 700, 6, 0.01, 0.3 * A.knock, 0.12, 0.6); },
+    ajar(at) { const p = spotAt(at); puff(p, 0, 'bandpass', 1300, 3, 0.001, 1.8 * A.knock, 0.05, 0.5); puff(p, 0.05, 'bandpass', 700, 6, 0.01, 1.2 * A.knock, 0.12, 0.6); },
     // …and you push them open: wood over concrete
     push(at) { const p = spotAt(at); for (let i = 0; i < 13; i++) puff(p, i * 0.11 + rnd(0, 0.03), 'bandpass', 260 + 22 * i + rnd(-30, 30), 10, 0.015, (0.3 + 0.2 * Math.sin(i * 1.3)) * A.push, 0.08, 0.7); puff(p, 0.1, 'lowpass', 300, 0.8, 0.3, 0.35 * A.push, 0.9, 0.7); },
     // small feet on the parquet above your head, through a ceiling of concrete
