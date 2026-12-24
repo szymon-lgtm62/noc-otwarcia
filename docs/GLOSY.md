@@ -404,6 +404,245 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 | `doll_turned_she_magda` | Magda | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
 | `doll_turned_she_zbyszek` | Zbyszek | Ta księżniczka… Wcześniej patrzyła w drugą stronę. | staje w progu, szeptem |
 
+## Kwestie: dzieci, znaki, winda (v0.15)
+Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są [robocze].
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `argument_snow` | Ewa | Na dwójce był sam śnieg. Trzy minuty. | zmęczony głos, patrzy w monitor |
+| `argument_snow_magda` | Magda | Na dwójce był sam śnieg. Trzy minuty. | zmęczony głos, patrzy w monitor |
+| `argument_snow_zbyszek` | Zbyszek | Na dwójce był sam śnieg. Trzy minuty. | zmęczony głos, patrzy w monitor |
+| `argument_placed_magda` | Magda | Ktoś te lalki przyniósł. Ubrał. Ustawił. | wylicza, coraz ciszej |
+| `argument_placed_zbyszek` | Zbyszek | Ktoś te lalki przyniósł. Ubrał. Ustawił. | wylicza, coraz ciszej |
+| `argument_placed_ewa` | Ewa | Ktoś te lalki przyniósł. Ubrał. Ustawił. | wylicza, coraz ciszej |
+| `argument_boss_ewa` | Ewa | Dalej myślisz, że to szef? | zaczepnie |
+| `argument_boss_magda` | Magda | Dalej myślisz, że to szef? | zaczepnie |
+| `argument_boss_zbyszek` | Zbyszek | Dalej myślisz, że to szef? | zaczepnie |
+| `argument_nobody_ewa` | Ewa | Mówiłeś, że to nikt z nas. Dalej tak myślisz? | zaczepnie |
+| `argument_nobody_magda` | Magda | Mówiłeś, że to nikt z nas. Dalej tak myślisz? | zaczepnie |
+| `argument_nobody_zbyszek` | Zbyszek | Mówiłeś, że to nikt z nas. Dalej tak myślisz? | zaczepnie |
+| `argument_dunno` | Nowak | Nie wiem. | cicho |
+| `argument_insist_tomek` | Tomek | Od początku mówiłeś, że tam ktoś jest. | bez pretensji, raczej ze strachem |
+| `argument_insist_magda` | Magda | Od początku mówiłeś, że tam ktoś jest. | bez pretensji, raczej ze strachem |
+| `argument_doubt_tomek` | Tomek | Rury. Sam mówiłeś, że rury. | gorzko |
+| `argument_doubt_magda` | Magda | Rury. Sam mówiłeś, że rury. | gorzko |
+| `argument_promise_magda` | Magda | „Godzina i nas nie ma”. Która jest? | cytuje gracza, bez uśmiechu |
+| `argument_promise_ewa` | Ewa | „Godzina i nas nie ma”. Która jest? | cytuje gracza, bez uśmiechu |
+| `argument_promise_zbyszek` | Zbyszek | „Godzina i nas nie ma”. Która jest? | cytuje gracza, bez uśmiechu |
+| `argument_honest_magda` | Magda | Bałeś się, że szef cię wywali. Gratuluję, pracę masz. | ironia, która nie wychodzi |
+| `argument_honest_ewa` | Ewa | Bałeś się, że szef cię wywali. Gratuluję, pracę masz. | ironia, która nie wychodzi |
+| `argument_honest_zbyszek` | Zbyszek | Bałeś się, że szef cię wywali. Gratuluję, pracę masz. | ironia, która nie wychodzi |
+| `argument_human_magda` | Magda | Mówiłeś, że też wolisz do domu. Trzeba było zawrócić. | z żalem |
+| `argument_human_ewa` | Ewa | Mówiłeś, że też wolisz do domu. Trzeba było zawrócić. | z żalem |
+| `argument_human_zbyszek` | Zbyszek | Mówiłeś, że też wolisz do domu. Trzeba było zawrócić. | z żalem |
+| `argument_police_ewa` | Ewa | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
+| `argument_police_tomek` | Tomek | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
+| `argument_police_zbyszek` | Zbyszek | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
+| `argument_phone_zbyszek` | Zbyszek | Czym? Komórkę w firmie ma tylko szef. | sucho |
+| `argument_phone_magda` | Magda | Czym? Komórkę w firmie ma tylko szef. | sucho |
+| `argument_phone_tomek` | Tomek | Czym? Komórkę w firmie ma tylko szef. | sucho |
+| `argument_deaf` | Ewa | Telefon na recepcji głuchy. Sprawdzałam. | cicho, unika wzroku |
+| `argument_deaf_magda` | Magda | Telefon na recepcji głuchy. Sprawdzałam. | cicho, unika wzroku |
+| `argument_deaf_zbyszek` | Zbyszek | Telefon na recepcji głuchy. Sprawdzałem. | cicho, unika wzroku |
+| `argument_break_magda` | Magda | To wybijamy okno. Pierwsze lepsze. | głośniej, prawie krzyk |
+| `argument_break_tomek` | Tomek | To wybijamy okno. Pierwsze lepsze. | głośniej, prawie krzyk |
+| `argument_break_ewa` | Ewa | To wybijamy okno. Pierwsze lepsze. | głośniej, prawie krzyk |
+| `argument_bars_zbyszek` | Zbyszek | Na parterze są kraty. Tylko to w holu ich nie miało. | spokojnie, gasi pomysł |
+| `argument_bars_ewa` | Ewa | Na parterze są kraty. Tylko to w holu ich nie miało. | spokojnie, gasi pomysł |
+| `argument_bars_tomek` | Tomek | Na parterze są kraty. Tylko to w holu ich nie miało. | spokojnie, gasi pomysł |
+| `argument_ladder` | Tomek | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
+| `argument_ladder_magda` | Magda | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
+| `argument_ladder_zbyszek` | Zbyszek | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
+| `argument_all` | Nowak (wybór) | Idziemy wszyscy. | przycisk, bez nagrania |
+| `argument_no` | Ewa | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
+| `argument_no_magda` | Magda | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
+| `argument_no_zbyszek` | Zbyszek | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
+| `argument_stay` | Nowak (wybór) | Ty zostań przy monitorach. | przycisk, bez nagrania |
+| `argument_talk` | Ewa | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
+| `argument_talk_magda` | Magda | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
+| `argument_talk_zbyszek` | Zbyszek | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
+| `kids_corridor_theirs` | Zbyszek | Zaczekajcie. To ich pokój. | szeptem, w progu |
+| `kids_corridor_theirs_ewa` | Ewa | Zaczekajcie. To ich pokój. | szeptem, w progu |
+| `kids_corridor_theirs_magda` | Magda | Zaczekajcie. To ich pokój. | szeptem, w progu |
+| `kids_corridor_theirs_tomek` | Tomek | Zaczekajcie. To ich pokój. | szeptem, w progu |
+| `kids_room_sunday_ewa` | Ewa | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
+| `kids_room_sunday_zbyszek` | Zbyszek | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
+| `kids_room_sunday_tomek` | Tomek | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
+| `kids_room_sunday_magda` | Magda | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
+| `kids_room_packed_magda` | Magda | Plecaki spakowane. Zostało tylko się przebrać. | cicho, bez emocji |
+| `kids_room_packed_tomek` | Tomek | Plecaki spakowane. Zostało tylko się przebrać. | cicho, bez emocji |
+| `child_seen_there_magda` | Magda | Ktoś tam stoi. Na końcu korytarza. | szeptem, bez ruchu |
+| `child_seen_there_tomek` | Tomek | Tam jest dziecko. Na końcu korytarza. W przebraniu. | szeptem, bez ruchu |
+| `child_seen_calm_magda_ewa` | Ewa | Nikogo tam nie ma. Oddychaj. | zmęczenie, trochę wstydu |
+| `child_seen_calm_magda_zbyszek` | Zbyszek | Magda. Piłaś coś? | zmęczenie, trochę wstydu |
+| `child_seen_calm_magda_tomek` | Tomek | Magda… tam nikogo nie ma. | zmęczenie, trochę wstydu |
+| `child_seen_calm_tomek_ewa` | Ewa | Nikogo tam nie ma. Oddychaj. | uspokaja, siebie też |
+| `child_seen_calm_tomek_zbyszek` | Zbyszek | Cień od latarki. Widziałem takich setki. | uspokaja, siebie też |
+| `child_seen_believe` | Nowak (wybór) | Wierzę ci. | przycisk, bez nagrania |
+| `child_seen_thanks_magda` | Magda | …Dzięki. Serio. | zaskoczenie, ulga |
+| `child_seen_thanks_tomek` | Tomek | …Dziękuję. | zaskoczenie, ulga |
+| `child_seen_calm` | Nowak (wybór) | Uspokój się. | przycisk, bez nagrania |
+| `child_seen_fine_magda` | Magda | Jasne. Rok trzeźwa i dalej nikt mi nie wierzy. | urażony głos, zimno |
+| `child_seen_fine_tomek` | Tomek | Jestem spokojny. Wiem, co widziałem. | urażony głos, zimno |
+| `child_seen_only_you` | Ewa | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
+| `child_seen_only_you_magda` | Magda | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
+| `child_seen_only_you_zbyszek` | Zbyszek | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
+| `ladder_was_not` | Tomek | Wieszałem tu kamerę. Tej kraty nie było. | szarpie, zadyszka |
+| `ladder_was_not_magda` | Magda | Wieszałam tu kamerę. Tej kraty nie było. | szarpie, zadyszka |
+| `ladder_was_not_zbyszek` | Zbyszek | Wieszałem tu kamerę. Tej kraty nie było. | szarpie, zadyszka |
+| `ladder_welded` | Zbyszek | Przyspawana. | stwierdza |
+| `ladder_welded_ewa` | Ewa | Przyspawana. | stwierdza |
+| `ladder_welded_magda` | Magda | Przyspawana. | stwierdza |
+| `ladder_welded_tomek` | Tomek | Przyspawana. | stwierdza |
+| `signs_seen_how_many` | Zbyszek | Ile tego namalowałeś? | nie odrywa wzroku od ściany |
+| `signs_seen_how_many_ewa` | Ewa | Ile tego namalowałeś? | nie odrywa wzroku od ściany |
+| `signs_seen_how_many_magda` | Magda | Ile tego namalowałeś? | nie odrywa wzroku od ściany |
+| `signs_seen_how_many_tomek` | Tomek | Ile tego namalowałeś? | nie odrywa wzroku od ściany |
+| `signs_seen_one` | Nowak | Jeden. | bez głosu, prawie szeptem |
+| `signs_seen_never` | Zbyszek | Przecież nic nie malowaliśmy. | cicho, wolno |
+| `signs_seen_never_ewa` | Ewa | Przecież nic nie malowaliśmy. | cicho, wolno |
+| `signs_seen_never_magda` | Magda | Przecież nic nie malowaliśmy. | cicho, wolno |
+| `signs_seen_never_tomek` | Tomek | Przecież nic nie malowaliśmy. | cicho, wolno |
+| `signs_seen_wet` | Tomek | Mokra. | patrzy na własne palce |
+| `signs_seen_wet_magda` | Magda | Mokra. | patrzy na własne palce |
+| `signs_seen_wet_zbyszek` | Zbyszek | Mokra. | patrzy na własne palce |
+| `signs_seen_back_magda` | Magda | Wracamy. Już. | krótko, rozkaz |
+| `signs_seen_back_tomek` | Tomek | Wracamy. Już. | krótko, rozkaz |
+| `signs_seen_back_zbyszek` | Zbyszek | Wracamy. Już. | krótko, rozkaz |
+| `signs_seen_back_ewa` | Ewa | Wracamy. Już. | krótko, rozkaz |
+| `crying_someone_tomek` | Tomek | Tam ktoś płacze. | szeptem |
+| `crying_someone_ewa` | Ewa | Tam ktoś płacze. | szeptem |
+| `crying_someone_magda` | Magda | Tam ktoś płacze. | szeptem |
+| `crying_dont_zbyszek` | Zbyszek | Nie wchodź tam. | szybko, szeptem |
+| `crying_dont_magda` | Magda | Nie wchodź tam. | szybko, szeptem |
+| `crying_dont_ewa` | Ewa | Nie wchodź tam. | szybko, szeptem |
+| `crying_dont_tomek` | Tomek | Nie wchodź tam. | szybko, szeptem |
+| `cry_near_help` | Nowak (wybór) | Pomóż jej | przycisk, bez nagrania |
+| `cry_near_leave` | Nowak (wybór) | Zostaw ją | przycisk, bez nagrania |
+| `cry_help_hey` | Nowak | Hej. Już dobrze. | miękko, jak do dziecka |
+| `cry_help_out_zbyszek` | Zbyszek | Wyłaź stamtąd! Już! | krzyk zza drzwi |
+| `cry_help_out_magda` | Magda | Wyłaź stamtąd! Już! | krzyk zza drzwi |
+| `cry_help_out_ewa` | Ewa | Wyłaź stamtąd! Już! | krzyk zza drzwi |
+| `cry_help_out_tomek` | Tomek | Wyłaź stamtąd! Już! | krzyk zza drzwi |
+| `cry_leave_dont_turn_tomek` | Tomek | Nie odwracaj się. Idź. | szeptem, przez zęby |
+| `cry_leave_dont_turn_ewa` | Ewa | Nie odwracaj się. Idź. | szeptem, przez zęby |
+| `cry_leave_dont_turn_zbyszek` | Zbyszek | Nie odwracaj się. Idź. | szeptem, przez zęby |
+| `cry_leave_dont_turn_magda` | Magda | Nie odwracaj się. Idź. | szeptem, przez zęby |
+| `hurry_quick` | Ewa | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
+| `hurry_quick_magda` | Magda | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
+| `hurry_quick_zbyszek` | Zbyszek | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
+| `rewind_1_rewind` | Ewa | Hol. Cofnij nagranie i patrz. | bez wstępu |
+| `rewind_1_rewind_magda` | Magda | Hol. Cofnij nagranie i patrz. | bez wstępu |
+| `rewind_1_rewind_zbyszek` | Zbyszek | Hol. Cofnij nagranie i patrz. | bez wstępu |
+| `rewind_seen_minute` | Ewa | Szliście tamtędy minutę temu. | wolno |
+| `rewind_seen_minute_magda` | Magda | Szliście tamtędy minutę temu. | wolno |
+| `rewind_seen_minute_zbyszek` | Zbyszek | Szliście tamtędy minutę temu. | wolno |
+| `rewind_seen_still` | Zbyszek | Ona tam dalej jest. | szeptem |
+| `rewind_seen_still_ewa` | Ewa | Ona tam dalej jest. | szeptem |
+| `rewind_seen_still_magda` | Magda | Ona tam dalej jest. | szeptem |
+| `rewind_seen_still_tomek` | Tomek | Ona tam dalej jest. | szeptem |
+| `rewind_seen_check` | Nowak (wybór) | Idę sprawdzić. | przycisk, bez nagrania |
+| `rewind_seen_touch` | Ewa | Tylko jej nie dotykaj. | cicho |
+| `rewind_seen_touch_magda` | Magda | Tylko jej nie dotykaj. | cicho |
+| `rewind_seen_touch_zbyszek` | Zbyszek | Tylko jej nie dotykaj. | cicho |
+| `rewind_seen_nobody` | Nowak (wybór) | Nikt tam nie idzie. | przycisk, bez nagrania |
+| `rewind_seen_must` | Ewa | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
+| `rewind_seen_must_magda` | Magda | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
+| `rewind_seen_must_zbyszek` | Zbyszek | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
+| `rewind_seen_keys` | Ewa | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
+| `rewind_seen_keys_magda` | Magda | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
+| `rewind_seen_keys_zbyszek` | Zbyszek | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
+| `occult_signs_burnt_ewa` | Ewa | To nie farba. To jest wypalone. | dotyka ściany |
+| `occult_signs_burnt_magda` | Magda | To nie farba. To jest wypalone. | dotyka ściany |
+| `occult_signs_burnt_zbyszek` | Zbyszek | To nie farba. To jest wypalone. | dotyka ściany |
+| `occult_signs_burnt_tomek` | Tomek | To nie farba. To jest wypalone. | dotyka ściany |
+| `occult_signs_same_tomek` | Tomek | Ten sam, co na dole. Ten, który namalowaliśmy. | ciszej z każdym słowem |
+| `occult_signs_same_ewa` | Ewa | Ten sam, co na dole. Ten, który namalowaliśmy. | ciszej z każdym słowem |
+| `occult_signs_same_magda` | Magda | Ten sam, co na dole. Ten, który namalowaliśmy. | ciszej z każdym słowem |
+| `occult_signs_made_up_zbyszek` | Zbyszek | Wymyśliłem go na poczekaniu. | nie wierzy we własne słowa |
+| `occult_signs_made_up_magda` | Magda | Wymyśliłam go na poczekaniu. | nie wierzy we własne słowa |
+| `occult_signs_same_as_tomek` | Tomek | Ten sam, co na korytarzu. | cicho |
+| `occult_signs_same_as_ewa` | Ewa | Ten sam, co na korytarzu. | cicho |
+| `occult_signs_same_as_magda` | Magda | Ten sam, co na korytarzu. | cicho |
+| `occult_signs_occult_tomek` | Tomek | Ksiądz pokazywał nam takie zdjęcia. Okultyści. | pierwszy raz w grze pada to słowo; bez nacisku |
+| `occult_signs_occult_zbyszek` | Zbyszek | Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści. | pierwszy raz w grze pada to słowo; bez nacisku |
+| `occult_signs_empty` | Tomek | Szafka na klucze. Pusta. | zrezygnowanie |
+| `occult_signs_empty_magda` | Magda | Szafka na klucze. Pusta. | zrezygnowanie |
+| `occult_signs_empty_zbyszek` | Zbyszek | Szafka na klucze. Pusta. | zrezygnowanie |
+| `occult_signs_go` | Nowak (wybór) | Wychodzimy stąd. | przycisk, bez nagrania |
+| `occult_signs_film` | Nowak (wybór) | Nagrajmy to. | przycisk, bez nagrania |
+| `occult_signs_bomb` | Zbyszek | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
+| `occult_signs_bomb_ewa` | Ewa | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
+| `occult_signs_bomb_magda` | Magda | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
+| `occult_signs_bomb_tomek` | Tomek | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
+| `lift_plan_lift` | Zbyszek | Winda działa. Moje kolana mówią: dość. | lekko, prawie wesoło |
+| `lift_plan_lift_ewa` | Ewa | Winda działa. Nie idę drugi raz obok tej lalki. | lekko, prawie wesoło |
+| `lift_plan_lift_magda` | Magda | O, winda. Nie idę drugi raz obok tamtej. | lekko, prawie wesoło |
+| `lift_plan_lift_tomek` | Tomek | Winda jest. Ja drugi raz koło niej nie przejdę. | lekko, prawie wesoło |
+| `lift_plan_power` | Tomek | Przecież tu nie ma prądu. | nieufnie |
+| `lift_plan_power_magda` | Magda | Przecież tu nie ma prądu. | nieufnie |
+| `lift_plan_power_zbyszek` | Zbyszek | Przecież tu nie ma prądu. | nieufnie |
+| `lift_plan_go` | Nowak (wybór) | Jedź. Spotkamy się na dole. | przycisk, bez nagrania |
+| `lift_plan_first` | Zbyszek | Będę pierwszy. | z uśmiechem |
+| `lift_plan_first_ewa` | Ewa | Będę pierwsza. | z uśmiechem |
+| `lift_plan_first_magda` | Magda | Będę pierwsza. | z uśmiechem |
+| `lift_plan_first_tomek` | Tomek | Będę pierwszy. | z uśmiechem |
+| `lift_plan_come` | Nowak (wybór) | Chodź z nami schodami. | przycisk, bez nagrania |
+| `lift_plan_two` | Zbyszek | Dwa piętra. Co się może stać. | z uśmiechem |
+| `lift_plan_two_ewa` | Ewa | Dwa piętra. Co się może stać. | z uśmiechem |
+| `lift_plan_two_magda` | Magda | Dwa piętra. Co się może stać. | z uśmiechem |
+| `lift_plan_two_tomek` | Tomek | Dwa piętra. Co się może stać. | z uśmiechem |
+| `lift_ride_riding` | Zbyszek | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
+| `lift_ride_riding_ewa` | Ewa | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
+| `lift_ride_riding_magda` | Magda | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
+| `lift_ride_riding_tomek` | Tomek | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
+| `lift_ride_talk` | Zbyszek | Kupiłem działkę nad jeziorem. Podobno jest tam tak cicho, że… | ciepło, jak do przyjaciela; urwać w pół słowa, bez krzyku |
+| `lift_ride_talk_ewa` | Ewa | Jak wrócę, zrobię małemu naleśniki. Obiecałam mu, że w sobotę… | ciepło, jak do przyjaciela; urwać w pół słowa, bez krzyku |
+| `lift_ride_talk_magda` | Magda | Wiesz, że dzisiaj mija rok? Równy rok. Chciałam wam powiedzieć przy… | ciepło, jak do przyjaciela; urwać w pół słowa, bez krzyku |
+| `lift_ride_talk_tomek` | Tomek | Mama na pewno nie śpi. Rano zadzwonię i powiem jej, że za tę noc to już… | ciepło, jak do przyjaciela; urwać w pół słowa, bez krzyku |
+| `lift_ride_call` | Tomek | (imię zaginionej osoby)? | pytająco |
+| `lift_ride_call_magda` | Magda | (imię zaginionej osoby)? | pytająco |
+| `lift_ride_call_zbyszek` | Zbyszek | (imię zaginionej osoby)? | pytająco |
+| `lift_ride_call2` | Tomek | (imię zaginionej osoby)! Odezwij się! | głośniej, głos pęka |
+| `lift_ride_call2_magda` | Magda | (imię zaginionej osoby)! Odezwij się! | głośniej, głos pęka |
+| `lift_ride_call2_zbyszek` | Zbyszek | (imię zaginionej osoby)! Odezwij się! | głośniej, głos pęka |
+| `lift_empty_scarf` | Nowak | Jej szalik. | cicho |
+| `lift_empty_token` | Nowak | Żeton. „Rok bez alkoholu”. | czyta napis |
+| `lift_empty_rosary` | Nowak | Jego różaniec. | cicho |
+| `lift_empty_flask` | Nowak | Piersiówka. Pełna. | rozumie, co to znaczy |
+| `lift_empty_she_saw` | Tomek | Mówiła, że kogoś widziała. Nie uwierzyliśmy jej. | oskarża też siebie |
+| `lift_empty_she_saw_magda` | Magda | Mówiła, że kogoś widziała. Nie uwierzyliśmy jej. | oskarża też siebie |
+| `lift_empty_she_saw_zbyszek` | Zbyszek | Mówiła, że kogoś widziała. Nie uwierzyliśmy jej. | oskarża też siebie |
+| `lift_empty_he_saw` | Tomek | Mówił, że kogoś widział. Nie uwierzyliśmy mu. | oskarża też siebie |
+| `lift_empty_he_saw_magda` | Magda | Mówił, że kogoś widział. Nie uwierzyliśmy mu. | oskarża też siebie |
+| `lift_empty_he_saw_zbyszek` | Zbyszek | Mówił, że kogoś widział. Nie uwierzyliśmy mu. | oskarża też siebie |
+| `lift_empty_now` | Tomek | Teraz mi wierzysz? | bez złości |
+| `lift_empty_now_magda` | Magda | Teraz mi wierzysz? | bez złości |
+| `lift_empty_now_zbyszek` | Zbyszek | Teraz mi wierzysz? | bez złości |
+| `lift_empty_who` | Ewa | Kto tam jest? Czemu nic nie mówicie? | przez krótkofalówkę, coraz szybciej |
+| `lift_empty_who_magda` | Magda | Kto tam jest? Czemu nic nie mówicie? | przez krótkofalówkę, coraz szybciej |
+| `lift_empty_who_zbyszek` | Zbyszek | Kto tam jest? Czemu nic nie mówicie? | przez krótkofalówkę, coraz szybciej |
+| `lift_empty_she` | Nowak | (imię zaginionej osoby)… Nie ma jej. | dwie części, między nimi oddech |
+| `lift_empty_he` | Nowak | (imię zaginionej osoby)… Nie ma go. | dwie części, między nimi oddech |
+| `stairs_prints_vanish` | Ewa | Windą się nie znika. | uparcie |
+| `stairs_prints_vanish_magda` | Magda | Windą się nie znika. | uparcie |
+| `stairs_prints_vanish_zbyszek` | Zbyszek | Windą się nie znika. | uparcie |
+| `stairs_prints_but` | Tomek | A jednak. | bez głosu |
+| `stairs_prints_but_magda` | Magda | A jednak. | bez głosu |
+| `stairs_prints_but_zbyszek` | Zbyszek | A jednak. | bez głosu |
+| `stairs_prints_caught` | Ewa | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_caught_magda` | Magda | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_caught_zbyszek` | Zbyszek | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_tape` | Tomek | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
+| `stairs_prints_tape_magda` | Magda | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
+| `stairs_prints_tape_zbyszek` | Zbyszek | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
+| `to_attic_up` | Tomek | Na strych. | patrzy w górę |
+| `to_attic_up_magda` | Magda | Na strych. | patrzy w górę |
+| `to_attic_up_zbyszek` | Zbyszek | Na strych. | patrzy w górę |
+| `attic_camera_have` | Ewa | Mam strych. Tylko belki i kurz. | przez krótkofalówkę, z ulgą |
+| `attic_camera_have_magda` | Magda | Mam strych. Tylko belki i kurz. | przez krótkofalówkę, z ulgą |
+| `attic_camera_have_zbyszek` | Zbyszek | Mam strych. Tylko belki i kurz. | przez krótkofalówkę, z ulgą |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

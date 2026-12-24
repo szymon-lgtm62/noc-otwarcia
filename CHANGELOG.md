@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.15] 2026-12-24: Dzieci (sceny 17–23)
+- Gra nie kończy się już po balonie: ekipa wraca do bazy, kłóci się i szuka innego wyjścia. Stare kasety z końca pierwszej połowy grają dalej.
+- Pokój 101: łóżka, plecaki, puste worki po kostiumach, rysunki dzieci. Okno z drabiną pożarową ma kratę.
+- Znaki, których nikt nie malował: na ścianach i suficie, zawsze tam, gdzie nikt nie patrzy.
+- Płacz w pokoju 102: „Pomóż jej” albo „Zostaw ją”. Śmiech, trzy sekundy ciemności, lalki za plecami.
+- Lalka w holu na nagraniu z K1. Apartament 203 z wypalonymi znakami.
+- Winda działa: drzwi, kabina, światło. Pierwsza osoba znika.
+- Mokre ślady po schodach na strych, K2 przeniesiona na strych.
+- Panel debug: 12 skoków „A3”. Nowe testy `kids …`.
+
 ## [v0.14.1] 2026-12-24: Przejście całości
 - `docs/PRZEBIEG.md`: cała pierwsza połowa minuta po minucie, z napięciem 1–5, dla czterech składów.
 - Bez przycięcia przy pierwszym spojrzeniu do sali balowej: cały hotel trafia do karty graficznej podczas wczytywania.

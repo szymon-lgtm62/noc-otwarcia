@@ -2,6 +2,20 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 24.12.2026 (v0.15: dzieci, sceny 17–23)
+Szczegóły i dialogi: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
+- **Napis „Ciąg dalszy nastąpi…” wędruje** na koniec ostatniego gotowego etapu. Jedno miejsce: `PART` w `src/content/scenes.js` i flaga `title` w ostatniej scenie. *Dlaczego:* prośba Szymona. Stare kasety z końca pierwszej połowy grają dalej od „Wróć z ekipą do bazy”.
+- **Dlaczego nie inne okno:** w kłótni pada „Na parterze są kraty. Tylko to w holu ich nie miało.” *Dlaczego:* prośba Szymona, wcześniej pytał o to tester. *Cofnięcie:* usuń linię `bars` w scenie `argument`.
+- **Okno z drabiną jest zakratowane** (nie: urwana drabina). *Dlaczego:* krata to „ktoś to zrobił”, tak jak deski, zadrutowana siatka i spaw.
+- **Dziecko w korytarzu widzi Magda, bez niej Tomek**, a gracz nie widzi nikogo. *Dlaczego:* Magdzie nikt nie wierzy przez nałóg, Tomkowi przez wiarę.
+- **Płacze aniołek w pokoju 102, w rogu za drzwiami.** *Dlaczego:* żeby do niego podejść, trzeba stanąć tyłem do całego pokoju.
+- **Po „Pomóż jej” za plecami stoi pięć lalek**, zwróconych do gracza. Żadna nie zagradza drzwi, a z sali na ten czas znikają. *Cofnięcie:* lista `UPSTAIRS` w `src/content/dolls.js`.
+- **Po co na piętro 2:** spis kluczy w recepcji, „od krat i od łańcucha: apartament 203”. Szafka jest pusta.
+- **Wypalone znaki są w sypialni 203** od końca pierwszej połowy. Wzór ten sam co wszędzie, czarny.
+- **Winda staje otwarta na piętrze 2**, gdy ekipa jest w apartamencie. Osoba z piwnicy wsiada sama i mówi zwyczajne zdanie z tego, co gracz o niej wie. Zdanie urywa się w połowie, bez krzyku.
+- **Rzeczy osobiste w windzie:** szalik Ewy, żeton „Rok bez alkoholu” Magdy, różaniec Tomka, pełna piersiówka Zbyszka. Są trochę większe niż naprawdę, żeby poznać je na telefonie.
+- **Kto ucieknie spod kraty na dół, omija znaki i płacz**, a gra idzie dalej. *Dlaczego:* zmuszanie do powrotu wyglądałoby sztucznie, a gracz nie może się zablokować.
+
 ## 24.12.2026 (v0.14.1: przejście całości)
 
 **Cały hotel rysuje się raz podczas wczytywania.** Dlaczego: inaczej wolny telefon stawał na ok. 0,3 s przy pierwszym spojrzeniu do sali. Koszt: ok. 0,5 s dłuższe wczytywanie. Jak cofnąć: blok po `warm(scene)` w `src/main.js`.

@@ -19,7 +19,7 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 
 ## Dokumenty do przeczytania przed pracą
 
-1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST). Dla Aktu I (sceny 1–13) dokładny przebieg i dialogi są w `docs/AKT-1.md`, który ma pierwszeństwo przed `SCENY.md`.
+1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST). Dla Aktu I (sceny 1–13) dokładny przebieg i dialogi są w `docs/AKT-1.md`, dla scen 17–30 w `docs/AKT-2.md`; oba mają pierwszeństwo przed `SCENY.md`.
 2. `docs/PLAYTEST.md`: najnowsze uwagi z testów na telefonie. Mają pierwszeństwo przed planem.
 3. `docs/STATUS.md` i `docs/ROADMAP.md`: gdzie jesteśmy, który etap teraz.
 4. `docs/PLAN-PRZEBUDOWY.md`: co w kodzie zostaje, co usunąć, nowe systemy, etapy z kryteriami ukończenia.
@@ -86,6 +86,8 @@ src/
                    # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js)
   fear.js          # wszyscy się boją (AKT-1.md rozdz. 8–9): gazeta w dłoniach, deski w oknie, żar w kotłowni, wrota poza wzrokiem
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)
+  kids.js          # druga połowa, sceny 17–23 (AKT-2.md): krata w oknie, znaki, których nikt nie malował, płacz i ciemność, winda, ślady na strych
+                   # (bryły, rysunki dzieci i winda: kidsmaker.js, dźwięki: kidssound.js)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych

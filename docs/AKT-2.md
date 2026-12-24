@@ -49,7 +49,7 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
 
 ## 18. Pokoje dzieci (`kids_corridor`, `kids_room`, `child_seen`, `ladder`, `signs_seen`)
 **Korytarz jest czysty.** Droga ok. 50 s, w ciszy.
-1. **Pokój 101.** {PIWNICA} staje w progu i świeci do środka: „Zaczekajcie. To ich pokój.” Zadanie „Zajrzyj do pokoju 101”. W środku pościelone łóżka, plecaki, puste worki po kostiumach, na ścianie **rysunki**: bal, rycerz z czerwonym balonem, księżniczka, dom, i kartka „MAMO WRACAM W NIEDZIELĘ” (2 stycznia 2000 to niedziela).
+1. **Pokój 101.** {PIWNICA} staje w progu i świeci do środka: „Zaczekajcie. To ich pokój.” Zadanie „Zajrzyj do pokoju 101”. W środku pościelone łóżka, plecaki, na hakach puste worki po kostiumach, między nimi **rysunki**: bal, rycerz z czerwonym balonem, księżniczka, dom, i kartka „MAMO WRACAM W NIEDZIELĘ” (2 stycznia 2000 to niedziela).
    - Ewa → Tomek → Magda → Zbyszek (kto jest z graczem) czyta: „«Mamo, wracam w niedzielę».” Trzy sekundy ciszy.
    - Magda → Tomek → Zbyszek → Ewa: „Plecaki spakowane. Zostało tylko się przebrać.”
 2. **Ktoś widzi dziecko.** Z korytarza, zza pleców gracza. Widzi je Magda, a bez niej Tomek (kto z nich jest z graczem) → flaga `seer`.
@@ -64,10 +64,11 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
    - `false`: kilka. Druga osoba: „Przecież nic nie malowaliśmy.”
    - {PIĘTRO} dotyka ściany: „Mokra.”
    - Kolejne pojawiają się w miejscach, które gracz minął i na które nie patrzy.
-   - Magda → Tomek → Zbyszek → Ewa: „Wracamy. Już.” Zadanie „Wróć do bazy”.
+   - Magda → Tomek → Zbyszek → Ewa: „Wracamy. Już.”
+   - Kto uciekł spod okna na dół, zanim zobaczył znaki, omija znaki i płacz. Gra idzie dalej od „Chodźcie szybko!” (`signs_missed`).
 
 ## 19. Płacz (`crying`, `cry_help`, `cry_leave`)
-Zaczyna się, gdy ekipa rusza z powrotem korytarzem: cichy płacz dziecka z **pokoju 102** [propozycja]. Dziewczynka-lalka (aniołek) stoi w rogu przy drzwiach, twarzą do ściany, z rękami przy oczach. Żeby do niej podejść, trzeba stanąć tyłem do reszty pokoju.
+Pięć sekund ciszy po „Wracamy. Już.”, potem (albo gdy gracz sam mija pokój) cichy płacz dziecka z **pokoju 102** [propozycja]. Dziewczynka-lalka (aniołek) stoi w rogu przy drzwiach, twarzą do ściany, z rękami przy oczach. Żeby do niej podejść, trzeba stanąć tyłem do reszty pokoju.
 - Tomek → Ewa → Magda: „Tam ktoś płacze.” Druga osoba: „Nie wchodź tam.” Zadanie „Sprawdź, kto płacze”. Ekipa zostaje w korytarzu.
 - **Wybór** przy niej: „Pomóż jej” / „Zostaw ją”. Kto nie wejdzie i dojdzie na klatkę, wybrał „Zostaw”.
 - **Pomóż** (`cry = help`): Nowak „Hej. Już dobrze.” Płacz cichnie. Dwie sekundy nic. Zaczyna się cichy śmiech. **Wszystkie latarki gasną na 3 s.** Światło wraca: róg jest pusty, a za plecami gracza stoi pięć lalek, wszystkie twarzą do niego. Żadna nie zagradza drzwi, nikt się nie rusza. Z korytarza: „Wyłaź stamtąd! Już!”
@@ -75,7 +76,7 @@ Zaczyna się, gdy ekipa rusza z powrotem korytarzem: cichy płacz dziecka z **po
 - Gracz nie ginie.
 
 ## 20. Hol (`hurry`, `rewind_1`, `rewind_seen`)
-Oddech na schodach, ok. 30 s bez słowa. Potem {BAZA}, radio: „Chodźcie szybko! Coś przerwało jedynkę.” Gracz przechodzi przez hol: pusty.
+Oddech na schodach, ok. 20 s bez słowa. Potem {BAZA}, radio: „Chodźcie szybko! Coś przerwało jedynkę.” Gracz przechodzi przez hol: pusty.
 - W bazie zadanie „Cofnij nagranie z kamery K1”. Na taśmie: hol, szum, w holu stoi lalka. Na żywo stoi tam nadal.
 - {BAZA}: „Szliście tamtędy minutę temu.” Długa cisza. {PIWNICA}: „Ona tam dalej jest.”
 - **Wybór:** „Idę sprawdzić.” (`checked_hall`) → {BAZA}: „Tylko jej nie dotykaj.” / „Nikt tam nie idzie.” → {BAZA}: „I tak musicie. Innej drogi nie ma.”
@@ -87,7 +88,6 @@ Ok. 55 s drogi w ciszy. Sypialnia: na boazerii **wypalone** znaki, ten sam wzór
 - Ewa → Magda → Zbyszek → Tomek (z graczem): „To nie farba. To jest wypalone.”
 - `fake_signs = true`: Ewa → Tomek → Magda: „Ten sam, co na dole. Ten, który namalowaliśmy.” – właściciel sprayu (Zbyszek → Magda): „Wymyśliłem/-łam go na poczekaniu.” / `false`: „Ten sam, co na korytarzu.”
 - **Pierwszy raz pada słowo:** Tomek: „Ksiądz pokazywał nam takie zdjęcia. Okultyści.” / bez Tomka Zbyszek (także przez radio): „Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści.”
-- Tomek, jeśli jest: modli się szeptem.
 - {PIĘTRO}: „Szafka na klucze. Pusta.”
 - **Wybór:** „Wychodzimy stąd.” / „Nagrajmy to.” (`filmed_signs`) → {PIWNICA}: „Do rana ma być bomba, tak?”
 

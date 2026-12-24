@@ -57,11 +57,14 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 3 **Gazeta, okno, ogień, wrota** (23.12.2026, tag `v0.13.3`; rozdz. 8–9)**:** gazeta w dłoniach, kłótnia, deski w oknie, żar w zimnym piecu, wrota otwarte na nagraniu.
 - [x] **v0.14 Akt II: Sala balowa** (24.12.2026, tag `v0.14`; sceny 14–16)**:** lalki, zaspawane wyjście, balon → koniec pierwszej połowy.
 - [x] **v0.14.1 „Przejście całości”** (24.12.2026, tag `v0.14.1`)**:** tempo, spójność, telefon, przegląd kodu; `PRZEBIEG.md`. Bez nowych scen.
-- [ ] **← teraz: test całej pierwszej połowy na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
+- [x] **v0.15 Dzieci** (24.12.2026, tag `v0.15`; sceny 17–23; opis: `AKT-2.md`)**:** pokój dzieci, krata, znaki, których nikt nie malował, płacz, lalka w holu, „okultyści”, winda, ślady na strych.
+- [ ] **v0.16 Klatka** (sceny 24–28)**:** strych, upadek, nagrania, gracz zostaje sam.
+- [ ] **v0.17 Szafa i bunkier** (sceny 29–30)**:** ślady do szafy, tunel, pokój okultystów, cios.
+- [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
 
 ## Później (bez obietnic)
-- Druga połowa: akty III–IV i finał (sceny 17–30), po decyzjach z `DO-DECYZJI.md`.
+- Zakończenia (po scenie 30), po decyzji Szymona.
 - Nagrania głosów, zakończenia, balans, ustawienia jakości, ikona i manifest.
 - v1.0: testy na 3+ telefonach, publikacja dla znajomych.
