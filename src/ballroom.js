@@ -12,17 +12,18 @@ const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, wra
 export function createBallroom({ level, player, audio, eyes, hall, crew, dolls, haunt, monitor, flags, zoneOf }) {
   const C = T.ballroom, S = audio.ballhall, ROOM = 'Sala balowa', DOOR = { x: 31.5, y: 2.1, z: 1.15 };
   const who = (role) => crew.people.find((p) => p.role === role), her = dolls.list.find((d) => d.id === C.turns), G = SPOTS.G;
+  let held = 0; // you stand at the door: seconds left (looking round is allowed)
   let jobs = 0, tweens = [], inside = 0, lit = 0, back = -1, seen = 0, unseen = 0, leaving = false;
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   // through the gap in the curtain (dress.js): from the side you see only cloth
   const gap = () => { const p = player.state, k = (3 - p.z) / (dolls.balloonAt[1].z - p.z); return p.z > 3 || Math.abs(p.x + (dolls.balloonAt[1].x - p.x) * k - DOOR.x) < 0.5; };
   const within = () => zoneOf(player.state) === ROOM;
-  const blow = (hard, pitch, roll) => { S.metal(DOOR, hard); hall.shake(0.3 * hard, pitch, roll); hall.dustAt({ x: DOOR.x, y: 3.2, z: 1.3 }, Math.round(12 * hard)); };
+  const blow = (hard, pitch, roll) => { S.metal(DOOR, hard); hall.shake(0.3 * hard, pitch, roll); hall.dustAt({ x: DOOR.x, y: 3.2, z: 1.3 }, Math.round(12 * hard), 1); };
 
   const ACTS = {
     // Behind the curtain, one on each side of the door, all with their backs to the room
-    line_up() { for (const [role, x] of [['pietro', 33.4], ['piwnica', 29.6]]) crew.walk(role, { x, z: 2.4, f: 1 }, undefined, () => { who(role).face = { ...DOOR, z: 0 }; who(role).aimAt = DOOR; }, 1.5); },
+    line_up() { held = Infinity; for (const [role, x] of [['pietro', 33.4], ['piwnica', 29.6]]) crew.walk(role, { x, z: 2.4, f: 1 }, undefined, () => { who(role).face = { ...DOOR, z: 0 }; who(role).aimAt = DOOR; }, 1.5); },
     shoulder() { plan(0.3, () => blow(0.8, -0.035, 0.03)); plan(1.7, () => blow(1, -0.04, 0.03)); },
     kick() { plan(0.3, () => blow(0.75, 0.045, 0)); plan(1.2, () => blow(0.95, 0.05, 0)); plan(2.0, () => blow(0.7, 0.04, 0)); },
     // somebody helps: their shoulder first, then both at once
@@ -37,24 +38,26 @@ export function createBallroom({ level, player, audio, eyes, hall, crew, dolls, 
         tween(0.7, (k) => { put(mix(hit.x, go.x, ease(k)), mix(hit.z, go.z, ease(k))); p.push = 1 - k * (i ? 1 : 0.4); }, () => { if (i) { p.push = 0; p.busy = false; } });
       })));
     },
-    let_go() { flags.balloon_due = true; },
-    squeak() { S.squeak(dolls.balloonAt[1]); back = 0; seen = 0; },
+    let_go() { held = C.hold; flags.balloon_due = true; },
+    squeak() { held = 0; S.squeak(dolls.balloonAt[1]); back = 0; seen = 0; },
     // One goes ahead, the other one stays behind you. Faster and faster
     leave() { flags.head_due = true; leaving = true; crew.walk('pietro', { x: 33.4, z: 18.3, f: 1 }, undefined, () => { who('pietro').face = who('pietro').aimAt = { x: her.x, y: 1.1, z: her.z }; }, 1.3); crew.follow('piwnica'); },
     outside() { leaving = false; crew.walk('pietro', { x: 34, z: 25.5, f: 1 }, undefined, () => { who('pietro').face = { ...G }; }, T.crew.run); },
-    home() { crew.walk('piwnica', 'base_two', undefined, null, 1.5); crew.walk('pietro', 'base_door', undefined, null, 1.5); },
+    home() { crew.walk('piwnica', 'base_two', undefined, null, 1.5); crew.walk('pietro', 'base_in', undefined, null, 1.5); },
   };
 
   return {
     acts: ACTS, act(name) { ACTS[name]?.(); },
-    get state() { return { slow: this.slow, lit, back, seen, leaving, her: her && [...her.look] }; }, // tests
+    get state() { return { slow: this.slow, holding: held > 0, lit, back, seen, leaving, her: her && [...her.look] }; }, // tests
+    get holding() { return held > 0; },
     // among them you do not run, and you walk without a sound, until you have seen the balloon
     get slow() { const p = player.state; return !!flags.to_ballroom && !flags.balloon_seen && (within() || (p.f === 1 && p.z < G.z + 1.6 && Math.abs(p.x - G.x) < 3)); },
-    limit(inp) { return { ...inp, run: false, moveX: inp.moveX * C.slow, moveY: inp.moveY * C.slow }; },
-    load() { jobs++; tweens = []; inside = lit = seen = unseen = 0; back = -1; leaving = false; },
+    limit(inp) { const k = held > 0 ? 0 : C.slow; return { ...inp, run: false, moveX: inp.moveX * k, moveY: inp.moveY * k }; },
+    load() { if (!flags.balloon && !flags.first_half) dolls.freeBalloon(false); /* before v0.14 he could let go by himself */ held = 0; jobs++; tweens = []; inside = lit = seen = unseen = 0; back = -1; leaving = false; },
     update(dt) {
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       const p = player.state;
+      if (held > 0) held -= dt;
       if (flags.to_ballroom && !flags.dolls_seen && within()) { // first the dark; then the torch finds one of them
         inside += dt;
         if (dolls.list.some((d) => Math.hypot(d.x - p.x, d.z - p.z) < C.torch && Math.abs(wrap(Math.atan2(p.x - d.x, p.z - d.z) - p.yaw)) < 0.35)) lit += dt;

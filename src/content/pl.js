@@ -302,7 +302,6 @@ export const PL = {
   radio: {
     listen: '▶ Posłuchaj',
     answer: '🎙 Odpowiedz',
-    ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
     bell: {
       bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
       me: 'To ja. Zahaczyłem o ladę.',
@@ -310,11 +309,6 @@ export const PL = {
       calm: { ewa: 'To dobrze. Mam dość wrażeń jak na jeden wieczór.', tomek: 'Aha. To dobrze. Tak tylko pytałem.', magda: 'No i super. Bo już miałam się zacząć bać.', zbyszek: 'No to dobrze. Bo już myślałem, że ktoś chce się zameldować.' },
       rat: { ewa: 'Aha. To przeciąg. Takie dzwonki są lekkie.', tomek: 'Nie ty? To pewnie przeciąg. Prawda?', magda: 'Aha. To pewnie szczur z talentem.', zbyszek: 'Aha. No to przeciąg. Dzwonki są lekkie.' },
     },
-    footsteps: { steps: { magda: 'Pod podłogą coś chodzi. Ciężko. Albo rury, albo kierownik zmiany.', tomek: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.', zbyszek: 'Pod podłogą coś chodzi. Ciężko. Rury. W takich budynkach to zawsze rury.' } },
-    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
-    after2340: { how: 'Jak idzie? Dużo ci zostało?' },
-    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { ewa: 'Zaraz północ. O tej porze normalni ludzie śpią.', tomek: 'Zaraz północ. Może już byśmy się zwijali?', magda: 'Zaraz północ. Wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Zaraz północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
-    wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
     idle2: { daylight: 'Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },

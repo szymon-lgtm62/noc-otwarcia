@@ -88,6 +88,17 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     }
   }
 
+  // two behind you: the second one keeps further back, and nobody stands in somebody else
+  const rank = (p) => people.reduce((n, o) => n + (o !== p && o.visible && o.follow && o.i < p.i ? 1 : 0), 0);
+  function keepApart(p, dt) {
+    for (const o of people) {
+      const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
+      if (o === p || !o.visible || o.f !== p.f || d > C.apart || o.busy || (o.follow && o.i > p.i)) continue;
+      const m = Math.min(C.apart - d, dt * 1.2), a = d > 0.05 ? Math.atan2(dx, dz) : p.yaw + Math.PI / 2, x = p.x + Math.sin(a) * m, z = p.z + Math.cos(a) * m, g = level.reach(p, Math.floor(x), Math.floor(z));
+      if (g) Object.assign(p, { x, z, y: g.y, f: g.f });
+    }
+  }
+
   const api = {
     people, // hall.js moves them about
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
@@ -107,7 +118,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
       p.visible = true;
       draw(p);
     },
-    follow(role) { const p = by[role]; p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
+    follow(role) { const p = by[role]; if (!p.visible) put(p, level.near(SPOTS.base_two)); p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
     // stand facing a spot and wave
     wave(role, at, seconds = 20, both = false) { const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },
@@ -136,15 +147,17 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
         if (p.waving > 0) p.waving -= dt;
         p.gait += ((p.path.length ? (p.fast ? C.run : p.pace || C.walk) / 1.25 : 0) - p.gait) * Math.min(1, dt * 7);
         const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length || Infinity : 0); // on another floor: the way there, not the straight line
+        const back = p.follow ? rank(p) * C.behind : 0;
         if (p.follow) { // keep 2–3 m behind the player; never stop in a doorway
           if ((p.repath -= dt) <= 0) {
             p.repath = C.repath;
-            if (apart || toPlayer > C.followFar) p.path = level.route(p, pl) || [];
+            if (apart || toPlayer > C.followFar + back) p.path = level.route(p, pl) || [];
           }
           const here = isDoor(p), ahead = p.path[0] && isDoor(p.path[0]);
-          if (!here && (toPlayer < C.followNear || (toPlayer < C.followFar && ahead))) p.path = []; // stop, but not in a doorway
+          if (!here && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && ahead))) p.path = []; // stop, but not in a doorway
         }
         live(p, dt, pl);
+        if (p.follow && !p.busy) keepApart(p, dt);
         const next = p.path[0];
         if (!next) {
           if (p.goal) { p.goal = null; p.pace = 0; const d = p.done; p.done = null; d?.(); } // arrived

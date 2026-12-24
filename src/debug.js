@@ -3,7 +3,7 @@ import { body } from './eyes.js';
 import { T } from './tuning.js';
 import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
 import { GATE_LOOKS } from './level.js';
-import { SCENES } from './content/scenes.js';
+import { SCENES, RADIO } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
 import { pending, night } from './clock.js';
 import { forget } from './save.js';
@@ -258,8 +258,9 @@ export function createDebug(game) {
     restoreSnapshot: (d) => { game.clearClock(); game.restore(d); }, // like loading a cassette
     get sights() { return { ...game.sights.done }; },
     sightTargets: () => Object.fromEntries(game.sights.list.map((s) => [s.id, { ...s.at, near: s.near }])),
-    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
+    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
+    beat(id, lines, important = false) { RADIO[id] = { lines: lines.map(([who], i) => [who, 'l' + i]), important }; PL.radio[id] = Object.fromEntries(lines.map(([, text], i) => ['l' + i, text])); }, // a radio message only for the tests
     reach: () => game.radio.reach(),
     // pick the radio up and listen to the waiting message (tests, soak)
     // finish every talk and scene (listen to everything, first answer / choice), radio back on the belt

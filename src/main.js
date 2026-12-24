@@ -301,7 +301,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   if (game.state !== 'lost') return;
   lost.hidden = true;
   office.relight();
-  if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; audio.pause(false); return; }
+  if (beforeLost === 'menu' || beforeLost === 'ended') { game.state = beforeLost; if (beforeLost === 'menu') audio.pause(false); return; }
   game.state = 'play';
   pauseGame(); // the player picks the game back up with "Wznów"
 });
@@ -334,6 +334,7 @@ function ending() {
   events.flags.ended = true;
   autosave();
   setPlaying(null);
+  input.reset();
   audio.pause(true);
   hud.subtitle('');
   game.state = 'ended';
@@ -380,7 +381,7 @@ function update(dt, inp) {
   else if (hall.holding) inp = { ...inp, moveX: 0, moveY: 0 };
   else if (cellar.holding) inp = cellar.limit(inp);
   else if (fear.holding) inp = fear.limit(inp);
-  if (!monitor.sitting && ballroom.slow) inp = ballroom.limit(inp);
+  if (!monitor.sitting && (ballroom.slow || ballroom.holding)) inp = ballroom.limit(inp);
   hall.update(dt);
   cellar.update(dt);
   fear.update(dt);

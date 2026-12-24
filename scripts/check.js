@@ -1193,8 +1193,9 @@ suite('radio review', async () => {
     out.noRepeat = { state: G.radio.state, queue: G.radio.queue };
     // an important message does not wait behind one nobody picked up
     G.restoreSnapshot(night);
+    G.beat('footsteps', [['pietro', 'a']]); G.beat('midnight', [['baza', 'b'], ['piwnica', 'c']], true); G.beat('wrapUp', [['baza', 'd']], true);
     G.say('footsteps', true); G.tick(1); G.say('midnight', true); G.say('wrapUp', true); G.tick(0.3);
-    out.important = []; for (let i = 0; i < 400 && G.radio.current?.id !== 'footsteps_steps' && out.important.length < 3; i++) { const c = G.radio.current?.id; if (c && !out.important.includes(c)) out.important.push(c); G.tick(0.1); }
+    out.important = []; for (let i = 0; i < 400 && G.radio.current?.id !== 'footsteps_l0' && out.important.length < 3; i++) { const c = G.radio.current?.id; if (c && !out.important.includes(c)) out.important.push(c); G.tick(0.1); }
     // answering while the question is being repeated closes it for good
     G.restoreSnapshot(night);
     heard(); G.action('choose0'); G.tick(0.3); G.reach(); G.reach(); G.action('choose1'); G.action('choose0');
@@ -1214,7 +1215,7 @@ suite('radio review', async () => {
   ok(r.afterLoad.state === 'signal' && r.afterLoad.queue.join() === 'bell_bell', `radio: the open question signals again after loading (${JSON.stringify(r.afterLoad)})`);
   ok(r.noRepeat.state === 'quiet' && !r.noRepeat.queue.length, `radio: a save during the reply does not repeat the message (${JSON.stringify(r.noRepeat)})`);
   ok(r.once.ask === null && r.once.open === 0, `radio: a question answered during its repeat does not open again (${JSON.stringify(r.once)})`);
-  ok(r.important.join() === 'midnight_ten,midnight_midnight,wrapUp_wrap', `radio: an important message goes before one nobody picked up (${r.important})`);
+  ok(r.important.join() === 'midnight_l0,midnight_l1,wrapUp_l0', `radio: an important message goes before one nobody picked up (${r.important})`);
   ok(r.buttons.ask === 'after' && r.buttons.labels === 2, `radio: a scene that ends leaves the radio's answer buttons (${JSON.stringify(r.buttons)})`);
   await noErrors(rv);
 });
@@ -1601,6 +1602,12 @@ suite('ballroom moments', async () => { // running ahead, running away, staring,
     G.toHall('balloon'); G.teleport(31.5, 2, Math.PI, 0.2, 1); let bad = 0, had = false; until(() => G.haunt.balloon, 40, () => { if (G.haunt.balloon && !had) { had = true; if (G.inPicture(G.balloonAt)) bad++; } }); out.stare = [G.haunt.balloon, bad];
     // away in the middle of it: out into the hall, and it still ends
     before(); G.teleport(31.5, 26, Math.PI, 0, 1); out.fled = until(() => G.ended, 90); if (G.ended) G.stay();
+    // back out before the torch has found anybody: the task is still there; both of them never in one place
+    G.toHall('ballroom'); G.teleport(31.5, 18.8, Math.PI, 0, 1); G.tick(0.5); G.teleport(31.5, 27, 0, 0, 1); G.tick(4); out.out = [G.scene, G.task?.id].join();
+    G.toHall('ballroom'); G.tick(0.5); let close = 0, shut = 0; const two = () => { const [a, b] = G.crew.filter((q) => q.follow); if (!a || !b || a.f !== b.f) return; const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < 0.45) { shut += 0.2; close = Math.max(close, shut); } else shut = 0; };
+    window.__walk({ x: 31.5, z: 15, f: 1 }, { each: two }); for (let i = 0; i < 30; i++) { G.tick(0.2); two(); } out.close = close;
+    // at the door you stay there until the squeak
+    G.toHall('exit'); G.teleport(31.5, 2.2, 0, 0, 1); until(() => G.ballroom.holding, 10); const at = G.pos(); for (let i = 0; i < 10; i++) G.tick(0.1, { moveY: -1 }); out.held = Math.hypot(G.pos().x - at.x, G.pos().z - at.z);
     // away before the door: the scene waits
     G.toHall('exit'); G.teleport(31.5, 30, 0, 0, 1); G.tick(20); out.waits = [G.scene, G.task?.id, done('fire_exit')].join();
     // into the ballroom without the recording: they come after you
@@ -1617,7 +1624,8 @@ suite('ballroom moments', async () => { // running ahead, running away, staring,
   ok(r.quiet && r.dark !== null, `ballroom: silence until the torch finds one of them, but not for ever (${r.dark} s)`);
   ok(r.squeak !== null && r.never > 15 && r.turns !== null && r.turns < 2, `balloon: the squeak comes behind you; the scene goes on when you turn round, or after a while anyway (${JSON.stringify([r.squeak, r.never, r.turns])})`);
   ok(r.stare[0] && !r.stare[1], `balloon: whoever stares at the boy never sees him let go (${r.stare})`);
-  ok(r.fled !== null && r.waits === ',exit,false', `ballroom: running away does not lock anything (${JSON.stringify([r.fled, r.waits])})`);
+  ok(r.fled !== null && r.waits === ',exit,false' && r.out === 'ballroom_dolls,ballroom' && r.held < 0.05, `ballroom: running away does not lock anything (${JSON.stringify([r.fled, r.waits, r.out, r.held])})`);
+  ok(r.close < 1.5, `ballroom: the two behind you do not stand in each other (${r.close} s at most)`);
   ok(r.alone[0] && r.alone[1] && r.alone[2] === 'pietro+piwnica' && r.alone[3] === 'exit', `ballroom: whoever goes in alone is caught up with (${JSON.stringify(r.alone)})`);
   ok(r.old && r.over[0] && !r.over[1], `cassettes from v0.13.3 go on into the ballroom, also when that night was over (${JSON.stringify([r.old, r.over])})`);
   ok(r.jumps.join() === 'ballroom:Hol:ballroom:false,exit:Sala balowa:exit:false,balloon:Sala balowa:balloon:false,leave:Sala balowa:leave:true', `debug: jumps to the ballroom, the door, the balloon and the way out (${r.jumps})`);
@@ -2414,15 +2422,15 @@ suite('radio, tasks, crew', async () => {
     ok(/^📻 Magda: /.test(h.sub), `radio: "Posłuchaj" plays the message with the speaker's name (${h.sub.slice(0, 24)}…)`);
     ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
     // an important message speaks by itself
-    const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
-    ok(im.held && im.talking === 'wrapUp_wrap' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);
+    const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.beat('wrapUp', [['baza', 'd']], true); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
+    ok(im.held && im.talking === 'wrapUp_l0' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);
     // one voice at a time: a scene and radio messages together for 2 minutes of play
     const one = await phone.evaluate(() => {
       const G = window.__game;
       G.drain();
       G.scenes.find((s) => s.id === 'guestbook').steps = [{ say: 'pietro', line: 'last', radio: true }, { wait: 1 }, { say: 'ty', line: 'below' }, { say: 'baza', line: 'last', radio: true }];
       G.startScene('guestbook');
-      G.say('footsteps', true); G.say('idle1', true); G.say('bell', true);
+      G.beat('footsteps', [['pietro', 'a']]); G.say('footsteps', true); G.say('idle1', true); G.say('bell', true);
       let both = 0, sceneLines = 0, radioLines = 0, subs = new Set();
       for (let i = 0; i < 1200; i++) { // 120 s in steps of 0.1 s
         if (G.choice && i % 20 === 0) G.choose(1);

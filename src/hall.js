@@ -171,7 +171,7 @@ export function createHall({ scene, level, player, audio, crew, flags }) {
     get still() { return crew.people.every((p) => !p.visible || !p.path.length); }, // everybody has come to their place
     shake, // cellar.js, fear.js too
     first: (form, i = 0) => personOf(order(form)[i]), // whoever does it
-    dustAt: (at, n) => puff(n, () => ({ x: at.x + rnd(-0.5, 0.5), y: at.y + rnd(-0.3, 0.9), z: at.z - 0.06, vx: rnd(-0.1, 0.1), vy: rnd(-0.2, 0.05), vz: -rnd(0.03, 0.3), life: rnd(1, 2.4) })),
+    dustAt: (at, n, way = -1) => puff(n, () => ({ x: at.x + rnd(-0.5, 0.5), y: at.y + rnd(-0.3, 0.9), z: at.z + way * 0.06, vx: rnd(-0.1, 0.1), vy: rnd(-0.2, 0.05), vz: way * rnd(0.03, 0.3), life: rnd(1, 2.4) })),
     get holding() { return holding; }, // you are in the middle of it: no walking for a moment
     get state() { return { ...s, holding, sign: sign.done, bag: bag.visible, tape: tape.visible, can: can.visible, kept: kept.visible, dust: dust.visible, playing: !!stopSong, light: lamps.lampPower.value[DOOR_LAMP] }; }, // tests
     stage(want) {

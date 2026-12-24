@@ -131,7 +131,8 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   pause.addEventListener('pointerup', onPause);
   pause.addEventListener('click', onPause);
   ending.innerHTML = `<h1>${PL.ending.title}</h1><button data-stay="1">${PL.ending.stay}</button><button>${PL.ending.menu}</button>`;
-  ending.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.stay) { ending.hidden = true; onStay(); } else if (b) onEndingMenu(); });
+  const onEnd = (e) => { if (e.type === 'click' && e.detail) return; const b = tapped(e); if (b?.dataset.stay) { ending.hidden = true; onStay(); } else if (b) onEndingMenu(); };
+  ending.addEventListener('pointerup', onEnd); ending.addEventListener('click', onEnd);
   let subT = null, msgT = null;
   let drawn; // the label of ✋ on the screen now
   const choices = document.getElementById('choices'), walkie = document.getElementById('walkie'), radioBtn = document.getElementById('btn-radio');

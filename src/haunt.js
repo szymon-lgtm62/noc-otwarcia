@@ -11,7 +11,8 @@ import { body } from './eyes.js';
 // Everything waits until neither the player nor a camera that is on has seen the doll for a second (T.dolls.unseen).
 export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags, zoneOf }) {
   const D = T.dolls, BALLROOM = level.rooms.find((r) => r.f === 1 && r.id === '0')?.name, boy = dolls.boy;
-  const rnd = ([a, b]) => a + Math.random() * (b - a), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), own = (id) => DOLLS.find((d) => d.id === id).look;
+  const rnd = ([a, b]) => a + Math.random() * (b - a), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), own = (id) => kept[id] || DOLLS.find((d) => d.id === id).look;
+  let kept = {}; // heads that a scene has turned for good
   let head = null, wait = 0, target = null, tried = 0, passed = false, board = 0, creak = null, inside = null;
   const hidden = { head: 0, boy: 0, gates: 0 }; // seconds in a row that nobody has seen it
   // noise = a camera that has it in the picture gets a moment of noise instead of stopping it for good (K2 looks through the open gates right at the boy)
@@ -41,7 +42,7 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
     }
     if (zoneOf(player.state) !== BALLROOM || !flags.first_half || (wait -= dt) > 0) return; // until the balloon only what the scenes do (ballroom.js)
     if (!target || (tried += dt) > 6) { // someone the player is not looking at; a new one when it takes too long
-      const free = dolls.list.filter((d) => !D.headNever.includes(d.id) && zoneOf(d.tile) === BALLROOM && d.z < level.ballroomDoor.z && towards(d) && !eyes.byPlayer(body(d)) && !eyes.byCameras(body(d)).length);
+      const free = dolls.list.filter((d) => !kept[d.id] && !D.headNever.includes(d.id) && zoneOf(d.tile) === BALLROOM && d.z < level.ballroomDoor.z && towards(d) && !eyes.byPlayer(body(d)) && !eyes.byCameras(body(d)).length);
       target = free[Math.floor(Math.random() * free.length)] || null;
       tried = 0; hidden.head = 0;
       if (!target) { wait = 1; return; } // look again in a second
@@ -98,12 +99,13 @@ export function createHaunt({ level, player, dolls, eyes, audio, monitor, crew, 
       if (flags.gates_look === level.gatesLook) hidden.gates = 0; // nothing to wait for (any more)
       heads(dt); balloon(dt); boards(dt);
     },
-    turn(id, look) { if (head) dolls.turnHead(head.id, own(head.id)); dolls.turnHead(id, look); head = { id, look, left: 1e9 }; hidden.head = 0; }, // by a scene (ballroom.js): it stays like that
+    turn(id, look) { if (head?.id === id) head = null; kept[id] = look; dolls.turnHead(id, look); }, // by a scene (ballroom.js): it stays like that
     // at the next chance, without waiting for its time (debug panel, tests); still only when nobody looks
     now: { head() { if (head) head.left = 0; wait = 0; }, balloon() { if (dolls.balloonFree) { dolls.freeBalloon(false); passed = false; } else passed = true; }, board() { if (!creak) step(); } },
-    save: () => ({ head: head && { ...head }, wait, passed, balloon: dolls.balloonFree, board, gates: level.gatesLook }), // gates: what is really there, the flag may still be waiting (main.js)
+    save: () => ({ kept: { ...kept }, head: head && { ...head }, wait, passed, balloon: dolls.balloonFree, board, gates: level.gatesLook }), // gates: what is really there, the flag may still be waiting (main.js)
     load(d) {
-      if (head) dolls.turnHead(head.id, own(head.id));
+      for (const id of [...Object.keys(kept), ...(head ? [head.id] : [])]) { delete kept[id]; dolls.turnHead(id, own(id)); }
+      for (const [id, look] of Object.entries(d?.kept || {})) if (DOLLS.some((o) => o.id === id) && Array.isArray(look) && look.every(Number.isFinite)) api.turn(id, look);
       creak?.stop(); creak = null; inside = null;
       fresh();
       if (d) ({ wait, passed, board } = { wait, passed, board, ...d });

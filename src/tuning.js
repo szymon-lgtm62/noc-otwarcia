@@ -209,6 +209,8 @@ export const T = {
     catchUp: 6,           // metres from the player before they hurry
     followNear: 2.5,      // following: stop this close to the player…
     followFar: 3.5,       // …and set off again when farther than this
+    behind: 1.4,          // two of them follow: the second one this much further back…
+    apart: 0.75,          // …and never closer to anybody than this
     repath: 1,            // seconds between new routes while following
     beam: 3,              // length of the flashlight beam (m)
     // power = how strongly their torches light the walls, angle = how wide (radians), spill = how much of it lights whoever stands beside, rest = where they point when there is nothing to look at (radians, down),
@@ -266,6 +268,7 @@ export const T = {
   },
   // The ballroom and the balloon (ballroom.js; docs/SCENY.md 14–16)
   ballroom: {
+    hold: 14,             // at the door, before the squeak: at most this long without walking (s)
     slow: 0.72,           // how fast you walk among the dolls (1 = as anywhere), until the balloon
     soft: 0.5,            // …and how loud your steps are
     torch: 7,             // a doll this close (m) in the middle of your torch counts as found…

@@ -16,7 +16,7 @@ import { lineFor } from './cast.js';
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
 export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, handsFull = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
   const base = import.meta.env?.BASE_URL ?? '/';
-  let voices = new Set(), queue = [], current = null, last = null, mutedFor = 0, later = [];
+  let voices = new Set(), queue = [], current = null, last = null, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '', near = false; // near = somebody beside you spoke last: nobody holds a walkie-talkie to their ear then
   const played = new Set();
   fetch(base + 'assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((ids) => { voices = new Set(ids); }).catch(() => {});
@@ -81,7 +81,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     const o = choiceOpen() ? null : options(), key = o ? ask + o.join('|') : null;
     if (choiceOpen()) shown = null; // a scene's choice owns the buttons: leave them alone
     else if (key !== shown) { if (key || shown) hud.choices(o, ask === 'replies'); shown = key; }
-    const calling = !held && air(next()) && mutedFor <= 0, up = held && !near && !handsFull(), now = `${up}${calling}${!!current?.radio}`;
+    const calling = !held && air(next()), up = held && !near && !handsFull(), now = `${up}${calling}${!!current?.radio}`;
     if (now !== look) { look = now; hud.walkie(up, calling, !!current?.radio); }
   }
 
@@ -97,7 +97,6 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     get signals() { return signals; },
     get current() { return current && { id: current.id, who: current.who, text: current.text, scene: !!current.scene, voice: current.voice }; },
     get queue() { return queue.map((m) => m.id); },
-    get silent() { return mutedFor > 0; },
     played,
     // Play a message once (or again with force); now = straight on air, cutting off whatever plays
     say(id, force, now) {
@@ -151,11 +150,6 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       render();
       return true;
     },
-    // The radio goes dead (cuts the current message, nothing for `seconds`); a cut scene line is said again afterwards
-    silence(seconds) {
-      if (current) { if (current.scene) queue.unshift({ ...current }); keep(current); stop(); hud.subtitle('', 0); }
-      mutedFor = seconds;
-    },
     // Saving: messages heard, the ones still waiting and the questions without an answer (a scene starts again
     // after loading, its lines with it). again = said before (a repeat or a reply): not a waiting message
     save() {
@@ -166,7 +160,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     load(d) {
       const o = Array.isArray(d) ? { played: d, waiting: [] } : d || {};
       played.clear(); (o.played || []).forEach((b) => played.add(b));
-      queue = []; later = []; open = []; last = null; mutedFor = 0; near = false; stop(); lower();
+      queue = []; later = []; open = []; last = null; near = false; stop(); lower();
       (o.waiting || []).forEach((b) => queue.push(...messages(b)));
       // an open question signals again: only its last line, waiting on the belt
       (o.open || []).forEach((b) => queue.push(...messages(b).slice(-1).map((m) => ({ ...m, important: false, again: true }))));
@@ -176,8 +170,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     update(dt) {
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);
-      if (mutedFor > 0) mutedFor -= dt;
-      else if (current) { if ((current.t += dt) >= current.length) end(); }
+      if (current) { if ((current.t += dt) >= current.length) end(); }
       else {
         const m = next(), waitsForAnswer = asking();
         if (m && !air(m)) start(m); // face to face
