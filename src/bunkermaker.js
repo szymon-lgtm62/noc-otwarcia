@@ -135,7 +135,7 @@ function photograph() {
   top.drawImage(mid, 0, 0, W, H); g = top;
   // the ribbon across, his hand with the scissors in front of everything
   poly([[0, 300], [W, 286], [W, 306], [0, 322]], '#a3201c'); poly([[0, 300], [W, 286], [W, 290], [0, 305]], '#c8443a');
-  const skin1 = '#c39a7d', edge = '#8a6048'; g.strokeStyle = '#aeb2b4'; g.lineWidth = 8; g.lineCap = 'round'; for (const [a, b] of [[[262, 306], [176, 274]], [[262, 292], [178, 312]]]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+  const skin1 = '#c39a7d', edge = '#8a6048'; for (const [tip, a, b, c2] of [[[158, 268], [262, 294], [258, 312], '#8d9294'], [[162, 322], [262, 284], [266, 302], '#b9bec0']]) { poly([tip, a, b], c2); g.strokeStyle = '#4e5254'; g.lineWidth = 1.5; g.stroke(); } disc(214, 295, 4.5, 4.5, '#5a5e60'); // the scissors
   poly([[318, 266], [392, 286], [410, 336], [340, 350], [306, 322]], '#57524c'); poly([[306, 268], [326, 266], [330, 334], [308, 330]], '#c9c4b2'); // sleeve, cuff
   poly([[312, 268], [312, 330], [270, 336], [244, 318], [250, 280], [276, 262]], skin1);
   for (const [x, y, l, t, w] of [[262, 276, 34, -0.2, 10], [252, 291, 37, -0.08, 10.5], [252, 307, 36, 0.06, 10.5], [258, 322, 30, 0.2, 9]]) { disc(x, y, l, w + 1.6, edge, t); disc(x, y - 1, l, w, skin1, t); disc(x + 2, y + w * 0.45, l * 0.8, w * 0.42, 'rgba(96,54,34,0.28)', t); disc(x - l + 6, y - 2, 4.5, 3.4, '#d9b79c', t); }
