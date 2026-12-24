@@ -1,4 +1,7 @@
 // All in-game Polish text lives here.
+// The balloon hangs in the air: what each of them says
+const REACT = { ewa: 'Miał sznurek w ręce. Widziałam.', magda: 'Nie. Nie, nie. Wychodzimy stąd.', tomek: 'Nikogo tam nie było. Przecież byśmy usłyszeli.', zbyszek: 'Do wyjścia. Nie biegnij.' };
+
 export const PL = {
   rotate: 'Obróć telefon',
   // The people of TV.pl (POSTACIE.md; everything about them that is not a word: people.js). Change a name only here, in all three forms:
@@ -179,6 +182,12 @@ export const PL = {
     },
     gates_rewind: { rewind: 'Cofnij nagranie. Sam zobacz.' },
     gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.', exit: 'Sala ma z tyłu wyjście ewakuacyjne.' },
+    ballroom_walk: { together: 'Idziemy razem. Nikt sam.', stay: 'Ja zostaję przy kamerach.' },
+    ballroom_alone: { wait: 'Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.' },
+    ballroom_dolls: { what: 'Co tu się, kurwa, dzieje?', kids: 'To są te dzieci z gazety.', only: 'To lalki. To tylko lalki.' },
+    fire_exit: { shoulder: 'Pchnij barkiem', kick: 'Kopnij', call: 'Zawołaj kogoś do pomocy', help: 'Pomóż mi.', welded: 'Zaspawane. Ktoś je zaspawał.' },
+    balloon: { who: 'On go trzymał. Kto to zrobił?', react: REACT, react_too: REACT, noise: 'Co się tam dzieje? Na dwójce mam sam śnieg.' }, // everybody in their own way
+    doll_turned: { she: 'Ta księżniczka… Wcześniej patrzyła w drugą stronę.' },
     guestbook: {
       hand: 'Księga gości',
       last: 'Ostatni wpis: 31 grudnia 1999. „Wycieczka szkolna, bal karnawałowy, 24 osoby”.',
@@ -231,7 +240,7 @@ export const PL = {
     chooseLoad: 'WYBIERZ KASETĘ',
     slot: (n) => `KASETA ${n}`,
     empty: 'pusta',
-    ended: 'koniec Aktu I',
+    ended: 'koniec pierwszej połowy',
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
     slotInfo: (clock, sights) => `${clock} · obejrzane ${sights}`,
   },
@@ -248,7 +257,7 @@ export const PL = {
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
   newspaper: { head: 'Najgorętsza noc karnawału', date: '1 stycznia 2000', caption: 'Dzieci bawiły się do samego końca.' }, // the front page (fearmaker.js)
-  ending: { title: 'Ciąg dalszy nastąpi…', stats: (s) => `Obejrzane miejsca: ${s}`, menu: '⏏ MENU' },
+  ending: { title: 'Ciąg dalszy nastąpi…', stay: '▶ ZOSTAŃ W HOTELU', menu: '⏏ MENU' },
   // Tasks (objectives.js): one sentence at the top; hint = what "?" says after 2 minutes without progress.
   // A scene sets one with { task: 'id', at: 'spot' } and ends it with { done: 'id' }: add its text here under the same id.
   // {pietro}, {pietro kogo}, {pietro kim} = the name of whoever has this role tonight (forms: crew above)
@@ -276,13 +285,15 @@ export const PL = {
     window2: { text: 'Idź z ekipą do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa już tam idzie.' },
     fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
     furnace: { text: 'Zajrzyj do kotłowni', hint: 'Drzwi są otwarte. Podejdź do pieca.' },
+    ballroom: { text: 'Idź z ekipą do sali balowej', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Teraz stoją otworem.' },
+    exit: { text: 'Dojdź do wyjścia za kurtyną', hint: 'Na scenę wchodzi się schodkami z prawej strony. Drzwi są za kurtyną, na samym środku.' },
+    leave: { text: 'Wyjdź z sali', hint: 'Wróć tą samą drogą: schodki, między lalkami, wrota.' },
     back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
   sights: {
     base: { task: 'Rozstaw sprzęt w pokoju za recepcją', title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Wejdź i podejdź do stołu z monitorem.' },
-    ballroom: { task: 'Zajrzyj do sali balowej', title: 'Sala balowa', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Wejdź i popatrz na lalki na środku sali.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
   // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;
@@ -291,7 +302,6 @@ export const PL = {
   radio: {
     listen: '▶ Posłuchaj',
     answer: '🎙 Odpowiedz',
-    ballroomEnter: { clapping: 'Słyszysz? Ktoś na dole klaszcze. Jedna osoba, powoli. To ty?' },
     bell: {
       bell: 'Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.',
       me: 'To ja. Zahaczyłem o ladę.',
@@ -299,11 +309,6 @@ export const PL = {
       calm: { ewa: 'To dobrze. Mam dość wrażeń jak na jeden wieczór.', tomek: 'Aha. To dobrze. Tak tylko pytałem.', magda: 'No i super. Bo już miałam się zacząć bać.', zbyszek: 'No to dobrze. Bo już myślałem, że ktoś chce się zameldować.' },
       rat: { ewa: 'Aha. To przeciąg. Takie dzwonki są lekkie.', tomek: 'Nie ty? To pewnie przeciąg. Prawda?', magda: 'Aha. To pewnie szczur z talentem.', zbyszek: 'Aha. No to przeciąg. Dzwonki są lekkie.' },
     },
-    footsteps: { steps: { magda: 'Pod podłogą coś chodzi. Ciężko. Albo rury, albo kierownik zmiany.', tomek: 'Pod podłogą coś chodzi. Ciężko. To pewnie rury, prawda? Stare hotele tak mają.', zbyszek: 'Pod podłogą coś chodzi. Ciężko. Rury. W takich budynkach to zawsze rury.' } },
-    cut2339: { room214: 'Słuchaj… tu na górze, pod dwieście trzy, pali się światło. Ktoś tam jest. Słyszę telewiz' },
-    after2340: { how: 'Jak idzie? Dużo ci zostało?' },
-    midnight: { ten: 'Za dziesięć północ. Kończ i wracaj do recepcji.', midnight: { ewa: 'Zaraz północ. O tej porze normalni ludzie śpią.', tomek: 'Zaraz północ. Może już byśmy się zwijali?', magda: 'Zaraz północ. Wyskoczy facet z siekierą i będzie po oglądalności.', zbyszek: 'Zaraz północ. Porządni ludzie śpią, a my pilnujemy kabli.' } },
-    wrapUp: { wrap: 'Na dziś mamy dość. Wracaj do holu, zwijamy się.' },
     idle1: { sober: 'Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.' },
     idle2: { daylight: 'Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.' },
     idle3: { mum: 'Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.' },
@@ -317,7 +322,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota' }, crew: 'Skład', hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota', ballroom: 'A2 sala', exit: 'A2 drzwi', balloon: 'A2 balon', leave: 'A2 wyjście' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',

@@ -102,7 +102,7 @@ function bindSettings(root, settings, onSettings) {
 }
 
 // In-game overlays: subtitles, short messages, pause menu, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onChoose, onHand }) {
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onStay, onChoose, onHand }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
@@ -130,8 +130,9 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   };
   pause.addEventListener('pointerup', onPause);
   pause.addEventListener('click', onPause);
-  ending.innerHTML = `<h1>${PL.ending.title}</h1><p class="stats"></p><button>${PL.ending.menu}</button>`;
-  ending.querySelector('button').addEventListener('click', onEndingMenu);
+  ending.innerHTML = `<h1>${PL.ending.title}</h1><button data-stay="1">${PL.ending.stay}</button><button>${PL.ending.menu}</button>`;
+  const onEnd = (e) => { if (e.type === 'click' && e.detail) return; const b = tapped(e); if (b?.dataset.stay) { ending.hidden = true; onStay(); } else if (b) onEndingMenu(); };
+  ending.addEventListener('pointerup', onEnd); ending.addEventListener('click', onEnd);
   let subT = null, msgT = null;
   let drawn; // the label of ✋ on the screen now
   const choices = document.getElementById('choices'), walkie = document.getElementById('walkie'), radioBtn = document.getElementById('btn-radio');
@@ -177,6 +178,6 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     },
     showPause() { show('main'); unsure(); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
-    showEnding(stats) { ending.querySelector('.stats').textContent = stats; ending.hidden = false; },
+    showEnding() { ending.hidden = false; },
   };
 }

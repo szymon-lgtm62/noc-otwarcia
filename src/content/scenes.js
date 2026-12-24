@@ -68,7 +68,6 @@ import { FLOORS, GROUND } from '../legend.js';
 //   replies: [ … ]             2–3 answers under "🎙 Odpowiedz": text = key in PL.radio.<id>, set = flags (same flags
 //                              as scenes), then = what the other side says back, like lines
 export const RADIO = {
-  ballroomEnter: { lines: [['pietro', 'clapping']] },
   bell: {
     lines: [['piwnica', 'bell']],
     replies: [
@@ -76,11 +75,6 @@ export const RADIO = {
       { text: 'not_me', set: { bell_lie: false }, then: [['piwnica', 'rat']] },
     ],
   },
-  footsteps: { lines: [['pietro', 'steps']] },
-  cut2339: { lines: [['pietro', 'room214']], important: true }, // cut off by 23:40 mid-word
-  after2340: { lines: [['baza', 'how']] },
-  midnight: { lines: [['baza', 'ten'], ['piwnica', 'midnight']], important: true }, // together with wrapUp: both speak by themselves, in this order
-  wrapUp: { lines: [['baza', 'wrap']], important: true }, // the end of Act I waits for it
   // their own lives: only that person says it, whatever their role (cast.js)
   idle1: { lines: [['magda', 'sober']] },
   idle2: { lines: [['ewa', 'daylight']] },
@@ -125,6 +119,9 @@ export const SPOTS = {
   paper: { x: 31.6, z: 21.3, y: 0.05 },      // the newspaper in front of the gates
   delivery: { x: 57.5, z: 37.4 },              // the kitchen: the delivery door
   base_door: { x: 41.5, z: 35.5 },             // the door of the base
+  dance: { x: 31.5, z: 15 },                   // the ballroom, among the first dolls
+  exit: { x: 31.5, z: 1.5, y: 2.2 },           // the ballroom: the emergency exit behind the curtain
+  outside: { x: 31.5, z: 27 },                 // the hall in front of the open gates
   base_two: { x: 47.5, z: 36.8 },              // somebody else in the base, out of your way
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
@@ -796,7 +793,7 @@ export const SCENES = [
   },
   { id: 'gates_rewind', place: 'Baza', trigger: { after: 'ballroom_open', flag: { sitting: true, seen_gates_open: undefined, gates_skip: undefined } }, steps: [{ say: 'baza', line: 'rewind', radio: true, important: true }] },
   {
-    id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true } },
+    id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true, gates_skip: undefined } },
     steps: [
       { done: 'rewind' },
       { wait: 1.2 },
@@ -807,6 +804,86 @@ export const SCENES = [
     ],
   },
   { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }], sets: { gates_skip: true } }, // went in without rewinding
-  // ---------- the ballroom, until its own scenes (v0.14) ----------
+  // ---------- the ballroom (docs/SCENY.md 14–16; ballroom.js): two of them come along ----------
+  {
+    id: 'ballroom_walk', place: 'Baza', trigger: { after: 'gates_seen', flag: { to_ballroom: undefined } },
+    steps: [
+      { wait: 0.8 },
+      { say: 'piwnica', line: 'together', radio: true, important: true },
+      { say: 'baza', line: 'stay', radio: true, important: true },
+      { follow: 'pietro' }, { follow: 'piwnica' },
+      { task: 'ballroom', at: 'dance' },
+    ],
+    sets: { to_ballroom: true },
+  },
+  {
+    id: 'ballroom_alone', place: 'Sala balowa', trigger: { after: 'ballroom_open', flag: { gates_skip: true, to_ballroom: undefined } }, // you went ahead: they run after you
+    steps: [
+      { task: 'ballroom', at: 'dance' },
+      { say: 'pietro', line: 'wait', radio: true, important: true },
+      { follow: 'pietro' }, { follow: 'piwnica' },
+    ],
+    sets: { to_ballroom: true },
+  },
+  {
+    id: 'ballroom_dolls', place: 'Sala balowa', trigger: { enter: 'Sala balowa', flag: { to_ballroom: true } },
+    steps: [
+      { until: { dolls_seen: true } }, // nobody says a word before your torch has found the first of them
+      { done: 'ballroom' },
+      { wait: 1.6 },
+      { say: 'nowak', line: 'what' },
+      { wait: 2.2 },
+      { say: 'pietro', line: 'kids', radio: true, important: true },
+      { wait: 2.4 },
+      { say: 'piwnica', line: 'only', radio: true, important: true },
+      { wait: 1 },
+      { task: 'exit', at: 'exit' },
+    ],
+  },
+  {
+    id: 'fire_exit', place: 'Sala balowa', next: 'balloon', trigger: { after: 'ballroom_dolls', near: 'exit', distance: 2.4 },
+    steps: [
+      { done: 'exit' },
+      { act: 'line_up' }, // all three with their backs to the room
+      { look: 'exit', seconds: 1 },
+      { wait: 1.4 },
+      { choose: [
+        { text: 'shoulder', set: { exit_try: 'shoulder' }, then: [{ act: 'shoulder' }, { wait: 3.6 }] },
+        { text: 'kick', set: { exit_try: 'kick' }, then: [{ act: 'kick' }, { wait: 3.9 }] },
+        { text: 'call', set: { exit_try: 'call' }, then: [{ say: 'nowak', line: 'help' }, { act: 'call' }, { wait: 4.6 }] },
+      ] },
+      { say: 'pietro', line: 'welded', radio: true, important: true },
+    ],
+  },
+  {
+    id: 'balloon', place: 'Sala balowa',
+    steps: [
+      { act: 'let_go' }, // as soon as nobody looks…
+      { look: 'exit', seconds: 1.5 }, // …and now nobody does
+      { wait: 4 },
+      { until: { balloon: true } },
+      { act: 'squeak' },
+      { until: { balloon_seen: true } },
+      { wait: 1.8 },
+      { say: 'nowak', line: 'who' },
+      { wait: 0.8 },
+      { say: 'pietro', line: 'react', radio: true, important: true },
+      { say: 'piwnica', line: 'react_too', radio: true, important: true },
+      { say: 'baza', line: 'noise', radio: true, important: true },
+      { act: 'leave' },
+      { task: 'leave', at: 'outside' },
+    ],
+  },
+  { id: 'doll_turned', place: 'Sala balowa', trigger: { after: 'balloon', enter: 'Sala balowa', near: 'G', distance: 5, flag: { doll_turned: true, first_half: undefined } }, steps: [{ say: 'pietro', line: 'she', radio: true, important: true }] },
+  {
+    id: 'half_end', place: 'Hol', trigger: { after: 'balloon', enter: 'Hol' }, // the end of the first half (main.js: ending)
+    steps: [
+      { act: 'outside' },
+      { done: 'leave' },
+      { wait: 3.5 },
+      { act: 'home' },
+    ],
+    sets: { half_over: true },
+  },
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
 ];

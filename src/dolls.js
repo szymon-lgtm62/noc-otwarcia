@@ -96,11 +96,11 @@ export function createDolls({ level }) {
   // the balloon: a thing of its own. The only one in the room that has not burnt: a little smoke has settled on it, no more.
   // In his hand; or let go (haunt.js): it hangs over his head and its thread sways
   let balloon = null, held = null, loose = null, time = 0;
-  const UP = [0.12, 2, -0.05], FREE = [0.03, 2.5, 0.03], KNOT = 0.32; // the middle of the balloon, seen from inside the boy; the knot this far below
+  const UP = [0.12, 1.86, -0.05], FREE = [0.03, 2.85, 0.03], KNOT = 0.32; // the middle of the balloon, seen from inside the boy; the knot this far below
   if (boy) {
     const top = new THREE.Vector3(...UP), hand = make(data(boy), skins.cells).hands[0], paint = (g, c) => { const { position: p, normal: N } = g.attributes, k = new THREE.Color(c).toArray(); g.deleteAttribute('uv'); return g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => { const v = (i / 3) | 0; return k[i % 3] * (0.78 + 0.16 * Math.sin(p.getX(v) * 23 + p.getY(v) * 9) * Math.sin(p.getZ(v) * 19 + 1) - 0.3 * Math.abs(N.getY(v)) ** 3); }), 3)); };
     const skin = new THREE.LatheGeometry([[0.001, -0.33], [0.035, -0.325], [0.012, -0.295], [0.05, -0.265], [0.14, -0.17], [0.205, -0.06], [0.232, 0.05], [0.215, 0.15], [0.15, 0.24], [0.07, 0.28], [0.001, 0.29]].map(([x, y]) => new THREE.Vector2(x, y)), 14).translate(...top.toArray());
-    const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hand.clone().add(new THREE.Vector3(0, -0.16, -0.05)), hand.clone().add(new THREE.Vector3(0, -0.03, -0.045)), hand.clone().add(new THREE.Vector3(0.01, 0.12, -0.03)), new THREE.Vector3(0.155, 1.35, -0.08), new THREE.Vector3(0.12, 1.68, -0.05)]), 14, 0.0045, 3);
+    const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hand.clone().add(new THREE.Vector3(0, -0.16, -0.05)), hand.clone().add(new THREE.Vector3(0, -0.03, -0.045)), hand.clone().add(new THREE.Vector3(0.01, 0.12, -0.03)), new THREE.Vector3(0.155, 1.25, -0.08), new THREE.Vector3(0.12, 1.54, -0.05)]), 14, 0.0045, 3);
     const mat = withBaked(new THREE.MeshPhongMaterial({ vertexColors: true, fog: false, specular: 0x2a2420, shininess: 18 })), back = at(boy).setPosition(new THREE.Vector3(...UP).applyMatrix4(at(boy))).invert();
     const part = (g, colour, glow) => new THREE.Mesh(level.bake.geometry(paint(g, colour).applyMatrix4(at(boy)), glow).applyMatrix4(back), mat); // lit where it hangs, turned around the middle of the balloon
     const hanging = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.012, -0.2, 0.01], [-0.012, -0.42, 0], [0.02, -0.62, -0.015], [-0.01, -0.8, 0.01]].map((p) => new THREE.Vector3(...p))), 14, 0.0045, 3).translate(UP[0], UP[1] - KNOT, UP[2]);

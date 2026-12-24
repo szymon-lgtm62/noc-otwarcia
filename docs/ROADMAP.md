@@ -55,7 +55,8 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
   - [x] cz. 1 **Wejście i sprzęt** (23.12.2026, tag `v0.13.1`; rozdz. 0–4)**:** słowa szefa, zatrzaśnięte drzwi, okno, magnetofon i spray, podział zadań, kamery.
   - [x] cz. 2 **Niepokój** (23.12.2026, tag `v0.13.2`; rozdz. 5–7)**:** drzwi na K3, urządzony magazyn, mokre ślady, pusta szafa, papieros, melodia zza wrót.
   - [x] cz. 3 **Gazeta, okno, ogień, wrota** (23.12.2026, tag `v0.13.3`; rozdz. 8–9)**:** gazeta w dłoniach, kłótnia, deski w oknie, żar w zimnym piecu, wrota otwarte na nagraniu.
-- [ ] **← teraz: v0.14 Akt II: Sala balowa** (sceny 14–16) → koniec pierwszej połowy.
+- [x] **v0.14 Akt II: Sala balowa** (24.12.2026, tag `v0.14`; sceny 14–16)**:** lalki, zaspawane wyjście, balon → koniec pierwszej połowy.
+- [ ] **← teraz: v0.14.1 „Przejście całości”:** cała pierwsza połowa od biura do balonu, tempo, spójność, telefon. Bez nowych scen.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
 

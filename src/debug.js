@@ -3,7 +3,7 @@ import { body } from './eyes.js';
 import { T } from './tuning.js';
 import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
 import { GATE_LOOKS } from './level.js';
-import { SCENES } from './content/scenes.js';
+import { SCENES, RADIO } from './content/scenes.js';
 import { logEntries, perf, VERSION } from './log.js';
 import { pending, night } from './clock.js';
 import { forget } from './save.js';
@@ -212,7 +212,7 @@ export function createDebug(game) {
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
-    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get fear() { return game.fear.state; }, fearParts: () => game.fear, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get fear() { return game.fear.state; }, get ballroom() { return game.ballroom.state; }, ballroomParts: () => game.ballroom, fearParts: () => game.fear, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
@@ -258,8 +258,9 @@ export function createDebug(game) {
     restoreSnapshot: (d) => { game.clearClock(); game.restore(d); }, // like loading a cassette
     get sights() { return { ...game.sights.done }; },
     sightTargets: () => Object.fromEntries(game.sights.list.map((s) => [s.id, { ...s.at, near: s.near }])),
-    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, silent: r.silent, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
+    get radio() { const r = game.radio; return { current: r.current, queue: r.queue, state: r.state, held: r.held, ask: r.ask, owns: r.owns, signals: r.signals, talking: r.talking, busy: r.busy }; },
     say: (beat, force) => game.radio.say(beat, force),
+    beat(id, lines, important = false) { RADIO[id] = { lines: lines.map(([who], i) => [who, 'l' + i]), important }; PL.radio[id] = Object.fromEntries(lines.map(([, text], i) => ['l' + i, text])); }, // a radio message only for the tests
     reach: () => game.radio.reach(),
     // pick the radio up and listen to the waiting message (tests, soak)
     // finish every talk and scene (listen to everything, first answer / choice), radio back on the belt
@@ -291,6 +292,7 @@ export function createDebug(game) {
     scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
     setClock: (h, m) => { night.time = h * 3600 + m * 60; },
+    stay: () => document.querySelector('#ending [data-stay]').click(),
     get ended() { return !document.getElementById('ending').hidden; },
     action: (name) => game.actions[name](),
     // Full game step (player, events, sound) with a fixed input, 60 steps/s

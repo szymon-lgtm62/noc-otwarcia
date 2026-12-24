@@ -74,6 +74,7 @@ src/
   monitor.js       # 4 kamery statyczne, monitor 2×2, przewijanie
   crew.js          # ekipa: role, chodzenie, znikanie
   dolls.js         # lalki w sali i w holu: ustawienie, głowy, balon (dane: content/dolls.js, bryły: dollmaker.js, tekstury: dollskins.js)
+  ballroom.js      # sala balowa (SCENY.md 14–16): próg, krok, drzwi ewakuacyjne, balon, wyjście, koniec pierwszej połowy (dźwięki: ballsound.js)
   eyes.js          # czy gracz albo włączona kamera coś widzi
   haunt.js         # co lalki robią, gdy nikt nie patrzy; cisza sali balowej
   objectives.js    # zadania i prowadzenie gracza (strzałka, podpowiedź)

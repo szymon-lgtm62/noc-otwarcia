@@ -7,9 +7,9 @@ import { night } from './clock.js';
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
 export function createEvents({ level, player, audio, ui, radio }) {
   const S = T.scares, door = level.doors.front, gates = level.doors.gates;
-  const flags = { turns: 0, ballroomVisited: false, leftBallroom: false, bell: false, cooldown: 0, time: 0, silence2340: false, ended: false, idle: 0, lastSave: 0, wrapAt: 0, scareAt: -999 };
+  const flags = { turns: 0, bell: false, cooldown: 0, time: 0, ended: false, idle: 0, lastSave: 0, scareAt: -999 };
   let outside = null;
-  const hushed = () => ui.flag('cams_done') && !gates.open; // the cameras are up and the gates are still shut: the first fright (cellar.js). No bell, no small talk
+  const hushed = () => ui.flag('cams_done') && !ui.flag('first_half'); // the cameras are up: from the first fright to the balloon no bell, no small talk
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();
@@ -74,35 +74,11 @@ export function createEvents({ level, player, audio, ui, radio }) {
       }
       lastYaw = p.yaw;
 
-      if (!level.doors.gates.open) night.time = Math.min(night.time, T.night.hold * 3600); // the end of the night waits until the gates have opened (scene 13); also during scenes
+      night.time = Math.min(night.time, (gates.open ? T.night.end : T.night.hold) * 3600); // the night waits for the gates (scene 13), and then for the second half of the game
       if (ui.sceneBusy()) return; // a scene is on: no radio beats, small talk or scares until it ends
 
-      // ballroom: leaving it for the first time, something heavy walks under the floor (only heard on the radio, A1)
-      if (here === BALLROOM && !flags.ballroomVisited) { flags.ballroomVisited = true; radio.say('ballroomEnter'); }
-      else if (flags.ballroomVisited && here && here !== BALLROOM && !flags.leftBallroom) {
-        flags.leftBallroom = true;
-        ui.checkpoint();
-        radio.say('footsteps');
-      }
-
-      // ---------- the night goes on (in-game clock) ----------
-      const at = (h, m) => night.time >= h * 3600 + m * 60;
-      if (level.doors.gates.open && ui.sightsDone() && !at(23, 38)) night.time += dt * (T.night.rush - T.night.speed); // nothing left to do: the hours pass faster
-      if (at(23, 39) && !at(23, 40)) radio.say('cut2339', false, true); // straight on air, so 23:40 cuts exactly this line
-      if (at(23, 40) && !flags.silence2340) { // FABULA #9: the radio dies for 10 s, then carries on as if nothing happened
-        flags.silence2340 = true;
-        radio.silence(S.radioSilence);
-        if (radio.played.has('cut2339')) radio.sayLater('after2340', S.radioSilence + 1);
-        ui.checkpoint();
-      }
-      if (at(23, 50)) radio.say('midnight');
-      if (!flags.ended && ((at(23, 50) && ui.sightsDone()) || at(23, 59))) { // Act I is over (for now)
-        if (radio.say('wrapUp')) flags.wrapAt = flags.time;
-        // let the last messages finish (or give up after a while / at 23:59)
-        if ((!radio.busy && flags.time - flags.wrapAt > S.wrapPause) || flags.time - flags.wrapAt > S.wrapGiveUp || at(23, 59)) { flags.ended = true; ui.ending(); return; }
-      }
       // quiet stretches: the crew talks about their lives (STRACH.md rule 2: attachment)
-      if (!radio.busy && !hushed()) flags.idle += dt; else flags.idle = 0;
+      if (!radio.busy && !ui.flag('cams_done')) flags.idle += dt; else flags.idle = 0;
       if (flags.idle > S.idleChat) { flags.idle = 0; for (const b of ['idle1', 'idle2', 'idle3', 'idle4']) if (radio.say(b)) break; }
       // autosave at the reception (safe point), at most every T.save.every seconds
       if (level.bell && here === HALL && Math.hypot(level.bell.x - p.x, level.bell.z - p.z) < T.save.nearBell && flags.time - flags.lastSave > T.save.every) {

@@ -2,6 +2,28 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 24.12.2026 (v0.14: sala balowa)
+
+**W sali do końca sceny z balonem nie zmienia się nic poza balonem i jedną głową.** Dlaczego: jedna zmiana w dobrym momencie straszy bardziej niż pięć przypadkowych. Potem lalki wracają do dawnych, rzadkich zmian. Jak cofnąć: warunek `first_half` w `src/haunt.js`.
+
+**Głowę ku wyjściu obraca księżniczka** [propozycja]. Dlaczego: stoi przy drodze powrotnej i wcześniej wyraźnie patrzy w inną stronę, a mały strażak od początku patrzy na wrota. Jak zmienić: `ballroom.turns` w `src/tuning.js`.
+
+**Od progu do balonu nie da się biegać, a krok jest wolniejszy i cichszy.** Dlaczego: bieg między lalkami psuje pierwszy widok. Po balonie bieg wraca. Jak cofnąć: `ballroom.slow` = 1.
+
+**Obie osoby stają za kurtyną, plecami do sali.** Dlaczego: nikt nie może widzieć, jak chłopiec puszcza balon. K2 patrzy na niego przez otwarte wrota, więc w tej chwili śnieży.
+
+**Pierwsza połowa kończy się po wyjściu z sali, a nie o północy.** Dlaczego: finałem jest balon. Znikają stare komunikaty radiowe z v0.5 (klaskanie, kroki pod podłogą, pokój 214, cisza o 23:40, „północ”), bo przeczyły temu, gdzie kto stoi. Zegar staje o 23:50. Jak cofnąć: tag `v0.13.3`.
+
+**Po napisie „Ciąg dalszy nastąpi…” można zostać w hotelu.** Dlaczego: prompt dopuszczał menu albo swobodne chodzenie, a dwa przyciski dają jedno i drugie.
+
+**Przy drzwiach ewakuacyjnych gracz stoi do pisku balonu, może się tylko rozglądać.** Dlaczego: kto odszedł z otwartym wyborem, przegapiał balon. Najwyżej 14 s. Jak cofnąć: `ballroom.hold` = 0.
+
+**Druga osoba idąca za graczem trzyma się 1,4 m dalej niż pierwsza.** Dlaczego: szły w tym samym miejscu. Jak zmienić: `crew.behind` w `src/tuning.js`.
+
+**Stare rozmowy radiowe z v0.5 są usunięte z kodu.** Jak cofnąć: tag `v0.13.3`.
+
+**Flaga `paper` nadal niczego nie zmienia.** Dlaczego: jej skutek należy do Aktu III.
+
 ## 23.12.2026 (v0.13 cz. 3: gazeta, okno, ogień, wrota)
 
 **W obiektyw na zdjęciu patrzy mały strażak** [propozycja]. Dlaczego: to jego lalka stoi najbliżej wrót i to ona patrzy na każdego, kto wchodzi do sali. Wszystkie stroje na zdjęciu są takie jak u lalek. Jak zmienić: `KIDS` w `src/fearmaker.js` (`null` = patrzy w obiektyw).
