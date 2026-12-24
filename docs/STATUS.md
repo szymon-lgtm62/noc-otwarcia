@@ -11,7 +11,7 @@ Sceny 17–23, ok. 11 minut (zwykły gracz 15–18). Przebieg i dialogi: `AKT-2.
 - **Winda i klatka:** pierwsza osoba znika. Mokre ślady na strych, K2 przeniesiona na strych.
 - **Kod:** `src/kids.js` (co się dzieje), `src/kidsmaker.js` (bryły, rysunki, winda), `src/kidssound.js` (dźwięki), sceny od `regroup` w `src/content/scenes.js`, liczby w `T.kids` w `src/tuning.js`.
 
-**Testy:** @@TESTY@@
+**Testy (na ostatniej wersji):** `AT_ONCE=2 npm run check` 674 sprawdzenia bez błędu, najwięcej 69 wywołań rysowania (limit 100); `npm run soak` 20 minut bez wycieków; build 1141 kB (gzip 356 kB). Zrzuty scen 17–23 zrobione od nowa po poprawkach i obejrzane.
 
 ### Ocena osoby, która nie zna projektu
 Dostała zrzuty, napisy i opis dźwięków. Najbardziej bała się śmiechu po „Hej. Już dobrze.” i postaci w kącie. Najbardziej szkoda jej było dzieci i Tomka. Poprawione:
