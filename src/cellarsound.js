@@ -10,7 +10,7 @@ export function createCellarSound({ now, rnd, noise, filter, gain, osc, chain, p
     drip(at) { const pos = spotAt(at), v = A.life * rnd(0.6, 1); tone(pos, 0, rnd(700, 950), rnd(1500, 2100), 0.35 * v, 0.09, 1.1); puff(pos, 0, 'bandpass', 3200, 2, 0.001, 0.1 * v, 0.03, 0.8); },
     pipe(at) { const pos = spotAt(at), v = A.life, n = 1 + ((rnd(0, 3)) | 0); for (let i = 0; i < n; i++) { const t = i * rnd(0.3, 0.55); boom(pos, t, 210, 160, 0.4 * v, 0.35, 0.9); puff(pos, t, 'bandpass', 640, 9, 0.002, 0.5 * v, 0.25, 0.9); } }, // something knocks in the pipes
     rat(at) { const pos = spotAt(at); for (let i = 0, t = 0; i < 9; i++, t += rnd(0.05, 0.11)) puff(pos, t, 'bandpass', rnd(2800, 4200), 3, 0.001, rnd(0.1, 0.3) * A.life, 0.025, 0.2); },
-    bulbOut(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 5200, 6, 0.001, 0.12, 0.03, 0.2); tone(pos, 0.02, 2900, 2500, 0.03, 0.4, 0.3); }, // the filament: a tick
+    bulbOut(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 5200, 6, 0.001, 0.45, 0.03, 0.2); tone(pos, 0.02, 2900, 2500, 0.09, 0.4, 0.3); }, // the filament: a tick
     // ---------- the cable ----------
     plug(at) { const pos = spotAt(at), v = A.cable; for (const t of [0.1, 0.5, 0.62, 1.05]) puff(pos, t, 'bandpass', rnd(1400, 2600), 3, 0.001, 0.5 * v, 0.04, 0.1); for (let i = 0; i < 9; i++) puff(pos, 0.45 + rnd(0, 0.75), 'highpass', 3000, 0.7, 0.001, rnd(0.1, 0.4) * v, rnd(0.01, 0.05), 0.1); puff(pos, 1.3, 'lowpass', 900, 1, 0.001, 0.9 * v, 0.06, 0.2); puff(pos, 1.31, 'bandpass', 2300, 5, 0.001, 0.5 * v, 0.03, 0.1); },
     // bare wet feet on concrete, small and quick, somewhere behind you: at = [place, place, …]. So quiet that you are not sure

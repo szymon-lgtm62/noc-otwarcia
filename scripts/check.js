@@ -115,6 +115,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
   });
   console.log(`${bad.length ? 'FAIL' : 'ok  '} texts: nothing for the player outside pl.js (${files.length} files)${bad.length ? ' — ' + bad.join(', ') : ''}`);
+  { const here = readFileSync('src/log.js', 'utf8').match(/VERSION = '(.*?)'/)[1], top = readFileSync('CHANGELOG.md', 'utf8').match(/## \[(v.*?)\]/)[1]; if (here !== top) bad.push(here); console.log(`${here === top ? 'ok  ' : 'FAIL'} version: the report of the game says what CHANGELOG.md says (${here}, ${top})`); }
   if (bad.length) process.exitCode = 1;
 }
 
@@ -2009,6 +2010,24 @@ suite('bunker loudness', async () => { // nothing down there is louder than the 
   if (process.env.SHOW) console.log(JSON.stringify(r));
   ok(r.wardrobe[1] > 0.01 && Object.entries(r).every(([k, v]) => k === 'wardrobe' || (v[0] <= r.wardrobe[0] * 1.05 && v[1] <= r.wardrobe[1] * 1.05)) && r.feet[1] < r.step[1], `behind the wardrobe nothing is louder than the wardrobe, the small feet are the quietest (peak, rms: ${JSON.stringify(r)})`);
   ok(Object.entries(r).every(([k, v]) => k === 'nothing' || v[1] > r.nothing[1] * 1.1 + 0.001), 'every sound behind the wardrobe can be heard');
+  await noErrors(p);
+});
+suite('hotel loudness', async () => { // the first half and the children: the slam of the front door, the wardrobe and nothing above them; people can be heard over it
+  const loud = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await loud.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode) { const an = (window.__an ??= this.context.createAnalyser()); an.fftSize = 2048; c.call(this, an); } return c.call(this, to, ...a); }; }); const p = await open('phone-hotel-loud', 844, 390, true, '?debug', loud);
+  await startGame(p, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, A = G.sounds(), out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
+    G.debugPanel(false); G.pause(true); G.toHall('knock'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
+    const measure = async (name, play, s = 1.4) => { let peak = 0, sum = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); } out[name] = [Math.round(peak * 1000) / 1000, Math.round(sum * 1000) / 1000]; };
+    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at()));
+    for (const [m, names] of Object.entries({ hall: ['bang', 'blow', 'thump', 'shake', 'tug', 'key'], cellar: ['bulbOut', 'plug', 'flick', 'blow'], fear: ['pull'], kids: ['laugh'], office: ['slam', 'ring', 'click'] })) for (const k of names) await measure(m + '.' + k, () => A[m][k](at(), 1));
+    await measure('scratch', () => A.cellar.scratch(1.5)); await measure('beep', () => A.beep()); await measure('creak', () => A.doorCreak(at()));
+    await measure('radio', () => A.radioVoice(1.2, 'walkie')); return out;
+  });
+  if (process.env.SHOW) console.log(JSON.stringify(r));
+  const top = Math.max(r.wardrobe[1], r['hall.bang'][1]);
+  ok(top > 0.01 && Object.values(r).every((v) => v[0] < 1 && v[1] <= top * 1.05), `the hotel: nothing is louder than the front door and the wardrobe, nothing distorts (peak, rms: ${JSON.stringify(r)})`);
+  ok(r.radio[1] > r.nothing[1] * 1.5 + 0.002, 'the radio can be heard over the hotel');
   await noErrors(p);
 });
 suite('bunker moments', async () => { // walking off after the knock, waiting, standing still in the tunnel, going back, leaving the photograph alone, backs to the wall; old cassettes; the panel
