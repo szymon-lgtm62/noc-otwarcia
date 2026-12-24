@@ -11,6 +11,8 @@ Bez nowych scen. Cała pierwsza połowa od biura do balonu przejrzana dla cztere
 - **Jasność:** suwak jest w pauzie, w ustawieniach. Teraz wszystkie suwaki mieszczą się na telefonie, a za nimi od razu widać, jak zmienia się gra. W sali balowej oczy po trzech sekundach przyzwyczajają się do ciemności.
 - **Porządki:** usunięte licznik „obejrzane” przy kasetach i stare dźwięki, których nic już nie grało (pukanie, walc, dawne drapanie).
 
+**Testy:** `AT_ONCE=2 npm run check` 608 sprawdzeń bez błędu, najwięcej 61 wywołań rysowania; `npm run soak` bez wycieków.
+
 ### Przegląd całego kodu
 Zrobił go niezależny recenzent, tylko czytając kod. Poprawione:
 - **Stare kasety (v0.12–v0.13.2):** kto wszedł wtedy do sali bez oglądania nagrania, po wczytaniu utykał bez zadania. Teraz ekipa dobiega i gra idzie dalej.
@@ -18,6 +20,11 @@ Zrobił go niezależny recenzent, tylko czytając kod. Poprawione:
 - **Ustawienia:** mieszczą się też na najmniejszych telefonach, a suwaki są wyższe pod kciuk.
 - **Obrót telefonu w pauzie:** obraz gry za ustawieniami nie znika.
 - **Uszkodzona kaseta:** jej kopia zostaje w pamięci telefonu, zamiast przepaść przy pierwszym zapisie.
+
+### Ocena osoby, która nie zna projektu
+Zrozumiała, po co ekipa tu jest i czemu nie wychodzi. Najbardziej bała się dmuchnięcia przy uchu, desek w oknie i pisku za plecami.
+- **Poprawione:** data gazety schowana pod dymkiem zadania, korona w popiele podobna do płomyka, za ciemna sala, „✓” przy pierwszym spojrzeniu na lalki.
+- **Zostawione do Twojego testu:** nudziły ją telefony w biurze (2:07–4:40) i sprawdzanie kamer (10:29–11:30). Mokre ślady przypominały jej wycinanki z papieru. Pytała też, czemu nikt nie próbuje innego okna.
 
 ### Znane problemy
 - **Zablokowana albo pełna pamięć przeglądarki:** gra działa, ale „Menu główne” kasuje noc bez ostrzeżenia. Rzadkie.
@@ -33,6 +40,7 @@ Zrobił go niezależny recenzent, tylko czytając kod. Poprawione:
 5. Zamknij kartę w połowie i wróć przez „Kontynuuj”.
 
 ### Do decyzji Szymona
+- **Inne wyjścia:** ★ zostaje jak jest. Można dodać jedną kwestię, że reszta okien na parterze ma kraty.
 - **Domyślna jasność:** ★ zostaje 1. Podaj swoją wartość z kroku 3, a zmienię.
 - **Najgęstsze miejsce w piwnicy (ślady, szafa, drapanie, papieros w 70 s):** ★ zostaje. Gdyby męczyło, wypada drapanie.
 
