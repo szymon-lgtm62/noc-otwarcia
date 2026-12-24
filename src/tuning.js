@@ -47,7 +47,7 @@ export const T = {
     moon: 1.1,            // moonlight in the hall, by the windows, in the attic
     strip: 0.4,           // the moonlit strip on the floor, front door → ballroom gates
     ballroom: 3.2,        // the faint light over the ballroom
-    boy: 1,               // moon on the boy with the balloon
+    boy: 1,               // moon on the boy with the balloon and on the ring of dancers
     exit: 1.0,            // green light of the emergency exit
     rooms: 1,             // the children's rooms: faint light around the beam of the flashlight
     cellar: 1.4,          // cellar, tunnel, bunker: enough to tell the walls from the ways out

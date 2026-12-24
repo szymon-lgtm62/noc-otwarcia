@@ -17,6 +17,7 @@ const LIGHTS = [
   { at: [31.5, 5.6, 10], r: 13, c: DUST, k: 'ballroom', i: 0.5 },       // ballroom: just enough to tell the curtain and the dolls from the dark
   { at: [31.5, 3.8, 15], r: 8, c: DUST, k: 'ballroom', i: 0.8 },         // …the middle of the floor: the nearest dancers stand out, the walls do not
   { at: [31.5, 6.7, 8], r: 20, c: DUST, k: 'boy', i: 11, to: [31.5, 1.7, 5.3], cos: 0.95, box: [25, 3, 38, 19] }, // moon through a hole burnt in the roof: the boy with the balloon
+  { at: [36.5, 6.7, 14.5], r: 14, c: DUST, k: 'boy', i: 14, to: [36.5, 0.7, 13], cos: 0.955, box: [25, 3, 38, 19] }, // …and through a smaller one: the ring of dancers, seen from the gates
   { at: [46.6, 1.3, 39.6], r: 5, c: GREEN, k: 'screen', i: 0.5 },       // the computer in the base
   ...[[4, 28.2], [11, 28.2], [4, 39.2]].map(([x, z]) => ({ at: [x, 6.2, z], r: 7, c: DUST, k: 'rooms', i: 0.5 })), // the children's rooms: beds and backpacks beside the beam
   { at: [7.5, -0.6, 30.5], r: 12, c: DUST, k: 'cellar', i: 0.6 },       // cellar: where the walls end and the ways out are
