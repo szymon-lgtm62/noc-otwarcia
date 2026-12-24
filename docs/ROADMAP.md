@@ -60,6 +60,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.15 Dzieci** (24.12.2026, tag `v0.15`; sceny 17–23; opis: `AKT-2.md`)**:** pokój dzieci, krata, znaki, których nikt nie malował, płacz, lalka w holu, „okultyści”, winda, ślady na strych.
 - [x] **v0.16 Klatka** (24.12.2026, tag `v0.16`; sceny 24–28 i telefon; opis: `AKT-2.md`)**:** upadek, ślad do szafy, nagrania, telefon, gracz zostaje sam.
 - [x] **v0.17 Szafa i bunkier** (24.12.2026, tag `v0.17`; sceny 29–30; opis: `AKT-2.md`)**:** ślady do szafy, pukanie, tunel, bunkier, zdjęcie z sygnetem, cios.
+- [x] **v0.17.1 Szlif całości** (24.12.2026, tag `v0.17.1`)**:** wczytywanie, tempo telefonów i kamer, wracające wybory, 10 najsłabszych obrazów, głośności, przegląd kodu.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
