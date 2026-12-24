@@ -1682,18 +1682,20 @@ CREWS.forEach((team, n) => suite('kids ' + team.join(' '), async () => {
   const p = await open('phone-kids-' + team.join('-'), 844, 390, true);
   await startGame(p, true);
   await kidsPlayer(p);
-  const runs = await p.evaluate(({ team, n }) => {
-    const G = window.__game, out = [];
+  const { runs, log } = await p.evaluate(({ team, n }) => {
+    const G = window.__game, out = [], log = window.__course();
     G.debugPanel(false); G.pause(true);
     for (const [i, who] of team.entries()) {
+      log.push(`--- ${who}`);
       const o = { cellar: who, fake_signs: (i + n) % 2 === 0, paper: i % 2 ? 'nobody' : 'boss', heard: (i + n) % 2 ? 'doubt' : 'insist', turn_back: ['promise', 'honest', 'human'][i] };
       G.toHall('argument', team, o); G.tick(0.2); const cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who]));
       const answers = { argument: i % 2, child_seen: (i + n) % 2, cry_near: (i + (n >> 1)) % 2, rewind_seen: i % 2, occult_signs: n % 2, lift_plan: i % 2 };
       out.push({ who, o, answers, cast, ...window.__kids({ answers, run: i === 2 }) });
       if (G.ended) G.stay();
     }
-    return out;
+    return { runs: out, log };
   }, { team, n });
+  writeFileSync(`screenshots/przebieg-2-${team.join('-')}.txt`, log.join('\n'));
   if (process.env.SHOW) for (const r of runs) console.log(r.who, JSON.stringify(r.cast), r.seconds + ' s', r.order.join(' → '), '\n', JSON.stringify(r.when), r.scene, JSON.stringify(r.pos), '\n  ' + r.said.join('\n  '));
   const kto = (id) => PL.crew[id].kto, S = PL.scenes;
   for (const r of runs) {

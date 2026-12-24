@@ -275,7 +275,6 @@ export const T = {
     looked: [0.7, 14],    // the empty corridor: seconds of looking down it, or so many seconds after they said it
     trail: [4.5, 1.1],    // the crying that follows you: metres behind you; as soon as you look back within so many radians it stops
     quiet: 1.4,           // …and seconds until it dares to go on
-    calm: 7,              // seconds on the stairs after it before the radio speaks
     lift: [1.5, 0.96],    // the doors of the lift: seconds to open or shut; how far each leaf goes (metres)
     light: 1.5,           // the light that falls out of it
   },

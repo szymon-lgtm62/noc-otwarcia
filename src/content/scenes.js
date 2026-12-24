@@ -1016,6 +1016,7 @@ export const SCENES = [
   {
     id: 'crying', place: 'Piętro 1', trigger: { after: 'signs_seen' },
     steps: [
+      { wait: 5 }, // you think that was it
       { set: { crying: true } },
       { wait: 4 },
       { say: ['tomek', 'ewa', 'magda'], along: true, line: 'someone', radio: true, important: true },
@@ -1053,7 +1054,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'hurry', place: 'Klatka', trigger: { flag: { cry_done: true }, delay: 7 }, // a breath on the stairs, without a word
+    id: 'hurry', place: 'Klatka', trigger: { flag: { cry_done: true }, delay: 15 }, // a breath on the stairs, without a word
     steps: [
       { say: 'baza', line: 'quick', radio: true, important: true },
       { task: 'way_back', at: 'base' },
