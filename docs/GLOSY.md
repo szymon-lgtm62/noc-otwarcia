@@ -718,6 +718,13 @@ Opis scen: `AKT-2.md`. Tekst jest [robocze]. Mówi tylko Nowak, trzy razy. „Dw
 | `under_hall_under` | Nowak | To jest pod salą. | !! |
 | `hooks_twenty` | Nowak | Dwadzieścia. Tyle co lalek. | !! |
 
+## Kwestie: wracające wybory z biura (v0.17.1)
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `kids_room_your_idea_ewa` | Ewa | A ty kazałeś mi go tu zabrać. | cicho, bez pretensji, i to jest najgorsze |
+| `fall_voice_doubted_magda` | Magda | A pytałeś, czy dam radę. | przez zęby, próbuje żartować |
+| `lift_empty_sober` | Nowak | Pytałem go, czy jest trzeźwy. | do siebie, wstyd |
+
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.
 - **Postać 1 (samotna matka):** ok. 30–35 lat. Rzeczowa, szybka, ostra, gdy ktoś straszy dziecko; do dziecka miękko. Zmęczenie w głosie.

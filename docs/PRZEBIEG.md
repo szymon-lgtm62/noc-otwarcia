@@ -113,3 +113,42 @@ Zmierzone tak samo: gracz idzie prosto do celu. **Ok. 2 minuty**, dla zwykłego 
 | 1:17–1:33 | bunkier | świeca, zdjęcie, melodia się urywa | 4 |
 | 1:33–1:50 | wieszaki | imiona, „Dwadzieścia.”, cisza | 2 |
 | 1:50 | wieszaki | krok, świeca gaśnie, cios | 5 |
+
+# Cała gra od biura do ciosu (v0.17.1, 24.12.2026)
+
+Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. Zwykły gracz potrzebuje mniej więcej dwa razy tyle, bo się rozgląda.
+
+| Część | Długość | Szczyty (napięcie 5) | Oddech zaraz potem |
+|---|---|---|---|
+| Biuro, ulica, płot | 7:20 | brak, nastrój 1–2 | – |
+| Hol, kamery, piwnica, kotłownia | 13:35 | brak, najwyżej 4: szafa, dłonie na ścianie, piec | po szafie rozmowa, po piecu 44 s ciszy i drogi na górę |
+| Sala balowa | 2:35 | balon (23:14) | reakcje, wyjście, koniec pierwszej połowy |
+| Dzieci i winda | 11:05 | pokój 102 (3:30), winda (7:50) | po pokoju 44 s schodów bez słowa, po windzie 40 s w bazie |
+| Klatka | 6:26 | upadek (0:44), urwane zdanie (1:24), twarz na K4 (5:03), lalka (6:00) | po śladzie 46 s ciszy, po twarzy puste krzesło i samotna droga |
+| Szafa i bunkier | 1:55 | odpowiedź zza szafy (0:26), cios (1:50) | po pukaniu gra czeka, aż gracz sam pchnie |
+
+**Razem ok. 43 minuty prosto do celu.**
+
+## Czy straszaki się nie powtarzają
+| Co straszy | Gdzie | Czym się różni |
+|---|---|---|
+| gaśnie światło | żarówka na schodach, kotłownia, pokój 102, barierka na strychu, świeca w bunkrze | pęka; znika razem z dźwiękiem; wraca i ktoś stoi; przygasa na sekundę tylko wtedy, gdy uparcie patrzysz; zdmuchuje ją krok |
+| pusta szafa | magazyn, koniec śladu, pukanie | gracz otwiera z ciekawości; szuka w niej człowieka; tym razem szafa odpowiada |
+| ślady stóp | magazyn, schody na strych, magazyn przed szafą | jedno dziecko; prowadzą w górę, wbrew rozsądkowi; wiele dzieci z różnych stron |
+| śmiech dziecka | pokój 102, strych, radio po upadku | za plecami w ciemności; tuż przed trzaskiem; z urządzenia, które miał ktoś inny |
+| lalka stoi tam, gdzie nie stała | sala, hol, magazyn | wiele z daleka; jedna, najpierw na nagraniu; jedna, przed samą kamerą |
+| nagły huk | drzwi na początku, zaspawane drzwi | raz robi to hotel, raz ekipa sama |
+
+## 10 najsłabszych obrazów, przed i po
+| Miejsce | Przed | Po |
+|---|---|---|
+| próg sali balowej | czarna dziura, widać tylko balon | widać parkiet i zarys sali |
+| pierwsze spojrzenie na salę | lalki giną w tle | najbliższe odcinają się od podłogi |
+| „To są te dzieci z gazety” | krąg to kilka ciemnych plam | smuga księżyca, widać, że trzymają się za ręce |
+| sala od strony sceny | sama ciemność | widać lalki, które trzeba minąć |
+| strych | belka i czerń | widać deski i ściany, wiadomo, gdzie iść |
+| drzwi magazynu | ściany zlewają się z podłogą | widać kształt pokoju |
+| magazyn z kamerą | szafa ledwo widoczna | widać szafę w głębi |
+| mokre ślady | szare plamki | czytelne małe stopy |
+| piec w kotłowni | biała ramka jak błąd obrazu | żelazne drzwiczki obrośnięte szronem |
+| lalka przed kamerą | drobna i ciemna | jaśniejsze tło, jej sylwetka się odcina |
