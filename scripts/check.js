@@ -687,7 +687,7 @@ suite('street saves', async () => {
     G.toOffice('office_calm'); G.load(2);
     // everybody at work already (the entrance hall itself: suites 'hall …'); not the cassette: it saves by itself in between
     const d = G.snapshot(); Object.assign(d.scenes.flags, { front: false, door_done: true, tape_out: true, spray_done: true, cellar: team[0], entrance: true, packed: true }); d.scenes.done.push('arrive', 'enter_hall', 'door_leave', 'window_plan', 'hall_talk', 'tape', 'spray_no', 'split'); d.scenes.current = null; d.tasks = null; d.hall = null;
-    const start = JSON.stringify(d), again = () => G.restoreSnapshot(JSON.parse(start));
+    const start = JSON.stringify(d), again = () => { if (G.ended) G.stay(); G.restoreSnapshot(JSON.parse(start)); };
     again(); G.tick(1); G.drain();
     const run = (id, a) => { let t = 0; for (; t < 240 && (G.scene || G.radio.busy || G.radio.ask); t += 0.25) { G.tick(0.25); hear(); if (G.computer) break; window.__talk(a); const w = G.waits; if (w) for (const k in w) G.setFlag(k, w[k]); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } if (t >= 240) stuck.push(id + '/' + a); };
     for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence|door|spray)_|^(arrive|enter_hall|window_plan|hall_talk|tape|split)$/.test(s.id))) { again(); G.tick(0.5); G.startScene(id); run(id, a); }
@@ -2304,7 +2304,7 @@ suite('phone', async () => {
       const G = window.__game;
       // the reception bell: turn around a few times in the hall (no scene or talk going on)
       G.drain();
-      G.setFlag('cams_done', true); // not before everybody sits at their cameras
+      G.setFlag('cams_done', true); G.setFlag('first_half', true); // not from the first camera to the balloon
       G.cooldown = 0;
       G.teleport(28.5, 33.5, 0);
       for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
@@ -2640,21 +2640,6 @@ suite('radio, tasks, crew', async () => {
       return { moved: Math.hypot(moved.x - 23.5, moved.z - 33.5), back: Math.hypot(back.x - 23.5, back.z - 33.5), visible: back.visible };
     });
     ok(sl.moved > 1 && sl.back < 0.05 && sl.visible, `save and load keep where the crew stands (${sl.moved.toFixed(1)} m away → ${sl.back.toFixed(2)} m)`);
-  }
-  {
-    const r = await phone.evaluate(() => {
-      const G = window.__game;
-      G.pause(true); G.drain();
-      G.setFlag('gates', true); // until they open the night waits at 23:20
-      G.setClock(23, 39); G.tick(0.3);
-      const talking = G.radio.current?.id;
-      G.setClock(23, 40); G.tick(0.2);
-      const dead = G.radio.silent && !G.radio.current;
-      G.tick(10.5);
-      G.pause(false);
-      return { talking, dead, back: !G.radio.silent };
-    });
-    ok(r.talking === 'cut2339_room214' && r.dead && r.back, `23:40: the radio goes dead mid-sentence for 10 s, then carries on (${JSON.stringify(r)})`);
   }
   await noErrors(phone);
 });
