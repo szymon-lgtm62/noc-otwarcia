@@ -99,7 +99,7 @@ export function buildDress(map, F, put) {
   for (const { f, x, z } of map.find('L')) {
     const y = Y(f), cz = z + 0.5, X = x;
     put('gold', f, x - 1, z, merge([...[-1, 1].map((s) => box(0.12, 2.5, 0.2, F.gold, { x: X - 0.05, y: y + 1.25, z: cz + s * 1.05 })), box(0.14, 0.24, 2.4, F.gold, { x: X - 0.05, y: y + 2.55, z: cz }), place(skin(new THREE.CircleGeometry(0.42, 14, 0, Math.PI), F.gold, 0.8), { x: X - 0.13, y: y + 2.66, z: cz, ry: -half })]));
-    put('props', f, x - 1, z, merge([box(0.05, 2.44, 2, F.metal, { x: X - 0.03, y: y + 1.22, z: cz }, '#b89a5a'), box(0.02, 2.44, 0.03, F.iron, { x: X - 0.06, y: y + 1.22, z: cz }, 0.4), box(0.03, 0.03, 0.3, F.iron, { x: X - 0.15, y: y + 2.78, z: cz - 0.1, rx: 0.7 })]));
+    put('props', f, x - 1, z, merge([...(liftStops(map).some((t) => t.f === f) ? [] : [box(0.05, 2.44, 2, F.metal, { x: X - 0.03, y: y + 1.22, z: cz }, '#b89a5a'), box(0.02, 2.44, 0.03, F.iron, { x: X - 0.06, y: y + 1.22, z: cz }, 0.4)]), box(0.03, 0.03, 0.3, F.iron, { x: X - 0.15, y: y + 2.78, z: cz - 0.1, rx: 0.7 })]));
   }
 
   // ---------- doors standing open in the rooms upstairs: the leaf lies against the side of the doorway, its round knob shows ----------
@@ -142,6 +142,9 @@ export function buildDress(map, F, put) {
   });
   return screens;
 }
+
+// Where the doors of the lift really move (scene 22: down from floor 2); on floor 1 they never open
+export const LIFT_H = 2.44, liftStops = (map) => map.find('L').filter((t) => t.f === GROUND || t.f === 3);
 
 // Is this doorway a hotel room (a single door on floors 1 and 2)?
 export function roomDoor(map, f, x, z) {

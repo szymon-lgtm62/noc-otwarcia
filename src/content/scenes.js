@@ -50,6 +50,8 @@ import { FLOORS, GROUND } from '../legend.js';
 //                                           out): whoever runs past this metre before it has begun does not hear it any more. One after another, in this order
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before (each may have their own words in pl.js);
 //                                           say: 'same' = the one who spoke before goes on; nowak = you
+//                                           along: true = only those who walk with you (not the base); again: true = may be the one who has just spoken
+//   { choose: […], drop: ['flag', 1] }     as soon as this flag is set, the choice makes itself: option 1
 //   { first: { hurt: ['magda', 'ewa'] } }   sets a flag to the first of these people who is here
 //   { stage: { gather, torches, light, where: 'road' | 'side' | 'grounds', entry } }, { act: 'climb' }   ACTS in street.js
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
@@ -123,12 +125,31 @@ export const SPOTS = {
   exit: { x: 31.5, z: 1.5, y: 2.2 },           // the ballroom: the emergency exit behind the curtain
   outside: { x: 31.5, z: 27 },                 // the hall in front of the open gates
   base_two: { x: 47.5, z: 36.8 },              // somebody else in the base, out of your way
+  // the second half (AKT-2.md)
+  kids_door: { x: 4.5, z: 32.4, f: 2 },        // floor 1: the door of room 101…
+  drawings: { x: 3.6, z: 24.1, y: 1.5, f: 2 }, // …what hangs on its wall…
+  corridor: { x: 13, z: 33, y: 1.1, f: 2 },    // …the far end of the corridor…
+  ladder: { x: 1.05, z: 33, y: 1.8, f: 2 },    // …and the window with the ladder at this end
+  cry: { x: 13.3, z: 30.3, y: 0.9, f: 2 },     // room 102: the corner behind the door
+  bedroom: { x: 54.2, z: 36.6, f: 3 },         // floor 2, apartment 203: the bedroom…
+  burnt: { x: 57.9, z: 35.1, y: 1.55, f: 3 },  // …and the sign on its wall
+  lift_up: { x: 41, z: 21.5, f: 3 },           // the lift on floor 2…
+  lift_hall: { x: 41, z: 21.5 },               // …and in the hall
+  lift_item: { x: 41.55, z: 21.55, y: 0.2 },   // what lies in it
+  stairs_up: { x: 18, z: 32.6 },               // the service stairs, ground floor
+  attic_door: { x: 15.5, z: 33, f: 4 },
+  attic_in: { x: 9.5, z: 33, f: 4 },           // the attic, just inside…
+  k2_attic: { x: 2.7, z: 35.4, f: 4 },         // …and where K2 stands from then on
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
 // The desk while the crew is being put together, and what every call begins and ends with
 const DESK = { boss: false, note: 'down', radio: 'low', page: 1, cig: true };
 const CALL = { stage: DESK, look: 'phone', seconds: 1.5, act: 'dial', wait: 5.6 }, BYE = { act: 'put_down', wait: 0.9 };
+
+// The last part of the story that is ready: the title "Ciąg dalszy nastąpi…" comes after the scene that sets title: PART (main.js: ending). An older cassette that ended earlier goes on.
+// One part further = move that flag to the new last scene and raise the number
+export const PART = 15;
 
 export const SCENES = [
   // ---------- the prologue: the office of TV.pl (PROLOG-BIURO.md, ETAP-BIURO.md) ----------
@@ -882,9 +903,322 @@ export const SCENES = [
       { act: 'outside' },
       { done: 'leave' },
       { wait: 3.5 },
-      { act: 'home' },
     ],
-    sets: { half_over: true },
+    sets: { first_half: true },
+  },
+  // ---------- the second half (docs/AKT-2.md, scenes 17–23; kids.js) ----------
+  { id: 'regroup', place: 'Hol', trigger: { flag: { first_half: true, second: undefined } }, steps: [{ act: 'home' }, { task: 'regroup', at: 'base' }], sets: { second: true } }, // cassettes from the end of the first half start here too
+  {
+    id: 'argument', place: 'Baza', trigger: { after: 'regroup', enter: 'Baza' },
+    steps: [
+      { done: 'regroup' },
+      { wait: 5 }, // nobody says anything
+      { say: 'baza', line: 'snow', radio: true, important: true },
+      { say: ['magda', 'zbyszek', 'ewa'], line: 'placed', radio: true, important: true },
+      { if: { paper: 'boss' }, say: ['ewa', 'magda', 'zbyszek'], line: 'boss', radio: true, important: true },
+      { if: { paper: 'nobody' }, say: ['ewa', 'magda', 'zbyszek'], line: 'nobody', radio: true, important: true },
+      { if: { paper: 'nobody' }, say: 'nowak', line: 'dunno' },
+      { if: { heard: 'insist' }, say: ['tomek', 'magda'], line: 'insist', radio: true, important: true },
+      { if: { heard: 'doubt' }, say: ['tomek', 'magda'], line: 'doubt', radio: true, important: true },
+      { if: { turn_back: 'promise' }, say: ['magda', 'ewa', 'zbyszek'], line: 'promise', radio: true, important: true },
+      { if: { turn_back: 'honest' }, say: ['magda', 'ewa', 'zbyszek'], line: 'honest', radio: true, important: true },
+      { if: { turn_back: 'human' }, say: ['magda', 'ewa', 'zbyszek'], line: 'human', radio: true, important: true },
+      { wait: 1.5 },
+      { say: ['ewa', 'tomek', 'zbyszek'], line: 'police', radio: true, important: true },
+      { say: ['zbyszek', 'magda', 'tomek'], line: 'phone', radio: true, important: true },
+      { say: 'baza', line: 'deaf', radio: true, important: true },
+      { say: ['magda', 'tomek', 'ewa'], line: 'break', radio: true, important: true },
+      { say: ['zbyszek', 'ewa', 'tomek'], line: 'bars', radio: true, important: true },
+      { say: 'pietro', line: 'ladder', radio: true, important: true },
+      { choose: [
+        { text: 'all', set: { base_stays: 'refused' }, then: [{ say: 'baza', line: 'no', radio: true, important: true }] },
+        { text: 'stay', set: { base_stays: 'asked' }, then: [{ say: 'baza', line: 'talk', radio: true, important: true }] },
+      ] },
+      { follow: 'pietro' }, { follow: 'piwnica' },
+      { task: 'ladder', at: 'ladder' },
+    ],
+  },
+  {
+    id: 'kids_corridor', place: 'Piętro 1', trigger: { after: 'argument', near: 'kids_door', distance: 5 },
+    steps: [
+      { set: { room101: true } }, // the door is pushed open
+      { first: { seer: ['magda', 'tomek'] }, along: true }, // whoever will see something; the other one comes in with you
+      { act: 'room' },
+      { say: 'piwnica', line: 'theirs', radio: true, important: true },
+      { task: 'room_101', at: 'drawings' },
+    ],
+  },
+  {
+    id: 'kids_room', place: 'Piętro 1', next: 'child_seen', trigger: { after: 'kids_corridor', enter: 'Pokój 101', near: 'drawings', distance: 5 },
+    steps: [
+      { act: 'room' },
+      { done: 'room_101', quiet: true },
+      { look: 'drawings', seconds: 1.2 },
+      { wait: 4 }, // beds that are made, rucksacks, empty bags of costumes, what they have drawn
+      { say: ['ewa', 'zbyszek', 'tomek', 'magda'], along: true, line: 'sunday', radio: true, important: true },
+      { wait: 3 },
+      { say: ['ewa', 'magda', 'tomek', 'zbyszek'], along: true, again: true, line: 'packed', radio: true, important: true },
+      { wait: 8 }, // nothing else, for a while
+    ],
+  },
+  {
+    id: 'child_seen', place: 'Piętro 1',
+    steps: [
+      { act: 'child' },
+      { say: ['magda', 'tomek'], along: true, line: 'there', radio: true, important: true },
+      { if: { looked_down: undefined }, task: 'corridor', at: 'corridor' },
+      { until: { looked_down: true } }, // you look down the corridor: nobody
+      { done: 'corridor', quiet: true },
+      { wait: 1.6 },
+      { if: { seer: 'magda' }, say: ['ewa', 'zbyszek', 'tomek'], along: true, line: 'calm_magda', radio: true, important: true },
+      { if: { seer: 'tomek' }, say: ['ewa', 'zbyszek'], along: true, line: 'calm_tomek', radio: true, important: true },
+      { choose: [
+        { text: 'believe', set: { believed_2: true }, then: [{ say: ['magda', 'tomek'], along: true, again: true, line: 'thanks', radio: true, important: true }] },
+        { text: 'calm', set: { believed_2: false }, then: [{ say: ['magda', 'tomek'], along: true, again: true, line: 'fine', radio: true, important: true }] },
+      ] },
+      { wait: 1 },
+      { say: 'baza', line: 'only_you', radio: true, important: true },
+      { act: 'back' },
+      { task: 'ladder', at: 'ladder' },
+    ],
+  },
+  {
+    id: 'ladder', place: 'Piętro 1', trigger: { after: 'child_seen', near: 'ladder', distance: 3.4 },
+    steps: [
+      { done: 'ladder' },
+      { act: 'grate' },
+      { look: 'ladder', seconds: 1.2 },
+      { wait: 2.2 },
+      { say: 'pietro', line: 'was_not', radio: true, important: true },
+      { wait: 2.6 },
+      { say: 'piwnica', line: 'welded', radio: true, important: true },
+      { wait: 3.5 },
+      { set: { signs_due: true } }, // behind their backs, on the walls they have just walked past
+      { if: { signs_corridor: undefined }, look: 'ladder', seconds: 1.5 },
+      { until: { signs_corridor: true } },
+      { task: 'way_back', at: 'base' }, // you turn round, and see them
+    ],
+  },
+  { id: 'signs_missed', place: 'Baza', trigger: { after: 'ladder', enter: 'Baza', flag: { signs_known: undefined } }, steps: [{ done: 'way_back', quiet: true }], sets: { signs_known: false, crying: true, cry: 'leave', girl_gone: true, cry_done: true } }, // ran off before all that: the night goes on without it
+  {
+    id: 'signs_seen', place: 'Piętro 1', trigger: { after: 'ladder', flag: { signs_known: true } },
+    steps: [
+      { done: 'way_back', quiet: true },
+      { wait: 1.2 },
+      { act: 'touch' },
+      { if: { fake_signs: true }, say: 'piwnica', line: 'how_many', radio: true, important: true },
+      { if: { fake_signs: true }, say: 'nowak', line: 'one' },
+      { if: { fake_signs: false }, say: 'piwnica', line: 'never', radio: true, important: true },
+      { wait: 1.4 },
+      { say: 'pietro', line: 'wet', radio: true, important: true },
+      { wait: 1.6 },
+      { say: ['magda', 'tomek', 'zbyszek', 'ewa'], along: true, line: 'back', radio: true, important: true },
+      { act: 'back' },
+    ],
+  },
+  {
+    id: 'crying', place: 'Piętro 1', trigger: { after: 'signs_seen' },
+    steps: [
+      { wait: 5 }, // you think that was it
+      { set: { crying: true } },
+      { wait: 4 },
+      { say: ['tomek', 'ewa', 'magda'], along: true, line: 'someone', radio: true, important: true },
+      { if: { cry_passed: undefined }, act: 'wait_out' },
+      { if: { cry_passed: undefined }, say: ['zbyszek', 'magda', 'ewa', 'tomek'], along: true, line: 'dont', radio: true, important: true },
+      { if: { cry_passed: undefined }, task: 'crying', at: 'cry' },
+    ],
+  },
+  { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', enter: 'Pokój 102', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', set: { cry: 'leave' }, next: 'cry_leave' }], drop: ['cry_passed', 1] }] },
+  { id: 'cry_passed', place: 'Piętro 1', next: 'cry_leave', trigger: { after: 'crying', flag: { cry: undefined, cry_passed: true } }, steps: [{ set: { cry: 'leave' } }] }, // walked past her door
+  {
+    id: 'cry_help', place: 'Piętro 1',
+    steps: [
+      { done: 'crying', quiet: true },
+      { if: { room_dolls: undefined }, say: 'nowak', line: 'hey' },
+      { if: { room_dolls: undefined }, act: 'hush' }, // she stops
+      { if: { room_dolls: undefined }, wait: 2.6 },
+      { if: { room_dolls: undefined }, act: 'laugh' },
+      { if: { room_dolls: undefined }, wait: 1.7 },
+      { if: { room_dolls: undefined }, act: 'lights_out' },
+      { if: { room_dolls: undefined }, wait: 6.2 }, // the dark; then the corner is empty. Turn round
+      { say: ['zbyszek', 'magda', 'ewa', 'tomek'], along: true, line: 'out', radio: true, important: true },
+      { act: 'back' },
+      { task: 'way_back', at: 'base' },
+    ],
+  },
+  {
+    id: 'cry_leave', place: 'Piętro 1',
+    steps: [
+      { done: 'crying', quiet: true },
+      { act: 'back' },
+      { task: 'way_back', at: 'base' },
+      { wait: 2.5 },
+      { say: ['tomek', 'ewa', 'zbyszek', 'magda'], along: true, line: 'dont_turn', radio: true, important: true },
+    ],
+  },
+  {
+    id: 'hurry', place: 'Klatka', trigger: { flag: { cry_done: true }, delay: 15 }, // a breath on the stairs, without a word
+    steps: [
+      { say: 'baza', line: 'quick', radio: true, important: true },
+      { task: 'way_back', at: 'base' },
+    ],
+  },
+  {
+    id: 'rewind_1', place: 'Baza', next: 'rewind_seen', trigger: { after: 'hurry', enter: 'Baza' },
+    steps: [
+      { done: 'way_back' },
+      { act: 'home' },
+      { if: { hall_known: undefined }, set: { gates_look: 'doll' } }, // as soon as nobody can see the hall
+      { say: 'baza', line: 'rewind', radio: true, important: true },
+      { until: { hall_doll: true } },
+      { if: { hall_known: undefined }, task: 'rewind_k1', at: 'monitor' },
+      { until: { hall_known: true } }, // on the tape, or you have met her in the hall
+      { done: 'rewind_k1' },
+    ],
+  },
+  {
+    id: 'rewind_seen', place: 'Baza',
+    steps: [
+      { wait: 1 },
+      { say: 'baza', line: 'minute', radio: true, important: true },
+      { wait: 4 },
+      { say: 'piwnica', line: 'still', radio: true, important: true },
+      { choose: [
+        { text: 'check', set: { checked_hall: true }, then: [{ say: 'baza', line: 'touch', radio: true, important: true }] },
+        { text: 'nobody', set: { checked_hall: false }, then: [{ say: 'baza', line: 'must', radio: true, important: true }] },
+      ] },
+      { wait: 1 },
+      { say: 'baza', line: 'keys', radio: true, important: true },
+      { follow: 'pietro' }, { follow: 'piwnica' },
+      { task: 'keys', at: 'bedroom' },
+    ],
+  },
+  {
+    id: 'occult_signs', place: 'Piętro 2', trigger: { after: 'rewind_seen', near: 'bedroom', distance: 3.4 },
+    steps: [
+      { done: 'keys' },
+      { look: 'burnt', seconds: 1.2 },
+      { set: { lift: 'up' } }, // on the gallery, where nobody is
+      { wait: 3 },
+      { say: ['ewa', 'magda', 'zbyszek', 'tomek'], along: true, line: 'burnt', radio: true, important: true },
+      { if: { fake_signs: true }, say: ['tomek', 'ewa', 'magda'], along: true, again: true, line: 'same', radio: true, important: true },
+      { if: { fake_signs: true }, say: ['zbyszek', 'magda'], line: 'made_up', radio: true, important: true }, // whoever had the spray
+      { if: { fake_signs: true }, wait: 2.5 },
+      { if: { fake_signs: false }, say: ['tomek', 'ewa', 'magda'], along: true, again: true, line: 'same_as', radio: true, important: true },
+      { wait: 2 },
+      { say: ['tomek', 'zbyszek'], again: true, line: 'occult', radio: true, important: true }, // the word is said for the first time
+      { wait: 2.4 },
+      { say: 'pietro', line: 'empty', radio: true, important: true },
+      { choose: [
+        { text: 'go', set: { filmed_signs: false } },
+        { text: 'film', set: { filmed_signs: true }, then: [{ say: 'piwnica', line: 'bomb', radio: true, important: true }] },
+      ] },
+      { task: 'go_down', at: 'lift_up' },
+    ],
+  },
+  {
+    id: 'lift_plan', place: 'Piętro 2', next: 'lift_ride', trigger: { after: 'occult_signs', near: 'lift_up', distance: 7 },
+    steps: [
+      { set: { lift: 'up', aboard: undefined } },
+      { done: 'go_down', quiet: true },
+      { look: 'lift_up', seconds: 1 },
+      { say: 'piwnica', line: 'lift', radio: true, important: true },
+      { say: 'pietro', line: 'power', radio: true, important: true },
+      { choose: [
+        { text: 'go', set: { let_go: true }, then: [{ say: 'piwnica', line: 'first', radio: true, important: true }] },
+        { text: 'come', set: { let_go: false }, then: [{ say: 'piwnica', line: 'two', radio: true, important: true }] },
+      ] },
+      { act: 'board' },
+      { until: { aboard: true } },
+    ],
+  },
+  {
+    id: 'lift_ride', place: 'Piętro 2',
+    steps: [
+      { act: 'ride' },
+      { follow: 'pietro' },
+      { task: 'lift_down', at: 'lift_hall' },
+      { wait: 2.5 },
+      { say: 'piwnica', line: 'riding', radio: true, important: true },
+      { wait: 3.5 },
+      { say: 'piwnica', line: 'talk', radio: true, important: true }, // an ordinary sentence…
+      { act: 'cut' }, // …and in the middle of it nothing
+      { wait: 6 },
+      { say: 'pietro', line: 'call', radio: true, important: true },
+      { wait: 3 },
+      { say: 'pietro', line: 'call2', radio: true, important: true },
+    ],
+  },
+  {
+    id: 'lift_empty', place: 'Hol', trigger: { after: 'lift_ride', near: 'lift_hall', distance: 4.5 },
+    steps: [
+      { done: 'lift_down', quiet: true },
+      { wait: 1.2 },
+      { if: { lift_taken: undefined }, act: 'lift_open' }, // by itself
+      { if: { lift_taken: undefined }, wait: 4 },
+      { if: { lift_taken: undefined }, task: 'lift_item', at: 'lift_item' },
+      { if: { lift_taken: undefined }, hand: 'lift_item', label: 'hand', distance: 2.2 },
+      { if: { lift_taken: undefined }, act: 'take' },
+      { done: 'lift_item', quiet: true },
+      { wait: 1.5 },
+      { if: { lost: 'ewa' }, say: 'nowak', line: 'scarf' },
+      { if: { lost: 'magda' }, say: 'nowak', line: 'token' },
+      { if: { lost: 'tomek' }, say: 'nowak', line: 'rosary' },
+      { if: { lost: 'zbyszek' }, say: 'nowak', line: 'flask' },
+      { wait: 4 },
+      { if: { blame: 'lost', lost: 'magda' }, say: 'pietro', line: 'she_saw', radio: true, important: true },
+      { if: { blame: 'lost', lost: 'tomek' }, say: 'pietro', line: 'he_saw', radio: true, important: true },
+      { if: { blame: 'mate' }, say: 'pietro', line: 'now', radio: true, important: true },
+      { wait: 1.5 },
+      { say: 'baza', line: 'who', radio: true, important: true },
+      { if: { lost: 'ewa' }, say: 'nowak', line: 'she' },
+      { if: { lost: 'magda' }, say: 'nowak', line: 'she' },
+      { if: { lost: 'tomek' }, say: 'nowak', line: 'he' },
+      { if: { lost: 'zbyszek' }, say: 'nowak', line: 'he' },
+      { task: 'to_base', at: 'base' },
+    ],
+  },
+  {
+    id: 'stairs_prints', place: 'Baza', trigger: { after: 'lift_empty', enter: 'Baza' },
+    steps: [
+      { set: { prints_up_due: true } }, // now: whoever waits on the stairs would keep them away
+      { done: 'to_base', quiet: true },
+      { walk: 'pietro', to: 'base_two', pace: 1.3 },
+      { wait: 14 }, // two of them are left. Nobody knows what to say
+      { say: 'baza', line: 'where', radio: true, important: true },
+      { wait: 12 }, // no answer
+      { say: 'baza', line: 'caught', radio: true, important: true },
+      { say: 'pietro', line: 'maybe', radio: true, important: true },
+      { task: 'stairs', at: 'stairs_up' },
+      { walk: 'pietro', to: 'k2_place', pace: 1.6, wait: true },
+      { set: { k2: 'dead' } }, // K2 comes along
+      { say: 'pietro', line: 'tape', radio: true, important: true },
+      { follow: 'pietro' },
+    ],
+  },
+  {
+    id: 'to_attic', place: 'Klatka', trigger: { after: 'stairs_prints', flag: { prints_up_seen: true } },
+    steps: [
+      { done: 'stairs', quiet: true },
+      { wait: 1.6 },
+      { say: 'pietro', line: 'feet', radio: true, important: true },
+      { wait: 2.5 },
+      { say: 'pietro', line: 'up', radio: true, important: true },
+      { task: 'attic', at: 'attic_in' },
+    ],
+  },
+  {
+    id: 'attic_camera', place: 'Strych', trigger: { after: 'to_attic', near: 'attic_in', distance: 4.2 },
+    steps: [
+      { done: 'attic' },
+      { walk: 'pietro', to: 'k2_attic', pace: 1.4, wait: true },
+      { wait: 1.6 },
+      { set: { k2_attic: true, k2: 'live' } },
+      { say: 'baza', line: 'have', radio: true, important: true },
+      { follow: 'pietro' },
+      { wait: 7 },
+    ],
+    sets: { title: PART },
   },
   { id: 'balcony_open', place: 'Sala balowa', trigger: { enter: 'Sala balowa' }, steps: [{ set: { balcony: true } }] },
 ];

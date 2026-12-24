@@ -58,3 +58,27 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 - **11:55–12:30, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
 - **13:35–14:45, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:14).
 - **20:10–20:54, droga z kotłowni w ciszy:** oddech przed wrotami.
+
+# Druga połowa, sceny 17–23 (v0.15, 24.12.2026)
+Zmierzone tak samo: gracz idzie prosto do celu i od razu odpowiada. **Ok. 11 minut**, dla zwykłego gracza 15–18. Skład w tabeli: Ewa, Magda, Tomek, a w piwnicy była Ewa. Dokładny zapis dla wszystkich składów: `screenshots/przebieg-2-<skład>.txt` (robi go `npm run check`). Czas liczony od napisu, który był dawniej końcem.
+
+| Czas | Miejsce | Co się dzieje | Napięcie |
+|---|---|---|---|
+| 0:02–1:05 | baza | kłótnia, „To wybijamy okno”, plan: okno z drabiną | 2 |
+| 1:05–1:52 | schody, piętro 1 | cisza | 2 |
+| 1:52–2:23 | pokój 101 | „Mamo, wracam w niedzielę”, plecaki, 8 s bez słowa | 2 (smutek) |
+| 2:23–2:48 | korytarz | ktoś widzi dziecko, „Tylko was” | 3 |
+| 2:48–3:07 | okno | krata, „Przyspawana” | 3 |
+| 3:07–3:30 | korytarz | znaki, których nie było | 4 |
+| 3:30–4:05 | pokój 102 | płacz, śmiech, ciemność, lalki | 5 |
+| 4:05–4:49 | schody, hol | cisza, potem „Chodźcie szybko!” | 2 |
+| 4:49–5:35 | baza | nagranie K1: w holu ktoś stoi | 4 |
+| 5:35–6:33 | hol, piętro 2 | przejście obok lalki, cisza | 3 |
+| 6:33–7:15 | apartament 203 | wypalone znaki, „Okultyści” | 3 |
+| 7:15–7:50 | galeria | winda | 2 |
+| 7:50–8:20 | schody | zwyczajna rozmowa urywa się w pół zdania | 5 |
+| 8:20–8:50 | hol | pusta kabina, rzecz osobista | 4 (żal) |
+| 8:50–9:32 | baza | 40 s, dwie osoby, „To gdzie jest Ewa?” bez odpowiedzi | 2 |
+| 9:32–11:05 | klatka, strych | ślady bosych stóp w górę | 3 |
+
+**Co zmieniłem po pomiarze i ocenie:** 5 s ciszy między znakami a płaczem (wcześniej płacz zaczynał się od razu); dłuższa cisza po kartce do mamy, po kracie i po pokoju 102; żart „Windą się nie znika” zamieniony na szukanie zaginionej osoby.

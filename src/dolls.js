@@ -5,7 +5,7 @@ import { withBaked } from './light.js';
 import { mulberry32 } from './textures.js';
 import { buildDollSkins } from './dollskins.js';
 import { make, lookOf } from './dollmaker.js';
-import { DOLLS } from './content/dolls.js';
+import { DOLLS, UPSTAIRS } from './content/dolls.js';
 import { FLOORS } from './legend.js';
 import { T } from './tuning.js';
 
@@ -114,8 +114,18 @@ export function createDolls({ level }) {
   // ---------- one of them leaves the ballroom for the hall ----------
   const gone = others.find((d) => d.id === LEAVES), i = others.indexOf(gone), home = { ...gone };
   let out = null;
+  // ---------- scene 19: the girl in the corner of room 102, and those who stand behind you afterwards (kids.js). While they are there, their places in the ballroom are empty ----------
+  const up = UPSTAIRS.map(([id, x, z, yaw]) => ({ id, x, y: FLOORS[2].y, z, yaw, look: [...data({ id }).look] })), girl = rig(up.slice(0, 1), cloth, level.groups[2]), ring = rig(up.slice(1), cloth, level.groups[2]);
+  girl.mesh.visible = ring.mesh.visible = false;
+  function upstairs(who, on, looks) { // who = 'girl' or 'ring'; looks = one [turn, nod, tilt] for each
+    const r = who === 'girl' ? girl : ring, list2 = who === 'girl' ? up.slice(0, 1) : up.slice(1);
+    looks?.forEach((look, k) => { list2[k].look = look; r.turn(k, list2[k]); });
+    if (r.mesh.visible === on) return;
+    r.mesh.visible = on;
+    for (const u of list2) { const k = others.findIndex((d) => d.id === u.id); if (k >= 0) crowd.put(k, on ? null : others[k]); }
+  }
   const lamp = level.find('*').find((t) => t.f === 1 && t.z < 20), core = {
-    list, balloon, boy,
+    list, balloon, boy, up, upstairs, get above() { return { girl: girl.mesh.visible, ring: ring.mesh.visible }; },
     // turn the head of a doll: look = [turn, nod, tilt] as in content/dolls.js
     turnHead(id, look) {
       const d = list.find((o) => o.id === id);

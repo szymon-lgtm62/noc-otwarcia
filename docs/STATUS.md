@@ -1,6 +1,50 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.14.1 „Przejście całości” gotowa i scalona** (tag `v0.14.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **test całości na telefonie**, potem Akt III (`ROADMAP.md`). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.15 „Dzieci” gotowa i scalona** (tag `v0.15`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie teraz od biura do strychu (sceny 1–23). Następny krok: **v0.16 „Klatka”** (sceny 24–28), opis w `AKT-2.md`. Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.15 „Dzieci” (24.12.2026, tag `v0.15`)
+Sceny 17–23, ok. 11 minut (zwykły gracz 15–18). Przebieg i dialogi: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
+
+- **Po balonie gra idzie dalej.** Napis „Ciąg dalszy nastąpi…” jest teraz na strychu. Kaseta z końca pierwszej połowy zaczyna od „Wróć z ekipą do bazy”.
+- **Piętro 1:** pokój 101 dzieci z rysunkami, okno z drabiną za kratą, znaki, których nikt nie malował, płacz w pokoju 102 (pomóc albo zostawić).
+- **Hol i piętro 2:** lalka w holu na nagraniu, wypalone znaki w apartamencie 203.
+- **Winda i klatka:** pierwsza osoba znika. Mokre ślady na strych, K2 przeniesiona na strych.
+- **Kod:** `src/kids.js` (co się dzieje), `src/kidsmaker.js` (bryły, rysunki, winda), `src/kidssound.js` (dźwięki), sceny od `regroup` w `src/content/scenes.js`, liczby w `T.kids` w `src/tuning.js`.
+
+**Testy (na ostatniej wersji):** `AT_ONCE=2 npm run check` 674 sprawdzenia bez błędu, najwięcej 69 wywołań rysowania (limit 100); `npm run soak` 20 minut bez wycieków; build 1141 kB (gzip 356 kB). Zrzuty scen 17–23 zrobione od nowa po poprawkach i obejrzane.
+
+### Ocena osoby, która nie zna projektu
+Dostała zrzuty, napisy i opis dźwięków. Najbardziej bała się śmiechu po „Hej. Już dobrze.” i postaci w kącie. Najbardziej szkoda jej było dzieci i Tomka. Poprawione:
+- żart po zniknięciu („Windą się nie znika”) → „To gdzie jest Ewa?” i cisza; ekipa idzie na strych szukać zaginionej osoby,
+- Ewa wspomina syna już w pokoju dzieci, a nie dopiero w windzie,
+- szalik, szafka na klucze i drabina za kratą są czytelniejsze,
+- prostsze słowa przy kamerach i kluczach.
+Zostawiłem: dużo znaków po „Maluj” (tak chciałeś) i wchodzenie do windy mimo braku prądu.
+
+### Przegląd kodu
+Niezależny recenzent znalazł dziewięć błędów, wszystkie poprawione i z testem:
+- zaginioną osobę dało się jeszcze odsłuchać w krótkofalówce,
+- kto czekał na klatce, ten blokował pojawienie się śladów,
+- pytanie „Pomóż jej / Zostaw ją” otwierało się przez ścianę albo zostawało po odejściu,
+- po wczytaniu kasety gra drugi raz prosiła o rzecz z windy, a „Ktoś tam stoi” traciło sens,
+- lalka znikała z holu, zanim ktoś ją zobaczył, a przez lalki w pokoju 102 dało się przejść.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Wczytaj kasetę z końca pierwszej połowy albo stuknij 3 razy w lewy górny róg i wybierz „A3 kłótnia”.
+2. Idź na piętro 1. Czy znaki naprawdę pojawiły się za Twoimi plecami?
+3. W pokoju 102 wybierz „Pomóż jej”. Drugi raz (panel debug: „A3 płacz”) wybierz „Zostaw ją” i idź korytarzem. Co straszy bardziej?
+4. Obejrzyj nagranie z K1 i przejdź przez hol. Czy widać, kto tam stoi?
+5. Wyślij kogoś windą. Czy zniknięcie Cię obeszło? Czy poznajesz rzecz na podłodze?
+
+### Znane problemy
+- Płynności, jasności i głośności na prawdziwym telefonie nikt jeszcze nie sprawdził.
+
+### Do decyzji Szymona
+- Kto ma pierwszy widzieć dziecko? (Magda, bez niej Tomek)
+- Krata w oknie czy urwana drabina? (krata)
+- Czy pięć lalek za plecami w pokoju 102 to dobra liczba? (pięć; lista `UPSTAIRS` w `src/content/dolls.js`)
+- Czy słowo „okultyści” ma paść już tutaj? (tak, mówi je Tomek, a bez niego Zbyszek)
+- Ostatnie zdanie każdej osoby w windzie: `lift_ride.talk` w `src/content/pl.js`. (moje, robocze)
 
 ## v0.14.1 „Przejście całości” (24.12.2026, tag `v0.14.1`)
 Bez nowych scen. Cała pierwsza połowa od biura do balonu przejrzana dla czterech składów. Minuta po minucie, z napięciem 1–5: `PRZEBIEG.md`.
@@ -650,6 +694,9 @@ street_snow: {
 3. **Kto mówi:** w `src/content/scenes.js` przy tej samej nazwie jest lista, np. `say: ['magda', 'zbyszek', 'tomek']`. Mówi pierwsza osoba z listy, która jest w ekipie. Zmień kolejność, żeby mówił ktoś inny. `'same'` znaczy „ta sama osoba co przed chwilą”.
 4. **Gdzie zaczyna się rozmowa:** liczba w `trigger: { road: 22 }` to metr drogi od startu (zakręt jest na 60, brama na 120). `until: 56` znaczy: kto minął 56. metr, już jej nie usłyszy.
 5. Przycisk gracza niech ma do ok. 40 znaków. Na końcu uruchom `npm run check`. Test ulicy porównuje kwestie z opisem słowo w słowo, więc po zmianie tekstu popraw też listę `SAY` w `scripts/check.js`.
+
+## Jak zmienić dialogi w Akcie II (sceny 17–23)
+Tak samo jak w Akcie I (niżej). Nazwy rozmów w `src/content/pl.js`: `argument` (kłótnia), `kids_corridor` i `kids_room` (pokój 101), `child_seen` (dziecko w korytarzu), `ladder` (krata), `signs_seen` (znaki), `crying`, `cry_help`, `cry_leave` (płacz), `hurry`, `rewind_1`, `rewind_seen` (nagranie K1), `occult_signs` (203), `lift_plan`, `lift_ride`, `lift_empty` (winda), `stairs_prints`, `to_attic`, `attic_camera` (ślady, strych). `{piwnica}` w tekście = imię osoby, która zniknęła, zawsze w mianowniku. Zmień to samo zdanie w `docs/AKT-2.md` i `docs/GLOSY.md`.
 
 ## Jak zmienić dialogi w sali balowej
 Tak samo jak w Akcie I (niżej). Nazwy rozmów w `src/content/pl.js`: `ballroom_walk` („Idziemy razem”), `ballroom_alone` (kto wszedł sam), `ballroom_dolls` (pierwszy widok), `fire_exit` (drzwi), `balloon` (balon), `doll_turned` (księżniczka). Reakcja każdej osoby na balon jest w jednym miejscu: `REACT` na początku tego pliku. Zmień to samo zdanie w `docs/SCENY.md` i `docs/GLOSY.md`.

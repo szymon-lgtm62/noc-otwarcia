@@ -1,5 +1,7 @@
 # Sceny: pełna lista w kolejności gry
 
+> **Sceny 17–30:** dokładny przebieg, dialogi i flagi są w `AKT-2.md`. Tam, gdzie się różni, pierwszeństwo ma `AKT-2.md`.
+
 Źródło: `docs/SCENARIUSZ-ROBOCZY.md` (ma pierwszeństwo). Fabuła w skrócie: `FABULA.md`. Miejsca i kamery: `HOTEL.md` (wariant C; numery scen są też na rzutach w `docs/hotel-projekt-C/plany/`). Postacie i role: `POSTACIE.md`.
 Oznaczenia: **[ustalone]** decyzja Szymona i Darii · **[propozycja]** pomysł Claude'a do akceptacji · **[otwarte]** do rozstrzygnięcia (zebrane w `DO-DECYZJI.md`).
 

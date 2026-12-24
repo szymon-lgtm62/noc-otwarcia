@@ -20,11 +20,14 @@ export function cast(flags) { // role → person
   if (all.includes(flags.cellar)) { const [baza, pietro] = BASE_FIRST.filter((id) => all.includes(id) && id !== flags.cellar); return { baza, piwnica: flags.cellar, pietro }; } // the player has divided the work (scene split)
   return Object.fromEntries(OWNERS.map((id) => [PEOPLE[id].role, !full || t.includes(id) ? id : spare]));
 }
+// …and who is still there: whoever has vanished (flags gone_piwnica, gone_pietro, gone_baza) says nothing and stands nowhere
+export const present = (flags) => Object.entries(cast(flags)).filter(([role]) => !flags['gone_' + role]).map(([, id]) => id);
+export const lost = (flags, who) => Object.entries(cast(flags)).some(([role, id]) => id === who && flags['gone_' + role]); // nobody hears from them again
 // One line for this crew: { who, text, id } or null when nobody here would say it. id = the name of its recording: another one when
 // somebody else than the usual person of the role speaks
 export function lineFor(flags, name, text, id) {
   const crew = cast(flags), who = crew[name] || name;
-  if (PEOPLE[who] && !Object.values(crew).includes(who)) return null;
+  if (PEOPLE[who] && !present(flags).includes(who)) return null;
   const words = typeof text === 'object' ? text[who] : text;
   return words ? { who, text: words, id: crew[name] && PEOPLE[who].role !== name ? `${id}_${who}` : id } : null;
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildAtlases, mulberry32 } from './textures.js';
 import { buildProps, box, plane } from './props.js';
-import { buildDress, roomDoor, kidsDoor, gateTrim, gateKnob } from './dress.js';
+import { buildDress, roomDoor, kidsDoor, liftStops, LIFT_H, gateTrim, gateKnob } from './dress.js';
 import { createBaker, withBaked } from './light.js';
 import { createMap } from './map.js';
 import { hallWindow } from './hallwindow.js';
@@ -101,7 +101,7 @@ export function loadLevel(texts, scene) {
   // the way from the front door to the gates: drawn without fog, so that it leads the eye from the threshold
   const onAxis = (f, x, z) => f === GROUND && x >= 29 && x <= 33 && z >= 19;
 
-  const kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
+  const lifts = liftStops(map), kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
 
   FLOORS.forEach(({ y: Y, below }, f) => {
     const top = Y + WALL_H;
@@ -120,7 +120,13 @@ export function loadLevel(texts, scene) {
             else if (c === 'X') cell = W.delivery;
             else if (f === 3 && dz < 0 && s === 'hall' && x >= 28 && x <= 34 && x % 2 === 0) cell = W.hallTall; // the high windows over the front door
             else cell = W[s + (r() < 0.25 ? '1' : '0')];
-            const k = 0.86 + r() * 0.14;
+            const k = 0.86 + r() * 0.14, stop = dx < 0 && lifts.find((t) => t.f === f && t.x === x && Math.abs(t.z - z) < 2);
+            if (stop) { // the doorway of the lift, 2 m wide: only what is above it and half a metre beside it; its doors and the cabin: kidsmaker.js
+              const side = z - stop.z, y1 = Y + LIFT_H, over = slice(cell, LIFT_H / WALL_H, 1), z0 = side > 0 ? z + 0.5 : z, half = { ...slice(cell, 0, LIFT_H / WALL_H), u1: (cell.u0 + cell.u1) / 2 };
+              wall(f, nx, nz, cell).face(x, z, dx, dz, y1, top, over, k, k);
+              if (side) wall(f, nx, nz, cell).quad([x, Y, z0], [x, Y, z0 + 0.5], [x, y1, z0 + 0.5], [x, y1, z0], [-1, 0, 0], half, k * 0.8, k);
+              continue;
+            }
             wall(f, nx, nz, cell).face(x, z, dx, dz, Y, top, cell, k * 0.8, k);
           }
           continue;

@@ -100,7 +100,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
   const ball = (part) => page.evaluate((part) => {
     const G = window.__game, done = (id) => G.scenesDone.includes(id), at = (x, z, yaw = 0, pitch = 0) => G.teleport(x, z, yaw, pitch, 1), until = (cond, s = 90) => { for (let i = 0; i < s * 5; i++) { if (cond()) return true; if (G.choice) G.choose(i % 3); G.tick(0.2); } return false; };
     if (part === 0) { G.toHall('ballroom'); at(31.5, 15); until(() => done('ballroom_dolls'), 60); at(31.5, 2); return until(() => G.haunt.balloon, 60); }
-    at(31.5, 2, Math.PI, 0.1); until(() => done('balloon'), 60); at(31.5, 17, Math.PI); G.tick(3); at(31.5, 26, Math.PI); const ok = until(() => G.ended, 30); if (ok) G.stay(); G.drain(); return ok;
+    at(31.5, 2, Math.PI, 0.1); until(() => done('balloon'), 60); at(31.5, 17, Math.PI); G.tick(3); at(31.5, 26, Math.PI); const ok = until(() => done('half_end'), 30); G.setFlag('second', false); G.drain(); return ok;
   }, part);
   const read = await fear(0); await look(); const burns = await fear(1); await look(); fearRuns += (await fear(2)) && read && burns ? 1 : 0; await look(); const gone = await ball(0); await look(); ballRuns += (await ball(1)) && gone ? 1 : 0;
   // ballroom in and out
