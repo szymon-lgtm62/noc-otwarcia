@@ -34,7 +34,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -110,7 +110,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 {
   const bad = [], files = readdirSync('src', { recursive: true }).map(String).filter((f) => f.endsWith('.js') && !/(^|[\\/])(pl|debug|log)\.js$/.test(f));
   for (const f of files) readFileSync('src/' + f, 'utf8').split('\n').forEach((l, i) => {
-    const code = l.replace(/^\s*\/\/.*|\s\/\/ .*$/, '').replace(/place: '[^']*'/, '') /* a label for us */.replace(/\blog(Error)?\([^;]*/g, '');
+    const code = l.replace(/^\s*\/\/.*|\s\/\/ .*$/, '').replace(/(place|enter): '[^']*'/g, '') /* a label for us */.replace(/\blog(Error)?\([^;]*/g, '');
     if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
   });
   console.log(`${bad.length ? 'FAIL' : 'ok  '} texts: nothing for the player outside pl.js (${files.length} files)${bad.length ? ' — ' + bad.join(', ') : ''}`);
@@ -1750,20 +1750,26 @@ suite('kids moments', async () => { // running ahead, running away, staring, com
     // staring at the corridor from the window: the signs wait until you look away, and the game does not hang
     G.toHall('ladder'); G.teleport(3, 33, Math.PI / 2, 0, 2); until(() => G.sceneFlags.signs_due, 30); G.teleport(1.6, 33, -Math.PI / 2, 0, 2); let stare = 0; for (let i = 0; i < 100; i++) { G.tick(0.1); if (i > 20) G.teleport(1.6, 33, -Math.PI / 2, 0, 2); if (G.kids.signs.includes('corridor') && i > 25) stare++; } out.stare = stare; G.teleport(3, 33, Math.PI / 2, 0, 2); out.then = until(() => G.kids.signs.includes('corridor'), 10) !== null;
     // away from her while it asks; the dark: three seconds, the girl gone, five others, and nobody in your way
-    G.toHall('cry'); until(() => G.task?.id === 'crying', 30); out.cries = G.kids.sobs; G.teleport(11.9, 29.6, -2, -0.2, 2); until(() => G.choice, 10); out.asked = G.choice?.length; G.teleport(31.5, 30, 0, 0, 1); G.tick(3); G.choose(0); out.away = go();
+    G.toHall('cry'); until(() => G.task?.id === 'crying', 30); out.cries = G.kids.sobs; G.teleport(11.9, 29.6, -2, -0.2, 2); until(() => G.choice, 10); out.asked = G.choice?.length; G.teleport(31.5, 30, 0, 0, 1); G.tick(1); out.dropped = [G.choice, G.sceneFlags.cry]; out.away = go();
+    // beside her while they still talk in the corridor: that is not walking past; the wall between you and her: no question
+    G.toHall('cry'); until(() => G.sceneFlags.crying, 30); G.teleport(13.45, 29.7, -2, -0.2, 2); G.tick(3); out.beside = [G.sceneFlags.cry_passed, until(() => G.choice, 20) !== null]; G.toHall('cry'); until(() => G.task?.id === 'crying', 30); G.teleport(13, 32.3, 0, 0, 2); G.tick(2); out.wall = G.choice;
     G.toHall('cry'); until(() => G.task?.id === 'crying', 30); G.teleport(11.9, 29.6, -2, -0.2, 2); for (let i = 0; i < 100 && !G.choice; i++) G.tick(0.1); G.choose(0); const t0 = until(() => G.kids.dark > 0, 30), lit = []; let dark = 0; while (G.kids.dark > 0 && dark < 10) { lit.push(G.kids.light); G.tick(0.1); dark += 0.1; } const at = G.pos(); for (let i = 0; i < 10; i++) G.tick(0.1, { moveY: 1, lookX: 0.05 });
-    out.dark = [t0 !== null, Math.round(dark * 10) / 10, Math.max(...lit), G.kids.light > 0, G.kids.dolls.girl, G.kids.dolls.ring, G.crew.some((c) => c.dark)]; G.teleport(12.4, 29.8, 0.6, 0, 2); out.out = window.__walk({ x: 11.5, z: 33, f: 2 }); out.ring = go();
+    out.dark = [t0 !== null, Math.round(dark * 10) / 10, Math.max(...lit), G.kids.light > 0, G.kids.dolls.girl, G.kids.dolls.ring, G.crew.some((c) => c.dark)]; G.teleport(12.4, 29.8, 0.6, 0, 2); out.solid = G.level.isSolid(2, 11, 28); out.out = window.__walk({ x: 11.5, z: 33, f: 2 }); out.ring = go();
     // walked past her door: she comes after you, and is silent when you turn round
     G.toHall('cry'); until(() => G.task?.id === 'crying', 30); G.teleport(13.6, 33, -Math.PI / 2, 0, 2); until(() => done('cry_leave') || G.sceneFlags.cry === 'leave', 20); G.teleport(8, 33, -Math.PI / 2, 0, 2); G.tick(0.5); const s0 = G.kids.sobs; G.tick(6); const s1 = G.kids.sobs; G.teleport(8, 33, Math.PI / 2, 0, 2); G.tick(1); const s2 = G.kids.sobs; G.tick(6); out.trail = [s1 - s0, G.kids.sobs - s2, G.kids.trail?.x < 8]; out.left = go();
     // straight to the hall past the monitor: you meet her there, and need no tape
-    G.toHall('k1'); G.teleport(45, 38.4, Math.PI, 0, 1); until(() => G.sceneFlags.hall_doll, 40); G.teleport(31.5, 38, 0, -0.05, 1); out.met = [until(() => G.sceneFlags.hall_known, 5) !== null, G.gatesLook]; out.missing = G.dollParts().list.length; out.hall = go();
+    G.toHall('k1'); G.teleport(45, 38.4, Math.PI, 0, 1); until(() => G.sceneFlags.hall_doll, 40); G.teleport(45.5, 27, 0, 0, 3); G.tick(2); out.stays = G.gatesLook; G.teleport(31.5, 38, 0, -0.05, 1); out.met = [until(() => G.sceneFlags.hall_known, 5) !== null, G.gatesLook]; out.missing = G.dollParts().list.length; out.hall = go();
     // the lift: into it yourself; not waiting for whoever goes; down before the voice breaks off
     G.toHall('lift'); G.teleport(41.9, 21.5, -Math.PI / 2, 0, 3); G.tick(3); out.inside = G.level.isSolid(3, 41, 21); out.lift = go();
     G.toHall('lift'); G.tick(1); G.teleport(37, 23, -1, 0, 3); until(() => G.sceneFlags.aboard, 40); G.teleport(39, 22, -1.5, 0, 1); out.soon = [until(() => done('lift_ride'), 60) !== null, G.sceneFlags.gone_piwnica, G.crew.find((c) => c.role === 'piwnica').visible]; out.empty = go();
+    // nothing of theirs is left on the radio either: a message nobody has picked up, the last sentence
+    G.toHall('lift'); G.tick(1); G.say({ magda: 'idle1', ewa: 'idle2', tomek: 'idle3', zbyszek: 'idle4' }[G.crew.find((c) => c.role === 'piwnica').who], true); const kept = G.radio.queue.length; G.teleport(37, 23, -1, 0, 3); until(() => G.sceneFlags.gone_piwnica, 90); G.tick(0.2); G.reach(); G.tick(0.2); out.after = [G.radio.queue.length, G.radio.current?.who === G.sceneFlags.lost, G.radio.ask, kept];
+    // a cassette saved with the thing already in your hand: it is not asked for again
+    G.toHall('lift'); G.tick(1); G.teleport(37, 23, -1, 0, 3); until(() => G.sceneFlags.aboard, 40); G.teleport(39.5, 21.5, -Math.PI / 2, 0, 1); until(() => G.scene === 'lift_empty' && G.task?.id === 'lift_item', 60); until(() => { G.action('hand'); return G.sceneFlags.lift_taken; }, 10); G.save(3); G.load(3); G.tick(3); out.again = [G.sceneFlags.lift_taken, G.task?.id === 'lift_item']; out.taken = go();
     // whoever is lost: not on any camera, not on the radio, not in the way
     G.toHall('empty'); G.tick(1); out.lost = [G.crew.find((c) => c.role === 'piwnica').visible, ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => G.say(id, true)).length]; G.drain();
     // the prints: not while you stand on the stairs, and they lead to the door
-    G.toHall('prints'); G.teleport(18, 32.6, 0, 0, 1); G.tick(2); out.early = G.kids.up; out.prints = go();
+    G.toHall('prints'); G.teleport(18, 32.6, 0, 0, 1); G.tick(2); out.early = G.kids.up; G.teleport(45, 38.4, Math.PI, 0, 1); until(() => G.scene === 'stairs_prints', 10); G.tick(1); G.teleport(18, 32.6, 0, 0, 1); out.waits = until(() => G.sceneFlags.prints_up, 5) !== null; out.prints = go();
     // a cassette from the end of the first half, v0.14.1
     G.toHall('argument'); G.tick(0.2); const d = JSON.parse(JSON.stringify(G.snapshot())); delete d.scenes.flags.second; Object.assign(d.scenes.flags, { first_half: true, half_over: true }); d.scenes.done = d.scenes.done.filter((x) => x !== 'regroup'); d.scenes.current = null; d.tasks = { task: null }; d.events.flags.ended = true; d.player = { ...d.player, x: 31.5, z: 27, f: 1 };
     localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 9, savedAt: 1, info: { ended: true }, data: d })); G.forget(); G.load(3); out.old = [until(() => G.task?.id === 'regroup', 20) !== null, G.ended, G.crew.filter((c) => c.visible).length]; out.goes = go();
@@ -1772,7 +1778,9 @@ suite('kids moments', async () => { // running ahead, running away, staring, com
   });
   const { jumps, ...rest } = r, say = JSON.stringify(rest);
   if (process.env.SHOW) console.log(say, jumps);
-  for (const k of ['ahead', 'fled', 'away', 'ring', 'left', 'hall', 'lift', 'empty', 'prints', 'goes']) ok(r[k] === true, `kids: whoever runs ahead, away or the other way still gets to the end (${k}: ${r[k]})`);
+  for (const k of ['ahead', 'fled', 'away', 'ring', 'left', 'hall', 'lift', 'empty', 'taken', 'prints', 'goes']) ok(r[k] === true, `kids: whoever runs ahead, away or the other way still gets to the end (${k}: ${r[k]})`);
+  ok(r.dropped[0] === null && r.dropped[1] === 'leave' && !r.beside[0] && r.beside[1] && !r.wall && r.solid && r.stays === 'doll' && r.waits, `kids: walking away is an answer, no question through a wall, the five are solid, the one in the hall waits to be seen, the prints come while you stand on the stairs (${JSON.stringify([r.dropped, r.beside, r.wall, r.solid, r.stays, r.waits])})`);
+  ok(!r.after[1] && !r.after[0] && !r.after[2] && r.after[3] && r.again[0] && !r.again[1], `the lift: nothing of theirs is left on the radio; a thing taken is not asked for again (${JSON.stringify([r.after, r.again])})`);
   ok(!r.stare && r.then, `kids: no sign appears on a wall you look at (${r.stare}, ${r.then})`);
   ok(r.cries > 0 && r.asked === 2 && r.dark[0] && Math.abs(r.dark[1] - T.kids.dark) < 0.25 && !r.dark[2] && r.dark[3] && !r.dark[4] && r.dark[5] && r.out, `crying: ${T.kids.dark} s without any light, then the corner is empty and they stand behind you; there is a way out between them (${JSON.stringify([r.cries, r.asked, r.dark, r.out])})`);
   ok(r.trail[0] > 0 && !r.trail[1] && r.trail[2], `crying: left alone she comes after you, and is silent as soon as you look back (${r.trail})`);

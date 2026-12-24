@@ -2,7 +2,7 @@ import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { RADIO } from './content/scenes.js';
 import { PEOPLE } from './content/people.js';
-import { lineFor } from './cast.js';
+import { lineFor, lost } from './cast.js';
 
 // Walkie-talkie on the belt (GDD 6.3) and the ONE queue for every spoken line: radio messages and scene lines
 // (also face-to-face ones), so only one person ever talks at a time.
@@ -168,6 +168,10 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       render();
     },
     update(dt) {
+      const f = flags(); // whoever has vanished: no message still waiting, no question, nothing to listen to again
+      if (last && lost(f, last.who)) last = null;
+      if (open.length) open = open.filter((m) => !lost(f, m.who));
+      if (queue.length) queue = queue.filter((m) => m.scene || !lost(f, m.who));
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);
       if (current) { if ((current.t += dt) >= current.length) end(); }

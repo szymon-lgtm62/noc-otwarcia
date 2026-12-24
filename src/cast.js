@@ -22,6 +22,7 @@ export function cast(flags) { // role → person
 }
 // …and who is still there: whoever has vanished (flags gone_piwnica, gone_pietro, gone_baza) says nothing and stands nowhere
 export const present = (flags) => Object.entries(cast(flags)).filter(([role]) => !flags['gone_' + role]).map(([, id]) => id);
+export const lost = (flags, who) => Object.entries(cast(flags)).some(([role, id]) => id === who && flags['gone_' + role]); // nobody hears from them again
 // One line for this crew: { who, text, id } or null when nobody here would say it. id = the name of its recording: another one when
 // somebody else than the usual person of the role speaks
 export function lineFor(flags, name, text, id) {

@@ -102,7 +102,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return later(0.2, run); } // until the crew stands where it should, at most so many seconds
       if (st.say) return say(st);
       if (st.wait && !st.walk) return later(st.wait, run);
-      if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); hud.choices(api.choice, st.radio); return; }
+      if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); choice.drop = st.drop; hud.choices(api.choice, st.radio); return; }
     }
   }
   function finish(next) {
@@ -159,6 +159,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
     update(dt = 0) {
       if (!place()) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
+      if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1]); // walked away from the question: that was the answer
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run
         if (!queue.length && !place()) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && s.trigger.road === undefined && !over(s) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }

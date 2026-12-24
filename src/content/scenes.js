@@ -51,6 +51,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before (each may have their own words in pl.js);
 //                                           say: 'same' = the one who spoke before goes on; nowak = you
 //                                           along: true = only those who walk with you (not the base); again: true = may be the one who has just spoken
+//   { choose: […], drop: ['flag', 1] }     as soon as this flag is set, the choice makes itself: option 1
 //   { first: { hurt: ['magda', 'ewa'] } }   sets a flag to the first of these people who is here
 //   { stage: { gather, torches, light, where: 'road' | 'side' | 'grounds', entry } }, { act: 'climb' }   ACTS in street.js
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
@@ -948,7 +949,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'kids_room', place: 'Piętro 1', next: 'child_seen', trigger: { after: 'kids_corridor', near: 'drawings', distance: 5 },
+    id: 'kids_room', place: 'Piętro 1', next: 'child_seen', trigger: { after: 'kids_corridor', enter: 'Pokój 101', near: 'drawings', distance: 5 },
     steps: [
       { act: 'room' },
       { done: 'room_101', quiet: true },
@@ -1027,7 +1028,7 @@ export const SCENES = [
       { if: { cry_passed: undefined }, task: 'crying', at: 'cry' },
     ],
   },
-  { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', set: { cry: 'leave' }, next: 'cry_leave' }] }] },
+  { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', enter: 'Pokój 102', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', set: { cry: 'leave' }, next: 'cry_leave' }], drop: ['cry_passed', 1] }] },
   { id: 'cry_passed', place: 'Piętro 1', next: 'cry_leave', trigger: { after: 'crying', flag: { cry: undefined, cry_passed: true } }, steps: [{ set: { cry: 'leave' } }] }, // walked past her door
   {
     id: 'cry_help', place: 'Piętro 1',
@@ -1100,10 +1101,10 @@ export const SCENES = [
       { set: { lift: 'up' } }, // on the gallery, where nobody is
       { wait: 3 },
       { say: ['ewa', 'magda', 'zbyszek', 'tomek'], along: true, line: 'burnt', radio: true, important: true },
-      { if: { fake_signs: true }, say: ['tomek', 'ewa', 'magda'], along: true, line: 'same', radio: true, important: true },
+      { if: { fake_signs: true }, say: ['tomek', 'ewa', 'magda'], along: true, again: true, line: 'same', radio: true, important: true },
       { if: { fake_signs: true }, say: ['zbyszek', 'magda'], line: 'made_up', radio: true, important: true }, // whoever had the spray
       { if: { fake_signs: true }, wait: 2.5 },
-      { if: { fake_signs: false }, say: ['tomek', 'ewa', 'magda'], along: true, line: 'same_as', radio: true, important: true },
+      { if: { fake_signs: false }, say: ['tomek', 'ewa', 'magda'], along: true, again: true, line: 'same_as', radio: true, important: true },
       { wait: 2 },
       { say: ['tomek', 'zbyszek'], again: true, line: 'occult', radio: true, important: true }, // the word is said for the first time
       { wait: 2.4 },
@@ -1153,11 +1154,11 @@ export const SCENES = [
     steps: [
       { done: 'lift_down', quiet: true },
       { wait: 1.2 },
-      { act: 'lift_open' }, // by itself
-      { wait: 4 },
-      { task: 'lift_item', at: 'lift_item' },
-      { hand: 'lift_item', label: 'hand', distance: 2.2 },
-      { act: 'take' },
+      { if: { lift_taken: undefined }, act: 'lift_open' }, // by itself
+      { if: { lift_taken: undefined }, wait: 4 },
+      { if: { lift_taken: undefined }, task: 'lift_item', at: 'lift_item' },
+      { if: { lift_taken: undefined }, hand: 'lift_item', label: 'hand', distance: 2.2 },
+      { if: { lift_taken: undefined }, act: 'take' },
       { done: 'lift_item', quiet: true },
       { wait: 1.5 },
       { if: { lost: 'ewa' }, say: 'nowak', line: 'scarf' },
@@ -1180,12 +1181,12 @@ export const SCENES = [
   {
     id: 'stairs_prints', place: 'Baza', trigger: { after: 'lift_empty', enter: 'Baza' },
     steps: [
+      { set: { prints_up_due: true } }, // now: whoever waits on the stairs would keep them away
       { done: 'to_base', quiet: true },
       { walk: 'pietro', to: 'base_two', pace: 1.3 },
       { wait: 14 }, // two of them are left. Nobody knows what to say
       { say: 'baza', line: 'where', radio: true, important: true },
       { wait: 12 }, // no answer
-      { set: { prints_up_due: true } },
       { say: 'baza', line: 'caught', radio: true, important: true },
       { say: 'pietro', line: 'maybe', radio: true, important: true },
       { task: 'stairs', at: 'stairs_up' },

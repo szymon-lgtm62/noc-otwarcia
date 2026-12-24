@@ -21,6 +21,14 @@ Dostała zrzuty, napisy i opis dźwięków. Najbardziej bała się śmiechu po �
 - prostsze słowa przy kamerach i kluczach.
 Zostawiłem: dużo znaków po „Maluj” (tak chciałeś) i wchodzenie do windy mimo braku prądu.
 
+### Przegląd kodu
+Niezależny recenzent znalazł dziewięć błędów, wszystkie poprawione i z testem:
+- zaginioną osobę dało się jeszcze odsłuchać w krótkofalówce,
+- kto czekał na klatce, ten blokował pojawienie się śladów,
+- pytanie „Pomóż jej / Zostaw ją” otwierało się przez ścianę albo zostawało po odejściu,
+- po wczytaniu kasety gra drugi raz prosiła o rzecz z windy, a „Ktoś tam stoi” traciło sens,
+- lalka znikała z holu, zanim ktoś ją zobaczył, a przez lalki w pokoju 102 dało się przejść.
+
 ### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
 1. Wczytaj kasetę z końca pierwszej połowy albo stuknij 3 razy w lewy górny róg i wybierz „A3 kłótnia”.
 2. Idź na piętro 1. Czy znaki naprawdę pojawiły się za Twoimi plecami?

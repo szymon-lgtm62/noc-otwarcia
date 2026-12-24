@@ -83,14 +83,14 @@ export function createKids({ level, player, audio, eyes, hall, crew, dolls, moni
     if (flags.cry_done && flags.room_dolls && p.f !== 2 && !ring.some((d) => eyes.byPlayer(body(d)))) flags.room_dolls = false; // back to the ballroom
     if (flags.prints_up_due && unseen('prints_up', steps, dt)) { delete flags.prints_up_due; flags.prints_up = true; }
     if (flags.prints_up && !flags.prints_up_seen && (seen = steps.some((q) => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 7 && eyes.byPlayer([q])) ? seen + dt : seen) > C.known) flags.prints_up_seen = true;
-    if (flags.second && p.f === 3 && level.gatesLook === 'doll') flags.gates_look = 'shut'; // the one in the hall goes when you are upstairs
+    if (flags.second && flags.checked_hall !== undefined && p.f === 3 && level.gatesLook === 'doll') flags.gates_look = 'shut'; // the one in the hall goes when you are upstairs
     if (level.gatesLook === 'doll' && !flags.hall_doll) flags.hall_doll = true;
     if (flags.hall_doll && !flags.hall_known && (flags.seen_hall_doll || (p.f === 1 && dolls.spots('doll').slice(1).some((d) => Math.hypot(d.x - p.x, d.z - p.z) < 12 && eyes.byPlayer(body(d)))))) flags.hall_known = true; // on the tape, or with your own eyes
     if (said && !flags.looked_down) { // the empty corridor
       said += dt; if (inCorridor(p) && Math.abs(wrap(p.yaw + Math.PI / 2)) < 0.7) looked += dt;
       if (looked > C.looked[0] || said > C.looked[1]) { flags.looked_down = true; said = 0; }
     }
-    if (flags.crying && !flags.cry && !flags.cry_passed) { if (p.f === 2 && p.x < 13) within = true; if (p.f !== 2 || (within && p.x > 13.4)) flags.cry_passed = true; } // you have walked past her door
+    if (flags.crying && !flags.cry && !flags.cry_passed) { if (p.f === 2 && p.x < 13) within = true; if (p.f !== 2 || (within && p.x > 13.4 && p.z > 31.9)) flags.cry_passed = true; } // you have walked past her door
     if (flags.cry && !flags.cry_done && !dark && !onFloor(p) && !(p.f === 2 && p.x < 21.2 && p.z > 31)) flags.cry_done = true; // out of the corridor and off the landing
   }
   // ---------- she cries ----------
@@ -121,7 +121,14 @@ export function createKids({ level, player, audio, eyes, hall, crew, dolls, moni
     for (const id in o.lift.left) o.lift.left[id].visible = flags.lift === 'open' && !flags.lift_taken && id === flags.lost;
     o.lift.radio.visible = flags.lift === 'open';
   }
+  // those behind you are in the way like anything else, but never on the very spot where you are
+  const spots = ring.map((d) => ({ f: 2, x: Math.floor(d.x), z: Math.floor(d.z) })).filter((t) => !level.isSolid(t.f, t.x, t.z)).map((t) => ({ ...t, on: false }));
+  function solid() {
+    const p = player.state;
+    for (const t of spots) { const want = !!flags.room_dolls && (t.on || p.f !== 2 || Math.hypot(Math.max(t.x - p.x, 0, p.x - t.x - 1), Math.max(t.z - p.z, 0, p.z - t.z - 1)) > T.playerRadius + 0.05); if (want !== t.on) level.setOpen([t], !(t.on = want)); }
+  }
   function looks() {
+    solid();
     o.grate.visible = o.black.visible = !!flags.second;
     for (const id in o.rows) { o.rows[id].few.visible = !!flags['signs_' + id]; o.rows[id].many.visible = !!flags['signs_' + id] && !!flags.fake_signs; }
     dolls.upstairs('girl', !!flags.crying && !flags.girl_gone);
@@ -134,7 +141,7 @@ export function createKids({ level, player, audio, eyes, hall, crew, dolls, moni
   const api = {
     acts: ACTS, act(name) { ACTS[name]?.(); }, places, steps,
     get state() { return { dark, trail: trail && { ...trail }, sobs: S.sobs, dolls: dolls.above, slide: [...slide], cabin: o.lift.cabin.visible, left: Object.keys(o.lift.left).filter((id) => o.lift.left[id].visible), signs: Object.keys(o.rows).filter((id) => o.rows[id].few.visible), many: Object.keys(o.rows).filter((id) => o.rows[id].many.visible), grate: o.grate.visible, up: o.up.visible, light: player.light.intensity }; }, // tests
-    load() { jobs++; tweens = []; if (dark) out(false); dark = looked = known = seen = still = 0; hush = false; said = flags.seer && !flags.looked_down ? 0.01 : 0; for (const k in hidden) delete hidden[k]; ride?.(); ride = null; within = false; slide = [+(flags.lift === 'open'), +(flags.lift === 'up')]; looks(); show(); },
+    load() { jobs++; tweens = []; if (dark) out(false); dark = looked = known = seen = still = 0; hush = false; said = 0; for (const k in hidden) delete hidden[k]; ride?.(); ride = null; within = false; slide = [+(flags.lift === 'open'), +(flags.lift === 'up')]; looks(); show(); },
     update(dt) {
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       if (dark > 0) {
