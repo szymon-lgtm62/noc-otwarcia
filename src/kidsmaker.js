@@ -111,6 +111,24 @@ function buildWindow(level) {
   return { view: new THREE.Mesh(merge(parts), new THREE.MeshBasicMaterial({ map: picture(c), color: 0x8a8a8a })), grate: new THREE.Mesh(level.bake.geometry(merge(bars)), level.floorMat) };
 }
 
+// ---------- one thing that belonged to somebody, lying on the floor at { x, z }: a merged geometry ----------
+const LARGER = { ewa: 1.25, magda: 1.6, tomek: 1.6, zbyszek: 1.55 };
+export function belonging(F, id, at) {
+  const things = {
+    // one long band dropped in a loop, darker stripes and a fringe at both ends
+    ewa: (() => {
+      const N = 44, on = (k) => { const a = -0.7 + k * 5.6; return [at.x + Math.sin(a) * 0.17 + (k - 0.5) * 0.1, at.z - 0.27 + k * 0.5 + Math.cos(a) * 0.09]; };
+      return Array.from({ length: N }, (_, i) => { const [x0, z0] = on(i / N), [x1, z1] = on((i + 1) / N), turn = Math.atan2(x1 - x0, z1 - z0), end = i === 0 || i === N - 1, y = 0.022 + 0.02 * Math.sin((i / N) * PI) + 0.006 * Math.sin(i * 1.3);
+        return [box(0.115, 0.02, Math.hypot(x1 - x0, z1 - z0) + 0.012, F.sheet, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: turn }, [3, 6, N - 4, N - 7].includes(i) ? '#6e0d0a' : '#c42420'),
+          ...(end ? [-0.045, -0.022, 0, 0.022, 0.045].map((d) => { const s = i ? 1 : -1; return box(0.009, 0.01, 0.07, F.sheet, { x: (i ? x1 : x0) + Math.sin(turn) * s * 0.035 + Math.cos(turn) * d, y: 0.018, z: (i ? z1 : z0) + Math.cos(turn) * s * 0.035 - Math.sin(turn) * d, ry: turn }, '#a81c18'); }) : [])]; }).flat();
+    })(),
+    magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
+    tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
+    zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
+  }, k = LARGER[id];
+  return merge(things[id]).translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
+}
+
 // ---------- the lift: doors that slide, a cabin with a light, and what is left in it ----------
 export const LIFT = { x: 41, z: 21.5, y: [FLOORS[1].y, F2] }; // the doorway; it stops on the ground floor and on floor 2
 function buildLift(level) {
@@ -128,21 +146,8 @@ function buildLift(level) {
   const leaf = (s, y) => { const g = level.bake.geometry(merge([box(0.05, LIFT_H, 1, F.metal, { x: x - 0.02, y: y + LIFT_H / 2, z: z + s * 0.5 }, '#b89a5a'), box(0.02, LIFT_H - 0.3, 0.05, F.gold, { x: x - 0.05, y: y + LIFT_H / 2, z: z + s * 0.32 }, 0.5), box(0.02, LIFT_H, 0.02, F.iron, { x: x - 0.045, y: y + LIFT_H / 2, z: z + s * 0.01 }, 0.4)])); return new THREE.Mesh(g, level.floorMat); };
   const doors = LIFT.y.map((y) => [leaf(-1, y), leaf(1, y)]);
   // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody (somewhat larger than life: it has to be known at a glance on a phone)
-  const at = { x: x + 0.45, z: z + 0.1 }, things = {
-    // one long band dropped in a loop, darker stripes and a fringe at both ends
-    ewa: (() => {
-      const N = 44, on = (k) => { const a = -0.7 + k * 5.6; return [at.x + Math.sin(a) * 0.17 + (k - 0.5) * 0.1, at.z - 0.27 + k * 0.5 + Math.cos(a) * 0.09]; };
-      return Array.from({ length: N }, (_, i) => { const [x0, z0] = on(i / N), [x1, z1] = on((i + 1) / N), turn = Math.atan2(x1 - x0, z1 - z0), end = i === 0 || i === N - 1, y = 0.022 + 0.02 * Math.sin((i / N) * PI) + 0.006 * Math.sin(i * 1.3);
-        return [box(0.115, 0.02, Math.hypot(x1 - x0, z1 - z0) + 0.012, F.sheet, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: turn }, [3, 6, N - 4, N - 7].includes(i) ? '#6e0d0a' : '#c42420'),
-          ...(end ? [-0.045, -0.022, 0, 0.022, 0.045].map((d) => { const s = i ? 1 : -1; return box(0.009, 0.01, 0.07, F.sheet, { x: (i ? x1 : x0) + Math.sin(turn) * s * 0.035 + Math.cos(turn) * d, y: 0.018, z: (i ? z1 : z0) + Math.cos(turn) * s * 0.035 - Math.sin(turn) * d, ry: turn }, '#a81c18'); }) : [])]; }).flat();
-    })(),
-    magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
-    tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
-    zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
-  };
+  const at = { x: x + 0.45, z: z + 0.1 }, left = Object.fromEntries(Object.keys(LARGER).map((id) => { const m = new THREE.Mesh(shade(belonging(F, id, at), () => 1.5), lit); m.visible = false; cabin.add(m); return [id, m]; }));
   const radio = [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8), box(0.02, 0.055, 0.02, F.sheet, { x: at.x + 0.36, y: 0.037, z: at.z - 0.36 }, '#ff2010')];
-  const large = (g, k) => g.translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
-  const left = Object.fromEntries(Object.entries(things).map(([id, g]) => { const m = new THREE.Mesh(large(shade(merge(g), () => 1.5), { ewa: 1.25, magda: 1.6, tomek: 1.6, zbyszek: 1.55 }[id]), lit); m.visible = false; cabin.add(m); return [id, m]; }));
   const box2 = new THREE.Mesh(shade(merge(radio), () => 1.7), lit); box2.visible = false; cabin.add(box2);
   return { cabin, doors, left, radio: box2, item: { ...at, y: 0.1 } };
 }

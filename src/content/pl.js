@@ -4,17 +4,17 @@ const REACT = { ewa: 'Miał sznurek w ręce. Widziałam.', magda: 'Nie. Nie, nie
 
 export const PL = {
   rotate: 'Obróć telefon',
-  // The people of TV.pl (POSTACIE.md; everything about them that is not a word: people.js). Change a name only here, in all three forms:
-  // kto? Tomek · (podejdź do) kogo? Tomka · (spotkaj się) z kim? z Tomkiem, ze Zbyszkiem
+  // The people of TV.pl (POSTACIE.md; everything about them that is not a word: people.js). Change a name only here, in all four forms (she = a woman):
+  // kto? Tomek · (podejdź do) kogo? Tomka · (spotkaj się) z kim? z Tomkiem, ze Zbyszkiem · (woła) Tomek!
   crew: {
-    ewa: { kto: 'Ewa', kogo: 'Ewy', kim: 'z Ewą' },
-    magda: { kto: 'Magda', kogo: 'Magdy', kim: 'z Magdą' },
-    tomek: { kto: 'Tomek', kogo: 'Tomka', kim: 'z Tomkiem' },
-    zbyszek: { kto: 'Zbyszek', kogo: 'Zbyszka', kim: 'ze Zbyszkiem' },
-    pawel: { kto: 'Paweł', kogo: 'Pawła', kim: 'z Pawłem' },
+    ewa: { kto: 'Ewa', kogo: 'Ewy', kim: 'z Ewą', o: 'Ewa', she: true },
+    magda: { kto: 'Magda', kogo: 'Magdy', kim: 'z Magdą', o: 'Magda', she: true },
+    tomek: { kto: 'Tomek', kogo: 'Tomka', kim: 'z Tomkiem', o: 'Tomek' },
+    zbyszek: { kto: 'Zbyszek', kogo: 'Zbyszka', kim: 'ze Zbyszkiem', o: 'Zbyszek' },
+    pawel: { kto: 'Paweł', kogo: 'Pawła', kim: 'z Pawłem', o: 'Paweł' },
   },
   // Who speaks (subtitle "Name: text")
-  get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', radio: 'Radio', ...Object.fromEntries(Object.entries(this.crew).map(([id, n]) => [id, n.kto])) }; },
+  get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', child: 'Dziecko', radio: 'Radio', ...Object.fromEntries(Object.entries(this.crew).map(([id, n]) => [id, n.kto])) }; },
   // Scene texts: PL.scenes.<scene id>.<key> (src/content/scenes.js)
   // In the hotel there are three people of four, and you decide who goes to the cellar: almost everybody may have to say anything. So a line is either
   // one text for everybody, or { tomek: '…', zbyszek: '…' }: each says it in their own words (cast.js)
@@ -212,6 +212,23 @@ export const PL = {
     stairs_prints: { where: 'To gdzie jest {piwnica}?', caught: 'Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.', maybe: 'Może to {piwnica}. Idziemy.', tape: 'Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie.' },
     to_attic: { feet: 'To nie {piwnica}. Małe. I boso.', up: 'Na strych.' },
     attic_camera: { have: 'Mam strych. Tylko belki i kurz.' },
+    attic_fall: { rail: 'Stań przy barierce. Zobaczę, czy dwójka łapie schody.', seen: 'Stoję. Widać mnie?', stay: 'Widać. Zostań tak chwilę.' },
+    fall_voice: {
+      what: 'Co to było? Co to był za huk?', name: '{pietro o}!', here: '…Jestem.',
+      leg: { tomek: 'Chyba noga. Tylko nie mówcie mojej mamie.', zbyszek: 'Noga. Rok mi został, kurwa.', magda: 'Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie.' },
+      slipped: '{pietro Potknął|Potknęła} się. Prawda? Powiedz, że się {pietro potknął|potknęła}.', near: 'Stałeś dwa metry dalej.', turned: 'Byłem odwrócony.',
+      go: 'Idę po {pietro niego|nią}.', stay: 'Zostań przy kamerach, ja zejdę.',
+    },
+    dragged: { talk: { tomek: 'Zimno tu. Pospieszysz się? Bo chyba ktoś…', zbyszek: 'Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to…', magda: 'Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…' } },
+    taken: { name: '{pietro o}! {pietro o}!' },
+    landing: { what: 'Co tam jest? Mów do mnie.', torch: 'Latarka. I but.' },
+    trail_ends: { no_way: 'Przecież tu nie ma przejścia.', back: 'Wracaj. Proszę cię.', look: 'Zajrzyj do szafy', cams: 'Sprawdźmy kamery.' },
+    tapes: { waited: { ewa: 'Nie oglądałam bez ciebie. Cofnij.', magda: 'Nie oglądałam bez ciebie. Cofnij.', tomek: 'Nie oglądałem bez ciebie. Cofnij.', zbyszek: 'Nie oglądałem bez ciebie. Cofnij.' } },
+    tape_k2: { no: 'Cofnij. …Nie. Nie cofaj.' },
+    tape_k3: { who: 'Kto {pietro go|ją} ciągnie?' },
+    tape_k1: { down: 'Do piwnicy. Przełącz na piwnicę!' },
+    tape_k4: { name: '{baza o}?' },
+    phone: { pick: 'Odbierz', mum: 'Mama dzwoniła. Nie odebrałeś.', friday: 'Tato? Czekam przy drzwiach. Jest piątek.', soon: 'Zaraz będę.', who: 'Kto mówi?' },
     // Everybody is afraid (AKT-1.md ch. 8–9)
     paper_seen: { what: 'Co tam leży? Pod wrotami.' },
     newspaper: { hand: 'Podnieś', put: 'Odłóż' },
@@ -365,6 +382,15 @@ export const PL = {
     lift_item: { text: 'Zobacz, co leży w windzie', hint: 'Stań przed otwartą windą w holu i stuknij ✋.' },
     to_base: { text: 'Wróć do bazy', hint: 'Baza to pokój za recepcją, w holu.' },
     stairs: { text: 'Sprawdź klatkę służbową', hint: 'Drzwi na klatkę są w holu, po lewej stronie, patrząc od wejścia.' },
+    rail: { text: 'Podejdź do barierki {pietro kim}', hint: 'Barierka jest nad schodami, zaraz za drzwiami strychu.' },
+    wounded: { text: 'Zejdź do {pietro kogo}', hint: 'Zejdź klatką służbową ze strychu na piętro 1.' },
+    trail: { text: 'Idź za śladem', hint: 'Ślad prowadzi klatką służbową w dół, do piwnicy.' },
+    tape_k2: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Gdy taśma stanie, puść i patrz.' },
+    tape_k3: { text: 'Zobacz nagranie z kamery K3', hint: 'Stuknij obraz K3. Przytrzymaj ▶▶ albo ◀◀, aż taśma sama stanie. Puść i patrz.' },
+    tape_k1: { text: 'Zobacz nagranie z kamery K1', hint: 'Stuknij obraz K1. Przytrzymaj ▶▶ albo ◀◀, aż taśma sama stanie. Puść i patrz.' },
+    tape_k4: { text: 'Zobacz nagranie z kamery K4', hint: 'Stuknij obraz K4. Przytrzymaj ▶▶ albo ◀◀, aż taśma sama stanie. Puść i patrz.' },
+    look_round: { text: 'Wstań i rozejrzyj się', hint: 'Stuknij „Wstań”, żeby odejść od monitora.' },
+    k4: { text: 'Sprawdź kamerę w piwnicy', hint: 'Kamera K4 jest w magazynie w piwnicy. Zejdź tam klatką służbową z holu.' },
     attic: { text: 'Idź po śladach na strych', hint: 'Wejdź klatką służbową na samą górę. Ślady kończą się przed drzwiami strychu.' },
     rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
@@ -399,7 +425,7 @@ export const PL = {
     flashlight: 'Latarka',
     bright: 'Jasno',
     close: 'Zamknij',
-    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota', ballroom: 'A2 sala', exit: 'A2 drzwi', balloon: 'A2 balon', leave: 'A2 wyjście', argument: 'A3 kłótnia', kids: 'A3 pokój 101', ladder: 'A3 krata', signs: 'A3 znaki', cry: 'A3 płacz', back: 'A3 schody', k1: 'A3 nagranie', burnt: 'A3 203', lift: 'A3 winda', empty: 'A3 pusta', prints: 'A3 ślady', attic: 'A3 strych' }, crew: 'Skład', hotel: 'Hotel (początek)',
+    office: { office_fire: 'P1 biuro', office_phone: 'P2 telefon', office_crew: 'P3 ekipa' }, street: { start: 'P5 ulica', corner: 'P5 zakręt', gate: 'P6 brama' }, hall: { entrance: 'A1 wejście', bag: 'A1 torba', split: 'A1 podział', cameras: 'A1 kamery', k3: 'A1 K3', snow: 'A1 śnieżenie', cable: 'A1 kabel', wardrobe: 'A1 szafa', smoke: 'A1 papieros', song: 'A1 śpiew', paper: 'A1 gazeta', joke: 'A1 kłótnia', window: 'A1 okno', fire: 'A1 ogień', boiler: 'A1 kotłownia', gates: 'A1 wrota', ballroom: 'A2 sala', exit: 'A2 drzwi', balloon: 'A2 balon', leave: 'A2 wyjście', argument: 'A3 kłótnia', kids: 'A3 pokój 101', ladder: 'A3 krata', signs: 'A3 znaki', cry: 'A3 płacz', back: 'A3 schody', k1: 'A3 nagranie', burnt: 'A3 203', lift: 'A3 winda', empty: 'A3 pusta', prints: 'A3 ślady', attic: 'A3 strych', rail: 'A4 barierka', fallen: 'A4 głos', smear: 'A4 podest', tapes: 'A4 nagrania', alone: 'A4 telefon', doll: 'A4 lalka' }, crew: 'Skład', hotel: 'Hotel (początek)',
     tools: 'Narzędzia',
     log: 'Dziennik',
     copy: 'Kopiuj raport',

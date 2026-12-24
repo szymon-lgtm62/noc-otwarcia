@@ -10,6 +10,7 @@ import { logError } from './log.js';
 // A scene asked for while another runs waits in a queue. Flags: one object, read and set by scenes (and by code).
 // Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button; delay = seconds
 // after its flags are set, unseen = only while the player cannot see a spot (someone appears there).
+// cut: ['flag', 'scene'] on a scene: as soon as the flag is set, whatever is being said breaks off and that scene goes on.
 // Scenes start when no talk is going on (radio.engaged). Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
 // Sounds a scene can play ({ sound: 'creak' })
 export const SOUNDS = {
@@ -55,6 +56,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
     radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
+  const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
   // (an open scene holds back the radio, the scares and the ending)
   function run() {
@@ -99,9 +101,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
         return;
       }
       if (st.until && !matches(st.until)) { until = st.until; return; }
-      if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return later(0.2, run); } // until the crew stands where it should, at most so many seconds
+      if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
       if (st.say) return say(st);
-      if (st.wait && !st.walk) return later(st.wait, run);
+      if (st.wait && !st.walk) return pause(st.wait);
       if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); choice.drop = st.drop; hud.choices(api.choice, st.radio); return; }
     }
   }
@@ -126,7 +128,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
     get current() { return current?.id || null; },
     get waitsFor() { return until; }, // flags an "until" step waits for
     get offer() { return offer?.label ?? null; }, // what ✋ would do
-    get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : PL.scenes[current.id]?.[o.text] ?? o.text); },
+    get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : named(PL.scenes[current.id]?.[o.text], flags) ?? o.text); },
     done,
     flags,
     start,
@@ -159,6 +161,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
     update(dt = 0) {
       if (!place()) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
+      if (current?.cut && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1]); // walked away from the question: that was the answer
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run
@@ -175,7 +178,9 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
-        const s = !radio.engaged && SCENES.find((s) => s.trigger?.hand && !over(s) && fires(s.trigger) && reach(s.trigger));
+        // two things side by side (the telephone and the guest book): the one you are looking at
+        const off = (s) => { const q = SPOTS[s.trigger.hand], p = player.state; return Math.cos(Math.atan2(p.x - q.x, p.z - q.z) - p.yaw); };
+        const s = !radio.engaged && SCENES.filter((s) => s.trigger?.hand && !over(s) && fires(s.trigger) && reach(s.trigger)).sort((a, b) => off(b) - off(a))[0];
         offer = s ? { label: PL.scenes[s.id]?.[s.trigger.label] ?? s.trigger.label, go: () => start(s.id) } : null;
       }
       const d = desk(); // the monitor: sit down in front of it when nothing else is at hand

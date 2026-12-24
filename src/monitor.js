@@ -49,7 +49,7 @@ void main() {
 }`;
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
-export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => {} }) {
+export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => [] }) {
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
   const wall = new THREE.WebGLRenderTarget(M.width * 2, M.height * 2, { depthBuffer: false }); // the four pictures
   const eye = new THREE.PerspectiveCamera(60, M.width / M.height, 0.05, 40), shots = [0, 0, 0, 0];
@@ -112,6 +112,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   }
 
   const inBase = () => zoneOf(player.state) === BASE;
+  const field = (c) => c.cam.slice(0, 2); // which of the four a clip belongs to: k2_attic is K2
   const placeOf = (i) => (FIELDS[i] === 'k2' && flags.k2_attic ? 'k2_attic' : FIELDS[i]);
 
   // ---------- the tape: seconds of play since the start of the night; since = when the last camera came on (nothing older on it); back = how far it is rewound, 0 = now ----------
@@ -122,9 +123,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   function step(d) {
     const was = back;
     back = Math.max(0, Math.min(furthest(), back + d));
-    if (d > 0) for (const c of tape) { // back past something that happened: stop just before it
+    for (const c of tape) { // back past something that happened, or forward to something not yet seen: stop just before it
       const stop = Math.min(furthest(), time - c.at + M.lead);
-      if (from < stop - 0.5 && was < stop && back >= stop) { back = stop; return press(0); }
+      if (d > 0 ? from < stop - 0.5 && was < stop && back >= stop : !flags['seen_' + c.id] && from > stop + 0.5 && was > stop && back <= stop) { back = stop; return press(0); }
     }
     if (!back && was) press(0);
   }
@@ -144,8 +145,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const c = CAMS[cam], f = c.on ?? c.f, who = {}, doll = past(cam, 'doll');
     const place = (p) => { // someone at a spot: turned the way they walk, or to the camera
       if (!p?.v.length) return null;
-      const [x, z] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
-      return { x, z, f, y: FLOORS[f].y, yaw: Math.atan2(-dx, -dz) };
+      const [x, z, yaw, tilt, lie] = p.v, [dx, dz] = p.to && (p.to[0] !== p.from[0] || p.to[1] !== p.from[1]) ? [p.to[0] - p.from[0], p.to[1] - p.from[1]] : [c.at[0] - x, c.at[2] - z];
+      return { x, z, f, y: FLOORS[f].y, yaw: yaw ?? Math.atan2(-dx, -dz), tilt: tilt || 0, lie: !!lie };
     };
     for (const role of ROLES) {
       const p = past(cam, role), real = crew.list.find((q) => q.role === role);
@@ -156,6 +157,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     for (const d of Object.values(level.doors)) { const p = past(cam, d.id); if (p) level.pose(d.id, p.v[0] * d.swing); }
   }
 
+  // The clip of this camera that is on right now (from a little before it): it may ask for a closer look
+  const zoomed = (cam) => { const at = time - back; return back ? tape.map((c) => ({ c, k: CLIPS[c.id] })).find(({ c, k }) => k.cam === cam && k.zoom && at > c.at - M.lead - 1 && at < c.at + k.seconds)?.k.zoom : null; };
+
   // One picture. The player's flashlight becomes the lamp of the camera (light without shadows goes through walls),
   // the floors it sees are switched on; then everything is as it was, whatever happens.
   function shoot(i, t) {
@@ -164,9 +168,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
       if (back) rewound(cam);
-      crew.lit(c.color ? 0 : M.people); shine(M.sign); const dim = offTape(true, cam) ?? 1;
-      eye.position.set(...c.at); eye.lookAt(...c.to); eye.fov = c.fov; eye.updateProjectionMatrix();
-      Object.assign(L, M.lamp, { intensity: c.lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...c.to); // brightness only: switching the light off would rebuild every shader
+      crew.lit(c.color ? 0 : M.people); shine(M.sign); const [dim = 1, lamp = 1] = offTape(true, cam, back ? time - back : null, past), { to, fov } = zoomed(cam) || c;
+      eye.position.set(...c.at); eye.lookAt(...to); eye.fov = fov; eye.updateProjectionMatrix();
+      Object.assign(L, M.lamp, { intensity: c.lamp * lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...to); // brightness only: switching the light off would rebuild every shader
       ambient.intensity = T.ambient.intensity * c.dark * dim;
       if (fog) fog.density = M.fog;
       level.show({ x: c.at[0], z: c.at[2], f: c.f }, c.sees);
@@ -190,7 +194,10 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     get winding() { return wind; },
     get tape() { return tape.map((c) => ({ ...c })); },
     // something happens in front of a camera right now: remember it on the tape
-    record(id) { tape = tape.filter((c) => c.id !== id); if (CLIPS[id]) tape.push({ id, at: time, watched: 0 }); },
+    record(id, at = time) { tape = tape.filter((c) => c.id !== id); if (CLIPS[id]) { tape.push({ id, at, watched: 0 }); since = Math.min(since, at - M.lead); } }, // at = when it was, if not right now
+    get now() { return time; },
+    // seconds since the beginning of this clip in the picture you are watching (less than 0: just before it), or null
+    playing(id) { const c = tape.find((q) => q.id === id), i = c && FIELDS.indexOf(field(CLIPS[id])), at = c && time - back - c.at; return c && sitting && back && !wind && (one < 0 || one === i) && at > -M.lead - 1 && at < CLIPS[id].seconds ? at : null; },
     // only noise in the picture of a camera for a few seconds (a doll comes or goes there, haunt.js)
     disturb(id, seconds) { if (!noise[id]) audio.zap(big); noise[id] = seconds; },
     disturbed: (id) => !!noise[id],
@@ -234,13 +241,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       for (const id in noise) if ((noise[id] -= dt) <= 0) delete noise[id];
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
       if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
-        const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(k.cam);
-        if (!sitting || wind || at < 0 || at > k.seconds || !(one < 0 || one === i) || flags[k.cam] !== 'live') continue;
+        const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(field(k));
+        if (!sitting || wind || at < 0 || at > k.seconds || !(one < 0 || one === i) || flags[field(k)] !== 'live') continue;
         if ((c.watched += dt) > k.seconds / 2 && at > k.seconds - 0.5) flags['seen_' + c.id] = true;
       }
       shared.tape.value = wind ? wind * 2 : back ? 1 : 0;
       FIELDS.forEach((k, i) => {
-        const at = time - back, torn = back ? tape.some((c) => CLIPS[c.id].cam === k && CLIPS[c.id].snow && at > c.at + CLIPS[c.id].snow[0] && at < c.at + CLIPS[c.id].snow[1]) : noise[k];
+        const at = time - back, torn = back ? tape.some((c) => field(CLIPS[c.id]) === k && CLIPS[c.id].snow?.some(([a, b]) => at > c.at + a && at < c.at + b)) : noise[k];
         shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k] === 'live' && torn ? 'snow' : flags[k])));
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
@@ -280,7 +287,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       if (!flags.monitor_on || !watched || !inBase()) return;
       if (fresh) fresh--; else if (wait < M.every / 4) return;
       wait %= M.every / 4;
-      const i = wind && one >= 0 ? one : turn++ % 4; // winding: only the enlarged one, four times as often
+      const i = (wind || back) && one >= 0 ? one : turn++ % 4; // on the tape: only the enlarged one, four times as often
       if (['live', 'snow'].includes(flags[FIELDS[i]])) shoot(i, t);
     },
   };

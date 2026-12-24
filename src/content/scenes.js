@@ -139,7 +139,13 @@ export const SPOTS = {
   stairs_up: { x: 18, z: 32.6 },               // the service stairs, ground floor
   attic_door: { x: 15.5, z: 33, f: 4 },
   attic_in: { x: 9.5, z: 33, f: 4 },           // the attic, just inside…
-  k2_attic: { x: 2.7, z: 35.4, f: 4 },         // …and where K2 stands from then on
+  k2_attic: { x: 2.7, z: 34.4, f: 4 },         // …and where K2 stands from then on
+  rail: { x: 17.5, z: 31.45, f: 4 },           // the railing over the service stairs…
+  rail_you: { x: 16.4, z: 32.8, f: 4 },        // …and beside it
+  landing: { x: 17.9, z: 32.8, y: 0.2, f: 2 }, // the landing under it, floor 1
+  phone: { x: 38.47, z: 34.3, y: 1.12 },       // the telephone on the counter of the reception…
+  cord: { x: 38.05, z: 33.89, y: 0.78 },       // …and the end of its cord
+  crate: { x: 6.6, z: 32.9, y: 0.8, f: 0 },    // the cellar: where camera 4 stands now
 };
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
@@ -149,7 +155,7 @@ const CALL = { stage: DESK, look: 'phone', seconds: 1.5, act: 'dial', wait: 5.6 
 
 // The last part of the story that is ready: the title "Ciąg dalszy nastąpi…" comes after the scene that sets title: PART (main.js: ending). An older cassette that ended earlier goes on.
 // One part further = move that flag to the new last scene and raise the number
-export const PART = 15;
+export const PART = 16;
 
 export const SCENES = [
   // ---------- the prologue: the office of TV.pl (PROLOG-BIURO.md, ETAP-BIURO.md) ----------
@@ -1216,7 +1222,174 @@ export const SCENES = [
       { set: { k2_attic: true, k2: 'live' } },
       { say: 'baza', line: 'have', radio: true, important: true },
       { follow: 'pietro' },
-      { wait: 7 },
+    ],
+  },
+  // ---------- v0.16: the fall, the smear, the tapes, alone (AKT-2.md, scenes 24–28). Flags: fall.js ----------
+  {
+    id: 'attic_fall', place: 'Strych', next: 'fall_voice', trigger: { after: 'attic_camera' }, // also from a cassette that ended with the attic (v0.15)
+    steps: [
+      { if: { fell: undefined }, wait: 5 },
+      { if: { fell: undefined }, say: 'baza', line: 'rail', radio: true, important: true },
+      { if: { fell: undefined }, task: 'rail', at: 'rail_you' },
+      { if: { fell: undefined }, walk: 'pietro', to: 'rail', pace: 1.3, wait: true },
+      { if: { fell: undefined }, act: 'at_rail' },
+      { if: { fell: undefined }, until: { at_rail: true } }, // you are there too
+      { done: 'rail', quiet: true },
+      { if: { fell: undefined }, say: 'pietro', line: 'seen', radio: true, important: true },
+      { if: { fell: undefined }, say: 'baza', line: 'stay', radio: true, important: true },
+      { if: { fell: undefined }, set: { fall_due: true } },
+      { until: { fell: true } },
+      { wait: 3.6 }, // nothing at all
+    ],
+  },
+  {
+    id: 'fall_voice', place: 'Strych', next: 'dragged', cut: ['on_stairs', 'dragged'], // whoever runs down hears less
+    steps: [
+      { say: 'baza', line: 'what', radio: true, important: true },
+      { say: 'nowak', line: 'name' },
+      { wait: 1.4 },
+      { say: 'pietro', line: 'here', voice: 'hall' }, // really from down there…
+      { wait: 0.8 },
+      { say: 'pietro', line: 'leg', radio: true, important: true }, // …and only then over the radio
+      { say: 'baza', line: 'slipped', radio: true, important: true },
+      { say: 'baza', line: 'near', radio: true, important: true },
+      { say: 'nowak', line: 'turned' },
+      { task: 'wounded', at: 'landing' },
+      { choose: [{ text: 'go', set: { went_down: 'for_them' } }, { text: 'stay', set: { went_down: 'base_stays' } }], drop: ['on_stairs', 0] },
+    ],
+  },
+  {
+    id: 'dragged', place: 'Klatka', next: 'taken', cut: ['cut_short', 'taken'], // before the landing comes into sight
+    steps: [
+      { task: 'wounded', at: 'landing' },
+      { say: 'pietro', line: 'talk', radio: true, important: true }, // it breaks off in the middle: by itself, or as soon as you could see
+    ],
+  },
+  {
+    id: 'taken', place: 'Klatka',
+    steps: [
+      { act: 'drag' },
+      { wait: 1.8 },
+      { say: 'baza', line: 'name', radio: true, important: true },
+      { act: 'rustle' },
+      { wait: 4.5 },
+    ],
+  },
+  {
+    id: 'landing', place: 'Klatka', trigger: { after: 'taken', near: 'landing', distance: 3.4 },
+    steps: [
+      { done: 'wounded', quiet: true },
+      { wait: 3 },
+      { say: 'baza', line: 'what', radio: true, important: true },
+      { say: 'nowak', line: 'torch' },
+      { task: 'trail', at: 'wardrobe' },
+    ],
+  },
+  {
+    id: 'trail_ends', place: 'Piwnica', trigger: { after: 'landing', near: 'wardrobe', distance: 3.4 },
+    steps: [
+      { done: 'trail', quiet: true },
+      { wait: 2.2 },
+      { say: 'nowak', line: 'no_way' },
+      { wait: 1.2 },
+      { say: 'baza', line: 'back', radio: true, important: true },
+      { choose: [
+        { text: 'look', set: { wardrobe_checked: true }, then: [{ look: 'wardrobe', seconds: 1.4 }, { wait: 3.2 }] }, // empty; an ordinary back
+        { text: 'cams', set: { wardrobe_checked: false } },
+      ] },
+      { task: 'to_base', at: 'base' }, // …and the way there is quiet
+    ],
+  },
+  {
+    id: 'tapes', place: 'Baza', next: 'tape_k2', trigger: { after: 'trail_ends', enter: 'Baza' },
+    steps: [
+      { done: 'to_base', quiet: true },
+      { wait: 1.5 },
+      { say: 'baza', line: 'waited', radio: true, important: true },
+    ],
+  },
+  {
+    id: 'tape_k2', place: 'Baza', next: 'tape_k3',
+    steps: [
+      { act: 'tape_k2' },
+      { task: 'tape_k2', at: 'monitor' },
+      { until: { seen_fall_k2: true } },
+      { done: 'tape_k2', quiet: true },
+      { wait: 1 },
+      { say: 'baza', line: 'no', radio: true, important: true },
+      { wait: 1.2 },
+    ],
+  },
+  {
+    id: 'tape_k3', place: 'Baza', next: 'tape_k1',
+    steps: [
+      { act: 'tape_k3' },
+      { task: 'tape_k3', at: 'monitor' },
+      { until: { seen_fall_k3: true } },
+      { done: 'tape_k3', quiet: true },
+      { wait: 1 },
+      { say: 'baza', line: 'who', radio: true, important: true },
+      { wait: 1.2 },
+    ],
+  },
+  {
+    id: 'tape_k1', place: 'Baza', next: 'tape_k4',
+    steps: [
+      { act: 'tape_k1' },
+      { task: 'tape_k1', at: 'monitor' },
+      { until: { seen_fall_k1: true } },
+      { done: 'tape_k1', quiet: true },
+      { wait: 1 },
+      { say: 'baza', line: 'down', radio: true, important: true },
+      { wait: 1.2 },
+    ],
+  },
+  {
+    id: 'tape_k4', place: 'Baza',
+    steps: [
+      { act: 'tape_k4' },
+      { task: 'tape_k4', at: 'monitor' },
+      { until: { face: true } }, // five seconds of nothing, then her face (fall.js). It stays
+      { done: 'tape_k4', quiet: true },
+      { wait: 5 },
+      { set: { k4: 'dead' } },
+      { wait: 1.6 },
+      { act: 'base_slam' }, // behind your back
+      { task: 'look_round', at: 'base_two' },
+      { until: { sitting: undefined } },
+      { done: 'look_round', quiet: true },
+      { wait: 2.6 },
+      { say: 'nowak', line: 'name' }, // to a chair
+      { wait: 3.5 },
+      { set: { alone: true } },
+      { task: 'k4', at: 'crate' },
+    ],
+  },
+  {
+    id: 'phone', place: 'Hol', trigger: { after: 'tape_k4', flag: { hotel_phone: undefined }, hand: 'phone', label: 'pick' },
+    steps: [
+      { act: 'phone_up', set: { hotel_phone: 'answered' } },
+      { wait: 2.8 },
+      { if: { wife_call: 'ignored' }, say: 'child', line: 'mum', voice: 'phone' },
+      { if: { wife_call: 'ignored' }, wait: 1.2 },
+      { say: 'child', line: 'friday', voice: 'phone' },
+      { choose: [{ text: 'soon', set: { told_child: 'soon' } }, { text: 'who', set: { told_child: 'who' } }] },
+      { act: 'phone_hush' },
+      { wait: 2.8 },
+      { act: 'two_notes' },
+      { wait: 2.2 },
+      { look: 'cord', seconds: 1.5 },
+      { wait: 2.6 },
+      { act: 'phone_down' },
+      { task: 'k4', at: 'crate' },
+    ],
+  },
+  {
+    id: 'cellar_doll', place: 'Piwnica', trigger: { after: 'tape_k4', near: 'crate', distance: 8 },
+    steps: [
+      { until: { doll_gone: true } }, // you have seen her, and looked away
+      { done: 'k4', quiet: true },
+      { wait: 4.5 },
     ],
     sets: { title: PART },
   },

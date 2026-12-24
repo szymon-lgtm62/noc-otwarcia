@@ -17,6 +17,7 @@ export function createKidsSound({ now, rnd, osc, filter, gain, chain, play, plac
   }
   let wait = 0, sobs = 0;
   return {
+    voice, // for fallsound.js
     // A child cries quietly: now and then a longer moan, short sobs, a wet breath drawn in. v = how loud (0 = not at all), at = from where, open 0 (through a wall) … 1 (right here)
     cry(dt, v, at, open) {
       if (!v) { wait = 0; return; }
@@ -27,8 +28,8 @@ export function createKidsSound({ now, rnd, osc, filter, gain, chain, play, plac
       for (const [t, f] of [[wait - 0.62, 1900], [wait - 0.5, 2300]]) puff(at, t, 'bandpass', f, 1.6, 0.12, 0.3 * k * (0.3 + open), 0.08, 0.4); // and in again, through the nose
     },
     // The same voice, and the same breath: it is laughing. Quiet, it has all the time in the world
-    laugh(at, seconds) {
-      const pos = spotAt(at), k = A.laugh; let t = 0.15;
+    laugh(at, seconds, loud = 1) { // at = null: in your ear, over the walkie-talkie
+      const pos = at && spotAt(at), k = A.laugh * loud; let t = 0.15;
       while (t < seconds - 0.6) { const p = rnd(430, 480), n = 4 + ((Math.random() * 3) | 0); for (let i = 0; i < n && t < seconds - 0.2; i++) { voice(pos, t, [p * (1.02 + i * 0.03), p * (1.2 - i * 0.02), p * (0.98 - i * 0.02)], 0.1, k * (0.7 + 0.3 * Math.sin((i / n) * 3.14)), [480, 2300], 3600); t += rnd(0.135, 0.165); } t += rnd(0.35, 0.7); }
     },
     // all the torches at once: a dry click, and nothing
