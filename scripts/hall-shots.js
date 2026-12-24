@@ -159,11 +159,11 @@ const server = await preview({ preview: { port: 4178 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 mkdirSync(out, { recursive: true });
 const todo = SHOTS.filter(([name]) => !only.length || only.some((x) => name.startsWith(x)));
-await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { // four pages at once
+await Promise.all(Array.from({ length: Math.min(+process.env.AT_ONCE || 3, todo.length) }, async () => { // four pages at once
 const page = await browser.newPage({ viewport: { width: +process.env.W || 844, height: +process.env.H || 390 }, hasTouch: !process.env.W });
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  console:', m.text().slice(0, 600)));
 page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
-await page.goto(server.resolvedUrls.local[0] + '?debug');
+await page.goto(server.resolvedUrls.local[0] + '?debug', { timeout: 90000 });
 await page.waitForFunction(() => window.__game?.ready);
 await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');

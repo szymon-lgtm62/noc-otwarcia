@@ -164,13 +164,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
       if (back) rewound(cam);
-      crew.lit(c.color ? 0 : M.people); shine(M.sign); offTape(true);
+      crew.lit(c.color ? 0 : M.people); shine(M.sign); const dim = offTape(true, cam) ?? 1;
       eye.position.set(...c.at); eye.lookAt(...c.to); eye.fov = c.fov; eye.updateProjectionMatrix();
       Object.assign(L, M.lamp, { intensity: c.lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...c.to); // brightness only: switching the light off would rebuild every shader
-      ambient.intensity = T.ambient.intensity * c.dark;
+      ambient.intensity = T.ambient.intensity * c.dark * dim;
       if (fog) fog.density = M.fog;
       level.show({ x: c.at[0], z: c.at[2], f: c.f }, c.sees);
-      film(scene, eye, wall, [(i % 2) * M.width, i < 2 ? M.height : 0], t, { nv: c.color ? 0 : 1, gamma: c.gain });
+      film(scene, eye, wall, [(i % 2) * M.width, i < 2 ? M.height : 0], t, { nv: c.color ? 0 : 1, gamma: c.gain * (0.4 + 0.6 * dim) });
       shots[i]++;
     } finally {
       if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); crew.pose(); dolls.pose(); }

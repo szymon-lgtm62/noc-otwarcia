@@ -93,7 +93,7 @@ Object.assign(office.labels, PL.office.touch);
 const freeHands = () => { input.reset(); try { document.exitPointerLock?.(); } catch {} }; // in front of a screen: the mouse is free for the buttons
 const computer = createComputer({ office, audio, flags: () => scenes.flags, onSit: freeHands });
 const scenes = createScenes({ hud, audio, radio, player, objectives, crew, hall: { get still() { return hall.still; }, stage: hall.stage, act: (name) => [hall, cellar, fear, ballroom, kids].find((m) => m.acts[name])?.act(name) }, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
-const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, offTape: (on) => cellar?.offTape(on) });
+const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, offTape: (on, cam) => { cellar?.offTape(on); return dolls.film?.(cam); } });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 
 const eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });

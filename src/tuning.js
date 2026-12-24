@@ -194,6 +194,7 @@ export const T = {
     shineColor: 0xffe2b8,
     gloss: 26,            // higher = a smaller, sharper glint
     pale: 2.2,            // the cloth of the one that leaves the ballroom is this much lighter: on a camera it is only a few pixels
+    onK1: [1.8, 7, 1.3, 1.5, 0.3, 0.3], // the one in the hall on camera 1: how much bigger, how strong the light on her is, where it comes from (east of her, height, south), how much is left of the light around her
     onTape: 1.3,          // and on a recording this much bigger, or it could not be told from the noise
     far: 4,               // from this many metres on the buttons are drawn larger than they are, or they would be lost
     farMost: 2.5,         // …by at most this much (added to 1)
