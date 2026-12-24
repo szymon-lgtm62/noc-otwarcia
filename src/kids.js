@@ -75,7 +75,8 @@ export function createKids({ level, player, audio, eyes, hall, crew, dolls, moni
   function change(dt) {
     const p = player.state, many = !!flags.fake_signs, here = (id) => places[id].filter((q) => many || !q.many);
     for (const [id, due] of [['corridor', flags.signs_due], ['behind', flags.signs_known && p.x > 5.5], ['landing', flags.crying && onFloor(p)]]) if (due && !flags['signs_' + id] && unseen('signs_' + id, here(id), dt)) flags['signs_' + id] = true;
-    if (flags.signs_corridor && !flags.signs_known) { const s = here('corridor').filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < C.far && p.f === 2); if ((known = s.some((q) => eyes.byPlayer([q])) ? known + dt : known) > C.known) flags.signs_known = true; }
+    if (flags.signs_corridor && flags.signs_known === undefined) { // false: ran off before (signs_missed)
+      const s = here('corridor').filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < C.far && p.f === 2); if ((known = s.some((q) => eyes.byPlayer([q])) ? known + dt : known) > C.known) flags.signs_known = true; }
     if (flags.signs_known && !flags.crying && inCorridor(p) && p.x > 8.5) flags.crying = true; // you walk off while they still talk: you hear her when you pass her door
     // the girl: there as soon as she cries; gone in the dark, or when you have left her behind
     if (flags.cry === 'leave' && flags.cry_done && !flags.girl_gone && !eyes.byPlayer(body(girl))) flags.girl_gone = true;

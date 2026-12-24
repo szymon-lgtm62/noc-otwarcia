@@ -939,6 +939,7 @@ export const SCENES = [
   {
     id: 'kids_corridor', place: 'Piętro 1', trigger: { after: 'argument', near: 'kids_door', distance: 5 },
     steps: [
+      { set: { room101: true } }, // the door is pushed open
       { first: { seer: ['magda', 'tomek'] }, along: true }, // whoever will see something; the other one comes in with you
       { act: 'room' },
       { say: 'piwnica', line: 'theirs', radio: true, important: true },
@@ -995,6 +996,7 @@ export const SCENES = [
       { task: 'way_back', at: 'base' }, // you turn round, and see them
     ],
   },
+  { id: 'signs_missed', place: 'Baza', trigger: { after: 'ladder', enter: 'Baza', flag: { signs_known: undefined } }, steps: [{ done: 'way_back', quiet: true }], sets: { signs_known: false, crying: true, cry: 'leave', girl_gone: true, cry_done: true } }, // ran off before all that: the night goes on without it
   {
     id: 'signs_seen', place: 'Piętro 1', trigger: { after: 'ladder', flag: { signs_known: true } },
     steps: [
@@ -1051,7 +1053,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'hurry', place: 'Klatka', trigger: { after: 'crying', flag: { cry_done: true }, delay: 7 }, // a breath on the stairs, without a word
+    id: 'hurry', place: 'Klatka', trigger: { flag: { cry_done: true }, delay: 7 }, // a breath on the stairs, without a word
     steps: [
       { say: 'baza', line: 'quick', radio: true, important: true },
       { task: 'way_back', at: 'base' },
