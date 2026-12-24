@@ -76,7 +76,7 @@ function body(id) {
     const at = HEAD.map(([y, a, b, z]) => [V(0, CHIN + y, z), a, b]); T([[V(0, 1.42, 0.012), 0.055], [V(0, 1.55, 0.008), 0.05]], 'skin', '#c9b8b0', 'head', { n: 8, caps: [0, 0] });
     T(at, 'face-' + id, '#ffffff', 'head', { n: 14, from: 0.5, arc: 0.5, lump: 0, shade: [0.7, 0.85, 1] }); T(at, 'skin', '#e8d8d0', 'head', { n: 8, arc: 0.5, lump: 0 });
     T([[V(0, CHIN + 0.128, -0.095), 0.009, 0.008], [V(0, CHIN + 0.092, -0.111), 0.0135, 0.014], [V(0, CHIN + 0.078, -0.1), 0.014, 0.008]], 'skin', '#e8c8bc', 'head', { n: 6 }); // the nose
-    add(new THREE.SphereGeometry(1, 8, 5).scale(0.019, 0.009, 0.008).translate(0, CHIN + 0.047, -0.0885), 'mouth'); dark(parts.at(-1));
+    add(new THREE.SphereGeometry(1, 8, 5).scale(0.019, 0.009, 0.008).translate(0, CHIN + 0.047, -0.0885), 'mouth'); dark(parts[parts.length - 1]);
   };
   const dark = (g, k = 1) => { const uv = g.attributes.uv, c = C.dark; for (let i = 0; i < uv.count; i++) uv.setXY(i, (c.u0 + c.u1) / 2, (c.v0 + c.v1) / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(k), 3)); };
   // something soft over the head: from height y1 down to y0 (over the chin), an opening of ± open turns for the face
@@ -102,7 +102,7 @@ function body(id) {
       add(box(0.02, 0.66, 0.014, C.canvas, { y: 1.06, z: -0.156 }, '#2e3422'), 'torso'); add(box(0.075, 0.05, 0.008, C.white, { x: -0.1, y: 1.37, z: -0.132, ry: 0.12 }, '#a89c70'), 'torso');
       sleeves('canvas', J, 1.24, [0.9, 1, 0.8]); both((s, q) => T([[V(s * 0.225, 0.9, 0), 0.07], [V(s * 0.225, 0.835, -0.002), 0.066]], 'canvas', J, 'fore' + q, { n: 8, caps: [0, 0], shade: [0.8, 0.55] })); // sleeves down over the hands
       over('canvas', J, { y0: -0.055, open: 0.145, more: 0.042, sag: 0.02, y1: 0.236, shade: [1, 1, 1, 1, 0.95, 0.85, 0.7], n: 14 });
-      { const g = new THREE.SphereGeometry(1, 12, 8).scale(0.114, 0.16, 0.03).translate(0, CHIN + 0.1, -0.012); add(g, 'head'); dark(parts.at(-1), 0.16); } // the dark inside of the hood
+      { const g = new THREE.SphereGeometry(1, 12, 8).scale(0.114, 0.16, 0.03).translate(0, CHIN + 0.1, -0.012); add(g, 'head'); dark(parts[parts.length - 1], 0.16); } // the dark inside of the hood
       { const E = []; for (let i = 0; i <= 12; i++) { const a = (i / 12 - 0.5) * 2, up = Math.cos(a * Math.PI * 0.5); E.push([V(Math.sin(a * Math.PI * 0.62) * 0.098, CHIN - 0.04 + up * 0.292, -0.062 - 0.036 * up), 0.019, 0.022]); } T(E, 'fleece', '#6a624e', 'head', { n: 6 }); } // the edge of the hood
       over('hair', hair, { y0: 0.1, open: 0.12, more: 0.006, y1: 0.226 }); T([[V(-0.045, CHIN + 0.2, -0.082), 0.02, 0.016], [V(0.015, CHIN + 0.192, -0.1), 0.026, 0.014], [V(0.055, CHIN + 0.172, -0.086), 0.014, 0.012]], 'hair', hair, 'head', { n: 7 });
     },

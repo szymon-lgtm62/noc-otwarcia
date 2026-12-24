@@ -79,6 +79,7 @@ function upgrade(s) {
   return s.version === VERSION ? s : null;
 }
 export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: !!s.info.ended && !!s.data?.scenes?.flags?.first_half } : null; }; // a night that was over before v0.14 goes on in the ballroom
+export const keepDamaged = (n) => { try { localStorage.setItem(`${SLOT(n)}.damaged`, JSON.stringify(read(SLOT(n)))); } catch {} }; // the first autosave writes over a cassette that would not load
 export const readSlot = (n) => migrate(read(SLOT(n)))?.data || null;
 export const writeSlot = (n, data, info) => write(SLOT(n), { version: VERSION, savedAt: Date.now(), info, data });
 // The cassette in the player right now: after the phone reloads the page (or a crash) the menu offers

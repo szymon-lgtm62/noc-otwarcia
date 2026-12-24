@@ -1455,6 +1455,7 @@ CREWS.forEach((team, n) => suite('fear ' + team.join(' '), async () => {
     const want = [S.paper_seen.what, S.paper_call.all, S.paper_call.coming, J.read, J.joke, J['yours_' + owner], J.not_mine[owner], r.fake_signs ? J.you_sign : J.you_plain, J.not_me, r.heard === 'insist' ? J.insist : J.doubt, J.burning, J.who, r.answer ? J.then_who : J.fax, S.window_out.out, B.were_not, B.inside, ...(r.entry === 'C' ? [B.delivery, B.stuck, B.burnt, B.chain] : [B.stuck, B.burnt, ...way]), E.hear, E.below, E.cams, E.with_you, E.behind, ...(r.told_prints ? [] : [S.child_hands.nothing]), S.cold_furnace.cold, S.ballroom_open.open, S.ballroom_open.nobody, S.gates_seen.nobody, S.gates_seen.paper_gone, S.gates_seen.exit].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `fear ${team}, ${r.who} was in the cellar, entry ${r.entry}: every line, in this order (${want})`);
     const base = kto(C.baza), low = kto(C.piwnica), up = kto(C.pietro);
+    ok(r.heard !== 'insist' || by(J.insist) === kto(has('ewa') && has('tomek') ? 'tomek' : 'magda'), `fear ${team}, ${r.who}: "we talked you into pipes" comes from whoever said it was the pipes`);
     ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], ...(r.entry === 'A' ? [[B.mine[r.hurt], kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(B.blood) !== kto(r.hurt)), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
     ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.flags.paper === ['boss', 'nobody'][r.answer] && r.flags.window_boarded && r.flags.fire_out && r.flags.gates && r.flags.prints === false && r.flags.marks, `fear ${team}, ${r.who}: from the newspaper to the open gates with the tasks alone, nothing changes in front of your eyes, nobody is left in the hall (${r.order.join(' → ')}; ${JSON.stringify(r.when)}) ${r.bad}`);
   }
@@ -1513,6 +1514,8 @@ suite('fear moments', async () => { // running away, coming late, looking elsewh
     const put = (name, more, flags, task, current = null, till = 'paper_seen') => { const d = line(s); delete d.haunt; d.scenes = { flags: { ...d.scenes.flags, gates_look: 'knob', boiler: undefined, ...flags }, done: [...d.scenes.done, ...more], current }; d.tasks = { task }; d.player = { x: 45, z: 37, f: 1, yaw: 0, pitch: 0 }; if (flags.gates) d.monitor = { time: 90, since: 0, tape: [{ id: 'gates_open', at: 60, watched: 0 }] }; localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 8, savedAt: 1, info: {}, data: d })); G.forget(); G.load(3); G.tick(1); const first = [G.scene, G.task?.id].join(), e = window.__fear({ till: () => G.scenesDone.includes(till) }); old[name] = [G.scenesDone.includes(till) && !e.bad.length && !e.order.some((o) => o.includes(': ')), first, e.order.join(' '), !!G.sceneFlags.gates]; };
     put('after the tune', [], {}, { id: 'back_base', at: 'base' }); put('the cable was mended', [], { k4: 'live' }, { id: 'back_base', at: 'base' }, null, 'cold_furnace'); put('gates about to open', [], {}, { id: 'monitor', at: 'monitor' }, 'ballroom_open');
     put('gates open', ['ballroom_open'], { gates: true }, { id: 'rewind', at: 'monitor' }, null, 'balcony_open');
+    // from v0.12–v0.13.2: went into the ballroom without rewinding; those versions did not note it in a flag
+    put('in the ballroom without the picture', ['ballroom_open', 'gates_skipped'], { gates: true, seen_gates_open: undefined, gates_skip: undefined }, null, null, 'ballroom_alone');
     out.old = old; out.boarded = G.fear.boarded;
     return out;
   });
@@ -1587,6 +1590,14 @@ suite('ballroom saves', async () => {
 });
 suite('ballroom moments', async () => { // running ahead, running away, staring, never turning round; cassettes from v0.13.3
   const p = await open('phone-ballroom-moments', 844, 390, true);
+  const small = {}, fits = async (box) => { // the settings on a small phone and on one with the browser's bars
+    for (const [w, h] of [[568, 320], [667, 331], [844, 390]]) {
+      const n = await p.evaluate(() => window.__game.rendered); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250);
+      small[`${box} ${w}`] = await p.evaluate(([box, n]) => { const r = [...document.querySelectorAll(`${box} [data-page=settings] > *, ${box} [data-page=settings] input`)].map((e) => e.getBoundingClientRect()); return [r.length > 8 && r.every((b) => b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth), Math.min(...[...document.querySelectorAll(`${box} [data-page=settings] input`)].map((e) => e.getBoundingClientRect().height)), window.__game.rendered - n]; }, [box, n]);
+      if (box === '#menu' || w !== 844) await p.screenshot({ path: `screenshots/settings-${box.slice(1)}-${w}.png` });
+    }
+  };
+  await p.tap('#menu [data-go="settings"]').catch(() => {}); await fits('#menu'); await p.tap('#menu [data-page="settings"] [data-go="main"]');
   await startGame(p, true);
   await ballPlayer(p);
   const first = await p.evaluate(async () => { const G = window.__game, two = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))), n = () => G.stats().geometries; G.debugPanel(false); G.pause(true); await two(); const a = n(); G.toHall('ballroom'); G.teleport(31.5, 17, 0, 0, 1); G.tick(0.2); await two(); G.teleport(31.5, 4, Math.PI, 0, 1); G.tick(0.2); await two(); return [a, n()]; });
@@ -1594,6 +1605,8 @@ suite('ballroom moments', async () => { // running ahead, running away, staring,
   await p.evaluate(() => window.__game.action('pause')); await p.tap('#pause [data-go="settings"]');
   const bright = await p.evaluate(async () => { const G = window.__game, wait = () => new Promise((d) => setTimeout(d, 120)), i = document.querySelector('#pause [data-set=brightness]'), was = i.value, n = G.rendered; i.value = 1.6; i.dispatchEvent(new Event('input', { bubbles: true })); await wait(); const drawn = G.rendered - n; i.value = was; i.dispatchEvent(new Event('input', { bubbles: true })); const r = [...document.querySelectorAll('#pause [data-page=settings] > *')].map((e) => e.getBoundingClientRect()); return { drawn, fits: r.every((b) => b.top >= 0 && b.bottom <= innerHeight), state: G.state }; });
   ok(bright.drawn >= 1 && bright.fits && bright.state === 'paused', `settings in the pause: all of them fit on a phone, and the game behind them shows the new brightness (${JSON.stringify(bright)})`);
+  await fits('#pause');
+  ok(Object.values(small).every((s) => s[0] && s[1] >= 32) && small['#pause 568'][2] >= 1, `settings fit on small phones too, the sliders are as high as a thumb needs, and after the screen turns the game is drawn again behind them (${JSON.stringify(small)})`);
   await p.tap('#pause [data-page="settings"] [data-go="main"]'); await p.tap('#pause [data-go="resume"]');
   const r = await p.evaluate(() => {
     const G = window.__game, out = {}, done = (id) => G.scenesDone.includes(id), until = (cond, s = 60, each) => { for (let t = 0; t < s; t += 0.1) { if (cond()) return Math.round(t * 10) / 10; if (G.choice) G.choose(0); G.tick(0.1); each?.(); } return null; };

@@ -26,13 +26,13 @@ export const WATCHER = { x: ROAD.x, y: 5, z: 68.5 }; // the middle of the window
 const SNOW = '#d3dae4', V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- light: worked out once and kept in the corners of the geometry. The same formula in the shader, for the people and the falling snow ----------
-export function lightsOf() {
+function lightsOf() {
   const L = T.street.light, sodium = new THREE.Color(L.color), wax = new THREE.Color('#ff7a2a');
   return [...LAMPS.filter((l) => l.on).map((l) => ({ at: [l.hx, l.y - 0.15, l.hz], c: sodium.toArray(), w: L.lamp * 44, down: 1 })), { at: [27, 0.55, 56.7], c: wax.toArray(), w: L.candles, down: 0 }];
 }
 export const LIT = `uniform vec4 lampAt[6]; uniform vec4 lampHow[6];
 vec3 lampLight(vec3 p, vec3 n, float side) { vec3 s = vec3(0.0); for (int i = 0; i < 6; i++) { vec3 d = lampAt[i].xyz - p; float q = dot(d, d), up = d.y / sqrt(q); s += lampHow[i].rgb * lampAt[i].w / (q + 1.0) * mix(1.0, clamp(up * 1.6, 0.0, 1.0), lampHow[i].a) * max(0.0, dot(n, d) / sqrt(q) * (1.0 - side) + side); } return s; }`;
-export const litUniforms = (lights) => ({ lampAt: { value: lights.map((l) => new THREE.Vector4(...l.at, l.w)) }, lampHow: { value: lights.map((l) => new THREE.Vector4(...l.c, l.down)) } });
+const litUniforms = (lights) => ({ lampAt: { value: lights.map((l) => new THREE.Vector4(...l.at, l.w)) }, lampHow: { value: lights.map((l) => new THREE.Vector4(...l.c, l.down)) } });
 export function bake(g, lights, glow) {
   const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {

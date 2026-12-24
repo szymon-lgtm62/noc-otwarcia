@@ -190,62 +190,13 @@ export function createAudio(camera, scene) {
     }
   }
 
-  // Three slow knocks on wood from behind a door
-  function knock(pos) {
-    const t = now(), spot = place(pool[poolIndex++ % pool.length], pos);
-    for (const dt of [0, 0.9, 1.8]) {
-      const n = noise(false), g = gain(0);
-      env(g, t + dt, 0.002, 1.1, 0.12);
-      play(chain(n, filter('lowpass', 380), g), pos, 0.9, spot);
-      n.start(t + dt, rnd(0, 1.5), 0.2);
-    }
-  }
-
-  // Old waltz from a gramophone: our own melody, filtered to a narrow band with crackle
   const midi = (m) => 440 * 2 ** ((m - 69) / 12);
-  const WALTZ = { // 8 bars of 3/4: chord roots and melody [note, beats]
-    bass: [45, 45, 38, 40, 45, 41, 40, 45],
-    chords: [[57, 60, 64], [57, 60, 64], [50, 53, 57], [52, 56, 59], [57, 60, 64], [53, 57, 60], [52, 56, 59], [57, 60, 64]],
-    melody: [[76, 2], [72, 1], [69, 2], [71, 1], [72, 1], [74, 1], [77, 1], [76, 2], [68, 1], [69, 1], [72, 1], [76, 1], [77, 2], [76, 1], [74, 1], [71, 1], [68, 1], [69, 3]],
-  };
-  function note(dest, type, freq, t, dur, vol, wobble) {
+  function note(dest, type, freq, t, dur, vol) {
     const o = osc(type, freq), g = gain(0);
-    if (wobble) wobble.connect(o.detune);
     env(g, t, 0.015, vol, dur);
     chain(o, g, dest);
     o.start(t);
     o.stop(t + dur + 0.1);
-  }
-  function music(pos, seconds) {
-    const t0 = now() + 0.1, beat = 0.56, bus = makeBus(0);
-    const hp = filter('highpass', 300), band = chain(bus, hp, filter('lowpass', 2000));
-    const spot = place(makeSpot(), pos);
-    const unplug = play(band, pos, 0.6, spot);
-    bus.gain.setValueAtTime(0, t0);
-    bus.gain.linearRampToValueAtTime(0.55, t0 + 2.5);
-    bus.gain.setValueAtTime(0.55, t0 + seconds - 3);
-    bus.gain.linearRampToValueAtTime(0, t0 + seconds);
-    const wob = osc('sine', 0.55), wobG = gain(14); // worn record: slow pitch wobble (cents)
-    chain(wob, wobG);
-    wob.start(t0);
-    wob.stop(t0 + seconds);
-    for (let bar = 0, t = t0; t < t0 + seconds; bar++) {
-      const i = bar % 8;
-      note(bus, 'triangle', midi(WALTZ.bass[i]), t, beat * 0.9, 0.22, wobG);
-      for (const k of [1, 2]) for (const m of WALTZ.chords[i]) note(bus, 'sine', midi(m), t + k * beat, beat * 0.7, 0.05, wobG);
-      t += 3 * beat;
-    }
-    let t = t0;
-    while (t < t0 + seconds) for (const [m, b] of WALTZ.melody) { if (t < t0 + seconds) note(bus, 'triangle', midi(m), t, b * beat * 0.95, 0.2, wobG); t += b * beat; }
-    // crackle: sparse clicks
-    const cr = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = cr.getChannelData(0);
-    for (let i = 0; i < 120; i++) d[(Math.random() * d.length) | 0] = rnd(-0.8, 0.8);
-    const crs = Object.assign(ctx.createBufferSource(), { buffer: cr, loop: true });
-    chain(crs, gain(0.5), bus);
-    crs.start(t0);
-    crs.stop(t0 + seconds);
-    // clean up on the audio clock (it stands still in the pause), not on a real-time timer that would cut the music off
-    crs.onended = () => { unplug(); [bus, hp, wobG, spot.panner, spot.gain].forEach((n) => n.disconnect()); scene.remove(spot); }; // spot.gain feeds the listener
   }
 
   // Music box (start screen): high, slightly out-of-tune tines
@@ -265,34 +216,6 @@ export function createAudio(camera, scene) {
       note(boxBus, 'sine', midi(m) * 3.01, t0 + i * beat, 0.4, 0.015);
     });
     boxTimer = setTimeout(() => musicBox(true), (seq.length * beat + 2.5) * 1000);
-  }
-
-  // Scratching on wood behind a wall, moving: nails or a knife, strokes with pauses
-  const movers = [];
-  function scratch(from, to, seconds) {
-    const spot = makeSpot(), t0 = now();
-    spot.setRefDistance(2);
-    const muffle = filter('lowpass', 2200); // it's behind a wall
-    muffle.connect(spot.getOutput());
-    const wet = gain(0.3);
-    chain(muffle, wet, reverb);
-    for (let t = t0 + 0.2; t < t0 + seconds;) {
-      const len = rnd(0.25, 0.55), n = noise(false), bp = filter('bandpass', rnd(1800, 3200), 2.5), g = gain(0);
-      bp.frequency.setValueAtTime(bp.frequency.value, t);
-      bp.frequency.linearRampToValueAtTime(rnd(1500, 3500), t + len);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(rnd(0.5, 0.9), t + 0.05);
-      g.gain.setValueAtTime(rnd(0.4, 0.8), t + len - 0.08);
-      g.gain.linearRampToValueAtTime(0.0001, t + len);
-      const rough = osc('square', rnd(25, 45)), roughG = gain(0.35); // stick-slip of a nail
-      chain(rough, roughG, g.gain);
-      chain(n, bp, g, muffle);
-      n.start(t, rnd(0, 1.4), len + 0.05);
-      rough.start(t);
-      rough.stop(t + len);
-      t += len + rnd(0.08, 0.35);
-    }
-    movers.push({ spot, from, to, t0, seconds, nodes: [muffle, wet, spot.panner, spot.gain] }); // spot.gain feeds the listener
   }
 
   // Reception bell: bright inharmonic partials, long ring
@@ -463,7 +386,7 @@ export function createAudio(camera, scene) {
     get silent() { return now() < silentUntil; },
     get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
-    step, board, ballroom, knock, music, musicBox, scratch, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
+    step, board, ballroom, musicBox, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     office, street: streetSound, hall, cellar, fear, ballhall, mouth: hall.mouth,
@@ -486,13 +409,6 @@ export function createAudio(camera, scene) {
     },
     spots: () => pool.map((p) => ({ x: p.position.x, z: p.position.z })), // for tests (panner params follow on the audio thread)
     update(dt) {
-      // moving sound sources
-      for (let i = movers.length - 1; i >= 0; i--) {
-        const m = movers[i], k = (now() - m.t0) / m.seconds;
-        if (k > 1.2) { m.nodes.forEach((n) => n.disconnect()); scene.remove(m.spot); movers.splice(i, 1); continue; }
-        const f = Math.min(Math.max(k, 0), 1);
-        place(m.spot, { x: m.from.x + (m.to.x - m.from.x) * f, y: m.from.y, z: m.from.z + (m.to.z - m.from.z) * f });
-      }
       // random creaks somewhere around the listener
       if (street) { if (streetSound.level !== streetWind && started) { streetWind = streetSound.level; setAmb(ambNow(), 0.5); } return; } // the rest of it: street.js
       if (indoors) { office.update(); return; }

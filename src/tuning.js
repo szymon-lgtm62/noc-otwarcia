@@ -153,8 +153,6 @@ export const T = {
     scareQuiet: 10,       // seconds after a strong scare without the arrow
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
     wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
-    soundEvery: 20,       // seconds between guiding sounds from the target (tasks with sound)…
-    soundFar: 6,          // …only when farther than this many metres
     hintShow: 6,          // seconds the hint stays on screen
     top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
   },

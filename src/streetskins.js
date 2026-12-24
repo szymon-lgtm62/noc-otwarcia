@@ -117,7 +117,7 @@ export function paintStreet() {
   return { cells: A.cells, map, glow, mesh, halo: haloTexture() };
 }
 // a soft round light
-export function haloTexture() {
+function haloTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), k = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   for (const [at, a] of [[0, 1], [0.12, 0.62], [0.3, 0.26], [0.6, 0.07], [1, 0]]) k.addColorStop(at, `rgba(255,255,255,${a})`);
   g.fillStyle = k; g.fillRect(0, 0, 64, 64);

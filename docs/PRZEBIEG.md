@@ -1,6 +1,7 @@
 # Przebieg pierwszej połowy (v0.14.1, 24.12.2026)
 
-Zmierzone na symulowanym graczu, który idzie prosto do celu i od razu odpowiada, dla wszystkich czterech składów. Pierwsza połowa trwa wtedy **ok. 24–25 minut**. Prawdziwy gracz ogląda i się waha, więc licz **30–40 minut**.
+Czasy w tabeli są ze składu Ewa, Magda, Zbyszek.
+Zmierzone na symulowanym graczu, który idzie prosto do celu i od razu odpowiada, dla wszystkich czterech składów. Pierwsza połowa trwa wtedy **ok. 23–24 minuty**. Prawdziwy gracz ogląda i się waha, więc licz **30–40 minut**.
 
 Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screenshots/przebieg-<skład>.txt`. Kolumna „napięcie”: 1 = spokój, 5 = szczyt.
 
@@ -39,7 +40,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 ## Czym różnią się składy
 - **Ewa, Magda, Tomek** i **Ewa, Tomek, Zbyszek:** Tomek jest pierwszym, który odpowiada „rury”, więc to on zaczyna Ci wierzyć w kłótni.
 - **Ewa, Magda, Zbyszek** i **Magda, Tomek, Zbyszek:** to samo robi Magda.
-- Długość różni się o mniej niż minutę. Kto kaleczy się na płocie, ten rozpoznaje krew na klamce.
+- Długość różni się o ok. minutę (23–24 min). Kto kaleczy się na płocie, ten rozpoznaje krew na klamce.
 
 ## Co było nie tak i co poprawiłem
 | Miejsce | Problem | Poprawka |
@@ -51,6 +52,6 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
 
 ## Co sprawdziłem i zostawiłem
-- **11:55–12:30, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `scares` w `src/tuning.js`.
+- **11:55–12:30, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
 - **13:35–14:45, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:14).
 - **20:10–20:54, droga z kotłowni w ciszy:** oddech przed wrotami.

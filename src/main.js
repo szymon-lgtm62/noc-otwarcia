@@ -28,7 +28,7 @@ import { createCellar } from './cellar.js';
 import { createFear } from './fear.js';
 import { createBallroom } from './ballroom.js';
 import { createMonitor } from './monitor.js';
-import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
+import { readSlot, keepDamaged, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
 import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
@@ -57,7 +57,10 @@ const audio = createAudio(camera, scene);
 const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
 const settings = loadSettings();
-let redraw = false; // the brightness has changed in the pause: draw the game behind it once more
+let redraw = false; // the brightness or the size of the screen has changed in the pause: draw the game behind it once more
+const resized = () => (redraw = true); // after the listeners of render.js, which clear the picture
+addEventListener('resize', resized);
+window.visualViewport?.addEventListener('resize', resized);
 const applySettings = (st) => {
   redraw = true;
   vhs.gamma.value = st.brightness;
@@ -149,6 +152,7 @@ function toHotel() {
   const s = scenes.save(), inside = office.on || street.on, walked = street.finished;
   if (s.done.includes('office_end')) setPrologueSeen();
   clearClock();
+  hud.message(''); // the timer that would have cleared it is gone
   safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
   if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
   log('street', 'koniec prologu: hotel');
@@ -270,7 +274,7 @@ function loadSlot(slot) {
   const d = readSlot(slot);
   clearClock(); // nothing planned before loading may still happen
   begin();
-  if (!(d && safeRestore(d))) { safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; a damaged one is not overwritten right away
+  if (!(d && safeRestore(d))) { if (d) keepDamaged(slot); safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; of a damaged one a copy stays
   showHint();
 }
 createMenu({

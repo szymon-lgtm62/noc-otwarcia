@@ -1,6 +1,28 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.14 „Sala balowa” gotowa i scalona** (tag `v0.14`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **v0.14.1 „Przejście całości”** (bez nowych scen). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.14.1 „Przejście całości” gotowa i scalona** (tag `v0.14.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **test całości na telefonie**, potem Akt III (`ROADMAP.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.14.1 „Przejście całości” (24.12.2026, tag `v0.14.1`)
+Bez nowych scen. Cała pierwsza połowa od biura do balonu przejrzana dla czterech składów. Minuta po minucie, z napięciem 1–5: `PRZEBIEG.md`.
+
+- **Tempo:** 23–24 minuty, gdy idzie się prosto do celu, 30–40 dla zwykłego gracza. Najgęściej jest w magazynie, zaraz potem jest cisza.
+- **Spójność:** osoba przy kamerach tłumaczy, czemu zostaje sama. „A my ci wmawialiśmy rury” mówi teraz ta osoba, która to naprawdę mówiła.
+- **Telefon:** gra nie staje już przy pierwszym spojrzeniu do sali (na spowolnionym komputerze 0,37 s → 0,04 s). Wczytywanie trwa tam o ok. 0,5 s dłużej.
+- **Jasność:** suwak jest w pauzie, w ustawieniach. Teraz wszystkie suwaki mieszczą się na telefonie, a za nimi od razu widać, jak zmienia się gra. W sali balowej oczy po kilku sekundach przyzwyczajają się do ciemności.
+- **Porządki:** usunięte stare rozmowy radiowe z v0.5 i licznik „obejrzane” przy kasetach.
+
+@@REVIEW@@
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Nowa kaseta. Zagraj całość bez panelu debug, od biura do napisu. Ile minut to trwało?
+2. Zapisz, gdzie się nudzisz i gdzie jest tego za dużo.
+3. W sali balowej otwórz pauzę → ustawienia i przesuń jasność. Która wartość pasuje do Twojego telefonu?
+4. Czy gra gdzieś przycina, zwłaszcza przy wejściu do sali?
+5. Zamknij kartę w połowie i wróć przez „Kontynuuj”.
+
+### Do decyzji Szymona
+- **Domyślna jasność:** ★ zostaje 1. Podaj swoją wartość z kroku 3, a zmienię.
+- **Najgęstsze miejsce w piwnicy (ślady, szafa, drapanie, papieros w 70 s):** ★ zostaje. Gdyby męczyło, wypada drapanie.
 
 ## v0.14 „Sala balowa” (24.12.2026, tag `v0.14`)
 Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14–16, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
