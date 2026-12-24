@@ -41,7 +41,7 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
 - flaga `paper`: *boss* → Ewa → Magda → Zbyszek: „Dalej myślisz, że to szef?” / *nobody* → „Mówiłeś, że to nikt z nas. Dalej tak myślisz?” – Nowak: „Nie wiem.”
 - flaga `heard`: *insist* → Tomek → Magda: „Od początku mówiłeś, że tam ktoś jest.” / *doubt* → „Rury. Sam mówiłeś, że rury.”
 - flaga `turn_back`: *promise* → „«Godzina i nas nie ma». Która jest?” / *honest* → „Bałeś się, że szef cię wywali. Gratuluję, pracę masz.” / *human* → „Mówiłeś, że też wolisz do domu. Trzeba było zawrócić.”
-- Ewa → Tomek → Zbyszek: „Dzwonimy na policję.” – Zbyszek → Magda → Tomek: „Czym? Komórkę w firmie ma tylko szef.” – {BAZA}: „Telefon na recepcji głuchy. Sprawdzałam/-łem.”
+- Ewa → Tomek → Zbyszek: „Dzwonimy na policję.” – Zbyszek → Magda → Tomek: „Czym? Komórkę ma tylko szef.” – {BAZA}: „Telefon na recepcji głuchy. Sprawdzałam/-łem.”
 - Magda → Tomek → Ewa: „To wybijamy okno. Pierwsze lepsze.” – Zbyszek → Ewa → Tomek: „Na parterze są kraty. Tylko to w holu ich nie miało.” (dlatego nikt nie próbuje innych okien [propozycja, pytanie z testu])
 - {PIĘTRO}: „Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa.”
 - **Wybór:** „Idziemy wszyscy.” → {BAZA}: „Nie. Ktoś musi widzieć, co macie za plecami.” / „Ty zostań przy monitorach.” → {BAZA}: „Zostanę. Tylko mówcie do mnie. Cały czas.”
@@ -51,7 +51,7 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
 **Korytarz jest czysty.** Droga ok. 50 s, w ciszy.
 1. **Pokój 101.** {PIWNICA} staje w progu i świeci do środka: „Zaczekajcie. To ich pokój.” Zadanie „Zajrzyj do pokoju 101”. W środku pościelone łóżka, plecaki, na hakach puste worki po kostiumach, między nimi **rysunki**: bal, rycerz z czerwonym balonem, księżniczka, dom, i kartka „MAMO WRACAM W NIEDZIELĘ” (2 stycznia 2000 to niedziela).
    - Ewa → Tomek → Magda → Zbyszek (kto jest z graczem) czyta: „«Mamo, wracam w niedzielę».” Trzy sekundy ciszy.
-   - Magda → Tomek → Zbyszek → Ewa: „Plecaki spakowane. Zostało tylko się przebrać.”
+   - Magda → Tomek → Zbyszek → Ewa: „Spakowani do domu.” / Ewa (jeśli jest z graczem) zamiast tego: „Mój ma taki sam plecak.” (żeby gracz pamiętał o jej synu przed windą)
 2. **Ktoś widzi dziecko.** Z korytarza, zza pleców gracza. Widzi je Magda, a bez niej Tomek (kto z nich jest z graczem) → flaga `seer`.
    - Magda: „Ktoś tam stoi. Na końcu korytarza.” / Tomek: „Tam jest dziecko. Na końcu korytarza. W przebraniu.”
    - Gracz wychodzi: korytarz pusty.
@@ -76,18 +76,18 @@ Pięć sekund ciszy po „Wracamy. Już.”, potem (albo gdy gracz sam mija pok�
 - Gracz nie ginie.
 
 ## 20. Hol (`hurry`, `rewind_1`, `rewind_seen`)
-Oddech na schodach, ok. 20 s bez słowa. Potem {BAZA}, radio: „Chodźcie szybko! Coś przerwało jedynkę.” Gracz przechodzi przez hol: pusty.
+Oddech na schodach, ok. 20 s bez słowa. Potem {BAZA}, radio: „Chodźcie szybko! Coś się stało z kamerą w holu.” Gracz przechodzi przez hol: pusty.
 - W bazie zadanie „Cofnij nagranie z kamery K1”. Na taśmie: hol, szum, w holu stoi lalka. Na żywo stoi tam nadal.
 - {BAZA}: „Szliście tamtędy minutę temu.” Długa cisza. {PIWNICA}: „Ona tam dalej jest.”
 - **Wybór:** „Idę sprawdzić.” (`checked_hall`) → {BAZA}: „Tylko jej nie dotykaj.” / „Nikt tam nie idzie.” → {BAZA}: „I tak musicie. Innej drogi nie ma.”
-- **Po co na piętro 2 [propozycja]:** {BAZA}: „W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203.” Zadanie „Znajdź klucze w apartamencie 203”.
+- **Po co na piętro 2 [propozycja]:** {BAZA}: „Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji.” Zadanie „Znajdź klucze w apartamencie 203”.
 - Droga prowadzi przez hol, ok. 5 m od lalki. Nikt nic nie mówi. W sali jest o jedną mniej (nikt tego nie mówi). Gdy ekipa jest na piętrze 2, lalka znika z holu.
 
 ## 21. Apartament 203 (`occult_signs`)
 Ok. 55 s drogi w ciszy. Sypialnia: na boazerii **wypalone** znaki, ten sam wzór, czarne. Szafka na klucze pusta.
 - Ewa → Magda → Zbyszek → Tomek (z graczem): „To nie farba. To jest wypalone.”
 - `fake_signs = true`: Ewa → Tomek → Magda: „Ten sam, co na dole. Ten, który namalowaliśmy.” – właściciel sprayu (Zbyszek → Magda): „Wymyśliłem/-łam go na poczekaniu.” / `false`: „Ten sam, co na korytarzu.”
-- **Pierwszy raz pada słowo:** Tomek: „Ksiądz pokazywał nam takie zdjęcia. Okultyści.” / bez Tomka Zbyszek (także przez radio): „Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści.”
+- **Pierwszy raz pada słowo:** Tomek: „Widziałem taki znak. Na religii, na zdjęciach. Okultyści.” / bez Tomka Zbyszek (także przez radio): „Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści.”
 - {PIĘTRO}: „Szafka na klucze. Pusta.”
 - **Wybór:** „Wychodzimy stąd.” / „Nagrajmy to.” (`filmed_signs`) → {PIWNICA}: „Do rana ma być bomba, tak?”
 
@@ -109,8 +109,9 @@ Na galerii piętra 2 winda stoi otwarta, w kabinie pali się światło.
 - Zadanie „Wróć do bazy”. **45 s spokoju.**
 
 ## 23. Ślady w górę (`stairs_prints`, `to_attic`)
-W bazie zostały dwie osoby. {BAZA}: „Windą się nie znika.” {PIĘTRO}: „A jednak.” {BAZA}: „Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę.” Zadanie „Sprawdź klatkę służbową”.
+W bazie zostały dwie osoby. {BAZA}: „To gdzie jest (imię)?” Nikt nie odpowiada, 12 s. {BAZA}: „Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.” {PIĘTRO}: „Może to (imię). Idziemy.” Zadanie „Sprawdź klatkę służbową”.
 - Na schodach mokre ślady małych bosych stóp, **w górę**, aż na strych.
+- {PIĘTRO} przy śladach: „To nie (imię). Małe. I boso.” … „Na strych.”
 - {PIĘTRO} zabiera po drodze K2 spod wrót: „Jak coś tu łazi, chcę to mieć na taśmie.”
 - Zadanie „Idź po śladach na strych”. Ślady kończą się przed drzwiami strychu. {PIĘTRO} ustawia K2 w środku, `k2_attic = true`. {BAZA}: „Mam strych. Tylko belki i kurz.”
 - Chwila ciszy. **(v0.15) Napis „Ciąg dalszy nastąpi…”.** Od v0.16 gra idzie dalej bez napisu.

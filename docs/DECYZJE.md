@@ -10,7 +10,7 @@ Szczegóły i dialogi: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że 
 - **Dziecko w korytarzu widzi Magda, bez niej Tomek**, a gracz nie widzi nikogo. *Dlaczego:* Magdzie nikt nie wierzy przez nałóg, Tomkowi przez wiarę.
 - **Płacze aniołek w pokoju 102, w rogu za drzwiami.** *Dlaczego:* żeby do niego podejść, trzeba stanąć tyłem do całego pokoju.
 - **Po „Pomóż jej” za plecami stoi pięć lalek**, zwróconych do gracza. Żadna nie zagradza drzwi, a z sali na ten czas znikają. *Cofnięcie:* lista `UPSTAIRS` w `src/content/dolls.js`.
-- **Po co na piętro 2:** spis kluczy w recepcji, „od krat i od łańcucha: apartament 203”. Szafka jest pusta.
+- **Po co na piętro 2:** spis kluczy w recepcji: klucze do krat są w apartamencie 203. Szafka jest pusta.
 - **Wypalone znaki są w sypialni 203** od końca pierwszej połowy. Wzór ten sam co wszędzie, czarny.
 - **Winda staje otwarta na piętrze 2**, gdy ekipa jest w apartamencie. Osoba z piwnicy wsiada sama i mówi zwyczajne zdanie z tego, co gracz o niej wie. Zdanie urywa się w połowie, bez krzyku.
 - **Rzeczy osobiste w windzie:** szalik Ewy, żeton „Rok bez alkoholu” Magdy, różaniec Tomka, pełna piersiówka Zbyszka. Są trochę większe niż naprawdę, żeby poznać je na telefonie.

@@ -955,8 +955,8 @@ export const SCENES = [
       { wait: 4 }, // beds that are made, rucksacks, empty bags of costumes, what they have drawn
       { say: ['ewa', 'zbyszek', 'tomek', 'magda'], along: true, line: 'sunday', radio: true, important: true },
       { wait: 3 },
-      { say: ['magda', 'tomek'], along: true, line: 'packed', radio: true, important: true },
-      { wait: 2.5 },
+      { say: ['ewa', 'magda', 'tomek', 'zbyszek'], along: true, again: true, line: 'packed', radio: true, important: true },
+      { wait: 8 }, // nothing else, for a while
     ],
   },
   {
@@ -990,6 +990,7 @@ export const SCENES = [
       { say: 'pietro', line: 'was_not', radio: true, important: true },
       { wait: 2.6 },
       { say: 'piwnica', line: 'welded', radio: true, important: true },
+      { wait: 3.5 },
       { set: { signs_due: true } }, // behind their backs, on the walls they have just walked past
       { if: { signs_corridor: undefined }, look: 'ladder', seconds: 1.5 },
       { until: { signs_corridor: true } },
@@ -1100,6 +1101,7 @@ export const SCENES = [
       { say: ['ewa', 'magda', 'zbyszek', 'tomek'], along: true, line: 'burnt', radio: true, important: true },
       { if: { fake_signs: true }, say: ['tomek', 'ewa', 'magda'], along: true, line: 'same', radio: true, important: true },
       { if: { fake_signs: true }, say: ['zbyszek', 'magda'], line: 'made_up', radio: true, important: true }, // whoever had the spray
+      { if: { fake_signs: true }, wait: 2.5 },
       { if: { fake_signs: false }, say: ['tomek', 'ewa', 'magda'], along: true, line: 'same_as', radio: true, important: true },
       { wait: 2 },
       { say: ['tomek', 'zbyszek'], again: true, line: 'occult', radio: true, important: true }, // the word is said for the first time
@@ -1180,11 +1182,11 @@ export const SCENES = [
       { done: 'to_base', quiet: true },
       { walk: 'pietro', to: 'base_two', pace: 1.3 },
       { wait: 14 }, // two of them are left. Nobody knows what to say
-      { say: 'baza', line: 'vanish', radio: true, important: true },
-      { say: 'pietro', line: 'but', radio: true, important: true },
-      { wait: 9 },
+      { say: 'baza', line: 'where', radio: true, important: true },
+      { wait: 12 }, // no answer
       { set: { prints_up_due: true } },
       { say: 'baza', line: 'caught', radio: true, important: true },
+      { say: 'pietro', line: 'maybe', radio: true, important: true },
       { task: 'stairs', at: 'stairs_up' },
       { walk: 'pietro', to: 'k2_place', pace: 1.6, wait: true },
       { set: { k2: 'dead' } }, // K2 comes along
@@ -1197,6 +1199,8 @@ export const SCENES = [
     steps: [
       { done: 'stairs', quiet: true },
       { wait: 1.6 },
+      { say: 'pietro', line: 'feet', radio: true, important: true },
+      { wait: 2.5 },
       { say: 'pietro', line: 'up', radio: true, important: true },
       { task: 'attic', at: 'attic_in' },
     ],

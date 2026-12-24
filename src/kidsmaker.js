@@ -94,8 +94,8 @@ function buildWindow(level) {
   const [c, g] = canvas(128, 112), r = mulberry32(9), night = g.createLinearGradient(0, 0, 0, 112);
   night.addColorStop(0, '#070a14'); night.addColorStop(0.7, '#101a2c'); night.addColorStop(1, '#1a2638'); g.fillStyle = night; g.fillRect(0, 0, 128, 112);
   g.fillStyle = '#0a0e16'; g.fillRect(0, 78, 46, 34); g.fillRect(92, 70, 36, 42); g.fillStyle = '#8a6a34'; g.fillRect(104, 82, 3, 4);
-  for (const x of [47, 78]) { g.fillStyle = '#2c3644'; g.fillRect(x, 0, 5, 112); g.fillStyle = '#7f8ea2'; g.fillRect(x, 0, 1, 112); }
-  for (let y = 6; y < 112; y += 15) { g.fillStyle = '#354152'; g.fillRect(48, y, 34, 4); g.fillStyle = '#b9c4d2'; g.fillRect(48, y - 2, 34, 2); } // snow on every rung
+  for (const x of [47, 78]) { g.fillStyle = '#5c6b80'; g.fillRect(x, 0, 6, 112); g.fillStyle = '#a9b8cc'; g.fillRect(x, 0, 2, 112); }
+  for (let y = 6; y < 112; y += 15) { g.fillStyle = '#5c6b80'; g.fillRect(48, y, 34, 5); g.fillStyle = '#dfe7f0'; g.fillRect(48, y - 3, 34, 3); } // snow on every rung
   for (let i = 0; i < 150; i++) { g.fillStyle = `rgba(200,212,230,${0.2 + r() * 0.5})`; const s = r() < 0.25 ? 2 : 1; g.fillRect((r() * 128) | 0, (r() * 112) | 0, s, s); }
   const parts = [], h = PANE.y[1] - PANE.y[0], w = PANE.x[1] - PANE.x[0];
   for (const i of [0, 1]) { const p = new THREE.PlaneGeometry(w, h), uv = p.attributes.uv, u0 = (1 - i) / 2 + PANE.x[0] / 2; for (let k = 0; k < uv.count; k++) uv.setX(k, u0 + uv.getX(k) * (w / 2)); parts.push(p.rotateY(PI / 2).translate(1.012, F1 + (PANE.y[0] + PANE.y[1]) / 2, 32.5 + i)); }
@@ -124,7 +124,13 @@ function buildLift(level) {
   const doors = LIFT.y.map((y) => [leaf(-1, y), leaf(1, y)]);
   // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody (somewhat larger than life: it has to be known at a glance on a phone)
   const at = { x: x + 0.45, z: z + 0.1 }, things = {
-    ewa: Array.from({ length: 11 }, (_, i) => box(0.17, 0.035, 0.1, F.sheet, { x: at.x + Math.sin(i * 0.9) * 0.16, y: 0.03 + (i % 3) * 0.022, z: at.z - 0.3 + i * 0.06, ry: 0.5 * Math.sin(i * 1.7), rz: 0.12 * Math.sin(i * 2.3) }, i % 4 ? '#c42420' : '#96130f')),
+    // one long band dropped in a loop, darker stripes and a fringe at both ends
+    ewa: (() => {
+      const N = 44, on = (k) => { const a = -0.7 + k * 5.6; return [at.x + Math.sin(a) * 0.17 + (k - 0.5) * 0.1, at.z - 0.27 + k * 0.5 + Math.cos(a) * 0.09]; };
+      return Array.from({ length: N }, (_, i) => { const [x0, z0] = on(i / N), [x1, z1] = on((i + 1) / N), turn = Math.atan2(x1 - x0, z1 - z0), end = i === 0 || i === N - 1, y = 0.022 + 0.02 * Math.sin((i / N) * PI) + 0.006 * Math.sin(i * 1.3);
+        return [box(0.115, 0.02, Math.hypot(x1 - x0, z1 - z0) + 0.012, F.sheet, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: turn }, [3, 6, N - 4, N - 7].includes(i) ? '#6e0d0a' : '#c42420'),
+          ...(end ? [-0.045, -0.022, 0, 0.022, 0.045].map((d) => { const s = i ? 1 : -1; return box(0.009, 0.01, 0.07, F.sheet, { x: (i ? x1 : x0) + Math.sin(turn) * s * 0.035 + Math.cos(turn) * d, y: 0.018, z: (i ? z1 : z0) + Math.cos(turn) * s * 0.035 - Math.sin(turn) * d, ry: turn }, '#a81c18'); }) : [])]; }).flat();
+    })(),
     magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
     tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
     zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
@@ -139,7 +145,7 @@ function buildLift(level) {
 // ---------- the cabinet for the keys in the bedroom of 203: open, and nothing on its hooks ----------
 function buildCabinet(level) {
   const F = level.cells, x = 51.03, z = 39.2, y = F2 + 1.5;
-  return new THREE.Mesh(level.bake.geometry(merge([box(0.03, 0.62, 0.8, F.darkWood, { x, y, z }), ...[-0.4, 0.4].map((d) => box(0.1, 0.66, 0.03, F.wood, { x: x + 0.05, y, z: z + d })), ...[-0.32, 0.32].map((d) => box(0.1, 0.03, 0.83, F.wood, { x: x + 0.05, y: y + d, z })), box(0.8, 0.64, 0.025, F.wood, { x: x + 0.45, y, z: z - 0.5, ry: 0.35 }, 0.9), ...[0.17, -0.09].flatMap((h) => [0, 1, 2, 3, 4, 5].map((i) => box(0.05, 0.014, 0.014, F.gold, { x: x + 0.04, y: y + h, z: z - 0.3 + i * 0.12 }))), ...[0.17, -0.09].flatMap((h) => [0, 1, 2, 3, 4, 5].map((i) => box(0.008, 0.035, 0.07, F.sheet, { x: x + 0.02, y: y + h + 0.06, z: z - 0.3 + i * 0.12 }, 0.9)))])), level.floorMat);
+  return new THREE.Mesh(level.bake.geometry(merge([box(0.03, 0.62, 0.8, F.darkWood, { x, y, z }), ...[-0.4, 0.4].map((d) => box(0.1, 0.66, 0.03, F.wood, { x: x + 0.05, y, z: z + d })), ...[-0.32, 0.32].map((d) => box(0.1, 0.03, 0.83, F.wood, { x: x + 0.05, y: y + d, z })), box(0.8, 0.64, 0.025, F.wood, { x: x + 0.45, y, z: z - 0.5, ry: 0.35 }, 0.9), ...[0.17, -0.09].flatMap((h) => [0, 1, 2, 3, 4, 5].map((i) => box(0.05, 0.014, 0.014, F.gold, { x: x + 0.04, y: y + h, z: z - 0.3 + i * 0.12 }))), ...[0.17, -0.09].flatMap((h) => [0, 1, 2, 3, 4, 5].map((i) => box(0.008, 0.035, 0.07, F.darkWood, { x: x + 0.02, y: y + h + 0.06, z: z - 0.3 + i * 0.12 }, 0.6)))])), level.floorMat);
 }
 
 // ---------- wet feet up the service stairs, one on every step, to the door of the attic ----------

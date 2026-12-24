@@ -438,9 +438,9 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `argument_police_ewa` | Ewa | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
 | `argument_police_tomek` | Tomek | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
 | `argument_police_zbyszek` | Zbyszek | Dzwonimy na policję. | rzeczowo, jakby to było oczywiste |
-| `argument_phone_zbyszek` | Zbyszek | Czym? Komórkę w firmie ma tylko szef. | sucho |
-| `argument_phone_magda` | Magda | Czym? Komórkę w firmie ma tylko szef. | sucho |
-| `argument_phone_tomek` | Tomek | Czym? Komórkę w firmie ma tylko szef. | sucho |
+| `argument_phone_zbyszek` | Zbyszek | Czym? Komórkę ma tylko szef. | sucho |
+| `argument_phone_magda` | Magda | Czym? Komórkę ma tylko szef. | sucho |
+| `argument_phone_tomek` | Tomek | Czym? Komórkę ma tylko szef. | sucho |
 | `argument_deaf` | Ewa | Telefon na recepcji głuchy. Sprawdzałam. | cicho, unika wzroku |
 | `argument_deaf_magda` | Magda | Telefon na recepcji głuchy. Sprawdzałam. | cicho, unika wzroku |
 | `argument_deaf_zbyszek` | Zbyszek | Telefon na recepcji głuchy. Sprawdzałem. | cicho, unika wzroku |
@@ -469,8 +469,10 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `kids_room_sunday_zbyszek` | Zbyszek | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
 | `kids_room_sunday_tomek` | Tomek | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
 | `kids_room_sunday_magda` | Magda | „Mamo, wracam w niedzielę”. | czyta powoli, na końcu głos siada |
-| `kids_room_packed_magda` | Magda | Plecaki spakowane. Zostało tylko się przebrać. | cicho, bez emocji |
-| `kids_room_packed_tomek` | Tomek | Plecaki spakowane. Zostało tylko się przebrać. | cicho, bez emocji |
+| `kids_room_packed_ewa` | Ewa | Mój ma taki sam plecak. | cicho, bez emocji |
+| `kids_room_packed_magda` | Magda | Spakowani do domu. | cicho, bez emocji |
+| `kids_room_packed_tomek` | Tomek | Spakowani do domu. | cicho, bez emocji |
+| `kids_room_packed_zbyszek` | Zbyszek | Spakowani do domu. | cicho, bez emocji |
 | `child_seen_there_magda` | Magda | Ktoś tam stoi. Na końcu korytarza. | szeptem, bez ruchu |
 | `child_seen_there_tomek` | Tomek | Tam jest dziecko. Na końcu korytarza. W przebraniu. | szeptem, bez ruchu |
 | `child_seen_calm_magda_ewa` | Ewa | Nikogo tam nie ma. Oddychaj. | zmęczenie, trochę wstydu |
@@ -528,9 +530,9 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `cry_leave_dont_turn_ewa` | Ewa | Nie odwracaj się. Idź. | szeptem, przez zęby |
 | `cry_leave_dont_turn_zbyszek` | Zbyszek | Nie odwracaj się. Idź. | szeptem, przez zęby |
 | `cry_leave_dont_turn_magda` | Magda | Nie odwracaj się. Idź. | szeptem, przez zęby |
-| `hurry_quick` | Ewa | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
-| `hurry_quick_magda` | Magda | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
-| `hurry_quick_zbyszek` | Zbyszek | Chodźcie szybko! Coś przerwało jedynkę. | przez krótkofalówkę, zadyszka |
+| `hurry_quick` | Ewa | Chodźcie szybko! Coś się stało z kamerą w holu. | przez krótkofalówkę, zadyszka |
+| `hurry_quick_magda` | Magda | Chodźcie szybko! Coś się stało z kamerą w holu. | przez krótkofalówkę, zadyszka |
+| `hurry_quick_zbyszek` | Zbyszek | Chodźcie szybko! Coś się stało z kamerą w holu. | przez krótkofalówkę, zadyszka |
 | `rewind_1_rewind` | Ewa | Hol. Cofnij nagranie i patrz. | bez wstępu |
 | `rewind_1_rewind_magda` | Magda | Hol. Cofnij nagranie i patrz. | bez wstępu |
 | `rewind_1_rewind_zbyszek` | Zbyszek | Hol. Cofnij nagranie i patrz. | bez wstępu |
@@ -549,9 +551,9 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `rewind_seen_must` | Ewa | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
 | `rewind_seen_must_magda` | Magda | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
 | `rewind_seen_must_zbyszek` | Zbyszek | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
-| `rewind_seen_keys` | Ewa | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
-| `rewind_seen_keys_magda` | Magda | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
-| `rewind_seen_keys_zbyszek` | Zbyszek | W recepcji jest spis kluczy. Od krat i od łańcucha: apartament 203. | łapie się planu |
+| `rewind_seen_keys` | Ewa | Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji. | łapie się planu |
+| `rewind_seen_keys_magda` | Magda | Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji. | łapie się planu |
+| `rewind_seen_keys_zbyszek` | Zbyszek | Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji. | łapie się planu |
 | `occult_signs_burnt_ewa` | Ewa | To nie farba. To jest wypalone. | dotyka ściany |
 | `occult_signs_burnt_magda` | Magda | To nie farba. To jest wypalone. | dotyka ściany |
 | `occult_signs_burnt_zbyszek` | Zbyszek | To nie farba. To jest wypalone. | dotyka ściany |
@@ -564,7 +566,7 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `occult_signs_same_as_tomek` | Tomek | Ten sam, co na korytarzu. | cicho |
 | `occult_signs_same_as_ewa` | Ewa | Ten sam, co na korytarzu. | cicho |
 | `occult_signs_same_as_magda` | Magda | Ten sam, co na korytarzu. | cicho |
-| `occult_signs_occult_tomek` | Tomek | Ksiądz pokazywał nam takie zdjęcia. Okultyści. | pierwszy raz w grze pada to słowo; bez nacisku |
+| `occult_signs_occult_tomek` | Tomek | Widziałem taki znak. Na religii, na zdjęciach. Okultyści. | pierwszy raz w grze pada to słowo; bez nacisku |
 | `occult_signs_occult_zbyszek` | Zbyszek | Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści. | pierwszy raz w grze pada to słowo; bez nacisku |
 | `occult_signs_empty` | Tomek | Szafka na klucze. Pusta. | zrezygnowanie |
 | `occult_signs_empty_magda` | Magda | Szafka na klucze. Pusta. | zrezygnowanie |
@@ -624,18 +626,21 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `lift_empty_who_zbyszek` | Zbyszek | Kto tam jest? Czemu nic nie mówicie? | przez krótkofalówkę, coraz szybciej |
 | `lift_empty_she` | Nowak | (imię zaginionej osoby)… Nie ma jej. | dwie części, między nimi oddech |
 | `lift_empty_he` | Nowak | (imię zaginionej osoby)… Nie ma go. | dwie części, między nimi oddech |
-| `stairs_prints_vanish` | Ewa | Windą się nie znika. | uparcie |
-| `stairs_prints_vanish_magda` | Magda | Windą się nie znika. | uparcie |
-| `stairs_prints_vanish_zbyszek` | Zbyszek | Windą się nie znika. | uparcie |
-| `stairs_prints_but` | Tomek | A jednak. | bez głosu |
-| `stairs_prints_but_magda` | Magda | A jednak. | bez głosu |
-| `stairs_prints_but_zbyszek` | Zbyszek | A jednak. | bez głosu |
-| `stairs_prints_caught` | Ewa | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
-| `stairs_prints_caught_magda` | Magda | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
-| `stairs_prints_caught_zbyszek` | Zbyszek | Trójka coś złapała. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_where` | Ewa | To gdzie jest (imię zaginionej osoby)? | uparcie; nikt nie odpowiada |
+| `stairs_prints_where_magda` | Magda | To gdzie jest (imię zaginionej osoby)? | uparcie; nikt nie odpowiada |
+| `stairs_prints_where_zbyszek` | Zbyszek | To gdzie jest (imię zaginionej osoby)? | uparcie; nikt nie odpowiada |
+| `stairs_prints_caught` | Ewa | Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_caught_magda` | Magda | Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_caught_zbyszek` | Zbyszek | Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę. | nagle, prostuje się |
+| `stairs_prints_maybe` | Tomek | Może to (imię zaginionej osoby). Idziemy. | z nadzieją, za szybko |
+| `stairs_prints_maybe_magda` | Magda | Może to (imię zaginionej osoby). Idziemy. | z nadzieją, za szybko |
+| `stairs_prints_maybe_zbyszek` | Zbyszek | Może to (imię zaginionej osoby). Idziemy. | z nadzieją, za szybko |
 | `stairs_prints_tape` | Tomek | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
 | `stairs_prints_tape_magda` | Magda | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
 | `stairs_prints_tape_zbyszek` | Zbyszek | Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. | twardo, już zdecydowane |
+| `to_attic_feet` | Tomek | To nie (imię zaginionej osoby). Małe. I boso. | wolno, z latarką przy schodach |
+| `to_attic_feet_magda` | Magda | To nie (imię zaginionej osoby). Małe. I boso. | wolno, z latarką przy schodach |
+| `to_attic_feet_zbyszek` | Zbyszek | To nie (imię zaginionej osoby). Małe. I boso. | wolno, z latarką przy schodach |
 | `to_attic_up` | Tomek | Na strych. | patrzy w górę |
 | `to_attic_up_magda` | Magda | Na strych. | patrzy w górę |
 | `to_attic_up_zbyszek` | Zbyszek | Na strych. | patrzy w górę |
