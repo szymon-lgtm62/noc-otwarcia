@@ -18,6 +18,12 @@ export function createAudio(camera, scene) {
   camera.add(listener);
   const ctx = listener.context;
   listener.setMasterVolume(T.audio.master);
+  { // the last thing before the loudspeaker: a slam, or two sounds at once, would go over 1 and crackle on a phone. Quieter sounds pass as they are
+    const lim = ctx.createDynamicsCompressor(), trim = ctx.createGain();
+    for (const [k, v] of Object.entries({ threshold: -4, knee: 0, ratio: 20, attack: 0.001, release: 0.12 })) lim[k].value = v;
+    trim.gain.value = 0.77; // the browser makes a compressor louder by itself (0.6 × 3.8 dB): taken back
+    listener.gain.disconnect(); listener.gain.connect(lim).connect(trim).connect(ctx.destination);
+  }
   const out = listener.getInput();
   const now = () => ctx.currentTime;
   const rnd = (a, b) => a + Math.random() * (b - a);

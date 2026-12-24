@@ -5,7 +5,7 @@
 - Biuro: „ZADZWOŃ DO TRZECH” na liście, drugi i trzeci numer wybiera się krócej. Meldunki kamer idą szybciej.
 - Trzy wybory z biura wracają po jednym zdaniu (Ewa, Magda, Zbyszek).
 - Jaśniej tam, gdzie na telefonie nic nie było widać: sala balowa, krąg lalek, strych, piwnica. Wyraźniejsze mokre ślady, szron na piecu wygląda jak szron.
-- Dźwięk: trzask drzwi w holu i w biurze już nie charczy, słychać pękającą żarówkę, cisza przed śmiechem dziewczynki naprawdę zapada.
+- Dźwięk: ogranicznik na wyjściu, więc żaden huk nie charczy w głośniku telefonu. Twarz na K4 i cios są cichsze od szafy (wcześniej nie były). Słychać pękającą żarówkę, cisza przed śmiechem dziewczynki naprawdę zapada.
 - Telefon: napisy nad przyciskiem, większe suwaki, pauza, gdy iPhone przerwie dźwięk.
 - Usunięty martwy kod: dzwonek recepcji i jego odliczanie.
 - Testy: głośność pierwszej połowy, wersja w grze zgodna z tym plikiem.

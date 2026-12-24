@@ -116,7 +116,7 @@ Zmierzone tak samo: gracz idzie prosto do celu. **Ok. 2 minuty**, dla zwykłego 
 
 # Cała gra od biura do ciosu (v0.17.1, 24.12.2026)
 
-Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. Zwykły gracz potrzebuje mniej więcej dwa razy tyle, bo się rozgląda.
+Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. Zwykły gracz potrzebuje więcej, bo się rozgląda; ile dokładnie, pokaże dopiero test na telefonie.
 
 | Część | Długość | Szczyty (napięcie 5) | Oddech zaraz potem |
 |---|---|---|---|
