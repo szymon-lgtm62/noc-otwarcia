@@ -2,7 +2,7 @@
 // (works without it too). Read and copied from the debug panel ("Dziennik", "Kopiuj raport").
 // Logged: start (browser, screen, why the page loaded), JS errors, lost/restored WebGL, reloads and why,
 // saves, "back" pauses, page hidden (with the longest frame so far), each new longest frame over 300 ms.
-export const VERSION = 'v0.14';
+export const VERSION = 'v0.14.1';
 const KEY = 'noc-otwarcia.log', MAX = 50;
 let entries = [];
 try { entries = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}

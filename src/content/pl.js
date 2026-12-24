@@ -182,7 +182,7 @@ export const PL = {
     },
     gates_rewind: { rewind: 'Cofnij nagranie. Sam zobacz.' },
     gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.', exit: 'Sala ma z tyłu wyjście ewakuacyjne.' },
-    ballroom_walk: { together: 'Idziemy razem. Nikt sam.', stay: 'Ja zostaję przy kamerach.' },
+    ballroom_walk: { together: 'Nie idziesz tam bez nas.', stay: 'Zostaję przy kamerach. Ktoś musi was widzieć.' },
     ballroom_alone: { wait: 'Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.' },
     ballroom_dolls: { what: 'Co tu się, kurwa, dzieje?', kids: 'To są te dzieci z gazety.', only: 'To lalki. To tylko lalki.' },
     fire_exit: { shoulder: 'Pchnij barkiem', kick: 'Kopnij', call: 'Zawołaj kogoś do pomocy', help: 'Pomóż mi.', welded: 'Zaspawane. Ktoś je zaspawał.' },
@@ -242,7 +242,6 @@ export const PL = {
     empty: 'pusta',
     ended: 'koniec pierwszej połowy',
     overwrite: (n) => `KASETA ${n}: NAGRAĆ OD NOWA? STUKNIJ JESZCZE RAZ`,
-    slotInfo: (clock, sights) => `${clock} · obejrzane ${sights}`,
   },
   // The monitor of the four cameras (monitor.js)
   monitor: {

@@ -33,6 +33,7 @@
     #menu .note { margin: 0 0 6px; }
     #menu .small { font-size: 13px; margin: 6px 0; color: #999; }
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
+    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 170px); top: 40%; } /* beside the slider: under it the page would not fit on a phone */
     #menu input { width: 260px; max-width: 70vw; height: 32px; accent-color: #888; }
     #menu .page[hidden] { display: none; }
     /* scene choices and ✋: the bottom right corner, under the right thumb (the left one walks), beside the guide arrow. The middle of the picture and
@@ -142,6 +143,8 @@
     #computer header span:not(:empty)::before { content: '/ '; }
     @media (min-height: 360px) and (min-width: 701px) { #computer h3 { font-size: 19px; } #computer ul { font-size: 17px; } #computer .many { font-size: 15px; } #computer .many li:nth-child(-n+2) { font-size: 17px; } }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
+    #pause.see { background: #0007; } /* settings: the game behind them shows how bright it is */
+    #pause .page { text-align: center; } #pause input { accent-color: #999; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden] { display: none; }

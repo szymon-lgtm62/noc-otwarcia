@@ -676,7 +676,7 @@ export const SCENES = [
       { if: { fake_signs: true }, say: ['ewa', 'magda'], line: 'you_sign' }, // …then you
       { if: { fake_signs: false }, say: ['ewa', 'magda'], line: 'you_plain' },
       { say: 'nowak', line: 'not_me' },
-      { if: { heard: 'insist' }, say: ['tomek', 'zbyszek'], line: 'insist' }, // somebody begins to believe you
+      { if: { heard: 'insist' }, say: ['tomek', 'magda'], line: 'insist' }, // whoever said it was the pipes begins to believe you
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },

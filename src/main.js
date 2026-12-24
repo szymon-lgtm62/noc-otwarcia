@@ -57,7 +57,9 @@ const audio = createAudio(camera, scene);
 const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
 const settings = loadSettings();
+let redraw = false; // the brightness has changed in the pause: draw the game behind it once more
 const applySettings = (st) => {
+  redraw = true;
   vhs.gamma.value = st.brightness;
   audio.setVolume(st.volume);
   document.documentElement.style.setProperty('--subs', ['14px', '17px', '21px'][st.subs] || '17px');
@@ -411,7 +413,7 @@ function update(dt, inp) {
     stepCount = steps;
     audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run, null, ballroom.slow ? T.ballroom.soft : 1);
   }
-  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (1 + T.cellar.eyes * Math.min(1, Math.max(0, -player.state.y / 3.5))) * (1 - T.cellar.dark * player.lowered); // the flashlight hangs down: your eyes have nothing left (cellar.js)
+  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (1 + T.cellar.eyes * Math.min(1, Math.max(0, -player.state.y / 3.5))) * (1 + T.ballroom.eyes * ballroom.eyesOpen) * (1 - T.cellar.dark * player.lowered); // the flashlight hangs down: your eyes have nothing left (cellar.js)
 }
 
 // Rewind = load the last save of this cassette
@@ -435,6 +437,13 @@ game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
 warm(scene);
+{ // the whole hotel really drawn once, also what is hidden now: geometry and textures reach the graphics chip here, not at the first look through the open gates (0.1–0.3 s on a phone)
+  const was = [], lit = (o) => !o || (o.visible && lit(o.parent));
+  scene.traverse((o) => was.push([o, o.visible, o.frustumCulled, !o.isLight || lit(o)])); // the same lights as in the game: another number of them would mean other shaders
+  for (const [o, , , on] of was) { o.visible = on; o.frustumCulled = false; }
+  render(scene, 0);
+  for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; }
+}
 monitor.warm();
 render(monitor.room, 0, monitor.view); // the monitor's pictures and its screen, really drawn once: otherwise the first look at it stops the game for 0.1–0.25 s
 renderer.setAnimationLoop((t) => {
@@ -443,10 +452,11 @@ renderer.setAnimationLoop((t) => {
   const inp = input.read();
   const playing = game.state === 'play' && !rotateQuery.matches;
   noteFrame(playing ? t : 0); // longest frame for the log
-  if (!playing) return; // menus / rotate screen: game paused
+  if (!playing && !(game.state === 'paused' && redraw)) return; // menus / rotate screen: game paused; a new picture only when the brightness changes
+  redraw = false;
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
-  if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
+  if (playing && !game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
   const place = office.on ? office : street.on ? street : null; // the prologue is drawn instead of the hotel
   if (!place) try { monitor.draw(t); } catch (e) { logError('monitor', e); }
   if (place) render(place.scene, t);

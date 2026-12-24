@@ -268,6 +268,8 @@ export const T = {
   },
   // The ballroom and the balloon (ballroom.js; docs/SCENY.md 14–16)
   ballroom: {
+    eyes: 1.5,            // inside your eyes get used to the dark: this much more light of the night…
+    adapt: 5,             // …after so many seconds
     hold: 14,             // at the door, before the squeak: at most this long without walking (s)
     slow: 0.72,           // how fast you walk among the dolls (1 = as anywhere), until the balloon
     soft: 0.5,            // …and how loud your steps are

@@ -7,13 +7,13 @@ import { SPOTS } from './content/scenes.js';
 // The dolls themselves: dolls.js; what may change and when nobody looks: haunt.js. Here: how you walk among them, the emergency exit, who stands where.
 // Flags: to_ballroom (two of them come along), dolls_seen (the torch has found the first ones), balloon_due (he shall let go as soon as nobody looks), balloon,
 //   balloon_seen (you have turned round), doll_turned (one of them looks at the way out now), half_over → first_half (all of it is over: the title, and the dolls go on by themselves)
-const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function createBallroom({ level, player, audio, eyes, hall, crew, dolls, haunt, monitor, flags, zoneOf }) {
   const C = T.ballroom, S = audio.ballhall, ROOM = 'Sala balowa', DOOR = { x: 31.5, y: 2.1, z: 1.15 };
   const who = (role) => crew.people.find((p) => p.role === role), her = dolls.list.find((d) => d.id === C.turns), G = SPOTS.G;
   let held = 0; // you stand at the door: seconds left (looking round is allowed)
-  let jobs = 0, tweens = [], inside = 0, lit = 0, back = -1, seen = 0, unseen = 0, leaving = false;
+  let jobs = 0, tweens = [], inside = 0, lit = 0, back = -1, seen = 0, unseen = 0, leaving = false, eyesOpen = 0; // eyesOpen: how far your eyes have got used to the dark in there (0–1)
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   // through the gap in the curtain (dress.js): from the side you see only cloth
@@ -49,6 +49,7 @@ export function createBallroom({ level, player, audio, eyes, hall, crew, dolls, 
   return {
     acts: ACTS, act(name) { ACTS[name]?.(); },
     get state() { return { slow: this.slow, holding: held > 0, lit, back, seen, leaving, her: her && [...her.look] }; }, // tests
+    get eyesOpen() { return eyesOpen; },
     get holding() { return held > 0; },
     // among them you do not run, and you walk without a sound, until you have seen the balloon
     get slow() { const p = player.state; return !!flags.to_ballroom && !flags.balloon_seen && (within() || (p.f === 1 && p.z < G.z + 1.6 && Math.abs(p.x - G.x) < 3)); },
@@ -57,6 +58,7 @@ export function createBallroom({ level, player, audio, eyes, hall, crew, dolls, 
     update(dt) {
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       const p = player.state;
+      eyesOpen += clamp((within() ? 1 : 0) - eyesOpen, -dt, dt / C.adapt);
       if (held > 0) held -= dt;
       if (flags.to_ballroom && !flags.dolls_seen && within()) { // first the dark; then the torch finds one of them
         inside += dt;

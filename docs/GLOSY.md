@@ -356,14 +356,14 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 
 | id | Kto | Tekst | Jak |
 |---|---|---|---|
-| `ballroom_walk_together` | Zbyszek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_ewa` | Ewa | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_magda` | Magda | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_tomek` | Tomek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_stay` | Ewa | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_magda` | Magda | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_tomek` | Tomek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_zbyszek` | Zbyszek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_walk_together` | Zbyszek | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_ewa` | Ewa | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_magda` | Magda | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_tomek` | Tomek | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_stay` | Ewa | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_magda` | Magda | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_tomek` | Tomek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_zbyszek` | Zbyszek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
 | `ballroom_alone_wait` | Tomek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
 | `ballroom_alone_wait_ewa` | Ewa | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
 | `ballroom_alone_wait_magda` | Magda | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
