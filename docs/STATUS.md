@@ -7,6 +7,8 @@ Na stronie działa v0.17. Szlif jest zaczęty, zapisany na gałęzi i nie przesz
 
 **Zrobione na gałęzi:** wczytywanie krótsze (na tym laptopie ok. 17 → 12 s, światło identyczne), krótsze wybieranie numeru przy drugim i trzecim telefonie, „ZADZWOŃ DO TRZECH” na liście, szybsze meldunki kamer, trzy wybory z biura wracają (Ewa: „Weź go ze sobą”, Magda: „Dasz radę?”, Zbyszek: „Jesteś trzeźwy?”), napisy nad przyciskiem, większe suwaki, cisza przy płaczu i w kotłowni działa, pauza przy połączeniu na iPhonie, usunięty martwy kod (dzwonek recepcji).
 
+**Kandydaci do poprawy obrazu (z przeglądu zrzutów):** składzik i ślady w piwnicy (34, 35, 40), piec w kotłowni (74, 75), sala balowa: próg, dzieci, scena (80, 81, 83, 85), krąg lalek w pokoju dzieci (106), ślady na schodach (115), strych (116). Najpierw zrzuty „przed” w `screenshots/v171-przed`, potem poprawki, potem „po”.
+
 **Zostało:** pełny `npm run check` (częściami), `npm run soak`, `npm run build`; zrzuty każdej sceny i poprawa 10 najsłabszych (przed i po); `PRZEBIEG.md` dla 4 składów z napięciem; głośności; dokumenty; scalenie, tag `v0.17.1`, wdrożenie.
 
 ## v0.17 „Szafa i bunkier” (24.12.2026, tag `v0.17`)
