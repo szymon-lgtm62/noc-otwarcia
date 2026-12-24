@@ -17,6 +17,10 @@ const PI = Math.PI;
 const ring = (k) => { const a = PI / 2 + ((k + 1) * PI) / 3; return [36.5 + 1.15 * Math.cos(a), 13 + 1.15 * Math.sin(a), Math.atan2(Math.cos(a), Math.sin(a))]; };
 const HELD = [[0.41, 0.5, -0.21], [-0.41, 0.5, -0.21]]; // towards the hands of the neighbours: they do not quite meet
 
+// Scene 19, room 102 (floor 1): who, x, z, yaw. First the one that cries in the corner, her face to the wall; then those who stand behind you when the light
+// comes back, in the aisle between the beds. Nobody stands in front of the door (11, 31)
+export const UPSTAIRS = [['angel', 13.42, 30.3, -PI / 2 - 0.35], ['witch', 11.75, 28.35, -2.55], ['cowboy', 10.45, 28.0, -2.2], ['fairy', 11.2, 26.7, -2.75], ['gnome', 10.35, 25.6, -2.6], ['ladybird', 11.8, 24.9, -2.95]];
+
 export const DOLLS = [
   // the boy with the balloon: the player walks right past him
   { id: 'knight', tile: '31,5', at: [31.5, 5.3, PI], size: 1.02, hip: [0.035, 0.49, 0], lean: [-0.03, -0.015], turn: 0.12,

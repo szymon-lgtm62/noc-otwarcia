@@ -38,7 +38,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     const { mesh } = p.fig;
     mesh.visible = p.visible;
     pos.set(0, 0, 0);
-    const torch = p.visible && !p.reach && !p.push && !(p.waving > 0 && p.both);
+    const torch = p.visible && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
       mesh.position.set(p.x, p.y, p.z); mesh.rotation.y = p.yaw;
       p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, t: time + p.i });
@@ -99,8 +99,11 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     }
   }
 
+  const gone = (role) => !!flags()['gone_' + role]; // vanished: they stand nowhere any more (cast.js: present)
+  let dark = false; // all torches out (kids.js)
   const api = {
     people, // hall.js moves them about
+    set dark(on) { dark = on; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
     // is this person right here, so that they simply say it, without the walkie-talkie?
@@ -110,6 +113,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, who: who[role], x, y, z, f, visible, follow, moving: path.length > 0 })); },
     // walk to a spot (or a place { x, z, f }); from = appear there first (out of the player's sight); done() on arrival
     walk(role, to, from, done = null, pace = 0) { // pace = m/s (0 = T.crew.walk)
+      if (gone(role)) return done?.(); // vanished: a scene does not wait for them
       const p = by[role], goal = typeof to === 'string' ? SPOTS[to] : to, start = typeof from === 'string' ? SPOTS[from] : from;
       if (start) put(p, level.near(start));
       p.follow = false; p.goal = { x: goal.x, z: goal.z, f: goal.f ?? GROUND }; p.done = done; p.pace = pace; p.face = p.aimAt = null;
@@ -118,10 +122,10 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
       p.visible = true;
       draw(p);
     },
-    follow(role) { const p = by[role]; if (!p.visible) put(p, level.near(SPOTS.base_two)); p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
+    follow(role) { if (gone(role)) return; const p = by[role]; if (!p.visible) put(p, level.near(SPOTS.base_two)); p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
     // stand facing a spot and wave
-    wave(role, at, seconds = 20, both = false) { const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },
+    wave(role, at, seconds = 20, both = false) { if (gone(role)) return; const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },
     // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
     pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: q === p ? p.waving : 0, gait: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
     drawn: () => [...people.flatMap((p) => [p.fig.id, p.fig.mesh.visible, ...(p.visible ? [...p.fig.mesh.matrixWorld.elements, ...Object.values(p.fig.bones).flatMap((b) => b.quaternion.toArray())] : [])]), ...beams.instanceMatrix.array, beams.visible, material.emissive.r], // tests: what is really drawn
@@ -143,6 +147,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
       const said = talk();
       told = said && saying?.text === said.text ? told + dt : 0; saying = said;
       for (const p of people) {
+        if (p.visible && gone(p.role)) api.hide(p.role);
         if (!p.visible) continue;
         if (p.waving > 0) p.waving -= dt;
         p.gait += ((p.path.length ? (p.fast ? C.run : p.pace || C.walk) / 1.25 : 0) - p.gait) * Math.min(1, dt * 7);

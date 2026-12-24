@@ -35,14 +35,15 @@ function along(k) {
 const DRY = 0.05, wet = new Set();
 export const shine = (k = DRY) => wet.forEach((m) => { m.emissiveIntensity = k; });
 
-export function makeSign({ size = 1.7, old = false, seed = 5 } = {}) {
+// burnt = not painted but burnt into the wood: black, dry, singed all round (apartment 203)
+export function makeSign({ size = 1.7, old = false, burnt = false, seed = 5 } = {}) {
   const canvas = Object.assign(document.createElement('canvas'), { width: PX, height: PX }), g = canvas.getContext('2d');
   const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearMipmapLinearFilter; // from far away (K1) the lines must not break up
-  const material = withBaked(new THREE.MeshLambertMaterial({ map, emissive: old ? 0 : '#ffffff', emissiveIntensity: DRY, emissiveMap: map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const material = withBaked(new THREE.MeshLambertMaterial({ map, emissive: old || burnt ? 0 : '#ffffff', emissiveIntensity: DRY, emissiveMap: map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), material), at = new THREE.Matrix4();
   mesh.renderOrder = 1; mesh.visible = false;
   wet.add(material);
-  const STEPS = 900, FRESH = ['#8e0a0e', '#7d080c', '#9c0f11'], FADED = ['#5a2a22', '#4a241e', '#653229'], colours = old ? FADED : FRESH;
+  const STEPS = 900, FRESH = ['#8e0a0e', '#7d080c', '#9c0f11'], FADED = ['#5a2a22', '#4a241e', '#653229'], BURNT = ['#080504', '#0d0806', '#120a06'], colours = burnt ? BURNT : old ? FADED : FRESH;
   let r = mulberry32(seed), done = 0;
   const spot = (x, y, a, s = 1) => { g.globalAlpha = a; g.fillRect(Math.round(x), Math.round(y), s, s); };
   const xy = (k) => { const [x, y] = along(k), w = Math.sin(k * 61) * 0.018 + Math.sin(k * 23) * 0.02; return [PX * (0.44 + (x + w) * R), PX * (0.5 + (y - w) * R)]; }; // an unsteady hand
@@ -52,10 +53,10 @@ export function makeSign({ size = 1.7, old = false, seed = 5 } = {}) {
     if (!old || r() < 0.8) { spot(x - 1, y - 1, old ? 0.4 : 0.92, slow > 1 ? 4 : 3); } // the core of the line: solid
     for (let n = 0; n < 5; n++) { const a = r() * 6.283, d = 2 + r() * 1.6; spot(x + Math.cos(a) * d, y + Math.sin(a) * d, (old ? 0.25 : 0.55) * slow); } // its soft edge
     if (!old) { g.fillStyle = '#160103'; g.globalCompositeOperation = 'destination-over'; for (let n = 0; n < 6; n++) { const a = r() * 6.283, d = 2 + r() * 3.2; spot(x + Math.cos(a) * d, y + Math.sin(a) * d, 0.5, 1); } g.globalCompositeOperation = 'source-over'; } // wet paper round it, darker: without it red is lost on red
-    g.fillStyle = old ? colours[0] : '#4a0307';
-    for (let n = 0; n < 7; n++) { const a = r() * 6.283, d = 3.5 + r() * r() * 9; spot(x + Math.cos(a) * d, y + Math.sin(a) * d, (old ? 0.05 : 0.2) * (1 - d / 14)); } // the mist around it
+    g.fillStyle = burnt ? '#1a0d06' : old ? colours[0] : '#4a0307';
+    for (let n = 0; n < 7; n++) { const a = r() * 6.283, d = 3.5 + r() * r() * 9; spot(x + Math.cos(a) * d, y + Math.sin(a) * d, (burnt ? 0.3 : old ? 0.05 : 0.2) * (1 - d / 14)); } // the mist around it
     g.fillStyle = colours[1];
-    if (r() < 0.032 * slow) { let l = 5 + r() * r() * 26, dx = x + r() * 2 - 1; for (let k = 0; k < l; k++) spot(dx, y + k, (old ? 0.4 : 0.9) * (1 - (k / l) * 0.45), k < l * 0.3 ? 2 : 1); if (!old) spot(dx - (r() < 0.5 ? 1 : 0), y + l - 1, 0.9, 2); } // too much: it runs
+    if (r() < 0.032 * slow && !burnt) { let l = 5 + r() * r() * 26, dx = x + r() * 2 - 1; for (let k = 0; k < l; k++) spot(dx, y + k, (old ? 0.4 : 0.9) * (1 - (k / l) * 0.45), k < l * 0.3 ? 2 : 1); if (!old) spot(dx - (r() < 0.5 ? 1 : 0), y + l - 1, 0.9, 2); } // too much: it runs
   }
   const api = {
     mesh, get done() { return done; },

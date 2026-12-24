@@ -7,9 +7,9 @@ import { night } from './clock.js';
 // A global cooldown keeps 60–90 s of calm between strong scares (STRACH.md rule 10).
 export function createEvents({ level, player, audio, ui, radio }) {
   const S = T.scares, door = level.doors.front, gates = level.doors.gates;
-  const flags = { turns: 0, bell: false, cooldown: 0, time: 0, ended: false, idle: 0, lastSave: 0, scareAt: -999 };
+  const flags = { turns: 0, bell: false, cooldown: 0, time: 0, idle: 0, lastSave: 0, scareAt: -999 };
   let outside = null;
-  const hushed = () => ui.flag('cams_done') && !ui.flag('first_half'); // the cameras are up: from the first fright to the balloon no bell, no small talk
+  const hushed = () => ui.flag('cams_done') && (!ui.flag('first_half') || ui.flag('second')); // the cameras are up: from the first fright on no bell, no small talk
 
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();

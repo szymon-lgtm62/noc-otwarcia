@@ -21,12 +21,14 @@ import { createOffice } from './office.js';
 import { createStreet } from './street.js';
 import { ROAD, at as onRoad } from './streetmaker.js';
 import { PEOPLE } from './content/people.js';
+import { cast } from './cast.js';
 import { SCENES } from './content/scenes.js';
 import { createCrew } from './crew.js';
 import { createHall } from './hall.js';
 import { createCellar } from './cellar.js';
 import { createFear } from './fear.js';
 import { createBallroom } from './ballroom.js';
+import { createKids } from './kids.js';
 import { createMonitor } from './monitor.js';
 import { readSlot, keepDamaged, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
@@ -74,7 +76,7 @@ const hud = createHud({
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
 const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding, beside: (id, call) => !office.on && !street.on && crew.beside(id, call), far: (id) => !office.on && !street.on && crew.far(id), onReply: (set) => Object.assign(scenes.flags, set) });
-let sights = null, cellar = null, fear = null, ballroom = null;
+let sights = null, cellar = null, fear = null, ballroom = null, kids = null;
 const events = createEvents({
   level, player, audio, radio,
   ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k) => scenes.flags[k], atWork: () => !!scenes.flags.entrance, checkpoint: () => autosave() },
@@ -90,7 +92,7 @@ const office = createOffice({ camera, renderer, audio, warm }); // the prologue:
 Object.assign(office.labels, PL.office.touch);
 const freeHands = () => { input.reset(); try { document.exitPointerLock?.(); } catch {} }; // in front of a screen: the mouse is free for the buttons
 const computer = createComputer({ office, audio, flags: () => scenes.flags, onSit: freeHands });
-const scenes = createScenes({ hud, audio, radio, player, objectives, crew, hall: { get still() { return hall.still; }, stage: hall.stage, act: (name) => [hall, cellar, fear, ballroom].find((m) => m.acts[name])?.act(name) }, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
+const scenes = createScenes({ hud, audio, radio, player, objectives, crew, hall: { get still() { return hall.still; }, stage: hall.stage, act: (name) => [hall, cellar, fear, ballroom, kids].find((m) => m.acts[name])?.act(name) }, zoneOf: events.zoneOf, desk: () => monitor, sees: (at) => eyes.byPlayer([at]), office, street, computer, checkpoint: () => autosave() });
 const monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, offTape: (on) => cellar?.offTape(on) });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 
@@ -99,7 +101,8 @@ const haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, fl
 cellar = createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf }); // the first fright (cellar.js)
 fear = createFear({ offer: () => scenes.offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
 ballroom = createBallroom({ level, player, audio, eyes, hall, crew, dolls, haunt, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …until the balloon (ballroom.js)
-const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, hall, cellar, fear, ballroom, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, toHall, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+kids = createKids({ level, player, audio, eyes, hall, crew, dolls, monitor, flags: scenes.flags }); // the second half: the rooms of the children, the lift (kids.js)
+const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dolls, eyes, haunt, radio, sights, objectives, crew, hall, cellar, fear, ballroom, kids, monitor, hud, scenes, office, street, curtain, computer, toOffice, toStreet, toHotel, toHall, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
@@ -127,7 +130,7 @@ function restore(d) {
   hall.load(d.hall);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
-  cellar.load(); fear.load(); ballroom.load(); // all of it is in the flags
+  cellar.load(); fear.load(); ballroom.load(); kids.load(); // all of it is in the flags
   office.load(d.office); // last: it takes the camera over. Not on the cassette (all from before v0.11) = in the hotel
   street.load(d.street);
   curtain.set(0);
@@ -159,9 +162,10 @@ function toHotel() {
   autosave();
   showHint();
 }
-// Debug and tests: into Act I at one of its moments (docs/AKT-1.md ch. 1–7), with what has been decided by then. team = three people, cellar = who goes down
-function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A' } = {}) {
-  const flags = { ...skipped.scenes.flags }, n = ['entrance', 'bag', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave'].indexOf(id), done = [], all = team || ['ewa', 'magda', 'tomek'];
+// Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down
+const MOMENTS = ['entrance', 'bag', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave', 'argument', 'kids', 'ladder', 'signs', 'cry', 'back', 'k1', 'burnt', 'lift', 'empty', 'prints', 'attic'];
+function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A', paper = 'boss', turn_back = 'promise', believed_2 = false, cry = 'help' } = {}) {
+  const flags = { ...skipped.scenes.flags }, n = MOMENTS.indexOf(id), after = (k) => n > MOMENTS.indexOf(k), done = [], all = team || ['ewa', 'magda', 'tomek'];
   for (const p in PEOPLE) flags[`with_${p}`] = all.includes(p) || undefined;
   Object.assign(flags, { entry, hurt: entry === 'A' ? ['magda', 'ewa', 'tomek'].find((p) => all.includes(p)) : undefined });
   if (n > 0) { Object.assign(flags, { front: false, door_try, door_done: true }); done.push('arrive', 'enter_hall', door_try ? 'door_try' : 'door_leave', 'window_plan', 'hall_talk'); }
@@ -176,7 +180,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 5) flags.boiler = false;
   if (n > 9) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
   if (n > 10) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true }); done.push('paper_seen', 'newspaper'); }
-  if (n > 11) { flags.paper = 'boss'; done.push('paper_call', 'whose_joke'); }
+  if (n > 11) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
   if (n > 12) { flags.out = 'none'; done.push('window_out', 'boarded_window'); }
   if (n > 13) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
   if (n > 14) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
@@ -184,16 +188,33 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 16) { flags.dolls_seen = true; done.push('balcony_open', 'ballroom_dolls'); }
   if (n > 17) { flags.exit_try = 'shoulder'; done.push('fire_exit'); }
   if (n > 18) { Object.assign(flags, { balloon: true, balloon_seen: true, head_due: true }); done.push('balloon'); }
-  const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, { x: 31.5, z: 35, yaw: 0 }, { x: 37, z: 31.5, yaw: -2.4 }, ...[0, 1].map(() => ({ x: 45, z: 38.9, yaw: Math.PI, pitch: -0.3 })), { x: 15.5, z: 26.4, yaw: Math.PI }, { x: 7.2, z: 28, yaw: 0, f: 0 }, { x: 9.5, z: 31.6, yaw: -1.9, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 36.5, z: 32.6, yaw: -2.2 }, { x: 31.9, z: 22, yaw: 0 }, { x: 31.9, z: 22.4, yaw: 0 }, { x: 26, z: 33.4, yaw: Math.PI - 0.25 }, { x: 11.6, z: 32.8, yaw: 1, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 31.5, z: 24.5, yaw: 0 }, { x: 34.5, z: 5, yaw: 1 }, { x: 31.5, z: 2, yaw: 0 }, { x: 31.5, z: 2, yaw: Math.PI }][n];
+  if (after('leave')) { delete flags.head_due; Object.assign(flags, { doll_turned: true, first_half: true, second: true, turn_back }); done.push('doll_turned', 'half_end', 'regroup'); }
+  if (after('argument')) { flags.base_stays = 'refused'; done.push('argument'); }
+  if (after('kids')) { Object.assign(flags, { seer: ['magda', 'tomek'].find((p) => all.includes(p) && p !== cast(flags).baza), looked_down: true, believed_2 }); done.push('kids_corridor', 'kids_room', 'child_seen'); }
+  if (after('ladder')) { Object.assign(flags, { signs_due: true, signs_corridor: true }); done.push('ladder'); }
+  if (after('signs')) { Object.assign(flags, { signs_known: true }); done.push('signs_seen'); }
+  if (after('cry')) { Object.assign(flags, { crying: true, cry, girl_gone: true, room_dolls: cry === 'help' || undefined, signs_behind: true, signs_landing: true }); done.push('crying', cry === 'help' ? 'cry_help' : 'cry_leave'); }
+  if (after('back')) { flags.cry_done = true; done.push('hurry'); }
+  if (after('k1')) { Object.assign(flags, { gates_look: 'doll', hall_doll: true, seen_hall_doll: true, hall_known: true, checked_hall: false }); done.push('rewind_1', 'rewind_seen'); }
+  if (after('burnt')) { Object.assign(flags, { lift: 'up', filmed_signs: false }); done.push('occult_signs'); }
+  if (after('lift')) { Object.assign(flags, { lift: 'down', lost: cast(flags).piwnica, let_go: true, gone_piwnica: true, gates_look: 'shut' }); done.push('lift_plan', 'lift_ride'); }
+  if (after('empty')) { Object.assign(flags, { lift: 'open', lift_taken: true }); done.push('lift_empty'); }
+  if (after('prints')) { Object.assign(flags, { prints_up: true, prints_up_seen: true, k2: 'dead' }); done.push('stairs_prints', 'to_attic'); }
+  const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, { x: 31.5, z: 35, yaw: 0 }, { x: 37, z: 31.5, yaw: -2.4 }, ...[0, 1].map(() => ({ x: 45, z: 38.9, yaw: Math.PI, pitch: -0.3 })), { x: 15.5, z: 26.4, yaw: Math.PI }, { x: 7.2, z: 28, yaw: 0, f: 0 }, { x: 9.5, z: 31.6, yaw: -1.9, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 36.5, z: 32.6, yaw: -2.2 }, { x: 31.9, z: 22, yaw: 0 }, { x: 31.9, z: 22.4, yaw: 0 }, { x: 26, z: 33.4, yaw: Math.PI - 0.25 }, { x: 11.6, z: 32.8, yaw: 1, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 31.5, z: 24.5, yaw: 0 }, { x: 34.5, z: 5, yaw: 1 }, { x: 31.5, z: 2, yaw: 0 }, { x: 31.5, z: 2, yaw: Math.PI },
+    { x: 40, z: 34.6, yaw: -2.4 }, { x: 12, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 5.6, z: 32.8, yaw: Math.PI / 2, f: 2 }, { x: 2.2, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 7.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 18.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 39.4, z: 34, yaw: -2.4 }, { x: 46, z: 37.2, yaw: -Math.PI / 2, f: 3 }, { x: 39.4, z: 30, yaw: 0, f: 3 }, { x: 36.5, z: 30.6, yaw: 0 }, { x: 39.4, z: 34.4, yaw: -2.4 }, { x: 18, z: 33, yaw: Math.PI / 2, f: 4 }][n];
   clearClock();
   safeRestore({ ...hotel, player: at ? { ...hotel.player, ...at } : hotel.player, hall: { 1: { form: 'desk', eyes: 'bag' }, 2: { form: 'split', eyes: 'around' }, 12: { form: 'paper', eyes: 'paper' }, 13: { form: 'boards', eyes: 'window' } }[n] || null, sights: n > 3 ? { base: night.time } : hotel.sights, scenes: { flags, done, current: { snow: 'k4_snow', joke: 'paper_call', balloon: 'balloon' }[id] || null } });
   if (n === 1) objectives.set('bag', 'bag');
-  const task = { k3: ['watch', 'monitor'], cable: ['cable', 'cable'], wardrobe: ['prints', 'wardrobe'], smoke: ['go_up', 'base'], song: ['go_up', 'base'], paper: ['back_base', 'base'], boiler: ['fire', 'boiler_door'], gates: ['back_crew', 'base'], ballroom: ['ballroom', 'G'], exit: ['exit', 'exit'], leave: ['leave', 'outside'] }[id];
+  const task = { k3: ['watch', 'monitor'], cable: ['cable', 'cable'], wardrobe: ['prints', 'wardrobe'], smoke: ['go_up', 'base'], song: ['go_up', 'base'], paper: ['back_base', 'base'], boiler: ['fire', 'boiler_door'], gates: ['back_crew', 'base'], ballroom: ['ballroom', 'G'], exit: ['exit', 'exit'], leave: ['leave', 'outside'], argument: ['regroup', 'base'], kids: ['ladder', 'ladder'], ladder: ['ladder', 'ladder'], signs: ['way_back', 'base'], back: ['way_back', 'base'], k1: ['way_back', 'base'], burnt: ['keys', 'bedroom'], lift: ['down', 'lift_up'], empty: ['lift_down', 'lift_hall'], prints: ['to_base', 'base'], attic: ['attic', 'attic_in'] }[id];
   if (task) objectives.set(...task);
-  if (n > 2 && n !== 12 && n !== 13) for (const [role, spot] of n > 13 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 16 ? { x: 33.4, z: 2.4 } : n > 14 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 3 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 4 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
+  if (after('leave')) { // the one in the base, and those who come along
+    crew.walk('baza', 'base_in', 'base_in');
+    for (const [role, k] of [['pietro', 1], ['piwnica', 2]]) { const by = level.near({ x: at.x + Math.sin(at.yaw) * k * 1.1, z: at.z + Math.cos(at.yaw) * k * 1.1, f: at.f ?? 1 }); crew.walk(role, by, by); crew.follow(role); }
+  } else if (n > 2 && n !== 12 && n !== 13) for (const [role, spot] of n > 13 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 16 ? { x: 33.4, z: 2.4 } : n > 14 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 3 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 4 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
   if (n > 13) crew.follow('pietro');
-  if (n > 15) { if (n > 16) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
-  if (n > 18) { dolls.freeBalloon(true); ballroom.act('leave'); }
+  if (n > 15 && !after('leave')) { if (n > 16) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
+  if (n > 18) dolls.freeBalloon(true);
+  if (id === 'leave') ballroom.act('leave');
   autosave();
   showHint();
 }
@@ -206,7 +227,7 @@ function autosave() {
   try {
     const d = snapshot(), clock = office.on ? office.clock : street.on ? street.clock : d.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
-    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count, ended: !!events.flags.ended });
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count });
     log('save', `kaseta ${game.slot}`);
     return true;
   } catch (e) { logError('save', e); return false; }
@@ -335,9 +356,8 @@ function resume() { // runs inside the tap on "Wznów": a phone that left fullsc
 }
 // a deliberate exit: no "Kontynuuj" (state 'menu' first: the reload's own hide/pagehide must not save and bring it back)
 function quit() { autosave(); game.state = 'menu'; setPlaying(null); log('reload', 'menu główne'); location.reload(); }
-// The end of the first half: the cassette loads as finished. Then the menu, or on through the hotel
+// The end of the last part that is ready (PART in content/scenes.js): the cassette loads as finished. Then the menu, or on through the hotel
 function ending() {
-  events.flags.ended = true;
   autosave();
   setPlaying(null);
   input.reset();
@@ -392,16 +412,17 @@ function update(dt, inp) {
   cellar.update(dt);
   fear.update(dt);
   ballroom.update(dt);
+  kids.update(dt);
   player.update(dt, inp);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
   level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(door.id === 'wardrobe' && door.want !== true) && audio.doorCreak(door), haunt.gatesWatched);
-  const kids = level.doors.room101, at = player.state;
-  if (kids?.open && kids.want !== true && at.f === kids.f && Math.hypot(at.x - kids.x, at.z - kids.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
+  const ajar = level.doors.room101, at = player.state;
+  if (ajar?.open && ajar.want !== true && at.f === ajar.f && Math.hypot(at.x - ajar.x, at.z - ajar.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();
   dolls.sway(dt);
   haunt.update(dt);
   events.update(dt);
-  if (scenes.flags.half_over && !scenes.busy) { delete scenes.flags.half_over; scenes.flags.first_half = true; return ending(); }
+  if (scenes.flags.title && !scenes.busy) { scenes.flags.title_shown = scenes.flags.title; delete scenes.flags.title; return ending(); }
   radio.update(dt);
   scenes.update(dt);
   sights.update(dt);

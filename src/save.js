@@ -2,6 +2,8 @@
 // (private mode, blocked storage): the game then keeps the last save in memory only.
 // When the shape of a save changes: bump VERSION and add a step to migrate(), so older cassettes still load.
 // Anything unreadable (broken JSON, a newer version) shows as an empty cassette instead of breaking the game.
+import { PART } from './content/scenes.js';
+
 const SLOT = (n) => `noc-otwarcia.tape.${n}`, SETTINGS = 'noc-otwarcia.settings', VERSION = 9;
 const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
@@ -78,7 +80,7 @@ function upgrade(s) {
   }
   return s.version === VERSION ? s : null;
 }
-export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: !!s.info.ended && !!s.data?.scenes?.flags?.first_half } : null; }; // a night that was over before v0.14 goes on in the ballroom
+export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: s.data?.scenes?.flags?.title_shown === PART } : null; }; // a night that was over in an older version goes on: there is more of it now
 export const keepDamaged = (n) => { try { localStorage.setItem(`${SLOT(n)}.damaged`, JSON.stringify(read(SLOT(n)))); } catch {} }; // the first autosave writes over a cassette that would not load
 export const readSlot = (n) => migrate(read(SLOT(n)))?.data || null;
 export const writeSlot = (n, data, info) => write(SLOT(n), { version: VERSION, savedAt: Date.now(), info, data });

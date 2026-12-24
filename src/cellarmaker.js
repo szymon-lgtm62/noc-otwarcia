@@ -19,7 +19,7 @@ export const PRINTS = (() => {
 // One bare foot, a right one: the outline of the sole [across, along], toes towards -z, and the toes [across, along, half width, half length]
 const SOLE = [[0, 0.112], [0.024, 0.1], [0.03, 0.074], [0.026, 0.045], [0.031, 0.012], [0.045, -0.022], [0.049, -0.047], [0.034, -0.062], [0.004, -0.07], [-0.026, -0.072], [-0.04, -0.056], [-0.036, -0.028], [-0.016, 0.004], [-0.008, 0.036], [-0.022, 0.066], [-0.025, 0.092]];
 const TOES = [[-0.03, -0.099, 0.0155, 0.019], [-0.002, -0.106, 0.0105, 0.0135], [0.02, -0.099, 0.0098, 0.0125], [0.039, -0.086, 0.0092, 0.0112], [0.0555, -0.067, 0.0088, 0.01]], SIZE = 1.5; // larger than life by a third: on a phone it is a few pixels
-function buildPrints() {
+export function buildPrints(prints = PRINTS) { // a print may have a fifth number: the height it lies at (left out: the floor of the cellar)
   const P = [], N = [], C = [], r = mulberry32(12);
   // a flat patch of water: it shines dully all over, darker at the edge; round it the concrete has drunk some of it
   const patch = (pts, y, inner, outer, k0 = 0.82) => {
@@ -32,13 +32,13 @@ function buildPrints() {
     }
   };
   const oval = (a, b, n = 9) => Array.from({ length: n }, (_, i) => { const q = (i / n) * PI * 2; return [Math.cos(q) * a, Math.sin(q) * b]; });
-  for (const [x, z, yaw, side] of PRINTS) {
+  for (const [x, z, yaw, side, at = Y] of prints) {
     const c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = ([u, v]) => { u *= side * k; v *= k; return [x + u * c + v * s, z - u * s + v * c]; };
     const turn = (list) => (side > 0 ? list : [...list].reverse()).map(put); // a left foot is a mirrored right one: the other way round, so that it still faces up
-    patch(turn(oval(0.085, 0.155, 14)), Y + 0.002, [0, 0.5], [0, 0], 0.55);
-    patch(turn([...SOLE].reverse()), Y + 0.005, [1, 0.95], [0.1, 0.95]);
-    for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), Y + 0.005, [1, 0.95], [0.1, 0.95], 0.7);
-    if (r() < 0.6) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.4, a = 0.004 + r() * 0.005; patch(turn(oval(a, a, 6).map(([p, q]) => [u + p, v + q])), Y + 0.004, [1, 0.9], [0.1, 0.9]); } // a drip
+    patch(turn(oval(0.085, 0.155, 14)), at + 0.002, [0, 0.5], [0, 0], 0.55);
+    patch(turn([...SOLE].reverse()), at + 0.005, [1, 0.95], [0.1, 0.95]);
+    for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), at + 0.005, [1, 0.95], [0.1, 0.95], 0.7);
+    if (r() < 0.6) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.4, a = 0.004 + r() * 0.005; patch(turn(oval(a, a, 6).map(([p, q]) => [u + p, v + q])), at + 0.004, [1, 0.9], [0.1, 0.9]); } // a drip
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
   return g;
@@ -116,7 +116,7 @@ export function buildHands(F) {
   return { open: dark(open), fist: dark(fist), cig: dark(cig) };
 }
 // A soft round spot of light, for the flame and the bulb
-function glowMap() {
+export function glowMap() {
   const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), g = c.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
   for (const [k, a] of [[0, 1], [0.25, 0.62], [0.55, 0.2], [1, 0]]) d.addColorStop(k, `rgba(255,255,255,${a})`);
   g.fillStyle = d; g.fillRect(0, 0, 32, 32);
@@ -124,9 +124,10 @@ function glowMap() {
 }
 
 // Everything that lies or hangs in the cellar, in the group of its floor
+export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x3a4650, vertexColors: true, specular: 0x4c5a66, shininess: 2.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 export function buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
-  const prints = add(new THREE.Mesh(buildPrints(), new THREE.MeshPhongMaterial({ color: 0x3a4650, vertexColors: true, specular: 0x4c5a66, shininess: 2.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  const prints = add(new THREE.Mesh(buildPrints(), wetFloor()));
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
   const marks = add(new THREE.Mesh(plane, withBaked(new THREE.MeshLambertMaterial({ map: paintMarks(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));

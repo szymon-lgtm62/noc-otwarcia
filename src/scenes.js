@@ -3,7 +3,7 @@ import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
 import { WALL_H } from './legend.js';
 import { later } from './clock.js';
-import { TEAM, team, cast, lineFor } from './cast.js';
+import { TEAM, team, cast, present, lineFor, named } from './cast.js';
 import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
@@ -42,16 +42,17 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
 
   // A line goes into the radio's queue (the one queue for everything said); the scene goes on when it has been said.
   // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
-  // say: ['magda', 'tomek'] = the first of them who is here and has not just spoken in this scene; 'same' = whoever spoke last; again: true = also when they have just spoken
+  // say: ['magda', 'tomek'] = the first of them who is here and has not just spoken in this scene; 'same' = whoever spoke last; again: true = also when they have just spoken;
+  // along: true = only those who have come with you, not whoever sits at the monitors
   let last = null;
-  const here = () => Object.values(cast(flags));
+  const here = (along) => present(flags).filter((p) => !along || p !== cast(flags).baza);
   function say(st) {
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
-    const who = any ? st.say.find((p) => here().includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
+    const who = any ? st.say.find((p) => here(st.along).includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return run(); // nobody here would say it
     last = l.who;
-    radio.speak({ ...l, voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
+    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
@@ -65,7 +66,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       if (!st) return finish(current.next);
       if (st.if && !matches(st.if)) continue;
       if (st.set) Object.assign(flags, st.set);
-      if (st.first) for (const k in st.first) flags[k] = st.first[k].find((p) => here().includes(p)) || null; // a flag = the first of these people who is here
+      if (st.first) for (const k in st.first) flags[k] = st.first[k].find((p) => here(st.along).includes(p)) || null; // a flag = the first of these people who is here
       if (st.task) objectives.set(st.task, st.at);
       if (st.done) objectives.done(st.done, st.quiet);
       if (st.follow) crew.follow(st.follow);
