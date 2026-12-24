@@ -78,6 +78,8 @@ function upgrade(s) {
       flags: past ? { ...f, window_boarded: true, out: 'none', paper: 'nobody', embers: true, fire_out: true, boiler: true, prints: false } : f, current: now,
       done: past ? [...new Set([...had, 'paper_seen', 'newspaper', 'paper_call', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'child_hands', 'boiler_open', 'cold_furnace', 'ballroom_open'])] : had.filter((id) => id !== 'ballroom_open') } } };
   }
+  const f = s.data?.scenes?.flags; // v0.17.0: cassettes older than the cellar never had its wardrobe opened
+  if (f && f.wardrobe === undefined && s.data.scenes.done?.includes('wardrobe_open')) Object.assign(f, { wardrobe: 0.6, smoked: true });
   return s.version === VERSION ? s : null;
 }
 export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: s.data?.scenes?.flags?.title_shown === PART } : null; }; // a night that was over in an older version goes on: there is more of it now

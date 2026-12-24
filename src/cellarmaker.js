@@ -77,7 +77,7 @@ function paintMarks() {
 
 // ---------- the wardrobe: empty, an ordinary back, a few hangers ----------
 export const WARDROBE = { x: 8, z0: 23.42, z1: 24.1, y: Y + 1.86 };
-export const hanger = (F) => merge([ // hangs from the middle of its hook, along x
+const hanger = (F) => merge([ // hangs from the middle of its hook, along x
   cyl(0.004, 0.004, 0.07, 5, F.metal, { y: -0.055 }, 2), cyl(0.004, 0.004, 0.05, 5, F.metal, { x: 0.02, y: -0.004, rz: PI / 2 }, 2),
   ...[-1, 1].map((s) => box(0.225, 0.026, 0.017, F.wood, { x: s * 0.104, y: -0.122, rz: -s * 0.3 }, 1.7)), cyl(0.006, 0.006, 0.37, 5, F.wood, { y: -0.152, rz: PI / 2 }, 1.5),
 ]);

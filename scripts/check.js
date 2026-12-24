@@ -702,7 +702,7 @@ suite('street saves', async () => {
     const start = JSON.stringify(d), again = () => { if (G.ended) G.stay(); G.restoreSnapshot(JSON.parse(start)); };
     again(); G.tick(1); G.drain();
     const run = (id, a) => { let t = 0; for (; t < 240 && (G.scene || G.radio.busy || G.radio.ask); t += 0.25) { G.tick(0.25); hear(); if (G.computer) break; window.__talk(a); const w = G.waits; if (w) for (const k in w) G.setFlag(k, w[k]); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } if (t >= 240) stuck.push(id + '/' + a); };
-    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence|door|spray)_|^(arrive|enter_hall|window_plan|hall_talk|tape|split)$/.test(s.id))) { again(); G.tick(0.5); if (id === 'lift_empty') G.teleport(39.5, 21.5, -Math.PI / 2, 0, 1); G.startScene(id); run(id, a); }
+    for (const a of [1, 2]) for (const { id } of G.scenes.filter((s) => !/^(office|street|fence|door|spray)_|^(arrive|enter_hall|window_plan|hall_talk|tape|split)$/.test(s.id))) { again(); G.tick(0.5); if (id === 'lift_empty') G.teleport(39.5, 21.5, -Math.PI / 2, 0, 1); if (['knock', 'push_back'].includes(id)) G.teleport(8.4, 25.7, 0, 0, 0); if (id === 'photo') G.teleport(33.3, 10.5, -Math.PI / 2, -0.4, 0); G.startScene(id); run(id, a); }
     for (const a of [0, 1]) for (const id of messages) { again(); G.tick(0.2); G.say(id, true); run(id, a); }
     return { stuck, said: [...said], idle: ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => { again(); return G.say(id, true); }) };
   }, { messages: Object.keys(RADIO), team });
@@ -723,11 +723,11 @@ suite('hotel', async () => {
     const push = (name, x, z, f, yaw) => { G.teleport(x, z, yaw, 0, f); return G.tick(3, { moveY: 1 }); };
     const night = G.snapshot(), start = pass(), front = G.doors.front.open;
     const B = at('B'), N = at('N');
-    const shut = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z > B.z + 1, wardrobe: push('n', N.x + 0.5, N.z + 1.5, 0, 0).z > N.z + 1 };
+    const shut = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z > B.z + 1, wardrobe: push('n', N.x + 1.5, N.z + 1.5, 0, 0).z > N.z + 1 };
     for (const k of ['gates', 'balcony', 'wardrobe']) G.setFlag(k, true);
     G.tick(4);
     const open = pass();
-    const through = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z < B.z, wardrobe: push('n', N.x + 0.5, N.z + 1.5, 0, 0).z < N.z };
+    const through = { balcony: push('b', B.x + 0.5, B.z + 1.5, 2, 0).z < B.z, wardrobe: push('n', N.x + 1.5, N.z + 1.5, 0, 0).z < N.z };
     const saved = G.snapshot();
     G.restoreSnapshot(night); G.tick(0.1); const back = pass();
     G.restoreSnapshot(saved); const again = Object.fromEntries(Object.entries(G.doors).map(([k, v]) => [k, v.passable && v.angle > 0.5])); // at once, no swinging
@@ -2036,7 +2036,9 @@ suite('bunker moments', async () => { // walking off after the knock, waiting, s
     G.toHall('blow'); G.teleport(25.4, 7, -Math.PI / 2, 0, 0); out.wall = until(() => F().struck, 80); until(() => G.ended, 20); G.stay();
     G.toHall('blow'); G.teleport(8.5, 27, 0, 0, 0); out.away = until(() => F().struck, 90); out.back = go();
     // whoever does not touch the photograph but has seen the room
-    G.toHall('photo'); let k = 0; out.none = until(() => F().struck, 140, () => { const q = [[27, 13], [31, 8], [35.5, 12.6], [30.6, 11]][Math.floor(k++ / 40) % 4]; G.teleport(q[0], q[1], 0.5, 0, 0); }); until(() => G.ended, 20); out.none2 = G.ended; G.stay();
+    G.toHall('photo'); let k = 0; out.none = until(() => F().struck, 140, () => { const q = [[27, 13], [31, 8], [35.5, 12.6], [30.6, 11]][Math.floor(k++ / 40) % 4]; G.teleport(q[0], q[1], 0.5, 0, 0); }); until(() => G.ended, 20); out.none2 = G.ended; G.stay(); G.tick(4); for (const s of [[33.3, 10.5], [31, 7.6]]) { G.teleport(...s, 0, 0, 0); G.tick(10); } out.once = !G.ended && !G.dark && !G.scene;
+    // saved right after the answer, and right after the push: on from there, nothing is asked twice
+    out.halves = ['answered', 'pushed'].map((f) => { G.toHall('knock'); look(); until(() => F()[f], 40, () => { if (hand()) G.action('hand'); }); G.save(3); G.load(3); look(); let asked = 0; const end = until(() => done('push_back'), 20, () => { if (hand()) { asked++; G.action('hand'); } }); return end !== null && G.task?.id === 'tunnel' && asked === (f === 'answered' ? 1 : 0) || [f, end, asked, G.task?.id].join(':'); });
     // a cassette from the end of v0.16: on it goes
     G.toHall('knock'); const d = JSON.parse(JSON.stringify(G.snapshot())); Object.assign(d.scenes.flags, { title_shown: 16 }); d.scenes.current = null; d.tasks = { task: null }; d.events.flags.ended = true;
     localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 9, savedAt: 1, info: { ended: true }, data: d })); G.forget(); G.load(3); out.old = [until(() => G.task?.id === 'last_prints', 20) !== null, G.ended]; out.goes = go();
@@ -2050,7 +2052,8 @@ suite('bunker moments', async () => { // walking off after the knock, waiting, s
   ok(r.feet.join() === 'true,true,false,true' && !r.home[0] && r.home[1] && !r.home[2] && !r.drawn && r.below.includes('under') && !r.below.includes('cellar'), `the tunnel: the feet above stop when you stop, nothing shuts behind you, it is drawn only when needed (${JSON.stringify([r.feet, r.home, r.drawn, r.below])})`);
   ok(r.photo.join() === 'true,true,false,true' && !r.table[0] && r.table[1], `the photograph: the tune breaks off when you lift it, you stand (${JSON.stringify([r.photo, r.table])})`);
   ok(r.blow[0] >= T.bunker.soon - 0.2 && r.blow[0] < 40 && r.blow[1] <= T.bunker.turn + 0.2 && r.blow[2] === 1 && !r.blow[3] && r.end && !r.after[0] && r.after[1] && !r.after[2] && !r.after[3] && r.turned <= 0.3, `the blow: time to look round, one step, darkness, nobody; afterwards the hotel goes on without a second one (${JSON.stringify([r.blow, r.after, r.turned])})`);
-  ok(r.wall >= T.bunker.last - 1 && r.away === null && r.none >= T.bunker.last - 1 && r.none2, `the blow finds you with your back to the wall and without the photograph, but only in the bunker (${JSON.stringify([r.wall, r.away, r.none])})`);
+  ok(r.wall >= T.bunker.last - 1 && r.away === null && r.none >= T.bunker.last - 1 && r.none2 && r.once, `the blow finds you with your back to the wall and without the photograph, but only in the bunker (${JSON.stringify([r.wall, r.away, r.none, r.once])})`);
+  ok(r.halves.join() === 'true,true', `the wardrobe: a cassette saved right after the answer or the push goes on from there (${r.halves})`);
   ok(r.old[0] && !r.old[1], `a cassette from the end of v0.16 goes on without a title (${r.old})`);
   ok(jumps.join() === 'knock:Magazyn:last_prints,tunnel:Magazyn:tunnel,bunker:Tunel:tunnel,photo:Bunkier:photo,blow:Bunkier:names', `debug: jumps to every scene behind the wardrobe (${jumps})`);
   await noErrors(p);
@@ -2104,7 +2107,7 @@ suite('cellar cassettes', async () => { // from v0.13.1 (save version 7)
     out.old = old; out.cellar = { ...G.cellar.shown, door: G.doors.wardrobe.angle };
     return out;
   });
-  ok(Object.values(r.old).every((o) => o[0]) && /cable/.test(r.old['to the reception'][2]) && /cable/.test(r.old['back to the base'][2]) && !/cable/.test(r.old['gates on K2'][2]) && !/cable/.test(r.old['gates open'][2]) && !r.cellar.prints && !r.cellar.door, `cassettes from v0.13.1: nobody has to be met any more, the cellar comes, or is behind them once the gates are open (${JSON.stringify(r.old)})`);
+  ok(Object.values(r.old).every((o) => o[0]) && /cable/.test(r.old['to the reception'][2]) && /cable/.test(r.old['back to the base'][2]) && !/cable/.test(r.old['gates on K2'][2]) && !/cable/.test(r.old['gates open'][2]) && !r.cellar.prints && Math.abs(r.cellar.door - 0.6 * 3.05) < 0.05, `cassettes from v0.13.1: nobody has to be met any more, the cellar comes, or is behind them once the gates are open (${JSON.stringify(r.old)})`);
   await noErrors(p);
 });
 

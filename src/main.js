@@ -77,7 +77,7 @@ const hud = createHud({
   onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding, beside: (id, call) => !office.on && !street.on && crew.beside(id, call), far: (id) => !office.on && !street.on && crew.far(id), onReply: (set) => Object.assign(scenes.flags, set) });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => !office.on && !street.on && crew.beside(id, call), far: (id) => !office.on && !street.on && crew.far(id), onReply: (set) => Object.assign(scenes.flags, set) });
 let sights = null, cellar = null, fear = null, ballroom = null, kids = null, fall = null, bunker = null;
 const events = createEvents({
   level, player, audio, radio,
@@ -264,7 +264,7 @@ const showDebug = () => {
   debug.setVisible(true);
 };
 const actions = {
-  radio: () => !office.on && !street.on && radio.reach(), hint: () => !office.on && objectives.hint(), pause: () => pauseGame(),
+  radio: () => !office.on && !street.on && !bunker.holding && radio.reach(), hint: () => !office.on && objectives.hint(), pause: () => pauseGame(),
   hand: () => scenes.useHand(), choose0: () => choose(0), choose1: () => choose(1), choose2: () => choose(2),
 };
 game.actions = actions;

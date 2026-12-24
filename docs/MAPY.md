@@ -22,7 +22,7 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | `~` | baza za recepcją | brązowy dywan w romby, żółtawa tapeta |
 | `-` | klatka służbowa, piwnica | beton; w piwnicy ściany z wilgocią i grzybem |
 | `d` | strych | deski |
-| `u` | tunel | surowy beton |
+| `u` | tunel (szeroki na 1 pole, wysoki na 2,1 m) | surowy beton |
 | `U` | bunkier | surowy beton |
 
 ## Schody i wysokości
@@ -62,7 +62,7 @@ Hotel to **5 plików tekstowych** w `src/levels/`, od dołu: `cellar.txt` (piwni
 | `D` | otwarte przejście z framugą | | zawsze otwarte |
 | `G` | wielkie wrota sali balowej (5 pól, jedne drzwi) | `gates` | scena 13, gdy gracz wraca do bazy z piwnicy i na nie nie patrzy |
 | `B` | drzwi balkonu nad salą | `balcony` | gdy gracz wejdzie do sali balowej |
-| `N` | szafa w piwnicy, za jej tyłem ukryty tunel i bunkier | `wardrobe` | `0.6` = szarpnięta i **pusta**, przejścia nie ma (scena `wardrobe_open`); `true` = tył zniknął, jest przejście (na razie tylko z panelu debug) |
+| `N` | szafa w piwnicy, za jej tyłem ukryty tunel i bunkier | `wardrobe` | `0.6` = szarpnięta i **pusta**, przejścia nie ma (scena `wardrobe_open`); `true` = prawa połowa tyłu pchnięta, przejście przez pole (8, 23) (scena `push_back`) |
 | `D` w (7, 35) piwnicy | drzwi kotłowni [propozycja] | `boiler` | na początku otwarte; zamykają się poza wzrokiem, zanim K4 zaśnieży; gracz otwiera je w scenie 12 |
 | `W` | drzwi główne | `front` | zatrzaskują się po kilku krokach i zostają zamknięte do końca gry |
 

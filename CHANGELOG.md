@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.17] 2026-12-24: Szafa i bunkier (sceny 29–30)
+- Mokre ślady z różnych stron magazynu, wszystkie do szafy. Pojawiają się tylko tam, gdzie gracz nie patrzy.
+- „Zapukaj”: trzy stuknięcia, cztery sekundy ciszy, to samo z drugiej strony. „Pchnij” to osobna decyzja, bez popędzania.
+- Tunel szeroki na metr: kurz, coraz wyraźniejsza melodia i małe kroki nad głową, które stają razem z graczem.
+- Bunkier: szafy sterownicze, worki, wosk, stary znak, jedna paląca się świeca, dwadzieścia pustych wieszaków z imionami.
+- Zdjęcie z otwarcia hotelu, które bierze się do rąk: twarz zasłania flesz, na dłoni sygnet szefa.
+- Cios w ciemności. Tu jest teraz napis „Ciąg dalszy nastąpi…”.
+- Strzałka w tunelu prowadzi za zakręt, a nie przez ścianę.
+- Panel debug: 5 skoków „A5”. Nowe testy `bunker …`, także głośności.
+
 ## [v0.16] 2026-12-24: Klatka (sceny 24–28 i telefon)
 - Upadek na strychu: śmiech i kroki za plecami. Gra nie obraca kamery, a upadku nikt nie widzi.
 - Głos z dołu klatki, urwane zdanie, latarka, but i ślad, który kończy się przy pustej szafie.

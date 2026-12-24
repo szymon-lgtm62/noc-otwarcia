@@ -230,7 +230,7 @@ export const PL = {
     tape_k4: { name: '{baza o}?' },
     phone: { pick: 'Odbierz', mum: 'Mama dzwoniła. Nie odebrałeś.', friday: 'Tato? Czekam przy drzwiach. Jest piątek.', soon: 'Zaraz będę.', who: 'Kto mówi?' },
     knock: { hand: 'Zapukaj', hollow: 'Pusto.' }, push_back: { hand: 'Pchnij' }, under_hall: { under: 'To jest pod salą.' },
-    photo: { hand: 'Obejrzyj zdjęcie', put: 'Odłóż' }, hooks: { twenty: 'Dwadzieścia.' },
+    photo: { hand: 'Obejrzyj zdjęcie', put: 'Odłóż' }, hooks: { twenty: 'Dwadzieścia. Tyle co lalek.' },
     // Everybody is afraid (AKT-1.md ch. 8–9)
     paper_seen: { what: 'Co tam leży? Pod wrotami.' },
     newspaper: { hand: 'Podnieś', put: 'Odłóż' },

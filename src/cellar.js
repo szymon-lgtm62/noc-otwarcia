@@ -108,7 +108,7 @@ export function createCellar({ scene, camera, level, player, audio, eyes, hall, 
     const now = tense && (!closed || d < (near ? C.hush + 1 : C.hush)); // the nearer to the wardrobe, the quieter; afterwards until the cigarette is over
     if (now !== near) { near = now; audio.lull(now); }
     if (near && (breath -= dt) <= 0) { breath = 2.9; if (closed || !flags.asked) S.breath(closed ? clamp(1.4 - d / C.hush, 0.35, 1) : 0.9); }
-    if (!tense && (life -= dt) <= 0) { life = C.life[0] + Math.random() * (C.life[1] - C.life[0]); const k = Math.random(), kind = k < 0.62 ? 'drip' : k < 0.88 ? 'pipe' : 'rat', [x, z] = LIFE[kind][(Math.random() * LIFE[kind].length) | 0]; S[kind]({ x, y: kind === 'pipe' ? Y + 3 : Y + 0.05, z }); }
+    if (!tense && !audio.silent && (life -= dt) <= 0) { life = C.life[0] + Math.random() * (C.life[1] - C.life[0]); const k = Math.random(), kind = k < 0.62 ? 'drip' : k < 0.88 ? 'pipe' : 'rat', [x, z] = LIFE[kind][(Math.random() * LIFE[kind].length) | 0]; S[kind]({ x, y: kind === 'pipe' ? Y + 3 : Y + 0.05, z }); }
   }
 
   const looks = () => { // how things are, from the flags alone

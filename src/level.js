@@ -129,7 +129,7 @@ export function loadLevel(texts, scene) {
               if (side) wall(f, nx, nz, cell).quad([x, Y, z0], [x, Y, z0 + 0.5], [x, y1, z0 + 0.5], [x, y1, z0], [-1, 0, 0], half, k * 0.8, k);
               continue;
             }
-            if (tunnel(f, nx, nz)) wall(f, nx, nz, cell).face(x, z, dx, dz, Y, Y + DOOR_H, low(cell), k * 0.8, k);
+            if (tunnel(f, nx, nz)) wall(f, nx, nz, cell).face(x, z, dx, dz, Y, Y + DOOR_H, low(cell), k * 0.5, k * 0.62); // dark: the torch is always close to it
             else wall(f, nx, nz, cell).face(x, z, dx, dz, Y, top, cell, k * 0.8, k);
           }
           continue;

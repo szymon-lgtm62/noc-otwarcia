@@ -1401,10 +1401,10 @@ export const SCENES = [
   {
     id: 'knock', place: 'Piwnica', trigger: { after: 'all_prints', near: 'wardrobe', distance: 3 },
     steps: [
-      { hand: 'wardrobe', label: 'hand', distance: 2.1 },
-      { act: 'knock', wait: 1.6 },
-      { say: 'nowak', line: 'hollow' },
-      { act: 'answer' }, // four seconds of nothing; then the same three knocks from the other side
+      { if: { answered: undefined }, hand: 'wardrobe', label: 'hand', distance: 2.1 }, // (a cassette saved after the answer goes on from there)
+      { if: { answered: undefined }, act: 'knock', wait: 1.6 },
+      { if: { answered: undefined }, say: 'nowak', line: 'hollow' },
+      { if: { answered: undefined }, act: 'answer' }, // four seconds of nothing; then the same three knocks from the other side
       { until: { answered: true } },
       { done: 'last_prints', quiet: true },
       { wait: 2.5 },
@@ -1414,8 +1414,8 @@ export const SCENES = [
     id: 'push_back', place: 'Piwnica', trigger: { after: 'knock' }, // nobody hurries you
     steps: [
       { task: 'behind', at: 'wardrobe' },
-      { hand: 'wardrobe', label: 'hand', distance: 2.1 },
-      { act: 'push' },
+      { if: { pushed: undefined }, hand: 'wardrobe', label: 'hand', distance: 2.1 },
+      { if: { pushed: undefined }, act: 'push' },
       { done: 'behind', quiet: true },
       { wait: 1.8 },
       { task: 'tunnel', at: 'bunker_in' },
@@ -1424,7 +1424,7 @@ export const SCENES = [
   { id: 'under_hall', place: 'Tunel', trigger: { after: 'push_back', near: 'under_ball', distance: 2 }, steps: [{ say: 'nowak', line: 'under' }] },
   { id: 'bunker', place: 'Bunkier', trigger: { after: 'push_back', enter: 'Bunkier' }, steps: [{ done: 'tunnel', quiet: true }, { set: { in_bunker: true } }, { task: 'photo', at: 'photo' }] },
   {
-    id: 'photo', place: 'Bunkier', trigger: { after: 'bunker', near: 'photo', distance: 3 }, cut: ['struck', 'the_blow'],
+    id: 'photo', place: 'Bunkier', trigger: { after: 'bunker', near: 'photo', distance: 3, flag: { struck: undefined } }, cut: ['struck', 'the_blow'],
     steps: [
       { hand: 'photo', label: 'hand', distance: 1.8 },
       { act: 'lift' }, // …and the song above breaks off
@@ -1438,7 +1438,7 @@ export const SCENES = [
     ],
   },
   {
-    id: 'hooks', place: 'Bunkier', trigger: { after: 'photo', near: 'hooks', distance: 2.4 }, cut: ['struck', 'the_blow'],
+    id: 'hooks', place: 'Bunkier', trigger: { after: 'photo', near: 'hooks', distance: 2.4, flag: { struck: undefined } }, cut: ['struck', 'the_blow'],
     steps: [{ wait: 5 }, { say: 'nowak', line: 'twenty' }, { set: { counted: true } }], // the last word
   },
   {

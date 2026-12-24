@@ -18,7 +18,7 @@ const PLACES = [[27, 13.5], [31, 7.6], [35.6, 12.4], [30.6, 11]]; // whoever has
 export function createBunker({ camera, level, player, audio, cellar, fall, flags, zoneOf, dark }) {
   const C = T.bunker, S = audio.bunker, o = buildBunker(level), back = cellar.parts.back;
   level.setOpen(BLOCKED, false); o.held.visible = false; camera.add(o.held);
-  let jobs = 0, time = 0, open = 0, tune = null, lulled = false, walked = 0, feet = 0, held = false, lift = 0, down = false, room = 0, since = 0, names = 0, step = null, speck = 0;
+  let jobs = 0, time = 0, open = 0, tune = null, lulled = false, walked = 0, feet = 0, held = false, lift = 0, down = false, tuned = 0, room = 0, since = 0, names = 0, step = null, speck = 0;
   const seen = new Set(), dust = Array.from({ length: o.dust.geometry.attributes.position.count }, () => ({ y: -99, v: 0 }));
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };
   const lull = (on) => { if (on !== lulled) audio.lull(lulled = on); };
@@ -27,8 +27,8 @@ export function createBunker({ camera, level, player, audio, cellar, fall, flags
   const ACTS = {
     knock() { S.knock(BACK); },
     // nothing for four seconds; then the same from the other side, and the last knock pushes the boards out
-    answer() { audio.silence(C.quiet + 3); plan(C.quiet, () => S.knock({ ...BACK, z: BACK.z - 0.4 }, true)); plan(C.quiet + S.beat.at(-1) + 0.04, () => { S.ajar(BACK); flags.answered = true; }); },
-    push() { flags.wardrobe = true; S.push(BACK); },
+    answer() { audio.silence(C.quiet + 3); plan(C.quiet, () => S.knock({ ...BACK, z: BACK.z - 0.4 }, true)); plan(C.quiet + S.beat[S.beat.length - 1] + 0.04, () => { S.ajar(BACK); flags.answered = true; }); },
+    push() { flags.wardrobe = flags.pushed = true; S.push(BACK); },
     lift() { held = true; flags.song_over = true; S.paper(); document.body.classList.add('reading'); audio.silence(C.hush); },
     lay() { held = false; S.paper(); document.body.classList.remove('reading'); },
     snap() { S.snap(); },
@@ -42,8 +42,8 @@ export function createBunker({ camera, level, player, audio, cellar, fall, flags
     const on = inside && !flags.song_over;
     if (!on) { if (tune) { tune.stop(); tune = null; } } else {
       const v = mix(...C.song, k * k), m = mix(...C.muffle, k);
-      if (!tune || (tune.left -= dt) <= 0) { const stop = audio.hall.song({ x: 31.5, y: 1, z: 11 }, { near: 14, volume: C.song[1], muffle: m, pace: 1.25, detune: -70, wobble: 26 }); tune = { stop, left: stop.lasts + 0.5 }; }
-      tune.stop.tune(v, m);
+      if (!tune || (tune.left -= dt) <= 0) { const stop = audio.hall.song({ x: 31.5, y: 1, z: 11 }, { near: 14, volume: v, muffle: m, pace: 1.25, detune: -70, wobble: 26 }); tune = { stop, left: stop.lasts + 0.5 }; }
+      if ((tuned -= dt) <= 0) { tuned = 0.2; tune.stop.tune(v, m); }
     }
     walked = Math.hypot(p.vx, p.vz) > 0.3 ? C.late : walked - dt; // …a moment after you
     if (!on || walked <= 0 || k < C.from || (feet -= dt) > 0) return;
@@ -71,12 +71,12 @@ export function createBunker({ camera, level, player, audio, cellar, fall, flags
     // behind you, wherever there is room for somebody
     const at = [0, 0.7, -0.7, 1.4, -1.4].map((a) => ({ x: p.x + Math.sin(p.yaw + a) * 1.3, y: Y + 0.05, z: p.z + Math.cos(p.yaw + a) * 1.3 })).find((q) => !level.isSolid(0, Math.floor(q.x), Math.floor(q.z)));
     if (!at) return;
-    step = { t: 0, yaw: p.yaw }; S.step(at);
+    step = { t: 0, yaw: p.yaw, out: !fall.inView([CANDLE]) }; // somebody puts the candle out, unless you are looking at it S.step(at);
   }
 
   const api = {
     acts: ACTS, act(name) { ACTS[name]?.(); }, parts: o, feet: FEET, // tests
-    get holding() { return held || down; }, get down() { return down; },
+    get holding() { return held || down || (flags.wardrobe === true && open < 1.1); /* the boards have to swing out of your way first */ }, get down() { return down; },
     get state() { return { back: open, trails: o.trails.map((m) => m.visible), song: !!tune, walked, held: o.held.visible, room, since, names, places: seen.size, step: !!step, down, under: level.groups.under.visible }; }, // tests
     load() {
       jobs++; step = null; held = false; lift = room = since = names = 0; seen.clear(); tune?.stop(); tune = null; lull(false); document.body.classList.remove('reading');
@@ -91,8 +91,8 @@ export function createBunker({ camera, level, player, audio, cellar, fall, flags
       above(dt, p, k, inside); if (inside) { falling(dt); if (Math.random() < dt * 1.5) trickle(p, 1); }
       lull(inside && !flags.struck);
       // the candle, the sack that is not quite still
-      const flick = 1 + 0.12 * Math.sin(time * 9.1) + 0.08 * Math.sin(time * 23.7); o.halo.material.opacity = 0.55 * flick; o.flame.scale.set(0.06, 0.14 * flick, 1);
-      if (inside && p.x > 10) { lamps.lampAt.value[DOOR_LAMP].set(CANDLE.x, CANDLE.y + 0.25, CANDLE.z); lamps.lampPower.value[DOOR_LAMP] = C.candle * flick; lamps.lampTint.value.set(1, 0.66, 0.34); }
+      const flick = 1 + 0.12 * Math.sin(time * 9.1) + 0.08 * Math.sin(time * 23.7); const burns = !step?.out && !flags.struck; o.halo.visible = o.flame.visible = burns; o.halo.material.opacity = 0.55 * flick; o.flame.scale.set(0.06, 0.14 * flick, 1);
+      if (inside && p.x > 10) { lamps.lampAt.value[DOOR_LAMP].set(CANDLE.x, CANDLE.y + 0.25, CANDLE.z); lamps.lampPower.value[DOOR_LAMP] = burns ? C.candle * flick : 0; lamps.lampTint.value.set(1, 0.66, 0.34); }
       o.swing.rotation.set(0.035 * Math.sin(time * 1.25), 0.1 * Math.sin(time * 0.4), 0.02 * Math.sin(time * 1.1 + 1));
       // the photograph in your hands
       lift = clamp(lift + (held ? dt : -dt) / 0.9, 0, 1); const h = ease(lift); o.held.visible = lift > 0; o.photo.visible = lift === 0;

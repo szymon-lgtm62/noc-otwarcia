@@ -4,7 +4,7 @@ import { mulberry32 } from './textures.js';
 import { withBaked } from './light.js';
 import { makeSign } from './signs.js';
 import { holdUp } from './fearmaker.js';
-import { WARDROBE, hanger, glowMap, buildPrints, wetFloor } from './cellarmaker.js';
+import { WARDROBE, glowMap, buildPrints, wetFloor } from './cellarmaker.js';
 import { PL } from './content/pl.js';
 import { FLOORS } from './legend.js';
 
@@ -60,6 +60,8 @@ function sack(F, long, r, seed) {
   g.computeVertexNormals();
   return merge([skin(g.toNonIndexed(), F.cloth, tint).translate(0, top, 0), cyl(0.014, 0.014, rope + 0.06, 6, F.planks, { y: top / 2 }, 0.9), ring(0.052, 0.014, F.planks, { y: top - 0.06, rx: PI / 2 }, 1), ring(r * 0.99, 0.013, F.planks, { y: top - 0.6 * long, rx: PI / 2, rz: 0.1 }, 0.9), cyl(0.03, 0.03, 0.03, 8, F.metal, { y: -0.01 }, 0.7)].map((q) => (q.index ? q.toNonIndexed() : q)));
 }
+// a hanger for a child's coat: thick, painted once, light against the wall
+const small = (F) => merge([ring(0.02, 0.006, F.metal, { y: -0.012 }, 1.6), cyl(0.005, 0.005, 0.05, 5, F.metal, { y: -0.05 }, 1.6), box(0.33, 0.02, 0.022, F.sheet, { y: -0.155 }, '#b79a6c'), ...[-1, 1].map((s) => box(0.185, 0.026, 0.024, F.sheet, { x: s * 0.084, y: -0.112, rz: -s * 0.48 }, '#c4a678'))]);
 function buildRoom(F) {
   const P = [], put = (g, at) => P.push(place(g, at)), steel = '#6d766e', dark = '#3d443f';
   // the table, two chairs of bent tube with a vinyl seat, a third one on its side
@@ -84,7 +86,7 @@ function buildRoom(F) {
   put(merge([cyl(0.19, 0.19, 0.05, 20, F.metal, { rx: PI / 2 }, '#4c504b'), cyl(0.165, 0.165, 0.052, 20, F.sheet, { rx: PI / 2, z: 0.003 }, '#b9b295'), box(0.012, 0.12, 0.004, F.iron, { x: 0.004, y: 0.055, z: 0.032 }, 0.3), box(0.016, 0.085, 0.004, F.iron, { x: -0.004, y: 0.04, z: 0.034 }, 0.3)]), { x: 25.04, y: Y + 2.15, z: 13.6, ry: PI / 2 });
   // two rails with small hangers
   for (const y of RAIL.ys) P.push(cyl(0.012, 0.012, RAIL.x1 - RAIL.x0 + 0.5, 7, F.metal, { x: (RAIL.x0 + RAIL.x1) / 2, y: Y + y, z: RAIL.z + 0.07, rz: PI / 2 }, 1.5), ...[RAIL.x0 - 0.2, (RAIL.x0 + RAIL.x1) / 2, RAIL.x1 + 0.2].map((x) => box(0.03, 0.03, 0.12, F.metal, { x, y: Y + y, z: RAIL.z - 0.06 + 0.04 }, 1.2)));
-  hung.forEach(({ x, y }, i) => P.push(hanger(F).scale(0.82, 0.82, 0.82).rotateY(((i * 13) % 7 - 3) * 0.05).translate(x, y + 0.004, RAIL.z + 0.07)));
+  hung.forEach(({ x, y }, i) => P.push(small(F).rotateY(((i * 13) % 7 - 3) * 0.06).translate(x, y, RAIL.z + 0.07)));
   // wax: stumps on the points of the sign, puddles that have run together
   const r = mulberry32(8);
   for (let i = 0; i < 11; i++) { const a = -PI / 2 + (i * 2 * PI) / 11, d = i % 2 ? 1.5 : 1.32, x = SIGN.x + Math.cos(a) * d, z = SIGN.z + Math.sin(a) * d, h = 0.02 + r() * 0.09; P.push(cyl(0.028, 0.034, h, 8, F.sheet, { x, y: Y + h / 2 + 0.006, z }, '#b8aa86'), cyl(0.05 + r() * 0.09, 0.07 + r() * 0.1, 0.012, 9, F.sheet, { x: x + (r() - 0.5) * 0.08, y: Y + 0.006, z: z + (r() - 0.5) * 0.08, ry: r() * 3 }, '#a89a78'), cyl(0.004, 0.004, 0.018, 4, F.iron, { x, y: Y + h + 0.012, z }, 0.3)); }
@@ -106,9 +108,9 @@ function buildCards(bake) {
     g.beginPath(); g.arc(x + W / 2, y + 6, 3, 0, 7); g.fill();
     const geo = new THREE.PlaneGeometry(0.3, 0.15), uv = geo.attributes.uv, at = hung[i];
     for (let k = 0; k < 4; k++) uv.setXY(k, (x + 1 + uv.getX(k) * (W - 2)) / 512, 1 - (y + 1 + (1 - uv.getY(k)) * (H - 2)) / 320);
-    parts.push(place(geo, { x: at.x, y: at.y - 0.225, z: RAIL.z + 0.1, rz: (r() - 0.5) * 0.14, rx: -0.05 }));
+    parts.push(place(geo, { x: at.x, y: at.y - 0.33, z: RAIL.z + 0.1, rz: (r() - 0.5) * 0.14, rx: -0.05 }));
   });
-  return new THREE.Mesh(bake.geometry(merge(parts)), withBaked(new THREE.MeshLambertMaterial({ map: picture(c), side: THREE.DoubleSide })));
+  return new THREE.Mesh(bake.geometry(merge(parts)), withBaked(new THREE.MeshLambertMaterial({ map: picture(c), emissive: 0x2a2822, side: THREE.DoubleSide })));
 }
 
 // ---------- the photograph: the opening of the hotel. A colour film of those years; where his face should be, the flash has burnt a hole ----------
@@ -127,6 +129,10 @@ function photograph() {
   for (const q of [[52, 168, 0.95, '#3c4038', '#b98d70', '#2e2018', 1], [112, 156, 0.9, '#6a5a3e', '#c0967a', '#54361e', 1], [402, 158, 0.92, '#33383e', '#b88c70', '#241a14', -1], [464, 172, 1, '#7a3a34', '#c69c80', '#6a4422', -1]]) guest(...q);
   const night = g.createRadialGradient(256, 190, 60, 256, 190, 300); night.addColorStop(0, 'rgba(14,6,4,0)'); night.addColorStop(1, 'rgba(14,6,4,0.82)'); g.fillStyle = night; g.fillRect(0, 0, W, H); // the flash does not reach the edges
   top.drawImage(far, 0, 0, W, H); g = near;
+  for (const [x, y, s, side] of [[52, 168, 0.95, 1], [112, 156, 0.9, 1], [402, 158, 0.92, -1], [464, 172, 1, -1]]) { // they have faces: only he has not
+    const X = x + side * 5 * s, e = (a, b, w, h, f) => { g.fillStyle = f; g.fillRect(X + a * s - (w * s) / 2, y + b * s, w * s, h * s); };
+    for (const k of [-1, 1]) { e(k * 5.5, -20, 4.4, 3.4, '#1d120e'); e(k * 5.5, -24.5, 7, 1.8, 'rgba(40,24,16,0.8)'); } e(0, -16, 2.4, 7, 'rgba(90,50,34,0.55)'); e(0, -6.5, 10, 2.6, '#5e2a22'); e(0, -4, 7, 1.4, 'rgba(255,230,210,0.4)');
+  }
   // the man in the middle, larger than all of them: the suit, the tie and the handkerchief of an office you have been in today
   poly([[232, 158], [280, 158], [334, 184], [356, 330], [366, 384], [146, 384], [156, 330], [178, 184]], '#57524c'); poly([[178, 184], [156, 330], [146, 384], [176, 384], [190, 230]], 'rgba(0,0,0,0.25)');
   poly([[236, 156], [276, 156], [256, 270]], '#b9b4a2'); poly([[249, 164], [263, 164], [268, 246], [256, 262], [244, 246]], '#6b2420'); poly([[232, 158], [214, 190], [250, 290], [256, 268]], '#3f3a36'); poly([[280, 158], [298, 190], [262, 290], [256, 268]], '#3f3a36'); poly([[292, 214], [318, 211], [318, 217], [293, 220]], '#cfc8b4');
@@ -135,15 +141,20 @@ function photograph() {
   top.drawImage(mid, 0, 0, W, H); g = top;
   // the ribbon across, his hand with the scissors in front of everything
   poly([[0, 300], [W, 286], [W, 306], [0, 322]], '#a3201c'); poly([[0, 300], [W, 286], [W, 290], [0, 305]], '#c8443a');
-  const skin1 = '#c39a7d', edge = '#8a6048'; for (const [tip, a, b, c2] of [[[158, 268], [262, 294], [258, 312], '#8d9294'], [[162, 322], [262, 284], [266, 302], '#b9bec0']]) { poly([tip, a, b], c2); g.strokeStyle = '#4e5254'; g.lineWidth = 1.5; g.stroke(); } disc(214, 295, 4.5, 4.5, '#5a5e60'); // the scissors
-  poly([[318, 266], [392, 286], [410, 336], [340, 350], [306, 322]], '#57524c'); poly([[306, 268], [326, 266], [330, 334], [308, 330]], '#c9c4b2'); // sleeve, cuff
-  poly([[312, 268], [312, 330], [270, 336], [244, 318], [250, 280], [276, 262]], skin1);
-  for (const [x, y, l, t, w] of [[262, 276, 34, -0.2, 10], [252, 291, 37, -0.08, 10.5], [252, 307, 36, 0.06, 10.5], [258, 322, 30, 0.2, 9]]) { disc(x, y, l, w + 1.6, edge, t); disc(x, y - 1, l, w, skin1, t); disc(x + 2, y + w * 0.45, l * 0.8, w * 0.42, 'rgba(96,54,34,0.28)', t); disc(x - l + 6, y - 2, 4.5, 3.4, '#d9b79c', t); }
+  const skin1 = '#c39a7d', edge = '#8a6048';
+  for (const [tip, a, b, tint] of [[[150, 276], [256, 292], [252, 308], '#30363a'], [[156, 326], [256, 290], [260, 304], '#4a5156']]) { poly([tip, a, b], tint); g.strokeStyle = 'rgba(214,222,226,0.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(...tip); g.lineTo(...a); g.stroke(); } disc(208, 299, 4, 4, '#c8ccce'); // the scissors
+  // his arm comes down from the shoulder and bends at the elbow
+  poly([[318, 186], [340, 190], [372, 262], [380, 316], [356, 336], [304, 322], [304, 284], [336, 280]], '#5d5851'); poly([[372, 262], [380, 316], [356, 336], [304, 322], [306, 310], [350, 316]], 'rgba(10,7,5,0.45)');
+  g.strokeStyle = 'rgba(16,11,9,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(318, 196); g.lineTo(336, 280); g.lineTo(304, 284); g.stroke(); poly([[296, 285], [308, 284], [308, 321], [297, 321]], '#c9c4b2');
+  g.save(); g.translate(300, 303); g.scale(0.78, 0.78); g.translate(-312, -300); // the hand
+  poly([[312, 276], [312, 326], [270, 334], [246, 318], [250, 282], [276, 266]], skin1); poly([[312, 312], [312, 326], [270, 334], [248, 320]], 'rgba(96,54,34,0.4)');
+  for (const [x, y, l, t, w] of [[262, 278, 34, -0.2, 10], [252, 292, 37, -0.08, 10.5], [252, 307, 36, 0.06, 10.5], [258, 321, 30, 0.2, 9]]) { disc(x, y, l, w + 1.6, edge, t); disc(x, y - 1, l, w, skin1, t); disc(x + 2, y + w * 0.45, l * 0.8, w * 0.42, 'rgba(96,54,34,0.28)', t); disc(x - l + 6, y - 2, 4.5, 3.4, '#d9b79c', t); }
+  g.restore();
   // …and on it the signet: a band of gold, a round face, a dark square standing on its corner (officemaker.js: buildBoss)
-  g.strokeStyle = '#7c5614'; g.lineWidth = 10; g.beginPath(); g.ellipse(250, 307, 5.5, 13, 0.06, 0, 7); g.stroke(); g.strokeStyle = '#e8b84a'; g.lineWidth = 6.5; g.beginPath(); g.ellipse(250, 307, 5.5, 13, 0.06, 0, 7); g.stroke();
-  disc(250, 305, 18.5, 17.5, '#6e4a10'); disc(250, 304, 16.5, 15.5, '#e8b84a'); disc(250, 304, 13.5, 12.6, '#dcae4c');
-  g.strokeStyle = '#3a2408'; g.lineWidth = 3.4; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(250, 295.5); g.lineTo(258, 304); g.lineTo(250, 312.5); g.lineTo(242, 304); g.closePath(); g.stroke();
-  disc(243, 297, 4, 2.2, '#fff2c4', -0.6);
+  const X = 252, Z = 303; g.strokeStyle = '#7c5614'; g.lineWidth = 9; g.beginPath(); g.ellipse(X, Z + 2, 5, 11, 0.06, 0, 7); g.stroke(); g.strokeStyle = '#e8b84a'; g.lineWidth = 6; g.beginPath(); g.ellipse(X, Z + 2, 5, 11, 0.06, 0, 7); g.stroke();
+  disc(X, Z + 1, 17.5, 16.5, '#6e4a10'); disc(X, Z, 15.6, 14.6, '#e8b84a'); disc(X, Z, 12.8, 12, '#dcae4c');
+  g.strokeStyle = '#3a2408'; g.lineWidth = 3.4; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(X, Z - 8); g.lineTo(X + 7.6, Z); g.lineTo(X, Z + 8); g.lineTo(X - 7.6, Z); g.closePath(); g.stroke();
+  disc(X - 6.5, Z - 6.5, 4, 2.2, '#fff2c4', -0.6);
   // the flash, thrown back by the glass of the door exactly where his face is
   const f = g.createRadialGradient(256, 124, 6, 256, 124, 92); for (const [k, a] of [[0, 1], [0.34, 0.98], [0.52, 0.55], [1, 0]]) f.addColorStop(k, `rgba(255,248,226,${a})`); g.fillStyle = f; g.fillRect(150, 20, 212, 212);
   g.strokeStyle = 'rgba(255,248,226,0.35)'; g.lineWidth = 3; for (const a of [0.35, 1.9, 3.5, 5]) { g.beginPath(); g.moveTo(256, 124); g.lineTo(256 + Math.cos(a) * 120, 124 + Math.sin(a) * 120); g.stroke(); }

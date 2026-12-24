@@ -31,6 +31,9 @@
 | `gone_pietro`, `gone_baza` | 25, 27 | kto zniknął, nie mówi i nigdzie nie stoi |
 | `alone` | 27 | nikt już nie mówi |
 | `hotel_phone` (`answered` / `ignored`), `told_child` (`soon` / `who`) | 27a | na później (zakończenia) |
+| `answered`, `wardrobe: true` | 29 | tył szafy uchylony, potem otwarty |
+| `song_over`, `photo_seen` | 29a, zdjęcie | melodia ucichła na dobre; czy gracz widział sygnet |
+| `struck`, `woken` | 30 | cios; czy ktoś po napisie został w hotelu |
 
 ---
 
@@ -216,9 +219,9 @@ Zadanie „Sprawdź kamerę w piwnicy”. Kamera zdjęta ze ściany, na statywie
 - **[ustalone]** Betonowy pokój z lat 80. dokładnie pod salą balową, worki zwisające z sufitu (gra nie mówi, co w nich jest), stary wyblakły znak na podłodze.
 - [propozycja, 24.12.2026] Szafy sterownicze, rury, stalowe biurko, krzesła z rurek, zgasła świetlówka, zegar, który stoi. Wokół znaku zastygły wosk i ogarki. Na stole **jedna świeca jeszcze się pali**: prowadzi wzrok do zdjęcia i mówi, że ktoś tu był przed chwilą. Jeden worek lekko się kołysze.
 - **Zdjęcie na stole**, ✋ „Obejrzyj zdjęcie”. Otwarcie hotelu, kolorowe, wyblakłe. Mężczyzna przecina wstęgę. Twarzy nie ma: w tym miejscu odbił się flesz. Na dłoni **sygnet szefa z biura**: złoty, okrągłe oczko, ciemny romb. W chwili, gdy gracz podnosi zdjęcie, melodia nad głową urywa się i już nie wraca. Nikt nic nie mówi.
-- **Dwadzieścia małych wieszaków** na wysokości dziecka, pod każdym karteczka z imieniem, wszystkie puste. Zadanie po zdjęciu: „Przeczytaj karteczki”. Nowak: „Dwadzieścia.” To jego ostatnie słowo.
+- **Dwadzieścia małych wieszaków** na wysokości dziecka, pod każdym karteczka z imieniem, wszystkie puste. Zadanie po zdjęciu: „Przeczytaj karteczki”. Nowak: „Dwadzieścia. Tyle co lalek.” To jego ostatnie zdanie.
 
 ## 30. Cios (`the_blow`)
 - Najwcześniej 20 s po odłożeniu zdjęcia, gdy gracz czyta karteczki, a za plecami ma pokój. Kto nie podchodzi do wieszaków, ma 45 s. Kto nie tknął zdjęcia, ale obszedł cały pokój, też tu trafi. [propozycja, 24.12.2026]
-- **Jeden krok za plecami**, dorosły but na betonie. Gdy gracz zaczyna się odwracać (albo po sekundzie): cios, ciemność. Nikogo nie widać. Głuchy, nie głośniejszy niż szafa. Półtorej sekundy nic, trzask taśmy, **napis „Ciąg dalszy nastąpi…”.**
+- **Jeden krok za plecami**, dorosły but na betonie. W tej samej chwili gaśnie świeca. Gdy gracz zaczyna się odwracać (albo po sekundzie): cios, ciemność. Nikogo nie widać. Głuchy, nie głośniejszy niż szafa. Półtorej sekundy nic, trzask taśmy, **napis „Ciąg dalszy nastąpi…”.**
 - Kto po napisie zostaje w hotelu, ocknie się w tym samym miejscu, sam. Zakończenia: [otwarte], trzy propozycje w `STATUS.md`.

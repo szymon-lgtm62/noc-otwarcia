@@ -90,6 +90,8 @@ src/
                    # (bryły, rysunki dzieci i winda: kidsmaker.js, dźwięki: kidssound.js)
   fall.js          # sceny 24–28 (AKT-2.md): upadek, ranny, ślad, cztery nagrania, telefon na ladzie, lalka przed kamerą
                    # (bryły: fallmaker.js, dźwięki: fallsound.js)
+  bunker.js        # sceny 29–30 (AKT-2.md): ślady do szafy, pukanie, tunel, bunkier, zdjęcie, cios
+                   # (bryły i zdjęcie: bunkermaker.js, dźwięki: bunkersound.js)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
