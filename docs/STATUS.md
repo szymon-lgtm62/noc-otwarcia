@@ -1,6 +1,92 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.16 „Klatka” gotowa i scalona** (tag `v0.16`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do lalki przed kamerą (sceny 1–28). Następny krok: **v0.17 „Szafa i bunkier”** (sceny 29–30), opis w `AKT-2.md`. Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.17 „Szafa i bunkier” gotowa i scalona** (tag `v0.17`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: **wybór zakończeń** (trzy propozycje niżej) i uwagi z telefonu do `PLAYTEST.md`.
+
+## v0.17 „Szafa i bunkier” (24.12.2026, tag `v0.17`)
+Sceny 29–30, ok. 2 minuty prosto do celu, zwykły gracz ok. 4. Przebieg: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
+
+- **Ślady:** mokre stopy z różnych stron, wszystkie do szafy.
+- **Pukanie:** trzy stuknięcia, cztery sekundy ciszy, to samo z drugiej strony. Dopiero wtedy tył jest uchylony. Wejście to osobna decyzja.
+- **Tunel:** metr szerokości, kurz, melodia i małe kroki nad głową. Stajesz, one też.
+- **Bunkier:** świeca, worki, znak, dwadzieścia pustych wieszaków z imionami, zdjęcie z otwarcia hotelu z sygnetem szefa.
+- **Cios:** jeden krok za plecami, ciemność, trzask taśmy, „Ciąg dalszy nastąpi…”.
+- **Kod:** `src/bunker.js` (co się dzieje), `src/bunkermaker.js` (bryły, zdjęcie), `src/bunkersound.js` (dźwięki), sceny od `all_prints` w `src/content/scenes.js`, liczby w `T.bunker` w `src/tuning.js`.
+
+**Testy (na ostatniej wersji):** `npm run check` ponad 800 sprawdzeń bez błędu (w 9 częściach, bo laptopowi brakuje pamięci na całość), najwięcej 79 wywołań rysowania (limit 100); `npm run soak` 20 minut bez wycieków; build 1192 kB (gzip 375 kB). Cios zmierzony: nie głośniejszy niż szafa.
+
+### Ocena osoby, która nie zna projektu
+Najbardziej bała się odpowiedzi zza szafy („sama to wywołałam i muszę pchnąć”), kroków, które stają razem z nią, i światła świecy na końcu tunelu. Najbardziej szkoda jej było dzieci, przez imiona na karteczkach. Szefa na zdjęciu rozpoznała po sygnecie. Poprawione:
+- strzałka w tunelu pokazywała w bok, teraz prowadzi za zakręt,
+- wieszaki są większe i jaśniejsze, karteczki przy ścianach da się przeczytać,
+- na zdjęciu tylko szef nie ma twarzy, ręka jest częścią ciała, nożyczki wyglądają jak nożyczki,
+- „Dwadzieścia.” nic jej nie mówiło, więc Nowak dodaje „Tyle co lalek.”,
+- świeca gaśnie razem z krokiem za plecami, ściana na zakręcie tunelu nie świeci.
+Zostawiłem: znak na podłodze i worki bez wyjaśnienia (tak chciałeś) oraz cios bez pokazywania kogokolwiek.
+
+### Przegląd kodu
+Dwóch recenzentów znalazło dwanaście błędów w tym etapie, wszystkie poprawione. Najważniejsze:
+- kto po napisie został w hotelu i podszedł do wieszaków, dostawał koniec drugi raz,
+- w „czterech sekundach ciszy” kapała woda i stukały rury,
+- kaseta zapisana tuż po pchnięciu szafy blokowała dalszą historię,
+- melodia nad tunelem co 8 s skakała na pełną głośność,
+- krok za plecami był niemy (błąd z ostatniej poprawki, teraz pilnuje go test).
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Wczytaj kasetę z końca v0.16 albo stuknij 3 razy w lewy górny róg i wybierz „A5 szafa”.
+2. Zapukaj i nic nie rób. Czy cisza jest wystarczająco długa? Czy odpowiedź słychać zza desek?
+3. W tunelu idź, stań, idź. Czy słyszysz, że kroki nad głową stają razem z Tobą?
+4. Weź zdjęcie. Czy od razu poznajesz sygnet z biura?
+5. Czytaj karteczki, aż będzie po wszystkim. Czy krok za plecami było słychać z właściwej strony?
+
+### Znane problemy
+- Płynności, jasności i głośności na prawdziwym telefonie nikt jeszcze nie sprawdził.
+- Wczytywanie na laptopie na baterii trwa ok. 10–14 s.
+
+### Trzy propozycje zakończeń (nic z tego nie jest w grze)
+**A. „Czekam przy drzwiach”.** Nowak budzi się w sali balowej, w kręgu dwudziestu lalek, a z telefonu na ladzie dzwoni jego córka. Drzwi główne otwierają się tylko wtedy, gdy powie prawdę do kamery: kto kazał malować i kto zginął. Kto był szczery przez całą noc (powiedział o śladach, uwierzył w dziecko, pomógł przy płaczu), wychodzi o świcie i niesie na rękach jedną lalkę, coraz lżejszą. Kto kłamał, wychodzi do pustego domu: jest piątek, tylko o wiele lat za późno.
+
+**B. „Materiał miesiąca”.** Szef stoi w bunkrze, tyłem, z sygnetem na dłoni, i proponuje umowę: Nowak odda taśmy i wróci do pracy. To, co ma na taśmach, zależy od gry: sfałszowany znak, nagrane prawdziwe znaki, cztery nagrania ze zniknięciami. Jeśli odda, widzimy reportaż w TV.pl z dopisanym happy endem i nową ekipę jadącą do hotelu. Jeśli odmówi, zostaje, a taśmę ktoś znajduje w śniegu przy płocie: to jest gra, w którą właśnie graliśmy.
+
+**C. „Dwudziesty pierwszy”.** Nowak budzi się przy wieszakach i widzi nową karteczkę: imię swojej córki, a obok imiona zaginionych z ekipy. Może zdjąć tylko jedną. Każde imię, które zawiódł (posłał windą, zostawił na strychu, nie odebrał telefonu), jest przybite mocniej i zajmuje więcej czasu, a kroki na górze zbliżają się do szafy. Kogo zdejmie, ten stoi rano przy drzwiach; na wieszaku, który został pusty, wisi kurtka Nowaka.
+
+**Moja rekomendacja: A.** Spina telefon od dziecka, sfałszowane nawiedzenie i ratunek jednej duszy (`DO-DECYZJI.md` nr 6). Z B można wziąć ostatni obraz: taśmę w śniegu.
+
+### Wszystkie wybory zapisane na kasecie i co mogłyby zmienić
+| Flaga | Skąd | Co mogłaby zmienić |
+|---|---|---|
+| `boss` (`loyal` / `cold` / `silent`) | biuro, rozmowa z szefem | jak szef mówi do Nowaka na końcu i czy proponuje umowę |
+| `asked_children` | biuro, „Tam zginęły dzieci.” | czy Nowak może powiedzieć, że wiedział |
+| `note` (`taken` / `left`) | kartka od córki | czy ma ją w kieszeni; dowód dla dziecka, że pamiętał |
+| `wife_call` (`answered` / `ignored`) | telefon od żony | czy ktoś czeka w domu, pierwsze zdanie w słuchawce |
+| `with_ewa`, `with_magda`, `with_tomek`, `with_zbyszek` | wybór ekipy | czyje imiona i rzeczy wracają w finale |
+| `ewa_child`, `trust_magda`, `tomek`, `asked_zbyszek` | telefony do ekipy | czy dana osoba wybacza, czy oskarża |
+| `lighter` (`shared` / `lied`) | ulica | drobny gest: zapalniczka jako ostatnie światło |
+| `turn_back` (`honest` / `promise` / `human`) | ulica | złamana obietnica „godzina i nas nie ma” |
+| `entry` (`A` / `B` / `C`), `hurt` | płot | którędy ktoś mógłby wejść albo wyjść; kto był ranny od początku |
+| `door_try` | hol | czy ktoś próbował drzwi: kto pyta „czemu nie sprawdziliśmy?” |
+| `fake_signs` | malowanie znaku | wina: znak w holu jest Nowaka albo nie |
+| `cellar` | podział | kto pierwszy poszedł sam w dół |
+| `pushed_pietro`, `lied` | pierwszy niepokój | czy ekipa wierzy w jego słowa |
+| `told_prints` | mokre ślady | uczciwość: czy powiedział, co widział |
+| `heard` (`insist` / `doubt`) | śpiew w holu | uczciwość, zaufanie do siebie |
+| `paper` (`boss` / `nobody`) | gazeta | czy od początku podejrzewał szefa |
+| `exit_try` (`shoulder` / `kick` / `call`) | zaspawane drzwi | czy umie prosić o pomoc |
+| `base_stays` (`refused` / `asked`) | kłótnia | kto ponosi winę za zniknięcie z bazy |
+| `believed_2` | „Widziałam dziecko” | czy dzieci mu ufają |
+| `cry` (`help` / `leave`) | płacz w 102 | najważniejsza: czy da się uratować jedno dziecko |
+| `checked_hall` | lalka na nagraniu | odwaga: czy lalki w finale patrzą na niego, czy stoją tyłem |
+| `filmed_signs` | znaki w 203 | czy ma dowód na taśmie |
+| `lost`, `let_go` | winda | kto zniknął pierwszy i czy sam go posłał |
+| `went_down` (`for_them` / `base_stays`) | po upadku | czy pobiegł od razu |
+| `wardrobe_checked` | koniec smugi | czy szukał rannej osoby do końca |
+| `hotel_phone` (`answered` / `ignored`), `told_child` (`soon` / `who`) | telefon na ladzie | obietnica „Zaraz będę.”: dotrzymana albo nie |
+| `photo_seen` | bunkier | czy rozpoznaje szefa |
+
+### Do decyzji Szymona
+- Które zakończenie: A, B, C czy mieszanka? (nic nie jest zakodowane)
+- Czy Nowak ma mówić „Tyle co lalek”? (tak; można zostawić samo „Dwadzieścia.”)
+- Czy świeca może gasnąć razem z krokiem za plecami? (tak)
+- Czy 20 s spokoju po zdjęciu wystarczy? (`soon` w `T.bunker`)
 
 ## v0.16 „Klatka” (24.12.2026, tag `v0.16`)
 Sceny 24–28 i telefon, ok. 6,5 minuty (zwykły gracz ok. 10). Na końcu gracz jest zupełnie sam. Przebieg i dialogi: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.

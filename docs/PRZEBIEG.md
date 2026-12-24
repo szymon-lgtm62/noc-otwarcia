@@ -100,3 +100,16 @@ Zmierzone tak samo: gracz idzie prosto do celu i od razu odpowiada. **Ok. 6,5 mi
 | 5:18–5:29 | baza | puste krzesło, „Magda?” | 4 (żal) |
 | 5:29–6:00 | hol | telefon | 4 (ściska w gardle) |
 | 6:00–6:26 | schody, magazyn | sam, potem lalka przed kamerą | 5 |
+
+# Druga połowa, sceny 29–30 (v0.17, 24.12.2026)
+Zmierzone tak samo: gracz idzie prosto do celu. **Ok. 2 minuty**, dla zwykłego gracza ok. 4. Zapis dla wszystkich składów: `screenshots/przebieg-4-<skład>.txt`.
+
+| Czas | Miejsce | Co się dzieje | Napięcie |
+|---|---|---|---|
+| 0:02–0:26 | magazyn | lalki już nie ma, mokre ślady do szafy | 3 |
+| 0:26–0:40 | szafa | pukanie, „Pusto.”, cztery sekundy ciszy, odpowiedź | 5 |
+| 0:42 | szafa | „Pchnij”, kiedy gracz chce | 4 |
+| 0:45–1:15 | tunel | melodia i małe kroki nad głową, „To jest pod salą.” | 3 |
+| 1:17–1:33 | bunkier | świeca, zdjęcie, melodia się urywa | 4 |
+| 1:33–1:50 | wieszaki | imiona, „Dwadzieścia.”, cisza | 2 |
+| 1:50 | wieszaki | krok, świeca gaśnie, cios | 5 |
