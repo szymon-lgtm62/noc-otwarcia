@@ -677,7 +677,7 @@ export const SCENES = [
       { if: { fake_signs: false }, say: ['ewa', 'magda'], line: 'you_plain' },
       { say: 'nowak', line: 'not_me' },
       { if: { heard: 'insist', with_ewa: true }, say: ['tomek', 'magda'], line: 'insist' }, // whoever said it was the pipes (hall_song) begins to believe you…
-      { if: { heard: 'insist', with_ewa: undefined }, say: ['magda'], line: 'insist' }, // …without Ewa it was Tomek who had heard the singing
+      { if: { heard: 'insist', with_ewa: undefined }, say: ['magda', 'tomek'], line: 'insist' }, // …without Ewa it was Tomek who had heard the singing, and Magda who said it
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },
