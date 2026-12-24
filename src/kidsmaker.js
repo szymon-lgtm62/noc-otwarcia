@@ -18,9 +18,9 @@ const picture = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = TH
 const N = [0, 0, -1], S = [0, 0, 1], E = [1, 0, 0], W = [-1, 0, 0], DOWN = [0, -1, 0];
 export const SIGNS = {
   // the corridor you have just come through (seen from the window), its south wall and its north wall between the doors
-  corridor: [[8.0, 1.5, 32.02, S, 0.12, 1.5], [6.4, 1.62, 33.98, N, -0.2, 1.35], [12.7, 1.45, 33.98, N, 0.3, 1.2, 1], [2.4, 1.7, 32.02, S, -0.3, 1.1, 1], [5.6, 3.47, 33, DOWN, 0.5, 1.6, 1], [10.2, 3.47, 33, DOWN, -0.9, 1.7, 1]],
+  corridor: [[8.0, 1.5, 32.02, S, 0.12, 1.5], [6.4, 1.62, 33.98, N, -0.2, 1.35], [12.7, 1.45, 33.98, N, 0.3, 1.2, 1], [5.6, 3.47, 33, DOWN, 0.5, 1.6, 1], [10.2, 3.47, 33, DOWN, -0.9, 1.7, 1]],
   // the end with the window, once you have turned your back on it; and the room you have been in
-  behind: [[2.6, 1.5, 33.98, N, 0.35, 1.45], [1.6, 3.47, 33, DOWN, 1.4, 1.5, 1], [3.5, 1.5, 24.02, S, -0.25, 1.5, 1], [3.6, 3.47, 28, DOWN, 0.2, 2, 1]],
+  behind: [[2.6, 1.5, 33.98, N, 0.35, 1.45], [2.4, 1.7, 32.02, S, -0.3, 1.1, 1], [1.6, 3.47, 33, DOWN, 1.4, 1.5, 1], [3.5, 1.5, 24.02, S, -0.25, 1.5, 1], [3.6, 3.47, 28, DOWN, 0.2, 2, 1]],
   // the landing of the service stairs and the gallery
   landing: [[18.5, 1.55, 35.98, N, 0.2, 1.6], [16.6, 3.47, 33.4, DOWN, 0.7, 1.7, 1], [22.02, 1.6, 34.95, E, -0.15, 1.5, 1], [24.6, 1.6, 36.98, N, 0.25, 1.4, 1]],
 };

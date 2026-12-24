@@ -992,12 +992,13 @@ export const SCENES = [
       { set: { signs_due: true } }, // behind their backs, on the walls they have just walked past
       { if: { signs_corridor: undefined }, look: 'ladder', seconds: 1.5 },
       { until: { signs_corridor: true } },
-      { task: 'way_back', at: 'base' },
+      { task: 'way_back', at: 'base' }, // you turn round, and see them
     ],
   },
   {
     id: 'signs_seen', place: 'Piętro 1', trigger: { after: 'ladder', flag: { signs_known: true } },
     steps: [
+      { done: 'way_back', quiet: true },
       { wait: 1.2 },
       { act: 'touch' },
       { if: { fake_signs: true }, say: 'piwnica', line: 'how_many', radio: true, important: true },
@@ -1008,18 +1009,17 @@ export const SCENES = [
       { wait: 1.6 },
       { say: ['magda', 'tomek', 'zbyszek', 'ewa'], along: true, line: 'back', radio: true, important: true },
       { act: 'back' },
-      { task: 'way_back', at: 'base' },
     ],
   },
   {
     id: 'crying', place: 'Piętro 1', trigger: { after: 'signs_seen' },
     steps: [
       { set: { crying: true } },
-      { wait: 4.5 },
+      { wait: 4 },
       { say: ['tomek', 'ewa', 'magda'], along: true, line: 'someone', radio: true, important: true },
-      { act: 'wait_out' },
-      { say: ['zbyszek', 'magda', 'ewa', 'tomek'], along: true, line: 'dont', radio: true, important: true },
-      { task: 'crying', at: 'cry' },
+      { if: { cry_passed: undefined }, act: 'wait_out' },
+      { if: { cry_passed: undefined }, say: ['zbyszek', 'magda', 'ewa', 'tomek'], along: true, line: 'dont', radio: true, important: true },
+      { if: { cry_passed: undefined }, task: 'crying', at: 'cry' },
     ],
   },
   { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', set: { cry: 'leave' }, next: 'cry_leave' }] }] },

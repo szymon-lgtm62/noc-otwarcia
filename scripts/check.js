@@ -216,8 +216,8 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       for (let i = 0; i < max && !stop() && until(() => G.task || stop(), 100) && !stop() && !G.ended; i++) {
         const { id, at } = G.task, next = () => G.task?.id !== id;
         order.push(id);
-        if (['monitor', 'watch', 'rewind'].includes(id) && G.monitor.sitting) {
-          if (id === 'rewind') for (let k = 0; k < 3 && !next(); k++) { G.enlarge(1); G.wind(-1); until(() => !G.monitor.wind, 20); G.wind(0); until(() => next() || stop() || !G.monitor.sitting, 40); } // again when a cassette was loaded in the middle of it
+        if (['monitor', 'watch', 'rewind', 'rewind_k1'].includes(id) && G.monitor.sitting) {
+          if (id.startsWith('rewind')) for (let k = 0; k < 3 && !next(); k++) { G.enlarge(id === 'rewind' ? 1 : 0); G.wind(-1); until(() => !G.monitor.wind, 20); G.wind(0); until(() => next() || stop() || !G.monitor.sitting, 40); } // again when a cassette was loaded in the middle of it
           if (!until(() => next() || stop(), 240)) { order.push(id + ': nothing happens'); break; } // the cameras: the longest wait of all
           continue;
         }
@@ -227,14 +227,14 @@ async function open(name, width, height, mobile, query = '?debug', context) {
         for (const d of [1.3, 2.2, 1.6, 3, 4]) for (let k = 0; k < 16 && !spot; k++) {
           const a = (k / 16) * Math.PI * 2, x = Math.floor(at.x + Math.cos(a) * d), z = Math.floor(at.z + Math.sin(a) * d), c = { x: x + 0.5, z: z + 0.5, f: at.f ?? 1 }; // the middle of a tile: where the walk ends
           if (d === 1.3 && id.startsWith('look:')) continue;
-          if ((L.heightAt(c.f, x, z) === [-3.5, 0][c.f] || (id === 'exit' && z < 3)) && Math.hypot(c.x - at.x, c.z - at.z) < 4.2 && L.route(G.pos(), c) && L.lineOfSight({ x: c.x, y: [-3.5, 0][c.f] + 1.6, z: c.z }, at)) spot = c;
+          if ((L.heightAt(c.f, x, z) === (Math.min(c.f, 3) - 1) * 3.5 || (id === 'exit' && z < 3)) && Math.hypot(c.x - at.x, c.z - at.z) < 4.2 && L.route(G.pos(), c) && (id === 'lift_item' || L.lineOfSight({ x: c.x, y: (Math.min(c.f, 3) - 1) * 3.5 + 1.6, z: c.z }, at))) spot = c;
         }
         if (!spot) { order.push(id + ': no spot'); break; }
         if (!window.__walk(spot, { each, run, till: next })) { order.push(id + ': no way'); break; }
         if (next()) continue;
         if (id.startsWith('look:')) quiet();
         face(at); G.tick(1.3); each();
-        if (['computer', 'program', 'monitor', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire'].includes(id)) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
+        if (['computer', 'program', 'monitor', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire', 'rewind_k1', 'lift_item'].includes(id)) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
         if (id === 'paper' && G.fear.held) { until(() => G.fear.offer); G.tick(1); each(); G.action('hand'); } // read, and put back
         if (!until(next)) { order.push(id + ': nothing happens'); break; }
         if (id.startsWith('look:')) quiet();
@@ -1652,6 +1652,59 @@ suite('ballroom moments', async () => { // running ahead, running away, staring,
   ok(r.jumps.join() === 'ballroom:Hol:ballroom:false,exit:Sala balowa:exit:false,balloon:Sala balowa:balloon:false,leave:Sala balowa:leave:true', `debug: jumps to the ballroom, the door, the balloon and the way out (${r.jumps})`);
   await noErrors(p);
 });
+
+// ---------- v0.15: the rooms of the children, the crying, 203, the lift (docs/AKT-2.md, scenes 17–23) ----------
+const kidsPlayer = (p) => p.evaluate(() => {
+  const G = window.__game;
+  // from where you are to the title with the tasks alone; answers = { scene: which one }; each change of the signs, the girl, the others in her room, the one in the hall and the prints is looked at in the picture
+  window.__kids = ({ answers = {}, run = false, each, till = () => G.ended, max = 40 } = {}) => {
+    const said = [], bad = [], when = {}, at = {}, K = G.kidsParts(), look = () => { const s = G.kids; return { corridor: s.signs.includes('corridor'), behind: s.signs.includes('behind'), landing: s.signs.includes('landing'), girl: s.dolls.girl, ring: s.dolls.ring, hall: G.gatesLook === 'doll', up: s.up }; };
+    const D = G.dollParts(), points = { corridor: () => K.places.corridor, behind: () => K.places.behind, landing: () => K.places.landing, girl: () => G.body(D.up[0]), ring: () => D.up.slice(1).flatMap(G.body), hall: () => D.spots('doll').slice(1).flatMap(G.body), up: () => K.steps };
+    let last = '', was = look(), t = 0, talked = 0;
+    const step = () => {
+      const s = G.subtitle; if (s && s !== last) said.push(s); last = s; t += 0.2;
+      if (G.choice) G.choose(Math.min(answers[G.scene] ?? 0, G.choice.length - 1));
+      const now = look(), f = G.sceneFlags;
+      for (const k in now) if (now[k] !== was[k]) { when[(now[k] ? '+' : '-') + k] = [G.scene || 'between', G.zone(), G.kids.dark > 0 ? 'dark' : ''].join(' ').trim(); if (!(G.kids.dark > 0) && G.inPicture(points[k]().filter((q) => f.fake_signs || !q.many))) bad.push(k + ' seen'); }
+      was = now;
+      for (const q of G.crew) { if (at[q.role]?.visible && q.visible && q.f === at[q.role].f && Math.hypot(q.x - at[q.role].x, q.z - at[q.role].z) > 4) bad.push(q.role + ' jumps in ' + G.scene); at[q.role] = q; }
+      if (f.gone_piwnica) { const q = G.crew.find((c) => c.role === 'piwnica'); if (q.visible) bad.push('the lost one is here'); if (G.radio.current?.who === f.lost) bad.push('the lost one speaks'); }
+      if (G.kids.trail && G.inPicture([G.kids.trail]) && G.kids.sobs !== talked && Math.abs(G.pos().yaw - Math.PI / 2) < 0.6) talked = G.kids.sobs;
+      each?.();
+    };
+    const order = window.__tasks(step, max, till, run);
+    for (let i = 0; i < 100 && !till(); i++) { G.tick(0.2); step(); }
+    return { said, bad: [...new Set(bad)], order, when, seconds: Math.round(t), done: G.scenesDone, flags: { ...G.sceneFlags }, ended: G.ended, scene: G.scene, pos: G.pos() };
+  };
+});
+CREWS.forEach((team, n) => suite('kids ' + team.join(' '), async () => {
+  const p = await open('phone-kids-' + team.join('-'), 844, 390, true);
+  await startGame(p, true);
+  await kidsPlayer(p);
+  const runs = await p.evaluate(({ team, n }) => {
+    const G = window.__game, out = [];
+    G.debugPanel(false); G.pause(true);
+    for (const [i, who] of team.entries()) {
+      const o = { cellar: who, fake_signs: (i + n) % 2 === 0, paper: i % 2 ? 'nobody' : 'boss', heard: (i + n) % 2 ? 'doubt' : 'insist', turn_back: ['promise', 'honest', 'human'][i] };
+      G.toHall('argument', team, o); G.tick(0.2); const cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who]));
+      const answers = { argument: i % 2, child_seen: (i + n) % 2, cry_near: (i + (n >> 1)) % 2, rewind_seen: i % 2, occult_signs: n % 2, lift_plan: i % 2 };
+      out.push({ who, o, answers, cast, ...window.__kids({ answers, run: i === 2 }) });
+      if (G.ended) G.stay();
+    }
+    return out;
+  }, { team, n });
+  if (process.env.SHOW) for (const r of runs) console.log(r.who, JSON.stringify(r.cast), r.seconds + ' s', r.order.join(' → '), '\n', JSON.stringify(r.when), r.scene, JSON.stringify(r.pos), '\n  ' + r.said.join('\n  '));
+  const kto = (id) => PL.crew[id].kto, S = PL.scenes;
+  for (const r of runs) {
+    const C = r.cast, F = r.flags, fill = (t) => t.replace('{piwnica}', kto(C.piwnica)), line = (t) => r.said.findIndex((s) => s.endsWith(': ' + fill(t))), by = (t) => r.said[line(t)]?.replace('📻 ', '').split(':')[0], own = (o, id) => (typeof o === 'string' ? o : o[id]);
+    const help = !r.answers.cry_near, seer = F.seer, mate = [C.pietro, C.piwnica].find((x) => x !== seer);
+    const want = [S.argument[r.o.paper], S.argument.ladder, S.kids_corridor.theirs, S.kids_room.sunday, S.kids_room.packed, S.child_seen.there[seer], S.child_seen['calm_' + seer][mate], S.child_seen.only_you, own(S.ladder.was_not, C.pietro), S.ladder.welded, r.o.fake_signs ? S.signs_seen.how_many : S.signs_seen.never, S.signs_seen.wet, S.crying.someone, help ? S.cry_help.out : S.cry_leave.dont_turn, S.hurry.quick, S.rewind_seen.minute, S.rewind_seen.keys, S.occult_signs.burnt, S.occult_signs.occult[team.includes('tomek') ? 'tomek' : 'zbyszek'], S.occult_signs.empty, S.lift_plan.lift[C.piwnica], S.lift_ride.riding, S.lift_ride.talk[C.piwnica], S.lift_ride.call, S.lift_empty[{ ewa: 'scarf', magda: 'token', tomek: 'rosary', zbyszek: 'flask' }[C.piwnica]], S.lift_empty.who, S.stairs_prints.vanish, S.to_attic.up, S.attic_camera.have].map(line);
+    ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `kids ${team}, ${r.who} was in the cellar: every line, in this order (${want})`);
+    ok([[S.argument.ladder, C.pietro], [S.kids_corridor.theirs, C.piwnica], [S.kids_room.sunday, mate], [S.child_seen.there[seer], seer], [S.child_seen.only_you, C.baza], [S.lift_ride.riding, C.piwnica], [S.lift_ride.call, C.pietro]].every(([t, w]) => by(t) === kto(w)) && seer !== C.baza, `kids ${team}, ${r.who}: everybody says what is theirs`);
+    ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.second && F.lost === C.piwnica && r.when['+corridor'] && r.when['+hall'] && r.when['-hall'] && r.when['+up'] && !!r.when['+ring'] === help, `kids ${team}, ${r.who}: from the quarrel to the title with the tasks alone; nothing changes in sight, whoever is lost stays lost (${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s) ${r.bad} ${r.ended ? '' : r.scene + JSON.stringify(r.pos)}`);
+  }
+  await noErrors(p);
+}));
 
 // ---------- v0.13.2: a save in every scene of it, and cassettes from v0.13.1 ----------
 suite('cellar saves', async () => {
