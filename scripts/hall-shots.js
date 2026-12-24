@@ -119,6 +119,41 @@ const SHOTS = [
   ['92-she', 'leave', [{ at: [36, 5, 0, 0] }, 4, { at: [32.4, 17.4, 0.9, -0.03] }, { until: 'drug' }, 0.4]],
   ['93-her-near', 'leave', [{ at: [36, 5, 0, 0] }, 4, { at: [30.4, 13.9, 0.65, -0.1] }, 0.6]],
   ['77-gates-hall', 'gates', [{ at: [45, 38.9, Math.PI, -0.3] }, { until: 'otwarte' }, 3, { at: [31.5, 30, 0, 0] }, 1]],
+  // AKT-2.md, scenes 17–23
+  ['100-corridor', 'kids', [{ at: [12.6, 33, 1.571, 0, 2] }, 1.5]],
+  ['101-room', 'kids', [{ at: [4.6, 30.6, 0.12, -0.08, 2] }, 0.6]],
+  ['101a-room-side', 'kids', [{ at: [6.2, 25.2, 2.4, -0.15, 2] }, 0.6]],
+  ['102-drawings', 'kids', [{ at: [3.5, 25.6, 0, -0.02, 2] }, 0.6]],
+  ['103-grate', 'ladder', [{ at: [4.2, 33, 1.571, 0.02, 2] }, 0.6]],
+  ['103a-grate-near', 'ladder', [{ at: [2.3, 33.1, 1.45, 0.05, 2] }, 3]],
+  ['104-signs', 'signs', [{ at: [2.6, 33, -1.571, 0.05, 2] }, 1.2]],
+  ['104a-signs-near', 'signs', [{ at: [7.4, 33.4, -0.5, 0.05, 2] }, 0.6]],
+  ['104b-signs-few', 'signs', [{ at: [2.6, 33, -1.571, 0.05, 2] }, 1.2], { fake: false }],
+  ['105-girl-door', 'cry', [{ at: [11.5, 31.2, -0.35, -0.12, 2] }, { flag: ['crying', true] }, 1.2]],
+  ['105a-girl', 'cry', [{ flag: ['crying', true] }, { at: [11.6, 29.2, -2.1, -0.22, 2] }, 1.2]],
+  ['106-ring', 'back', [{ at: [12.7, 30.2, 0.45, -0.08, 2] }, 0.6]],
+  ['106a-ring-door', 'back', [{ at: [11.5, 31.4, 0, -0.08, 2] }, 0.6]],
+  ['107-landing', 'back', [{ at: [16.2, 32.6, -2.5, 0.1, 2] }, 0.8]],
+  ['108-tape', 'k1', [{ at: [45, 38.9, 3.1416, -0.3] }, { until: 'Cofnij' }, 3, { sit: 0 }, { tape: 'seen_hall_doll' }]],
+  ['109-hall-doll', 'k1', [{ at: [45, 38.9, 3.1416, -0.3] }, { on: 'hall_doll' }, { at: [31.5, 37.6, 0, 0] }, 0.6]],
+  ['109a-hall-doll-near', 'k1', [{ at: [45, 38.9, 3.1416, -0.3] }, { on: 'hall_doll' }, { at: [33.2, 34.9, 0.6, -0.08] }, 0.6]],
+  ['110-burnt', 'burnt', [{ at: [52.8, 37.4, -1.1, 0.08, 3] }, 2.6, { at: [54.4, 36.2, -1.25, 0, 3] }, 0.3]],
+  ['110a-burnt-up', 'burnt', [{ at: [55.4, 39.2, 0.5, 0.42, 3] }, 2.6, { at: [55, 40, 0.15, 0.5, 3] }, 0.3]],
+  ['110b-cabinet', 'burnt', [{ at: [52.8, 38.9, 1.7, 0, 3] }, 2.6, { at: [52.9, 39.2, 1.571, 0, 3] }, 0.3]],
+  ['111-lift', 'lift', [{ at: [36.6, 24.6, -0.9, 0, 3] }, 2.5]],
+  ['112-board', 'lift', [{ at: [37.6, 23.4, -1.1, 0, 3] }, { ask: 'lift_plan' }, { pick: 0 }, 6.4]],
+  ['113-empty', 'empty', [{ at: [37.6, 21.9, -1.45, -0.05] }, 7]],
+  ['114a-ewa', 'empty', [{ at: [39.5, 22, -1.4, -0.75] }, 7], { crew: ['ewa', 'magda', 'tomek'], cellar: 'ewa' }],
+  ['114b-magda', 'empty', [{ at: [39.5, 22, -1.4, -0.75] }, 7], { crew: ['ewa', 'magda', 'tomek'], cellar: 'magda' }],
+  ['114c-tomek', 'empty', [{ at: [39.5, 22, -1.4, -0.75] }, 7], { crew: ['ewa', 'magda', 'tomek'], cellar: 'tomek' }],
+  ['114d-zbyszek', 'empty', [{ at: [39.5, 22, -1.4, -0.75] }, 7], { crew: Z, cellar: 'zbyszek' }],
+  ['115-prints', 'attic', [{ at: [17.4, 32.6, 0.15, 0, 1] }, 0.6]],
+  ['115a-prints-near', 'attic', [{ at: [18.8, 33.4, 0.9, -0.55, 1] }, 0.6]],
+  ['115c-prints-steps', 'attic', [{ at: [16, 31.6, 0, 0, 1] }, 0.6]],
+  ['115d-prints-climb', 'attic', [{ at: [16, 29.4, 0, -0.45, 1] }, 0.6]],
+  ['115b-door', 'attic', [{ at: [18.4, 33.1, 1.571, -0.3, 4] }, 0.6]],
+  ['116-attic', 'attic', [{ at: [12.8, 33, 1.571, 0, 4] }, 1.5]],
+  ['117-k2', 'attic', [{ flag: ['k2_attic', true] }, { flag: ['k2', 'live'] }, { at: [45, 38.9, 3.1416, -0.3] }, { sit: 1 }]],
 ];
 const server = await preview({ preview: { port: 4178 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -140,7 +175,7 @@ while (todo.length) {
     const G = window.__game;
     G.debugPanel(false); G.pause(true); if (G.ended) G.stay();
     if (G.monitor.sitting) G.stand();
-    G.toHall(where, o.crew, { cellar: o.cellar, entry: o.entry, told_prints: o.told }); 
+    G.toHall(where, o.crew, { cellar: o.cellar, entry: o.entry, told_prints: o.told, fake_signs: o.fake }); 
     const wait = (ok, max = 90) => { for (let i = 0; i < max * 10 && !ok(); i++) G.tick(0.1); return ok(); };
     let bad = '';
     const need = (ok, what) => { if (!ok) bad += ` !! ${what}`; };
@@ -167,7 +202,9 @@ while (todo.length) {
       else if (st.hand) need(G.action('hand') !== false, 'hand');
       else if (st.sign) need(wait(() => G.hall.sign >= st.sign, 40), 'sign');
       else if ('one' in st) G.enlarge(st.one);
+      else if (st.tape) { G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) { G.tick(0.25); await new Promise(requestAnimationFrame); } G.wind(0); for (let k = 0; k < 160 && !G.sceneFlags[st.tape]; k++) { G.tick(0.25); await new Promise(requestAnimationFrame); } }
       else if (st.flag) G.setFlag(...st.flag);
+      else if (st.on) need(wait(() => G.sceneFlags[st.on], 60), st.on);
       else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });
     }
     document.getElementById('hint').hidden = true;

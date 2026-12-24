@@ -1106,14 +1106,14 @@ export const SCENES = [
         { text: 'go', set: { filmed_signs: false } },
         { text: 'film', set: { filmed_signs: true }, then: [{ say: 'piwnica', line: 'bomb', radio: true, important: true }] },
       ] },
-      { task: 'down', at: 'lift_up' },
+      { task: 'go_down', at: 'lift_up' },
     ],
   },
   {
     id: 'lift_plan', place: 'Piętro 2', next: 'lift_ride', trigger: { after: 'occult_signs', near: 'lift_up', distance: 7 },
     steps: [
       { set: { lift: 'up', aboard: undefined } },
-      { done: 'down', quiet: true },
+      { done: 'go_down', quiet: true },
       { look: 'lift_up', seconds: 1 },
       { say: 'piwnica', line: 'lift', radio: true, important: true },
       { say: 'pietro', line: 'power', radio: true, important: true },

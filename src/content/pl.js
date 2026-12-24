@@ -360,7 +360,7 @@ export const PL = {
     crying: { text: 'Sprawdź, kto płacze', hint: 'Płacz słychać z pokoju 102, w korytarzu na piętrze 1. Zajrzyj w róg za drzwiami. Możesz też iść dalej, na klatkę.' },
     rewind_k1: { text: 'Cofnij nagranie z kamery K1', hint: 'Usiądź przed monitorem, stuknij obraz K1 i przytrzymaj ◀◀. Puść, gdy hol będzie pusty, i patrz.' },
     keys: { text: 'Znajdź klucze w apartamencie 203', hint: 'Wejdź schodami z holu na piętro 1, potem dalej na piętro 2. Apartament 203 jest po prawej stronie galerii, sypialnia w głębi.' },
-    down: { text: 'Zejdź na dół', hint: 'Wyjdź z apartamentu na galerię. Schody i winda są na jej końcu.' },
+    go_down: { text: 'Zejdź na dół', hint: 'Wyjdź z apartamentu na galerię. Schody i winda są na jej końcu.' },
     lift_down: { text: 'Zejdź schodami do windy na parterze', hint: 'Zejdź głównymi schodami do holu. Winda jest po prawej stronie wrót, w bocznej ścianie.' },
     lift_item: { text: 'Zobacz, co leży w windzie', hint: 'Stań przed otwartą windą w holu i stuknij ✋.' },
     to_base: { text: 'Wróć do bazy', hint: 'Baza to pokój za recepcją, w holu.' },

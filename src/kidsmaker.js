@@ -73,6 +73,21 @@ function buildDrawings(bake) {
   return new THREE.Mesh(bake.geometry(merge(parts)), withBaked(new THREE.MeshLambertMaterial({ map: picture(c) })));
 }
 
+// …and beside it, on their hooks, the bags the costumes came in: flat, open, empty
+function buildBags(level) {
+  const F = level.cells, y = F1 + 1.95, parts = [];
+  [1.35, 1.95, 2.45, 5.05, 5.6, 6.3].forEach((x, i) => {
+    const turn = [0.03, -0.05, 0.02, -0.03, 0.06, -0.02][i], tint = ['#8f98a2', '#a19a86', '#8d9aa4', '#a19a86', '#9aa39a', '#8f98a2'][i], one = [
+      box(0.02, 0.05, 0.06, F.gold, { x: 0, y: 0, z: 0.03 }), cyl(0.006, 0.006, 0.1, 5, F.iron, { x: 0, y: -0.05, z: 0.05 }, 1.6), // the hook, the hanger
+      ...[-1, 1].map((s) => box(0.24, 0.016, 0.016, F.wood, { x: s * 0.1, y: -0.13, z: 0.05, rz: -s * 0.4 })),
+      ...[-1, 1].map((s) => box(0.2, 0.74 + 0.05 * s, 0.02, F.sheet, { x: s * 0.115, y: -0.55, z: 0.045 + 0.012 * s, rz: s * 0.035 }, tint)), // two flaps, the zip between them undone
+      box(0.03, 0.7, 0.012, F.darkWood, { x: 0.004, y: -0.56, z: 0.036 }, 0.35), box(0.09, 0.055, 0.008, F.paper || F.sheet, { x: 0.11, y: -0.3, z: 0.07 }, '#e6dcc0'),
+    ];
+    parts.push(merge(one).rotateZ(turn).translate(x, y, 24.02));
+  });
+  return new THREE.Mesh(level.bake.geometry(merge(parts)), level.floorMat);
+}
+
 // ---------- the west window of the corridor: the fire ladder behind the glass, a grate in front of it ----------
 const PANE = { x: [11 / 64, 53 / 64], y: [1, 2.7] }; // as in hallwindow.js
 function buildWindow(level) {
@@ -98,7 +113,7 @@ function buildLift(level) {
   const shade = (g, fn) => { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const k = fn(p.getX(i), p.getY(i), p.getZ(i)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * 0.86, c.getZ(i) * k * 0.62); } return g; };
   const fall = (px, y, pz) => Math.min(1.05, 0.34 + 0.75 / (1 + 0.55 * ((px - x - 1.3) ** 2 + (y - 2.4) ** 2 + (pz - z) ** 2)));
   const cabin = new THREE.Mesh(shade(merge([
-    plane(2.3, 2, F.darkWood, { x: x + 1.2, y: 0.01, z, rx: -PI / 2 }, 0.7), plane(2.3, 2, F.marble, { x: x + 1.2, y: 2.43, z, rx: PI / 2 }, 0.8),
+    plane(2.3, 2, F.darkWood, { x: x + 1.2, y: 0.01, z, rx: -PI / 2 }, 1.25), plane(2.3, 2, F.marble, { x: x + 1.2, y: 2.43, z, rx: PI / 2 }, 0.8),
     plane(2, 2.44, F.wood, { x: x + 2.35, y: 1.22, z, ry: -PI / 2 }, 0.9), plane(2.3, 2.44, F.wood, { x: x + 1.2, y: 1.22, z: z - 1 }, 0.8), plane(2.3, 2.44, F.wood, { x: x + 1.2, y: 1.22, z: z + 1, ry: PI }, 0.8),
     box(0.03, 1.15, 1.25, F.glass, { x: x + 2.33, y: 1.6, z }, 0.9), ...[-0.68, 0.68].map((d) => box(0.05, 1.3, 0.07, F.gold, { x: x + 2.32, y: 1.6, z: z + d })), ...[0.99, 2.21].map((y) => box(0.05, 0.07, 1.42, F.gold, { x: x + 2.32, y, z })),
     ...[-0.93, 0.93].map((d) => cyl(0.02, 0.02, 1.9, 6, F.gold, { x: x + 1.2, y: 0.95, z: z + d, rz: PI / 2 })), box(0.03, 0.34, 0.16, F.gold, { x: x + 0.5, y: 1.25, z: z - 0.985, ry: PI / 2 }), ...[0, 1, 2, 3].map((i) => ball(0.017, F.iron, { x: x + 0.5, y: 1.14 + i * 0.07, z: z - 0.965 })),
@@ -107,16 +122,17 @@ function buildLift(level) {
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3).rotateX(-PI / 2).translate(x - 1.2, 0.03, z), new THREE.MeshBasicMaterial({ map: glowMap(), color: 0xffb866, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })); cabin.add(pool);
   const leaf = (s, y) => { const g = level.bake.geometry(merge([box(0.05, LIFT_H, 1, F.metal, { x: x - 0.02, y: y + LIFT_H / 2, z: z + s * 0.5 }, '#b89a5a'), box(0.02, LIFT_H - 0.3, 0.05, F.gold, { x: x - 0.05, y: y + LIFT_H / 2, z: z + s * 0.32 }, 0.5), box(0.02, LIFT_H, 0.02, F.iron, { x: x - 0.045, y: y + LIFT_H / 2, z: z + s * 0.01 }, 0.4)])); return new THREE.Mesh(g, level.floorMat); };
   const doors = LIFT.y.map((y) => [leaf(-1, y), leaf(1, y)]);
-  // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody
-  const at = { x: x + 0.62, z: z + 0.1 }, things = {
+  // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody (somewhat larger than life: it has to be known at a glance on a phone)
+  const at = { x: x + 0.45, z: z + 0.1 }, things = {
     ewa: Array.from({ length: 11 }, (_, i) => box(0.17, 0.035, 0.1, F.sheet, { x: at.x + Math.sin(i * 0.9) * 0.16, y: 0.03 + (i % 3) * 0.022, z: at.z - 0.3 + i * 0.06, ry: 0.5 * Math.sin(i * 1.7), rz: 0.12 * Math.sin(i * 2.3) }, i % 4 ? '#c42420' : '#96130f')),
     magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
     tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
     zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
   };
-  const radio = [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8)];
-  const left = Object.fromEntries(Object.entries(things).map(([id, g]) => { const m = new THREE.Mesh(shade(merge(g), () => 1.0), lit); m.visible = false; cabin.add(m); return [id, m]; }));
-  const box2 = new THREE.Mesh(shade(merge(radio), () => 1), lit); box2.visible = false; cabin.add(box2);
+  const radio = [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8), box(0.02, 0.055, 0.02, F.sheet, { x: at.x + 0.36, y: 0.037, z: at.z - 0.36 }, '#ff2010')];
+  const large = (g, k) => g.translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
+  const left = Object.fromEntries(Object.entries(things).map(([id, g]) => { const m = new THREE.Mesh(large(shade(merge(g), () => 1.5), { ewa: 1.25, magda: 1.6, tomek: 1.6, zbyszek: 1.55 }[id]), lit); m.visible = false; cabin.add(m); return [id, m]; }));
+  const box2 = new THREE.Mesh(shade(merge(radio), () => 1.7), lit); box2.visible = false; cabin.add(box2);
   return { cabin, doors, left, radio: box2, item: { ...at, y: 0.1 } };
 }
 
@@ -134,12 +150,12 @@ export const STEPS = (() => {
   const Y0 = FLOORS[1].y;
   for (const f of [0, 1]) {
     const y = Y0 + f * 3.5;
-    walk(f ? [[20.9, 31.2], [19.6, 32.3], [17.6, 32.1], [17, 31.1]] : [[20.6, 32.6], [18.4, 32.7], [17.2, 32], [17, 31.1]], y);
-    for (let i = 0; i < 10; i++) step(17, 30.75 - i * 0.5, 0, y + (i + 0.5) * 0.175); // up along the west side…
-    walk([[17, 25.9], [17.8, 25.1], [20, 25.1], [20.9, 25.9]], y + 1.75);
-    for (let i = 0; i < 10; i++) step(20.9, 26.25 + i * 0.5, PI, y + 1.75 + (i + 0.5) * 0.175); // …and back along the east side
+    walk(f ? [[20, 31.2], [18.9, 32.3], [16.8, 32.1], [16, 31.1]] : [[20.6, 32.6], [18, 32.7], [16.3, 32], [16, 31.1]], y);
+    for (let i = 0; i < 10; i++) step(16, 30.75 - i * 0.5, 0, y + (i + 0.5) * 0.175); // up along the west side…
+    walk([[16, 25.9], [16.8, 25.1], [19.2, 25.1], [20, 25.9]], y + 1.75);
+    for (let i = 0; i < 10; i++) step(20, 26.25 + i * 0.5, PI, y + 1.75 + (i + 0.5) * 0.175); // …and back along the east side
   }
-  walk([[20.9, 31.2], [19.6, 32.4], [17.4, 33], [15.4, 33.1]], F2);
+  walk([[20, 31.2], [18.8, 32.4], [17, 33], [15.4, 33.1]], F2);
   out.push([15.32, 32.96, PI / 2, 1, F2], [15.34, 33.22, PI / 2, -1, F2]); // side by side in front of the door
   return out;
 })();
@@ -152,6 +168,6 @@ export function buildKids(level) {
   add(g[1], lift.cabin); lift.cabin.visible = false;
   lift.doors[0].forEach((m) => add(g[1], m)); lift.doors[1].forEach((m) => add(g[3], m));
   const black = add(g[3], signs(level.bake, BURNT, burnt, F2)), up = add(g.stairs, new THREE.Mesh(buildPrints(STEPS), wetFloor())); up.renderOrder = 1; up.visible = false;
-  add(g[2], buildDrawings(level.bake)); add(g[3], buildCabinet(level));
+  add(g[2], buildDrawings(level.bake)); add(g[2], buildBags(level)); add(g[3], buildCabinet(level));
   return { rows, grate, black, up, lift };
 }
