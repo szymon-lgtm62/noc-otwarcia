@@ -25,13 +25,13 @@ Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14
 | 2:26 | „Ta księżniczka…” |
 | 2:33 | „Ciąg dalszy nastąpi…” |
 
-@@PRZEGLADY@@
+**Dwa niezależne przeglądy.** Kod: dwie osoby z ekipy szły w tym samym miejscu, kto cofnął się z progu, tracił zadanie, po końcu połowy żadna lalka nie obracała już głowy, a stare kasety przynosiły rozmowy radiowe z v0.5. Wszystko naprawione i dopisane do testów. Osoba, która nie zna gry: najbardziej straszył ją chłopiec z balonem i krąg lalek w ciemności. Nie rozpoznała spawu i nie była pewna, co się zmieniło z balonem. Drzwi mają teraz stalowe płaskowniki, balon najpierw jest nisko przy chłopcu, potem metr wyżej, a gracz mówi „On go trzymał. Kto to zrobił?”. Cztery kwestie brzmią naturalniej.
 
 | | v0.13 cz. 3 | v0.14 |
 |---|---|---|
-| Wywołania rysowania, najwięcej | 61 | @@CALLS@@ |
-| Rozmiar builda | 1090 kB (gzip 339 kB) | @@SIZE@@ |
-| Asercje w `npm run check` | 540 | @@N@@ |
+| Wywołania rysowania, najwięcej | 61 | 61 |
+| Rozmiar builda | 1090 kB (gzip 339 kB) | 1099 kB (gzip 341 kB) |
+| Asercje w `npm run check` | 540 | 593 |
 
 **Testy:** nowe zestawy `ballroom …` (4 składy, każda osoba w piwnicy, trzy sposoby przy drzwiach, bieg, ucieczka, wejście bez oglądania nagrania, nieodwracanie się, zapis w każdym kroku, stare kasety, skoki z panelu). Balon i głowa zmieniają się tylko poza wzrokiem gracza. `npm run soak` przechodzi teraz także scenę z balonem aż do napisu.
 

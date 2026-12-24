@@ -19,7 +19,7 @@ export function createBallSound({ now, rnd, osc, filter, gain, chain, play, spot
         const s = now() + t, o = osc('sawtooth', f0), trem = osc('square', 58), depth = gain(0.4), am = gain(0.6), bp = filter('bandpass', f1 * 1.2, 5), g = gain(0);
         o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(f1, s + d * 0.7); o.frequency.exponentialRampToValueAtTime(f1 * 0.8, s + d);
         g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(A.squeak * k, s + 0.02); g.gain.setValueAtTime(A.squeak * k, s + d * 0.7); g.gain.linearRampToValueAtTime(0.0001, s + d);
-        trem.connect(depth); depth.connect(am.gain);
+        trem.connect(depth); depth.connect(am.gain); trem.onended = () => { trem.disconnect(); depth.disconnect(); };
         play(chain(o, bp, am, g), at, 0.45, pos);
         for (const q of [o, trem]) { q.start(s); q.stop(s + d + 0.05); }
       }

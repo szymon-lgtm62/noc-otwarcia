@@ -16,6 +16,12 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Po napisie „Ciąg dalszy nastąpi…” można zostać w hotelu.** Dlaczego: prompt dopuszczał menu albo swobodne chodzenie, a dwa przyciski dają jedno i drugie.
 
+**Przy drzwiach ewakuacyjnych gracz stoi do pisku balonu, może się tylko rozglądać.** Dlaczego: kto odszedł z otwartym wyborem, przegapiał balon. Najwyżej 14 s. Jak cofnąć: `ballroom.hold` = 0.
+
+**Druga osoba idąca za graczem trzyma się 1,4 m dalej niż pierwsza.** Dlaczego: szły w tym samym miejscu. Jak zmienić: `crew.behind` w `src/tuning.js`.
+
+**Stare rozmowy radiowe z v0.5 są usunięte z kodu.** Jak cofnąć: tag `v0.13.3`.
+
 **Flaga `paper` nadal niczego nie zmienia.** Dlaczego: jej skutek należy do Aktu III.
 
 ## 23.12.2026 (v0.13 cz. 3: gazeta, okno, ogień, wrota)
