@@ -2,6 +2,13 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 24.12.2026 (v0.17.1: szlif całości)
+- **Trzy wybory z biura wracają po jednym zdaniu** [propozycja]. Po „Weź go ze sobą” Ewa mówi w pokoju dzieci: „A ty kazałeś mi go tu zabrać.” Po „Dasz radę?” Magda mówi po upadku: „A pytałeś, czy dam radę.” Po „Jesteś trzeźwy?” Nowak przy pełnej piersiówce: „Pytałem go, czy jest trzeźwy.” *Cofnięcie:* `your_idea`, `doubted`, `sober` w `src/content/scenes.js`.
+- **Drugi i trzeci telefon z biura wybiera się krócej** (jeden numer, jeden sygnał). *Dlaczego:* trzy razy to samo czekanie nudziło. *Cofnięcie:* `dial_again` w `src/content/scenes.js`.
+- **Na liście pracowników jest „ZADZWOŃ DO TRZECH”.** *Dlaczego:* „EKIPA 0/3” nie mówiło, co zrobić.
+- **Dzwonek recepcji, który dzwonił sam, jest usunięty z kodu.** *Dlaczego:* od v0.13 nie miał już kiedy zadzwonić, a przez błąd mógł się odezwać tuż po balonie.
+- **Gra sama staje, gdy iPhone przerwie dźwięk** (połączenie, alarm, Siri).
+
 ## 24.12.2026 (v0.17: szafa i bunkier, sceny 29–30)
 Szczegóły: `AKT-2.md`. Wszystko poniżej to [propozycja], chyba że napisano inaczej.
 - **Tył szafy uchyla się na oczach gracza**, od ostatniego stuknięcia z drugiej strony. *Dlaczego:* wypycha go stuknięcie, a nie lalka, i gracz sam to wywołał. *Cofnięcie:* `answer` w `src/bunker.js`.

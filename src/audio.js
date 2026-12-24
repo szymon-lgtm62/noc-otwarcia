@@ -221,20 +221,8 @@ export function createAudio(camera, scene) {
     boxTimer = setTimeout(() => musicBox(true), (seq.length * beat + 2.5) * 1000);
   }
 
-  // Reception bell: bright inharmonic partials, long ring
-  function bell(pos) {
-    const t = now(), bus = makeBus(0.5), spot = place(pool[poolIndex++ % pool.length], pos);
-    const unplug = play(bus, pos, 0.6, spot);
-    for (const [m, v, d] of [[1, 0.5, 2.6], [2.76, 0.25, 1.4], [5.4, 0.12, 0.7], [8.9, 0.05, 0.3]]) {
-      const o = osc('sine', 2100 * m), g = gain(0);
-      env(g, t, 0.002, v, d);
-      chain(o, g, bus);
-      if (m === 1) o.addEventListener('ended', unplug); // the longest partial: then the bell is done
-      o.start(t);
-      o.stop(t + d + 0.1);
-    }
-  }
   // Heavy door swinging open: a long, low creak
+  let creaking = null;
   function doorCreak(pos) {
     const t = now(), dur = 2.6, o = osc('sawtooth', 30), bp = filter('bandpass', 380, 9), g = gain(0);
     o.frequency.setValueAtTime(30, t);
@@ -245,7 +233,7 @@ export function createAudio(camera, scene) {
     g.gain.linearRampToValueAtTime(0.6, t + 0.3);
     g.gain.setValueAtTime(0.6, t + dur - 0.6);
     g.gain.linearRampToValueAtTime(0.0001, t + dur);
-    play(chain(o, bp, g), pos, 0.6);
+    play(chain(o, bp, g), pos, 0.6, place((creaking ??= makeSpot()), pos)); // its own place: it lasts longer than the footsteps leave it one of theirs
     o.start(t);
     o.stop(t + dur + 0.1);
   }
@@ -389,7 +377,7 @@ export function createAudio(camera, scene) {
     get silent() { return now() < silentUntil; },
     get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
-    step, board, ballroom, musicBox, beep, bell, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
+    step, board, ballroom, musicBox, beep, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     office, street: streetSound, hall, cellar, fear, ballhall, kids, fall, bunker, mouth: hall.mouth,

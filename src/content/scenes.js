@@ -155,7 +155,8 @@ for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s
 
 // The desk while the crew is being put together, and what every call begins and ends with
 const DESK = { boss: false, note: 'down', radio: 'low', page: 1, cig: true };
-const CALL = { stage: DESK, look: 'phone', seconds: 1.5, act: 'dial', wait: 5.6 }, BYE = { act: 'put_down', wait: 0.9 };
+// the first call takes its time, the next ones are quicker
+const CALL = [{ stage: DESK, look: 'phone', seconds: 1.5 }, { if: { dialled: true }, act: 'dial_again', wait: 3.2 }, { if: { dialled: undefined }, act: 'dial', wait: 5.6 }, { set: { dialled: true } }], BYE = { act: 'put_down', wait: 0.9 };
 
 // The last part of the story that is ready: the title "Ciąg dalszy nastąpi…" comes after the scene that sets title: PART (main.js: ending). An older cassette that ended earlier goes on.
 // One part further = move that flag to the new last scene and raise the number
@@ -252,7 +253,7 @@ export const SCENES = [
   {
     id: 'office_call_ewa', place: 'Biuro', next: 'office_list', sets: { with_ewa: true },
     steps: [
-      CALL,
+      ...CALL,
       { say: 'ewa', line: 'today', voice: 'phone' },
       { choose: [
         { text: 'bring', set: { ewa_child: 'your_idea' }, then: [{ say: 'ewa', line: 'fine', voice: 'phone' }] },
@@ -264,7 +265,7 @@ export const SCENES = [
   {
     id: 'office_call_magda', place: 'Biuro', next: 'office_list', sets: { with_magda: true },
     steps: [
-      CALL,
+      ...CALL,
       { say: 'magda', line: 'plans', voice: 'phone' },
       { choose: [
         { text: 'manage', set: { trust_magda: 'doubt' }, then: [{ say: 'magda', line: 'about_me', voice: 'phone' }] },
@@ -276,7 +277,7 @@ export const SCENES = [
   {
     id: 'office_call_tomek', place: 'Biuro', next: 'office_list',
     steps: [
-      { ...CALL, set: { with_tomek: false, no_tomek: false } }, // loaded in the middle of this call: he has not answered yet
+      { set: { with_tomek: false, no_tomek: false } }, ...CALL, // loaded in the middle of this call: he has not answered yet
       { wait: 3.5 },
       { say: 'tomek', line: 'refuse', voice: 'phone' },
       { choose: [
@@ -289,7 +290,7 @@ export const SCENES = [
   {
     id: 'office_call_zbyszek', place: 'Biuro', next: 'office_list', sets: { with_zbyszek: true },
     steps: [
-      CALL,
+      ...CALL,
       { say: 'zbyszek', line: 'opening', voice: 'phone' },
       { wait: 2.2 },
       { choose: [
@@ -299,7 +300,7 @@ export const SCENES = [
       BYE,
     ],
   },
-  { id: 'office_call_pawel', place: 'Biuro', next: 'office_list', sets: { no_pawel: true }, steps: [CALL, { act: 'ill', wait: 1.2 }, { say: 'pawel', line: 'fever', voice: 'phone' }, BYE] },
+  { id: 'office_call_pawel', place: 'Biuro', next: 'office_list', sets: { no_pawel: true }, steps: [...CALL, { act: 'ill', wait: 1.2 }, { say: 'pawel', line: 'fever', voice: 'phone' }, BYE] },
   {
     id: 'office_note', place: 'Biuro', next: 'office_end',
     steps: [
@@ -535,10 +536,10 @@ export const SCENES = [
       { say: 'baza', line: 'k1', radio: true, important: true },
       { walk: 'baza', to: 'base_in', pace: 1.7 }, // comes back and stands behind you
       { set: { k1: 'live' } },
-      { wait: 2.5 },
+      { wait: 1.4 },
       { say: 'piwnica', line: 'k2', radio: true, important: true },
       { set: { k2: 'live' } },
-      { wait: 2.5 },
+      { wait: 1.4 },
       { say: 'piwnica', line: 'k4', radio: true, important: true },
       { set: { k4: 'live' } },
       { walk: 'pietro', to: 'k3', wait: true },
@@ -968,6 +969,7 @@ export const SCENES = [
       { say: ['ewa', 'zbyszek', 'tomek', 'magda'], along: true, line: 'sunday', radio: true, important: true },
       { wait: 3 },
       { say: ['ewa', 'magda', 'tomek', 'zbyszek'], along: true, again: true, line: 'packed', radio: true, important: true },
+      { if: { with_ewa: true, ewa_child: 'your_idea' }, say: ['ewa'], along: true, again: true, line: 'your_idea', radio: true, important: true }, // …what you said on the phone
       { wait: 8 }, // nothing else, for a while
     ],
   },
@@ -1045,7 +1047,7 @@ export const SCENES = [
     steps: [
       { done: 'crying', quiet: true },
       { if: { room_dolls: undefined }, say: 'nowak', line: 'hey' },
-      { if: { room_dolls: undefined }, act: 'hush' }, // she stops
+      { if: { room_dolls: undefined }, act: 'cry_hush' }, // she stops
       { if: { room_dolls: undefined }, wait: 2.6 },
       { if: { room_dolls: undefined }, act: 'laugh' },
       { if: { room_dolls: undefined }, wait: 1.7 },
@@ -1175,6 +1177,7 @@ export const SCENES = [
       { if: { lost: 'magda' }, say: 'nowak', line: 'token' },
       { if: { lost: 'tomek' }, say: 'nowak', line: 'rosary' },
       { if: { lost: 'zbyszek' }, say: 'nowak', line: 'flask' },
+      { if: { lost: 'zbyszek', asked_zbyszek: false }, say: 'nowak', line: 'sober' },
       { wait: 4 },
       { if: { blame: 'lost', lost: 'magda' }, say: 'pietro', line: 'she_saw', radio: true, important: true },
       { if: { blame: 'lost', lost: 'tomek' }, say: 'pietro', line: 'he_saw', radio: true, important: true },
@@ -1255,6 +1258,7 @@ export const SCENES = [
       { say: 'pietro', line: 'here', voice: 'hall' }, // really from down there…
       { wait: 0.8 },
       { say: 'pietro', line: 'leg', radio: true, important: true }, // …and only then over the radio
+      { if: { trust_magda: 'doubt' }, say: 'pietro', line: 'doubted', radio: true, important: true }, // only Magda has these words
       { say: 'baza', line: 'slipped', radio: true, important: true },
       { say: 'baza', line: 'near', radio: true, important: true },
       { say: 'nowak', line: 'turned' },

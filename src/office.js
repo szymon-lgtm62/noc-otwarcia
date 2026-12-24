@@ -175,7 +175,8 @@ export function createOffice({ camera, renderer, audio, warm }) {
     ring() { o.s.ring = true; o.s.nextRing = 0; },
     stop_ring() { o.s.ring = false; },
     pick_up() { o.s.ring = false; o.s.shiver = 0; audio.office.receiver(spots.phone); const h = o.handset, from = h.position.clone(); tween(0.55, (k) => { h.position.set(from.x + ease(k) * 0.12, from.y + ease(k) * 0.34, from.z + ease(k) * 0.62); h.rotation.set(0, ease(k) * 0.9, ease(k) * 0.8); if (k === 1) h.visible = false; }); },
-    dial() { ACTS.pick_up(); later(0.7, () => o && audio.office.dial(spots.phone)); },
+    dial(again) { ACTS.pick_up(); later(0.7, () => o && audio.office.dial(spots.phone, again)); },
+    dial_again() { ACTS.dial(true); },
     put_down() { audio.office.receiver(spots.phone); putBack(); },
     hang_up() { audio.office.busy(); later(2.6, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); }); },
     list() { audio.beep(1, 900); tween(1, (k) => { o.s.crt = k < 1 && Math.sin(k * 31) < 0 ? 0.15 : 1; if (k > 0.5 && !o.s.page) page(1); }); }, // the monitor blinks and shows the staff

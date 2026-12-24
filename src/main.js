@@ -57,6 +57,7 @@ const level = loadLevel(FLOORS.map((f) => maps[f.id]), scene);
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 const player = createPlayer(camera, level, scene);
+warm(scene); // the graphics chip builds the shaders of the hotel while everything else is being made (again at the end, for what comes later)
 const audio = createAudio(camera, scene);
 const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
@@ -81,7 +82,7 @@ const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () =
 let sights = null, cellar = null, fear = null, ballroom = null, kids = null, fall = null, bunker = null;
 const events = createEvents({
   level, player, audio, radio,
-  ui: { sceneBusy: () => scenes.busy, looking: () => player.looking, flag: (k) => scenes.flags[k], atWork: () => !!scenes.flags.entrance, checkpoint: () => autosave() },
+  ui: { sceneBusy: () => scenes.busy, flag: (k) => scenes.flags[k], atWork: () => !!scenes.flags.entrance, checkpoint: () => autosave() },
 });
 sights = createSights({ level, camera, atWork: () => !!scenes.flags.entrance, audio, hud });
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
@@ -111,7 +112,7 @@ const game = { state: 'menu', slot: 1, camera, level, player, audio, events, dol
 // ---------- saving: the whole state of the night on a "cassette" ----------
 const hotel = snapshot(); // the night as it starts, at the door of the hotel (no page reload)
 const fresh = { ...hotel, office: {}, scenes: { ...hotel.scenes, current: 'office_fire' } }; // a new tape, or one with nothing usable on it: the prologue
-const skipped = { ...hotel, scenes: { ...hotel.scenes, flags: { ...hotel.scenes.flags, entry: 'A', hurt: 'magda' } } }; // without the prologue: Ewa, Magda and Tomek have come over the gate
+const skipped = { ...hotel, scenes: { ...hotel.scenes, flags: { ...hotel.scenes.flags, with_ewa: true, with_magda: true, with_tomek: true, entry: 'A', hurt: 'magda' } } }; // without the prologue: Ewa, Magda and Tomek have come over the gate
 const two = (n) => String(Math.floor(n)).padStart(2, '0');
 // Every module saves and loads its own state; main.js only puts the pieces together (save version 8; a module
 // missing from an older cassette, like tasks or crew, starts as new)
@@ -244,7 +245,7 @@ function autosave() {
   try {
     const d = snapshot(), clock = office.on ? office.clock : street.on ? street.clock : d.clock % 86400;
     setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
-    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}`, sights: sights.count });
+    writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}` });
     log('save', `kaseta ${game.slot}`);
     return true;
   } catch (e) { logError('save', e); return false; }
@@ -357,6 +358,7 @@ lost.addEventListener('click', () => {
   log('reload', 'utrata obrazu: stuknięcie przed jego powrotem');
   location.reload();
 });
+audio.ctx.addEventListener('statechange', () => { if (audio.ctx.state === 'interrupted') pauseGame(); }); // iPhone: a call, an alarm, Siri. Otherwise the game would go on without its sound
 function pauseGame() {
   if (game.state !== 'play') return;
   game.state = 'paused';
@@ -436,7 +438,7 @@ function update(dt, inp) {
   fall.update(dt); // after the player: what may not be seen has to go before this picture is drawn
   bunker.update(dt);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
-  level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(door.id === 'wardrobe' && door.want !== true) && audio.doorCreak(door), haunt.gatesWatched);
+  level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(door.id === 'wardrobe' && door.want !== true) && door.id !== 'boiler' /* its light and its sound go out together (fear.js) */ && audio.doorCreak(door), haunt.gatesWatched);
   const ajar = level.doors.room101, at = player.state;
   if (ajar?.open && ajar.want !== true && at.f === ajar.f && Math.hypot(at.x - ajar.x, at.z - ajar.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();

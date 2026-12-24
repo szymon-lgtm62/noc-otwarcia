@@ -2735,21 +2735,6 @@ suite('phone', async () => {
     ok(r.alive, 'standing next to a doll with your back to it does not end the game');
     ok(r.blocked, 'a standing doll blocks the way');
   }
-  {
-    const r = await phone.evaluate(() => {
-      const G = window.__game;
-      // the reception bell: turn around a few times in the hall (no scene or talk going on)
-      G.drain();
-      G.setFlag('cams_done', true); G.setFlag('first_half', true); G.setFlag('second', false); // not from the first camera to the balloon
-      G.cooldown = 0;
-      G.teleport(28.5, 33.5, 0);
-      for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
-      G.teleport(28.5, 33.5, Math.PI / 2);
-      G.tick(0.5);
-      return { bell: G.flags.bell, turns: G.flags.turns };
-    });
-    ok(r.bell, `scare #4: the reception bell rings by itself (after ${r.turns} turns)`);
-  }
   // ---------- v0.9: "go up to it and look": close, in the middle of the view, for about a second; only the current task ----------
   {
     const r = await phone.evaluate(() => {
@@ -2913,19 +2898,11 @@ suite('radio, tasks, crew', async () => {
       const inView = G.task.arrow;
       G.teleport(t.x - 1.2, t.z, -Math.PI / 2); G.tick(0.05);
       const near = G.task.arrow;
-      // a scare: the arrow keeps quiet for a while
-      G.teleport(31.5, 33.5, Math.PI / 2); G.tick(0.05);
-      const before = !!G.task.arrow;
-      G.scareNow(); G.tick(0.1);
-      const during = G.task.arrow;
-      G.tick(11);
-      const after = !!G.task.arrow;
-      return { out, inView, near, before, during, after };
+      return { out, inView, near };
     });
     const bad = r.out.filter((o) => !o.ok);
     ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
     ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
-    ok(r.before && !r.during && r.after, `no arrow during a scare, back afterwards (${r.before} → ${!!r.during} → ${r.after})`);
     await phone.evaluate(() => window.__game.teleport(31.5, 33.5, Math.PI / 2));
     await frames(phone, 4);
     await phone.screenshot({ path: 'screenshots/phone-32-task-arrow.png', animations: 'disabled' });

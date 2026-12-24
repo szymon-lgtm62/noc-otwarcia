@@ -52,7 +52,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
 
   const api = {
     get current() { const t = current(); return t && { id: t.id, text: t.text, at: t.at }; },
-    get scaring() { return events.scaring || player.looking; },
+    get scaring() { return player.looking; },
     set(id, at) { scene = { id, at }; },
     done(id, quiet) {
       if (scene?.id !== id) return;

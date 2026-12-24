@@ -86,7 +86,6 @@ export function createDebug(game) {
   for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined));
   for (const [id, name] of Object.entries(PL.debug.hall)) button(name, () => game.toHall(id, team.value ? team.value.split(',') : undefined));
   button(PL.debug.hotel, () => game.toHotel());
-  button(PL.debug.cooldown, () => { game.events.cooldown = 0; });
   button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
   // the monitor: on with all four cameras, or off; each camera through its states
@@ -180,7 +179,7 @@ export function createDebug(game) {
       `${memory()}\n` +
       `${renderer.domElement.width}×${renderer.domElement.height} · x ${p.x.toFixed(1)} z ${p.z.toFixed(1)} y ${p.y.toFixed(1)}
 ` +
-      `${PL.debug.floors[p.f]}: ${game.events.zoneOf(p) || '-'} · obroty ${game.events.flags.turns} · cd ${Math.round(game.events.flags.cooldown)}s\n` +
+      `${PL.debug.floors[p.f]}: ${game.events.zoneOf(p) || '-'}\n` +
       `scena ${game.scenes.current || '-'}${game.scenes.choice ? ' · wybór: ' + game.scenes.choice.join(' / ') : ''}\n` +
       `lalki ${JSON.stringify(game.haunt.state)}\n` +
       `flagi ${JSON.stringify(game.scenes.flags)}`;
@@ -240,7 +239,6 @@ export function createDebug(game) {
     get gatesLook() { return level.gatesLook; },
     get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn
     get programs() { return renderer.info.programs.length; },
-    set cooldown(v) { game.events.cooldown = v; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
     get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
@@ -289,7 +287,6 @@ export function createDebug(game) {
     crewStay: (role) => game.crew.stay(role),
     crewHide: (role) => game.crew.hide(role),
     doneTask: (id) => game.objectives.done(id),
-    scareNow: () => { game.events.flags.scareAt = game.events.flags.time; },
     pickUp: () => { const r = game.radio; if (r.state !== 'signal') return false; r.reach(); return r.choose(0); },
     setClock: (h, m) => { night.time = h * 3600 + m * 60; },
     stay: () => document.querySelector('#ending [data-stay]').click(),

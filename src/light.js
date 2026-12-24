@@ -30,6 +30,14 @@ const LIGHTS = [
 // The moonlit strip on the floor along the axis of the hall (from the high windows): brighter towards the gates, soft at the sides
 const strip = (x, y, z) => (y > 0.2 || y < -0.1 || z < 19.5 || z > 41 ? 0 : Math.max(0, 1 - Math.abs(x - 31.5) / 2.6) * (z > 37 ? 0 : 0.55 + 0.45 * Math.min(1, (37 - z) / 13)));
 
+function sphere(p) { // the same as computeBoundingSphere: the middle of the box, the farthest point
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; let far = 0;
+  for (let i = 0; i < p.length; i++) { const v = p[i], a = i % 3; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v; }
+  const [x, y, z] = lo.map((v, a) => (v + hi[a]) / 2);
+  for (let i = 0; i < p.length; i += 3) far = Math.max(far, (p[i] - x) ** 2 + (p[i + 1] - y) ** 2 + (p[i + 2] - z) ** 2);
+  return new THREE.Sphere(new THREE.Vector3(x, y, z), Math.sqrt(far));
+}
+
 export function createBaker(map) {
   const lights = LIGHTS.map((l) => ({ ...l, seen: new Map() }));
   // every window lets a little moon in
@@ -42,11 +50,18 @@ export function createBaker(map) {
     l.max = Math.max(...l.rgb);
     if (l.to) { const d = l.to.map((v, i) => v - l.at[i]), n = Math.hypot(...d); l.dir = d.map((v) => v / n); }
   }
+  // the lights that can reach a square of 4 m: the baking is the biggest part of the start of the game
+  const cells = new Map(), CELL = 4, off = (v, a) => Math.max(a - v, 0, v - a - CELL);
+  const lightsNear = (x, z) => {
+    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), key = cx * 1000 + cz; let list = cells.get(key);
+    if (!list) cells.set(key, (list = lights.filter((l) => Math.hypot(off(l.at[0], cx * CELL), off(l.at[2], cz * CELL)) <= l.r)));
+    return list;
+  };
   const moon = new THREE.Color(MOON).multiplyScalar(T.baked.strip).toArray();
   const a = { x: 0, y: 0, z: 0 }, b = { x: 0, y: 0, z: 0 };
   // light at a point with a normal → out[o…o+2]
   function at(x, y, z, nx, ny, nz, out, o) {
-    for (const l of lights) {
+    for (const l of lightsNear(x, z)) {
       const dx = l.at[0] - x, dy = l.at[1] - y, dz = l.at[2] - z, d = Math.hypot(dx, dy, dz) || 1e-3;
       if (d > l.r) continue;
       if (l.box && (x < l.box[0] || z < l.box[1] || x > l.box[2] || z > l.box[3])) continue;
@@ -74,6 +89,7 @@ export function createBaker(map) {
         if (glow) for (let k = 0; k < 3; k++) out[i * 3 + k] += glow[k];
       }
       g.setAttribute('baked', new THREE.BufferAttribute(out, 3));
+      if (!p.isInterleavedBufferAttribute) g.boundingSphere = sphere(p.array); // three.js would do it point by point at the first picture: a second and a half
       return g;
     },
     // one value for a whole instance, taken 0.8 m above its origin

@@ -134,9 +134,6 @@ export const T = {
 
   // Scares (FABULA.md ch. 5)
   scares: {
-    cooldown: [60, 90],   // seconds of calm after a strong scare
-    bellTurns: 2,         // the reception bell rings after you turn around this many times...
-    bellAfter: 60,        // ...and at least this many seconds into the game
     idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
   },
 
@@ -153,7 +150,6 @@ export const T = {
   guide: {
     near: 2.5,            // metres: no arrow this close to the target
     inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
-    scareQuiet: 10,       // seconds after a strong scare without the arrow
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
     wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
     hintShow: 6,          // seconds the hint stays on screen

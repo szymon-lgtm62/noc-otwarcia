@@ -120,11 +120,12 @@ export function createMap(texts) {
     }
     return (links[i] = out);
   }
+  const prev = new Int32Array(w * h * FLOORS.length); // one for all: a route is looked up several times a second
   function route(from, to) {
     const a = near(from), b = near(to);
     if (!a || !b) return null;
-    const start = id(a), goal = id(b), prev = new Int32Array(w * h * FLOORS.length).fill(-1), queue = [start];
-    prev[start] = start;
+    const start = id(a), goal = id(b), queue = [start];
+    prev.fill(-1); prev[start] = start;
     for (let k = 0; k < queue.length && prev[goal] < 0; k++) for (const n of linksOf(queue[k])) if (prev[n] < 0) { prev[n] = queue[k]; queue.push(n); }
     if (prev[goal] < 0) return null;
     const out = [];

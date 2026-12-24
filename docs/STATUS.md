@@ -2,6 +2,13 @@
 
 Ostatnia aktualizacja: 24.12.2026. **v0.17 „Szafa i bunkier” gotowa i scalona** (tag `v0.17`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: **wybór zakończeń** (trzy propozycje niżej) i uwagi z telefonu do `PLAYTEST.md`.
 
+## W TOKU: v0.17.1 „Szlif całości” (gałąź `etap-v0.17.1`, NIE scalona)
+Na stronie działa v0.17. Szlif jest zaczęty, zapisany na gałęzi i nie przeszedł jeszcze pełnych testów.
+
+**Zrobione na gałęzi:** wczytywanie krótsze (na tym laptopie ok. 17 → 12 s, światło identyczne), krótsze wybieranie numeru przy drugim i trzecim telefonie, „ZADZWOŃ DO TRZECH” na liście, szybsze meldunki kamer, trzy wybory z biura wracają (Ewa: „Weź go ze sobą”, Magda: „Dasz radę?”, Zbyszek: „Jesteś trzeźwy?”), napisy nad przyciskiem, większe suwaki, cisza przy płaczu i w kotłowni działa, pauza przy połączeniu na iPhonie, usunięty martwy kod (dzwonek recepcji).
+
+**Zostało:** pełny `npm run check` (częściami), `npm run soak`, `npm run build`; zrzuty każdej sceny i poprawa 10 najsłabszych (przed i po); `PRZEBIEG.md` dla 4 składów z napięciem; głośności; dokumenty; scalenie, tag `v0.17.1`, wdrożenie.
+
 ## v0.17 „Szafa i bunkier” (24.12.2026, tag `v0.17`)
 Sceny 29–30, ok. 2 minuty prosto do celu, zwykły gracz ok. 4. Przebieg: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
 
