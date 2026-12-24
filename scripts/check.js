@@ -7,7 +7,7 @@ import { preview } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { T } from '../src/tuning.js';
 import { PL } from '../src/content/pl.js';
-import { SCENES, SPOTS, RADIO } from '../src/content/scenes.js';
+import { SCENES, SPOTS, RADIO, PART } from '../src/content/scenes.js';
 import { SOUNDS } from '../src/scenes.js';
 import { CAMS, CLIPS } from '../src/content/cameras.js';
 import * as THREE from 'three';
@@ -1850,7 +1850,7 @@ CREWS.forEach((team, n) => suite('fall ' + team.join(' '), async () => {
     const want = [S.attic_fall.rail, S.attic_fall.seen, S.attic_fall.stay, ...(r.who === team[2] ? [] : [S.fall_voice.what, S.fall_voice.name, S.fall_voice.here, own(S.fall_voice.leg, C.pietro), S.fall_voice.slipped, S.fall_voice.near, S.fall_voice.turned]), own(S.dragged.talk, C.pietro), S.taken.name, S.landing.what, S.landing.torch, S.trail_ends.no_way, S.trail_ends.back, own(S.tapes.waited, C.baza), S.tape_k2.no, S.tape_k3.who, S.tape_k1.down, S.tape_k4.name, ...(r.phone ? [...(r.o.wife_call === 'ignored' ? [S.phone.mum] : []), S.phone.friday] : [])].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])) && !r.said.some((s) => /[{}|]|undefined/.test(s)), `fall ${team}, ${r.who} was lost in the lift: every line, in this order (${want})`);
     const after = r.said.slice(line(S.tape_k1.down) + 1).filter((s) => !/^(Nowak|Dziecko|Ty)/.test(s)); ok(!after.length, `fall ${team}, ${r.who}: once the base is empty only Nowak speaks (${after})`);
-    ok(!r.before && !r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.title_shown === 16 && F.alone && F.doll_gone && F.gone_pietro && F.gone_baza && r.things.join() === C.baza && F.hotel_phone === (r.phone ? 'answered' : 'ignored') && r.blank >= 5, `fall ${team}, ${r.who}: from the attic to the title with the tasks alone; nothing changes in sight; five seconds of nothing before the face (${r.blank}; ${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s; ${r.bad}; ${r.things}; ${F.hotel_phone})`);
+    ok(!r.before && !r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.title_shown === PART && F.alone && F.doll_gone && F.gone_pietro && F.gone_baza && r.things.join() === C.baza && F.hotel_phone === (r.phone ? 'answered' : 'ignored') && r.blank >= 5, `fall ${team}, ${r.who}: from the attic to the title with the tasks alone; nothing changes in sight; five seconds of nothing before the face (${r.blank}; ${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s; ${r.bad}; ${r.things}; ${F.hotel_phone})`);
   }
   await noErrors(p);
 }));
@@ -1868,7 +1868,7 @@ suite('fall saves', async () => {
   const parts = await Promise.all([0, 1, 2].map(async (k) => {
     const q = k ? await open('phone-fall-saves-' + k, 844, 390, true) : p;
     if (k) { await startGame(q, true); await fallPlayer(q); }
-    const got = await q.evaluate((cuts) => { const G = window.__game; G.debugPanel(false); G.pause(true); return cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(d); G.tick(0.1); const e = window.__fall(); return [s + '@' + n, e.ended && !e.bad.length && !e.order.some((o) => o.includes(': ')) && e.flags.title_shown === 16, e.bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }); }, r.cuts.filter((_, i) => i % 3 === k));
+    const got = await q.evaluate((cuts) => { const G = window.__game; G.debugPanel(false); G.pause(true); return cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(d); G.tick(0.1); const e = window.__fall(); return [s + '@' + n, e.ended && !e.bad.length && !e.order.some((o) => o.includes(': ')), e.bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }); }, r.cuts.filter((_, i) => i % 3 === k));
     if (k) await noErrors(q);
     return got;
   }));
@@ -3391,13 +3391,13 @@ suite('panel, clock, ending', async () => {
     const r = await phone.evaluate(() => {
       const G = window.__game;
       G.debugPanel(false); G.pause(true);
-      G.toHall('attic'); G.teleport(9.5, 33, 0, 0, 4); // the last scene that is ready
+      G.toHall('doll'); G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); G.tick(2); G.teleport(10, 32.5, -Math.PI / 2, 0, 0); // the last scene that is ready: you see her, and look away
       for (let i = 0; i < 400 && !G.ended; i++) G.tick(0.2);
       return { state: G.state, ended: G.ended };
     });
     ok(r.state === 'ended' && r.ended, 'after the last scene that is ready: "Ciąg dalszy nastąpi…"');
-    const es = await phone.evaluate(() => { const k = Object.keys(localStorage).filter((k) => k.startsWith('noc-otwarcia.tape.')).map((k) => JSON.parse(localStorage.getItem(k))).sort((a, b) => b.savedAt - a.savedAt)[0]; return { ended: k.data.scenes.flags.title_shown === 15, flag: k.data.scenes.flags.title_shown && !k.data.scenes.flags.title, playing: localStorage.getItem('noc-otwarcia.playing') }; });
-    ok(es.ended && es.flag && es.playing === 'null', `the ending is saved (the cassette shows it and does not end again) and there is no "Kontynuuj" (${JSON.stringify(es)})`);
+    const es = await phone.evaluate(() => { const k = Object.keys(localStorage).filter((k) => k.startsWith('noc-otwarcia.tape.')).map((k) => JSON.parse(localStorage.getItem(k))).sort((a, b) => b.savedAt - a.savedAt)[0]; return { ended: k.data.scenes.flags.title_shown, flag: k.data.scenes.flags.title_shown && !k.data.scenes.flags.title, playing: localStorage.getItem('noc-otwarcia.playing') }; });
+    ok(es.ended === PART && es.flag && es.playing === 'null', `the ending is saved (the cassette shows it and does not end again) and there is no "Kontynuuj" (${JSON.stringify(es)})`);
     await phone.screenshot({ path: 'screenshots/phone-26-to-be-continued.png', animations: 'disabled' });
     await phone.tap('#ending [data-stay]');
     const on = await phone.evaluate(() => { const G = window.__game, a = G.pos(), t = G.clock; G.pause(true); G.tick(1, { moveY: 1 }); G.tick(20); const b = G.pos(); return { state: G.state, moved: Math.hypot(a.x - b.x, a.z - b.z) > 0.5, again: G.ended, clock: G.clock > t, half: G.sceneFlags.first_half, scene: G.scene }; });

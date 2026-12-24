@@ -1,6 +1,50 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.15 „Dzieci” gotowa i scalona** (tag `v0.15`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie teraz od biura do strychu (sceny 1–23). Następny krok: **v0.16 „Klatka”** (sceny 24–28), opis w `AKT-2.md`. Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.16 „Klatka” gotowa i scalona** (tag `v0.16`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do lalki przed kamerą (sceny 1–28). Następny krok: **v0.17 „Szafa i bunkier”** (sceny 29–30), opis w `AKT-2.md`. Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.16 „Klatka” (24.12.2026, tag `v0.16`)
+Sceny 24–28 i telefon, ok. 6,5 minuty (zwykły gracz ok. 10). Na końcu gracz jest zupełnie sam. Przebieg i dialogi: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
+
+- **Upadek:** za plecami śmiech i małe kroki. Gracz odwraca się sam, wtedy to się dzieje. Kto uparcie patrzy, temu na sekundę gaśnie światło.
+- **Ranny i ślad:** głos z dołu urywa się w pół zdania. Leży latarka, but i smuga aż do pustej szafy.
+- **Cztery nagrania:** gracz sam przewija. Na K4 długo nic, potem twarz. W tym czasie znika osoba z bazy.
+- **Telefon na ladzie:** odebrać albo przejść obok.
+- **Piwnica:** lalka patrzy w obiektyw. Gdy odwrócisz wzrok, już jej nie ma. Tu jest napis „Ciąg dalszy nastąpi…”.
+- **Poprawki z v0.15:** krata z drabiną i lalka na nagraniu z K1 są czytelne od razu.
+- **Kod:** `src/fall.js` (co się dzieje), `src/fallmaker.js` (bryły), `src/fallsound.js` (dźwięki), sceny od `attic_fall` w `src/content/scenes.js`, nagrania `fall_…` w `src/content/cameras.js`, liczby w `T.fall` w `src/tuning.js`.
+
+**Testy (na ostatniej wersji):** `npm run check` 764 sprawdzenia bez błędu (puszczone w 8 częściach, bo laptopowi brakło pamięci; jedno przestarzałe sprawdzenie napisu końcowego poprawione i powtórzone osobno), najwięcej 73 wywołań rysowania (limit 100); `npm run soak` 20 minut bez wycieków; build 1167 kB (gzip 365 kB). Twarz na K4 zmierzona: nie głośniejsza niż szafa.
+
+### Ocena osoby, która nie zna projektu
+Najbardziej bała się twarzy na K4 i świecących oczu na miejscu Tomka. Najbardziej szkoda jej było Tomka („Tylko nie mówcie mojej mamie”) i siebie jako ojca („Jest piątek”). „Byłem odwrócony” działa. Poprawione:
+- lalka za skrzynką wyglądała jak sprzedawca, więc kamera stoi teraz na statywie i widać całą lalkę,
+- szalik na krześle wyglądał jak ucięte dłonie, teraz wisi na oparciu,
+- ucięty kabel było widać przed odebraniem telefonu, teraz jego koniec leży na podłodze,
+- pchnięcie na K2, ręka na K3 i drzwi na K1 są wyraźniejsze.
+Zostawiłem: 50 s cichej drogi z piwnicy do bazy (tak chciałeś) i znak na ścianie podestu.
+
+### Przegląd kodu
+Dziewięć błędów, wszystkie poprawione. Najważniejsze:
+- w sekundzie ciemności świeciła druga latarka i było widać, jak ktoś znika,
+- lalka w piwnicy znikała na oczach gracza, który się cofał,
+- kto przebiegł obok latarki, dostawał strzałkę z powrotem na górę,
+- po wczytaniu kasety upadek mógł się zdarzyć w środku rozmowy.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Wczytaj kasetę z końca v0.15 albo stuknij 3 razy w lewy górny róg i wybierz „A3 strych”.
+2. Przy barierce posłuchaj. Czy odwróciłeś się sam, zanim to się stało?
+3. Zbiegnij na dół najszybciej, jak umiesz. Czy urwane zdanie Cię ruszyło?
+4. Obejrzyj cztery nagrania. Czy na każdym od razu wiesz, co widzisz? Czy twarz na K4 nie jest za głośna?
+5. Odbierz telefon w holu, potem zejdź do piwnicy.
+
+### Znane problemy
+- Płynności, jasności i głośności na prawdziwym telefonie nikt jeszcze nie sprawdził.
+- Wczytywanie na laptopie na baterii trwa ok. 10–14 s.
+
+### Do decyzji Szymona
+- Czy telefon ma dzwonić u każdego, czy tylko u tego, kto w prologu nie odebrał od żony? (u każdego)
+- Ile czekać, zanim uparcie patrzącemu zgaśnie światło? (18 s, `stare` w `T.fall`)
+- Czy ostatnie, urwane zdania osób na klatce pasują? (`dragged.talk` w `src/content/pl.js`)
 
 ## v0.15 „Dzieci” (24.12.2026, tag `v0.15`)
 Sceny 17–23, ok. 11 minut (zwykły gracz 15–18). Przebieg i dialogi: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
