@@ -1,0 +1,60 @@
+# Przebieg pierwszej połowy (v0.14.1, 24.12.2026)
+
+Czasy w tabeli są ze składu Ewa, Magda, Zbyszek.
+Zmierzone na symulowanym graczu, który idzie prosto do celu i od razu odpowiada, dla wszystkich czterech składów. Pierwsza połowa trwa wtedy **ok. 23–24 minuty**. Prawdziwy gracz ogląda i się waha, więc licz **30–40 minut**.
+
+Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screenshots/przebieg-<skład>.txt`. Kolumna „napięcie”: 1 = spokój, 5 = szczyt.
+
+| Czas | Miejsce | Co się dzieje | Napięcie |
+|---|---|---|---|
+| 0:00–0:33 | biuro | zapalniczka, papieros, zwykły piątek | 1 |
+| 0:33–2:07 | biuro | szef bez twarzy, radio o pożarze, „DZISIAJ!” | 2 |
+| 2:07–4:55 | biuro | telefon żony, teczki, trzy telefony, kartka | 2 |
+| 4:55–6:27 | ulica | śnieg, żarty, pierwszy widok hotelu | 2 |
+| 6:27–7:20 | płot | trzy sposoby wejścia, ktoś się kaleczy | 2 |
+| 7:25–8:10 | hol | huk drzwi, wyważanie, okno | 3 |
+| 8:13–8:40 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
+| 8:42–9:45 | hol | melodia z magnetofonu, znak sprayem | 2 |
+| 9:45–11:30 | hol, baza | podział, kamery po kolei, machanie | 1 |
+| 11:34–11:55 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
+| 11:55–12:30 | baza | 34 s spokoju przed monitorem | 1–2 |
+| 12:30–13:35 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
+| 13:35–14:00 | magazyn | kabel, mokre ślady, pusta szafa | 4 |
+| 14:00–14:14 | magazyn | „Cały czas byłeś tam sam.” | 3 |
+| 14:14–14:45 | magazyn | drapanie, papieros, dłonie na ścianie, dmuchnięcie | 4 |
+| 14:45–15:50 | hol | melodia zza wrót, nikt nie wierzy | 3 |
+| 15:50–16:35 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
+| 16:35–18:04 | hol | ekipa przychodzi, kłótnia, „w trakcie pożaru?” | 3 |
+| 18:04–19:02 | hol | okno zabite deskami | 3 |
+| 19:02–19:54 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
+| 19:54–20:10 | kotłownia | dłonie na ścianie, światło i dźwięk znikają | 4 |
+| 20:10–20:54 | klatka, hol | cisza, droga na górę | 2 |
+| 20:54–21:45 | baza | „Nikt ich nie otwierał.”, nagranie | 3 |
+| 21:47–22:20 | hol | droga do sali, próg | 3 |
+| 22:20–23:05 | sala | pierwsze lalki, cisza, przejście między nimi | 4 |
+| 23:05–23:14 | scena | zaspawane drzwi | 3 |
+| 23:14–23:40 | scena | cisza, pisk gumy, balon | 5 |
+| 23:40–24:19 | sala | reakcje, coraz szybsze wyjście, księżniczka | 4 |
+| 24:22 | hol | „Ciąg dalszy nastąpi…” | 1 |
+
+## Czym różnią się składy
+- **Ewa, Magda, Tomek** i **Ewa, Tomek, Zbyszek:** Tomek jest pierwszym, który odpowiada „rury”, więc to on zaczyna Ci wierzyć w kłótni.
+- **Ewa, Magda, Zbyszek** i **Magda, Tomek, Zbyszek:** to samo robi Magda.
+- Długość różni się o ok. minutę (23–24 min). Kto kaleczy się na płocie, ten rozpoznaje krew na klamce.
+
+## Co było nie tak i co poprawiłem
+| Miejsce | Problem | Poprawka |
+|---|---|---|
+| 21:47 | „Nikt sam”, a osoba przy kamerach zostaje sama, choć wcześniej nie chciała wracać „w pojedynkę” | „Nie idziesz tam bez nas.” i „Zostaję przy kamerach. Ktoś musi was widzieć.” |
+| 17:31 | „A my ci wmawialiśmy rury” mówiła osoba, która sama słyszała śpiew | mówi to ta, która wtedy powiedziała „rury” |
+| 22:20 | na wolnym telefonie gra stawała na ok. 0,3 s przy pierwszym spojrzeniu do sali | cały hotel trafia do karty graficznej podczas wczytywania |
+| 22:20 | sylwetki lalek ginęły w ciemności | w sali oczy przyzwyczajają się do ciemności przez 3 s |
+| 16:28 | dymek zadania zasłaniał datę gazety | znika, gdy trzymasz gazetę |
+| 20:03 | papierowa korona w popiele wyglądała jak płomyk | blade, przykurzone złoto |
+| 22:20 | „✓” i sygnał zadania przy pierwszym spojrzeniu na lalki | cisza |
+| pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
+
+## Co sprawdziłem i zostawiłem
+- **11:55–12:30, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
+- **13:35–14:45, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:14).
+- **20:10–20:54, droga z kotłowni w ciszy:** oddech przed wrotami.

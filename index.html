@@ -142,13 +142,19 @@
     #computer header span:not(:empty)::before { content: '/ '; }
     @media (min-height: 360px) and (min-width: 701px) { #computer h3 { font-size: 19px; } #computer ul { font-size: 17px; } #computer .many { font-size: 15px; } #computer .many li:nth-child(-n+2) { font-size: 17px; } }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
+    #pause.see { background: #0007; } /* settings: the game behind them shows how bright it is */
+    #pause .page { text-align: center; } #pause input { accent-color: #999; }
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden] { display: none; }
-    #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 2px auto; width: 240px; }
+    #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 0 auto; width: 240px; max-width: 40vw; height: 32px; }
+    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 24px; } /* two columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings] > .title, [data-page=settings] > button { grid-column: 1 / -1; }
+    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 90px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: italic 30px serif; letter-spacing: 2px; }
     #menu .slots button:disabled { opacity: .35; }
     .office #btn-radio, .office #task, .office #guide, .office #guide-way { display: none; } /* the prologue: no walkie-talkie, no tasks */
+    .reading #task, .reading #msg { display: none; } /* the newspaper in your hands: its date is right under them */
     .street #btn-radio { display: none; } /* the walkie-talkies are for the hotel */
     #joy {
       position: fixed; display: none; pointer-events: none; box-sizing: border-box;

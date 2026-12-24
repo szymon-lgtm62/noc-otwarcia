@@ -1,7 +1,6 @@
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
 import { SPOTS } from './content/scenes.js';
-import { SOUNDS } from './scenes.js';
 import { RUNS } from './legend.js';
 import { named } from './cast.js';
 
@@ -11,18 +10,17 @@ import { named } from './cast.js';
 //   the entrance scene and a scene's "look at": STRACH.md, do not spoil the tension);
 // - a target on another floor: the arrow points at the next stairs on the way, with „w górę” / „w dół” next to it, also when
 //   the stairs are in view (seeing them does not tell you to climb them);
-// - an optional sound from the target every T.guide.soundEvery s;
 // - "?" after T.hintAfter s without progress (a new task or getting closer), tap = one sentence of help.
-// A scene sets a task ({ task, at, sound }) and ends it ({ done }); with no scene task, the next sight of Act I is the task.
+// A scene sets a task ({ task, at }) and ends it ({ done }); with no scene task, the next sight of Act I is the task.
 // On the street of the prologue (street.js) there is one task, and the arrow points along the road.
 export function createObjectives({ camera, level, player, audio, hud, sights, events, flags, street }) {
   const G = T.guide;
-  let scene = null, key = null, since = 0, best = Infinity, soundT = 0, look = '', way = null, wayT = 0;
+  let scene = null, key = null, since = 0, best = Infinity, look = '', way = null, wayT = 0;
   const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
     if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal, left: street.left };
-    if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at], sound: scene.sound }; }
+    if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at] }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
   }
@@ -50,11 +48,10 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
   const api = {
     get current() { const t = current(); return t && { id: t.id, text: t.text, at: t.at }; },
     get scaring() { return events.scaring || player.looking; },
-    set(id, at, sound) { scene = { id, at, sound }; },
-    done(id) {
+    set(id, at) { scene = { id, at }; },
+    done(id, quiet) {
       if (scene?.id !== id) return;
-      hud.message(`✓ ${current().text}`, 2.5);
-      audio.beep(1, 2200);
+      if (!quiet) { hud.message(`✓ ${current().text}`, 2.5); audio.beep(1, 2200); }
       scene = null;
     },
     hint() {
@@ -69,7 +66,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     update(dt) {
       const t = current(), id = t?.id ?? null;
       if (id !== key) { // a new task (or none): the hint clock starts again
-        key = id; since = 0; best = Infinity; way = null; soundT = G.soundEvery / 2;
+        key = id; since = 0; best = Infinity; way = null;
         el.textContent = t ? t.text : '';
         el.hidden = !t;
         help.hidden = true;
@@ -80,7 +77,6 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
         const p = player.state, d = t.left ?? way.left;
         if (d < best - G.progress || best === Infinity) { best = d; since = 0; help.hidden = true; } // getting closer = progress
         else if ((since += dt) > T.hintAfter) help.hidden = false;
-        if (t.sound && d > G.soundFar && (soundT -= dt) <= 0) { soundT = G.soundEvery; SOUNDS[t.sound](audio, t.at); }
         a = angleTo(way.stairs || t.at);
         if (way.stairs) label = way.up ? PL.tasks.up : PL.tasks.down;
         const close = !way.stairs && Math.hypot(t.at.x - p.x, t.at.z - p.z) < G.near;

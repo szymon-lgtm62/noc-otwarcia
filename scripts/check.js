@@ -34,7 +34,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -271,6 +271,8 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       }
       return { seconds: t, said };
     };
+    // from now on: what happens when (minutes:seconds of play), every scene and every line
+    window.__course = () => { const G = window.__game, log = [], tick = G.tick; let now = 0, line = '', scene = ''; G.tick = (dt, inp) => { now += dt; tick(dt, inp); const at = `${Math.floor(now / 60)}:${String(Math.floor(now % 60)).padStart(2, '0')}`; if (G.scene !== scene) { scene = G.scene; if (scene) log.push(`${at}  [${scene}] ${G.office ? 'Biuro' : G.street ? 'Ulica' : G.zone()}`); } if (G.subtitle !== line) { line = G.subtitle; if (line) log.push(`${at}      ${line}`); } }; return log; };
     // answer and listen like a player: for each()
     window.__talk = (answer = 0) => { const G = window.__game; if (G.choice) G.choose(Math.min(answer, G.choice.length - 1)); if (G.radio.state === 'signal') G.pickUp(); else if (G.radio.ask === 'after') G.action('choose1'); else if (G.radio.ask === 'replies') G.action('choose1'); else if (G.radio.held && !G.radio.busy && !G.radio.ask) G.reach(); };
   });
@@ -669,13 +671,14 @@ suite('street saves', async () => {
   const r = await p.evaluate(({ calls, answers, phone }) => {
     const G = window.__game, office = new Set(), said = new Set(), idle = {}, hear = (set) => { const x = document.querySelector('#subs b')?.textContent.replace(/[📻: ]/gu, ''); if (x) set.add(x); };
     G.debugPanel(false); G.pause(true);
-    const seconds = window.__office({ calls, answers, phone, each: () => hear(office) }) + window.__street({ answers }).seconds, flags = G.sceneFlags, crew = Object.fromEntries(G.crew.map((c) => [c.role, c.who])), clock = G.clock;
+    const log = window.__course(), seconds = window.__office({ calls, answers, phone, each: () => hear(office) }) + window.__street({ answers }).seconds, flags = G.sceneFlags, crew = Object.fromEntries(G.crew.map((c) => [c.role, c.who])), clock = G.clock;
     G.save(2); G.load(2); const loaded = JSON.stringify(G.sceneFlags) === JSON.stringify(flags) && G.crew.every((c) => crew[c.role] === c.who);
     G.tick(1.5, { moveY: 1 }); G.tick(20); const each = () => { hear(said); window.__talk(); };
     const order = window.__tasks(each);
     let waited = 0; for (; waited < 400 && !G.ended; waited += 0.5) { G.tick(0.5); each(); }
-    return { seconds, flags, crew, clock, loaded, office: [...office], said: [...said], order, ended: G.ended, waited, kept: G.sceneFlags };
+    return { seconds, flags, crew, clock, loaded, office: [...office], said: [...said], order, ended: G.ended, waited, kept: G.sceneFlags, log };
   }, { calls, answers, phone });
+  writeFileSync(`screenshots/przebieg-${team.join('-')}.txt`, r.log.join('\n'));
   const named = Object.entries(flags).filter(([k, v]) => r.flags[k] !== v || r.kept[k] !== v).map(([k]) => k + '=' + r.flags[k]);
   ok(!named.length && r.loaded && JSON.stringify(r.crew) === JSON.stringify(who) && Math.abs(r.clock - T.night.start * 3600) < 60, `crew ${team}: from a new tape to the hotel in ${Math.round(r.seconds)} s of play; the flags of the prologue are in the hotel, also after loading (${JSON.stringify(r.crew)}) ${named}`);
   const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak].includes(n));
@@ -861,7 +864,7 @@ suite('act 1', async () => {
     G.pause(true);
     G.tick(1);
     const first = G.task?.text;
-    const log = [], tick = G.tick; let now = 0, line = '', scene = ''; G.tick = (dt, inp) => { now += dt; tick(dt, inp); const at = `${Math.floor(now / 60)}:${String(Math.floor(now % 60)).padStart(2, '0')}`; if (G.scene !== scene) { scene = G.scene; if (scene) log.push(`${at}  [${scene}] ${G.zone()}`); } if (G.subtitle !== line) { line = G.subtitle; if (line) log.push(`${at}      ${line}`); } }; // the course of the night: screenshots/przebieg.txt
+    const log = window.__course(); // the course of the night: screenshots/przebieg.txt
     let heard = null, opened = null, early = false; // heard: was everything in the hall over before the gates opened? opened: where the player was then
     const order = window.__tasks(() => {
       if (G.doors.gates.open && opened === null) { opened = Math.hypot(G.pos().x - 41.5, G.pos().z - 35.5) < 4 ? 'Baza' : G.zone(); heard = ['enter_hall', 'window_plan', 'hall_talk', 'tape', 'split'].every((s) => G.scenesDone.includes(s)) && G.sceneFlags.sign_hall; early = !G.scenesDone.includes('cold_furnace'); }
@@ -870,7 +873,6 @@ suite('act 1', async () => {
     const t0 = G.clock, count = Object.keys(G.sights).length, zone = G.zone(), flags = G.sceneFlags;
     let waited = 0;
     for (; waited < 400 && !G.ended; waited += 0.5) { G.tick(0.5); window.__talk(); }
-    G.tick = tick;
     return { log, first, order, count, zone, t0, heard, opened, early, waited, ended: G.ended, room: flags.room101, seen: flags.seen_gates_open };
   });
   writeFileSync('screenshots/przebieg.txt', r.log.join('\n')); delete r.log;
@@ -1453,6 +1455,7 @@ CREWS.forEach((team, n) => suite('fear ' + team.join(' '), async () => {
     const want = [S.paper_seen.what, S.paper_call.all, S.paper_call.coming, J.read, J.joke, J['yours_' + owner], J.not_mine[owner], r.fake_signs ? J.you_sign : J.you_plain, J.not_me, r.heard === 'insist' ? J.insist : J.doubt, J.burning, J.who, r.answer ? J.then_who : J.fax, S.window_out.out, B.were_not, B.inside, ...(r.entry === 'C' ? [B.delivery, B.stuck, B.burnt, B.chain] : [B.stuck, B.burnt, ...way]), E.hear, E.below, E.cams, E.with_you, E.behind, ...(r.told_prints ? [] : [S.child_hands.nothing]), S.cold_furnace.cold, S.ballroom_open.open, S.ballroom_open.nobody, S.gates_seen.nobody, S.gates_seen.paper_gone, S.gates_seen.exit].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `fear ${team}, ${r.who} was in the cellar, entry ${r.entry}: every line, in this order (${want})`);
     const base = kto(C.baza), low = kto(C.piwnica), up = kto(C.pietro);
+    ok(r.heard !== 'insist' || by(J.insist) === kto(has('ewa') && has('tomek') ? 'tomek' : 'magda'), `fear ${team}, ${r.who}: "we talked you into pipes" comes from whoever said it was the pipes`);
     ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], ...(r.entry === 'A' ? [[B.mine[r.hurt], kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(B.blood) !== kto(r.hurt)), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
     ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.flags.paper === ['boss', 'nobody'][r.answer] && r.flags.window_boarded && r.flags.fire_out && r.flags.gates && r.flags.prints === false && r.flags.marks, `fear ${team}, ${r.who}: from the newspaper to the open gates with the tasks alone, nothing changes in front of your eyes, nobody is left in the hall (${r.order.join(' → ')}; ${JSON.stringify(r.when)}) ${r.bad}`);
   }
@@ -1472,7 +1475,7 @@ suite('fear saves', async () => {
     } });
     out.auto = auto;
     out.saves = cuts.filter(([s]) => !/gates|balcony/.test(s)).map(([s, k, d]) => {
-      G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.fear, same = c.burning === (!!f.embers && !f.fire_out) && c.holding === (s === 'newspaper') && G.fear.boarded === !!f.window_boarded && G.doors.boiler.open === (f.boiler !== false);
+      G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.fear, same = c.burning === (!!f.embers && !f.fire_out) && c.holding === (s === 'newspaper') && document.body.classList.contains('reading') === c.holding && G.fear.boarded === !!f.window_boarded && G.doors.boiler.open === (f.boiler !== false);
       const n = d.scenes.done.length + 2, e = window.__fear({ till: () => G.scenesDone.includes('gates_seen') || G.scenesDone.length >= n });
       return [s + '@' + k, same && G.scenesDone.length >= n - 1 && !e.order.some((o) => o.includes(': ')) && !e.bad.length, same, e.bad.join(), e.order.join(' '), G.scene];
     });
@@ -1511,6 +1514,8 @@ suite('fear moments', async () => { // running away, coming late, looking elsewh
     const put = (name, more, flags, task, current = null, till = 'paper_seen') => { const d = line(s); delete d.haunt; d.scenes = { flags: { ...d.scenes.flags, gates_look: 'knob', boiler: undefined, ...flags }, done: [...d.scenes.done, ...more], current }; d.tasks = { task }; d.player = { x: 45, z: 37, f: 1, yaw: 0, pitch: 0 }; if (flags.gates) d.monitor = { time: 90, since: 0, tape: [{ id: 'gates_open', at: 60, watched: 0 }] }; localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 8, savedAt: 1, info: {}, data: d })); G.forget(); G.load(3); G.tick(1); const first = [G.scene, G.task?.id].join(), e = window.__fear({ till: () => G.scenesDone.includes(till) }); old[name] = [G.scenesDone.includes(till) && !e.bad.length && !e.order.some((o) => o.includes(': ')), first, e.order.join(' '), !!G.sceneFlags.gates]; };
     put('after the tune', [], {}, { id: 'back_base', at: 'base' }); put('the cable was mended', [], { k4: 'live' }, { id: 'back_base', at: 'base' }, null, 'cold_furnace'); put('gates about to open', [], {}, { id: 'monitor', at: 'monitor' }, 'ballroom_open');
     put('gates open', ['ballroom_open'], { gates: true }, { id: 'rewind', at: 'monitor' }, null, 'balcony_open');
+    // from v0.12–v0.13.2: went into the ballroom without rewinding; those versions did not note it in a flag
+    put('in the ballroom without the picture', ['ballroom_open', 'gates_skipped'], { gates: true, seen_gates_open: undefined, gates_skip: undefined }, null, null, 'ballroom_alone');
     out.old = old; out.boarded = G.fear.boarded;
     return out;
   });
@@ -1585,8 +1590,24 @@ suite('ballroom saves', async () => {
 });
 suite('ballroom moments', async () => { // running ahead, running away, staring, never turning round; cassettes from v0.13.3
   const p = await open('phone-ballroom-moments', 844, 390, true);
+  const small = {}, fits = async (box) => { // the settings on a small phone and on one with the browser's bars
+    for (const [w, h] of [[568, 320], [667, 331], [844, 390]]) {
+      const n = await p.evaluate(() => window.__game.rendered); await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250);
+      small[`${box} ${w}`] = await p.evaluate(([box, n]) => { const r = [...document.querySelectorAll(`${box} [data-page=settings] > *, ${box} [data-page=settings] input`)].map((e) => e.getBoundingClientRect()); return [r.length > 8 && r.every((b) => b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth), Math.min(...[...document.querySelectorAll(`${box} [data-page=settings] input`)].map((e) => e.getBoundingClientRect().height)), window.__game.rendered - n]; }, [box, n]);
+      if (box === '#menu' || w !== 844) await p.screenshot({ path: `screenshots/settings-${box.slice(1)}-${w}.png` });
+    }
+  };
+  await p.tap('#menu [data-go="settings"]').catch(() => {}); await fits('#menu'); await p.tap('#menu [data-page="settings"] [data-go="main"]');
   await startGame(p, true);
   await ballPlayer(p);
+  const first = await p.evaluate(async () => { const G = window.__game, two = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))), n = () => G.stats().geometries; G.debugPanel(false); G.pause(true); await two(); const a = n(); G.toHall('ballroom'); G.teleport(31.5, 17, 0, 0, 1); G.tick(0.2); await two(); G.teleport(31.5, 4, Math.PI, 0, 1); G.tick(0.2); await two(); return [a, n()]; });
+  ok(first[1] <= first[0], `everything in the ballroom has reached the graphics chip while the game was loading: no hitch at the first look through the open gates (${first} geometries)`);
+  await p.evaluate(() => window.__game.action('pause')); await p.tap('#pause [data-go="settings"]');
+  const bright = await p.evaluate(async () => { const G = window.__game, wait = () => new Promise((d) => setTimeout(d, 120)), i = document.querySelector('#pause [data-set=brightness]'), was = i.value, n = G.rendered; i.value = 1.6; i.dispatchEvent(new Event('input', { bubbles: true })); await wait(); const drawn = G.rendered - n; i.value = was; i.dispatchEvent(new Event('input', { bubbles: true })); const r = [...document.querySelectorAll('#pause [data-page=settings] > *')].map((e) => e.getBoundingClientRect()); return { drawn, fits: r.every((b) => b.top >= 0 && b.bottom <= innerHeight), state: G.state }; });
+  ok(bright.drawn >= 1 && bright.fits && bright.state === 'paused', `settings in the pause: all of them fit on a phone, and the game behind them shows the new brightness (${JSON.stringify(bright)})`);
+  await fits('#pause');
+  ok(Object.values(small).every((s) => s[0] && s[1] >= 32) && small['#pause 568'][2] >= 1, `settings fit on small phones too, the sliders are as high as a thumb needs, and after the screen turns the game is drawn again behind them (${JSON.stringify(small)})`);
+  await p.tap('#pause [data-page="settings"] [data-go="main"]'); await p.tap('#pause [data-go="resume"]');
   const r = await p.evaluate(() => {
     const G = window.__game, out = {}, done = (id) => G.scenesDone.includes(id), until = (cond, s = 60, each) => { for (let t = 0; t < s; t += 0.1) { if (cond()) return Math.round(t * 10) / 10; if (G.choice) G.choose(0); G.tick(0.1); each?.(); } return null; };
     G.debugPanel(false); G.pause(true);

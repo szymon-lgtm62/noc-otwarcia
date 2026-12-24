@@ -27,7 +27,6 @@ export function createSights({ level, camera, atWork, audio, hud }) {
   const api = {
     list: LIST,
     done,
-    get allDone() { return LIST.every((s) => done[s.id] !== undefined); },
     get count() { return `${LIST.filter((s) => done[s.id] !== undefined).length}/${LIST.length}`; },
     // the next one to look at (the current task when no scene gives one)
     get next() { return LIST.find((s) => done[s.id] === undefined && (!s.when || s.when())) || null; },

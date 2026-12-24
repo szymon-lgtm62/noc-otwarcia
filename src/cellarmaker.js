@@ -116,7 +116,7 @@ export function buildHands(F) {
   return { open: dark(open), fist: dark(fist), cig: dark(cig) };
 }
 // A soft round spot of light, for the flame and the bulb
-export function glowMap() {
+function glowMap() {
   const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 }), g = c.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
   for (const [k, a] of [[0, 1], [0.25, 0.62], [0.55, 0.2], [1, 0]]) d.addColorStop(k, `rgba(255,255,255,${a})`);
   g.fillStyle = d; g.fillRect(0, 0, 32, 32);

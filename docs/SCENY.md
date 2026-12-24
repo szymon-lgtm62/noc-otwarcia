@@ -254,7 +254,7 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Strach:** lalki **stoją** [ustalone: na razie bez ruchu]. Strach z bezruchu, strojów i tego, kogo przypominają. Ofiar nie pokazujemy.
 - **Potem [propozycja]:** od tej sceny otwarte jest wejście na balkon nad salą (piętro 1, podest zachodnich schodów): widok na lalki z góry. Wcześniej jest zamknięte, żeby nie zdradzić lalek.
 - **Przebieg w v0.14 [propozycja], kwestie [robocze]:**
-  - Idą z graczem dwie osoby: {PIWNICA} i {PIĘTRO}. {PIWNICA}: „Idziemy razem. Nikt sam.” {BAZA}: „Ja zostaję przy kamerach.” Kto wejdzie do sali bez oglądania nagrania, słyszy przez radio „Czekaj na nas.” i ekipa go dogania.
+  - Idą z graczem dwie osoby: {PIWNICA} i {PIĘTRO}. {PIWNICA}: „Nie idziesz tam bez nas.” {BAZA}: „Zostaję przy kamerach. Ktoś musi was widzieć.” Kto wejdzie do sali bez oglądania nagrania, słyszy przez radio „Czekaj na nas.” i ekipa go dogania.
   - Od progu idzie się wolniej i ciszej, bez biegu, aż do sceny z balonem. Krok ekipy też zwalnia.
   - Nikt się nie odzywa, dopóki latarka gracza nie oświetli pierwszej lalki. Potem: gracz „Co tu się, kurwa, dzieje?”, cisza, {PIĘTRO} „To są te dzieci z gazety.”, cisza, {PIWNICA} szeptem „To lalki. To tylko lalki.”
   - Dopiero wtedy zadanie „Dojdź do wyjścia za kurtyną”. Do końca sceny 16 żadna głowa się nie zmienia i żadna deska nie skrzypi: jedna zmiana w dobrym momencie jest lepsza niż pięć.

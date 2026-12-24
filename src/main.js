@@ -28,7 +28,7 @@ import { createCellar } from './cellar.js';
 import { createFear } from './fear.js';
 import { createBallroom } from './ballroom.js';
 import { createMonitor } from './monitor.js';
-import { readSlot, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
+import { readSlot, keepDamaged, writeSlot, loadSettings, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
 import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, startLog, noteFrame, perf } from './log.js';
@@ -57,7 +57,12 @@ const audio = createAudio(camera, scene);
 const fx = { bright: false }; // debug panel
 const dolls = createDolls({ level });
 const settings = loadSettings();
+let redraw = false; // the brightness or the size of the screen has changed in the pause: draw the game behind it once more
+const resized = () => (redraw = true); // after the listeners of render.js, which clear the picture
+addEventListener('resize', resized);
+window.visualViewport?.addEventListener('resize', resized);
 const applySettings = (st) => {
+  redraw = true;
   vhs.gamma.value = st.brightness;
   audio.setVolume(st.volume);
   document.documentElement.style.setProperty('--subs', ['14px', '17px', '21px'][st.subs] || '17px');
@@ -147,6 +152,7 @@ function toHotel() {
   const s = scenes.save(), inside = office.on || street.on, walked = street.finished;
   if (s.done.includes('office_end')) setPrologueSeen();
   clearClock();
+  hud.message(''); // the timer that would have cleared it is gone
   safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
   if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
   log('street', 'koniec prologu: hotel');
@@ -268,7 +274,7 @@ function loadSlot(slot) {
   const d = readSlot(slot);
   clearClock(); // nothing planned before loading may still happen
   begin();
-  if (!(d && safeRestore(d))) { safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; a damaged one is not overwritten right away
+  if (!(d && safeRestore(d))) { if (d) keepDamaged(slot); safeRestore(fresh); if (!d) autosave(); } // empty cassette: start fresh; of a damaged one a copy stays
   showHint();
 }
 createMenu({
@@ -411,7 +417,7 @@ function update(dt, inp) {
     stepCount = steps;
     audio.step(SURFACE[level.styleAt(p.f, Math.floor(p.x), Math.floor(p.z))], inp.run, null, ballroom.slow ? T.ballroom.soft : 1);
   }
-  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (1 + T.cellar.eyes * Math.min(1, Math.max(0, -player.state.y / 3.5))) * (1 - T.cellar.dark * player.lowered); // the flashlight hangs down: your eyes have nothing left (cellar.js)
+  ambient.intensity = fx.bright ? 3 : T.ambient.intensity * (1 + T.cellar.eyes * Math.min(1, Math.max(0, -player.state.y / 3.5))) * (1 + T.ballroom.eyes * ballroom.eyesOpen) * (1 - T.cellar.dark * player.lowered); // the flashlight hangs down: your eyes have nothing left (cellar.js)
 }
 
 // Rewind = load the last save of this cassette
@@ -435,6 +441,13 @@ game.fpsCap = touchScreen ? T.fpsCap.touch : T.fpsCap.desktop;
 game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
 warm(scene);
+{ // the whole hotel really drawn once, also what is hidden now: geometry and textures reach the graphics chip here, not at the first look through the open gates (0.1–0.3 s on a phone)
+  const was = [], lit = (o) => !o || (o.visible && lit(o.parent));
+  scene.traverse((o) => was.push([o, o.visible, o.frustumCulled, !o.isLight || lit(o)])); // the same lights as in the game: another number of them would mean other shaders
+  for (const [o, , , on] of was) { o.visible = on; o.frustumCulled = false; }
+  render(scene, 0);
+  for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; }
+}
 monitor.warm();
 render(monitor.room, 0, monitor.view); // the monitor's pictures and its screen, really drawn once: otherwise the first look at it stops the game for 0.1–0.25 s
 renderer.setAnimationLoop((t) => {
@@ -443,10 +456,11 @@ renderer.setAnimationLoop((t) => {
   const inp = input.read();
   const playing = game.state === 'play' && !rotateQuery.matches;
   noteFrame(playing ? t : 0); // longest frame for the log
-  if (!playing) return; // menus / rotate screen: game paused
+  if (!playing && !(game.state === 'paused' && redraw)) return; // menus / rotate screen: game paused; a new picture only when the brightness changes
+  redraw = false;
   if (input.used) hint.classList.add('hide');
   // tests pause the loop and step the game themselves; an error in one frame is logged and the game goes on
-  if (!game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
+  if (playing && !game.paused) try { update(dt, inp); } catch (e) { logError('update', e); }
   const place = office.on ? office : street.on ? street : null; // the prologue is drawn instead of the hotel
   if (!place) try { monitor.draw(t); } catch (e) { logError('monitor', e); }
   if (place) render(place.scene, t);

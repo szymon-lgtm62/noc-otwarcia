@@ -1,6 +1,48 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.14 „Sala balowa” gotowa i scalona** (tag `v0.14`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **v0.14.1 „Przejście całości”** (bez nowych scen). Przed startem przeczytaj `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.14.1 „Przejście całości” gotowa i scalona** (tag `v0.14.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Pierwsza połowa gry ma początek i koniec. Następny krok: **test całości na telefonie**, potem Akt III (`ROADMAP.md`). Przed startem przeczytaj `PLAYTEST.md`.
+
+## v0.14.1 „Przejście całości” (24.12.2026, tag `v0.14.1`)
+Bez nowych scen. Cała pierwsza połowa od biura do balonu przejrzana dla czterech składów. Minuta po minucie, z napięciem 1–5: `PRZEBIEG.md`.
+
+- **Tempo:** 23–24 minuty, gdy idzie się prosto do celu, 30–40 dla zwykłego gracza. Najgęściej jest w magazynie, zaraz potem jest cisza.
+- **Spójność:** osoba przy kamerach tłumaczy, czemu zostaje sama. „A my ci wmawialiśmy rury” mówi teraz ta osoba, która to naprawdę mówiła.
+- **Telefon:** gra nie staje już przy pierwszym spojrzeniu do sali (na spowolnionym komputerze 0,37 s → 0,04 s). Wczytywanie trwa tam o ok. 0,5 s dłużej.
+- **Jasność:** suwak jest w pauzie, w ustawieniach. Teraz wszystkie suwaki mieszczą się na telefonie, a za nimi od razu widać, jak zmienia się gra. W sali balowej oczy po trzech sekundach przyzwyczajają się do ciemności.
+- **Porządki:** usunięte licznik „obejrzane” przy kasetach i stare dźwięki, których nic już nie grało (pukanie, walc, dawne drapanie).
+
+**Testy:** `AT_ONCE=2 npm run check` 608 sprawdzeń bez błędu, najwięcej 61 wywołań rysowania; `npm run soak` bez wycieków.
+
+### Przegląd całego kodu
+Zrobił go niezależny recenzent, tylko czytając kod. Poprawione:
+- **Stare kasety (v0.12–v0.13.2):** kto wszedł wtedy do sali bez oglądania nagrania, po wczytaniu utykał bez zadania. Teraz ekipa dobiega i gra idzie dalej.
+- **iPhone z iOS 15.0–15.3:** gra prawdopodobnie w ogóle by nie ruszyła. Usunięte polecenie, którego te wersje nie znają (na takim telefonie nie sprawdzone).
+- **Ustawienia:** mieszczą się też na najmniejszych telefonach, a suwaki są wyższe pod kciuk.
+- **Obrót telefonu w pauzie:** obraz gry za ustawieniami nie znika.
+- **Uszkodzona kaseta:** jej kopia zostaje w pamięci telefonu, zamiast przepaść przy pierwszym zapisie.
+
+### Ocena osoby, która nie zna projektu
+Zrozumiała, po co ekipa tu jest i czemu nie wychodzi. Najbardziej bała się dmuchnięcia przy uchu, desek w oknie i pisku za plecami.
+- **Poprawione:** data gazety schowana pod dymkiem zadania, korona w popiele podobna do płomyka, za ciemna sala, „✓” przy pierwszym spojrzeniu na lalki.
+- **Zostawione do Twojego testu:** nudziły ją telefony w biurze (2:07–4:40) i sprawdzanie kamer (10:29–11:30). Mokre ślady przypominały jej wycinanki z papieru. Pytała też, czemu nikt nie próbuje innego okna.
+
+### Znane problemy
+- **Zablokowana albo pełna pamięć przeglądarki:** gra działa, ale „Menu główne” kasuje noc bez ostrzeżenia. Rzadkie.
+- **Siri, budzik albo telefon w trakcie gry (iPhone):** dźwięki z tej przerwy mogą zagrać naraz przy następnym dotknięciu. To przypuszczenie, do sprawdzenia na telefonie.
+- **Wybory, których gra jeszcze nie wykorzystuje:** m.in. pytanie o dzieci, telefon żony, książka. Zostają, bo mogą wrócić w drugiej połowie.
+- Płynności, jasności i głośności na prawdziwym telefonie nie sprawdziłem.
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Nowa kaseta. Zagraj całość bez panelu debug, od biura do napisu. Ile minut to trwało?
+2. Zapisz, gdzie się nudzisz i gdzie jest tego za dużo.
+3. W sali balowej otwórz pauzę → ustawienia i przesuń jasność. Która wartość pasuje do Twojego telefonu?
+4. Czy gra gdzieś przycina, zwłaszcza przy wejściu do sali?
+5. Zamknij kartę w połowie i wróć przez „Kontynuuj”.
+
+### Do decyzji Szymona
+- **Inne wyjścia:** ★ zostaje jak jest. Można dodać jedną kwestię, że reszta okien na parterze ma kraty.
+- **Domyślna jasność:** ★ zostaje 1. Podaj swoją wartość z kroku 3, a zmienię.
+- **Najgęstsze miejsce w piwnicy (ślady, szafa, drapanie, papieros w 70 s):** ★ zostaje. Gdyby męczyło, wypada drapanie.
 
 ## v0.14 „Sala balowa” (24.12.2026, tag `v0.14`)
 Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14–16, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.

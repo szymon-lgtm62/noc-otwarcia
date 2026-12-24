@@ -11,12 +11,8 @@ import { logError } from './log.js';
 // Triggers: zone (rooms from events.js), near a spot, flags, end of another scene, the ✋ button; delay = seconds
 // after its flags are set, unseen = only while the player cannot see a spot (someone appears there).
 // Scenes start when no talk is going on (radio.engaged). Every line goes through the radio's queue (radio.speak), one at a time. Spots (SPOTS in content/scenes.js) are named points on the map.
-// Sounds a scene can play ({ sound: 'knock', at: 'G' }); p = the spot
+// Sounds a scene can play ({ sound: 'creak' })
 export const SOUNDS = {
-  music: (audio, p) => audio.music(p, 8),
-  scratch: (audio, p) => audio.scratch({ x: p.x - 1.5, y: p.y, z: p.z + 0.8 }, { x: p.x + 1.5, y: p.y, z: p.z + 0.8 }, 4),
-  bell: (audio, p) => audio.bell(p),
-  knock: (audio, p) => audio.knock(p),
   creak: (audio) => audio.radioCreak(), // a door, heard over the radio
 };
 
@@ -70,8 +66,8 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       if (st.if && !matches(st.if)) continue;
       if (st.set) Object.assign(flags, st.set);
       if (st.first) for (const k in st.first) flags[k] = st.first[k].find((p) => here().includes(p)) || null; // a flag = the first of these people who is here
-      if (st.task) objectives.set(st.task, st.at, st.sound);
-      if (st.done) objectives.done(st.done);
+      if (st.task) objectives.set(st.task, st.at);
+      if (st.done) objectives.done(st.done, st.quiet);
       if (st.follow) crew.follow(st.follow);
       if (st.stay) crew.stay(st.stay);
       if (st.walk) { // wait: true = the scene goes on when they arrive
@@ -81,7 +77,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       }
       if (st.wave) crew.wave(st.wave, st.at, st.seconds, st.both);
       if (st.clip) desk()?.record(st.clip);
-      if (st.sound && !st.task) SOUNDS[st.sound](audio, spot(st.at)); // with a task, sound = the task's guiding sound
+      if (st.sound) SOUNDS[st.sound](audio);
       if (st.stage) (place() || hall)?.stage(st.stage);
       if (st.act) (place() || hall)?.act(st.act);
       if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);

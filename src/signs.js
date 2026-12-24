@@ -27,7 +27,8 @@ function along(k) {
     if (d > LEN[i]) { d -= LEN[i]; continue; }
     for (let j = 1; j < STROKES[i].length; j++) { const [a, b] = [STROKES[i][j - 1], STROKES[i][j]], n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > n) { d -= n; continue; } const u = d / n; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; }
   }
-  return STROKES.at(-1).at(-1);
+  const last = STROKES[STROKES.length - 1]; // no .at(-1): iOS before 15.4 does not know it
+  return last[last.length - 1];
 }
 
 // Wet paint catches what little light there is: a little to the eye, much more to a camera that sees in the dark (monitor.js), or red would be lost on red

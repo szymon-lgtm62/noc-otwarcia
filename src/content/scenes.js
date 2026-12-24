@@ -9,14 +9,14 @@ import { FLOORS, GROUND } from '../legend.js';
 //                                           the walkie-talkie signals, the player picks it up and listens; whoever stands beside you says it without one);
 //                                           important: true = the radio speaks by itself, no picking up
 //   { wait: 2 }                             a pause in seconds
-//   { sound: 'knock', at: 'G' }             a sound (music, scratch, bell, knock) from a spot below, or at: 'player'
+//   { sound: 'creak' }                      a sound (SOUNDS in scenes.js)
 //   { look: 'bell', seconds: 1.2 }          the view turns to a spot for a moment (max 1.5 s)
 //   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on
-//   { task: 'id', at: 'spot', sound: 'knock' }   a task at the top of the screen with the arrow to a spot (text in
-//                                           PL.tasks.id); sound = optional guiding sound from the spot every 20 s
-//   { done: 'id' }                          the task is done (usually the first step of the scene at the target)
+//   { task: 'id', at: 'spot' }              a task at the top of the screen with the arrow to a spot (text in
+//                                           PL.tasks.id)
+//   { done: 'id' }                          the task is done (usually the first step of the scene at the target); quiet: true = no tick, no beep
 //   { walk: 'pietro', to: 'bar' }           someone from the crew walks to a spot (from: 'spot' = appears there first);
 //                                           wait: true = the scene goes on when they arrive
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
@@ -478,8 +478,8 @@ export const SCENES = [
     sets: { read_book: true },
   },
   // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: scene split ----------
-  // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → meet Tomek at the
-  // reception → back in the base the gates open → rewind K2 → the ballroom.
+  // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → calm → K4 snows
+  // → the cellar → the tune in the hall → the newspaper → … → the gates open → rewind K2 → the ballroom.
   { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } },
   {
     id: 'computer_on', place: 'Baza', trigger: { hand: 'computer', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
@@ -676,11 +676,12 @@ export const SCENES = [
       { if: { fake_signs: true }, say: ['ewa', 'magda'], line: 'you_sign' }, // …then you
       { if: { fake_signs: false }, say: ['ewa', 'magda'], line: 'you_plain' },
       { say: 'nowak', line: 'not_me' },
-      { if: { heard: 'insist' }, say: ['tomek', 'zbyszek'], line: 'insist' }, // somebody begins to believe you
+      { if: { heard: 'insist', with_ewa: true }, say: ['tomek', 'magda'], line: 'insist' }, // whoever said it was the pipes (hall_song) begins to believe you…
+      { if: { heard: 'insist', with_ewa: undefined }, say: ['magda', 'tomek'], line: 'insist' }, // …without Ewa it was Tomek who had heard the singing, and Magda who said it
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },
-      { say: ['ewa', 'magda'], line: 'burning' },
+      { say: ['ewa', 'magda', 'tomek'], line: 'burning' },
       { wait: 2.4 },
       { say: ['magda', 'tomek', 'ewa'], line: 'who' },
       { wait: 6 }, // nobody answers
@@ -817,7 +818,7 @@ export const SCENES = [
     sets: { to_ballroom: true },
   },
   {
-    id: 'ballroom_alone', place: 'Sala balowa', trigger: { after: 'ballroom_open', flag: { gates_skip: true, to_ballroom: undefined } }, // you went ahead: they run after you
+    id: 'ballroom_alone', place: 'Sala balowa', trigger: { after: 'gates_skipped', flag: { to_ballroom: undefined } }, // you went ahead: they run after you
     steps: [
       { task: 'ballroom', at: 'dance' },
       { say: 'pietro', line: 'wait', radio: true, important: true },
@@ -829,7 +830,7 @@ export const SCENES = [
     id: 'ballroom_dolls', place: 'Sala balowa', trigger: { enter: 'Sala balowa', flag: { to_ballroom: true } },
     steps: [
       { until: { dolls_seen: true } }, // nobody says a word before your torch has found the first of them
-      { done: 'ballroom' },
+      { done: 'ballroom', quiet: true }, // no tick and no beep over the first look at them
       { wait: 1.6 },
       { say: 'nowak', line: 'what' },
       { wait: 2.2 },

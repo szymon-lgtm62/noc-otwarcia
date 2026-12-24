@@ -32,7 +32,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
       <button data-go="play">▶ ${M.play}</button>${prologueSeen() ? `<button data-go="skip">▶▶ ${M.skip}</button>` : ''}
     </div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(S)}<button data-go="main">${S.back}</button></div>`;
+    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<button data-go="main">${S.back}</button></div>`;
   const pages = root.querySelectorAll('.page');
   const show = (name) => pages.forEach((p) => (p.hidden = p.dataset.page !== name));
   bindSettings(root, settings, onSettings);
@@ -42,7 +42,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : M.slotInfo(info.clock, info.sights)}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : info.clock}</button>`;
     }).join('');
     show('slots');
   }
@@ -74,10 +74,10 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
   }, 1000);
 }
 
-function settingsHtml(S) {
+function settingsHtml(S, symbol = '') { // symbol: where no game shows behind it
   return `<p class="title">${S.title}</p>
     <label>${S.sensitivity}<input type="range" min="0.4" max="2.2" step="0.1" data-set="sensitivity"></label>
-    <label>${S.brightness}<input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness"></label>${symbolSvg}
+    <label>${S.brightness}<input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness"></label>${symbol}
     <label>${S.volume}<input type="range" min="0" max="1" step="0.05" data-set="volume"></label>
     <label>${S.subs}<input type="range" min="0" max="2" step="1" data-set="subs"><span class="subs-size"></span></label>`;
 }
@@ -109,7 +109,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
-  const show = (name) => pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name));
+  const show = (name) => { pause.classList.toggle('see', name === 'settings'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
   const quitBtn = pause.querySelector('[data-go="quit"]');
   const unsure = () => { delete quitBtn.dataset.sure; quitBtn.textContent = PL.pause.quit; };
   // Like the choices: on lifting the finger on the same button, because the pause often opens mid-walk and

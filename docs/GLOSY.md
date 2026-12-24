@@ -263,11 +263,12 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_you_plain_magda` | Magda | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
 | `whose_joke_not_me` | Nowak | Nie ja. | od razu |
 | `whose_joke_insist_tomek` | Tomek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
-| `whose_joke_insist_zbyszek` | Zbyszek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
+| `whose_joke_insist_magda` | Magda | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
 | `whose_joke_doubt_tomek` | Tomek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
 | `whose_joke_doubt_zbyszek` | Zbyszek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
 | `whose_joke_burning_ewa` | Ewa | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
 | `whose_joke_burning_magda` | Magda | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
+| `whose_joke_burning_tomek` | Tomek | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
 | `whose_joke_who_magda` | Magda | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
 | `whose_joke_who_tomek` | Tomek | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
 | `whose_joke_who_ewa` | Ewa | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
@@ -356,14 +357,14 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 
 | id | Kto | Tekst | Jak |
 |---|---|---|---|
-| `ballroom_walk_together` | Zbyszek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_ewa` | Ewa | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_magda` | Magda | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_together_tomek` | Tomek | Idziemy razem. Nikt sam. | krótko, bez dyskusji |
-| `ballroom_walk_stay` | Ewa | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_magda` | Magda | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_tomek` | Tomek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
-| `ballroom_walk_stay_zbyszek` | Zbyszek | Ja zostaję przy kamerach. | spokojnie, trochę z ulgą |
+| `ballroom_walk_together` | Zbyszek | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_ewa` | Ewa | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_magda` | Magda | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_together_tomek` | Tomek | Nie idziesz tam bez nas. | krótko, bez dyskusji |
+| `ballroom_walk_stay` | Ewa | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_magda` | Magda | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_tomek` | Tomek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
+| `ballroom_walk_stay_zbyszek` | Zbyszek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
 | `ballroom_alone_wait` | Tomek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
 | `ballroom_alone_wait_ewa` | Ewa | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
 | `ballroom_alone_wait_magda` | Magda | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |

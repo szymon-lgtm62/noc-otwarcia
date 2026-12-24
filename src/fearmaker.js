@@ -123,7 +123,7 @@ export function buildPage(F, map) {
 // ---------- the boiler room: light under the shut door, frost on the little door of the furnace, ash, and what lies in it ----------
 export const FURNACE = { x: 7.5, y: Y + 1, z: 39.04 }, ASH = { x: 7.62, y: Y + 0.18, z: 38.72 }, DOOR = { x: 7.5, y: Y + 1.1, z: 35.06 };
 function crown(F) { // cut out of gilded paper by a child; one side of it has burnt away
-  const n = 18, R = 0.115, pos = [], uv = [], col = [], r = mulberry32(5), gold = [0.62, 0.46, 0.17], char = [0.05, 0.04, 0.035];
+  const n = 18, R = 0.115, pos = [], uv = [], col = [], r = mulberry32(5), gold = [0.43, 0.38, 0.26], char = [0.05, 0.04, 0.035];
   const at = (i, k) => { const a = (i / n) * PI * 2, burnt = Math.max(0, Math.cos(a - 0.6)), tip = (i % 2 ? 0.05 : 0.112) * (1 - burnt * 0.72), y = k * tip, q = R * (1 + y * 0.9) + Math.sin(i * 2.3) * 0.003; return { p: [Math.cos(a) * q, y, Math.sin(a) * q], c: gold.map((v, j) => v + (char[j] - v) * Math.min(1, burnt * (0.55 + k * 0.7) + (k ? 0.12 + r() * 0.1 : 0))) }; };
   for (let i = 0; i < n; i++) {
     const [a, b, c, d] = [at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)];
