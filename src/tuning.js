@@ -86,6 +86,7 @@ export const T = {
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
     fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 1.2, face: 0.68, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
+    bunker: { knock: 0.8, push: 0.9, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.8, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
@@ -270,6 +271,19 @@ export const T = {
   },
   // The ballroom and the balloon (ballroom.js; docs/SCENY.md 14–16)
   // Scenes 24–28 (docs/AKT-2.md, fall.js). Seconds and metres
+  // Scenes 29–30 (docs/AKT-2.md, bunker.js)
+  bunker: {
+    quiet: 4,             // seconds of nothing after you have knocked, before it knocks back
+    ajar: 0.1, open: 1.45, // the back of the wardrobe: a finger's width; pushed open (radians)
+    song: [0.12, 0.62], muffle: [0.86, 0.5], // the tune above your head: how loud, how muffled, at the wardrobe … in the bunker
+    from: 0.22,           // how far into the tunnel (0–1) the small feet begin
+    late: 0.35,           // …and how long after you they stand still
+    candle: 7,           // the light of the one candle on the table
+    photo: [-0.015, -0.27, -0.06], // the photograph in front of your eyes: how high, how far (minus = away), how it leans
+    hush: 6,              // seconds without any sound when you lift it
+    soon: 20, names: 5, last: 45, // the blow: at the earliest so long after the photograph, when you have read the cards for so long; at the latest
+    turn: 1.1,            // from the step behind you to the blow, unless you turn round sooner
+  },
   fall: {
     close: 4.2,           // how near the railing you have to be before they ask whether they can be seen
     laugh: 2.2, steps: 5, again: 11, stare: 18, // a child laughs behind you, small feet, again and closer; whoever still stares gets a second without light

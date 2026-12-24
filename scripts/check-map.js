@@ -158,11 +158,11 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
 {
   const eye = (r, h = 1.6) => ({ x: r.x, y: r.y + h, z: r.z }), hall = { ...room('Hol') }, up = { x: 23.5, z: 28.5, y: 3.5 };
   const s = { up: map.lineOfSight(eye(hall), eye(up)), down: map.lineOfSight(eye(up), eye(hall)), floor: map.lineOfSight(eye(up), eye({ ...up, y: 0 })), wall: map.lineOfSight(eye(hall), eye(room('Baza'))), gates: map.lineOfSight(eye(hall), eye(room('Sala balowa'))), over: map.lineOfSight(eye(room('Korytarz')), eye({ ...room('Strych') })) };
-  map.setOpen(map.find('G'), true);
+  map.setOpen(map.find('G'), true); map.setOpen(map.find('N').slice(1), true);
   const open = map.lineOfSight(eye(hall), eye(room('Sala balowa')));
   ok(s.up && s.down && !s.floor && !s.wall && !s.gates && !s.over && open, `sight: hall ↔ gallery yes; through a floor, a wall, closed gates no; open gates yes (${JSON.stringify({ ...s, open })})`);
   const lost = Object.entries(SPOTS).filter(([, p]) => !map.near(p) || !map.route(map.start, p) || !Number.isFinite(p.y)).map(([k]) => k);
-  map.setOpen(map.find('G'), false);
+  map.setOpen(map.find('G'), false); map.setOpen(map.find('N').slice(1), false);
   const rooms = SCENES.map((s) => s.trigger?.enter).filter((e) => e && !room(e));
   ok(!lost.length && !rooms.length, `every spot can be reached and every room in a trigger exists${lost.length + rooms.length ? ': ' + [...lost, ...rooms] : ''}`);
 }

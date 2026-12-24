@@ -206,13 +206,19 @@ Zadanie „Sprawdź kamerę w piwnicy”. Kamera zdjęta ze ściany, na statywie
 
 # ETAP C: „Szafa i bunkier”
 
-## 29. Szafa i tunel (`knock`, `tunnel`)
-- Mokrych śladów jest dużo, z różnych stron, wszystkie do szafy.
-- ✋ „Zapukaj”: pusto w środku. Cisza, 4 s. **Coś odpukuje z drugiej strony, tak samo.** Dopiero wtedy tył szafy jest uchylony. [propozycja, 24.12.2026] Wejście to osobna decyzja gracza, gra go nie popędza.
-- Tunel: kurz z góry, cicha melodia z magnetofonu, nad głową sala balowa. Nowak: „To jest pod salą.”
-  - [propozycja, 24.12.2026] Ok. 28 m. Im dalej, tym wyraźniejsza melodia nad głową i ledwo słyszalne kroki wielu małych stóp na parkiecie. **Gdy gracz stanie, one też stają.** Drzwi za nim nie zatrzaskują się.
-- **Bunkier z lat 80.:** betonowy pokój, worki zwisające z sufitu (gra nie mówi, co w nich jest), ten sam znak, stary i wyblakły. Na stole zdjęcie z otwarcia hotelu: mężczyzna bez widocznej twarzy, na dłoni **sygnet szefa**. Nikt tego nie tłumaczy.
-  - [propozycja, 24.12.2026] Meble i instalacje z lat 80., wosk. Jeden worek lekko się kołysze. **Dwadzieścia małych wieszaków** z karteczkami imion, wszystkie puste. Sygnet ma ten sam kształt i kolor co w biurze.
+## 29. Szafa i tunel (`knock`, `push_back`, `tunnel`)
+- Gdy lalka zniknie, na podłodze magazynu jest dużo mokrych śladów, z różnych stron, **wszystkie do szafy**. Pojawiają się tylko tam, gdzie gracz nie patrzy. Zadanie „Zobacz, dokąd prowadzą ślady”.
+- ✋ „Zapukaj”: trzy stuknięcia, brzmi pusto. **Cztery sekundy zupełnej ciszy.** Coś odpukuje z drugiej strony, tak samo: trzy razy, w tym samym rytmie. Od ostatniego stuknięcia dwie deski tyłu odskakują o szerokość palca i widać czarną szparę. [propozycja, 24.12.2026] To jedyna rzecz, która rusza się na oczach gracza: wypycha ją stuknięcie, a nie lalka.
+- ✋ „Pchnij” to osobna decyzja. Nikt nie popędza: nie ma licznika, dźwięku ani podpowiedzi, że trzeba szybko.
+- **Tunel** [propozycja]: ok. 28 m, szeroki na metr, wysoki na 2,1 m. Rury i kable po bokach, z góry sypie się kurz. Im dalej, tym wyraźniejsza melodia nad głową i ledwo słyszalne kroki wielu małych stóp na parkiecie. **Gdy gracz stanie, one też stają**, o ułamek sekundy później. Nowak: „To jest pod salą.” Nic się za nim nie zatrzaskuje, zawsze można wrócić.
+
+## 29a. Bunkier (`bunker`, `photo`, `hooks`)
+- **[ustalone]** Betonowy pokój z lat 80. dokładnie pod salą balową, worki zwisające z sufitu (gra nie mówi, co w nich jest), stary wyblakły znak na podłodze.
+- [propozycja, 24.12.2026] Szafy sterownicze, rury, stalowe biurko, krzesła z rurek, zgasła świetlówka, zegar, który stoi. Wokół znaku zastygły wosk i ogarki. Na stole **jedna świeca jeszcze się pali**: prowadzi wzrok do zdjęcia i mówi, że ktoś tu był przed chwilą. Jeden worek lekko się kołysze.
+- **Zdjęcie na stole**, ✋ „Obejrzyj zdjęcie”. Otwarcie hotelu, kolorowe, wyblakłe. Mężczyzna przecina wstęgę. Twarzy nie ma: w tym miejscu odbił się flesz. Na dłoni **sygnet szefa z biura**: złoty, okrągłe oczko, ciemny romb. W chwili, gdy gracz podnosi zdjęcie, melodia nad głową urywa się i już nie wraca. Nikt nic nie mówi.
+- **Dwadzieścia małych wieszaków** na wysokości dziecka, pod każdym karteczka z imieniem, wszystkie puste. Zadanie po zdjęciu: „Przeczytaj karteczki”. Nowak: „Dwadzieścia.” To jego ostatnie słowo.
 
 ## 30. Cios (`the_blow`)
-Chwila na rozejrzenie się (co najmniej 20 s po obejrzeniu zdjęcia albo po obejściu pokoju). Krok za plecami. Cios, ciemność, trzask taśmy. **Napis „Ciąg dalszy nastąpi…”.** Zakończenia: [otwarte], trzy propozycje w `STATUS.md`.
+- Najwcześniej 20 s po odłożeniu zdjęcia, gdy gracz czyta karteczki, a za plecami ma pokój. Kto nie podchodzi do wieszaków, ma 45 s. Kto nie tknął zdjęcia, ale obszedł cały pokój, też tu trafi. [propozycja, 24.12.2026]
+- **Jeden krok za plecami**, dorosły but na betonie. Gdy gracz zaczyna się odwracać (albo po sekundzie): cios, ciemność. Nikogo nie widać. Głuchy, nie głośniejszy niż szafa. Półtorej sekundy nic, trzask taśmy, **napis „Ciąg dalszy nastąpi…”.**
+- Kto po napisie zostaje w hotelu, ocknie się w tym samym miejscu, sam. Zakończenia: [otwarte], trzy propozycje w `STATUS.md`.

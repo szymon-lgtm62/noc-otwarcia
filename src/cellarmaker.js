@@ -77,13 +77,15 @@ function paintMarks() {
 
 // ---------- the wardrobe: empty, an ordinary back, a few hangers ----------
 export const WARDROBE = { x: 8, z0: 23.42, z1: 24.1, y: Y + 1.86 };
-const hanger = (F) => merge([ // hangs from the middle of its hook, along x
+export const hanger = (F) => merge([ // hangs from the middle of its hook, along x
   cyl(0.004, 0.004, 0.07, 5, F.metal, { y: -0.055 }, 2), cyl(0.004, 0.004, 0.05, 5, F.metal, { x: 0.02, y: -0.004, rz: PI / 2 }, 2),
   ...[-1, 1].map((s) => box(0.225, 0.026, 0.017, F.wood, { x: s * 0.104, y: -0.122, rz: -s * 0.3 }, 1.7)), cyl(0.006, 0.006, 0.37, 5, F.wood, { y: -0.152, rz: PI / 2 }, 1.5),
 ]);
+const BACK = [0, 1, 2, 3].map((i) => (F) => box(0.494, 2.16, 0.02, F.wood, { x: WARDROBE.x - 0.735 + i * 0.49 , y: Y + 1.12, z: WARDROBE.z0 - (i % 2) * 0.006 }, 0.34 + ((i * 7) % 5) * 0.035));
+export const HINGE = { x: WARDROBE.x + 0.98, z: WARDROBE.z0 }; // the other two can be pushed inwards (bunker.js)
 function buildInside(F, bake) {
   const { x, z0, z1, y } = WARDROBE, d = z1 - z0, zc = (z0 + z1) / 2, parts = [];
-  for (let i = 0; i < 5; i++) parts.push(box(0.396, 2.16, 0.02, F.wood, { x: x - 0.8 + i * 0.4, y: Y + 1.12, z: z0 - (i % 2) * 0.006 }, 0.34 + ((i * 7) % 5) * 0.035)); // its back: five plain boards
+  parts.push(...BACK.slice(0, 2).map((b) => b(F))); // its back: four plain boards, two of them fixed
   for (const s of [-1, 1]) parts.push(box(0.025, 2.2, d, F.wood, { x: x + s * 0.985, y: Y + 1.1, z: zc }, 0.4));
   parts.push(box(2, 0.06, d, F.wood, { x, y: Y + 0.07, z: zc }, 0.5), box(2, 0.03, d, F.wood, { x, y: Y + 2.02, z: zc }, 0.4), cyl(0.013, 0.013, 1.96, 7, F.metal, { x, y, z: zc, rz: PI / 2 }, 1.8));
   for (const [dx, a] of [[-0.62, 0.95], [-0.5, 1.25], [0.55, 0.75]]) parts.push(hanger(F).rotateY(a).translate(x + dx, y, zc));
@@ -133,11 +135,12 @@ export function buildCellar(level) {
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
   const marks = add(new THREE.Mesh(plane, withBaked(new THREE.MeshLambertMaterial({ map: paintMarks(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));
+  const back = add(new THREE.Mesh(bake.geometry(merge(BACK.slice(2).map((b) => b(F)))).translate(-HINGE.x, 0, -HINGE.z), level.floorMat)); back.position.set(HINGE.x, 0, HINGE.z);
   const swing = add(new THREE.Mesh(bake.geometry(hanger(F).rotateY(0.6).translate(8.12, WARDROBE.y, 23.76)).translate(-8.12, -WARDROBE.y, -23.76), level.floorMat)); swing.position.set(8.12, WARDROBE.y, 23.76);
   add(new THREE.Mesh(buildFixtures(F, bake), level.floorMat));
   const cam = add(new THREE.Mesh(bake.geometry(camera4(F).rotateX(-0.18).rotateY(-0.9).translate(K4.x, K4.y, K4.z)), level.floorMat)); // looks into the room (content/cameras.js: k4)
   const map = glowMap(), bulb = add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 9, 7).scale(1, 1.25, 1), new THREE.MeshBasicMaterial({ color: 0x2a2520 }))), halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xffa95a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
   bulb.position.copy(BULB); halo.position.copy(BULB); halo.scale.setScalar(0.75);
   for (const m of [prints, marks, swing]) m.renderOrder = 1;
-  return { cam, prints, marks, inside, swing, bulb, halo, glow: map };
+  return { cam, prints, marks, inside, back, swing, bulb, halo, glow: map };
 }

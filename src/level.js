@@ -10,7 +10,8 @@ import { T } from './tuning.js';
 import { FLOORS, GROUND, WALL_H, DOOR_H, WALLS, WINDOWS, DOORS, VOID, RUNS } from './legend.js';
 
 // Draws the maps (map.js) and owns the doors. Everything static is merged into a few meshes per part of the hotel:
-// one part per floor, plus the service stairs (all floors) and the ballroom (two floors), so that show() can leave out
+// one part per floor, plus the service stairs (all floors), the ballroom (two floors) and what lies behind the wardrobe ('under': the tunnel and
+// the bunker), so that show() can leave out
 // what cannot be seen from where the player stands.
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];  // N, E, S, W
@@ -59,7 +60,7 @@ function split(map) {
     for (let z = 0; z < map.h; z++)
       for (let x = 0; x < map.w; x++) {
         const c = map.shape(f, x, z);
-        const seed = c === '%' ? 'stairs' : c === ':' ? 'ballroom' : VOID.includes(c) && below >= 0 ? part[below].get(key(x, z)) : null;
+        const seed = c === '%' ? 'stairs' : c === ':' ? 'ballroom' : 'uU'.includes(c) ? 'under' : VOID.includes(c) && below >= 0 ? part[below].get(key(x, z)) : null;
         const todo = seed ? [[x, z]] : [];
         while (todo.length) { // the whole room, up to its walls and doors
           const [a, b] = todo.pop(), t = map.shape(f, a, b);
@@ -101,6 +102,7 @@ export function loadLevel(texts, scene) {
   // the way from the front door to the gates: drawn without fog, so that it leads the eye from the threshold
   const onAxis = (f, x, z) => f === GROUND && x >= 29 && x <= 33 && z >= 19;
 
+  const tunnel = (f, x, z) => map.base(f, x, z) === 'u', low = (cell) => slice(cell, 0, DOOR_H / WALL_H); // the tunnel is only as high as a door
   const lifts = liftStops(map), kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
 
   FLOORS.forEach(({ y: Y, below }, f) => {
@@ -127,7 +129,8 @@ export function loadLevel(texts, scene) {
               if (side) wall(f, nx, nz, cell).quad([x, Y, z0], [x, Y, z0 + 0.5], [x, y1, z0 + 0.5], [x, y1, z0], [-1, 0, 0], half, k * 0.8, k);
               continue;
             }
-            wall(f, nx, nz, cell).face(x, z, dx, dz, Y, top, cell, k * 0.8, k);
+            if (tunnel(f, nx, nz)) wall(f, nx, nz, cell).face(x, z, dx, dz, Y, Y + DOOR_H, low(cell), k * 0.8, k);
+            else wall(f, nx, nz, cell).face(x, z, dx, dz, Y, top, cell, k * 0.8, k);
           }
           continue;
         }
@@ -152,6 +155,7 @@ export function loadLevel(texts, scene) {
           if (isWall(f, x - 1, z)) wall(f, x, z, leaf).quad([x + 0.91, Y, z], [x + 0.91, Y, z + 1], [x + 0.91, y1, z + 1], [x + 0.91, y1, z], [-1, 0, 0], leaf, 0.9);
           else wall(f, x, z, leaf).quad([x, Y, z + 0.91], [x + 1, Y, z + 0.91], [x + 1, y1, z + 0.91], [x, y1, z + 0.91], [0, 0, -1], leaf, 0.9);
         }
+        if (tunnel(f, x, z)) for (const [dx, dz] of DIRS) if (map.base(f, x + dx, z + dz) === 'U') { const over = slice(W.bunker0, DOOR_H / WALL_H, 1); wall(f, x + dx, z + dz, over).face(x, z, dx, dz, Y + DOOR_H, top, over, 0.8, 0.9); } // …where it opens into the bunker
         if (c === 'D' || (DOORS.includes(c) && c !== 'G')) { // doorway: lintel above 2.2 m (the gates are as high as the hall)
           out.floors.down(x, x + 1, z, z + 1, Y + DOOR_H, F.darkWood, 0.7);
           for (const [dx, dz] of DIRS) {
@@ -160,7 +164,7 @@ export function loadLevel(texts, scene) {
             const lintel = slice(W[look(f, x + dx, z + dz)[0] + '0'], DOOR_H / WALL_H, 1);
             wall(f, x + dx, z + dz, lintel).face(x, z, dx, dz, Y + DOOR_H, top, lintel, 0.8, 0.9);
           }
-        } else if (!openAbove(f, x, z)) out.floors.down(x, x + 1, z, z + 1, top, walls === 'soot' ? F.sootCeiling : walls === 'attic' ? F.roof : F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], 0.75, walls === 'attic' ? 0 : turn);
+        } else if (!openAbove(f, x, z)) out.floors.down(x, x + 1, z, z + 1, tunnel(f, x, z) ? Y + DOOR_H : top, walls === 'soot' ? F.sootCeiling : walls === 'attic' ? F.roof : F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], 0.75, walls === 'attic' ? 0 : turn);
       }
   });
 
@@ -210,7 +214,7 @@ export function loadLevel(texts, scene) {
     // the leaves stand open into the hall, their inner side towards whoever comes along the carpet; the two tiles they stand on cannot be crossed
     gates: door('gates', 'G', { mat: gateMat, cell: 'gate', back: 'gateIn', height: WALL_H - 0.04, into: 1, hinge: 0.9, swing: 1.68, speed: T.doors.gates, creep: T.doors.gatesSlow, blocks: [g0.x - 1, g1.x + 1].map((x) => ({ f: g0.f, x, z: g0.z + 2 })) }),
     balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
-    wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed, creep: T.doors.jerk, whole: true }), // flag 0.6: jerked open, empty, and no way through (cellar.js puts a back into it); true: the way into the tunnel
+    wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed, creep: T.doors.jerk, whole: true, gap: map.find('N').slice(1) }), // flag 0.6: jerked open, empty, and no way through; true: the way into the tunnel, through the right half of its back (bunker.js)
     front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open until you are inside; then it slams (scene enter_hall) and stays shut till the end of the game. Nobody walks out
     // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
     ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
@@ -257,11 +261,12 @@ export function loadLevel(texts, scene) {
   map.show = (p, floors) => {
     const here = partAt(p.f, Math.floor(p.x), Math.floor(p.z)), list = floors || (here === 'stairs' ? FLOORS.map((_, f) => f) : SEES[p.f]);
     const ball = here === 'ballroom' || (list.includes(GROUND) && (gates.angle > 0 || doors.balcony.angle > 0));
-    const key = `${list}|${ball}`;
+    const under = here === 'under' || (list.includes(0) && !floors && map.tunnel), deep = here === 'under' && p.x > 11; // round the corner nothing of the cellar is left
+    const key = `${list}|${ball}|${under}|${deep}`;
     if (key === shown) return;
     shown = key;
-    FLOORS.forEach((_, f) => { groups[f].visible = list.includes(f); });
-    groups.ballroom.visible = ball;
+    FLOORS.forEach((_, f) => { groups[f].visible = list.includes(f) && !(deep && f === 0); });
+    groups.ballroom.visible = ball; groups.under.visible = !!under;
   };
 
   return map;
@@ -333,8 +338,9 @@ function rails(map, at, partAt) {
 // A door across a row of equal tiles: one leaf for one tile, two leaves for more. It swings to the side `into` (+1 south,
 // -1 north) and can be walked through once it is mostly open.
 // back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open;
+// gap = only these tiles of it can be walked through;
 // creep = speed when it is only set ajar (a number instead of true); whole = ajar it does not let anybody through, however wide.
-function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, whole = false, blocks = [] }) {
+function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, whole = false, blocks = [], gap = tiles }) {
   const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y;
   const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
     const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06).toNonIndexed(), uv = geo.attributes.uv, N = geo.attributes.normal;
@@ -358,7 +364,7 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
   const apply = () => {
     d.turn(d.angle);
     const free = way && (whole ? d.want === true : d.open) && d.angle > swing * 0.5;
-    if (free === map.isSolid(f, x0, z)) { map.setOpen(tiles, free); if (blocks.length) map.setOpen(blocks, !free); }
+    if (free === map.isSolid(f, gap[0].x, gap[0].z)) { map.setOpen(gap, free); if (blocks.length) map.setOpen(blocks, !free); }
   };
   const target = () => swing * +(d.want || 0); // want: true, false, or a part of the way (0.35 = ajar)
   d.set = (want, snap) => { d.want = want; d.open = !!want; if (snap) d.angle = target(); apply(); };

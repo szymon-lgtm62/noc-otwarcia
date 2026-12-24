@@ -14,10 +14,10 @@ export function createEvents({ level, player, audio, ui, radio }) {
   // ---------- zones: every walkable tile belongs to the numbered room it connects to without passing a door ----------
   const zone = new Map();
   for (const room of level.rooms) {
-    const q = [[Math.floor(room.x), Math.floor(room.z)]];
+    const q = [[Math.floor(room.x), Math.floor(room.z)]], bunker = (x, z) => level.base(room.f, x, z) === 'U', own = bunker(...q[0]); // the tunnel opens into the bunker without a door
     while (q.length) {
       const [x, z] = q.pop(), k = room.f + ',' + x + ',' + z, c = level.at(room.f, x, z);
-      if (zone.has(k) || (WALLS + DOORS + VOID + 'D').includes(c)) continue;
+      if (zone.has(k) || (WALLS + DOORS + VOID + 'D').includes(c) || bunker(x, z) !== own) continue;
       zone.set(k, room.name);
       q.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
     }

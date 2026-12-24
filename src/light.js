@@ -22,7 +22,7 @@ const LIGHTS = [
   { at: [7.5, -0.6, 30.5], r: 12, c: DUST, k: 'cellar', i: 0.6 },       // cellar: where the walls end and the ways out are
   { at: [17.5, -0.6, 33.8], r: 7, c: DUST, k: 'cellar', i: 0.5 },
   { at: [7.5, -0.6, 38.5], r: 8, c: DUST, k: 'cellar', i: 0.6 },
-  ...[[8, 20], [8, 12.5], [16, 11.8], [31.5, 11.5]].map(([x, z]) => ({ at: [x, -0.6, z], r: x > 25 ? 11 : 8, c: DUST, k: 'cellar', i: 0.4 })), // tunnel, bunker
+  ...[[8.5, 19], [9, 10.5], [18, 10.5], [31.5, 11.5]].map(([x, z]) => ({ at: [x, x > 25 ? -0.6 : -1.5, z], r: x > 25 ? 11 : 8, c: DUST, k: 'cellar', i: x > 25 ? 0.28 : 0.4 })), // tunnel, bunker
   { at: [7, 10, 33], r: 13, c: MOON, k: 'attic', i: 1.3 },              // attic: cracks in the roof
   { at: [9.5, 10.2, 33.5], r: 20, c: MOON, k: 'attic', i: 3, to: [9.5, 7, 33.5], cos: 0.9 }, // …a patch of moon on the boards ahead of the door
   { at: [18, 9.8, 30], r: 7, c: MOON, k: 'moon', i: 0.14 },             // top of the service stairs
