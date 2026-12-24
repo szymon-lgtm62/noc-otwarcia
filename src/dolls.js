@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { seatAt } from './props.js';
-import { withBaked } from './light.js';
+import { withBaked, lamps, DOOR_LAMP } from './light.js';
 import { mulberry32 } from './textures.js';
 import { buildDollSkins } from './dollskins.js';
 import { make, lookOf } from './dollmaker.js';
@@ -95,7 +95,7 @@ export function createDolls({ level }) {
 
   // the balloon: a thing of its own. The only one in the room that has not burnt: a little smoke has settled on it, no more.
   // In his hand; or let go (haunt.js): it hangs over his head and its thread sways
-  let balloon = null, held = null, loose = null, time = 0;
+  let balloon = null, held = null, loose = null, time = 0, kept = null;
   const UP = [0.12, 1.86, -0.05], FREE = [0.03, 2.85, 0.03], KNOT = 0.32; // the middle of the balloon, seen from inside the boy; the knot this far below
   if (boy) {
     const top = new THREE.Vector3(...UP), hand = make(data(boy), skins.cells).hands[0], paint = (g, c) => { const { position: p, normal: N } = g.attributes, k = new THREE.Color(c).toArray(); g.deleteAttribute('uv'); return g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => { const v = (i / 3) | 0; return k[i % 3] * (0.78 + 0.16 * Math.sin(p.getX(v) * 23 + p.getY(v) * 9) * Math.sin(p.getZ(v) * 19 + 1) - 0.3 * Math.abs(N.getY(v)) ** 3); }), 3)); };
@@ -148,16 +148,32 @@ export function createDolls({ level }) {
   hall.visible = false;
   hall.frustumCulled = false; // a recording may put it elsewhere
   level.bake.done();
-  return Object.assign(core, {
+  let else_ = null;
+  const api = Object.assign(core, {
     // for a moment, on a recording of the monitor: a doll at { x, y, z, yaw }, null = none; without an argument as it really is
-    pose(d) { level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d; out.put(0, d || there, d && d.x !== HALL.x ? T.dolls.onTape : 1); /* the clip of the hall runs into the real doll: the same size */ },
+    // d.look = how she holds her head, d.size = how big she is
+    pose(d) {
+      if (d === undefined && else_) d = { size: 1, ...else_ };
+      level.groups[d?.f ?? gone.f].add(hall); hall.visible = d === undefined ? level.gatesLook === 'doll' : !!d;
+      out.put(0, d || there, d?.size ?? (d && d.x !== HALL.x ? T.dolls.onTape : 1)); // the clip of the hall runs into the real doll: the same size
+      out.turn(0, d?.look ? d : gone);
+    },
+    // the same doll really stands somewhere else (fall.js): d = { f, x, y, z, yaw, look } or null = nowhere
+    stand(d) { if (d === else_) return; const t = (q, on) => q && level.setOpen([{ f: q.f, x: Math.floor(q.x), z: Math.floor(q.z) }], !on); t(else_, false); else_ = d; t(d, true); api.pose(); crowd.put(i, d || level.gatesLook === 'doll' ? null : home); },
+    // cam = which camera takes its picture just now, undefined = none. Returns how much of its light is left. On camera 1: she stands at the far end of the hall and is a few pixels high, so for the camera she is bigger and the moon lies on her (T.dolls.onK1)
+    film(cam) {
+      const on = cam === 'k1' && hall.visible && !else_;
+      const [size, power, dx, y, dz, dim] = T.dolls.onK1, at = lamps.lampAt.value[DOOR_LAMP], p = lamps.lampPower.value, tint = lamps.lampTint.value;
+      if (on) { kept = [at.clone(), p[DOOR_LAMP], tint.clone()]; at.set(there.x + dx, y, there.z + dz); p[DOOR_LAMP] = power; tint.set(0.8, 0.9, 1); out.put(0, there, size); return dim; }
+      else if (kept) { at.copy(kept[0]); p[DOOR_LAMP] = kept[1]; tint.copy(kept[2]); kept = null; out.put(0, there); }
+    },
     drawn: () => [hall.visible, ...out.bones[0].matrix.elements], // tests
     drawnInside: () => others.filter((_, k) => crowd.bones[k * 2].scale.x > 0).length, // tests
     // where it is and where it will be: neither may be in view when the look of the gates changes to or from "doll"
     spots: (...looks) => (looks.includes('doll') ? [home, there].map((d) => ({ x: d.x, y: d.y, z: d.z, f: gone.f, yaw: d.yaw })) : []),
     update() {
       const now = level.gatesLook === 'doll';
-      if (now === hall.visible) return;
+      if (else_ || now === hall.visible) return;
       hall.visible = now;
       crowd.put(i, now ? null : home);
       const { x, y, z, yaw } = now ? there : home;
@@ -166,4 +182,5 @@ export function createDolls({ level }) {
       level.setOpen([place], !now);
     },
   });
+  return api;
 }

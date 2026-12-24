@@ -18,7 +18,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
   const C = T.crew;
   let who; // role → person
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
-  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, i });
+  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, i });
   const material = withBaked(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
   const beams = new THREE.InstancedMesh(beamGeometry(C.beam), beamMaterial(), roles.length);
   beams.frustumCulled = false; scene.add(beams); // they move: no stale bounding sphere
@@ -38,9 +38,9 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
     const { mesh } = p.fig;
     mesh.visible = p.visible;
     pos.set(0, 0, 0);
-    const torch = p.visible && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
+    const torch = p.visible && !p.lie && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
-      mesh.position.set(p.x, p.y, p.z); mesh.rotation.y = p.yaw;
+      mesh.position.set(p.x, p.y + (p.lie ? 0.13 : 0), p.z); mesh.rotation.set(p.lie ? Math.PI / 2 : -(p.tilt || 0), p.yaw, 0, 'YXZ'); // lie: on their back, feet to where they look (fall.js); tilt: falling forward, on a recording
       p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, t: time + p.i });
       mesh.updateMatrixWorld();
       p.fig.handAt(pos);
@@ -103,7 +103,7 @@ export function createCrew({ scene, level, player, audio, flags, talk = () => nu
   let dark = false; // all torches out (kids.js)
   const api = {
     people, // hall.js moves them about
-    set dark(on) { dark = on; },
+    set dark(on) { dark = on; }, get dark() { return dark; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
     // is this person right here, so that they simply say it, without the walkie-talkie?

@@ -27,8 +27,10 @@
 | `filmed_signs` | 21 | na później (zakończenia) |
 | `lost`, `let_go` | 22, kto zniknął i czy gracz go puścił | rzecz osobista, wyrzut |
 | `k2_attic` | 23 | K2 pokazuje strych |
-| `fallen`, `base_told` | 24–25 | rzecz osobista, ton {BAZA} |
+| `went_down` (`for_them` / `base_stays`), `wardrobe_checked` | 25, 26, wybory | na później (zakończenia) |
+| `gone_pietro`, `gone_baza` | 25, 27 | kto zniknął, nie mówi i nigdzie nie stoi |
 | `alone` | 27 | nikt już nie mówi |
+| `hotel_phone` (`answered` / `ignored`), `told_child` (`soon` / `who`) | 27a | na później (zakończenia) |
 
 ---
 
@@ -146,6 +148,8 @@ Zostali {BAZA} i {PIĘTRO}.
 Gracz i {PIĘTRO} są na strychu. {BAZA}, radio: „Stań przy barierce. Zobaczę, czy dwójka łapie schody.” {PIĘTRO} idzie do barierki nad klatką: „Stoję. Widać mnie?” {BAZA}: „Widać. Zostań tak chwilę.” (to {BAZA} go tam posłała [propozycja])
 - Cisza. Z głębi strychu, zza pleców gracza, chichot dziecka. Drobne kroki na deskach. **Gracz się odwraca.**
 - Wtedy, za jego plecami: trzask barierki, krótki krzyk, głuchy łomot, cisza. Gracz niczego nie widzi. K2 nagrało.
+- **[propozycja, 24.12.2026] Gra nie obraca graczowi kamery.** Odwraca się sam, bo słyszy chichot i kroki za plecami. Jeśli się nie odwróci, po chwili kroki wracają, bliżej. Gdy dalej uparcie patrzy na barierkę, latarka przygasa na sekundę i wtedy to się dzieje. Upadku nigdy nie widać.
+- **[propozycja] Dźwięk:** trzask, krótki krzyk, łomot, potem **co najmniej 3 s zupełnej ciszy**.
 
 ## 25. Ranny (`fall_voice`, `dragged`)
 - {BAZA}: „Co to było? Co to był za huk?” Nowak woła imię. Z dołu, słabo: „…Jestem.”
@@ -154,6 +158,8 @@ Gracz i {PIĘTRO} są na strychu. {BAZA}, radio: „Stań przy barierce. Zobacz�
 - **Wybór:** „Idę po niego/nią.” / „Zostań przy kamerach, ja zejdę.”
 - Gracz schodzi. {PIĘTRO} mówi dalej: Tomek „Zimno tu. Pospieszysz się? Bo chyba ktoś…” · Zbyszek „Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to…” · Magda „Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…” **Szuranie. Zdanie urywa się.** {BAZA} krzyczy imię. W radiu szelest, drapanie, ciche śmiechy, potem nic.
 - Na podeście piętra 1: świecąca latarka, but, smuga krwi w dół.
+- **[propozycja, 24.12.2026] Głos** dochodzi najpierw prawdziwie z dołu klatki, dopiero potem z radia. Urwane zdanie to najważniejszy moment etapu: żadnej muzyki, żadnego huku.
+- **[propozycja] Gracz, który zbiega, nie zdąży** i nie zobaczy ciągnięcia: zdanie urywa się, zanim podest wejdzie w pole widzenia. Gdy dochodzi, latarka jeszcze się kołysze, obok but i smuga. Krew dyskretnie, bez zbliżeń ran.
 
 ## 26. Ślad (`trail_ends`)
 Smuga prowadzi klatką do piwnicy, przez magazyn i **urywa się przy szafie**. Szafa jest pusta, tył zwyczajny.
@@ -166,10 +172,20 @@ Smuga prowadzi klatką do piwnicy, przez magazyn i **urywa się przy szafie**. S
 2. **K3:** drzwi na klatkę, ktoś leży, wciąga go w dół mała ręka. {BAZA}: „Kto go ciągnie?”
 3. **K1:** hol, przez kadr pusto; tylko drzwi na klatkę się zamykają. {BAZA}: „Do piwnicy. Przełącz na piwnicę!”
 4. **K4:** pusty magazyn, smuga. Długo nic, cisza. **Twarz lalki tuż przed obiektywem. Zostaje.** Jedyny nagły strach w grze: bez pisku, stłumione uderzenie, nie głośniejsze niż szafa. Potem K4 gaśnie.
+- **[propozycja, 24.12.2026]** Gracz sam przewija i sam decyduje, kiedy patrzeć dalej; każda taśma dopowiada jedną rzecz. Na K4 najpierw **co najmniej 5 s pustego obrazu**, potem twarz: zostaje i patrzy.
+- **[propozycja]** Obraz jest przybliżony, żeby na telefonie było widać osobę, a nie plamę. Taśma sama staje tuż przed zdarzeniem.
+- **[propozycja]** {BAZA} znika, gdy gracz patrzy w monitor. Po tej scenie **nikt nie odpowiada na radio**: gracz może wołać, słyszy tylko szum.
 - Trzask drzwi za plecami. {BAZA} nie ma. Na krześle rzecz osobista. Gracz jest sam (`alone`).
 
+## 27a. Telefon (`phone`) [propozycja, 24.12.2026]
+Gracz idzie sam przez hol do piwnicy. Na ladzie dzwoni stary telefon, ten, o którym w bazie padło, że jest głuchy (scena 17). Zwykły dzwonek, nie za głośny.
+- ✋ „Odbierz” albo przejść obok. Kto przejdzie, słyszy dzwonek aż do schodów, tam urywa się w połowie. Flaga `hotel_phone` = `answered` / `ignored`.
+- Po odebraniu: szum. Gdy `wife_call = ignored`, najpierw dziecko: „Mama dzwoniła. Nie odebrałeś.” Potem zawsze: „Tato? Czekam przy drzwiach. Jest piątek.”
+- **Wybór:** „Zaraz będę.” / „Kto mówi?” W obu przypadkach cisza, dwie nuty dziecięcej melodii z magnetofonu i koniec. Bohater patrzy w dół: kabel telefonu leży na podłodze, ucięty.
+- Bez krzyku i bez potwora. Ma ścisnąć w gardle.
+
 ## 28. Piwnica (`cellar_doll`)
-Zadanie „Sprawdź kamerę w piwnicy”. Kamera obrócona do ściany pokoju, tuż przed nią stoi lalka i patrzy w obiektyw. Nic się nie dzieje. Gdy gracz odwróci wzrok i spojrzy znowu, już jej nie ma. **(v0.16) Napis.**
+Zadanie „Sprawdź kamerę w piwnicy”. Kamera zdjęta ze ściany, na statywie [propozycja, 24.12.2026], tuż przed nią stoi lalka i patrzy w obiektyw. Nic się nie dzieje. Gdy gracz odwróci wzrok i spojrzy znowu, już jej nie ma. **(v0.16) Napis** (po v0.17 przechodzi do ciosu).
 
 | Czas od strychu | Co | Napięcie |
 |---|---|---|
@@ -181,8 +197,10 @@ Zadanie „Sprawdź kamerę w piwnicy”. Kamera obrócona do ściany pokoju, tu
 | 3:00–4:00 | droga do bazy w ciszy | 2 |
 | 4:00–5:40 | taśmy, K4 | 4 → 5 |
 | 5:40–6:10 | trzask, pusto | 4 |
-| 6:10–7:10 | droga do piwnicy samemu | 3 |
-| 7:10–7:40 | lalka przed kamerą | 5 |
+| 6:10–6:40 | pusta baza, radio szumi | 3 |
+| 6:40–7:20 | telefon na ladzie | 4 |
+| 7:20–8:00 | schody do piwnicy samemu | 3 |
+| 8:00–8:30 | lalka przed kamerą | 5 |
 
 ---
 
@@ -190,9 +208,11 @@ Zadanie „Sprawdź kamerę w piwnicy”. Kamera obrócona do ściany pokoju, tu
 
 ## 29. Szafa i tunel (`knock`, `tunnel`)
 - Mokrych śladów jest dużo, z różnych stron, wszystkie do szafy.
-- ✋ „Zapukaj”: pusto w środku. Cisza, 4 s. **Coś odpukuje z drugiej strony, tak samo.** Tył szafy jest uchylony.
+- ✋ „Zapukaj”: pusto w środku. Cisza, 4 s. **Coś odpukuje z drugiej strony, tak samo.** Dopiero wtedy tył szafy jest uchylony. [propozycja, 24.12.2026] Wejście to osobna decyzja gracza, gra go nie popędza.
 - Tunel: kurz z góry, cicha melodia z magnetofonu, nad głową sala balowa. Nowak: „To jest pod salą.”
+  - [propozycja, 24.12.2026] Ok. 28 m. Im dalej, tym wyraźniejsza melodia nad głową i ledwo słyszalne kroki wielu małych stóp na parkiecie. **Gdy gracz stanie, one też stają.** Drzwi za nim nie zatrzaskują się.
 - **Bunkier z lat 80.:** betonowy pokój, worki zwisające z sufitu (gra nie mówi, co w nich jest), ten sam znak, stary i wyblakły. Na stole zdjęcie z otwarcia hotelu: mężczyzna bez widocznej twarzy, na dłoni **sygnet szefa**. Nikt tego nie tłumaczy.
+  - [propozycja, 24.12.2026] Meble i instalacje z lat 80., wosk. Jeden worek lekko się kołysze. **Dwadzieścia małych wieszaków** z karteczkami imion, wszystkie puste. Sygnet ma ten sam kształt i kolor co w biurze.
 
 ## 30. Cios (`the_blow`)
 Chwila na rozejrzenie się (co najmniej 20 s po obejrzeniu zdjęcia albo po obejściu pokoju). Krok za plecami. Cios, ciemność, trzask taśmy. **Napis „Ciąg dalszy nastąpi…”.** Zakończenia: [otwarte], trzy propozycje w `STATUS.md`.

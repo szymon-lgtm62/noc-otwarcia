@@ -212,7 +212,7 @@ export function createDebug(game) {
     get office() { return game.office.on ? game.office.state : null; },
     officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
-    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get kids() { return game.kids.state; }, get fear() { return game.fear.state; }, get ballroom() { return game.ballroom.state; }, ballroomParts: () => game.ballroom, fearParts: () => game.fear, kidsParts: () => game.kids, dollParts: () => game.dolls, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
+    streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get fall() { return game.fall.state; }, fallParts: () => game.fall, playing: (id) => game.monitor.playing(id), get kids() { return game.kids.state; }, get fear() { return game.fear.state; }, get ballroom() { return game.ballroom.state; }, ballroomParts: () => game.ballroom, fearParts: () => game.fear, kidsParts: () => game.kids, dollParts: () => game.dolls, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },
     get waits() { return game.scenes.waitsFor; },
     get computer() { return game.computer.on ? game.computer.page || 'soon' : null; },
@@ -330,7 +330,7 @@ export function createDebug(game) {
     sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip), clips: CLIPS,
     // the picture of camera i as it is in the big texture: { w, h, data } (RGBA, the bottom row first)
     monitorPicture(i) { const { width: w, height: h } = T.monitor, data = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(game.monitor.wall, (i % 2) * w, i < 2 ? h : 0, w, h, data); return { w, h, data }; },
-    audioSpots: () => game.audio.spots(),
+    audioSpots: () => game.audio.spots(), sounds: () => game.audio,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, width: renderer.domElement.width, height: renderer.domElement.height, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, jobs: pending() }),
     report: () => report(),
     debugPanel: setVisible,

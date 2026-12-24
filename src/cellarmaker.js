@@ -92,11 +92,13 @@ function buildInside(F, bake) {
 
 // ---------- the bulb over the stairs; the camera K4 in its corner and its cable ----------
 export const BULB = V(15.42, -1.02, 29.35), CABLE = V(1.13, Y + 1.12, 34.86);
+// camera 4 itself, its lens towards -z: on the wall, and later somewhere else (fallmaker.js)
+export const camera4 = (F) => merge([box(0.1, 0.11, 0.24, F.metal, {}, '#3c3e40'), box(0.085, 0.03, 0.2, F.metal, { y: 0.07 }, '#2a2b2d'), cyl(0.034, 0.038, 0.09, 10, F.metal, { z: -0.155, rx: PI / 2 }, '#1c1d1f'), box(0.05, 0.04, 0.05, F.leather, { y: 0, z: 0.14 }, 0.25)]);
+const K4 = V(1.2, -0.98, 34.72);
 function buildFixtures(F, bake) {
-  const k = V(1.2, -0.98, 34.72), C = CABLE, wire = (a, b, rad = 0.007, tint = 0.35) => { const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b), g = skin(new THREE.CylinderGeometry(rad, rad, len, 5), F.leather, tint); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); return g.translate(m.x, m.y, m.z); };
-  const cam = merge([box(0.1, 0.11, 0.24, F.metal, {}, '#3c3e40'), box(0.085, 0.03, 0.2, F.metal, { y: 0.07 }, '#2a2b2d'), cyl(0.034, 0.038, 0.09, 10, F.metal, { z: -0.155, rx: PI / 2 }, '#1c1d1f'), box(0.05, 0.04, 0.05, F.leather, { y: 0, z: 0.14 }, 0.25)]).rotateX(-0.18).rotateY(-0.9).translate(k.x, k.y, k.z); // looks into the room (content/cameras.js: k4)
+  const k = K4, C = CABLE, wire = (a, b, rad = 0.007, tint = 0.35) => { const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b), g = skin(new THREE.CylinderGeometry(rad, rad, len, 5), F.leather, tint); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); return g.translate(m.x, m.y, m.z); };
   const sag = [V(k.x - 0.06, k.y - 0.05, k.z + 0.1), V(1.06, Y + 1.95, 34.93), V(1.05, Y + 1.5, 34.95), V(1.1, C.y + 0.1, 34.94)], along = [V(1.14, C.y - 0.09, 34.95), V(1.2, Y + 0.6, 34.96), V(1.5, Y + 0.07, 34.95), V(6.9, Y + 0.03, 34.95)];
-  return bake.geometry(merge([cam, cyl(0.014, 0.014, 0.3, 6, F.metal, { x: k.x - 0.03, y: k.y + 0.16, z: k.z + 0.08, rx: 0.5 }, 1.2), box(0.1, 0.1, 0.02, F.metal, { x: k.x - 0.05, y: k.y + 0.28, z: 34.98 }, 1.2),
+  return bake.geometry(merge([cyl(0.014, 0.014, 0.3, 6, F.metal, { x: k.x - 0.03, y: k.y + 0.16, z: k.z + 0.08, rx: 0.5 }, 1.2), box(0.1, 0.1, 0.02, F.metal, { x: k.x - 0.05, y: k.y + 0.28, z: 34.98 }, 1.2),
     ...[sag, along].flatMap((l) => l.slice(1).map((b, i) => wire(l[i], b))),
     box(0.1, 0.13, 0.06, F.metal, { x: C.x, y: C.y, z: 34.96 }, '#b8b2a0'), // the socket on the wall
     cyl(0.006, 0.006, 0.36, 5, F.iron, { x: BULB.x - 0.2, y: BULB.y + 0.24, z: BULB.z, rz: PI / 2 }, 1.5), box(0.03, 0.12, 0.09, F.metal, { x: 15.02, y: BULB.y + 0.24, z: BULB.z }, 1), cyl(0.004, 0.004, 0.14, 4, F.leather, { x: BULB.x, y: BULB.y + 0.17, z: BULB.z }, 0.3), cyl(0.021, 0.018, 0.055, 8, F.leather, { x: BULB.x, y: BULB.y + 0.07, z: BULB.z }, 0.3),
@@ -133,8 +135,9 @@ export function buildCellar(level) {
   const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));
   const swing = add(new THREE.Mesh(bake.geometry(hanger(F).rotateY(0.6).translate(8.12, WARDROBE.y, 23.76)).translate(-8.12, -WARDROBE.y, -23.76), level.floorMat)); swing.position.set(8.12, WARDROBE.y, 23.76);
   add(new THREE.Mesh(buildFixtures(F, bake), level.floorMat));
+  const cam = add(new THREE.Mesh(bake.geometry(camera4(F).rotateX(-0.18).rotateY(-0.9).translate(K4.x, K4.y, K4.z)), level.floorMat)); // looks into the room (content/cameras.js: k4)
   const map = glowMap(), bulb = add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 9, 7).scale(1, 1.25, 1), new THREE.MeshBasicMaterial({ color: 0x2a2520 }))), halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xffa95a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
   bulb.position.copy(BULB); halo.position.copy(BULB); halo.scale.setScalar(0.75);
   for (const m of [prints, marks, swing]) m.renderOrder = 1;
-  return { prints, marks, inside, swing, bulb, halo, glow: map };
+  return { cam, prints, marks, inside, swing, bulb, halo, glow: map };
 }

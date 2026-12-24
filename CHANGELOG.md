@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.16] 2026-12-24: Klatka (sceny 24–28 i telefon)
+- Upadek na strychu: śmiech i kroki za plecami. Gra nie obraca kamery, a upadku nikt nie widzi.
+- Głos z dołu klatki, urwane zdanie, latarka, but i ślad, który kończy się przy pustej szafie.
+- Cztery nagrania, które gracz sam przewija: K2, K3, K1, K4. Na K4 jedyny nagły strach w grze.
+- Osoba z bazy znika. Na krześle zostaje jej rzecz, w krótkofalówce jest tylko szum.
+- Telefon na ladzie: odebrać albo przejść obok. Kabel jest ucięty.
+- Lalka przed przestawioną kamerą w piwnicy. Tu jest teraz napis „Ciąg dalszy nastąpi…”.
+- Czytelniejsza krata z drabiną, lalka na nagraniu z K1 widoczna od razu.
+- Panel debug: 6 skoków „A4”. Nowe testy `fall …`, także głośności.
+
 ## [v0.15] 2026-12-24: Dzieci (sceny 17–23)
 - Gra nie kończy się już po balonie: ekipa wraca do bazy, kłóci się i szuka innego wyjścia. Stare kasety z końca pierwszej połowy grają dalej.
 - Pokój 101: łóżka, plecaki, puste worki po kostiumach, rysunki dzieci. Okno z drabiną pożarową ma kratę.

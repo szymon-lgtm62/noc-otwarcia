@@ -58,7 +58,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.14 Akt II: Sala balowa** (24.12.2026, tag `v0.14`; sceny 14–16)**:** lalki, zaspawane wyjście, balon → koniec pierwszej połowy.
 - [x] **v0.14.1 „Przejście całości”** (24.12.2026, tag `v0.14.1`)**:** tempo, spójność, telefon, przegląd kodu; `PRZEBIEG.md`. Bez nowych scen.
 - [x] **v0.15 Dzieci** (24.12.2026, tag `v0.15`; sceny 17–23; opis: `AKT-2.md`)**:** pokój dzieci, krata, znaki, których nikt nie malował, płacz, lalka w holu, „okultyści”, winda, ślady na strych.
-- [ ] **v0.16 Klatka** (sceny 24–28)**:** strych, upadek, nagrania, gracz zostaje sam.
+- [x] **v0.16 Klatka** (24.12.2026, tag `v0.16`; sceny 24–28 i telefon; opis: `AKT-2.md`)**:** upadek, ślad do szafy, nagrania, telefon, gracz zostaje sam.
 - [ ] **v0.17 Szafa i bunkier** (sceny 29–30)**:** ślady do szafy, tunel, pokój okultystów, cios.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 

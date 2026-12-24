@@ -153,17 +153,43 @@ const SHOTS = [
   ['115d-prints-climb', 'attic', [{ at: [16, 29.4, 0, -0.45, 1] }, 0.6]],
   ['115b-door', 'attic', [{ at: [18.4, 33.1, 1.571, -0.3, 4] }, 0.6]],
   ['116-attic', 'attic', [{ at: [12.8, 33, 1.571, 0, 4] }, 1.5]],
+  // scenes 24–28 (AKT-2.md): the railing, the landing, the smear, the tapes, the telephone, the one in front of the lens
+  ['120-rail', 'rail', [{ at: [16.2, 33.4, -0.75, -0.05, 4] }, { until: 'Widać mnie' }, 0.6]],
+  ['121-broken', 'fallen', [{ at: [17.5, 32.6, 0, -0.45, 4] }, 0.8]],
+  ['122-going', 'fallen', [{ ask: 'fall_voice' }]],
+  ['123-half', 'smear', [{ at: [16, 26, 3.14, -0.45, 2] }, 0.4]],
+  ['124-landing', 'smear', [{ at: [16.1, 31.4, -2.3, -0.4, 2] }, 0.6]],
+  ['124a-shoe', 'smear', [{ at: [18.4, 31.3, 3.3, -0.6, 2] }, 0.6]],
+  ['125-smear', 'smear', [{ at: [18.6, 33.4, -0.9, -0.5, 2] }, 0.6]],
+  ['126-smear-hall', 'smear', [{ at: [16, 31.4, -1.9, -0.45, 1] }, 0.6]],
+  ['127-smear-store', 'smear', [{ at: [13, 33, 1.5, -0.35, 0] }, 0.6]],
+  ['128-smear-end', 'smear', [{ at: [7.8, 27.4, 0, -0.3, 0] }, 0.6]],
+  ['130a-k2', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { task: 'tape_k2' }, { sit: 1 }, { play: ['fall_k2', 2] }]],
+  ['130b-k2-push', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { task: 'tape_k2' }, { sit: 1 }, { play: ['fall_k2', 6.2] }]],
+  ['130c-k2-she', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { task: 'tape_k2' }, { sit: 1 }, { play: ['fall_k2', 8.2] }]],
+  ['131-k3', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { flag: ['seen_fall_k2', true] }, { task: 'tape_k3' }, { sit: 2 }, { play: ['fall_k3', 4.8] }]],
+  ['131a-k3-pull', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { flag: ['seen_fall_k2', true] }, { task: 'tape_k3' }, { sit: 2 }, { play: ['fall_k3', 8.5] }]],
+  ['132-k1', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { flag: ['seen_fall_k2', true] }, { flag: ['seen_fall_k3', true] }, { task: 'tape_k1' }, { sit: 0 }, { play: ['fall_k1', 4.6] }]],
+  ['133-k4', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { flag: ['seen_fall_k2', true] }, { flag: ['seen_fall_k3', true] }, { flag: ['seen_fall_k1', true] }, { task: 'tape_k4' }, { sit: 3 }, { play: ['fall_k4', 1] }]],
+  ['133a-k4-face', 'tapes', [{ at: [45, 38.6, 3.1416, -0.2] }, { flag: ['seen_fall_k2', true] }, { flag: ['seen_fall_k3', true] }, { flag: ['seen_fall_k1', true] }, { task: 'tape_k4' }, { sit: 3 }, { play: ['fall_k4', 6.4] }]],
+  ['134-chair', 'alone', [{ at: [44.6, 38.2, -2.6, -0.45] }, 0.6]],
+  ['134z-chair', 'alone', [{ at: [44.6, 38.2, -2.6, -0.45] }, 0.6], { crew: Z, cellar: 'magda' }],
+  ['135-phone', 'alone', [{ at: [37, 34.2, -1.571, -0.25] }, 1.2]],
+  ['135a-cord', 'alone', [{ at: [37, 34.2, -1.571, -0.25] }, 1, { hand: true }, { ask: 'phone' }]],
+  ['135b-cord', 'alone', [{ at: [36.95, 34.1, -1.571, -0.75] }, 1]],
+  ['136-doll', 'doll', [{ at: [13.2, 33, 1.571, -0.1, 0] }, 0.6]],
+  ['136a-doll-near', 'doll', [{ at: [8.9, 32.4, 1.7, -0.15, 0] }, 0.4]],
   ['117-k2', 'attic', [{ flag: ['k2_attic', true] }, { flag: ['k2', 'live'] }, { at: [45, 38.9, 3.1416, -0.3] }, { sit: 1 }]],
 ];
 const server = await preview({ preview: { port: 4178 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 mkdirSync(out, { recursive: true });
 const todo = SHOTS.filter(([name]) => !only.length || only.some((x) => name.startsWith(x)));
-await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { // four pages at once
+await Promise.all(Array.from({ length: Math.min(+process.env.AT_ONCE || 3, todo.length) }, async () => { // four pages at once
 const page = await browser.newPage({ viewport: { width: +process.env.W || 844, height: +process.env.H || 390 }, hasTouch: !process.env.W });
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  console:', m.text().slice(0, 600)));
 page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
-await page.goto(server.resolvedUrls.local[0] + '?debug');
+await page.goto(server.resolvedUrls.local[0] + '?debug', { timeout: 90000 });
 await page.waitForFunction(() => window.__game?.ready);
 await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');
@@ -203,6 +229,11 @@ while (todo.length) {
       else if (st.sign) need(wait(() => G.hall.sign >= st.sign, 40), 'sign');
       else if ('one' in st) G.enlarge(st.one);
       else if (st.tape) { G.wind(-1); for (let k = 0; k < 80 && G.monitor.wind; k++) { G.tick(0.25); await new Promise(requestAnimationFrame); } G.wind(0); for (let k = 0; k < 160 && !G.sceneFlags[st.tape]; k++) { G.tick(0.25); await new Promise(requestAnimationFrame); } }
+      else if (st.play) { // the tape at so many seconds into a clip
+        const [id, s] = st.play; for (const w of [-1, 1]) { G.wind(w); for (let k = 0; k < 90 && G.monitor.wind; k++) G.tick(0.1); G.wind(0); if (G.playing(id) !== null) break; }
+        need(G.playing(id) !== null, id); for (let k = 0; k < 400 && !(G.playing(id) === null || G.playing(id) >= s); k++) { G.tick(0.1); await new Promise(requestAnimationFrame); } for (let k = 0; k < 6; k++) await new Promise((d) => setTimeout(d, 60));
+      }
+      else if (st.task) need(wait(() => G.task?.id === st.task, 40), st.task);
       else if (st.flag) G.setFlag(...st.flag);
       else if (st.on) need(wait(() => G.sceneFlags[st.on], 60), st.on);
       else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });

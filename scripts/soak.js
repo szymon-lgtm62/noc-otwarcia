@@ -106,6 +106,11 @@ for (let minute = 0; minute < MINUTES; minute++) {
   // ballroom in and out
   ballroomVisits += await page.evaluate(() => { const G = window.__game; G.to('Sala balowa', 0); G.tick(3, { moveY: 1 }); const inside = G.zone() === 'Sala balowa'; G.teleport(31.5, 28.5, 0); G.tick(2, { moveY: -1 }); return inside ? 1 : 0; });
   await look();
+  // scenes 24–28 (v0.16): the fall, the smear, a tape, the telephone, the one in front of the lens
+  await page.evaluate(() => { const G = window.__game; G.save(3); G.toHall('rail'); G.setFlag('at_rail', true); G.setFlag('fall_due', true); G.teleport(15.9, 33.2, 2.4, 0, 4); G.tick(12); G.toHall('smear'); G.tick(5); });
+  await look();
+  await page.evaluate(() => { const G = window.__game; G.toHall('alone'); G.teleport(37, 34.2, -Math.PI / 2, -0.2, 1); G.tick(5); G.action('hand'); G.tick(12); if (G.choice) G.choose(0); G.tick(15); G.toHall('doll'); G.teleport(10, 32.5, Math.PI / 2 + 0.1, 0, 0); G.tick(3); G.teleport(10, 32.5, -1.5, 0, 0); G.tick(12); if (G.ended) G.stay(); G.load(3); G.tick(0.5); }); // its own cassette: the street below saves by itself on the one that was loaded last
+  await look();
   // the dolls (v0.10): a head, the balloon, the board behind you, one doll to the hall and back
   const did = await page.evaluate((minute) => {
     const G = window.__game, did = {}, hall = () => (G.gatesLook === 'doll') === !(minute % 2);

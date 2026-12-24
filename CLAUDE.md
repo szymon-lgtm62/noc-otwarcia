@@ -88,6 +88,8 @@ src/
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)
   kids.js          # druga połowa, sceny 17–23 (AKT-2.md): krata w oknie, znaki, których nikt nie malował, płacz i ciemność, winda, ślady na strych
                    # (bryły, rysunki dzieci i winda: kidsmaker.js, dźwięki: kidssound.js)
+  fall.js          # sceny 24–28 (AKT-2.md): upadek, ranny, ślad, cztery nagrania, telefon na ladzie, lalka przed kamerą
+                   # (bryły: fallmaker.js, dźwięki: fallsound.js)
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych

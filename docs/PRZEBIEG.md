@@ -82,3 +82,21 @@ Zmierzone tak samo: gracz idzie prosto do celu i od razu odpowiada. **Ok. 11 min
 | 9:32–11:05 | klatka, strych | ślady bosych stóp w górę | 3 |
 
 **Co zmieniłem po pomiarze i ocenie:** 5 s ciszy między znakami a płaczem (wcześniej płacz zaczynał się od razu); dłuższa cisza po kartce do mamy, po kracie i po pokoju 102; żart „Windą się nie znika” zamieniony na szukanie zaginionej osoby.
+
+# Druga połowa, sceny 24–28 (v0.16, 24.12.2026)
+Zmierzone tak samo: gracz idzie prosto do celu i od razu odpowiada. **Ok. 6,5 minuty**, dla zwykłego gracza ok. 10. Skład w tabeli: Ewa, Magda, Tomek; w windzie zniknęła Ewa. Dokładny zapis dla wszystkich składów: `screenshots/przebieg-3-<skład>.txt`.
+
+| Czas | Miejsce | Co się dzieje | Napięcie |
+|---|---|---|---|
+| 0:14–0:44 | strych | „Stań przy barierce”, „Widać mnie?” | 2 |
+| 0:44–0:53 | strych | śmiech, małe kroki, trzask, łomot, cisza | 5 |
+| 0:53–1:24 | strych | głos z dołu, „Byłem odwrócony” | 4 |
+| 1:24–1:38 | klatka | urwane zdanie, szuranie, śmiech w radiu | 5 |
+| 1:38–1:50 | podest, piętro 1 | latarka, but, smuga | 4 |
+| 1:50–2:43 | klatka, magazyn | ślad do pustej szafy | 4 |
+| 2:43–3:29 | droga do bazy | cisza | 2 |
+| 3:29–5:03 | baza | nagrania K2, K3, K1 | 4 |
+| 5:03–5:18 | baza | K4: długo nic, twarz | 5 |
+| 5:18–5:29 | baza | puste krzesło, „Magda?” | 4 (żal) |
+| 5:29–6:00 | hol | telefon | 4 (ściska w gardle) |
+| 6:00–6:26 | schody, magazyn | sam, potem lalka przed kamerą | 5 |

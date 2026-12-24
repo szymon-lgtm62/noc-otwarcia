@@ -42,7 +42,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
-    const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch; // where it comes from (audio.js); face to face without a recording: the subtitle only
+    const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch ?? (m.who === 'child' ? 330 : undefined); // where it comes from (audio.js); face to face without a recording: the subtitle only
     near = voice === 'hall' || (near && voice === 'face');
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
       audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
@@ -123,6 +123,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (held) { lower(); render(); return true; }
       pickUp();
       ask = air(next()) ? 'listen' : question() ? 'after' : last ? 'replay' : null;
+      if (flags().alone) { ask = null; audio.radioCrackle(T.radio.nobody); } // you may call: nobody is left to answer
       if (!ask) lowerT = T.radio.lowerAfter;
       render();
       return true;
@@ -150,6 +151,8 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       render();
       return true;
     },
+    // a line of a scene breaks off, and those that were to follow are not said
+    cut() { queue = queue.filter((m) => !m.scene); if (current?.scene) { const over = current.radio; current.done = null; end(); if (over) audio.radioCrackle(0.5); } },
     // Saving: messages heard, the ones still waiting and the questions without an answer (a scene starts again
     // after loading, its lines with it). again = said before (a repeat or a reply): not a waiting message
     save() {
