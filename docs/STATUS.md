@@ -8,10 +8,22 @@ Bez nowych scen. Cała pierwsza połowa od biura do balonu przejrzana dla cztere
 - **Tempo:** 23–24 minuty, gdy idzie się prosto do celu, 30–40 dla zwykłego gracza. Najgęściej jest w magazynie, zaraz potem jest cisza.
 - **Spójność:** osoba przy kamerach tłumaczy, czemu zostaje sama. „A my ci wmawialiśmy rury” mówi teraz ta osoba, która to naprawdę mówiła.
 - **Telefon:** gra nie staje już przy pierwszym spojrzeniu do sali (na spowolnionym komputerze 0,37 s → 0,04 s). Wczytywanie trwa tam o ok. 0,5 s dłużej.
-- **Jasność:** suwak jest w pauzie, w ustawieniach. Teraz wszystkie suwaki mieszczą się na telefonie, a za nimi od razu widać, jak zmienia się gra. W sali balowej oczy po kilku sekundach przyzwyczajają się do ciemności.
-- **Porządki:** usunięte stare rozmowy radiowe z v0.5 i licznik „obejrzane” przy kasetach.
+- **Jasność:** suwak jest w pauzie, w ustawieniach. Teraz wszystkie suwaki mieszczą się na telefonie, a za nimi od razu widać, jak zmienia się gra. W sali balowej oczy po trzech sekundach przyzwyczajają się do ciemności.
+- **Porządki:** usunięte licznik „obejrzane” przy kasetach i stare dźwięki, których nic już nie grało (pukanie, walc, dawne drapanie).
 
-@@REVIEW@@
+### Przegląd całego kodu
+Zrobił go niezależny recenzent, tylko czytając kod. Poprawione:
+- **Stare kasety (v0.12–v0.13.2):** kto wszedł wtedy do sali bez oglądania nagrania, po wczytaniu utykał bez zadania. Teraz ekipa dobiega i gra idzie dalej.
+- **iPhone z iOS 15.0–15.3:** gra prawdopodobnie w ogóle by nie ruszyła. Usunięte polecenie, którego te wersje nie znają (na takim telefonie nie sprawdzone).
+- **Ustawienia:** mieszczą się też na najmniejszych telefonach, a suwaki są wyższe pod kciuk.
+- **Obrót telefonu w pauzie:** obraz gry za ustawieniami nie znika.
+- **Uszkodzona kaseta:** jej kopia zostaje w pamięci telefonu, zamiast przepaść przy pierwszym zapisie.
+
+### Znane problemy
+- **Zablokowana albo pełna pamięć przeglądarki:** gra działa, ale „Menu główne” kasuje noc bez ostrzeżenia. Rzadkie.
+- **Siri, budzik albo telefon w trakcie gry (iPhone):** dźwięki z tej przerwy mogą zagrać naraz przy następnym dotknięciu. To przypuszczenie, do sprawdzenia na telefonie.
+- **Wybory, których gra jeszcze nie wykorzystuje:** m.in. pytanie o dzieci, telefon żony, książka. Zostają, bo mogą wrócić w drugiej połowie.
+- Płynności, jasności i głośności na prawdziwym telefonie nie sprawdziłem.
 
 ### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
 1. Nowa kaseta. Zagraj całość bez panelu debug, od biura do napisu. Ile minut to trwało?

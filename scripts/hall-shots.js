@@ -138,10 +138,10 @@ while (todo.length) {
   const [name, where, steps, o = {}] = todo.shift();
   const s = await page.evaluate(async ([where, steps, o]) => {
     const G = window.__game;
-    G.debugPanel(false); G.pause(true);
+    G.debugPanel(false); G.pause(true); if (G.ended) G.stay();
     if (G.monitor.sitting) G.stand();
     G.toHall(where, o.crew, { cellar: o.cellar, entry: o.entry, told_prints: o.told }); 
-    const wait = (ok, max = 60) => { for (let i = 0; i < max * 10 && !ok(); i++) G.tick(0.1); return ok(); };
+    const wait = (ok, max = 90) => { for (let i = 0; i < max * 10 && !ok(); i++) G.tick(0.1); return ok(); };
     let bad = '';
     const need = (ok, what) => { if (!ok) bad += ` !! ${what}`; };
     // walks to whatever the game waits for (stands near the target of the task)

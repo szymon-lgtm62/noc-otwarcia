@@ -127,8 +127,8 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Ewa / Tomek czyta: „«Najgorętsza noc karnawału». Pierwszy stycznia.” Tomek / Magda: „Czyj to głupi żart?”
 - Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z martwych dzieci nawet ja nie żartuję.”
 - Potem **gracz**, Ewa / Magda: `fake_signs = true` „To ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
-- Śpiew, Tomek / Zbyszek: `heard = insist` ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
-- **Zwrot**, Ewa / Magda: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
+- Śpiew: `heard = insist` (mówi ta osoba, która w holu powiedziała „rury”: Tomek albo Magda) ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` (Tomek / Zbyszek) „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
+- **Zwrot**, Ewa / Magda / Tomek: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
 - Wybór: „To szef nas wkręca.” → `paper = boss` → Zbyszek / Magda: „Szef faksu nie umie obsłużyć.” · „Nikt z nas tego nie zrobił.” → `paper = nobody` → Tomek / Ewa: „To kto?”
 
 *Okno*

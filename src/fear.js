@@ -33,12 +33,12 @@ export function createFear({ offer, camera, level, player, audio, eyes, hall, ce
     // You take it from the floor and hold it in front of you; then even the wind is gone. Only you can put it back
     pick_up() {
       const p = player.state, dx = SPOTS.paper.x - p.x, dz = SPOTS.paper.z - p.z, d = Math.hypot(dx, dz), [ux, uz] = d > 0.6 ? [dx / d, dz / d] : [-Math.sin(p.yaw), -Math.cos(p.yaw)];
-      held = true; holding = { yaw: null, pitch: null }; level.paperUp = true; page.visible = true; S.paper(); carry(0);
+      held = true; holding = { yaw: null, pitch: null }; level.paperUp = page.visible = true; document.body.classList.add('reading'); S.paper(); carry(0);
       player.lookAt({ x: p.x + ux * 2, y: p.y + T.eyeHeight - 0.35, z: p.z + uz * 2 }, 0.8); // over the paper you see the gates, or the hall
       tween(1, (k) => carry(ease(k))); plan(1.1, () => audio.silence(C.quiet));
       flags.boards_due = true; // while your nose is in it, and all of them are elsewhere
     },
-    put_down() { S.paper(); tween(0.8, (k) => carry(1 - ease(k)), () => { page.visible = held = level.paperUp = false; holding = null; }); audio.silence(3); },
+    put_down() { S.paper(); tween(0.8, (k) => carry(1 - ease(k)), () => { page.visible = held = level.paperUp = false; holding = null; document.body.classList.remove('reading'); }); audio.silence(3); },
     // Whoever wanted out first hangs on one of the boards, three times
     pull() {
       const p = hall.first('boards'), z = p.z, at = { x: p.x, y: 1.5, z: 36.95 };
@@ -90,7 +90,7 @@ export function createFear({ offer, camera, level, player, audio, eyes, hall, ce
     get state() { return { held, offer: offer(), holding: !!holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: o.blood.visible, boarded: level.boarded, cold: o.cold.visible }; }, // tests
     // with the paper in your hands: no walking; the view goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null || player.looking) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - C.turn[0], y + C.turn[0]), lookY: clamp(inp.lookY, p.pitch - h.pitch - C.turn[1], p.pitch - h.pitch + C.turn[1]) }; },
-    load() { jobs++; tweens = []; holding = null; held = level.paperUp = page.visible = false; known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
+    load() { jobs++; tweens = []; holding = null; held = level.paperUp = page.visible = false; document.body.classList.remove('reading'); known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
     update(dt) {
       time += dt;
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }

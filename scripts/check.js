@@ -34,7 +34,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -1475,7 +1475,7 @@ suite('fear saves', async () => {
     } });
     out.auto = auto;
     out.saves = cuts.filter(([s]) => !/gates|balcony/.test(s)).map(([s, k, d]) => {
-      G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.fear, same = c.burning === (!!f.embers && !f.fire_out) && c.holding === (s === 'newspaper') && G.fear.boarded === !!f.window_boarded && G.doors.boiler.open === (f.boiler !== false);
+      G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.fear, same = c.burning === (!!f.embers && !f.fire_out) && c.holding === (s === 'newspaper') && document.body.classList.contains('reading') === c.holding && G.fear.boarded === !!f.window_boarded && G.doors.boiler.open === (f.boiler !== false);
       const n = d.scenes.done.length + 2, e = window.__fear({ till: () => G.scenesDone.includes('gates_seen') || G.scenesDone.length >= n });
       return [s + '@' + k, same && G.scenesDone.length >= n - 1 && !e.order.some((o) => o.includes(': ')) && !e.bad.length, same, e.bad.join(), e.order.join(' '), G.scene];
     });

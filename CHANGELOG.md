@@ -5,7 +5,8 @@
 - Bez przycięcia przy pierwszym spojrzeniu do sali balowej: cały hotel trafia do karty graficznej podczas wczytywania.
 - Ustawienia w pauzie mieszczą się na telefonie, a za nimi widać grę i nową jasność. W sali balowej oczy przyzwyczajają się do ciemności.
 - Kwestie zgodne z tym, co kto wie: „Zostaję przy kamerach. Ktoś musi was widzieć.”, „A my ci wmawialiśmy rury”.
-- Usunięty licznik „obejrzane” przy kasetach.
+- Naprawione: stare kasety utykały w sali balowej; start na iOS 15.0–15.3; ustawienia nie mieściły się na małych telefonach; uszkodzona kaseta przepadała przy pierwszym zapisie.
+- Usunięte: licznik „obejrzane” przy kasetach i nieużywane dźwięki (pukanie, walc, dawne drapanie).
 
 ## [v0.14] 2026-12-24: Akt II: Sala balowa
 - Do sali idą z graczem dwie osoby. Od progu wolniej i ciszej, bez biegu. Cisza, dopóki latarka nie znajdzie pierwszej lalki.

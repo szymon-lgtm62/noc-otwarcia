@@ -16,7 +16,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on
 //   { task: 'id', at: 'spot' }              a task at the top of the screen with the arrow to a spot (text in
 //                                           PL.tasks.id)
-//   { done: 'id' }                          the task is done (usually the first step of the scene at the target)
+//   { done: 'id' }                          the task is done (usually the first step of the scene at the target); quiet: true = no tick, no beep
 //   { walk: 'pietro', to: 'bar' }           someone from the crew walks to a spot (from: 'spot' = appears there first);
 //                                           wait: true = the scene goes on when they arrive
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
@@ -677,11 +677,11 @@ export const SCENES = [
       { if: { fake_signs: false }, say: ['ewa', 'magda'], line: 'you_plain' },
       { say: 'nowak', line: 'not_me' },
       { if: { heard: 'insist', with_ewa: true }, say: ['tomek', 'magda'], line: 'insist' }, // whoever said it was the pipes (hall_song) begins to believe you…
-      { if: { heard: 'insist', with_ewa: undefined }, say: 'magda', line: 'insist' }, // …without Ewa it was Tomek who had heard the singing
+      { if: { heard: 'insist', with_ewa: undefined }, say: ['magda'], line: 'insist' }, // …without Ewa it was Tomek who had heard the singing
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },
-      { say: ['ewa', 'magda'], line: 'burning' },
+      { say: ['ewa', 'magda', 'tomek'], line: 'burning' },
       { wait: 2.4 },
       { say: ['magda', 'tomek', 'ewa'], line: 'who' },
       { wait: 6 }, // nobody answers
@@ -830,7 +830,7 @@ export const SCENES = [
     id: 'ballroom_dolls', place: 'Sala balowa', trigger: { enter: 'Sala balowa', flag: { to_ballroom: true } },
     steps: [
       { until: { dolls_seen: true } }, // nobody says a word before your torch has found the first of them
-      { done: 'ballroom' },
+      { done: 'ballroom', quiet: true }, // no tick and no beep over the first look at them
       { wait: 1.6 },
       { say: 'nowak', line: 'what' },
       { wait: 2.2 },

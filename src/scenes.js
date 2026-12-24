@@ -67,7 +67,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
       if (st.set) Object.assign(flags, st.set);
       if (st.first) for (const k in st.first) flags[k] = st.first[k].find((p) => here().includes(p)) || null; // a flag = the first of these people who is here
       if (st.task) objectives.set(st.task, st.at);
-      if (st.done) objectives.done(st.done);
+      if (st.done) objectives.done(st.done, st.quiet);
       if (st.follow) crew.follow(st.follow);
       if (st.stay) crew.stay(st.stay);
       if (st.walk) { // wait: true = the scene goes on when they arrive

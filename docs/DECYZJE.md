@@ -6,7 +6,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 
 **Cały hotel rysuje się raz podczas wczytywania.** Dlaczego: inaczej wolny telefon stawał na ok. 0,3 s przy pierwszym spojrzeniu do sali. Koszt: ok. 0,5 s dłuższe wczytywanie. Jak cofnąć: blok po `warm(scene)` w `src/main.js`.
 
-**W sali balowej oczy przyzwyczajają się do ciemności (5 s).** Dlaczego: na małym ekranie sylwetki lalek ginęły. Próg zostaje tak ciemny jak był. Jak zmienić: `ballroom.eyes` i `ballroom.adapt` w `src/tuning.js`.
+**W sali balowej oczy przyzwyczajają się do ciemności (3 s).** Dlaczego: na małym ekranie sylwetki lalek ginęły, potwierdziła to osoba, która nie zna projektu. Próg zostaje tak ciemny jak był. Jak zmienić: `ballroom.eyes` i `ballroom.adapt` w `src/tuning.js`.
 
 **„Idziemy razem. Nikt sam.” → „Nie idziesz tam bez nas.”, a osoba przy kamerach dodaje „Ktoś musi was widzieć.”** Dlaczego: zostaje sama, choć wcześniej nie chciała wracać „w pojedynkę”. Jak cofnąć: `ballroom_walk` w `src/content/pl.js`.
 

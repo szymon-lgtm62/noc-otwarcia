@@ -49,10 +49,9 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     get current() { const t = current(); return t && { id: t.id, text: t.text, at: t.at }; },
     get scaring() { return events.scaring || player.looking; },
     set(id, at) { scene = { id, at }; },
-    done(id) {
+    done(id, quiet) {
       if (scene?.id !== id) return;
-      hud.message(`✓ ${current().text}`, 2.5);
-      audio.beep(1, 2200);
+      if (!quiet) { hud.message(`✓ ${current().text}`, 2.5); audio.beep(1, 2200); }
       scene = null;
     },
     hint() {

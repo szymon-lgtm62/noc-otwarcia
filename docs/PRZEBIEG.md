@@ -48,7 +48,10 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 21:47 | „Nikt sam”, a osoba przy kamerach zostaje sama, choć wcześniej nie chciała wracać „w pojedynkę” | „Nie idziesz tam bez nas.” i „Zostaję przy kamerach. Ktoś musi was widzieć.” |
 | 17:31 | „A my ci wmawialiśmy rury” mówiła osoba, która sama słyszała śpiew | mówi to ta, która wtedy powiedziała „rury” |
 | 22:20 | na wolnym telefonie gra stawała na ok. 0,3 s przy pierwszym spojrzeniu do sali | cały hotel trafia do karty graficznej podczas wczytywania |
-| 22:20 | sylwetki lalek ginęły w ciemności | w sali oczy przyzwyczajają się do ciemności przez 5 s |
+| 22:20 | sylwetki lalek ginęły w ciemności | w sali oczy przyzwyczajają się do ciemności przez 3 s |
+| 16:28 | dymek zadania zasłaniał datę gazety | znika, gdy trzymasz gazetę |
+| 20:03 | papierowa korona w popiele wyglądała jak płomyk | blade, przykurzone złoto |
+| 22:20 | „✓” i sygnał zadania przy pierwszym spojrzeniu na lalki | cisza |
 | pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
 
 ## Co sprawdziłem i zostawiłem
