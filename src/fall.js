@@ -1,7 +1,7 @@
 import { T } from './tuning.js';
 import { later } from './clock.js';
 import { lamps, DOOR_LAMP } from './light.js';
-import { buildFall, RAIL, LANDING, WAY, TORCH, PHONE, DOLL } from './fallmaker.js';
+import { buildFall, RAIL, LANDING, WAY, TORCH, PHONE, DOLL, CRATE } from './fallmaker.js';
 import { camera4, WARDROBE } from './cellarmaker.js';
 import { FLOORS } from './legend.js';
 import { cast } from './cast.js';
@@ -21,7 +21,7 @@ export const FACE = { f: 0, x: 1.35 + 0.785 * T.fall.face, y: -1 - 0.156 * T.fal
 export function createFall({ camera, level, player, audio, eyes, hall, cellar, crew, dolls, monitor, radio, flags, zoneOf }) {
   const C = T.fall, S = audio.fall, o = buildFall(level, camera4(level.cells)), who = (role) => crew.people.find((p) => p.role === role);
   const LIES = [0.1, 0.8, 1.5].map((d) => ({ x: LANDING.x, y: F1 + 0.35, z: LANDING.z + d })), GLOW = { x: TORCH.x, y: F1 + 0.35, z: TORCH.z };
-  let jobs = 0, due = 0, done = 0, armed = false, back = 0, dark = 0, inDark = null, spoken = 0, sway = -1, empty = 0, ring = 0, rang = false, up = false, holding = false, line = null, met = 0, stare = 0;
+  let jobs = 0, due = 0, done = 0, armed = false, back = 0, dark = 0, inDark = null, spoken = 0, sway = -1, empty = 0, ring = 0, rang = false, up = false, holding = false, line = null, met = 0, stare = 0, crate = false;
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };
   const sight = (points) => points.some((q) => level.lineOfSight(camera.position, q)); // from where you are, whichever way you face
   // in the picture, or nearly
@@ -123,6 +123,7 @@ export function createFall({ camera, level, player, audio, eyes, hall, cellar, c
     const left = flags.gone_baza && cast(flags).baza; for (const id in o.things) o.things[id].visible = id === left;
     o.taken.visible = !!flags.cam_taken; cellar.parts.cam.visible = !flags.cam_taken;
     dolls.stand(flags.cam_taken && !flags.doll_gone ? SHE : null);
+    if (crate !== !!flags.cam_taken) { crate = !crate; level.setOpen([{ f: 0, x: Math.floor(CRATE.x), z: Math.floor(CRATE.z) }], !crate); }
   }
 
   const api = {

@@ -85,7 +85,7 @@ export const T = {
     hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
-    fall: { crack: 1, cry: 0.5, land: 0.9, drag: 0.5, rustle: 0.5, slam: 0.8, face: 0.85, creak: 0.4, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
+    fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 1.2, face: 0.68, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
     office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…

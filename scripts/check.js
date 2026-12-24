@@ -1735,7 +1735,7 @@ suite('kids saves', async () => {
   const parts = await Promise.all([0, 1, 2].map(async (k) => { // three pages play on from the cuts
     const q = k ? await open('phone-kids-saves-' + k, 844, 390, true) : p;
     if (k) { await startGame(q, true); await kidsPlayer(q); }
-    const got = await q.evaluate((cuts) => { const G = window.__game; G.debugPanel(false); G.pause(true); return cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(JSON.parse(JSON.stringify(d))); G.tick(0.1); const had = G.scenesDone.length, more = () => G.ended || G.scenesDone.includes("attic_camera") || (!G.scene && G.scenesDone.length >= had + 4), e = window.__kids({ answers: { child_seen: 1, cry_near: 1 }, till: more }), bad = e.bad.filter((b) => !b.includes('jumps')), fine = more() && !bad.length && !e.order.some((o) => o.includes(': ')) && (!G.ended || e.flags.title_shown === 15); return [s + '@' + n, fine, e.ended, bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }); }, r.cuts.filter((_, i) => i % 3 === k));
+    const got = await q.evaluate((cuts) => { const G = window.__game; G.debugPanel(false); G.pause(true); return cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(JSON.parse(JSON.stringify(d))); G.tick(0.1); const had = G.scenesDone.length, more = () => G.ended || G.scenesDone.includes("attic_camera") || (!G.scene && G.scenesDone.length >= had + 4), e = window.__kids({ answers: { child_seen: 1, cry_near: 1 }, till: more }), bad = e.bad.filter((b) => !b.includes('jumps')), fine = more() && !bad.length && !e.order.some((o) => o.includes(': ')) && !G.ended; return [s + '@' + n, fine, e.ended, bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }); }, r.cuts.filter((_, i) => i % 3 === k));
     if (k) await noErrors(q);
     return got;
   }));
@@ -1853,6 +1853,86 @@ CREWS.forEach((team, n) => suite('fall ' + team.join(' '), async () => {
   }
   await noErrors(p);
 }));
+
+suite('fall saves', async () => {
+  const p = await open('phone-fall-saves', 844, 390, true);
+  await startGame(p, true); await fallPlayer(p);
+  const r = await p.evaluate(() => {
+    const G = window.__game, cuts = [], seen = {}, autos = new Set(); G.debugPanel(false); G.pause(true); G.toHall('attic');
+    for (let k = 0; k < 600 && !G.scenesDone.includes('attic_camera'); k++) { if (G.task?.id === 'attic') G.teleport(13, 33, Math.PI / 2, 0, 4); G.tick(0.2); if (G.choice) G.choose(0); }
+    window.__fall({ phone: true, each: () => { if (G.ended) return; const s = G.scene || 'after ' + G.scenesDone.slice(-1); seen[s] = (seen[s] || 0) + 1; if ([2, 14, 40].includes(seen[s])) cuts.push([s, seen[s], JSON.parse(JSON.stringify(G.snapshot()))]); const d = JSON.parse(localStorage.getItem('noc-otwarcia.tape.1') || 'null')?.data; if (d) for (const id of d.scenes.done) autos.add(id); } });
+    if (G.ended) G.stay();
+    return { cuts, autos: [...autos] };
+  });
+  const parts = await Promise.all([0, 1, 2].map(async (k) => {
+    const q = k ? await open('phone-fall-saves-' + k, 844, 390, true) : p;
+    if (k) { await startGame(q, true); await fallPlayer(q); }
+    const got = await q.evaluate((cuts) => { const G = window.__game; G.debugPanel(false); G.pause(true); return cuts.map(([s, n, d]) => { if (G.ended) G.stay(); G.restoreSnapshot(d); G.tick(0.1); const e = window.__fall(); return [s + '@' + n, e.ended && !e.bad.length && !e.order.some((o) => o.includes(': ')) && e.flags.title_shown === 16, e.bad.join(), e.order.join(' '), e.scene, JSON.stringify(e.pos)]; }); }, r.cuts.filter((_, i) => i % 3 === k));
+    if (k) await noErrors(q);
+    return got;
+  }));
+  const saves = parts.flat();
+  ok(saves.length >= 30 && saves.every((s) => s[1]), `fall: saved in the middle of any scene and between them, it goes on to the title (${saves.length} cassettes; ${saves.filter((s) => !s[1]).map((s) => s.join(' ')).join(' | ')})`);
+  const must = ['attic_fall', 'fall_voice', 'dragged', 'taken', 'landing', 'trail_ends', 'tapes', 'tape_k2', 'tape_k3', 'tape_k1', 'tape_k4', 'phone'];
+  ok(must.every((id) => r.autos.includes(id)), `fall: the game saves by itself after every scene (${must.filter((id) => !r.autos.includes(id))})`);
+  await noErrors(p);
+});
+suite('fall loudness', async () => { // the only sudden fright: the face on camera 4, not louder than the wardrobe. Everything of this part measured where it goes to the loudspeaker
+  const loud = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await loud.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode) { const an = (window.__an ??= this.context.createAnalyser()); an.fftSize = 2048; c.call(this, an); } return c.call(this, to, ...a); }; }); const p = await open('phone-fall-loud', 844, 390, true, '?debug', loud);
+  await startGame(p, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, A = G.sounds(), F = A.fall, out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
+    G.debugPanel(false); G.pause(true); G.toHall('doll'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
+    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0, n = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); n++; } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
+    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('face', () => F.face()); await measure('slam', () => F.slam(at())); await measure('crack', () => F.crack(at())); await measure('land', () => F.land(at())); await measure('cry', () => F.cry(at(), 200)); await measure('ring', () => A.office.ring(at()), 2.4); await measure('drag', () => F.drag([at(), at()])); await measure('rustle', () => F.rustle(), 2.4); await measure('creak', () => F.creak(at())); await measure('laugh', () => A.kids.laugh(at(), 1.5));
+    let stop; await measure('line', () => { stop = F.line(); }); stop(); await measure('notes', () => A.hall.song(at(), { volume: 0.5, muffle: 0.35, near: 3, seconds: 0.68 }));
+    return out;
+  });
+  if (process.env.SHOW) console.log(JSON.stringify(r));
+  ok(r.wardrobe[1] > 0.01 && r.face[0] <= r.wardrobe[0] * 1.05 && r.face[1] <= r.wardrobe[1] * 1.05 && Object.values(r).every((v) => v[0] < 1), `the face on camera 4 is not louder than the wardrobe, nothing distorts (peak, rms: ${JSON.stringify(r)})`);
+  ok(Object.entries(r).every(([k, v]) => k === 'nothing' || v[1] > r.nothing[1] * 1.1 + 0.001), 'every sound of this part can be heard');
+  await noErrors(p);
+});
+suite('fall moments', async () => { // staring at the railing, running away, running down, standing up from the tape, calling when nobody is left; old cassettes; the panel
+  const p = await open('phone-fall-moments', 844, 390, true);
+  await startGame(p, true); await fallPlayer(p);
+  const r = await p.evaluate(() => {
+    const G = window.__game, out = {}, F = () => G.sceneFlags, P = G.fallParts(), done = (id) => G.scenesDone.includes(id), until = (cond, s = 60, each) => { for (let t = 0; t < s; t += 0.1) { if (cond()) return Math.round(t * 10) / 10; if (G.choice) G.choose(0); G.tick(0.1); each?.(); } return null; };
+    const go = (o) => { const e = window.__fall(o); const fine = e.ended && !e.bad.length && !e.order.some((x) => x.includes(': ')); if (G.ended) G.stay(); return fine || [e.scene, e.bad.join(), e.order.join(' '), JSON.stringify(e.pos)].join(' '); };
+    const rail = () => { G.toHall('rail'); until(() => F().fall_due, 60, () => G.task?.id === 'rail' && G.teleport(15.9, 33.2, -0.75, -0.1, 4)); }, lost = () => G.crew.find((c) => c.role === 'pietro').visible;
+    G.debugPanel(false); G.pause(true);
+    // staring at them: they fall in the second without light, and only then
+    rail(); let sawLit = 0; out.stared = until(() => F().fell, 40, () => { G.teleport(15.9, 33.2, -0.75, -0.1, 4); }); out.dark = G.fall.dark > 0 && G.fall.light === 0; G.tick(3); out.back = G.fall.light > 0; out.stare = go();
+    // turning round by yourself, at once: not before the feet have been heard
+    rail(); G.teleport(15.9, 33.2, 2.4, 0, 4); out.turned = until(() => F().fell, 40, () => G.teleport(15.9, 33.2, 2.4, 0, 4)); let hush = 0; until(() => G.radio.current, 20, () => hush += 0.1); out.hush = hush; out.turn = go();
+    // away from it before anything happens, right to the landing under it: nobody lies there in front of you
+    rail(); G.teleport(16, 31.7, -2.2, -0.3, 2); let lay = 0; out.fled = until(() => F().fell, 60, () => { if (F().fell && lost() && G.inPicture(P.points.lies, undefined, false)) lay++; }); out.under = lay; G.teleport(31.5, 36, 0, 0, 1); out.fled2 = until(() => F().fell, 60) !== null; out.flee = go();
+    // down as fast as anybody could: some of their words, and nobody there
+    rail(); until(() => F().fell, 40, () => G.teleport(15.9, 33.2, 2.4, 0, 4)); G.teleport(16.5, 27.5, Math.PI, -0.3, 2); let seen = 0, talk = 0; const at = []; until(() => done('taken'), 60, () => { G.teleport(16, 30, -2.6, -0.3, 2); if (lost() && G.inPicture(P.points.lies, undefined, false)) seen++; if (G.radio.current?.id.startsWith('dragged_talk')) talk += 0.1; }); out.run = [seen, talk > 1, talk < 4, F().gone_pietro, G.fall.sway > 0]; out.runner = go();
+    // the empty picture: getting up starts the wait again; the face stays
+    G.toHall('tapes'); for (const k of ['k2', 'k3', 'k1']) G.setFlag('seen_fall_' + k, true); G.teleport(45, 38.6, Math.PI, -0.2, 1); until(() => G.task?.id === 'tape_k4', 60); G.sit(); G.enlarge(3); G.tick(0.3); for (const w of [1, -1]) if (G.playing('fall_k4') === null) { G.wind(w); until(() => !G.monitor.wind, 20); G.wind(0); } until(() => G.fall.empty > 3, 10); G.stand(); G.tick(1); out.up = [G.fall.empty, F().face]; G.sit(); G.enlarge(3); out.tape = go();
+    // nobody is left: you call, there is only noise. The telephone rings until you are on the stairs
+    G.toHall('alone'); out.nobody = ['idle1', 'idle2', 'idle3', 'idle4'].filter((id) => G.say(id, true)).length; G.reach(); G.tick(0.5); out.call = [G.radio.ask, G.radio.current?.text ?? null, G.crew.filter((c) => c.visible).length]; G.teleport(39.4, 36.2, -1, 0, 1); G.tick(1); out.rings = G.fall.rang; G.teleport(20.5, 32.5, 1.5, 0, 1); G.tick(0.3); out.ignored = F().hotel_phone; out.phone = go();
+    // while you hold the receiver you stand; a cassette saved then has the telephone behind it
+    G.toHall('alone'); G.teleport(37, 34.2, -Math.PI / 2, -0.2, 1); G.tick(0.5); G.action('hand'); G.tick(1); const x0 = G.pos().x; G.tick(1, { moveY: -1 }); out.held = [P.holding, Math.abs(G.pos().x - x0) < 0.05, F().hotel_phone]; G.save(3); G.load(3); G.tick(1); out.again = go();
+    // she is solid, stands still while you look, and is gone in the dark when you will not look away
+    G.toHall('doll'); G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); G.tick(0.2); const solid = G.level.isSolid(0, 5, 32); let moved = 0, k0 = JSON.stringify(G.dollParts().drawn()); const t = until(() => F().doll_gone, 40, () => { G.teleport(10, 32.5, Math.PI / 2 + 0.1, -0.1, 0); if (!F().doll_gone && JSON.stringify(G.dollParts().drawn()) !== k0) moved++; }); out.doll = [solid, G.level.isSolid(0, 6, 32), t, moved, G.fall.dark > 0]; out.after = go();
+    // a cassette from the end of v0.15: on it goes, no title
+    G.toHall('rail'); const d = JSON.parse(JSON.stringify(G.snapshot())); Object.assign(d.scenes.flags, { title_shown: 15 }); d.scenes.current = null; d.tasks = { task: null }; d.events.flags.ended = true;
+    localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 9, savedAt: 1, info: { ended: true }, data: d })); G.forget(); G.load(3); out.old = [until(() => G.task?.id === 'rail', 40) !== null, G.ended]; out.goes = go();
+    out.jumps = ['rail', 'fallen', 'smear', 'tapes', 'alone', 'doll'].map((id) => { G.toHall(id); G.tick(1); return [id, G.zone(), G.task?.id ?? '-', G.scene ?? '-'].join(':'); });
+    return out;
+  });
+  const { jumps, ...rest } = r; if (process.env.SHOW) console.log(JSON.stringify(rest), jumps);
+  for (const k of ['stare', 'turn', 'flee', 'runner', 'tape', 'phone', 'again', 'after', 'goes']) ok(r[k] === true, `fall: whoever stares, runs or turns back still gets to the end (${k}: ${r[k]})`);
+  ok(r.stared > T.fall.stare - 0.5 && r.dark && r.back && r.turned >= T.fall.steps && r.hush >= 3, `fall: never before the feet, never in the light while you look; then at least three seconds of nothing (${JSON.stringify([r.stared, r.dark, r.back, r.turned, r.hush])})`);
+  ok(!r.under && r.fled2 && !r.run[0] && r.run[1] && r.run[2] && r.run[3] && r.run[4], `fall: nobody ever sees them lie there, however fast; a few of their words are heard, the torch still sways (${JSON.stringify([r.under, r.fled, r.fled2, r.run])})`);
+  ok(!r.up[0] && !r.up[1], `fall: getting up from the empty picture starts the wait again (${r.up})`);
+  ok(!r.nobody && !r.call[0] && !r.call[1] && !r.call[2] && r.rings && r.ignored === 'ignored' && r.held[0] && r.held[1] && r.held[2] === 'answered', `alone: the walkie-talkie gives only noise; the telephone (${JSON.stringify([r.nobody, r.call, r.rings, r.ignored, r.held])})`);
+  ok(r.doll[0] && r.doll[1] && !r.doll[3] && r.doll[4] && r.old[0] && !r.old[1], `the one in front of the lens never moves while you look; a cassette from the end of v0.15 goes on without a title (${JSON.stringify([r.doll, r.old])})`);
+  ok(jumps.join() === ['rail:Strych', 'fallen:Klatka: strych:-:fall_voice', 'smear:Klatka: piętro 1:-:landing', 'tapes:Hol:to_base', 'alone:Baza:k4', 'doll:Klatka: piwnica:k4'].map((s, i) => (jumps[i]?.startsWith(s) ? jumps[i] : s)).join(), `debug: jumps to every scene of it (${jumps})`);
+  await noErrors(p);
+});
 
 // ---------- v0.13.2: a save in every scene of it, and cassettes from v0.13.1 ----------
 suite('cellar saves', async () => {
