@@ -78,20 +78,20 @@ Dzwoni telefon na biurku. Gracz odbiera albo pozwala mu dzwonić (ok. 8 dzwonkó
 
 ## P3 · „Zbieraj ekipę”
 
-**Obraz:** za oknem jest już ciemno. Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK** z pięcioma nazwiskami.
+**Obraz:** za oknem jest już ciemno. Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK** z pięcioma nazwiskami. Od v0.17.1 pod nagłówkiem stoi „ZADZWOŃ DO TRZECH” zamiast „DYŻUR PIĄTEK” [propozycja], żeby było wiadomo, co zrobić. Drugi i trzeci numer wybiera się krócej.
 
 **Przebieg [ustalone]:** otwierasz teczkę → czytasz → dzwonisz do tej osoby z telefonu na biurku → krótka scenka z wyborem. Trzeba zebrać **trzy** osoby. Do każdej można zajrzeć bez dzwonienia. Zgody nie da się cofnąć.
 
 ### Ewa, montażystka
 - **Teczka:** samotna matka. 11 spóźnień, przy każdym ten sam powód: „dziecko”. **Dopisek ołówkiem: „nie bierz jej tam”.** Nie wiadomo, kto to napisał, i nikt o tym nie mówi.
 - **Rozmowa:** „Dzisiaj? Nie mam go z kim zostawić…”
-  - „Weź go ze sobą.” → „…Dobra. Ale jak będzie marudził, to twoja wina.” → jedzie, `ewa_child = your_idea`
+  - „Weź go ze sobą.” → „…Dobra. Ale jak będzie marudził, to twoja wina.” → jedzie, `ewa_child = your_idea` (wraca w pokoju dzieci: „A ty kazałeś mi go tu zabrać.” [propozycja])
   - „Znajdź kogoś, masz godzinę.” → „Nie mam nikogo. Wezmę go.” → jedzie, `ewa_child = her_idea`
 
 ### Magda, asystentka
 - **Teczka:** rok przerwy w życiorysie. Dopisek: „druga szansa, ostatnia”.
 - **Rozmowa:** „Spalony hotel w nocy? I tak nie miałam planów.”
-  - „Dasz radę?” → „Pytasz o hotel czy o mnie?” → jedzie, `trust_magda = doubt`
+  - „Dasz radę?” → „Pytasz o hotel czy o mnie?” → jedzie, `trust_magda = doubt` (wraca po upadku, gdy spadnie Magda: „A pytałeś, czy dam radę.” [propozycja])
   - „Potrzebuję cię.” → *(cisza)* „Dawno nikt mi tego nie mówił.” → jedzie, `trust_magda = trust`
 
 ### Tomek, technik
@@ -104,7 +104,7 @@ Dzwoni telefon na biurku. Gracz odbiera albo pozwala mu dzwonić (ok. 8 dzwonkó
 - **Teczka:** 31 lat pracy, rok do emerytury. Nagana za alkohol.
 - **Rozmowa:** „Hotel X? Byłem tam. Na otwarciu.” *(cisza)*
   - „I jak było?” → „Złoto. Dużo złota. Dobra, będę.” → jedzie, `asked_zbyszek = true`
-  - „Jesteś trzeźwy?” → „Jest piątek, szefie. Będę.” → jedzie, `asked_zbyszek = false`
+  - „Jesteś trzeźwy?” → „Jest piątek, szefie. Będę.” → jedzie, `asked_zbyszek = false` (wraca przy pełnej piersiówce: „Pytałem go, czy jest trzeźwy.” [propozycja])
 
 ### Paweł, dźwiękowiec
 - **Teczka:** najlepsze oceny w dziale.

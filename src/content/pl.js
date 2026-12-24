@@ -11,7 +11,7 @@ export const PL = {
     magda: { kto: 'Magda', kogo: 'Magdy', kim: 'z Magdą', o: 'Magda', she: true },
     tomek: { kto: 'Tomek', kogo: 'Tomka', kim: 'z Tomkiem', o: 'Tomek' },
     zbyszek: { kto: 'Zbyszek', kogo: 'Zbyszka', kim: 'ze Zbyszkiem', o: 'Zbyszek' },
-    pawel: { kto: 'Paweł', kogo: 'Pawła', kim: 'z Pawłem', o: 'Paweł' },
+    pawel: { kto: 'Paweł', o: 'Paweł' },
   },
   // Who speaks (subtitle "Name: text")
   get names() { return { ty: 'Ty', boss: 'Szef', nowak: 'Nowak', wife: 'Żona', child: 'Dziecko', radio: 'Radio', ...Object.fromEntries(Object.entries(this.crew).map(([id, n]) => [id, n.kto])) }; },
@@ -164,7 +164,7 @@ export const PL = {
       stay: 'Ty zostań przy monitorach.', talk: 'Zostanę. Tylko mówcie do mnie. Cały czas.',
     },
     kids_corridor: { theirs: 'Zaczekajcie. To ich pokój.' },
-    kids_room: { sunday: '„Mamo, wracam w niedzielę”.', packed: { ewa: 'Mój ma taki sam plecak.', magda: 'Spakowani do domu.', tomek: 'Spakowani do domu.', zbyszek: 'Spakowani do domu.' } },
+    kids_room: { sunday: '„Mamo, wracam w niedzielę”.', packed: { ewa: 'Mój ma taki sam plecak.', magda: 'Spakowani do domu.', tomek: 'Spakowani do domu.', zbyszek: 'Spakowani do domu.' }, your_idea: { ewa: 'A ty kazałeś mi go tu zabrać.' } },
     child_seen: {
       there: { magda: 'Ktoś tam stoi. Na końcu korytarza.', tomek: 'Tam jest dziecko. Na końcu korytarza. W przebraniu.' },
       calm_magda: { zbyszek: 'Magda. Piłaś coś?', tomek: 'Magda… tam nikogo nie ma.', ewa: 'Nikogo tam nie ma. Oddychaj.' },
@@ -205,7 +205,7 @@ export const PL = {
       call: '{piwnica}?', call2: '{piwnica}! Odezwij się!',
     },
     lift_empty: {
-      hand: 'Podnieś', scarf: 'Jej szalik.', token: 'Żeton. „Rok bez alkoholu”.', rosary: 'Jego różaniec.', flask: 'Piersiówka. Pełna.',
+      hand: 'Podnieś', scarf: 'Jej szalik.', token: 'Żeton. „Rok bez alkoholu”.', rosary: 'Jego różaniec.', flask: 'Piersiówka. Pełna.', sober: 'Pytałem go, czy jest trzeźwy.',
       she_saw: 'Mówiła, że kogoś widziała. Nie uwierzyliśmy jej.', he_saw: 'Mówił, że kogoś widział. Nie uwierzyliśmy mu.', now: 'Teraz mi wierzysz?',
       who: 'Kto tam jest? Czemu nic nie mówicie?', she: '{piwnica}… Nie ma jej.', he: '{piwnica}… Nie ma go.',
     },
@@ -215,7 +215,7 @@ export const PL = {
     attic_fall: { rail: 'Stań przy barierce. Zobaczę, czy dwójka łapie schody.', seen: 'Stoję. Widać mnie?', stay: 'Widać. Zostań tak chwilę.' },
     fall_voice: {
       what: 'Co to było? Co to był za huk?', name: '{pietro o}!', here: '…Jestem.',
-      leg: { tomek: 'Chyba noga. Tylko nie mówcie mojej mamie.', zbyszek: 'Noga. Rok mi został, kurwa.', magda: 'Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie.' },
+      leg: { tomek: 'Chyba noga. Tylko nie mówcie mojej mamie.', zbyszek: 'Noga. Rok mi został, kurwa.', magda: 'Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie.' }, doubted: { magda: 'A pytałeś, czy dam radę.' },
       slipped: '{pietro Potknął|Potknęła} się. Prawda? Powiedz, że się {pietro potknął|potknęła}.', near: 'Stałeś dwa metry dalej.', turned: 'Byłem odwrócony.',
       go: 'Idę po {pietro niego|nią}.', stay: 'Zostań przy kamerach, ja zejdę.',
     },
@@ -286,7 +286,7 @@ export const PL = {
     screen: {
       plan: 'RAMÓWKA PT 14.01.2000', keys: 'F1 Pomoc   F10 Koniec',
       rows: [['17:00 Teleturniej', 'ok'], ['18:00 Serial', 'ok'], ['19:00 Reportaż', 'BRAK'], ['19:30 Pogoda', 'ok'], ['20:00 Film', 'ok']],
-      staff: 'PRACOWNICY', duty: 'DYŻUR PIĄTEK', keys2: 'Enter Teczka   F10 Koniec',
+      staff: 'PRACOWNICY', duty: 'DYŻUR PIĄTEK', pick: 'ZADZWOŃ DO TRZECH', keys2: 'Enter Teczka   F10 Koniec',
       // close up, on the whole phone (computer.js)
       team: 'EKIPA', going: 'JEDZIE', full: 'Ekipa w komplecie', file: 'TECZKA', list: '◀\uFE0E LISTA', call: '☎\uFE0E ZADZWOŃ', up: 'ODSUŃ SIĘ',
     },
@@ -443,7 +443,6 @@ export const PL = {
     copied: 'Skopiowano ✓',
     copyFail: 'Zaznacz i skopiuj ręcznie',
     tapMap: 'stuknij mapę = teleport',
-    cooldown: 'Straszak teraz',
     scene: '▶ Scena',
     choose: (n) => `Wybór ${n}`,
     flag: 'Ustaw flagę',

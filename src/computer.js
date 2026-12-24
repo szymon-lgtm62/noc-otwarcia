@@ -23,7 +23,7 @@ export function createComputer({ office, audio, flags, onSit }) {
     page = p; t = 0;
     const count = `<em>${S.team} ${team(flags()).length}/${TEAM}</em>`, off = (id) => (flags()[`no_${id}`] ? ' off' : '');
     const head = (a, b) => `<header><b>${a}</b><span>${b}</span>${count}</header>`;
-    if (p === 'list') el.innerHTML = `<div class="glass">${head(S.staff, S.duty)}${ids.map((id) => `<button class="row${off(id)}" data-id="${id}"><b>${name(id)}</b><i>${F[id].post}</i><u>${status(id)}</u></button>`).join('')}</div>`;
+    if (p === 'list') el.innerHTML = `<div class="glass">${head(S.staff, S.pick)}${ids.map((id) => `<button class="row${off(id)}" data-id="${id}"><b>${name(id)}</b><i>${F[id].post}</i><u>${status(id)}</u></button>`).join('')}</div>`;
     else if (p === 'full') el.innerHTML = `<div class="glass full">${head(S.staff, S.duty)}<p>${S.full}</p>${team(flags()).map((id) => `<strong>${name(id)}<i>${F[id].post}</i></strong>`).join('')}</div>`;
     else {
       el.innerHTML = `<div class="glass">${head(`${S.file}: ${name(p)}`, '')}<div class="card${off(p)}"><div class="photo"></div><h3>${PL.crew[p].kto}, ${F[p].job}</h3><ul${F[p].facts.length > 6 ? ' class="many"' : ''}>${F[p].facts.map((x) => `<li>${x}</li>`).join('')}</ul></div>

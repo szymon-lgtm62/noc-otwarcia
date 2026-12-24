@@ -1,6 +1,33 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.17 „Szafa i bunkier” gotowa i scalona** (tag `v0.17`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: **wybór zakończeń** (trzy propozycje niżej) i uwagi z telefonu do `PLAYTEST.md`.
+Ostatnia aktualizacja: 24.12.2026. **v0.17.1 „Szlif całości” gotowa i scalona** (tag `v0.17.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.17.1 „Szlif całości” (24.12.2026, tag `v0.17.1`)
+Bez nowych scen i bez zmian w fabule.
+
+- **Wczytywanie** krótsze o ok. jedną trzecią (na laptopie na baterii ok. 17 → 12 s).
+- **Biuro i kamery:** „ZADZWOŃ DO TRZECH” na liście, drugi i trzeci numer wybiera się krócej, meldunki kamer idą szybciej.
+- **Wybory wracają:** Ewa („Weź go ze sobą”), Magda („Dasz radę?”), Zbyszek („Jesteś trzeźwy?”), po jednym zdaniu w drugiej połowie.
+- **Obraz:** 10 najsłabszych miejsc poprawionych, lista przed i po w `PRZEBIEG.md`. Zrzuty leżą na laptopie w `screenshots/v171-przed` i `screenshots/v171-po`.
+- **Dźwięk:** szafa i trzaski drzwi charczały (przekraczały zakres głośnika), a twarz na K4 była głośniejsza od szafy. Jest ogranicznik na wyjściu, twarz i cios są cichsze od szafy, pilnują tego testy.
+- **Telefon:** napisy nad przyciskiem, większe suwaki, pauza, gdy iPhone przerwie dźwięk.
+- **Tempo:** cała gra z napięciem 1–5, oddechami i listą straszaków w `PRZEBIEG.md`. Prosto do celu ok. 43 minuty.
+- **Przegląd kodu:** niezależny recenzent przejrzał całość przed szlifem. Najważniejsze poprawione: cisza przed śmiechem dziewczynki nigdy nie zapadała, a skrzypienie drzwi ucinały kroki. Martwy kod usunięty (dzwonek recepcji). Późniejsze zmiany światła i dźwięku sprawdziły testy i mój własny przegląd, już nie osobny recenzent.
+
+**Testy (na ostatniej wersji):** `npm run check` 835 sprawdzeń bez błędu (w 9 częściach), najwięcej 79 wywołań rysowania (limit 100); `npm run soak` bez wycieków; build 1192 kB (gzip 375 kB).
+
+### Test na telefonie (5 kroków, słuchawki, ciemny pokój)
+1. Nowa taśma. Zmierz, ile trwa wczytywanie, i zadzwoń do trzech osób. Czy telefony się nie dłużą?
+2. Wejdź do hotelu. Czy trzask drzwi jest mocny, ale nie charczy w głośniku?
+3. Sala balowa: czy przy „To są te dzieci z gazety” widzisz krąg lalek? Czy nie zrobiło się za jasno?
+4. Nagranie z K4: czy twarz nadal straszy, choć jest cichsza?
+5. Szafa: zapukaj i poczekaj. Potem w tunelu stań i posłuchaj, czy kroki nad głową też stają.
+
+### Do decyzji Szymona
+- **Zakończenie:** A, B czy C (niżej). Moja rekomendacja: A.
+- **Jasność** sali balowej, strychu i piwnicy: `T.baked` w `src/tuning.js` (teraz 3,2 / 1,7 / 1,4; było 1,6 / 1 / 1).
+- **Trzy wracające zdania** z biura: czy brzmią jak Ewa, Magda i Nowak (`GLOSY.md`, ostatnia tabela).
+- Sprawy z wcześniejszych etapów niżej są nadal otwarte.
 
 ## v0.17 „Szafa i bunkier” (24.12.2026, tag `v0.17`)
 Sceny 29–30, ok. 2 minuty prosto do celu, zwykły gracz ok. 4. Przebieg: `AKT-2.md`, minuta po minucie: `PRZEBIEG.md`.
@@ -40,7 +67,6 @@ Dwóch recenzentów znalazło dwanaście błędów w tym etapie, wszystkie popra
 
 ### Znane problemy
 - Płynności, jasności i głośności na prawdziwym telefonie nikt jeszcze nie sprawdził.
-- Wczytywanie na laptopie na baterii trwa ok. 10–14 s.
 
 ### Trzy propozycje zakończeń (nic z tego nie jest w grze)
 **A. „Czekam przy drzwiach”.** Nowak budzi się w sali balowej, w kręgu dwudziestu lalek, a z telefonu na ladzie dzwoni jego córka. Drzwi główne otwierają się tylko wtedy, gdy powie prawdę do kamery: kto kazał malować i kto zginął. Kto był szczery przez całą noc (powiedział o śladach, uwierzył w dziecko, pomógł przy płaczu), wychodzi o świcie i niesie na rękach jedną lalkę, coraz lżejszą. Kto kłamał, wychodzi do pustego domu: jest piątek, tylko o wiele lat za późno.

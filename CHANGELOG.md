@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.17.1] 2026-12-24: Szlif całości
+- Wczytywanie krótsze o ok. jedną trzecią: światło liczone oszczędniej, shadery ruszają wcześniej. Obraz identyczny.
+- Biuro: „ZADZWOŃ DO TRZECH” na liście, drugi i trzeci numer wybiera się krócej. Meldunki kamer idą szybciej.
+- Trzy wybory z biura wracają po jednym zdaniu (Ewa, Magda, Zbyszek).
+- Jaśniej tam, gdzie na telefonie nic nie było widać: sala balowa, krąg lalek, strych, piwnica. Wyraźniejsze mokre ślady, szron na piecu wygląda jak szron.
+- Dźwięk: ogranicznik na wyjściu, więc żaden huk nie charczy w głośniku telefonu. Twarz na K4 i cios są cichsze od szafy (wcześniej nie były). Słychać pękającą żarówkę, cisza przed śmiechem dziewczynki naprawdę zapada.
+- Telefon: napisy nad przyciskiem, większe suwaki, pauza, gdy iPhone przerwie dźwięk.
+- Usunięty martwy kod: dzwonek recepcji i jego odliczanie.
+- Testy: głośność pierwszej połowy, wersja w grze zgodna z tym plikiem.
+
 ## [v0.17] 2026-12-24: Szafa i bunkier (sceny 29–30)
 - Mokre ślady z różnych stron magazynu, wszystkie do szafy. Pojawiają się tylko tam, gdzie gracz nie patrzy.
 - „Zapukaj”: trzy stuknięcia, cztery sekundy ciszy, to samo z drugiej strony. „Pchnij” to osobna decyzja, bez popędzania.

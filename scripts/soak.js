@@ -53,7 +53,6 @@ for (let minute = 0; minute < MINUTES; minute++) {
     const G = window.__game;
     G.pause(true); // the test drives the game clock itself (60 steps/s), the loop keeps drawing
     G.setClock(21, 40 + (minute % 10)); // the night never reaches its ending during the soak
-    G.cooldown = 0; // scares may fire again
     for (const d of ['gates', 'balcony', 'wardrobe']) G.setFlag(d, minute % 2 === 0);
     for (const r of G.level.rooms) { // walk around every room: forward, turn, run sideways
       G.teleport(r.x, r.z, minute + r.x, 0, r.f);

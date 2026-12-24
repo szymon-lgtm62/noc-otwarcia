@@ -140,9 +140,9 @@ function frost() { // the little iron door: two hinges, a latch, air slots; ice 
   line(30, 20, 84, 68, 'rgba(20,17,15,0.96)'); line(33, 23, 78, 62, 'rgba(52,44,39,0.96)'); line(36, 26, 72, 56, 'rgba(38,32,29,0.96)');
   for (let i = 0; i < 6; i++) line(46 + i * 9, 62, 5, 13, '#050404'); // the slots: nothing glows behind them
   for (const y of [32, 68]) line(24, y, 16, 7, 'rgba(70,60,52,0.98)'); line(100, 46, 18, 6, 'rgba(92,80,68,0.98)'); line(112, 42, 5, 14, 'rgba(92,80,68,0.98)');
-  const ice = (x, y, a) => { const s = g.createRadialGradient(x, y, 1, x, y, a); s.addColorStop(0, 'rgba(142,166,184,0.34)'); s.addColorStop(1, 'rgba(142,166,184,0)'); g.fillStyle = s; g.fillRect(0, 0, 144, 112); };
+  const ice = (x, y, a) => { const s = g.createRadialGradient(x, y, 1, x, y, a); s.addColorStop(0, 'rgba(142,166,184,0.16)'); s.addColorStop(1, 'rgba(142,166,184,0)'); g.fillStyle = s; g.fillRect(0, 0, 144, 112); };
   for (let i = 0; i < 26; i++) { const e = i % 4, u = r(); ice(e < 2 ? 26 + u * 92 : e === 2 ? 30 : 114, e === 0 ? 20 : e === 1 ? 90 : 18 + u * 74, 9 + r() * 15); }
-  for (let i = 0; i < 120; i++) { const e = i % 4, u = r(); let x = e < 2 ? 26 + u * 92 : e === 2 ? 28 : 116, y = e === 0 ? 17 : e === 1 ? 91 : 16 + u * 76, a = Math.atan2(54 - y, 72 - x) + (r() - 0.5) * 1.4 + (r() < 0.35 ? PI : 0); for (let k = 0; k < 15; k++) { g.fillStyle = `rgba(176,198,212,${0.8 - k * 0.05})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) for (const s of [-1, 1]) g.fillRect((x + s * Math.sin(a) * 2) | 0, (y - s * Math.cos(a) * 2) | 0, 1, 1); x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
+  for (let i = 0; i < 120; i++) { const e = i % 4, u = r(); let x = e < 2 ? 26 + u * 92 : e === 2 ? 28 : 116, y = e === 0 ? 17 : e === 1 ? 91 : 16 + u * 76, a = Math.atan2(54 - y, 72 - x) + (r() - 0.5) * 1.4 + (r() < 0.35 ? PI : 0); for (let k = 0; k < 15; k++) { g.fillStyle = `rgba(120,146,168,${0.42 - k * 0.026})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) for (const s of [-1, 1]) g.fillRect((x + s * Math.sin(a) * 2) | 0, (y - s * Math.cos(a) * 2) | 0, 1, 1); x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
   const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
 }
 function smearOfBlood() { // a wet hand has closed round the handle and slipped off it

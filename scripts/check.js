@@ -80,7 +80,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 {
   const bad = [], said = {}, hotel = SCENES.filter((s) => !PROLOGUE.test(s.id));
   const LIVES = { magda: /na trzeźwo/i, tomek: /\bmama\b|kuzyn/i, zbyszek: /emerytur|trzydzieści jeden|na otwarciu|nie piłem/i, ewa: /marudz|przedszkol/i };
-  const women = ['ewa', 'magda'], lines = [];
+  const women = ['ewa', 'magda'], lines = [], ONLY = ['kids_room.your_idea', 'fall_voice.doubted']; // what you said to her in the office: when she is not there, nobody says it
   for (const s of hotel) for (const st of s.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((o) => o.then || [])])) if (st.say && st.say !== 'ty' && st.say !== 'nowak') lines.push([`${s.id}.${st.line}`, st.say, PL.scenes[s.id][st.line]]);
   for (const [id, m] of Object.entries(RADIO)) for (const [who, k] of [...m.lines, ...(m.replies || []).flatMap((o) => o.then || [])]) lines.push([`${id}.${k}`, who, PL.radio[id][k]]);
   for (const [team, cellar] of CREWS.flatMap((t) => [undefined, ...t].map((p) => [t, p]))) { // undefined = nobody has been sent to the cellar yet (or an older cassette)
@@ -89,10 +89,10 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (Object.keys(c).sort().join() !== [...ROLES].sort().join() || [...Object.values(c)].sort().join() !== [...team].sort().join()) bad.push(`${at}: roles ${JSON.stringify(c)}`);
     for (const [id, any, text] of lines) {
       const who = Array.isArray(any) ? any.find((p) => team.includes(p) && (typeof text !== 'object' || text[p])) : any === 'same' ? team[0] : any;
-      if (!who) { bad.push(`${at}: nobody says ${id}`); continue; }
+      if (!who) { if (!ONLY.includes(id)) bad.push(`${at}: nobody says ${id}`); continue; }
       if (who === 'child') continue; // the telephone
       const l = lineFor(f, who, text, id);
-      if (!l) { if (ROLES.includes(who) || team.includes(who)) bad.push(`${at}: nobody says ${id}`); continue; }
+      if (!l) { if (!ONLY.includes(id) && (ROLES.includes(who) || team.includes(who))) bad.push(`${at}: nobody says ${id}`); continue; }
       if (typeof l.text !== 'string' || !team.includes(l.who)) bad.push(`${at}: ${id} said by ${l.who}`);
       if ((women.includes(l.who) ? /łem\b|łbym\b/ : /łam\b|łabym\b/).test(l.text)) bad.push(`${at}: ${l.who} speaks with the wrong ending in ${id}`);
       for (const p in LIVES) if (p !== l.who && LIVES[p].test(l.text)) bad.push(`${at}: ${l.who} tells the life of ${p} in ${id}`);
@@ -115,6 +115,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
   });
   console.log(`${bad.length ? 'FAIL' : 'ok  '} texts: nothing for the player outside pl.js (${files.length} files)${bad.length ? ' — ' + bad.join(', ') : ''}`);
+  { const here = readFileSync('src/log.js', 'utf8').match(/VERSION = '(.*?)'/)[1], top = readFileSync('CHANGELOG.md', 'utf8').match(/## \[(v.*?)\]/)[1]; if (here !== top) bad.push(here); console.log(`${here === top ? 'ok  ' : 'FAIL'} version: the report of the game says what CHANGELOG.md says (${here}, ${top})`); }
   if (bad.length) process.exitCode = 1;
 }
 
@@ -476,7 +477,7 @@ suite('computer', async () => {
   const near = await c.evaluate(() => { const G = window.__game; G.tick(1.5); return { page: G.computer, lean: G.office.lean }; });
   ok(!far.page && label.includes(PL.office.touch.screen) && near.page === 'list' && near.lean, `computer: the monitor blinks, ✋ brings the screen close (${label}, ${JSON.stringify(near)})`);
   const list = await c.innerText('#computer');
-  ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.duty), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
+  ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.pick), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
   await shot(c, 'phone-office-5-staff');
   // every file: what is in it, buttons big enough, on every size of phone
   const sizes = [];
@@ -1878,14 +1879,15 @@ suite('fall saves', async () => {
   ok(must.every((id) => r.autos.includes(id)), `fall: the game saves by itself after every scene (${must.filter((id) => !r.autos.includes(id))})`);
   await noErrors(p);
 });
+// Loudness: every sound has some chance in it, so the wardrobe, which the others are held against, is the mean of five; 2 s between two sounds, or the echo of one is counted into the next
 suite('fall loudness', async () => { // the only sudden fright: the face on camera 4, not louder than the wardrobe. Everything of this part measured where it goes to the loudspeaker
   const loud = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await loud.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode) { const an = (window.__an ??= this.context.createAnalyser()); an.fftSize = 2048; c.call(this, an); } return c.call(this, to, ...a); }; }); const p = await open('phone-fall-loud', 844, 390, true, '?debug', loud);
   await startGame(p, true);
   const r = await p.evaluate(async () => {
     const G = window.__game, A = G.sounds(), F = A.fall, out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
     G.debugPanel(false); G.pause(true); G.toHall('doll'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
-    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0, n = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); n++; } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
-    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('face', () => F.face()); await measure('slam', () => F.slam(at())); await measure('crack', () => F.crack(at())); await measure('land', () => F.land(at())); await measure('cry', () => F.cry(at(), 200)); await measure('ring', () => A.office.ring(at()), 2.4); await measure('drag', () => F.tug(at(), 3)); await measure('rustle', () => F.rustle(), 2.4); await measure('creak', () => F.creak(at())); await measure('laugh', () => A.kids.laugh(at(), 1.5));
+    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0, n = 0; await new Promise((d) => setTimeout(d, 2000)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); n++; } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
+    await measure('nothing', () => {}); { const five = []; for (let i = 0; i < 5; i++) { await measure('wardrobe', () => A.cellar.jerk(at())); five.push(out.wardrobe); } out.wardrobe = [0, 1].map((k) => five.reduce((q, v) => q + v[k], 0) / 5); } await measure('face', () => F.face()); await measure('slam', () => F.slam(at())); await measure('crack', () => F.crack(at())); await measure('land', () => F.land(at())); await measure('cry', () => F.cry(at(), 200)); await measure('ring', () => A.office.ring(at()), 2.4); await measure('drag', () => F.tug(at(), 3)); await measure('rustle', () => F.rustle(), 2.4); await measure('creak', () => F.creak(at())); await measure('laugh', () => A.kids.laugh(at(), 1.5));
     let stop; await measure('line', () => { stop = F.line(); }); stop(); await measure('notes', () => A.hall.song(at(), { volume: 0.5, muffle: 0.35, near: 3, seconds: 0.68 }));
     return out;
   });
@@ -2001,14 +2003,32 @@ suite('bunker loudness', async () => { // nothing down there is louder than the 
   const r = await p.evaluate(async () => {
     const G = window.__game, A = G.sounds(), B = A.bunker, out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
     G.debugPanel(false); G.pause(true); G.toHall('knock'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
-    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0; await new Promise((d) => setTimeout(d, 250)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
-    await measure('nothing', () => {}); await measure('wardrobe', () => A.cellar.jerk(at())); await measure('knock', () => B.knock(at())); await measure('answer', () => B.knock(at(), true)); await measure('ajar', () => B.ajar(at())); await measure('push', () => B.push(at()));
+    const measure = async (name, play, s = 1.6) => { let peak = 0, sum = 0; await new Promise((d) => setTimeout(d, 2000)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); } out[name] = [+peak.toFixed(3), +sum.toFixed(3)]; };
+    await measure('nothing', () => {}); { const five = []; for (let i = 0; i < 5; i++) { await measure('wardrobe', () => A.cellar.jerk(at())); five.push(out.wardrobe); } out.wardrobe = [0, 1].map((k) => five.reduce((q, v) => q + v[k], 0) / 5); } await measure('knock', () => B.knock(at())); await measure('answer', () => B.knock(at(), true)); await measure('ajar', () => B.ajar(at())); await measure('push', () => B.push(at()));
     const over = (n) => Array.from({ length: n }, () => ({ x: G.pos().x, y: G.pos().y + 3.9, z: G.pos().z })); await measure('feet', () => { B.feet(over(3), 1); B.feet(over(3), 1); }); await measure('paper', () => B.paper()); await measure('step', () => B.step(at())); await measure('blow', () => B.blow()); await measure('snap', () => B.snap());
     return out;
   });
   if (process.env.SHOW) console.log(JSON.stringify(r));
   ok(r.wardrobe[1] > 0.01 && Object.entries(r).every(([k, v]) => k === 'wardrobe' || (v[0] <= r.wardrobe[0] * 1.05 && v[1] <= r.wardrobe[1] * 1.05)) && r.feet[1] < r.step[1], `behind the wardrobe nothing is louder than the wardrobe, the small feet are the quietest (peak, rms: ${JSON.stringify(r)})`);
   ok(Object.entries(r).every(([k, v]) => k === 'nothing' || v[1] > r.nothing[1] * 1.1 + 0.001), 'every sound behind the wardrobe can be heard');
+  await noErrors(p);
+});
+suite('hotel loudness', async () => { // the first half and the children: the slam of the front door, the wardrobe and nothing above them; people can be heard over it
+  const loud = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await loud.addInitScript(() => { const c = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode) { const an = (window.__an ??= this.context.createAnalyser()); an.fftSize = 2048; c.call(this, an); } return c.call(this, to, ...a); }; }); const p = await open('phone-hotel-loud', 844, 390, true, '?debug', loud);
+  await startGame(p, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, A = G.sounds(), out = {}, buf = new Float32Array(2048), at = () => { const q = G.pos(); return { x: q.x, y: q.y + 1.4, z: q.z - 1.5 }; };
+    G.debugPanel(false); G.pause(true); G.toHall('knock'); G.teleport(8, 26, 0, 0, 0); G.tick(0.1); A.silence(0.1);
+    const measure = async (name, play, s = 1.4) => { let peak = 0, sum = 0; await new Promise((d) => setTimeout(d, 2000)); play(); for (const t0 = performance.now(); performance.now() - t0 < s * 1000;) { await new Promise((d) => setTimeout(d, 30)); window.__an.getFloatTimeDomainData(buf); let e = 0; for (const v of buf) { peak = Math.max(peak, Math.abs(v)); e += v * v; } sum = Math.max(sum, Math.sqrt(e / buf.length)); } out[name] = [Math.round(peak * 1000) / 1000, Math.round(sum * 1000) / 1000]; };
+    await measure('nothing', () => {}); { const five = []; for (let i = 0; i < 5; i++) { await measure('wardrobe', () => A.cellar.jerk(at())); five.push(out.wardrobe); } out.wardrobe = [0, 1].map((k) => five.reduce((q, v) => q + v[k], 0) / 5); }
+    for (const [m, names] of Object.entries({ hall: ['bang', 'blow', 'thump', 'shake', 'tug', 'key'], cellar: ['bulbOut', 'plug', 'flick', 'blow'], fear: ['pull'], kids: ['laugh'], office: ['slam', 'ring', 'click'] })) for (const k of names) await measure(m + '.' + k, () => A[m][k](at(), 1));
+    await measure('scratch', () => A.cellar.scratch(1.5)); await measure('beep', () => A.beep()); await measure('creak', () => A.doorCreak(at()));
+    await measure('radio', () => A.radioVoice(1.2, 'walkie')); return out;
+  });
+  if (process.env.SHOW) console.log(JSON.stringify(r));
+  const top = Math.max(r.wardrobe[1], r['hall.bang'][1]);
+  ok(top > 0.01 && Object.values(r).every((v) => v[0] < 1 && v[1] <= top * 1.05), `the hotel: nothing is louder than the front door and the wardrobe, nothing distorts (peak, rms: ${JSON.stringify(r)})`);
+  ok(r.radio[1] > r.nothing[1] * 1.5 + 0.002, 'the radio can be heard over the hotel');
   await noErrors(p);
 });
 suite('bunker moments', async () => { // walking off after the knock, waiting, standing still in the tunnel, going back, leaving the photograph alone, backs to the wall; old cassettes; the panel
@@ -2735,21 +2755,6 @@ suite('phone', async () => {
     ok(r.alive, 'standing next to a doll with your back to it does not end the game');
     ok(r.blocked, 'a standing doll blocks the way');
   }
-  {
-    const r = await phone.evaluate(() => {
-      const G = window.__game;
-      // the reception bell: turn around a few times in the hall (no scene or talk going on)
-      G.drain();
-      G.setFlag('cams_done', true); G.setFlag('first_half', true); G.setFlag('second', false); // not from the first camera to the balloon
-      G.cooldown = 0;
-      G.teleport(28.5, 33.5, 0);
-      for (let i = 0; i < 4; i++) G.tick(0.6, { lookX: 0.09 });
-      G.teleport(28.5, 33.5, Math.PI / 2);
-      G.tick(0.5);
-      return { bell: G.flags.bell, turns: G.flags.turns };
-    });
-    ok(r.bell, `scare #4: the reception bell rings by itself (after ${r.turns} turns)`);
-  }
   // ---------- v0.9: "go up to it and look": close, in the middle of the view, for about a second; only the current task ----------
   {
     const r = await phone.evaluate(() => {
@@ -2913,19 +2918,11 @@ suite('radio, tasks, crew', async () => {
       const inView = G.task.arrow;
       G.teleport(t.x - 1.2, t.z, -Math.PI / 2); G.tick(0.05);
       const near = G.task.arrow;
-      // a scare: the arrow keeps quiet for a while
-      G.teleport(31.5, 33.5, Math.PI / 2); G.tick(0.05);
-      const before = !!G.task.arrow;
-      G.scareNow(); G.tick(0.1);
-      const during = G.task.arrow;
-      G.tick(11);
-      const after = !!G.task.arrow;
-      return { out, inView, near, before, during, after };
+      return { out, inView, near };
     });
     const bad = r.out.filter((o) => !o.ok);
     ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
     ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
-    ok(r.before && !r.during && r.after, `no arrow during a scare, back afterwards (${r.before} → ${!!r.during} → ${r.after})`);
     await phone.evaluate(() => window.__game.teleport(31.5, 33.5, Math.PI / 2));
     await frames(phone, 4);
     await phone.screenshot({ path: 'screenshots/phone-32-task-arrow.png', animations: 'disabled' });
@@ -3133,10 +3130,10 @@ suite('saves', async () => {
         G.save(2);
         const raw = localStorage.getItem('noc-otwarcia.tape.2');
         const fl = G.flags;
-        return { oldFlags: fl.leftBallroom === true && !('bombelAwake' in fl) && !('counted' in fl), hall: p.x === G.level.hall.x && p.z === G.level.hall.z && p.f === 1, zone: G.zone(), version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns|"cam"|"shots"/.test(raw) };
+        return { oldFlags: !('bombelAwake' in fl) && !('counted' in fl), hall: p.x === G.level.hall.x && p.z === G.level.hall.z && p.f === 1, zone: G.zone(), version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns|"cam"|"shots"/.test(raw) };
       });
       ok(list.two.includes('22:10') && v.hall && v.zone === 'Hol', `a version 1 cassette loads after migration: the player stands in the hall of the new hotel (${list.two})`);
-      ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
+      ok(v.oldFlags, 'flags of v0.4 that nobody reads any more are gone');
       ok(v.version === 9 && v.clean, 'after the next save it is version 9 without battery, camera and clown fields');
       ok(list.oneOff, 'a cassette with broken data shows as empty');
       ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);

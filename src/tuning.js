@@ -46,12 +46,12 @@ export const T = {
   baked: {
     moon: 1.1,            // moonlight in the hall, by the windows, in the attic
     strip: 0.4,           // the moonlit strip on the floor, front door → ballroom gates
-    ballroom: 1.6,        // the faint light over the ballroom
-    boy: 1,               // moon on the boy with the balloon
+    ballroom: 3.2,        // the faint light over the ballroom
+    boy: 1,               // moon on the boy with the balloon and on the ring of dancers
     exit: 1.0,            // green light of the emergency exit
     rooms: 1,             // the children's rooms: faint light around the beam of the flashlight
-    cellar: 1,            // cellar, tunnel, bunker: enough to tell the walls from the ways out
-    attic: 1,             // attic: moon through the cracks in the roof
+    cellar: 1.4,          // cellar, tunnel, bunker: enough to tell the walls from the ways out
+    attic: 1.7,           // attic: moon through the cracks in the roof
     screen: 0.6,          // green light of the computer in the base
     gates: 0.16,          // how much the gilded edges of the gates shine by themselves (seen from the front door)
   },
@@ -82,14 +82,14 @@ export const T = {
     crystals: 0.03,       // …and how loud the whisper of the chandelier is
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
-    hall: { bang: 1, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
+    hall: { bang: 0.72, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
-    fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 1.2, face: 0.68, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
-    bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.72, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
+    fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 0.9, face: 0.48, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
+    bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.62, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
-    office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.8, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
+    office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
 
@@ -134,9 +134,6 @@ export const T = {
 
   // Scares (FABULA.md ch. 5)
   scares: {
-    cooldown: [60, 90],   // seconds of calm after a strong scare
-    bellTurns: 2,         // the reception bell rings after you turn around this many times...
-    bellAfter: 60,        // ...and at least this many seconds into the game
     idleChat: 150,        // seconds of quiet before someone in the crew talks about their life
   },
 
@@ -153,7 +150,6 @@ export const T = {
   guide: {
     near: 2.5,            // metres: no arrow this close to the target
     inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
-    scareQuiet: 10,       // seconds after a strong scare without the arrow
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
     wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
     hintShow: 6,          // seconds the hint stays on screen

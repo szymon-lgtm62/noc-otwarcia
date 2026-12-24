@@ -97,11 +97,11 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     busy() { for (let i = 0; i < 4; i++) tone(null, i * 0.7, 'sine', 425, 0.01, 0.05, 0.32, 0); puff(null, -0, 'bandpass', 1700, 3, 0.001, 0.25, 0.04); },
     key() { puff(null, 0, 'bandpass', 2300, 2, 0.001, 0.3, 0.025); puff(null, 0.07, 'bandpass', 1500, 2, 0.001, 0.15, 0.03); }, // of the keyboard
     // three numbers on the dial (it is wound up, then ticks its way back), and at the other end it rings until somebody lifts the receiver
-    dial(pos) {
+    dial(pos, again) { // again: the next call, one number and one ring
       let at = 0;
-      for (const n of [3, 1, 4]) { puff(pos, at, 'bandpass', 1300, 1.5, 0.06, 0.22, 0.1); for (let i = 0; i < n + 1; i++) puff(pos, at + 0.24 + i * 0.06, 'bandpass', 2500, 5, 0.001, 0.4, 0.014); at += 0.34 + n * 0.07; }
-      for (const s of [0.5, 2.1]) { const t = now() + at + s, o = osc('sine', 425), g = gain(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 0.84); play(chain(o, g), null, 0); o.start(t); o.stop(t + 0.9); }
-      puff(null, at + 3.2, 'bandpass', 1600, 2, 0.001, 0.3, 0.04, 0);
+      for (const n of again ? [2] : [3, 1, 4]) { puff(pos, at, 'bandpass', 1300, 1.5, 0.06, 0.22, 0.1); for (let i = 0; i < n + 1; i++) puff(pos, at + 0.24 + i * 0.06, 'bandpass', 2500, 5, 0.001, 0.4, 0.014); at += 0.34 + n * 0.07; }
+      for (const s of again ? [0.4] : [0.5, 2.1]) { const t = now() + at + s, o = osc('sine', 425), g = gain(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 0.84); play(chain(o, g), null, 0); o.start(t); o.stop(t + 0.9); }
+      puff(null, at + (again ? 1.9 : 3.2), 'bandpass', 1600, 2, 0.001, 0.3, 0.04, 0);
     },
     // under the black picture at the end: concrete stairs, doors of a car, its engine
     stair() { puff(null, 0, 'bandpass', rnd(600, 900), 1, 0.003, 0.5, 0.07, 0.8); tone(null, 0, 'sine', rnd(85, 110), 0.003, 0.35, 0.08, 0.5); },

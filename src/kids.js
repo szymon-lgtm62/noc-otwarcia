@@ -49,7 +49,7 @@ export function createKids({ level, player, audio, eyes, hall, crew, dolls, moni
     back() { crew.follow('pietro'); crew.follow('piwnica'); },
     // they wait in the corridor, one on each side of the door
     wait_out() { const at = { x: 11.5, y: F1 + 1, z: 30.4 }; stand('pietro', 9.7, 33.2, at); stand('piwnica', 12.9, 33.2, at); },
-    hush() { hush = true; audio.silence(9); },
+    cry_hush() { hush = true; audio.silence(9); },
     laugh() { S.laugh(GIRL, 1.7 + C.dark * 0.85); },
     // all torches are out. When the light comes back, the corner is empty and they stand behind you
     lights_out() { S.click(); dark = C.dark; out(true); },
