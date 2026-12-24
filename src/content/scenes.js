@@ -50,6 +50,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //                                           out): whoever runs past this metre before it has begun does not hear it any more. One after another, in this order
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before (each may have their own words in pl.js);
 //                                           say: 'same' = the one who spoke before goes on; nowak = you
+//                                           along: true = only those who walk with you (not the base); again: true = may be the one who has just spoken
 //   { first: { hurt: ['magda', 'ewa'] } }   sets a flag to the first of these people who is here
 //   { stage: { gather, torches, light, where: 'road' | 'side' | 'grounds', entry } }, { act: 'climb' }   ACTS in street.js
 //   if: { flag: value }                     added to any step: do it only when the flag has this value
