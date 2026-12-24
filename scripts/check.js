@@ -80,7 +80,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 {
   const bad = [], said = {}, hotel = SCENES.filter((s) => !PROLOGUE.test(s.id));
   const LIVES = { magda: /na trzeźwo/i, tomek: /\bmama\b|kuzyn/i, zbyszek: /emerytur|trzydzieści jeden|na otwarciu|nie piłem/i, ewa: /marudz|przedszkol/i };
-  const women = ['ewa', 'magda'], lines = [];
+  const women = ['ewa', 'magda'], lines = [], ONLY = ['kids_room.your_idea', 'fall_voice.doubted']; // what you said to her in the office: when she is not there, nobody says it
   for (const s of hotel) for (const st of s.steps.flatMap((x) => [x, ...(x.choose || []).flatMap((o) => o.then || [])])) if (st.say && st.say !== 'ty' && st.say !== 'nowak') lines.push([`${s.id}.${st.line}`, st.say, PL.scenes[s.id][st.line]]);
   for (const [id, m] of Object.entries(RADIO)) for (const [who, k] of [...m.lines, ...(m.replies || []).flatMap((o) => o.then || [])]) lines.push([`${id}.${k}`, who, PL.radio[id][k]]);
   for (const [team, cellar] of CREWS.flatMap((t) => [undefined, ...t].map((p) => [t, p]))) { // undefined = nobody has been sent to the cellar yet (or an older cassette)
@@ -89,10 +89,10 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (Object.keys(c).sort().join() !== [...ROLES].sort().join() || [...Object.values(c)].sort().join() !== [...team].sort().join()) bad.push(`${at}: roles ${JSON.stringify(c)}`);
     for (const [id, any, text] of lines) {
       const who = Array.isArray(any) ? any.find((p) => team.includes(p) && (typeof text !== 'object' || text[p])) : any === 'same' ? team[0] : any;
-      if (!who) { bad.push(`${at}: nobody says ${id}`); continue; }
+      if (!who) { if (!ONLY.includes(id)) bad.push(`${at}: nobody says ${id}`); continue; }
       if (who === 'child') continue; // the telephone
       const l = lineFor(f, who, text, id);
-      if (!l) { if (ROLES.includes(who) || team.includes(who)) bad.push(`${at}: nobody says ${id}`); continue; }
+      if (!l) { if (!ONLY.includes(id) && (ROLES.includes(who) || team.includes(who))) bad.push(`${at}: nobody says ${id}`); continue; }
       if (typeof l.text !== 'string' || !team.includes(l.who)) bad.push(`${at}: ${id} said by ${l.who}`);
       if ((women.includes(l.who) ? /łem\b|łbym\b/ : /łam\b|łabym\b/).test(l.text)) bad.push(`${at}: ${l.who} speaks with the wrong ending in ${id}`);
       for (const p in LIVES) if (p !== l.who && LIVES[p].test(l.text)) bad.push(`${at}: ${l.who} tells the life of ${p} in ${id}`);
@@ -476,7 +476,7 @@ suite('computer', async () => {
   const near = await c.evaluate(() => { const G = window.__game; G.tick(1.5); return { page: G.computer, lean: G.office.lean }; });
   ok(!far.page && label.includes(PL.office.touch.screen) && near.page === 'list' && near.lean, `computer: the monitor blinks, ✋ brings the screen close (${label}, ${JSON.stringify(near)})`);
   const list = await c.innerText('#computer');
-  ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.duty), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
+  ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.pick), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
   await shot(c, 'phone-office-5-staff');
   // every file: what is in it, buttons big enough, on every size of phone
   const sizes = [];
@@ -3110,10 +3110,10 @@ suite('saves', async () => {
         G.save(2);
         const raw = localStorage.getItem('noc-otwarcia.tape.2');
         const fl = G.flags;
-        return { oldFlags: fl.leftBallroom === true && !('bombelAwake' in fl) && !('counted' in fl), hall: p.x === G.level.hall.x && p.z === G.level.hall.z && p.f === 1, zone: G.zone(), version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns|"cam"|"shots"/.test(raw) };
+        return { oldFlags: !('bombelAwake' in fl) && !('counted' in fl), hall: p.x === G.level.hall.x && p.z === G.level.hall.z && p.f === 1, zone: G.zone(), version: JSON.parse(raw).version, clean: !/battery|spares|pickups|clowns|"cam"|"shots"/.test(raw) };
       });
       ok(list.two.includes('22:10') && v.hall && v.zone === 'Hol', `a version 1 cassette loads after migration: the player stands in the hall of the new hotel (${list.two})`);
-      ok(v.oldFlags, 'v0.4 flags are carried over (Bombel woke up → the footsteps line was already heard)');
+      ok(v.oldFlags, 'flags of v0.4 that nobody reads any more are gone');
       ok(v.version === 9 && v.clean, 'after the next save it is version 9 without battery, camera and clown fields');
       ok(list.oneOff, 'a cassette with broken data shows as empty');
       ok(!p4.errors.length, `old and broken cassettes: no console errors${p4.errors.length ? ' ' + p4.errors : ''}`);
