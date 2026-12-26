@@ -78,7 +78,7 @@ const hud = createHud({
   onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), onReply: (set) => Object.assign(scenes.flags, set) });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
 const inHotel = () => !!crew && !office.on && !street.on;
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
 const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };

@@ -18,6 +18,7 @@ import { STROKES } from '../src/handwriting.js';
 import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
 import { LIMIT, apply, locate, read, render } from './dialogi.js';
 import { testModel } from './test-model.js';
+import { everyAnswer } from './answers.js';
 
 const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
@@ -53,7 +54,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
       if (st.choose) {
         if (!st.choose[0].who && (st.choose.length < 2 || st.choose.length > 3)) bad.push(`${sc.id}: choice needs 2–3 options`);
-        for (const o of st.choose) { o.who ? PL.crew[o.who] || bad.push(`${sc.id}: nobody called ${o.who}`) : txt(sc.id, o.text); if (o.next && !ids.includes(o.next)) bad.push(`${sc.id}: no scene ${o.next}`); }
+        for (const o of st.choose) { for (const k in o) ['text', 'who', 'set', 'then', 'next', 'silent'].includes(k) || bad.push(`${sc.id}: unknown answer ${k}`); o.who ? txt(sc.id, 'call_' + o.who) : txt(sc.id, o.text); if (o.next && !ids.includes(o.next)) bad.push(`${sc.id}: no scene ${o.next}`); }
       }
     }
   }
@@ -82,6 +83,15 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
   if (!read(lines.filter((l, i) => i !== n).join('\n'), at).errors[0]?.includes('[office_boss.bars]')) bad.push('a missing line goes unnoticed');
   for (const id of own) if (at[id].text.length > LIMIT[kinds[id]]) bad.push(`${id} is longer than allowed`);
   console.log(`${bad.length ? 'FAIL' : 'ok  '} dialogues: DIALOGI.md is the game, out and in changes nothing, ${Object.keys(broken).length + 1} kinds of mistakes are refused (${own.length} texts)${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.20.1: every answer in the game (no browser): you pick it, Nowak says it, then somebody reacts ----------
+{
+  const { bad, count, silent, talks, spoken } = everyAnswer();
+  if (talks.length < 60) bad.push(`only ${talks.length} different answers`);
+  { const list = readFileSync('docs/GLOSY.md', 'utf8'); for (const id of spoken.keys()) if (!list.includes(`| \`${id}\` | Nowak |`)) bad.push(`GLOSY.md has no ${id}`); }
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} answers: ${talks.length} different ones, ${count} with every crew, beside you and over the radio: first Nowak says it, then they react (${silent} are done, not said); a second tap, a cassette from the middle and walking away change nothing${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -643,9 +653,9 @@ suite('computer', async () => {
   });
   ok(calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
   await shot(c, 'phone-office-7-after-calls');
-  // a cassette saved in the middle of the call with Tomek, after the answer: he is asked again, and the last answer counts
+  // a cassette saved in the middle of the call with Tomek, after the answer: that was the answer, whatever you would say now
   const re = await c.evaluate(() => { const G = window.__game; G.toOffice('office_call_tomek', 1); window.__office({ max: 60, answers: { office_call_tomek: 1 }, till: () => G.sceneFlags.with_tomek }); G.save(2); G.load(2); G.tick(0.1); const back = G.scene; window.__office({ max: 60, answers: { office_call_tomek: 0 }, till: () => G.computer === 'list' }); const f = G.sceneFlags; return [back, !!f.with_tomek, !!f.no_tomek, f.tomek].join(); });
-  ok(re === 'office_call_tomek,false,true,let_go', `computer: loaded in the middle of a call, the new answer counts (${re})`);
+  ok(re === 'office_call_tomek,true,false,forced', `computer: loaded in the middle of a call, the answer already given counts (${re})`);
   // the whole crew: three names, then the end of the office
   const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
   ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
@@ -661,14 +671,16 @@ const S = PL.scenes, SAY = {
   self: S.street_self.q, forced: S.street_self.forced.tomek, corner: { q: S.street_corner.q, ...S.street_corner.a }, hotel: [S.street_hotel.here, S.street_hotel.sure],
   back: { q: S.street_back.q, a: [S.street_back.fired_a, S.street_back.hour_a, S.street_back.home_a] },
 };
-const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`);
+const MINE = { light: ['give', 'quit'].map((k) => `nowak: ${S.street_lighter[k]}`), back: ['fired', 'hour', 'home'].map((k) => `nowak: ${S.street_back[k]}`), way: ['over', 'cut', 'back'].map((k) => `nowak: ${S.fence_gate[k]}`) }; // what you pick you say
+const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`)
+  .flatMap((l) => (l.endsWith(SAY.light.a[li]) ? [MINE.light[li], l] : l.endsWith(SAY.back.a[ba]) ? [MINE.back[ba], l] : [l]));
 const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); // these may be dropped by somebody who runs
 [
   { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: [`magda: ${S.fence_a.cut}`], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
   { team: CREWS[1], run: false, li: 1, ba: 1, way: 1, want: talks(['magda', 'ewa'], 'zbyszek', 1, ['ewa', 'magda'], 'ewa', ['magda', 'zbyszek'], 'zbyszek', 'magda', 1), fence: [], flags: { lighter: 'lied', turn_back: 'promise', entry: 'B' } },
   { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: [`ewa: ${S.fence_a.cut}`, `zbyszek: ${S.fence_a.lift}`], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
   { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: [`magda: ${S.fence_c.ask}`, `zbyszek: ${S.fence_c.locked}`], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
-].forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
+].map((x) => ({ ...x, fence: [MINE.way[x.way], ...x.fence] })).forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
   const p = await open('phone-street-' + team.join('-'), 844, 390, true);
   await startGame(p, true, false, true);
   const r = await p.evaluate(({ team, run, li, ba, way, forced }) => {
@@ -1330,7 +1342,7 @@ suite('radio review', async () => {
   ok(r.openInScene === 2 && r.unlocked && r.reply, `radio: answering while a scene waits with a radio line does not lock the game (scene ends ${r.unlocked}, reply ${r.reply})`);
   ok(!r.kept.belt && r.kept.labels === 2 && r.answered === false && r.closed === 1, `radio: a question without an answer stays open until answered (${JSON.stringify(r.kept)}, then ${r.closed} button)`);
   ok(r.afterLoad.state === 'signal' && r.afterLoad.queue.join() === 'bell_bell', `radio: the open question signals again after loading (${JSON.stringify(r.afterLoad)})`);
-  ok(r.noRepeat.state === 'quiet' && !r.noRepeat.queue.length, `radio: a save during the reply does not repeat the message (${JSON.stringify(r.noRepeat)})`);
+  ok(r.noRepeat.state === 'held' && r.noRepeat.queue.join() === 'bell_me,bell_calm', `radio: a save during the reply does not repeat the message, only what you were saying and the reply (${JSON.stringify(r.noRepeat)})`);
   ok(r.once.ask === null && r.once.open === 0, `radio: a question answered during its repeat does not open again (${JSON.stringify(r.once)})`);
   ok(r.important.join() === 'midnight_l0,midnight_l1,wrapUp_l0', `radio: an important message goes before one nobody picked up (${r.important})`);
   ok(r.buttons.ask === 'after' && r.buttons.labels === 2, `radio: a scene that ends leaves the radio's answer buttons (${JSON.stringify(r.buttons)})`);
@@ -1376,7 +1388,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
       const door = i % 2, paint = i === 1 ? 0 : i === 0 ? 1 : 0;
       let radio = 0, low = 0, leaf = 0; const mute = [];
       G.toHall('entrance', team);
-      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c && c.voice !== 'hall' && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
+      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c && c.voice !== (c.who === 'nowak' ? 'face' : 'hall') && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
       const f = { ...G.sceneFlags }, cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), sign = G.hall.sign;
       for (let k = 0; k < 900; k++) { G.tick(0.1); if (G.crew.some((q) => q.role === 'piwnica' && q.f === 0)) low = 1; } // everybody walks to their place
       out.push({ who, door, paint, ...r, radio, mute, leaf, flags: { door_try: f.door_try, fake_signs: f.fake_signs, cellar: f.cellar, sign: !!f.sign_hall }, cast, sign, front: G.doors.front.open, task: G.task?.id, places: G.crew.map((q) => ({ role: q.role, f: q.f, x: Math.round(q.x), z: Math.round(q.z), visible: q.visible })), done: G.scenesDone });
@@ -1388,7 +1400,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
     const speakers = [...new Set(r.said.map((s) => s.split(':')[0]))], home = r.said.find((s) => s.includes(PL.scenes.split[r.who]));
     ok(!r.scene && r.flags.door_try === !r.door && r.flags.fake_signs === !r.paint && r.flags.sign === !r.paint && (r.sign === 1) === !r.paint && r.flags.cellar === r.who && r.cast.piwnica === r.who && !r.front && r.task === 'look:base',
       `hall ${team}: ${r.who} goes to the cellar, the door ${r.door ? 'left' : 'tried'}, ${r.paint ? 'no sign' : 'the sign painted'} (${r.t} s; ${JSON.stringify([r.flags, r.cast, r.task])})`);
-    ok(speakers.length >= 3 && speakers.every((n) => kto.includes(n) || n === PL.names.ty) && !r.radio && home, `hall ${team}: only they speak, face to face, and ${r.who} answers for themselves (${speakers}; "${home}")${r.radio ? ' radio!' : ''}`);
+    ok(speakers.length >= 3 && speakers.every((n) => kto.includes(n) || n === PL.names.nowak) && !r.radio && home, `hall ${team}: only they speak, face to face, and ${r.who} answers for themselves (${speakers}; "${home}")${r.radio ? ' radio!' : ''}`);
     ok(!r.mute.length && (r.door ? r.leaf === 0 : r.leaf > 0.005), `hall ${team}: every line is heard from whoever says it; the door gives a little under the shoulder and holds (${r.leaf.toFixed(3)} rad) ${r.mute}`);
     const at = Object.fromEntries(r.places.map((q) => [q.role, q]));
     ok(at.piwnica.f === 1 && at.pietro.f === 2 && Math.hypot(at.baza.x - 38.5, at.baza.z - 32.5) < 2 && at.baza.f === 2 && r.places.every((q) => q.visible), `hall ${team}: everybody has really gone to their camera (${JSON.stringify(r.places)})`);
@@ -2282,7 +2294,7 @@ suite('cellar moments', async () => {
     // the tune: from the stairs, close to the gates, going away, standing still
     const cut = (x, z, f = 1, wait = 0) => { at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(x, z, 0, 0, f); return until(() => G.sceneFlags.song_cut, 90); };
     out.song = { near: cut(31.5, 21.9), edge: cut(31.5, 25.5), gone: cut(45, 37), still: cut(31.5, 30.5) };
-    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
+    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); until(() => !G.scene, 10); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
     out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.radio.current?.id.startsWith('tape_look_off'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
     return out;
   });
@@ -2501,7 +2513,7 @@ suite('desktop', async () => {
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
-    const k = await desk.evaluate(() => ({ scene: window.__game.scene, tried: window.__game.sceneFlags.door_try, done: window.__game.scenesDone }));
+    const k = await desk.evaluate(() => { const G = window.__game, tried = G.sceneFlags.door_try; G.tick(4); return { tried, done: G.scenesDone }; }); // Nowak says it first
     await desk.evaluate(() => { const G = window.__game; G.toHall('cameras'); G.tick(1); G.drain(); G.teleport(36.8, 35.5, -Math.PI / 2); G.tick(0.1); }); // drain: ✋ waits while the crew talks on the radio
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-07-hand.png', animations: 'disabled' });
@@ -2549,6 +2561,49 @@ suite('dialogues', async () => {
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
   }
+  await noErrors(p);
+});
+
+// ---------- v0.20.1: the answer you pick is said out loud (the order in every scene: "answers" above; here with fingers, legs, radio and cassettes) ----------
+suite('answers', async () => {
+  const p = await open('phone-answers', 844, 390, true);
+  await startGame(p, true);
+  await p.evaluate(() => {
+    const G = window.__game, A = G.sounds(), was = A.radioVoice; G.debugPanel(false); window.__voices = []; A.radioVoice = (s, v, pitch) => { window.__voices.push(v + (pitch || '')); return was(s, v, pitch); };
+    // the lines from now on, with the seconds: [[id, from, to, over the radio, subtitle]…]
+    window.__lines = () => { const out = [], tick = G.tick; let t = 0, now = null; G.tick = (dt, inp) => { for (let left = dt; left > 1e-6; left -= 0.05) { tick(Math.min(left, 0.05), inp); t += 0.05; const c = G.radio.current; if (c?.id !== now?.[0]) { if (now) now[2] = t; now = c ? [c.id, t, null, c.voice === 'walkie', G.subtitle] : null; if (now) out.push(now); } } }; out.time = () => t; out.stop = () => { G.tick = tick; }; return out; };
+    G.pause(true); G.teleport(31.5, 35, 0); G.startScene('enter_hall'); for (let i = 0; i < 300 && !G.choice; i++) G.tick(0.1);
+  });
+  // two quick taps on the real button, and at once you run
+  const b = await p.evaluate(() => { const r = document.querySelector('#choices button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await p.touchscreen.tap(b.x, b.y); await p.touchscreen.tap(b.x, b.y);
+  const r = await p.evaluate(() => {
+    const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s)), F = () => G.sceneFlags, ids = (l) => l.map((x) => x[0]);
+    let L = window.__lines(); out.scene = [G.scene, G.choice, F().door_try, document.getElementById('choices').hidden]; const at = G.pos(); G.tick(4, { moveY: 1, run: true });
+    out.tap = L.slice(); out.ran = Math.hypot(G.pos().x - at.x, G.pos().z - at.z) > 1; out.next = [G.scene, G.scenesDone.includes('enter_hall')]; out.murmur = window.__voices.slice(); L.stop();
+    // saved while Nowak speaks: what you chose is on the cassette, and after loading it is said once
+    const ask = (id) => { for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); return G.scene === id; };
+    G.toHall('bag'); G.tick(0.1); if (G.scene !== 'tape') G.startScene('tape'); out.tape = ask('tape'); G.choose(1); for (let i = 0; i < 40 && G.radio.current?.id !== 'tape_leave'; i++) G.tick(0.05); G.tick(0.3); G.save(3); const flag = F().fake_signs; G.load(3); L = window.__lines(); let asked = 0;
+    for (let i = 0; i < 400 && G.scene !== 'spray_no' && !G.scenesDone.includes('spray_no'); i++) { if (G.choice) asked++; G.tick(0.1); } out.loaded = [flag, F().fake_signs, asked, ids(L).filter((x) => x === 'tape_leave').length, G.scenesDone.includes('tape')]; L.stop();
+    // over the radio: your answer, their answer; somebody else is still waiting on the belt while you choose
+    G.toHall('cameras'); for (let i = 0; i < 100 && (G.scene || G.radio.busy); i++) G.tick(0.1); G.setFlag('bell_lie', undefined);
+    const listen = () => { G.say('bell', true); for (let i = 0; i < 300 && G.radio.ask !== 'after'; i++) { if (G.radio.state === 'signal') G.pickUp(); G.tick(0.1); } G.action('choose1'); };
+    listen(); L = window.__lines(); G.action('choose0'); G.tick(12); out.radio = L.slice(); out.lie = F().bell_lie; L.stop();
+    listen(); G.action('choose1'); for (let i = 0; i < 40 && G.radio.current?.id !== 'bell_not_me'; i++) G.tick(0.05); const s = line(G.snapshot()); G.restoreSnapshot(s); L = window.__lines(); G.tick(14); out.radioLoaded = ids(L); L.stop();
+    G.toHall('rail'); for (let i = 0; i < 900 && !(G.choice && G.scene === 'fall_voice'); i++) { if (!F().fell) G.teleport(15.9, 33.2, F().fall_due ? 2.4 : -0.75, 0, 4); G.tick(0.1); } // up in the attic: they have fallen
+    // the wounded one: you answer and run at once; the answer is heard to its end, then the sentence that breaks off
+    L = window.__lines(); out.idle = G.say('idle1', true) || G.say('idle2', true) || G.say('idle3', true); G.choose(0); window.__walk({ x: 15.5, z: 31, f: 2 }, { run: true, max: 9 }); G.tick(6); out.fall = L.slice(); L.stop();
+    // the telephone: after your answer nothing is heard until the two notes
+    G.toHall('alone'); G.teleport(37, 34.2, -Math.PI / 2, -0.2, 1); G.tick(0.5); G.action('hand'); for (let i = 0; i < 200 && !G.choice; i++) G.tick(0.1); L = window.__lines(); G.choose(0); G.tick(9); out.phone = L.slice(); L.stop();
+    return out;
+  });
+  const gap = (l) => l[1][1] - l[0][2];
+  ok(r.scene[0] === 'enter_hall' && !r.scene[1] && r.scene[2] === true && r.scene[3] && r.tap[0]?.[0] === 'enter_hall_check' && r.tap.filter((l) => l[0] === 'enter_hall_check').length === 1 && /^Nowak: Sprawdźmy je/.test(r.tap[0][4]) && r.tap[0][1] < 0.5 && r.ran && r.next[1] && r.murmur.includes('face112'), `answers: two taps and running, Nowak says it once, with his own voice (${JSON.stringify([r.scene, r.tap, r.ran, r.next, r.murmur.slice(-3)])})`);
+  ok(r.tape && r.loaded.join() === 'false,false,0,1,true', `answers: saved while he speaks: the choice stays, nobody asks again, it is said once (${r.loaded})`);
+  ok(r.lie === true && r.radio[0]?.[0] === 'bell_me' && r.radio[1]?.[0].startsWith('bell_calm') && r.radio.slice(0, 2).every((l) => l[3] && l[4].startsWith('📻')) && gap(r.radio) >= 0.4 && gap(r.radio) <= 0.8 && r.radioLoaded[0] === 'bell_not_me' && r.radioLoaded[1]?.startsWith('bell_rat') && r.radioLoaded.length === 2, `answers: over the walkie-talkie too, also from a cassette saved in the middle (${JSON.stringify([r.radio, r.radioLoaded])})`);
+  ok(r.fall[0]?.[0] === 'fall_voice_go' && r.fall[0][3] && r.fall[0][2] - r.fall[0][1] >= T.scenes.answer.least + 0.5 && r.fall[1]?.[0].startsWith('dragged_talk') && gap(r.fall) <= 0.9, `answers: running to the wounded one you finish your sentence, and theirs still breaks off (${JSON.stringify(r.fall)})`);
+  ok(r.phone.length === 1 && r.phone[0][0] === 'phone_soon' && !r.phone[0][3], `answers: into the receiver, and then silence (${JSON.stringify(r.phone)})`);
+  await p.evaluate(() => { const G = window.__game; G.toHall('bag'); G.startScene('tape'); for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); G.choose(0); G.tick(0.8); }); await frames(p); await p.screenshot({ path: 'screenshots/phone-answers-said.png' });
   await noErrors(p);
 });
 
@@ -2841,7 +2896,8 @@ suite('phone', async () => {
       for (let i = 0; i < 100 && !G.choice; i++) G.tick(0.25);
       const choice = G.choice, before = G.snapshot();
       G.choose(0);
-      const yes = { scene: G.scene, tried: G.sceneFlags.door_try };
+      const yes = { tried: G.sceneFlags.door_try };
+      G.tick(4); yes.scene = G.scene; // Nowak says it first
       const yesTask = (G.tick(0.2), G.task?.id);
       // load the cassette from before the choice: same flags, the scene starts again from its beginning
       window.__oldJob = false;
@@ -2900,7 +2956,7 @@ suite('phone', async () => {
     });
     await phone.tap('#choices button[data-i="0"]');
     await phone.waitForTimeout(300);
-    const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(); G.pause(true); __ev('pointerup', 150, 250); return { yaw: p.yaw, pitch: p.pitch, moved: 0, x: p.x, z: p.z, scene: G.scene, tried: G.sceneFlags.door_try, hidden: document.getElementById('choices').hidden }; });
+    const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(), tried = G.sceneFlags.door_try, hidden = document.getElementById('choices').hidden; G.pause(true); __ev('pointerup', 150, 250); G.tick(4); return { yaw: p.yaw, pitch: p.pitch, x: p.x, z: p.z, scene: G.scene, tried, hidden }; });
     await frames(phone);
     await phone.screenshot({ path: 'screenshots/phone-33-choice-yes.png', animations: 'disabled' });
     ok(a.yaw === t.yaw && a.pitch === t.pitch, `tapping a choice while holding the joystick does not turn the view (yaw ${t.yaw.toFixed(3)} → ${a.yaw.toFixed(3)})`);
@@ -2918,7 +2974,7 @@ suite('phone', async () => {
       await touch('touchMove', [{ ...joy, y: 250 }]);
       await touch('touchStart', [{ ...joy, y: 250 }, tap]);
       await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held
-      const two = await phone.evaluate(() => ({ scene: window.__game.scene, tried: window.__game.sceneFlags.door_try, done: window.__game.scenesDone.includes('door_leave'), yaw: window.__game.pos().yaw }));
+      const two = await phone.evaluate(() => { const G = window.__game, tried = G.sceneFlags.door_try, yaw = G.pos().yaw; G.tick(4); return { tried, done: G.scenesDone.includes('door_leave'), yaw }; });
       await touch('touchEnd', [{ ...joy, y: 250 }]);
       await phone.evaluate(() => window.__game.tick(1));
       await frames(phone);
@@ -3109,13 +3165,14 @@ suite('radio, tasks, crew', async () => {
       const after = labels();
       G.action('choose1'); G.tick(0.1); // Odpowiedz
       const answers = labels();
-      G.action('choose0'); G.tick(0.2); // "To ja."
-      return { up, sub, after, answers, flag: G.sceneFlags.bell_lie, reply: G.radio.current?.id };
+      G.action('choose0'); G.tick(0.5); const mine = G.radio.current?.id, flag = G.sceneFlags.bell_lie; // "To ja."
+      for (let i = 0; i < 80 && G.radio.current?.id !== 'bell_calm'; i++) G.tick(0.1);
+      return { up, sub, after, answers, flag, mine, reply: G.radio.current?.id };
     });
     await phone.screenshot({ path: 'screenshots/phone-31-radio-in-hand.png', animations: 'disabled' });
     ok(r && h.up.held && h.up.drawn && h.up.labels.length === 2 && /Posłuchaj/.test(h.up.labels[0]) && /Odpowiedz/.test(h.up.labels[1]), `radio: reaching shows it in hand with "Posłuchaj" / "Odpowiedz" (${h.up.labels.join(' | ')})`);
     ok(/^📻 Magda: /.test(h.sub), `radio: "Posłuchaj" plays the message with the speaker's name (${h.sub.slice(0, 24)}…)`);
-    ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
+    ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.mine === 'bell_me' && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
     // an important message speaks by itself
     const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.beat('wrapUp', [['baza', 'd']], true); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
     ok(im.held && im.talking === 'wrapUp_l0' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);

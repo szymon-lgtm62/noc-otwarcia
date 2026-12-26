@@ -6,9 +6,11 @@
 4. Kwestia musi zostać w jednej linii i mieć najwyżej 120 znaków (wybór gracza 40, napis na przycisku ✋ 24).
 5. Na koniec zapisz plik i wpisz w terminalu `npm run dialogi:wczytaj`: jeśli coś jest nie tak, zobaczysz numer linii, a gra zostanie bez zmian.
 
-**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: `{pietro}` = Tomek, `{pietro kogo}` = Tomka, `{pietro kim}` = z Tomkiem, `{pietro o}` = wołanie „Tomek!”, `{pietro go|ją}` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo `{baza}` i `{piwnica}`.
+**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: `{pietro}` = Tomek, `{pietro kogo}` = Tomka, `{pietro kim}` = z Tomkiem, `{pietro o}` = wołanie „Tomek!”, `{pietro go|ją}` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo `{baza}` i `{piwnica}`. `{seer}` to osoba, która widziała dziecko na korytarzu (tylko w tamtej scenie i później).
 
 **Kto mówi:** „OSOBA W BAZIE”, „OSOBA OD PIWNICY” i „OSOBA OD PIĘTRA” to ta osoba z ekipy, która dostała to zadanie. „MAGDA albo TOMEK” znaczy: mówi pierwsza z nich, która jest w ekipie i nie odezwała się przed chwilą. Taką kwestię może więc powiedzieć i kobieta, i mężczyzna: unikaj w niej słów typu „byłam” i „widziałem”.
+
+**Wybory gracza:** wybrane zdanie Nowak mówi na głos, zanim ktoś mu odpowie. Wybór z dopiskiem „czynność, bez słów” to coś, co robi, a nie mówi.
 
 
 ## 1. Biuro (`office_boss`)
@@ -20,7 +22,8 @@ Co się dzieje: Szef wchodzi bez pukania. Jego twarzy nigdy nie widać.
 - GRACZ WYBIERA:
   - wybór 1: Dam ci coś na poniedziałek. [office_boss.loyal]
   - wybór 2: Ludzie robią, co mogą. [office_boss.cold]
-  - wybór 3: (zaciągnij się i milcz) [office_boss.silent]
+  - wybór 3 (czynność, bez słów): (zaciągnij się i milcz) [office_boss.silent]
+- SZEF: Chcę to dzisiaj. [office_boss.want]
 - TY (NOWAK): Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu. [office_boss.tonight]
 - SZEF: Każdy ma jakąś małą. [office_boss.small]
 
@@ -115,8 +118,8 @@ Co się dzieje: Rozmowa z Pawłem. Jest chory i nie pojedzie.
 Co się dzieje: Z monitora spadła żółta kartka. Można ją podnieść albo zostawić.
 
 - GRACZ WYBIERA:
-  - wybór 1: Podnieś kartkę [office_note.take]
-  - wybór 2: Zostaw ją [office_note.leave]
+  - wybór 1 (czynność, bez słów): Podnieś kartkę [office_note.take]
+  - wybór 2 (czynność, bez słów): Zostaw ją [office_note.leave]
 
 ## 12. Ulica (`street_snow`)
 
@@ -185,7 +188,7 @@ Co się dzieje: Ktoś z ekipy chce zawracać.
   - wybór 2: Godzina i nas nie ma. [street_back.hour]
     - TA SAMA OSOBA: Trzymam cię za słowo. [street_back.hour_a]
   - wybór 3: Też bym wolał do domu. [street_back.home]
-    - TA SAMA OSOBA: No to chodź, zanim zamarzniemy. [street_back.home_a]
+    - TA SAMA OSOBA: No to wchodźmy, zanim zamarzniemy. [street_back.home_a]
 
 ## 19. Brama (`fence_gate`)
 
@@ -276,11 +279,15 @@ Co się dzieje: Z torby wychodzi magnetofon ze śmiechem dzieci, a potem spray.
 
 Co się dzieje: Gracz wybiera, kto pójdzie sam do piwnicy.
 
-- GRACZ WYBIERA OSOBĘ, a ona odpowiada:
-  - EWA: Jasne. Samotna matka do piwnicy. [split.ewa]
-  - MAGDA: Zawsze chciałam zobaczyć hotel od zaplecza. [split.magda]
-  - TOMEK: …Dobra. Tylko mówcie do mnie przez radio. [split.tomek]
-  - ZBYSZEK: Trzydzieści jeden lat i znowu piwnica. [split.zbyszek]
+- GRACZ WYBIERA OSOBĘ, Nowak mówi jej imię, a ona odpowiada:
+  - TY (NOWAK): Ewa. [split.call_ewa]
+    - EWA: Jasne. Samotna matka do piwnicy. [split.ewa]
+  - TY (NOWAK): Magda. [split.call_magda]
+    - MAGDA: Zawsze chciałam zobaczyć hotel od zaplecza. [split.magda]
+  - TY (NOWAK): Tomek. [split.call_tomek]
+    - TOMEK: …Dobra. Tylko mówcie do mnie przez radio. [split.tomek]
+  - TY (NOWAK): Zbyszek. [split.call_zbyszek]
+    - ZBYSZEK: Trzydzieści jeden lat i znowu piwnica. [split.zbyszek]
 
 ## 29. Recepcja (`tape_look`)
 
@@ -350,7 +357,7 @@ Co się dzieje: Na obrazie z piętra otworzyły się drzwi pokoju.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Znowu przeciąg? [first_unease.again]
 - OSOBA W BAZIE (z bliska albo przez radio): …Pewnie tak. [first_unease.draught]
 - GRACZ WYBIERA:
-  - wybór 1: To przeciąg, wracaj. [first_unease.back]
+  - wybór 1: To przeciąg, wracaj do roboty. [first_unease.back]
     - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
       - TOMEK: Dobra. Idę na galerię, do mikrofonów. [first_unease.coming.tomek]
       - MAGDA: Już mnie tu nie ma. Idę na galerię, do mikrofonów. [first_unease.coming.magda]
@@ -410,9 +417,9 @@ Co się dzieje: Osoba z bazy widziała gracza na kamerze i pyta przez radio.
 
 Co się dzieje: Zza zaklejonych wrót słychać dziecięcą melodię i cichnie.
 
-- TY (NOWAK): Wyłącz to. [hall_song.stop]
+- TY (NOWAK) (z bliska albo przez radio): Wyłącz to. [hall_song.stop]
 - ZBYSZEK albo MAGDA (z bliska albo przez radio): Co mam wyłączyć? [hall_song.what]
-- TY (NOWAK): Magnetofon. [hall_song.recorder]
+- TY (NOWAK) (z bliska albo przez radio): Magnetofon. [hall_song.recorder]
 - ZBYSZEK albo MAGDA (z bliska albo przez radio): To nie ja. Leży na ladzie. [hall_song.counter]
 - TY (NOWAK): Co, kurwa… [hall_song.damn]
 - EWA albo TOMEK (z bliska albo przez radio), każdy po swojemu:
@@ -566,9 +573,9 @@ Co się dzieje: W środku stoi dwadzieścia lalek w dziecięcych strojach.
 Co się dzieje: Wyjście ewakuacyjne za kurtyną nie chce się otworzyć.
 
 - GRACZ WYBIERA:
-  - wybór 1: Pchnij barkiem [fire_exit.shoulder]
-  - wybór 2: Kopnij [fire_exit.kick]
-  - wybór 3: Zawołaj kogoś do pomocy [fire_exit.call]
+  - wybór 1 (czynność, bez słów): Pchnij barkiem [fire_exit.shoulder]
+  - wybór 2 (czynność, bez słów): Kopnij [fire_exit.kick]
+  - wybór 3 (czynność, bez słów): Zawołaj kogoś do pomocy [fire_exit.call]
     - TY (NOWAK): Pomóż mi. [fire_exit.help]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Zaspawane. Ktoś je zaspawał. [fire_exit.welded]
 
@@ -654,11 +661,11 @@ Co się dzieje: Ktoś z ekipy widzi dziecko na końcu korytarza. Gracz widzi tyl
   - EWA: Nikogo tam nie ma. Oddychaj. [child_seen.calm_tomek.ewa]
   - ZBYSZEK: Cień od latarki. Widziałem takich setki. [child_seen.calm_tomek.zbyszek]
 - GRACZ WYBIERA:
-  - wybór 1: Wierzę ci. [child_seen.believe]
+  - wybór 1: {seer}, wierzę ci. [child_seen.believe]
     - MAGDA albo TOMEK (z bliska albo przez radio), każdy po swojemu:
       - MAGDA: …Dzięki. Serio. [child_seen.thanks.magda]
       - TOMEK: …Dziękuję. [child_seen.thanks.tomek]
-  - wybór 2: Uspokój się. [child_seen.calm]
+  - wybór 2: {seer}, uspokój się. [child_seen.calm]
     - MAGDA albo TOMEK (z bliska albo przez radio), każdy po swojemu:
       - MAGDA: Jasne. Rok trzeźwa i dalej nikt mi nie wierzy. [child_seen.fine.magda]
       - TOMEK: Jestem spokojny. Wiem, co widziałem. [child_seen.fine.tomek]
@@ -696,9 +703,9 @@ Co się dzieje: Z pokoju 102 słychać płacz.
 Co się dzieje: W kącie siedzi lalka i płacze. Pomóc czy zostawić?
 
 - GRACZ WYBIERA:
-  - wybór 1: Pomóż jej [cry_near.help]
+  - wybór 1 (czynność, bez słów): Pomóż jej [cry_near.help]
     - (dalej: scena `cry_help`)
-  - wybór 2: Zostaw ją [cry_near.leave]
+  - wybór 2 (czynność, bez słów): Zostaw ją [cry_near.leave]
     - (dalej: scena `cry_leave`)
 
 ## 67. Pokój 102 (`cry_help`)
@@ -755,7 +762,7 @@ Co się dzieje: Znak wypalony na ścianie i pusta szafka na klucze.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Szafka na klucze. Pusta. [occult_signs.empty]
 - GRACZ WYBIERA:
   - wybór 1: Wychodzimy stąd. [occult_signs.go]
-  - wybór 2: Nagrajmy to. [occult_signs.film]
+  - wybór 2: Nagrajmy te znaki. [occult_signs.film]
     - OSOBA OD PIWNICY (z bliska albo przez radio): Do rana ma być bomba, tak? [occult_signs.bomb]
 
 ## 73. Piętro 2 (`lift_plan`)
@@ -776,7 +783,7 @@ Co się dzieje: Winda jedzie, choć nie ma prądu. Jedna osoba chce do niej wsi�
       - TOMEK: Będę pierwszy. [lift_plan.first.tomek]
       - ZBYSZEK: Będę pierwszy. [lift_plan.first.zbyszek]
   - wybór 2: Chodź z nami schodami. [lift_plan.come]
-    - OSOBA OD PIWNICY (z bliska albo przez radio): Dwa piętra. Co się może stać. [lift_plan.two]
+    - OSOBA OD PIWNICY (z bliska albo przez radio): Dwa piętra windą. Co się może stać. [lift_plan.two]
 
 ## 74. Piętro 2 (`lift_ride`)
 
@@ -854,7 +861,7 @@ Co się dzieje: Głos z dołu klatki: żyje, ma złamaną nogę.
 - MAGDA (gdy gracz spytał przez telefon „Dasz radę?”, z bliska albo przez radio): A pytałeś, czy dam radę. [fall_voice.doubted.magda]
 - OSOBA W BAZIE (z bliska albo przez radio): {pietro Potknął|Potknęła} się. Prawda? Powiedz, że się {pietro potknął|potknęła}. [fall_voice.slipped]
 - OSOBA W BAZIE (z bliska albo przez radio): Stałeś dwa metry dalej. [fall_voice.near]
-- TY (NOWAK): Byłem odwrócony. [fall_voice.turned]
+- TY (NOWAK) (z bliska albo przez radio): Byłem odwrócony. [fall_voice.turned]
 - GRACZ WYBIERA:
   - wybór 1: Idę po {pietro niego|nią}. [fall_voice.go]
   - wybór 2: Zostań przy kamerach, ja zejdę. [fall_voice.stay]
@@ -879,7 +886,7 @@ Co się dzieje: Coś ją odciąga. Baza woła jej imię.
 Co się dzieje: Została latarka i but.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Co tam jest? Mów do mnie. [landing.what]
-- TY (NOWAK): Latarka. I but. [landing.torch]
+- TY (NOWAK) (z bliska albo przez radio): Latarka. I but. [landing.torch]
 
 ## 84. Piwnica (`trail_ends`)
 
@@ -888,7 +895,7 @@ Co się dzieje: Ślad kończy się przy szafie.
 - TY (NOWAK): Przecież tu nie ma przejścia. [trail_ends.no_way]
 - OSOBA W BAZIE (z bliska albo przez radio): Wracaj. Proszę cię. [trail_ends.back]
 - GRACZ WYBIERA:
-  - wybór 1: Zajrzyj do szafy [trail_ends.look]
+  - wybór 1 (czynność, bez słów): Zajrzyj do szafy [trail_ends.look]
   - wybór 2: Sprawdźmy kamery. [trail_ends.cams]
 
 ## 85. Baza, monitor (`tapes`)

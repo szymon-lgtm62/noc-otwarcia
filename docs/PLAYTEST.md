@@ -33,3 +33,10 @@ Uwaga, iPhone: gra z ikony na ekranie głównym i gra w Safari mają **osobne** 
 Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i rozmiar ekranu, nic więcej o telefonie.
 
 ---
+
+## v0.20, 26.12.2026, uwaga Szymona z gry
+„jeśli wybieramy jakąś opcję do rozmowy, ma być to mówione, a nie od razu coś kolejnego”
+
+Zrobione w v0.20.1.
+
+---

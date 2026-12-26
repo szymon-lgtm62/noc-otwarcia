@@ -248,6 +248,8 @@ export function createAudio(camera, scene) {
   radioBus.connect(out);
   const voiceBus = makeBus(0.9); // people in the room
   voiceBus.connect(out);
+  const mine = makeBus(T.audio.mine / T.audio.street.voice); // your own voice, while there is no recording
+  mine.connect(out);
   let radioNodes = [];
   function radioCrackle(seconds = 0.3) {
     const t = now(), n = noise(false), g = gain(0);
@@ -255,10 +257,10 @@ export function createAudio(camera, scene) {
     chain(n, filter('bandpass', 1800, 0.7), g, radioBus);
     n.start(t, rnd(0, 1.5), seconds + 0.1);
   }
-  // voice: 'walkie' (left out), 'hall' = somebody beside you in the hotel, in the office 'set' = from the radio on the desk, 'phone' = in the receiver; 'wall' and 'face': no murmur, only the subtitle
+  // voice: 'walkie' (left out), 'hall' = somebody beside you in the hotel, in the office 'set' = from the radio on the desk, 'phone' = in the receiver; 'face' = you yourself; 'wall': no murmur, only the subtitle
   function radioVoice(seconds, voice = 'walkie', pitch) {
     radioStop();
-    if (voice !== 'walkie') { radioNodes = voice === 'street' ? streetSound.murmur(seconds, pitch) : voice === 'hall' ? streetSound.murmur(seconds, pitch, hall.input) : office.murmur(seconds, voice, pitch); return; }
+    if (voice !== 'walkie') { radioNodes = voice === 'street' ? streetSound.murmur(seconds, pitch) : voice === 'hall' ? streetSound.murmur(seconds, pitch, hall.input) : voice === 'face' ? streetSound.murmur(seconds, pitch, mine) : office.murmur(seconds, voice, pitch); return; }
     const t = now(), n = noise(), bp = filter('bandpass', 900, 1.5), g = gain(0), hiss = noise(), hg = gain(0.03);
     for (let k = t; k < t + seconds; k += rnd(0.12, 0.26)) { // syllables: bursts with pauses between words
       const v = Math.random() < 0.18 ? 0.0001 : rnd(0.08, 0.2);

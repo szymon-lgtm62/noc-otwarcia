@@ -53,9 +53,11 @@ const HEAD = `# Dialogi gry
 4. Kwestia musi zostać w jednej linii i mieć najwyżej ${LIMIT.say} znaków (wybór gracza ${LIMIT.choice}, napis na przycisku ✋ ${LIMIT.hand}).
 5. Na koniec zapisz plik i wpisz w terminalu \`npm run dialogi:wczytaj\`: jeśli coś jest nie tak, zobaczysz numer linii, a gra zostanie bez zmian.
 
-**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: \`{pietro}\` = Tomek, \`{pietro kogo}\` = Tomka, \`{pietro kim}\` = z Tomkiem, \`{pietro o}\` = wołanie „Tomek!”, \`{pietro go|ją}\` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo \`{baza}\` i \`{piwnica}\`.
+**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: \`{pietro}\` = Tomek, \`{pietro kogo}\` = Tomka, \`{pietro kim}\` = z Tomkiem, \`{pietro o}\` = wołanie „Tomek!”, \`{pietro go|ją}\` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo \`{baza}\` i \`{piwnica}\`. \`{seer}\` to osoba, która widziała dziecko na korytarzu (tylko w tamtej scenie i później).
 
 **Kto mówi:** „OSOBA W BAZIE”, „OSOBA OD PIWNICY” i „OSOBA OD PIĘTRA” to ta osoba z ekipy, która dostała to zadanie. „MAGDA albo TOMEK” znaczy: mówi pierwsza z nich, która jest w ekipie i nie odezwała się przed chwilą. Taką kwestię może więc powiedzieć i kobieta, i mężczyzna: unikaj w niej słów typu „byłam” i „widziałem”.
+
+**Wybory gracza:** wybrane zdanie Nowak mówi na głos, zanim ktoś mu odpowie. Wybór z dopiskiem „czynność, bez słów” to coś, co robi, a nie mówi.
 `;
 export function render(at) {
   const out = [HEAD], done = new Set(), kinds = {};
@@ -81,9 +83,9 @@ export function render(at) {
       if (s.say) said(depth, s.say, [c, s.radio ? 'z bliska albo przez radio' : s.line === 'hangs' ? 'tylko napis' : s.voice === 'phone' ? 'w słuchawce' : s.voice === 'hall' ? 'z dołu, z daleka' : s.voice === 'wall' ? 'zza ściany' : ''].filter(Boolean).join(', '), `${id}.${s.line}`);
       if (s.hand && at[`${id}.${s.label}`]) line(depth, 'PRZYCISK ✋' + (c ? ` (${c})` : ''), `${id}.${s.label}`, 'hand');
       if (s.choose) {
-        const mine = s.choose.filter((o) => o.text); if (!mine.length) { out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA OSOBĘ, a ona odpowiada:`); for (const o of s.choose) steps(id, o.then, depth + 1); continue; }
+        const mine = s.choose.filter((o) => o.text); if (!mine.length) { out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA OSOBĘ, Nowak mówi jej imię, a ona odpowiada:`); for (const o of s.choose) { said(depth + 1, 'nowak', '', `${id}.call_${o.who}`); steps(id, o.then, depth + 2); } continue; }
         out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA:`);
-        s.choose.forEach((o, i) => { line(depth + 1, `wybór ${i + 1}`, `${id}.${o.text}`, 'choice'); steps(id, o.then, depth + 2); if (o.next) out.push(`${'  '.repeat(depth + 2)}- (dalej: ${Object.keys(at).some((k) => k.startsWith(o.next + '.')) ? `scena \`${o.next}\`` : `${OPISY[o.next]?.[1] ?? o.next} Bez słów.`})`); });
+        s.choose.forEach((o, i) => { line(depth + 1, `wybór ${i + 1}${o.silent ? ' (czynność, bez słów)' : ''}`, `${id}.${o.text}`, 'choice'); steps(id, o.then, depth + 2); if (o.next) out.push(`${'  '.repeat(depth + 2)}- (dalej: ${Object.keys(at).some((k) => k.startsWith(o.next + '.')) ? `scena \`${o.next}\`` : `${OPISY[o.next]?.[1] ?? o.next} Bez słów.`})`); });
       }
     }
   };
@@ -108,7 +110,7 @@ export function render(at) {
 }
 
 // ---------- and back: { changes: { id: text }, errors: ['Linia 12: …'], notes } ----------
-const ROLES = ['baza', 'piwnica', 'pietro'], FORMS = ['kto', 'kogo', 'kim', 'o'];
+const ROLES = ['baza', 'piwnica', 'pietro', 'seer'], FORMS = ['kto', 'kogo', 'kim', 'o'];
 export function read(text, at) {
   const errors = [], notes = [], changes = {}, where = {}, { kinds } = render(at), wrong = (n, m) => errors.push(`Linia ${n}: ${m}`);
   // everything but the texts has to be as it was written here: a changed speaker, condition or order would be lost without a word

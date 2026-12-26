@@ -28,6 +28,9 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     if (out.length && m.replies) out[out.length - 1].replies = m.replies.map((o) => ({ ...o, beat: id }));
     return out;
   }
+  // What you answer over the radio, and what they say to it; gap = seconds of silence before the line. ids = only these are still to be said (from a cassette)
+  const reply = (r, beat, ids) => lines(beat, [['nowak', r.text], ...(r.then || [])], { asked: true, again: true, reply: [beat, r.text] })
+    .map((m, i) => ({ ...m, answer: !i, important: !i, gap: [T.scenes.answer.before, T.scenes.answer.after][i] })).filter((m) => !ids || ids.includes(m.id));
   // the next line allowed to play: during a scene only the scene's own and what the player asked for
   const next = () => (sceneOn() ? queue.find((m) => m.scene || m.asked) : queue[0]) || null;
   const asking = () => ask === 'after' || ask === 'replies'; // the player is choosing: nobody talks over it
@@ -39,28 +42,28 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   function start(m) {
     queue.splice(queue.indexOf(m), 1);
     m = { ...m, radio: air(m) };
-    current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
+    current = { ...m, t: 0, length: (m.answer ? T.scenes.answer.least : T.radio.minLength) + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
-    const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch ?? (m.who === 'child' ? 330 : undefined); // where it comes from (audio.js); face to face without a recording: the subtitle only
+    const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch ?? { child: 330, nowak: 112 }[m.who], mute = voice === 'face' && m.who !== 'nowak'; // where it comes from (audio.js); face to face without a recording: the subtitle only, but your own voice murmurs
     near = voice === 'hall' || (near && voice === 'face');
     if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
       audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
         if (current !== cur) return;
-        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length, voice, pitch);
+        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else if (!mute) audio.radioVoice(cur.length, voice, pitch);
       });
-    else audio.radioVoice(current.length, voice, pitch);
+    else if (!mute) audio.radioVoice(current.length, voice, pitch);
   }
   function stop() { audio.radioStop(); current = null; }
   function end() {
     const c = current;
     if (c.radio) audio.radioCrackle(0.2);
     stop();
-    if (c.radio) last = c;
+    if (c.radio && c.who !== 'nowak') last = c;
     keep(c);
     if (c.replies && held) ask = 'after';
     lowerT = c.replies ? T.radio.putAway : T.radio.lowerAfter;
-    c.done?.();
+    c.done?.(c.radio);
   }
   function lower() { held = flowing = false; ask = null; }
   function pickUp() { held = true; near = false; flowing = false; lowerT = T.radio.putAway; }
@@ -135,11 +138,11 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (ask === 'replies') {
         const r = open.pop().replies[i];
         if (current?.beat === r.beat) current.replies = null; // answered while it was being repeated: do not ask again
-        onReply(r.set || {});
-        queue.unshift(...lines(r.beat, r.then || [], { asked: true, again: true }));
+        queue.unshift(...reply(r, r.beat)); // first you say it, then they react
         ask = null;
         flowing = true;
         lowerT = T.radio.lowerAfter;
+        onReply(r.set || {}); // saves the game: with the answer still to be said
       } else if (i === 1) { // answer (before listening: the message is skipped)
         if (ask === 'listen') { const q = answerable(next()); keep(q); queue = queue.filter((m) => m.beat !== q.beat || m.scene); }
         ask = 'replies';
@@ -158,7 +161,8 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     save() {
       const left = [current, ...queue].filter((m) => m && !m.scene), beats = (list) => [...new Set(list.map((m) => m.beat))];
       const waiting = beats(left.filter((m) => !m.again));
-      return { played: [...played], waiting, open: beats([...open, ...left.filter((m) => m.again && m.replies)]).filter((b) => !waiting.includes(b)) };
+      const mid = left.filter((m) => m.reply);
+      return { played: [...played], waiting, reply: mid.length ? [...mid[0].reply, mid.map((m) => m.id)] : null, open: beats([...open, ...left.filter((m) => m.again && m.replies)]).filter((b) => !waiting.includes(b)) };
     },
     load(d) {
       const o = Array.isArray(d) ? { played: d, waiting: [] } : d || {};
@@ -167,6 +171,8 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       (o.waiting || []).forEach((b) => queue.push(...messages(b)));
       // an open question signals again: only its last line, waiting on the belt
       (o.open || []).forEach((b) => queue.push(...messages(b).slice(-1).map((m) => ({ ...m, important: false, again: true }))));
+      const [beat, text, ids] = o.reply || [], r = RADIO[beat]?.replies?.find((x) => x.text === text); // saved in the middle of an answer: what had not been said to the end
+      if (r) { queue.unshift(...reply(r, beat, ids)); pickUp(); flowing = true; }
       hud.subtitle('');
       render();
     },
@@ -178,8 +184,9 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);
       if (current) { if ((current.t += dt) >= current.length) end(); }
+      else if (next()?.gap > 0) next().gap -= dt;
       else {
-        const m = next(), waitsForAnswer = asking();
+        const m = next(), waitsForAnswer = asking() && !m?.answer; // your own answer in a scene does not wait for one to an older question
         if (m && !air(m)) start(m); // face to face
         else if (m && m.important && !waitsForAnswer) { if (!held) pickUp(); ask = null; start(m); }
         else if (m && held && flowing && !waitsForAnswer) { ask = null; start(m); } // the talk goes on

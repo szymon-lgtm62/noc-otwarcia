@@ -166,7 +166,7 @@ Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje technicz
 3. **Nie pytaj Szymona o nic.** Decyzje zapisuj w `docs/DECYZJE.md` (data, decyzja, dlaczego, jak cofnąć). Sprawy wymagające jego decyzji wpisz do sekcji „Do decyzji Szymona” w `docs/STATUS.md` i wybierz rozsądną opcję domyślną.
 4. Na końcu etapu zaktualizuj `docs/STATUS.md` (co działa, jak przetestować na telefonie, znane problemy, co dalej). To przekazanie dla następnej sesji. Zaktualizuj też `CHANGELOG.md` i `docs/ROADMAP.md`.
 5. Rób też rzeczy niewymienione w prompcie, jeśli są potrzebne do celu etapu (poprawki, refaktor, testy). Nie rób rzeczy z przyszłych etapów.
-6. Każdy etap dopisuje swoje asercje do `scripts/check.js`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
+6. Każdy etap dopisuje swoje asercje do `scripts/check.js`. Każdą odpowiedź gracza sprawdza `scripts/answers.js` (uruchomiony sam wypisuje wszystkie rozmowy z wyborami, do przeczytania na głos). Opcję, która jest czynnością, a nie zdaniem, oznacz `silent: true`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
 
 ## Styl współpracy
 

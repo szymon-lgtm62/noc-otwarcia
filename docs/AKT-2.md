@@ -61,7 +61,7 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
    - Magda: „Ktoś tam stoi. Na końcu korytarza.” / Tomek: „Tam jest dziecko. Na końcu korytarza. W przebraniu.”
    - Gracz wychodzi: korytarz pusty.
    - Druga osoba nie słucha. Do Magdy: Zbyszek „Magda. Piłaś coś?”, Tomek „Magda… tam nikogo nie ma.”, Ewa „Nikogo tam nie ma. Oddychaj.” Do Tomka: Ewa „Nikogo tam nie ma. Oddychaj.”, Zbyszek „Cień od latarki. Widziałem takich setki.”, Magda (nie występuje: gdy jest Magda, widzi ona).
-   - **Wybór:** „Wierzę ci.” (`believed_2 = true`) → Magda „…Dzięki. Serio.” / Tomek „…Dziękuję.” · „Uspokój się.” (`false`) → Magda „Jasne. Rok trzeźwa i dalej nikt mi nie wierzy.” / Tomek „Jestem spokojny. Wiem, co widziałem.”
+   - **Wybór:** „Magda/Tomek, wierzę ci.” (`believed_2 = true`) → Magda „…Dzięki. Serio.” / Tomek „…Dziękuję.” · „Magda/Tomek, uspokój się.” (`false`) → Magda „Jasne. Rok trzeźwa i dalej nikt mi nie wierzy.” / Tomek „Jestem spokojny. Wiem, co widziałem.”
    - {BAZA}, radio: „Widzę was na trójce. Tylko was.”
 3. **Okno z drabiną.** Za szybą drabina i śnieg, przed szybą krata. {PIĘTRO}: „Wieszałem/-łam tu kamerę. Tej kraty nie było.” Próba szarpnięcia. Druga osoba: „Przyspawana.”
 4. **Znaki, których nikt nie malował [ustalone].** Gdy wszyscy patrzą w kratę, na ścianach korytarza, którym przed chwilą przeszli, pojawia się świeża czerwona farba. Ten sam wzór (`signs.js`). K3 na chwilę śnieży.
@@ -94,13 +94,13 @@ Ok. 55 s drogi w ciszy. Sypialnia: na boazerii **wypalone** znaki, ten sam wzór
 - `fake_signs = true`: Ewa → Tomek → Magda: „Ten sam, co na dole. Ten, który namalowaliśmy.” – właściciel sprayu (Zbyszek → Magda): „Wymyśliłem/-łam go na poczekaniu.” / `false`: „Ten sam, co na korytarzu.”
 - **Pierwszy raz pada słowo:** Tomek: „Widziałem taki znak. Na religii, na zdjęciach. Okultyści.” / bez Tomka Zbyszek (także przez radio): „Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści.”
 - {PIĘTRO}: „Szafka na klucze. Pusta.”
-- **Wybór:** „Wychodzimy stąd.” / „Nagrajmy to.” (`filmed_signs`) → {PIWNICA}: „Do rana ma być bomba, tak?”
+- **Wybór:** „Wychodzimy stąd.” / „Nagrajmy te znaki.” (`filmed_signs`) → {PIWNICA}: „Do rana ma być bomba, tak?”
 
 ## 22. Winda (`lift_plan`, `lift_ride`, `lift_empty`)
 Na galerii piętra 2 winda stoi otwarta, w kabinie pali się światło.
 - {PIWNICA} nie chce już schodami obok lalki: Ewa „Winda działa. Nie idę drugi raz obok tej lalki.” · Magda „O, winda. Nie idę drugi raz obok tamtej.” · Tomek „Winda jest. Ja drugi raz koło niej nie przejdę.” · Zbyszek „Winda działa. Moje kolana mówią: dość.”
 - {PIĘTRO}: „Przecież tu nie ma prądu.”
-- **Wybór:** „Jedź. Spotkamy się na dole.” (`let_go = true`) → „Będę pierwsza/pierwszy.” / „Chodź z nami schodami.” (`false`) → „Dwa piętra. Co się może stać.”
+- **Wybór:** „Jedź. Spotkamy się na dole.” (`let_go = true`) → „Będę pierwsza/pierwszy.” / „Chodź z nami schodami.” (`false`) → „Dwa piętra windą. Co się może stać.”
 - Drzwi się zasuwają, winda rusza. Gracz schodzi z {PIĘTRO} schodami. W radiu zwyczajna rozmowa, najpierw „Jadę. Powoli, ale jadę.”, potem **urwane w pół zdania**, bez krzyku:
   - Ewa: „Jak wrócę, zrobię małemu naleśniki. Obiecałam mu, że w sobotę…”
   - Magda: „Wiesz, że dzisiaj mija rok? Równy rok. Chciałam wam powiedzieć przy…”

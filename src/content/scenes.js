@@ -13,7 +13,8 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { look: 'bell', seconds: 1.2 }          the view turns to a spot for a moment (max 1.5 s)
 //   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
-//                                           instead of next: then: [steps] = a short reply, then the scene goes on
+//                                           instead of next: then: [steps] = a short reply, then the scene goes on.
+//                                           Nowak says the answer out loud first; silent: true = something you do, not words
 //   { task: 'id', at: 'spot' }              a task at the top of the screen with the arrow to a spot (text in
 //                                           PL.tasks.id)
 //   { done: 'id' }                          the task is done (usually the first step of the scene at the target); quiet: true = no tick, no beep
@@ -26,7 +27,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
 //   { set: { flag: value } }                set a flag
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before; 'same' = that one again
-//   { choose: [ { who: 'ewa', set: … }, … ] }   an answer that is a person: her name, only when she is here
+//   { choose: [ { who: 'ewa', set: … }, … ] }   an answer that is a person: her name, only when she is here (Nowak says the text call_ewa)
 //   repeat: true (on the scene itself)       = it may be started again and again (the front door)
 //   { walk: …, pace: 1.5 }                  faster than usual (m/s);  { wave: …, both: true } with both arms
 // In the entrance hall at the beginning (hall.js):
@@ -187,8 +188,9 @@ export const SCENES = [
       { choose: [
         { text: 'loyal', set: { boss: 'loyal' } },
         { text: 'cold', set: { boss: 'cold' } },
-        { text: 'silent', set: { boss: 'silent' }, then: [{ act: 'drag', wait: 2.6 }] },
+        { text: 'silent', silent: true, set: { boss: 'silent' }, then: [{ act: 'drag', wait: 2.6 }] },
       ] },
+      { say: 'boss', line: 'want' },
       { say: 'nowak', line: 'tonight' },
       { say: 'boss', line: 'small' },
     ],
@@ -308,8 +310,8 @@ export const SCENES = [
       { act: 'stub', wait: 2.2 },
       { look: 'ash', seconds: 1.5, wait: 1.3 }, // the note is then left of the answers
       { choose: [
-        { text: 'take', set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.2 }] },
-        { text: 'leave', set: { note: 'left' }, then: [{ wait: 0.6 }] },
+        { text: 'take', silent: true, set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.2 }] },
+        { text: 'leave', silent: true, set: { note: 'left' }, then: [{ wait: 0.6 }] },
       ] },
     ],
   },
@@ -646,9 +648,9 @@ export const SCENES = [
       { until: { song_cut: true } }, // you have come close, or gone away
       { done: 'song' },
       { wait: 1.8 },
-      { say: 'nowak', line: 'stop' },
+      { say: 'nowak', line: 'stop', radio: true, important: true },
       { say: ['zbyszek', 'magda'], line: 'what', radio: true, important: true }, // whose tape recorder it is
-      { say: 'nowak', line: 'recorder' },
+      { say: 'nowak', line: 'recorder', radio: true, important: true },
       { say: ['zbyszek', 'magda'], line: 'counter', radio: true, important: true },
       { say: 'nowak', line: 'damn' },
       { wait: 1.2 },
@@ -881,9 +883,9 @@ export const SCENES = [
       { look: 'exit', seconds: 1 },
       { wait: 1.4 },
       { choose: [
-        { text: 'shoulder', set: { exit_try: 'shoulder' }, then: [{ act: 'shoulder' }, { wait: 3.6 }] },
-        { text: 'kick', set: { exit_try: 'kick' }, then: [{ act: 'kick' }, { wait: 3.9 }] },
-        { text: 'call', set: { exit_try: 'call' }, then: [{ say: 'nowak', line: 'help' }, { act: 'call' }, { wait: 4.6 }] },
+        { text: 'shoulder', silent: true, set: { exit_try: 'shoulder' }, then: [{ act: 'shoulder' }, { wait: 3.6 }] },
+        { text: 'kick', silent: true, set: { exit_try: 'kick' }, then: [{ act: 'kick' }, { wait: 3.9 }] },
+        { text: 'call', silent: true, set: { exit_try: 'call' }, then: [{ say: 'nowak', line: 'help' }, { act: 'call' }, { wait: 4.6 }] },
       ] },
       { say: 'pietro', line: 'welded', radio: true, important: true },
     ],
@@ -976,6 +978,7 @@ export const SCENES = [
   {
     id: 'child_seen', place: 'Piętro 1',
     steps: [
+      { if: { seer: undefined }, first: { seer: ['magda', 'tomek'] }, along: true }, // the answers call them by their name
       { act: 'child' },
       { say: ['magda', 'tomek'], along: true, line: 'there', radio: true, important: true },
       { if: { looked_down: undefined }, task: 'corridor', at: 'corridor' },
@@ -1040,7 +1043,7 @@ export const SCENES = [
       { if: { cry_passed: undefined }, task: 'crying', at: 'cry' },
     ],
   },
-  { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', enter: 'Pokój 102', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', set: { cry: 'leave' }, next: 'cry_leave' }], drop: ['cry_passed', 1] }] },
+  { id: 'cry_near', place: 'Piętro 1', trigger: { after: 'crying', enter: 'Pokój 102', near: 'cry', distance: 2.1, flag: { cry: undefined, cry_passed: undefined } }, steps: [{ wait: 0.8 }, { choose: [{ text: 'help', silent: true, set: { cry: 'help' }, next: 'cry_help' }, { text: 'leave', silent: true, set: { cry: 'leave' }, next: 'cry_leave' }], drop: ['cry_passed', 1] }] },
   { id: 'cry_passed', place: 'Piętro 1', next: 'cry_leave', trigger: { after: 'crying', flag: { cry: undefined, cry_passed: true } }, steps: [{ set: { cry: 'leave' } }] }, // walked past her door
   {
     id: 'cry_help', place: 'Piętro 1',
@@ -1265,7 +1268,7 @@ export const SCENES = [
       { if: { trust_magda: 'doubt' }, say: 'pietro', line: 'doubted', radio: true, important: true }, // only Magda has these words
       { say: 'baza', line: 'slipped', radio: true, important: true },
       { say: 'baza', line: 'near', radio: true, important: true },
-      { say: 'nowak', line: 'turned' },
+      { say: 'nowak', line: 'turned', radio: true, important: true },
       { task: 'wounded', at: 'landing' },
       { choose: [{ text: 'go', set: { went_down: 'for_them' } }, { text: 'stay', set: { went_down: 'base_stays' } }], drop: ['on_stairs', 0] },
     ],
@@ -1293,7 +1296,7 @@ export const SCENES = [
       { done: 'wounded', quiet: true },
       { wait: 3 },
       { say: 'baza', line: 'what', radio: true, important: true },
-      { say: 'nowak', line: 'torch' },
+      { say: 'nowak', line: 'torch', radio: true, important: true },
       { task: 'trail', at: 'wardrobe' },
     ],
   },
@@ -1306,7 +1309,7 @@ export const SCENES = [
       { wait: 1.2 },
       { say: 'baza', line: 'back', radio: true, important: true },
       { choose: [
-        { text: 'look', set: { wardrobe_checked: true }, then: [{ look: 'wardrobe', seconds: 1.4 }, { wait: 3.2 }] }, // empty; an ordinary back
+        { text: 'look', silent: true, set: { wardrobe_checked: true }, then: [{ look: 'wardrobe', seconds: 1.4 }, { wait: 3.2 }] }, // empty; an ordinary back
         { text: 'cams', set: { wardrobe_checked: false } },
       ] },
       { task: 'to_base', at: 'base' }, // …and the way there is quiet

@@ -65,6 +65,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.18.1 Dialogi dla Szymona** (26.12.2026, tag `v0.18.1`)**:** wszystkie kwestie w `docs/DIALOGI.md` i z powrotem do gry.
 - [x] **v0.19 Ludzie** (26.12.2026, tag `v0.19`)**:** nowe postaci i ruch, strach w ciele, okienko z twarzą, gotowość na modele `.glb`.
 - [x] **v0.20 Zaległe życzenia** (26.12.2026, tag `v0.20`)**:** śpiew z krótkofalówek, dwa przebiegnięcia, spalone wrota, nowa krótkofalówka, monitor jak kineskop.
+- [x] **v0.20.1 Nowak mówi** (26.12.2026, tag `v0.20.1`)**:** wybrana odpowiedź jest mówiona na głos, zanim ktoś zareaguje.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.
