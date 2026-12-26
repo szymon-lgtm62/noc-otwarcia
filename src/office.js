@@ -32,7 +32,7 @@ const G = { // how the fingers hold: [three joints of every finger], spread, the
 };
 // Things held: where they are inside the hand
 const PINCH = { at: V(-0.017, 0.127, -0.066), dir: V(0.05, 0.8, -0.6).normalize() }; // the same cigarette between the thumb and two fingertips, to put it out
-const HELD = { cig: { p: SMOKE.at, q: new THREE.Quaternion().setFromUnitVectors(Y, SMOKE.dir) }, pinched: { p: PINCH.at, q: new THREE.Quaternion().setFromUnitVectors(Y, PINCH.dir) }, receiver: { p: V(0, 0.082, -0.03), q: turn(X, Y, X, Z) }, lighter: { p: V(-0.022, 0.07, -0.031), q: turn(Y, Z, V(1, 0.12, 0), V(0, 0.2, -1)) } };
+const HELD = { cig: { p: SMOKE.at, q: new THREE.Quaternion().setFromUnitVectors(Y, SMOKE.dir) }, pinched: { p: PINCH.at, q: new THREE.Quaternion().setFromUnitVectors(Y, PINCH.dir) }, receiver: { p: V(0, 0.101, -0.037), q: turn(X, Y, X, Z) }, lighter: { p: V(-0.006, 0.074, -0.031), q: turn(Y, Z, V(1, 0.12, 0), V(0, 0.2, -1)) } };
 // A pose of a hand: { at, q, g: grip, head: 1 = measured from the eyes, moves with them }. carry(): the pose in which a thing in the hand is at p with the turn q
 const pose = (g, at, dir, back, head) => ({ g, at: V(...at), q: turn(Y, Z, V(...dir), V(...back)), head });
 const carry = (thing, p, q, g, head) => { const h = q.clone().multiply(HELD[thing].q.clone().invert()); return { g, head, at: p.clone().sub(HELD[thing].p.clone().applyQuaternion(h)), q: h }; };
@@ -44,7 +44,7 @@ const POSES = {
   aside: pose(G.smoke, [0.47, 0.862, -0.43], [-0.62, 0.12, -0.78], [0.12, 0.98, 0.1]),
   mouth: smoking(LIPS.p.toArray(), LIPS.c.toArray(), [-1, -0.35, 0], 1),
   rim: smoking(RIM.p.toArray(), RIM.c, RIM.y), gone: pose(G.open, [0.36, 0.5, 0.05], [-0.3, 0.3, -0.9], [0.1, 0.9, 0.3]),
-  flame: carry('lighter', V(-0.002, -0.125, -0.163), turn(Y, X, V(0.1, 1, 0.04), V(0.9, 0, -0.42)), G.fist, 1), away: pose(G.reach, [-0.3, 0.5, 0.0], [0.3, 0.4, -0.86], [0, 0.86, 0.4]), pocket: pose(G.fist, [-0.2, 0.6, -0.05], [0.5, 0.5, -0.7], [-0.4, 0.8, 0.3]),
+  flame: carry('lighter', V(-0.036, -0.112, -0.176), turn(Y, X, V(0.52, 0.85, 0.02), V(0.8, -0.5, -0.3)), G.fist, 1), away: pose(G.reach, [-0.3, 0.5, 0.0], [0.3, 0.4, -0.86], [0, 0.86, 0.4]), pocket: pose(G.fist, [-0.2, 0.6, -0.05], [0.5, 0.5, -0.7], [-0.4, 0.8, 0.3]),
   cradle: carry('receiver', CRADLE.p, CRADLE.q, G.hold), ear: carry('receiver', V(-0.21, -0.02, -0.25), turn(X, Y, V(-0.1, 0.62, 0.78), V(-1, 0.1, 0)), G.hold, 1), seen: carry('receiver', V(-0.075, -0.115, -0.36), turn(X, Y, V(0.86, 0.3, 0.3), V(-0.2, 0.75, 0.55)), G.hold, 1),
 };
 const TIP = fingertip(1, G.point), SHOULDER = { 1: V(0.52, 0.86, 0.2), '-1': V(-0.44, 0.86, 0.22) };
@@ -278,7 +278,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
       quiet(6.9); ACTS.stub(); later(2.8, () => { if (!o || o.s.butts > 1) return; fresh(o.cigs[1], false); o.s.burn = T.office.burnSlow; ACTS.lighter(); }); later(6.3, () => o && ACTS.exhale());
     },
     take_note() { // two fingers under its corner, up to the eyes, into the pocket
-      const n = o.note, at = n.position.clone().add(V(0.05, 0.012, 0.03)), take = pose(G.pinch, [0, 0, 0], [-0.62, -0.42, -0.66], [-0.1, 0.86, -0.5]); take.at.copy(at).sub(V(0.024, 0.142, -0.06).applyQuaternion(take.q)); quiet(3);
+      const n = o.note, at = n.position.clone().add(V(0.05, 0.012, 0.03)), take = pose(G.pinch, [0, 0, 0], [-0.36, -0.3, -0.88], [-0.12, 0.92, -0.36]); o.s.taking = true; take.at.copy(at).sub(V(0.024, 0.142, -0.06).applyQuaternion(take.q)); quiet(3);
       go(o.R, late(take), 0.6, 0.03); later(0.62, () => { if (!o) return; audio.office.paper(); const inv = o.R.now.q.clone().invert(), p = n.position.clone().sub(o.R.now.at).applyQuaternion(inv), q = inv.clone().multiply(n.quaternion); o.s.noteHeld = { p, q }; const h = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.25, -0.12, 0.05)).multiply(q.clone().invert()); go(o.R, { g: G.pinch, head: 1, q: h, at: V(0.05, -0.06, -0.33).sub(p.clone().applyQuaternion(h)) }, 0.7, 0.04); }); // its written side to the eyes
       later(2, () => o && go(o.R, { ...POSES.gone, g: G.pinch }, 0.6)); later(2.65, () => { if (!o) return; n.visible = false; o.s.noteHeld = null; o.s.note = 'gone'; });
     },
@@ -292,7 +292,8 @@ export function createOffice({ camera, renderer, audio, prepare }) {
   // the left hand to the receiver, up with it and to the ear
   function lift(at) { later(at, () => { if (!o) return; go(o.H, grasp(POSES.away, G.reach), 0); go(o.H, late(POSES.cradle), 0.62, 0.1); }); later(at + 0.64, () => { if (!o) return; o.s.ring = false; o.s.shiver = 0; o.s.receiver = 'hand'; audio.office.receiver(spots.phone); go(o.H, POSES.ear, 0.85, 0.05); }); }
   // …and back where it belongs, however long it takes until then
-  function hangUp(at) { quiet(at + 1.4); later(at, () => o && go(o.H, POSES.cradle, 0.75, 0.06)); later(at + 0.77, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); go(o.H, grasp(POSES.cradle, G.reach), 0.18); }); later(at + 0.96, () => o && go(o.H, POSES.away, 0.6, 0.05)); }
+  function hangUp(at) { quiet(at + 1.4); if (lit()?.where === 'hand') { later(at, () => o && go(o.R, POSES.aside, 0.45)); later(at + 1.2, () => o && lit()?.where === 'hand' && go(o.R, POSES.rest, 0.6)); } // out of the way of the other arm
+    later(at, () => o && go(o.H, POSES.cradle, 0.75, 0.06)); later(at + 0.77, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); go(o.H, grasp(POSES.cradle, G.reach), 0.18); }); later(at + 0.96, () => o && go(o.H, POSES.away, 0.6, 0.05)); }
   function putBack() { o.s.receiver = 'down'; o.handset.position.copy(CRADLE.p); o.handset.quaternion.copy(CRADLE.q); o.s.cord = 2; }
   const finger = (n, turned, up = 0, aside = 0) => { const h = POINTING.clone(); return { g: G.point, q: h, at: hole(n, turned).add(V(aside, up, aside * 0.6)).sub(TIP.clone().applyQuaternion(h)) }; };
   function slammed() { setGhost(0); audio.office.slam(spots.door); o.s.shake = 0.5; o.s.blink = 0; }
@@ -313,7 +314,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     enter(d = {}) {
       if (!o) { if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
-      Object.assign(o.s, { black: false, fade: 0, past: clamp(+(d.past ?? d.dark) || 0, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, shiver: 0, blinks: 0, butts: 0, quiet: 0, flame: 0, dial: 0, noteHeld: null });
+      Object.assign(o.s, { black: false, fade: 0, past: clamp(+(d.past ?? d.dark) || 0, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, shiver: 0, blinks: 0, butts: 0, quiet: 0, flame: 0, dial: 0, noteHeld: null, taking: false });
       o.puffs.visible = o.lighter.visible = o.spark.visible = o.crumb.visible = false; o.note.visible = true; fresh(o.cigs[0]); o.cigs[1].g.visible = false; o.R.dialling = false; o.s.crt = 1; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
       go(o.R, POSES.rest, 0); go(o.H, POSES.away, 0);
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
@@ -417,8 +418,9 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     if (o.lighter.visible) { inHand(o.H, 'lighter', o.lighter); o.lighter.updateMatrixWorld(); if (!(s.flame > 0) && o.spark.visible && lit()?.heat === 0) o.spark.position.copy(LIGHTER).applyMatrix4(o.lighter.matrixWorld); }
     { // the flame stands on the lighter and lights the fingers; during a call the lit desk throws a little light on the hand by the ear. ponytail: both borrow the lamp of the corridor, dark as long as the door is closed: one light less in every shader
       const f = o.flame, on = s.flame > 0, H = o.L.hall, borrow = (p, color, much) => { H.position.copy(p); H.color.setHex(color); H.intensity = much; o.borrowed = true; }; f.visible = on;
-      if (on) { const p = LIGHTER.clone().add(V(0, 0.004, 0)).applyMatrix4(o.lighter.matrixWorld), w = s.flame; f.scale.set(w * (0.88 + Math.random() * 0.24), w * (0.85 + Math.random() * 0.3), 1); f.position.copy(camera.worldToLocal(p.clone())); p.y += 0.02; borrow(p, 0xff9a45, I.flame * w * (0.85 + Math.random() * 0.3)); }
+      if (on) { const p = LIGHTER.clone().add(V(0, 0.004, 0)).applyMatrix4(o.lighter.matrixWorld), w = s.flame; f.scale.set(w * (0.88 + Math.random() * 0.24), w * (0.85 + Math.random() * 0.3), 1); f.position.copy(camera.worldToLocal(p.clone())); p.y += 0.02; p.addScaledVector(V(0, 0.2, 1).applyQuaternion(camera.quaternion), 0.07); borrow(p, 0xff9a45, I.flame * w * (0.85 + Math.random() * 0.3)); }
       else if (s.receiver === 'hand') borrow(o.H.now.at.clone().add(V(0.2, 0.02, 0.1).applyQuaternion(camera.quaternion)), 0xffb27a, I.bounce);
+      else if (s.taking) borrow(o.R.now.at.clone().add(V(0.02, 0.16, 0.14)), 0xffb27a, I.bounce);
       else if (o.borrowed) { o.borrowed = false; H.position.set(-1.2, 1.9, -3.2); H.color.setHex(0xe8dca0); setDoor(-o.leaf.rotation.y); }
     }
     if (s.noteHeld) { o.note.position.copy(s.noteHeld.p).applyQuaternion(o.R.now.q).add(o.R.now.at); o.note.quaternion.copy(o.R.now.q).multiply(s.noteHeld.q); }
