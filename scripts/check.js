@@ -1342,7 +1342,7 @@ suite('radio review', async () => {
   ok(r.openInScene === 2 && r.unlocked && r.reply, `radio: answering while a scene waits with a radio line does not lock the game (scene ends ${r.unlocked}, reply ${r.reply})`);
   ok(!r.kept.belt && r.kept.labels === 2 && r.answered === false && r.closed === 1, `radio: a question without an answer stays open until answered (${JSON.stringify(r.kept)}, then ${r.closed} button)`);
   ok(r.afterLoad.state === 'signal' && r.afterLoad.queue.join() === 'bell_bell', `radio: the open question signals again after loading (${JSON.stringify(r.afterLoad)})`);
-  ok(r.noRepeat.state === 'quiet' && !r.noRepeat.queue.length, `radio: a save during the reply does not repeat the message (${JSON.stringify(r.noRepeat)})`);
+  ok(r.noRepeat.state === 'held' && r.noRepeat.queue.join() === 'bell_me,bell_calm', `radio: a save during the reply does not repeat the message, only what you were saying and the reply (${JSON.stringify(r.noRepeat)})`);
   ok(r.once.ask === null && r.once.open === 0, `radio: a question answered during its repeat does not open again (${JSON.stringify(r.once)})`);
   ok(r.important.join() === 'midnight_l0,midnight_l1,wrapUp_l0', `radio: an important message goes before one nobody picked up (${r.important})`);
   ok(r.buttons.ask === 'after' && r.buttons.labels === 2, `radio: a scene that ends leaves the radio's answer buttons (${JSON.stringify(r.buttons)})`);

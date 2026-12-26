@@ -30,7 +30,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   }
   // What you answer over the radio, and what they say to it; gap = seconds of silence before the line. ids = only these are still to be said (from a cassette)
   const reply = (r, beat, ids) => lines(beat, [['nowak', r.text], ...(r.then || [])], { asked: true, again: true, reply: [beat, r.text] })
-    .map((m, i) => ({ ...m, answer: !i, important: !i || !!ids, gap: [T.scenes.answer.before, T.scenes.answer.after][i] })).filter((m) => !ids || ids.includes(m.id));
+    .map((m, i) => ({ ...m, answer: !i, important: !i, gap: [T.scenes.answer.before, T.scenes.answer.after][i] })).filter((m) => !ids || ids.includes(m.id));
   // the next line allowed to play: during a scene only the scene's own and what the player asked for
   const next = () => (sceneOn() ? queue.find((m) => m.scene || m.asked) : queue[0]) || null;
   const asking = () => ask === 'after' || ask === 'replies'; // the player is choosing: nobody talks over it
@@ -172,7 +172,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       // an open question signals again: only its last line, waiting on the belt
       (o.open || []).forEach((b) => queue.push(...messages(b).slice(-1).map((m) => ({ ...m, important: false, again: true }))));
       const [beat, text, ids] = o.reply || [], r = RADIO[beat]?.replies?.find((x) => x.text === text); // saved in the middle of an answer: what had not been said to the end
-      if (r) queue.unshift(...reply(r, beat, ids));
+      if (r) { queue.unshift(...reply(r, beat, ids)); pickUp(); flowing = true; }
       hud.subtitle('');
       render();
     },
