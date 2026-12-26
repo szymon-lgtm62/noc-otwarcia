@@ -61,7 +61,7 @@
     .sitting #face { left: max(10px, env(safe-area-inset-left)); top: 178px; width: min(102px, calc(50vw - 240px)); height: auto; } /* in front of the monitor: under the task, above the walkie-talkie */
     #walkie[hidden] { display: none; }
     #walkie canvas { display: none; }
-    #walkie.real { width: 80px; height: 130px; margin-left: -40px; transform: translateY(44px); background: none; border: 0; box-shadow: none; } /* a picture of a model (faces.js) */
+    #walkie.real { width: 98px; height: 175px; margin-left: -49px; transform: translateY(72px); background: none; border: 0; box-shadow: none; } /* a picture of a model (faces.js) */
     #walkie.real canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 0 5px #000); }
     #walkie.real i, #walkie.real::before { display: none; }
     #walkie.real::after { left: var(--lx); top: var(--ly); right: auto; width: 5px; height: 5px; margin: -2px; background: #43120a; }
@@ -72,7 +72,7 @@
     #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
     #choices.asks:not([hidden]) ~ #subs { right: 340px; }
-    body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
+    body.held #subs { bottom: max(104px, env(safe-area-inset-bottom)); }
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
     #task { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 420px); width: max-content; z-index: 3;
@@ -224,7 +224,7 @@
 <body>
   <div id="msg"></div>
   <canvas id="face" width="72" height="60" hidden></canvas>
-  <div id="walkie" hidden><i></i><canvas width="128" height="208"></canvas></div>
+  <div id="walkie" hidden><i></i><canvas width="112" height="200"></canvas></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
   <div id="task" hidden></div>
   <div id="guide" hidden></div>

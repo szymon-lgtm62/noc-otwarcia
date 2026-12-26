@@ -41,7 +41,7 @@ export function* createFaces({ renderer }) {
     // the walkie-talkie in your hand is a picture too: taken here, with the same lamp
     function portrait() {
       const pic = document.querySelector('#walkie canvas'), p2 = pic.getContext('2d'), [w, h] = [pic.width, pic.height], C = skins(), t2 = new THREE.WebGLRenderTarget(w, h), buf = new Uint8Array(w * h * 4), geo = radioParts({ plastic: C.leather, rubber: C.leather, metal: C.white, tape: C.canvas }), body = new THREE.Mesh(geo, material), eye = new THREE.PerspectiveCamera(16, w / h, 0.05, 5);
-      t2.texture.colorSpace = THREE.SRGBColorSpace; material.map = map; body.rotation.set(0.08, -0.34, 0.03); scene.add(body); eye.position.set(0, 0.16, 1.02); eye.lookAt(0, 0.128, 0);
+      t2.texture.colorSpace = THREE.SRGBColorSpace; material.map = map; body.rotation.set(0.08, -0.34, 0.03); scene.add(body); eye.position.set(0, 0.14, 0.78); eye.lookAt(0, 0.105, 0); lamp.intensity = 7;
       lamp.position.set(-0.35, 0.55, 0.75); lamp.target.position.set(0, 0.1, 0); lamp.target.updateMatrixWorld(); back.position.set(0.8, 0.2, 0.3);
       const was = renderer.getRenderTarget(), clear = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(t2); renderer.clear(); renderer.render(scene, eye); renderer.readRenderTargetPixels(t2, 0, 0, w, h, buf); renderer.setRenderTarget(was); renderer.setClearAlpha(clear);
       const d = new ImageData(w, h); for (let y = 0; y < h; y++) d.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); p2.putImageData(d, 0, 0);
