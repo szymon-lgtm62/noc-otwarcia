@@ -72,7 +72,9 @@
     #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
     #choices.asks:not([hidden]) ~ #subs { right: 340px; }
-    body.held #subs { bottom: max(104px, env(safe-area-inset-bottom)); }
+    body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
+    body.held :where(#walkie.real) ~ #subs { bottom: max(104px, env(safe-area-inset-bottom)); }
+    @media (max-height: 375px) { .sitting #walkie.real { transform: translateY(112px); } } /* a low screen: under the face */
     #top button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff4; background: #0006; color: #ddd; font: bold 18px monospace; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
     #task { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 420px); width: max-content; z-index: 3;

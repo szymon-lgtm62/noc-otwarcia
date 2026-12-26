@@ -2560,6 +2560,8 @@ suite('omens', async () => {
     const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s)); G.debugPanel(false); G.pause(true);
     const calm = () => { G.toHall('k3'); G.sit(); let snow = 0; for (let t = 0; t < 90; t += 0.1) { if (G.choice) G.choose(0); G.tick(0.1); if (G.omens.ran[0] && !out.ran1) out.ran1 = Math.round(t * 10) / 10; if (G.scene === 'k4_snow') { snow = t; break; } } return Math.round(snow * 10) / 10; };
     out.snow = calm(); { const s = line(G.snapshot()); out.k1 = G.sceneFlags.ran_1; G.restoreSnapshot(s); out.kept = G.omens.ran[0]; }
+    // not later in the night, whatever a cassette knows about it: on the way to the ballroom nobody runs any more
+    G.toHall('ballroom'); G.setFlag('ran_1', false); G.teleport(31.5, 30, 0, 0, 1); for (let i = 0; i < 300; i++) G.tick(0.1); out.late = G.omens.ran[0];
     // the gallery: only while you look along it, and only once
     G.toHall('ladder'); G.teleport(31, 33, 0, 0, 2); for (let i = 0; i < 20; i++) G.tick(0.1); out.away = G.omens.ran[1];
     const T = G.tuning.omens, see = []; G.teleport(31, 33, Math.PI / 2, 0, 2); for (let i = 0; i < 30 && !G.omens.shadow; i++) G.tick(0.05); for (let i = 0; i < 40; i++) { if (G.omens.shadow) see.push(G.omens.at[2]); G.tick(0.05); }
@@ -2568,7 +2570,7 @@ suite('omens', async () => {
     G.toHall('prints'); G.teleport(45, 38.4, Math.PI, 0, 1); for (let i = 0; i < 400 && !G.sceneFlags.prints_up_seen; i++) { const t = G.task; if (t?.id === 'attic') G.teleport(18, 32.6, 0, 0, 1); if (G.choice) G.choose(0); G.tick(0.1); }
     const up = () => { for (let i = 0; i < 600 && G.scene !== 'radios_sing'; i++) { const a = spots.attic_door; G.teleport(a.x, a.z, 0, 0, a.f); if (G.choice) G.choose(0); G.tick(0.1); } return G.scene; };
     const sing = () => { let on = 0, all = 0; for (; all < 20 && G.scene === 'radios_sing'; all += 0.1) { G.tick(0.1); if (G.omens.singing) on += 0.1; } return [Math.round(on * 10) / 10, Math.round(all * 10) / 10]; };
-    out.up = up(); G.tick(2); out.early = line(G.snapshot()); out.look = [document.getElementById('walkie').className, getComputedStyle(document.getElementById('walkie')).display];
+    out.up = up(); { G.tick(0.5); const q = G.pos(); G.teleport(q.x, q.z - 0.6, 0, 0, 4); G.tick(0.1); const n = G.pos(), s = G.omens.songs; out.with = [s.length, Math.hypot(s[0][0] - n.x, s[0][2] - n.z) < 0.3, q.z !== n.z]; } G.tick(1.4); out.early = line(G.snapshot()); out.look = [document.getElementById('walkie').className, getComputedStyle(document.getElementById('walkie')).display];
     out.sung = sing(); out.done = [!!G.omens.sang, document.getElementById('walkie').classList.contains('sing')]; for (let i = 0; i < 300; i++) { if (G.scene === 'radios_sing') out.again = true; G.tick(0.1); }
     G.restoreSnapshot(out.early); delete out.early; for (let i = 0; i < 20; i++) G.tick(0.1); up(); out.loaded = [sing()[0] > 3.5, !!G.omens.sang];
     // all of it switched off: nothing runs, nothing sings, the way up is open
@@ -2576,9 +2578,9 @@ suite('omens', async () => {
     G.toHall('attic'); for (let i = 0; i < 600 && !G.scenesDone.includes('attic_camera'); i++) { if (G.task?.id === 'attic') G.teleport(13, 33, Math.PI / 2, 0, 4); if (G.choice) G.choose(0); G.tick(0.1); } out.off.push(G.scenesDone.includes('attic_camera'), G.omens.sang);
     return out;
   }, SPOTS);
-  ok(r.ran1 > 0 && r.snow - r.ran1 > 12 && r.k1 && r.kept, `omens: feet run past once in the calm before the monitor, long before the camera goes (${JSON.stringify([r.ran1, r.snow, r.kept])})`);
+  ok(r.ran1 > 0 && r.snow - r.ran1 > 12 && r.k1 && r.kept && !r.late, `omens: feet run past once in the calm before the monitor, long before the camera goes (${JSON.stringify([r.ran1, r.snow, r.kept])})`);
   ok(!r.away && r.shadow[0] > 0.3 && r.shadow[0] < 0.9 && r.shadow[2] < r.shadow[1] - 4 && !r.shadow[3] && r.shadow[4] && !r.twice, `omens: a shadow crosses the far end of the gallery for half a second, once, only while you look there (${JSON.stringify([r.away, r.shadow, r.twice])})`);
-  ok(r.up === 'radios_sing' && Math.abs(r.sung[0] + 2 - 6) < 0.4 && Math.abs(r.sung[1] + 2 - 10.2) < 0.8 && r.done[0] && !r.done[1] && !r.again && /sing/.test(r.look[0]) && r.look[1] === 'block', `omens: all walkie-talkies sing in front of the attic: 6 s, then 4 s of nothing, once (${JSON.stringify(r)})`);
+  ok(r.up === 'radios_sing' && r.with[0] === 3 && r.with[1] && r.with[2] && Math.abs(r.sung[0] + 2 - 6) < 0.4 && Math.abs(r.sung[1] + 2 - 10.2) < 0.8 && r.done[0] && !r.done[1] && !r.again && /sing/.test(r.look[0]) && r.look[1] === 'block', `omens: all walkie-talkies sing in front of the attic: 6 s, then 4 s of nothing, once (${JSON.stringify(r)})`);
   ok(r.loaded.every(Boolean), `omens: a cassette from the middle of the song sings it from the beginning and goes on (${r.loaded})`);
   ok(!r.off[0] && !r.off[1] && r.off[2] && !r.off[3], `omens: with the numbers at 0 nobody runs, nobody sings, and the way to the attic is open (${r.off})`);
   { // the walkie-talkie: a photograph with a lamp of its own, inside the screen, above it the subtitles

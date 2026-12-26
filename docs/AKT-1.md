@@ -161,4 +161,4 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - **Znaki, których nikt nie malował [ustalone]:** po sali balowej, na piętrze dzieci, świeża farba. „Ile tego namalowałeś?” – „Jeden.” Gdy `fake_signs = false`, znaki i tak się pojawiają. Gdy `true`, jest ich dużo więcej, nawet na suficie.
 - **Bunkier [ustalone]:** ten sam znak, ale stary, z lat 80.
 - **Szafa w finale [ustalone]:** dużo śladów, wszystkie do szafy. Gracz sam albo z ostatnią osobą. Puka, brzmi pusto. Coś odpukuje z drugiej strony.
-- Śpiew ze wszystkich krótkofalówek, ktoś przebiega, mocniejsze ślady ognia przy wrotach, wygląd krótkofalówki i monitora, dziecko Ewy, twarze i modele, głosy.
+- Dziecko Ewy, głosy. (Śpiew ze wszystkich krótkofalówek, ktoś przebiega, ślady ognia przy wrotach, wygląd krótkofalówki i monitora: zrobione w v0.20. Twarze i modele: v0.19.)

@@ -8,6 +8,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 - **Drugi bieg to cień**, który po kolei zasłania cztery okna piętro wyżej, gdy gracz idzie galerią do okna z drabiną. *Dlaczego nie cień na ścianie:* na tapecie był na telefonie niewidoczny. Kto idzie z drugiej strony, widzi go na zachodniej ścianie. Pojawia się tylko, gdy gracz patrzy w tę stronę.
 - **Odciski dłoni** są tylko po wewnętrznej stronie skrzydeł, więc widać je dopiero po otwarciu wrót.
 - **Krótkofalówka to zdjęcie modelu 3D**, robione raz przy starcie. *Dlaczego:* wygląda dokładnie, a nie kosztuje ani jednego wywołania rysowania.
+- **Kroki tylko w tamtej ciszy:** gdy gracz ją przegapi (jest gdzie indziej), pierwszego biegu tej nocy nie będzie. Na starych kasetach zapisanych później też nie. *Dlaczego:* później ta sama rzecz trafiałaby w oddech po szczycie.
 - *Cofnięcie (`src/tuning.js`):* biegi `T.omens.run: 0`, śpiew `T.omens.song: 0`, wrota `T.gates.fire: 0`, krótkofalówka `T.walkie.model: 0`, kineskop `T.monitor.tube: 0`. Całość: tag `v0.19`.
 
 ## 26.12.2026 (v0.19: ludzie)

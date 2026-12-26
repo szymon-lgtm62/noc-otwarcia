@@ -57,10 +57,10 @@ void main() {
   if (field.z > 0.9) c *= step(0.004, min(abs(uv.x - 0.5), abs(uv.y - 0.5))); // black lines between the four
   if (K > 0.0) {
     float hum = fract(at.y + time * 0.09);
-    c *= 1.0 + K * (0.16 * smoothstep(0.0, 0.1, hum) * smoothstep(0.22, 0.1, hum) - 0.13 * mod(floor(gl_FragCoord.y), 2.0)); // the bar, the lines
+    c *= 1.0 + K * (0.16 * smoothstep(0.0, 0.1, hum) * (1.0 - smoothstep(0.1, 0.22, hum)) - 0.13 * mod(floor(gl_FragCoord.y), 2.0)); // the bar, the lines
     c += K * (n - 0.5) * 0.05;
     c *= 1.0 - K * 0.42 * pow(dot(b, b) * 0.5, 1.6);                      // the picture is weaker towards the corners
-    c += K * vec3(0.05, 0.055, 0.05) * smoothstep(0.55, 0.0, length((vUv - vec2(0.2, 0.9)) * vec2(0.9, 2.2))); // the room in the glass
+    c += K * vec3(0.05, 0.055, 0.05) * (1.0 - smoothstep(0.0, 0.55, length((vUv - vec2(0.2, 0.9)) * vec2(0.9, 2.2)))); // the room in the glass
     c = max(c, 0.0) * glass;
   }
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);

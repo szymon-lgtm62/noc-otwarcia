@@ -5,6 +5,7 @@ Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19 i v0.20 „Zaległe �
 ## v0.20 „Zaległe życzenia” (26.12.2026, tag `v0.20`)
 - **Śpiew z krótkofalówek** przed strychem, **dwa przebiegnięcia**, **spalone wrota**, **nowa krótkofalówka** i **monitor jak stary kineskop**.
 - Każdą rzecz wyłącza jedna liczba w `src/tuning.js` (lista: `DECYZJE.md`, v0.20).
+- **Przegląd kodu:** 6 uwag, wszystkie poprawione. Najważniejsze: kroki mogły zabrzmieć o złej porze (nawet pod salą balową), a śpiew zostawał za plecami, gdy gracz szedł dalej.
 
 ### Test na telefonie (5 kroków)
 1. Usiądź przy monitorze. Czy obraz wygląda jak stary telewizor i nadal widać, co jest na każdej kamerze?

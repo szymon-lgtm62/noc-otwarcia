@@ -40,10 +40,10 @@ export function createOmens({ level, player, audio, crew, flags, radio, busy, zo
   const ACTS = {
     // every radio at once: the one in your hand, the one of whoever comes with you, and one far down in the shaft
     sing() {
-      const p = player.state, j = jobs, song = (at, how) => { try { songs.push(audio.hall.song(at, { seconds: O.song, pace: 0.95, ...how })); } catch {} };
+      const p = player.state, j = jobs, song = (at, how, who) => { try { const s = audio.hall.song(at, { seconds: O.song, pace: 0.95, ...how }); s.who = who; songs.push(s); } catch {} };
       left = O.song; walkie.classList.add('sing');
-      song({ x: p.x, y: p.y + 1.1, z: p.z }, { volume: O.volume, near: 3, muffle: 0.3, detune: -40 });
-      if (!flags.gone_pietro) { const q = crew.people.find((c) => c.role === 'pietro'); song({ x: q.x, y: q.y + 1.1, z: q.z }, { volume: O.volume * 0.7, near: 2, muffle: 0.36, detune: -72 }); }
+      song({ x: p.x, y: p.y + 1.1, z: p.z }, { volume: O.volume, near: 3, muffle: 0.3, detune: -40 }, p);
+      if (!flags.gone_pietro) { const q = crew.people.find((c) => c.role === 'pietro'); song({ x: q.x, y: q.y + 1.1, z: q.z }, { volume: O.volume * 0.7, near: 2, muffle: 0.36, detune: -72 }, q); }
       song({ x: LIFT.x + 1.5, y: FLOORS[1].y, z: LIFT.z }, { volume: O.volume * 0.75, near: 24, muffle: 0.62, detune: -110 });
       later(O.song + 0.15, () => { if (j === jobs) hush(); });
     },
@@ -52,13 +52,14 @@ export function createOmens({ level, player, audio, crew, flags, radio, busy, zo
 
   return {
     acts: ACTS, act(name) { ACTS[name]?.(); },
-    get state() { return { singing: left > 0, shadow: shadow.visible, at: shadow.position.toArray(), ran: [!!flags.ran_1, !!flags.ran_2], sang: !!flags.sang }; },
+    get state() { return { singing: left > 0, shadow: shadow.visible, at: shadow.position.toArray(), ran: [!!flags.ran_1, !!flags.ran_2], sang: !!flags.sang, songs: songs.map((s) => s.spot.position.toArray()) }; },
     load() { jobs++; songs.forEach((stop) => stop()); songs = []; left = 0; walkie.classList.remove('sing'); quiet = 0; pass = null; shadow.visible = false; },
     update(dt) {
       const p = player.state, calm = !radio.busy && !busy(); quiet = calm ? quiet + dt : 0;
       left = Math.max(0, left - dt);
+      if (left) for (const s of songs) if (s.who) s.spot.position.set(s.who.x, s.who.y + 1.1, s.who.z); // the radios go where their people go
       if (O.song && flags.prints_up_seen && !flags.sang && !flags.k2_attic) flags.sing_due = true; else delete flags.sing_due;
-      if (O.run && !flags.ran_1 && flags.calm && flags.k4 === 'live' && p.f === 1 && quiet > O.wait) { flags.ran_1 = true; run1(p); }
+      if (O.run && !flags.ran_1 && flags.calm && !flags.cable_fixed && flags.k4 === 'live' && p.f === 1 && quiet > O.wait) { flags.ran_1 = true; run1(p); }
       if (O.run && !flags.ran_2 && flags.second && !flags.signs_due && !flags.signs_known && p.f === 2 && calm) { const wall = WALLS.find((w) => w.seen(p)); if (wall) { flags.ran_2 = true; run2(wall); } }
       if (pass) { // half a second, and it is past the corner
         pass.t += dt / (O.shadow * pass.time); const k = clamp(pass.t, 0, 1);

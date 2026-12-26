@@ -207,7 +207,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wyzwalacz:** ekipa przy graczu.
 - **Mówią:** „Czyj to głupi żart?” Każdy podejrzewa kogoś innego, przecież mieli fałszować. Okazuje się, że nikt. Wszyscy milkną. „Wychodzę. Oknem.”
 - **Strach:** pierwszy prawdziwy szczyt fali. Od gazety boją się wszyscy. Po nim 60–90 s bez straszaków.
-- **Na później [ustalone]:** śpiew ze wszystkich krótkofalówek naraz.
+- **Śpiew ze wszystkich krótkofalówek naraz [ustalone]** jest od v0.20 przed drzwiami strychu (`AKT-2.md` rozdz. 23), nie tutaj.
 - **Dalej:** scena 11. **Autozapis.**
 
 ---
