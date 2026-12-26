@@ -7,7 +7,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 - **Hotel z daleka jest czarny dzięki jaśniejszemu niebu za nim**, a nie dzięki jaśniejszej fasadzie. Tynk wychodzi od 102. do 117. metra. *Cofnięcie:* `T.street.night`, `T.street.sky`, `T.street.reveal`.
 - **Litera czeka na wzrok gracza 6 s.** Jedna osoba z ekipy bez słowa podnosi głowę w stronę dźwięku. *Dlaczego:* szyld jest wysoko, a bez tego gracz nie wiedziałby, gdzie spojrzeć. Nikt nic nie mówi.
 - **„Raz w całej grze” znaczy raz na kasetę.** Nowa taśma to nowa gra, więc litera zapali się znowu. Kto wczyta kasetę z chwili samego bzyczenia, usłyszy je jeszcze raz, bo litery jeszcze nie widział.
-- **Zapalniczka zmienia właściciela w powietrzu między dłońmi**, a osoba podchodzi na niecały metr. Całość trwa 6–8 s zamiast 5–6 s. *Dlaczego:* szybsze podejście wyglądało na nerwowe. *Cofnięcie:* `T.street.lighter`.
+- **Zapalniczka zmienia właściciela w powietrzu między dłońmi**, a osoba podchodzi na niecały metr. Całość trwa 7–8 s zamiast 5–6 s. *Dlaczego:* szybsze podejście wyglądało na nerwowe. *Cofnięcie:* `T.street.lighter`.
 - **Światło płomienia pożycza lampę zniczy**, które są wtedy 100 m dalej, za zakrętem. *Dlaczego:* dodatkowe światło spowalnia telefon.
 - **Papieros leci w śnieg na 44. metrze**, przed oknem z postacią. Kto poda zapalniczkę później, zobaczy to na 54. albo 97. metrze. Niedopałek zostaje.
 - **Kaseta zapisana podczas podawania** zaczyna scenę od pytania o ogień, jak każda inna rozmowa.

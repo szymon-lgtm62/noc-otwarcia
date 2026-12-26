@@ -1,6 +1,28 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1 i v0.20.2 „Biuro nocą” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2 i v0.20.3 „Droga do hotelu” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.3 „Droga do hotelu” (27.12.2026, tag `v0.20.3`)
+- **Zapalniczka z ręki do ręki:** po „Trzymaj.” widać całe podanie, ogień, pierwszy dym i oddanie. Papieros jest potem palony w marszu i gaszony w śniegu (`src/lighter.js`).
+- **Hotel z daleka to czarna bryła** na jaśniejszym niebie, szyld jest martwy. Raz w grze, przy bramie, zapala się litera T.
+- **Ekipa dochodzi do bramy krokiem**, każdy staje w innym momencie, 3,5–5 m od gracza.
+- **Okno w holu:** blade światło nocy zamiast neonu.
+- Liczby do strojenia: `T.street` (`lighter`, `sign`, `sky`, `night`, `reveal`, `crew`) i `T.hall.window` w `src/tuning.js`.
+- **Oglądający, który nie zna gry,** z samych zdjęć opisał podanie zapalniczki obu osobom, literę i spokojne dojście. Hotel nazwał groźnym i opuszczonym, najbardziej z daleka.
+- **Przegląd kodu:** 7 uwag, 6 poprawionych. Najważniejsza: na iPhone'ach z iOS 15.0–15.3 gra zatrzymałaby się w biurze; test pilnuje teraz, żeby to nie wróciło. Siódma dotyczy przyszłych modeli `.glb` (opis w `MODELE.md`).
+
+### Test na telefonie (5 kroków)
+1. Na ulicy odpowiedz „Trzymaj.” i patrz na ręce. Czy widać, kto trzyma zapalniczkę i kiedy ją oddaje? Rozejrzyj się w trakcie.
+2. Idź dalej i zerkaj na osobę z papierosem. Czy pali go po drodze i rzuca w śnieg przed zakrętem?
+3. Za zakrętem, przy małej jasności ekranu: czy przy „To chyba tu.” widzisz czarny hotel na tle nieba?
+4. Dojdź do bramy i zatrzymaj się. Czy wszyscy podchodzą spokojnie? Gdy usłyszysz bzyczenie, spójrz w górę na szyld.
+5. Powtórz podejście biegiem. Potem w holu popatrz przez okno: czy światło jest blade, a hol nadal czytelny?
+
+### Znane słabości
+- Podanie zapalniczki trwa 7–8 s zamiast 5–6 s, bo osoba musi dojść do gracza.
+- W ciemnych rękawiczkach Zbyszka zapalniczkę widać słabiej niż u Magdy.
+- Szyld wisi wysoko: kto nie podniesie wzroku w ciągu 6 s, nie zobaczy litery.
+- Z bliska różowy tynk i złoto nadal są trochę bajkowe. Najgroźniejszy jest hotel z 75–95 metrów.
 
 ## v0.20.2 „Biuro nocą” (26.12.2026, tag `v0.20.2`)
 - **Noc za oknem** od pierwszej sekundy, ta sama ulica co później. W biurze 18:10–18:50.
