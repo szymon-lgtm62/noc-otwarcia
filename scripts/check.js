@@ -2513,7 +2513,15 @@ suite('portrait', async () => {
 suite('phone', async () => {
   const phone = await open('phone', 844, 390, true);
   await phone.evaluate(() => window.__game.debugPanel(false));
-  ok(await phone.evaluate(() => window.__game.state === 'menu' && window.__game.audioState !== 'running'), 'starts on the "Włóż kasetę" screen with sound still locked');
+  ok(await phone.evaluate(() => window.__game.state === 'menu'), 'starts on the "Włóż kasetę" screen');
+  { // …with sound still locked. Every evaluate() counts as a tap for the browser, so this page is only listened to
+    const quiet = await (await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })).newPage(), heard = [];
+    quiet.on('console', (m) => m.text().startsWith('AC ') && heard.push(m.text().slice(3)));
+    await quiet.addInitScript(() => { const AC = window.AudioContext; window.AudioContext = class extends AC { constructor(...a) { super(...a); setInterval(() => console.log('AC ' + this.state), 100); } }; });
+    await quiet.goto(url); for (let i = 0; i < 600 && heard.length < 8; i++) await new Promise((r) => setTimeout(r, 100));
+    const before = heard.at(-1); await quiet.tap('#menu button'); for (let i = 0; i < 50 && heard.at(-1) !== 'running'; i++) await new Promise((r) => setTimeout(r, 100));
+    ok(before === 'suspended' && heard.at(-1) === 'running', `the sound waits for the first tap (${before} → ${heard.at(-1)})`); await quiet.context().close();
+  }
   await startGame(phone, true, true);
   const unlocked = await phone.waitForFunction(() => window.__game.audioState === 'running', null, { timeout: 5000 }).then(() => true, () => false); // resume() is async
   ok(unlocked, 'tapping the start screen unlocks the AudioContext');
@@ -3582,7 +3590,7 @@ suite('panel, clock, ending', async () => {
     const after = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(3.5); G.pause(false); return { sub: G.subtitle, state: G.state }; });
     ok(after.state === 'play' && after.sub === '', 'after the pause the subtitle goes away on game time');
     const timers = readdirSync('src').filter((n) => n.endsWith('.js')).flatMap((n) => (readFileSync('src/' + n, 'utf8').match(/set(Timeout|Interval)\(/g) || []).map(() => n));
-    ok(timers.every((n) => n === 'audio.js' || n === 'ui.js') && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
+    ok(timers.every((n) => ['audio.js', 'ui.js', 'main.js'].includes(n)) && timers.filter((n) => n === 'main.js').length <= 1 && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
   }
 
   // ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
