@@ -338,7 +338,7 @@ export const PL = {
   },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
-  settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], back: 'WRÓĆ' },
+  settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], faces: 'Twarz w krótkofalówce', facesOn: ['nie', 'tak'], back: 'WRÓĆ' },
   newspaper: { head: 'Najgorętsza noc karnawału', date: '1 stycznia 2000', caption: 'Dzieci bawiły się do samego końca.' }, // the front page (fearmaker.js)
   kids: { letter: ['MAMO', 'WRACAM', 'W NIEDZIELĘ'] }, // a card on the wall of room 101 (drawn: kidsmaker.js)
   ending: { title: 'Ciąg dalszy nastąpi…', stay: '▶ ZOSTAŃ W HOTELU', menu: '⏏ MENU' },

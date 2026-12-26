@@ -23,7 +23,7 @@ import { createOffice } from './office.js';
 import { createStreet } from './street.js';
 import { ROAD, at as onRoad } from './streetmaker.js';
 import { PEOPLE } from './content/people.js';
-import { cast } from './cast.js';
+import { ROLES, cast } from './cast.js';
 import { SCENES } from './content/scenes.js';
 import { createCrew } from './crew.js';
 import { createHall } from './hall.js';
@@ -33,6 +33,7 @@ import { createBallroom } from './ballroom.js';
 import { createKids } from './kids.js';
 import { createFall } from './fall.js';
 import { createBunker } from './bunker.js';
+import { createFaces } from './faces.js';
 import { createMonitor } from './monitor.js';
 import { readSlot, keepDamaged, writeSlot, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
@@ -58,7 +59,7 @@ const fx = { bright: false }; // debug panel
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 // everything of the hotel: there once it has been built (hotel() below)
-let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt;
+let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt, faces;
 let redraw = false; // the brightness or the size of the screen has changed in the pause: draw the game behind it once more
 const resized = () => (redraw = true); // after the listeners of render.js, which clear the picture
 addEventListener('resize', resized);
@@ -67,6 +68,7 @@ const applySettings = (st) => {
   redraw = true;
   vhs.gamma.value = st.brightness;
   audio.setVolume(st.volume);
+  if (faces) faces.off = !st.faces;
   document.documentElement.style.setProperty('--subs', ['14px', '17px', '21px'][st.subs] || '17px');
 };
 
@@ -132,6 +134,7 @@ Object.assign(game, { level, player, events, dolls, eyes, haunt, sights, objecti
 const mine = camera.children.filter((c) => !hands.has(c) && c !== office.face);
 yield* prepare(scene, mine, camera);
 yield* monitor.warm();
+faces = game.faces = yield* createFaces({ renderer }); faces.off = !settings.faces;
 yield* prepare(monitor.room); // the monitor's screen: otherwise the first look at it stops the game for 0.1–0.25 s
 yield;
 hotel = { ...empty, ...savedHotel(), office: null, street: null };
@@ -189,7 +192,7 @@ function furnish(d) {
   for (const id in sights.done) scenes.flags['saw_' + id] = true;
   events.load(d.events ?? hotel.events);
   objectives.load(d.tasks);
-  crew.load(d.crew);
+  crew.load(d.crew); faces?.load();
   hall.load(d.hall);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
@@ -509,6 +512,7 @@ function update(dt, inp) {
   sights.update(dt);
   objectives.update(dt);
   crew.update(dt);
+  faces.update(dt, radio.current?.voice === 'walkie' ? radio.current : null, crew.scare, ROLES.filter((r) => scenes.flags['gone_' + r]).length, radio.held && !!scenes.flags.alone);
   monitor.update(dt);
   audio.update(dt);
 

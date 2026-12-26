@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PEOPLE } from './content/people.js';
-import { BONES, NAMES, V, body, clamp, mix, figureMap } from './figuremaker.js';
+import { BONES, NAMES, V, body, clamp, mix, figureMap, torchOnly } from './figuremaker.js';
+import { log } from './log.js';
 
 // The people of the crew, the same on the street (street.js) and in the hotel (crew.js): how they stand, walk and are afraid. What they are made of: figuremaker.js.
 // One person = one mesh with bones = one draw call. Geometry and pictures are made once and kept for the whole game.
@@ -20,22 +21,34 @@ const chance = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; retur
 const dart = (t, every, seed, quick = 0.3) => { const i = Math.floor(t / every), k = clamp((t / every - i) * every / quick, 0, 1); return mix(chance(i - 1 + seed), chance(i + seed), k * k * (3 - 2 * k)); };
 
 // One person in a scene. material: a Lambert one with map: figureMap() and vertexColors
-export function makeFigure(id, material) {
-  const mesh = new THREE.SkinnedMesh(body(id), material), b = {}, M = MANNER[id], k = PEOPLE[id].height / 1.75, seed = id.charCodeAt(0) * 3.7;
+// PEOPLE[id].model = a real model: it takes the place of this one as soon as it has loaded; no such file: everything stays as it is. plain = never a model
+export function makeFigure(id, material, plain = false) {
+  const root = new THREE.Group(), mesh = new THREE.SkinnedMesh(body(id), material), b = {}, M = MANNER[id], k = PEOPLE[id].height / 1.75, seed = id.charCodeAt(0) * 3.7;
   for (const n of NAMES) { const [up, x, y, z] = BONES[n], q = (b[n] = new THREE.Bone()), u = up ? BONES[up] : [0, 0, 0, 0]; q.position.set(x - u[1], y - u[2], z - u[3]); (up ? b[up] : mesh).add(q); }
   mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(NAMES.map((n) => b[n])), new THREE.Matrix4());
   mesh.boundingSphere = new THREE.Sphere(V(0, 0.95, 0), 1.35);
-  mesh.scale.setScalar(k);
+  mesh.scale.setScalar(k); root.add(mesh);
+  let real = null, gone = false, last = {};
   const rest = Object.fromEntries(NAMES.map((n) => [n, b[n].position.clone()]));
   // fwd = the upper arm forward, out = away from the body, bend = the elbow, turn = the forearm in front of the body
   const arm = (q, fwd, out, bend, turn = 0) => { const s = q === 'L' ? 1 : -1; b['arm' + q].rotation.set(fwd, 0, -s * out, 'XZY'); b['fore' + q].rotation.set(bend, 0, s * turn, 'XZY'); };
-  return {
-    id, mesh, bones: b, height: PEOPLE[id].height, stride: M.stride * k,
+  const api = {
+    id, mesh: root, get bones() { return real?.bones || b; }, height: PEOPLE[id].height, stride: M.stride * k, get model() { return real && { clips: real.clips, faces: real.faces }; },
+    // put a model on: the name of a file in public/assets/
+    async wear(file) {
+      try {
+        const { modelFigure } = await import('./model.js'), m = await modelFigure(id, (import.meta.env?.BASE_URL ?? '/') + 'assets/' + file, material, { height: api.height, stride: api.stride, torch: new THREE.Mesh(torchOnly(), material) });
+        if (gone) return m.dispose();
+        real?.dispose(); real = m; mesh.visible = false; root.add(m.mesh); m.pose(last);
+      } catch (e) { log('model', `${id}: nie ma albo nie działa ${file} (${e?.message || e}); zostaje postać z kodu`); }
+    },
     // walked = metres, gait = 0 standing … 1 walking … 1.6 running, yaw / pitch of the head, talk = how open the mouth is (0–1), torch = lit and in the hand,
     // wave / climb / work / give (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms, fear = 0 calm … 1 terrified,
     // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down)
-    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, fear = 0, t = 0 } = {}) {
+    pose(how = {}) {
+      last = how; if (real) return real.pose(how);
+      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, fear = 0, t = 0, still = false } = how;
       const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
       // breathing: slow, in the shoulders and the chest; fear makes it quick and shallow
       const air = Math.sin(t * Math.PI * 2 * M.breath * (1 + fear * 0.9) + seed), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
@@ -54,7 +67,7 @@ export function makeFigure(id, material) {
       // shoulders: up with every breath, pulled up in the cold and in fear
       const up = 0.004 * air * (1 + fear) + 0.012 * M.cold * (1 - fear) + 0.03 * fear; b.armL.position.y = rest.armL.y + up + 0.006 * side; b.armR.position.y = rest.armR.y + up - 0.006 * side; b.armL.position.z = b.armR.position.z = rest.armL.z - 0.018 * (fear + M.cold * 0.5);
       // the head stays level; now and then they look about by themselves: Magda all the time, everybody when afraid
-      const [every, far] = M.look, glance = dart(t, mix(every, 1.1, fear), seed + 3, mix(0.45, 0.18, fear)) * mix(far, 0.5, fear * 0.7) * (talk > 0.05 ? 0.25 : 1) * (1 - push);
+      const [every, far] = M.look, glance = dart(t, mix(every, 1.1, fear), seed + 3, mix(0.45, 0.18, fear)) * mix(far, 0.5, fear * 0.7) * (talk > 0.05 ? 0.25 : 1) * (1 - push) * (still ? 0 : 1);
       b.head.rotation.set(clamp(pitch + 0.05 * dart(t, every * 1.7, seed + 5) - 0.03 * go * Math.abs(cos), -0.7, 0.75) + lean * 0.8 + talk * 0.05 + nod, clamp(yaw + glance, -1.25, 1.25) + sin * 0.05 * gait, -roll * 0.2 + 0.04 * dart(t, every * 2.3, seed + 9, 0.7) - shiver, 'YXZ');
       b.head.position.z = rest.head.z - 0.012 * fear;
       b.mouth.scale.set(1 - talk * 0.15, 0.12 + talk * 1.15 + fear * 0.12, 1);
@@ -79,10 +92,12 @@ export function makeFigure(id, material) {
       b.torch.rotation.set(Math.PI / 2 + aim - (b.armR.rotation.x + b.foreR.rotation.x + b.torso.rotation.x) + shiver * 3 * (fear + 0.2), 0, 0);
       b.torch.scale.setScalar(torch ? 1 : 0.0001); b.fist.scale.setScalar(torch ? 1 : 0.0001); b.palm.scale.setScalar(torch ? 0.0001 : 1);
     },
-    mouthAt(out = V()) { return b.mouth.getWorldPosition(out); },
-    handAt(out = V()) { return b.torch.getWorldPosition(out); },
-    dispose() { mesh.skeleton.dispose(); mesh.removeFromParent(); }, // the body itself is kept
+    mouthAt(out = V()) { return real ? real.mouthAt(out) : b.mouth.getWorldPosition(out); },
+    handAt(out = V()) { return real ? real.handAt(out) : b.torch.getWorldPosition(out); },
+    dispose() { gone = true; real?.dispose(); mesh.skeleton.dispose(); root.removeFromParent(); }, // the body itself is kept
   };
+  if (PEOPLE[id].model && !plain) api.wear(PEOPLE[id].model);
+  return api;
 }
 
 // The beam of a torch: a narrow cone, bright at the lamp and fading out (added light, no real lamp: phone budget). Its origin: the hand

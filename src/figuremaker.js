@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { run } from './loader.js';
-import { Atlas, blotches, streaks } from './textures.js';
+import { Atlas, blotches, streaks, mulberry32 } from './textures.js';
 import { PEOPLE } from './content/people.js';
 import { box, ball, merge } from './props.js';
 import { tube, net } from './dollmaker.js';
@@ -82,6 +82,13 @@ function* paintCloth() {
   const [map, glow] = yield* A.textures(); glow.dispose();
   return (skins = { map, C: A.cells });
 }
+// the same picture with other faces: moods of the pictures on the radio (faces.js)
+export function moodMap(mood) {
+  const { map, C } = cloth(), c = document.createElement('canvas'), S = (c.width = c.height = map.image.width), g = c.getContext('2d'); g.drawImage(map.image, 0, 0);
+  for (const id in FACE) { const q = C['face-' + id], x = Math.floor(q.u0 * S), y = Math.floor((1 - q.v1) * S), w = Math.round((q.u1 - q.u0) * S) + 1; g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, w); g.clip(); paintFace(g, w, w, mulberry32(7), FACE[id], mood); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export const CREW = Object.keys(FACE);
 const cloth = () => run(paintCloth()); // painted already by whoever has asked for the map first
 export function* figureMap() { return (yield* paintCloth()).map; }
 
@@ -192,7 +199,7 @@ export function body(id) {
   const on = (cell, tint, o) => add(cover(id, C, cell, tint, o), 'head');
   const J = col(P.jacket), hair = P.hair[0], front = (a) => 1 - between(50 * DEG, 78 * DEG, a);
   T([[V(0, 1.39, 0.02), 0.066, 0.062], [V(0, 1.46, 0.016), 0.054, 0.056], [V(0, 1.52, 0.012), 0.05, 0.053], [V(0, 1.56, 0.014), 0.052, 0.054]], 'skin', SKIN, neck, { n: 10, caps: [0, 0], more: 2, shade: [0.55, 0.7, 0.62, 0.45] });
-  headParts(id, C).forEach((g) => add(g, 'head'));
+  const face = parts.reduce((n, g) => n + g.attributes.position.count, 0); headParts(id, C).forEach((g) => add(g, 'head'));
   add(paint(new THREE.SphereGeometry(1, 10, 6).scale(0.0155, 0.0085, 0.006).translate(0, 1.5552, -0.0868), C.dark, '#ffffff', 0.5), 'mouth');
   const lock = (tint, bone, ...rings) => T(rings, 'hair', tint, bone, { n: 5, more: 2 });
 
@@ -248,5 +255,10 @@ export function body(id) {
   };
   OUTFIT[id]();
   { const x = 0.214, z = -0.004, t = (rings, c, tint) => T(rings.map(([y, a]) => [V(x, y, z), a]), c, tint, 'torch', { n: 10 }); t([[0.865, 0.017], [0.86, 0.02], [0.74, 0.02], [0.728, 0.021], [0.708, 0.031], [0.672, 0.033]], 'leather', '#3c3c40'); t([[0.671, 0.028], [0.669, 0.028]], 'white', '#ffe9b8'); }
-  return (made[id] = merge(parts));
+  made[id] = merge(parts); made[id].userData.face = face; // where the front of the head begins (setMouth)
+  return made[id];
 }
+// the jaw drops: only for pictures (faces.js), afterwards back to 0
+export function setMouth(id, open) { const g = body(id), p = g.attributes.position; HEIGHTS.forEach((y, i) => ANGLES.forEach((a, k) => { const q = headPoint(FACE[id], a, y, 0, open); p.setXYZ(g.userData.face + i * ANGLES.length + k, q.x, q.y, q.z); })); p.needsUpdate = true; }
+// a torch alone, for a hand that is not ours (model.js)
+export function torchOnly() { const { C } = cloth(), t = (rings, c, tint) => tube(rings.map(([y, a]) => [V(0, y, 0), a]), C[c], tint, { n: 10, lump: 0.02 }); return merge([t([[0.065, 0.017], [0.06, 0.02], [-0.06, 0.02], [-0.072, 0.021], [-0.092, 0.031], [-0.128, 0.033]], 'leather', '#3c3c40'), t([[-0.129, 0.028], [-0.131, 0.028]], 'white', '#ffe9b8')]); }

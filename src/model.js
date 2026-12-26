@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { T } from './tuning.js';
+import { log } from './log.js';
+
+// A real model (.glb) in place of the body built in code: the same pose() as in figure.js, but the movement comes from the clips in the file.
+// Loaded only when PEOPLE[id].model names a file (content/people.js); how to make one: docs/MODELE.md.
+const files = {}, CLIPS = { walk: /walk|ch[oó]d|run/i, talk: /talk|speak|m[oó]wi/i, stand: /idle|stand|stoi|breath/i };
+const load = (url) => (files[url] ??= new GLTFLoader().loadAsync(url));
+const UP = new THREE.Vector3(0, 1, 0), RIGHT = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion(), p = new THREE.Quaternion(), v = new THREE.Vector3(), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// base: the material of the crew (its light); torch = a mesh to hold
+export async function modelFigure(id, url, base, { height, stride, torch }) {
+  const file = await load(url), body = clone(file.scene), mats = new Set(); let faces = 0, largest = 0;
+  body.traverse((o) => {
+    if (!o.isMesh) return;
+    const from = [o.material].flat()[0], map = from.map; faces += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; largest = Math.max(largest, map?.image?.width || 0, map?.image?.height || 0);
+    if (map) { map.magFilter = map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; }
+    o.material = Object.assign(new THREE.MeshLambertMaterial({ map, color: from.color, vertexColors: !!o.geometry.attributes.color }), { onBeforeCompile: base.onBeforeCompile, customProgramCacheKey: base.customProgramCacheKey }); mats.add(o.material);
+    o.frustumCulled = false; // its box does not follow the bones
+  });
+  if (faces > T.model.triangles) log('model', `${id}: ${Math.round(faces)} trójkątów, a na telefonie dobrze jest do ${T.model.triangles} (docs/MODELE.md)`);
+  if (largest > T.model.texture) log('model', `${id}: tekstura ${largest} px, a wystarczy ${T.model.texture} (docs/MODELE.md)`);
+  // as tall as they are, feet on the floor, facing forwards (-z; a .glb faces +z)
+  body.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(body, true), size = box.getSize(new THREE.Vector3()), k = height / (size.y || 1), root = new THREE.Group();
+  body.scale.multiplyScalar(k); body.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);
+  root.add(new THREE.Group().add(body).rotateY(Math.PI)); root.add(torch);
+  const bone = (re) => { let b = null; body.traverse((o) => { if (!b && re.test(o.name)) b = o; }); return b; };
+  const head = bone(/^(?!.*(end|top)).*head/i), hand = bone(/(right|r)[_. -]?hand$|hand[_. -]?(r|right)$/i) || bone(/right.*hand/i);
+  const mixer = new THREE.AnimationMixer(body), clip = {};
+  for (const [name, re] of Object.entries(CLIPS)) { const c = file.animations.find((a) => re.test(a.name)); if (c) { clip[name] = mixer.clipAction(c); clip[name].play(); } }
+  clip.stand ??= !clip.walk && file.animations[0] ? mixer.clipAction(file.animations[0]).play() : clip.stand;
+  if (!clip.walk || !clip.stand) log('model', `${id}: w pliku ${!clip.walk ? 'nie ma chodu (walk)' : ''} ${!clip.stand ? 'nie ma stania (idle)' : ''}. Są: ${file.animations.map((a) => a.name).join(', ') || 'żadne'}`);
+  const local = (o, out) => root.worldToLocal(o.getWorldPosition(out));
+  return {
+    mesh: root, clips: Object.keys(clip).filter((n) => clip[n]), faces, bones: { ...(head && { head }), ...(hand && { hand }) },
+    pose({ walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch: lit = false, aim = -0.5, t = 0 } = {}) {
+      const go = clip.walk ? Math.min(1, gait) : 0, says = clip.talk ? Math.min(1, talk * 3) : 0, set = (a, w, time) => { if (!a) return; a.setEffectiveWeight(w); a.time = time % a.getClip().duration; };
+      set(clip.walk, clip.stand ? go : 1, ((walked / (stride * 2)) % 1) * (clip.walk?.getClip().duration || 1)); set(clip.stand, (1 - go) * (1 - says), t); set(clip.talk, (1 - go) * says, t);
+      mixer.update(0); root.updateMatrixWorld(true);
+      if (head) { head.parent.getWorldQuaternion(p).premultiply(root.getWorldQuaternion(q).invert()); const turn = new THREE.Quaternion().setFromAxisAngle(UP, clamp(yaw, -1.1, 1.1)).multiply(q.setFromAxisAngle(RIGHT, clamp(pitch, -0.6, 0.6))); head.quaternion.premultiply(p.clone().invert().multiply(turn).multiply(p)); }
+      hand ? local(hand, torch.position) : torch.position.set(0.24, height * 0.46, -0.12);
+      torch.rotation.x = Math.PI / 2 + aim; torch.scale.setScalar(lit ? 1 : 0.0001);
+    },
+    mouthAt(out = v) { return head ? head.getWorldPosition(out).add({ x: 0, y: 0.06, z: 0 }) : root.localToWorld(out.set(0, height * 0.9, -0.1)); },
+    handAt(out = v) { return torch.getWorldPosition(out); },
+    dispose() { root.removeFromParent(); mixer.stopAllAction(); mats.forEach((m) => m.dispose()); }, // the file itself is kept
+  };
+}

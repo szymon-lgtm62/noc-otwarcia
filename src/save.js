@@ -97,13 +97,13 @@ const PROLOGUE = 'noc-otwarcia.prologue';
 export const prologueSeen = () => read(PROLOGUE) === true;
 export const setPrologueSeen = () => write(PROLOGUE, true);
 
-const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1 };
+const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1, faces: 1 };
 export function loadSettings() {
   const old = read('noc-otwarcia.brightness'); // v0.2 kept only brightness
   const s = { ...DEFAULTS, ...(old ? { brightness: old } : {}), ...(read(SETTINGS) || {}) };
   const clamp = (k, a, b) => { s[k] = Number.isFinite(+s[k]) ? Math.min(b, Math.max(a, +s[k])) : DEFAULTS[k]; };
-  clamp('sensitivity', 0.4, 2.2); clamp('brightness', 0.6, 1.8); clamp('volume', 0, 1); clamp('subs', 0, 2);
-  s.subs = Math.round(s.subs);
+  clamp('sensitivity', 0.4, 2.2); clamp('brightness', 0.6, 1.8); clamp('volume', 0, 1); clamp('subs', 0, 2); clamp('faces', 0, 1);
+  s.subs = Math.round(s.subs); s.faces = Math.round(s.faces);
   return s;
 }
 export const saveSettings = (s) => write(SETTINGS, s);

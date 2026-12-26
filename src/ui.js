@@ -88,7 +88,8 @@ function settingsHtml(S, symbol = '') { // symbol: where no game shows behind it
     <label>${S.sensitivity}<input type="range" min="0.4" max="2.2" step="0.1" data-set="sensitivity"></label>
     <label>${S.brightness}<input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness"></label>${symbol}
     <label>${S.volume}<input type="range" min="0" max="1" step="0.05" data-set="volume"></label>
-    <label>${S.subs}<input type="range" min="0" max="2" step="1" data-set="subs"><span class="subs-size"></span></label>`;
+    <label>${S.subs}<input type="range" min="0" max="2" step="1" data-set="subs"><span class="subs-size"></span></label>
+    <label>${S.faces}<input type="range" min="0" max="1" step="1" data-set="faces"><span class="faces-on"></span></label>`;
 }
 // Wire every slider with data-set="<setting>" inside root; the calibration symbol follows the brightness curve
 function bindSettings(root, settings, onSettings) {
@@ -97,6 +98,7 @@ function bindSettings(root, settings, onSettings) {
     const g = Math.round(255 * Math.pow(0.045, 1 / settings.brightness));
     root.querySelectorAll('.symbol').forEach((s) => (s.style.color = `rgb(${g},${g},${g})`));
     root.querySelectorAll('.subs-size').forEach((s) => (s.textContent = PL.settings.subsSizes[settings.subs]));
+    root.querySelectorAll('.faces-on').forEach((s) => (s.textContent = PL.settings.facesOn[settings.faces]));
     onSettings(settings);
   };
   root.addEventListener('input', (e) => {

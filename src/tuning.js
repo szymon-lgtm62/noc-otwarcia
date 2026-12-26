@@ -203,7 +203,12 @@ export const T = {
     soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
   // The crew (crew.js): how they walk. What they look like: content/people.js
+  // The face of whoever speaks over the walkie-talkie (faces.js): pictures a second, from how much fear (0–1) they look afraid and scream, seconds of snow after somebody has vanished
+  faces: { fps: 9, fear: 0.35, scream: 0.6, snow: 1.6 },
+  model: { triangles: 12000, texture: 1024 }, // a real model (.glb, docs/MODELE.md): above this the log warns that it is heavy for a phone
   crew: {
+    // how afraid their bodies are (0–1: hunched, shivering, looking round), from the last of these flags that has happened
+    fear: [['window_boarded', 0.25], ['gates', 0.4], ['first_half', 0.65], ['cry', 0.75], ['gone_piwnica', 0.9], ['gone_pietro', 1]],
     walk: 1.1,            // m/s
     run: 2.2,             // m/s when following and the player is far ahead
     catchUp: 6,           // metres from the player before they hurry
@@ -212,6 +217,7 @@ export const T = {
     behind: 1.4,          // two of them follow: the second one this much further back…
     apart: 0.75,          // …and never closer to anybody than this
     repath: 1,            // seconds between new routes while following
+    glare: 2.6,           // how much strong light on people is held back (0 = not at all: a torch from a metre burns a face out)
     beam: 3,              // length of the flashlight beam (m)
     // power = how strongly their torches light the walls, angle = how wide (radians), spill = how much of it lights whoever stands beside, rest = where they point when there is nothing to look at (radians, down),
     // notice = this close (m) they look at you, room = and this close they step aside, hear = this close they simply talk to you, without the radio
