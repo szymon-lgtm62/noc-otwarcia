@@ -116,17 +116,17 @@ const LARGER = { ewa: 1.25, magda: 1.6, tomek: 1.6, zbyszek: 1.55 };
 export function belonging(F, id, at) {
   const things = {
     // one long band dropped in a loop, darker stripes and a fringe at both ends
-    ewa: (() => {
+    ewa: () => {
       const N = 44, on = (k) => { const a = -0.7 + k * 5.6; return [at.x + Math.sin(a) * 0.17 + (k - 0.5) * 0.1, at.z - 0.27 + k * 0.5 + Math.cos(a) * 0.09]; };
       return Array.from({ length: N }, (_, i) => { const [x0, z0] = on(i / N), [x1, z1] = on((i + 1) / N), turn = Math.atan2(x1 - x0, z1 - z0), end = i === 0 || i === N - 1, y = 0.022 + 0.02 * Math.sin((i / N) * PI) + 0.006 * Math.sin(i * 1.3);
         return [box(0.115, 0.02, Math.hypot(x1 - x0, z1 - z0) + 0.012, F.sheet, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: turn }, [3, 6, N - 4, N - 7].includes(i) ? '#6e0d0a' : '#c42420'),
           ...(end ? [-0.045, -0.022, 0, 0.022, 0.045].map((d) => { const s = i ? 1 : -1; return box(0.009, 0.01, 0.07, F.sheet, { x: (i ? x1 : x0) + Math.sin(turn) * s * 0.035 + Math.cos(turn) * d, y: 0.018, z: (i ? z1 : z0) + Math.cos(turn) * s * 0.035 - Math.sin(turn) * d, ry: turn }, '#a81c18'); }) : [])]; }).flat();
-    })(),
-    magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
-    tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
-    zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
+    },
+    magda: () => [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
+    tomek: () => [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
+    zbyszek: () => [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
   }, k = LARGER[id];
-  return merge(things[id]).translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
+  return merge(things[id]()).translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
 }
 
 // ---------- the lift: doors that slide, a cabin with a light, and what is left in it ----------
