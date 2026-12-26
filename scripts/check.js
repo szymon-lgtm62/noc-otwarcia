@@ -3165,13 +3165,14 @@ suite('radio, tasks, crew', async () => {
       const after = labels();
       G.action('choose1'); G.tick(0.1); // Odpowiedz
       const answers = labels();
-      G.action('choose0'); G.tick(0.2); // "To ja."
-      return { up, sub, after, answers, flag: G.sceneFlags.bell_lie, reply: G.radio.current?.id };
+      G.action('choose0'); G.tick(0.5); const mine = G.radio.current?.id, flag = G.sceneFlags.bell_lie; // "To ja."
+      for (let i = 0; i < 80 && G.radio.current?.id !== 'bell_calm'; i++) G.tick(0.1);
+      return { up, sub, after, answers, flag, mine, reply: G.radio.current?.id };
     });
     await phone.screenshot({ path: 'screenshots/phone-31-radio-in-hand.png', animations: 'disabled' });
     ok(r && h.up.held && h.up.drawn && h.up.labels.length === 2 && /Posłuchaj/.test(h.up.labels[0]) && /Odpowiedz/.test(h.up.labels[1]), `radio: reaching shows it in hand with "Posłuchaj" / "Odpowiedz" (${h.up.labels.join(' | ')})`);
     ok(/^📻 Magda: /.test(h.sub), `radio: "Posłuchaj" plays the message with the speaker's name (${h.sub.slice(0, 24)}…)`);
-    ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
+    ok(h.after.length === 2 && h.answers.length === 2 && h.answers.every((t) => t.startsWith('📻')) && h.flag === true && h.mine === 'bell_me' && h.reply === 'bell_calm', `radio: "Odpowiedz" → an answer sets the flag and the other side answers (${h.answers.join(' | ')} → bell_lie ${h.flag})`);
     // an important message speaks by itself
     const im = await phone.evaluate(() => { const G = window.__game; G.drain(); G.beat('wrapUp', [['baza', 'd']], true); G.say('wrapUp', true); G.tick(0.2); const o = { held: G.radio.held, talking: G.radio.current?.id, sub: document.getElementById('subs').textContent }; G.drain(); return o; });
     ok(im.held && im.talking === 'wrapUp_l0' && /^📻 Ewa: /.test(im.sub), `radio: an important message speaks by itself (${im.sub.slice(0, 20)}…)`);
