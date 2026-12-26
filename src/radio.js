@@ -30,7 +30,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   }
   // What you answer over the radio, and what they say to it; gap = seconds of silence before the line. ids = only these are still to be said (from a cassette)
   const reply = (r, beat, ids) => lines(beat, [['nowak', r.text], ...(r.then || [])], { asked: true, again: true, reply: [beat, r.text] })
-    .map((m, i) => ({ ...m, important: !i || !!ids, gap: [T.scenes.answer.before, T.scenes.answer.after][i] })).filter((m) => !ids || ids.includes(m.id));
+    .map((m, i) => ({ ...m, answer: !i, important: !i || !!ids, gap: [T.scenes.answer.before, T.scenes.answer.after][i] })).filter((m) => !ids || ids.includes(m.id));
   // the next line allowed to play: during a scene only the scene's own and what the player asked for
   const next = () => (sceneOn() ? queue.find((m) => m.scene || m.asked) : queue[0]) || null;
   const asking = () => ask === 'after' || ask === 'replies'; // the player is choosing: nobody talks over it
@@ -42,7 +42,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   function start(m) {
     queue.splice(queue.indexOf(m), 1);
     m = { ...m, radio: air(m) };
-    current = { ...m, t: 0, length: T.radio.minLength + m.text.length * T.radio.perChar };
+    current = { ...m, t: 0, length: (m.answer ? T.scenes.answer.least : T.radio.minLength) + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
     const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch ?? { child: 330, nowak: 112 }[m.who], mute = voice === 'face' && m.who !== 'nowak'; // where it comes from (audio.js); face to face without a recording: the subtitle only, but your own voice murmurs

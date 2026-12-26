@@ -235,7 +235,7 @@ export const T = {
   },
   // Scenes (docs/ETAP-SCENY.md); how long a line stays: T.radio (every line goes through the radio's queue)
   scenes: {
-    answer: { before: 0.3, after: 0.5 }, // the answer you pick: seconds until you say it, and of silence before anybody reacts
+    answer: { before: 0.3, least: 0.8, after: 0.5 }, // the answer you pick: seconds until you say it, how long it lasts at least (you have just read it: shorter than other lines), silence before anybody reacts
     lookMax: 1.5,         // seconds at most that a scene may turn your view ("look at"), then control comes back
     lookTurn: 0.12,       // how fast the view turns there (seconds; about 3× this to arrive)
     handDistance: 2.2,    // metres: the ✋ button shows this close to its spot (and only when you face it)

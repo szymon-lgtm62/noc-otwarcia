@@ -88,8 +88,9 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 
 // ---------- v0.20.1: every answer in the game (no browser): you pick it, Nowak says it, then somebody reacts ----------
 {
-  const { bad, count, silent, talks } = everyAnswer();
+  const { bad, count, silent, talks, spoken } = everyAnswer();
   if (talks.length < 60) bad.push(`only ${talks.length} different answers`);
+  { const list = readFileSync('docs/GLOSY.md', 'utf8'); for (const id of spoken.keys()) if (!list.includes(`| \`${id}\` | Nowak |`)) bad.push(`GLOSY.md has no ${id}`); }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} answers: ${talks.length} different ones, ${count} with every crew, beside you and over the radio: first Nowak says it, then they react (${silent} are done, not said); a second tap, a cassette from the middle and walking away change nothing${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
@@ -2566,10 +2567,10 @@ suite('answers', async () => {
   const p = await open('phone-answers', 844, 390, true);
   await startGame(p, true);
   await p.evaluate(() => {
-    const G = window.__game, A = G.audio, was = A.radioVoice; G.debugPanel(false); window.__voices = []; A.radioVoice = (s, v, pitch) => { window.__voices.push(v + (pitch || '')); return was(s, v, pitch); };
+    const G = window.__game, A = G.sounds(), was = A.radioVoice; G.debugPanel(false); window.__voices = []; A.radioVoice = (s, v, pitch) => { window.__voices.push(v + (pitch || '')); return was(s, v, pitch); };
     // the lines from now on, with the seconds: [[id, from, to, over the radio, subtitle]…]
     window.__lines = () => { const out = [], tick = G.tick; let t = 0, now = null; G.tick = (dt, inp) => { for (let left = dt; left > 1e-6; left -= 0.05) { tick(Math.min(left, 0.05), inp); t += 0.05; const c = G.radio.current; if (c?.id !== now?.[0]) { if (now) now[2] = t; now = c ? [c.id, t, null, c.voice === 'walkie', G.subtitle] : null; if (now) out.push(now); } } }; out.time = () => t; out.stop = () => { G.tick = tick; }; return out; };
-    G.pause(true); for (let i = 0; i < 200 && !G.choice; i++) G.tick(0.1);
+    G.pause(true); G.teleport(31.5, 35, 0); G.startScene('enter_hall'); for (let i = 0; i < 300 && !G.choice; i++) G.tick(0.1);
   });
   // two quick taps on the real button, and at once you run
   const b = await p.evaluate(() => { const r = document.querySelector('#choices button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
@@ -2580,7 +2581,7 @@ suite('answers', async () => {
     out.tap = L.slice(); out.ran = Math.hypot(G.pos().x - at.x, G.pos().z - at.z) > 1; out.next = [G.scene, G.scenesDone.includes('enter_hall')]; out.murmur = window.__voices.slice(); L.stop();
     // saved while Nowak speaks: what you chose is on the cassette, and after loading it is said once
     const ask = (id) => { for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); return G.scene === id; };
-    G.toHall('door'); G.tick(0.1); if (G.scene !== 'tape') G.startScene('tape'); out.tape = ask('tape'); G.choose(1); for (let i = 0; i < 40 && G.radio.current?.id !== 'tape_leave'; i++) G.tick(0.05); G.tick(0.3); G.save(3); const flag = F().fake_signs; G.load(3); L = window.__lines(); let asked = 0;
+    G.toHall('bag'); G.tick(0.1); if (G.scene !== 'tape') G.startScene('tape'); out.tape = ask('tape'); G.choose(1); for (let i = 0; i < 40 && G.radio.current?.id !== 'tape_leave'; i++) G.tick(0.05); G.tick(0.3); G.save(3); const flag = F().fake_signs; G.load(3); L = window.__lines(); let asked = 0;
     for (let i = 0; i < 400 && G.scene !== 'spray_no' && !G.scenesDone.includes('spray_no'); i++) { if (G.choice) asked++; G.tick(0.1); } out.loaded = [flag, F().fake_signs, asked, ids(L).filter((x) => x === 'tape_leave').length, G.scenesDone.includes('tape')]; L.stop();
     // over the radio: your answer, their answer; somebody else is still waiting on the belt while you choose
     G.toHall('cameras'); for (let i = 0; i < 100 && (G.scene || G.radio.busy); i++) G.tick(0.1); G.setFlag('bell_lie', undefined);
@@ -2598,9 +2599,9 @@ suite('answers', async () => {
   ok(r.scene[0] === 'enter_hall' && !r.scene[1] && r.scene[2] === true && r.scene[3] && r.tap[0]?.[0] === 'enter_hall_check' && r.tap.filter((l) => l[0] === 'enter_hall_check').length === 1 && /^Nowak: Sprawdźmy je/.test(r.tap[0][4]) && r.tap[0][1] < 0.5 && r.ran && r.next[1] && r.murmur.includes('face112'), `answers: two taps and running, Nowak says it once, with his own voice (${JSON.stringify([r.scene, r.tap, r.ran, r.next, r.murmur.slice(-3)])})`);
   ok(r.tape && r.loaded.join() === 'false,false,0,1,true', `answers: saved while he speaks: the choice stays, nobody asks again, it is said once (${r.loaded})`);
   ok(r.lie === true && r.radio[0]?.[0] === 'bell_me' && r.radio[1]?.[0].startsWith('bell_calm') && r.radio.slice(0, 2).every((l) => l[3] && l[4].startsWith('📻')) && gap(r.radio) >= 0.4 && gap(r.radio) <= 0.8 && r.radioLoaded[0] === 'bell_not_me' && r.radioLoaded[1]?.startsWith('bell_rat') && r.radioLoaded.length === 2, `answers: over the walkie-talkie too, also from a cassette saved in the middle (${JSON.stringify([r.radio, r.radioLoaded])})`);
-  ok(r.fall[0]?.[0] === 'fall_voice_go' && r.fall[0][3] && r.fall[0][2] - r.fall[0][1] >= T.radio.minLength && r.fall[1]?.[0].startsWith('dragged_talk') && gap(r.fall) <= 0.9, `answers: running to the wounded one you finish your sentence, and theirs still breaks off (${JSON.stringify(r.fall)})`);
+  ok(r.fall[0]?.[0] === 'fall_voice_go' && r.fall[0][3] && r.fall[0][2] - r.fall[0][1] >= T.scenes.answer.least + 0.5 && r.fall[1]?.[0].startsWith('dragged_talk') && gap(r.fall) <= 0.9, `answers: running to the wounded one you finish your sentence, and theirs still breaks off (${JSON.stringify(r.fall)})`);
   ok(r.phone.length === 1 && r.phone[0][0] === 'phone_soon' && !r.phone[0][3], `answers: into the receiver, and then silence (${JSON.stringify(r.phone)})`);
-  await p.evaluate(() => { const G = window.__game; G.toHall('door'); G.startScene('tape'); for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); G.choose(0); G.tick(0.8); }); await frames(p); await p.screenshot({ path: 'screenshots/phone-answers-said.png' });
+  await p.evaluate(() => { const G = window.__game; G.toHall('bag'); G.startScene('tape'); for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); G.choose(0); G.tick(0.8); }); await frames(p); await p.screenshot({ path: 'screenshots/phone-answers-said.png' });
   await noErrors(p);
 });
 

@@ -13,6 +13,7 @@ Tekst jest [robocze]: nagrywać dopiero, gdy Szymon i Daria go zatwierdzą. **Na
 |---|---|---|---|
 | `office_boss_bars` | Szef | Widziałeś słupki? Bo ja widziałem. Przegrywamy z powtórką serialu. | spokojnie, bez powitania |
 | `office_boss_bomb` | Szef | Potrzebuję bomby. Czegoś, o czym w poniedziałek będzie gadał cały kraj. | ciszej, to nie prośba |
+| `office_boss_want` | Szef | Chcę to dzisiaj. | spokojnie, bez podnoszenia głosu |
 | `office_boss_tonight` | Nowak | Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu. | zmęczony, tłumaczy się |
 | `office_boss_small` | Szef | Każdy ma jakąś małą. | obojętnie |
 | `office_bomb_news1` | Radio | …dwa tygodnie po tragedii w Hotelu X. | lektor wiadomości, w pół zdania |
@@ -724,6 +725,69 @@ Opis scen: `AKT-2.md`. Tekst jest [robocze]. Mówi tylko Nowak, trzy razy. „Dw
 | `kids_room_your_idea_ewa` | Ewa | A ty kazałeś mi go tu zabrać. | cicho, bez pretensji, i to jest najgorsze |
 | `fall_voice_doubted_magda` | Magda | A pytałeś, czy dam radę. | przez zęby, próbuje żartować |
 | `lift_empty_sober` | Nowak | Pytałem go, czy jest trzeźwy. | do siebie, wstyd |
+
+## Kwestie: odpowiedzi Nowaka (v0.20.1)
+Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje. Nagrywaj krótko i bez aktorzenia: to odpowiedzi w połowie rozmowy. Czynności („Podnieś kartkę”, „Pomóż jej”…) nie mają nagrań.
+
+| id | Kto | Tekst | Jak |
+|---|---|---|---|
+| `office_boss_loyal` | Nowak | Dam ci coś na poniedziałek. | uspokajająco, z papierosem |
+| `office_boss_cold` | Nowak | Ludzie robią, co mogą. | zmęczony, bez usprawiedliwiania |
+| `office_bomb_children` | Nowak | Tam zginęły dzieci. | cicho, nie wierzy, że musi to mówić |
+| `office_bomb_when` | Nowak | Kiedy? | krótko, sucho |
+| `office_call_ewa_bring` | Nowak | Weź go ze sobą. | szybko, bez zastanowienia |
+| `office_call_ewa_find` | Nowak | Znajdź kogoś, masz godzinę. | rzeczowo, trochę za twardo |
+| `office_call_magda_manage` | Nowak | Dasz radę? | ostrożnie |
+| `office_call_magda_need` | Nowak | Potrzebuję cię. | szczerze, po chwili |
+| `office_call_tomek_may` | Nowak | Możesz. | spokojnie, mówi prawdę |
+| `office_call_tomek_jobs` | Nowak | Szef pyta o etaty, Tomek. | miło, i to jest najgorsze |
+| `office_call_zbyszek_how` | Nowak | I jak było? | z ciekawością |
+| `office_call_zbyszek_sober` | Nowak | Jesteś trzeźwy? | zniżonym głosem |
+| `street_lighter_give` | Nowak | Trzymaj. | mimochodem |
+| `street_lighter_quit` | Nowak | Rzuciłem. | kłamie bez wysiłku |
+| `street_back_fired` | Nowak | Szef mnie za to wywali. | szczerze, w kołnierz |
+| `street_back_hour` | Nowak | Godzina i nas nie ma. | obiecuje za szybko |
+| `street_back_home` | Nowak | Też bym wolał do domu. | cicho, z pół uśmiechem |
+| `fence_gate_over` | Nowak | Przez płot. | krótko |
+| `fence_gate_cut` | Nowak | Tniemy siatkę. | krótko |
+| `fence_gate_back` | Nowak | Od tyłu, przez dostawy. | krótko |
+| `enter_hall_check` | Nowak | Sprawdźmy je. | spokojnie, żeby uspokoić innych |
+| `enter_hall_leave` | Nowak | Zostaw. Do roboty. | niecierpliwie |
+| `tape_paint` | Nowak | Malujemy. Taka robota. | bez dumy |
+| `tape_leave` | Nowak | Nie. Bez tego. | stanowczo, cicho |
+| `split_call_ewa` | Nowak | Ewa. | samo imię, jak przy rozdawaniu roboty |
+| `split_call_magda` | Nowak | Magda. | jak wyżej |
+| `split_call_tomek` | Nowak | Tomek. | jak wyżej |
+| `split_call_zbyszek` | Nowak | Zbyszek. | jak wyżej |
+| `cams_online_see` | Nowak | Widzę cię. | spokojnie |
+| `cams_online_wave` | Nowak | Pomachaj. | pół żartem |
+| `first_unease_back` | Nowak | To przeciąg, wracaj. | chce, żeby tak było |
+| `first_unease_stay` | Nowak | Zostań jeszcze chwilę, nagrywa się. | prosi, ale brzmi jak polecenie |
+| `first_unease_nothing` | Nowak | Nic nie widziałem. | za szybko |
+| `wardrobe_ask_prints` | Nowak | Były tu ślady. | niepewnie |
+| `wardrobe_ask_checking` | Nowak | Sprawdzam. | zbywa |
+| `hall_song_insist` | Nowak | To było za tymi drzwiami. | pewnie |
+| `hall_song_doubt` | Nowak | Może i rury. | sam w to nie wierzy |
+| `whose_joke_boss` | Nowak | To szef nas wkręca. | chce, żeby to była prawda |
+| `whose_joke_nobody` | Nowak | Nikt z nas tego nie zrobił. | powoli, patrząc po twarzach |
+| `argument_all` | Nowak | Idziemy wszyscy. | ostro |
+| `argument_stay` | Nowak | Ty zostań przy monitorach. | prosi |
+| `child_seen_believe` | Nowak | Wierzę ci. | cicho, od razu |
+| `child_seen_calm` | Nowak | Uspokój się. | za ostro |
+| `rewind_seen_check` | Nowak | Idę sprawdzić. | krótko |
+| `rewind_seen_nobody` | Nowak | Nikt tam nie idzie. | ostro, ze strachu |
+| `occult_signs_go` | Nowak | Wychodzimy stąd. | cicho, stanowczo |
+| `occult_signs_film` | Nowak | Nagrajmy to. | odruch z pracy |
+| `lift_plan_go` | Nowak | Jedź. Spotkamy się na dole. | zmęczony, ustępuje |
+| `lift_plan_come` | Nowak | Chodź z nami schodami. | prosi |
+| `fall_voice_go` | Nowak | Idę po niego. | już w biegu, bez tchu |
+| `fall_voice_go_she` | Nowak | Idę po nią. | już w biegu, bez tchu |
+| `fall_voice_stay` | Nowak | Zostań przy kamerach, ja zejdę. | już w biegu, prosi |
+| `trail_ends_cams` | Nowak | Sprawdźmy kamery. | szeptem |
+| `phone_soon` | Nowak | Zaraz będę. | miękko, jak do własnego dziecka |
+| `phone_who` | Nowak | Kto mówi? | szeptem |
+| `bell_me` | Nowak | To ja. Zahaczyłem o ladę. | udaje rozbawienie |
+| `bell_not_me` | Nowak | Nie ja. Byłem po drugiej stronie holu. | powoli, dopiero to do niego dociera |
 
 ## Głosy postaci (szkice z `POSTACIE.md`)
 - **Szef:** ok. 55 lat. Niski, zachrypnięty, spokojny, nie znosi sprzeciwu. Kaszle. Mówi krótko, po nazwisku.

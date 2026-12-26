@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20.1] 2026-12-26: Nowak mówi
+- Wybrana odpowiedź jest mówiona na głos: okienko znika, Nowak mówi zdanie, krótka pauza, dopiero potem ktoś reaguje. We wszystkich scenach i w odpowiedziach przez krótkofalówkę.
+- Czynności (na przykład „Podnieś kartkę”, „Pomóż jej”) zostają bez słów. Gdy gracz odejdzie od pytania, Nowak milczy.
+- Przy podziale zadań Nowak mówi imię osoby, którą wysyła do piwnicy.
+- Nowak ma własny głos zastępczy (cichy pomruk), dopóki nie ma nagrań.
+- Szef w biurze mówi „Chcę to dzisiaj.”, zanim Nowak odpowie „Nie dzisiaj”.
+- Kaseta zapisana w połowie odpowiedzi pamięta wybór i nie pyta drugi raz.
+- Testy: każda odpowiedź w grze z każdym składem, z bliska i przez radio; zestaw `answers` na telefonie.
+
 ## [v0.20] 2026-12-26: Zaległe życzenia
 - Przed drzwiami strychu śpiewają wszystkie krótkofalówki naraz, także ta, która została w windzie. 6 sekund, potem 4 sekundy ciszy. Raz w grze.
 - Ktoś przebiega, dwa razy w ciągu nocy: raz same kroki, raz coś po kolei zasłania cztery okna piętro wyżej.
