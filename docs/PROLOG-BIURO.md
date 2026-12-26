@@ -5,7 +5,7 @@ Oznaczenia: **[ustalone]** · **[propozycja]** · **[robocze]** = tekst zastępc
 
 ## Zasady [ustalone]
 
-- Piątek 14.01.2000, ok. 16:00. Zwykły, zmęczony dzień. **Nikt nie wspomina o niczym nadprzyrodzonym.** Radio mówi o zwykłej tragedii i śledztwie.
+- Piątek 14.01.2000, **ok. 18:10–18:50, za oknem jest już noc** (zmiana Szymona, 26.12.2026, v0.20.2; wcześniej ok. 16:00 i zmierzch). Zwykły, zmęczony dzień. **Nikt nie wspomina o niczym nadprzyrodzonym.** Radio mówi o zwykłej tragedii i śledztwie.
 - Bohater: **Nowak** (robocze nazwisko), kierownik działu. Żona, córka, brak czasu. Widzimy jego dłoń i biurko, nigdy twarzy.
 - **Szef bez twarzy:** cień w mlecznej szybie drzwi, fragment marynarki, dłoń z **sygnetem**. [propozycja] Sygnet wraca w bunkrze okultystów.
 - Głosy powstaną na końcu. Na razie napisy z imieniem.
@@ -17,7 +17,8 @@ Oznaczenia: **[ustalone]** · **[propozycja]** · **[robocze]** = tekst zastępc
 Brudna, stara klitka z PRL-u:
 - lamperia w kolorze starej musztardy, wyżej szare zacieki, świetlówka, która brzęczy i czasem mruga;
 - drzwi z mleczną szybą, za nimi korytarz;
-- okno: mokry śnieg i zmierzch, który w trakcie sceny przechodzi w noc, zapalają się latarnie;
+- okno: **noc od pierwszej sekundy**, ta sama okolica co na ulicy: ciemne niebo, pomarańczowe latarnie, padający śnieg widoczny w ich świetle, bloki z kilkoma ciepłymi oknami, zaspy, ani jednego auta;
+- światło: lampka, monitor, żar papierosa i słaba, mrugająca świetlówka;
 - biurko: gruby beżowy monitor CRT, klawiatura, stosy papierów i teczek, pełna popielniczka, papieros w dłoni, kubek z zaschniętą kawą, telefon z kablem, radio, lampka;
 - na monitorze kartka pismem dziecka: **„Tato, pamiętasz o piątku?”**.
 
@@ -79,7 +80,7 @@ Dzwoni telefon na biurku. Gracz odbiera albo pozwala mu dzwonić (ok. 8 dzwonkó
 
 ## P3 · „Zbieraj ekipę”
 
-**Obraz:** za oknem jest już ciemno. Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK** z pięcioma nazwiskami. Od v0.17.1 pod nagłówkiem stoi „ZADZWOŃ DO TRZECH” zamiast „DYŻUR PIĄTEK” [propozycja], żeby było wiadomo, co zrobić. Drugi i trzeci numer wybiera się krócej.
+**Obraz:** Monitor mruga i pokazuje listę **PRACOWNICY / DYŻUR PIĄTEK** z pięcioma nazwiskami. Od v0.17.1 pod nagłówkiem stoi „ZADZWOŃ DO TRZECH” zamiast „DYŻUR PIĄTEK” [propozycja], żeby było wiadomo, co zrobić. Drugi i trzeci numer wybiera się krócej.
 
 **Przebieg [ustalone]:** otwierasz teczkę → czytasz → dzwonisz do tej osoby z telefonu na biurku → krótka scenka z wyborem. Trzeba zebrać **trzy** osoby. Do każdej można zajrzeć bez dzwonienia. Zgody nie da się cofnąć.
 

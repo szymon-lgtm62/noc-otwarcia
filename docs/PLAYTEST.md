@@ -34,6 +34,15 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.1, 26.12.2026, uwagi Szymona z gry (biuro)
+„drugi papieros: ikonka jak przy zapalaniu na początku, niepotrzebna”
+„wygląd monitora, kiedy wybieramy ekipę”
+„wygląd dzwonienia i rozmowy”
+„strzepujemy peta po wybraniu squadu i znika”
+„za oknem jest jasno, a ma być ciemno tak jak kiedy idziemy z ekipą do hotelu”
+
+Zrobione w v0.20.2 „Biuro nocą”.
+
 ## v0.20, 26.12.2026, uwaga Szymona z gry
 „jeśli wybieramy jakąś opcję do rozmowy, ma być to mówione, a nie od razu coś kolejnego”
 

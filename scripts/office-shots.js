@@ -4,7 +4,7 @@ import { preview } from 'vite';
 import { mkdirSync } from 'node:fs';
 
 const only = process.argv.slice(2), out = `screenshots/${process.env.OUT || 'office'}`;
-// scene to start from, dusk (0) … night (1), seconds to let go by, then where to look [yaw, pitch] (left out: straight at the desk). hud: with the buttons and subtitles
+// scene to start from, how much of the evening is over (0 … 1: only the clock), seconds to let go by, then where to look [yaw, pitch] (left out: straight at the desk). hud: with the buttons and subtitles
 const SHOTS = [
   ['01-desk', 'office_calm', 0.05, 3],
   ['02-hand', 'office_calm', 0.2, 6, [-0.32, -0.36]],
@@ -16,8 +16,7 @@ const SHOTS = [
   ['08-boss', 'office_bomb', 0.4, 2, [0.45, 0.1]],
   ['09-ring', 'office_bomb', 0.45, 0, null, 'turn_up', 2],
   ['10-choice', 'office_boss', 0.3, 7.2, [0.3, -0.2], null, 0, true],
-  ['11-window-dusk', 'office_calm', 0.02, 4, [-0.95, 0.03]],
-  ['12-window-night', 'office_phone', 0.95, 3, [-0.95, 0.03]],
+  ['11-window', 'office_calm', 0.02, 4, [-0.95, 0.03]],
   ['13-fallen', 'office_phone', 0.8, 1, [0, -0.36]],
   ['14-phone', 'office_phone', 0.85, 4, null, null, 0, true],
   ['15-night-desk', 'office_phone', 1, 1],
@@ -34,6 +33,7 @@ const SHOTS = [
 const server = await preview({ preview: { port: 4176 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 mkdirSync(out, { recursive: true });
+const open = async () => {
 const page = await browser.newPage({ viewport: { width: +process.env.W || 844, height: +process.env.H || 390 } });
 page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  console:', m.text()));
 page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
@@ -43,8 +43,13 @@ await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
 await page.click('[data-slot="1"]');
 await page.click('#menu button:text-is("▶ GRAJ")');
 await page.waitForFunction(() => window.__game.state === 'play');
-for (const [name, scene, dark, wait, look, act, after = 1.6, hud, file] of SHOTS) {
-  if (only.length && !only.some((o) => name.startsWith(o))) continue;
+return page;
+};
+const queue = SHOTS.filter(([name]) => !only.length || only.some((o) => name.startsWith(o)));
+await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { // four pages at once
+const page = await open();
+while (queue.length) {
+  const [name, scene, dark, wait, look, act, after = 1.6, hud, file] = queue.shift();
   const s = await page.evaluate(async ([name, scene, dark, wait, look, act, after, hud, file]) => {
     const G = window.__game, O = G.officeParts();
     G.debugPanel(false); G.pause(true);
@@ -60,6 +65,7 @@ for (const [name, scene, dark, wait, look, act, after = 1.6, hud, file] of SHOTS
   await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
   console.log(`${name}: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles`);
 }
+}));
 await browser.close();
 await new Promise((done) => server.httpServer.close(done));
 process.exit(0);

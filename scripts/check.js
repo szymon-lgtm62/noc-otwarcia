@@ -483,11 +483,13 @@ suite('office', async () => {
   // ✋ on the desk: whatever is in the middle of the view
   const things = await o.evaluate(() => {
     const G = window.__game, O = G.officeParts(), got = [], out = {};
+    G.toOffice('office_fire'); G.tick(0.1); O.scene.traverse((m) => { const c = m.material?.map?.image; if (c?.width === 512 && c.height === 320) { const d = c.getContext('2d').getImageData(0, 0, 512, 320).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; out.outside = s / d.length / 0.75 / 255; out.hour = G.office && O.clock / 3600; } });
     G.toOffice('office_calm', 0.2); G.tick(1); O.onTouch = (n) => got.push(n);
     for (const at of ['ash', 'chart', 'note']) { O.lookAt(O.spots[at], 1.5); G.tick(1.6); out[at] = document.getElementById('choices').textContent; G.action('hand'); G.tick(at === 'ash' ? 3 : 10); }
     O.onTouch = null;
     return { got, out, scene: G.scene };
   });
+  ok(things.out.outside > 0.03 && things.out.outside < 0.25 && things.out.hour > 18.1 && things.out.hour < 18.3, `office: night outside from the first second, a little after six (${things.out.outside?.toFixed(3)}, ${things.out.hour?.toFixed(2)})`);
   ok(things.got.join() === 'ash,papers,note', `office: ash, papers and the note can be touched (${JSON.stringify(things)})`);
   // the whole prologue, three ways
   for (const [a, b, phone, want] of [[0, 0, true, 'loyal,true,answered'], [1, 1, false, 'cold,false,ignored'], [2, 0, true, 'silent,true,answered']]) {
@@ -518,8 +520,8 @@ suite('office saves', async () => {
   const mid = await o.evaluate(() => {
     const G = window.__game, out = [];
     for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
-      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), dark = G.office.dark; G.toHotel(); const away = !G.office;
-      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.dark - dark) < 0.02;
+      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), past = G.office.past; G.toHotel(); const away = !G.office;
+      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.past - past) < 0.02;
       window.__office();
       out.push([id, away && back && !G.office]);
     }
@@ -531,7 +533,7 @@ suite('office saves', async () => {
     return { out, label, old: had === null && !G.office && Math.abs(p.x - 43.5) < 0.1 && G.scene === null };
   });
   ok(mid.out.every(([, good]) => good) && mid.out.length >= 16, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
-  ok(mid.old && /^15:4/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the afternoon (${mid.label})`);
+  ok(mid.old && /^18:[1-4]/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the evening (${mid.label})`);
   await noErrors(o);
 });
 suite('office things', async () => {

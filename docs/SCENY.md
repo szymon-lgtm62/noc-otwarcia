@@ -54,7 +54,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 
 ### P1 · Biuro: bomba
 `id: office_fire` → `office_calm` → `office_boss` → `office_bomb` → `office_slam` · [ustalone] · **w grze od v0.11 cz. 1**
-- **Miejsce:** klitka z PRL-u w TV.pl, piątek 14.01.2000, ok. 16:00. Gracz (**Nowak** [robocze]) siedzi przy biurku; widać jego dłoń i biurko, nigdy twarzy.
+- **Miejsce:** klitka z PRL-u w TV.pl, piątek 14.01.2000, ok. 18:10. Gracz (**Nowak** [robocze]) siedzi przy biurku; widać jego dłoń i biurko, nigdy twarzy.
 - **Wyzwalacz:** nowa taśma (start gry). Czerń, trzask zapalniczki, płomień, wydech.
 - **Chwila spokoju (20–30 s):** strzepnij popiół, przejrzyj papiery, spójrz na kartkę „Tato, pamiętasz o piątku?”. Radio cicho gra.
 - **Mówią:** szef **bez twarzy** (cień na mlecznej szybie, marynarka, dłoń z sygnetem). Chce „bomby” na poniedziałek. Potem radio: dwa tygodnie po tragedii w Hotelu X. Szef pogłaśnia radio: „Zbieraj ekipę”.
@@ -62,7 +62,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wybór 2:** „Tam zginęły dzieci.” → „Właśnie dlatego.” (`asked_children`) / „Kiedy?” (szef już wychodzi).
 - **Koniec:** drzwi trzaskają, zza ściany „DZISIAJ!”, kartka spada z monitora na klawiaturę.
 - **Dźwięk:** zapalniczka, świetlówka, radio z szumem, kroki, kaszel, drzwi.
-- **Kamery:** brak. Za oknem mokry śnieg, zmierzch przechodzi w noc, zapalają się latarnie.
+- **Kamery:** brak. Za oknem noc od pierwszej sekundy: śnieg w świetle latarni, bloki.
 - **Strach:** żaden. Zwyczajnie i duszno (`STRACH.md` zasada 1).
 - **Dalej:** P2.
 

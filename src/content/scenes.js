@@ -245,7 +245,7 @@ export const SCENES = [
   {
     id: 'office_crew', place: 'Biuro', next: 'office_list',
     steps: [
-      { stage: { boss: false, note: 'down', radio: 'low' }, act: 'night', wait: 0.6 },
+      { stage: { boss: false, note: 'down', radio: 'low' }, wait: 0.6 },
       { act: 'another', wait: 4.6 },
       { act: 'list', look: 'monitor', seconds: 1.5, wait: 1.6 },
       { hand: 'monitor', label: 'screen' },

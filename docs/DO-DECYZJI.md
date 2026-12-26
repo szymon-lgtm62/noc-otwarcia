@@ -187,7 +187,7 @@ Rekomendacja: A (`STRACH.md` zasada 12).
 Rekomendacja: A.
 
 ### 30. Godzina wejścia do hotelu
-- **A.** ★ Ok. 21:00 (biuro o 16:00, droga, zmrok).
+- **A.** ★ Ok. 21:00 (biuro o 18:10, droga).
 - **B.** Tuż przed północą.
 Rekomendacja: A.
 

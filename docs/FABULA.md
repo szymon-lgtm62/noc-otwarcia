@@ -23,7 +23,7 @@ Oznaczenia: **[ustalone]** · **[propozycja]** · **[otwarte]**.
 Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `docs/hotel-projekt-C/plany/`.
 
 ### Prolog (8–10 min)
-- **P1 Bomba** (`PROLOG-BIURO.md`). Piątek, 16:00, Nowak pali przy biurku, na monitorze kartka od córki „Tato, pamiętasz o piątku?”. Wchodzi szef bez twarzy i chce sensacji. W radiu wiadomość o Hotelu X. „Zbieraj ekipę.” „Kiedy?” „DZISIAJ!”
+- **P1 Bomba** (`PROLOG-BIURO.md`). Piątek, 18:10, Nowak pali przy biurku, na monitorze kartka od córki „Tato, pamiętasz o piątku?”. Wchodzi szef bez twarzy i chce sensacji. W radiu wiadomość o Hotelu X. „Zbieraj ekipę.” „Kiedy?” „DZISIAJ!”
 - **P2 Telefon od żony.** Córka siedzi w kurtce przy drzwiach. Odebrać albo nie: wraca w nocy w hotelu.
 - **P3 „Zbieraj ekipę”:** teczki na komputerze i telefony. Trzy osoby z pięciu: Ewa, Magda, Tomek, Zbyszek, Paweł (chory, nie jedzie).
 - **P4 Czarny ekran**, potem **P5 zaśnieżona ulica** do Hotelu X (`ulica/ULICA-I-PLOT.md`): rozmowa z ekipą w marszu, dwa wybory, postać w oknie, która patrzy w stronę hotelu, i hotel wychodzący zza zakrętu.

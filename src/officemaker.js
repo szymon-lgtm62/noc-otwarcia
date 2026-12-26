@@ -5,6 +5,8 @@ import { skin, place, box, cyl, plane, ring, merge } from './props.js';
 import { tube, net } from './dollmaker.js';
 import { PL } from './content/pl.js';
 import { write } from './handwriting.js';
+import { FLAT } from './streetskins.js';
+import { T } from './tuning.js';
 
 // The office of TV.pl (docs/PROLOG-BIURO.md): shapes and pictures only; what happens in it: office.js.
 // Metres. The player sits at (0, EYE, 0) and looks towards -z: the desk, behind it the wall with the door (left), the window on the right wall.
@@ -133,31 +135,48 @@ function paintNote(g, w, h, r) {
 const canvas = (w, h, draw) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'); draw(g, w, h); return { c, g }; };
 const texture = (c, smooth) => Object.assign(new THREE.CanvasTexture(c), { magFilter: smooth ? THREE.LinearFilter : THREE.NearestFilter, minFilter: smooth ? THREE.LinearFilter : THREE.NearestFilter, generateMipmaps: false, colorSpace: THREE.SRGBColorSpace });
 
-// Outside: blocks of flats under a heavy sky. Two pictures of the same view: the day's (its colour is turned down by office.js) and the lights (added)
-const BLOCKS = [[0, 60, 78], [52, 54, 62], [104, 70, 92], [168, 40, 70], [204, 60, 84]]; // x, width, height in pixels of 256 × 160
-export const LAMPS = [[38, 104], [128, 96], [214, 108]]; // street lamps, the same pixels: each comes on by itself
-function outside() {
-  const r = mulberry32(5), H = 160, ground = 134;
-  const day = canvas(256, H, (g, w, h) => {
-    const s = g.createLinearGradient(0, 0, 0, ground); s.addColorStop(0, '#66748c'); s.addColorStop(0.55, '#97a0a8'); s.addColorStop(0.85, '#c9a98a'); s.addColorStop(1, '#a88d7a'); g.fillStyle = s; g.fillRect(0, 0, w, h);
-    blotches(g, w, 70, r, 26, '#4f5a6e', 0.35, 40);
-    for (const [x, bw, bh] of BLOCKS) {
-      g.fillStyle = '#5a5d62'; g.fillRect(x, ground - bh, bw, bh); g.fillStyle = '#6b6d70'; g.fillRect(x, ground - bh, bw, 2);
-      for (let y = ground - bh + 6; y < ground - 5; y += 8) for (let k = x + 4; k < x + bw - 4; k += 7) { g.fillStyle = r() < 0.4 ? '#3f444c' : '#4a4f57'; g.fillRect(k, y, 4, 4); }
-      streaks(g, 256, h, r, 0, '#000000', 0);
+// Outside: the street everybody will walk later tonight, from the first floor: the same flats (streetskins.js), the same lamps and the same fog (tuning.js), no cars.
+// One picture, painted in perspective: `far` metres away one metre is OUT.f / far pixels
+export const OUT = { w: 512, h: 320, x: 256, y: 222, f: 500, eye: 5.5, lamps: [[-5.4, 47], [5.4, 66], [-5.4, 92], [5.4, 124]] }; // where the street ends, how high the window is, the lamps [sideways, how far]
+export const lampAt = ([x, far]) => [OUT.x + (x * 0.82 * OUT.f) / far, OUT.y + ((OUT.eye - 8) * OUT.f) / far, OUT.f / far]; // of the picture; pixels a metre
+function* outside() {
+  const S = T.street, r = mulberry32(5), hex = (c) => '#' + c.toString(16).padStart(6, '0'), fog = new THREE.Color(S.fog.from[0]), sodium = new THREE.Color(S.light.color), small = (w, h, draw) => canvas(w, h, draw).c;
+  // one long wall of flats, four floors and a basement: dark concrete, and on top of it the few windows with a light
+  const names = Object.keys(FLAT), lit = names.filter((n) => FLAT[n][1]), dark = names.filter((n) => !FLAT[n][1]), PW = 32, PH = 29, N = 12, cell = (n, k) => small(64, 64, (g, w, h) => FLAT[n][k](g, w, h, r)), D = dark.map((n) => cell(n, 0)), L = lit.map((n) => cell(n, 1));
+  yield;
+  const wall = (seed, few) => small(N * PW, 5 * PH, (g, w, h) => {
+    const q = mulberry32(seed), at = []; for (let y = 0; y < 5; y++) for (let x = 0; x < N; x++) { g.drawImage(D[(q() * D.length) | 0], x * PW, y * PH, PW, PH); if (q() < few) at.push([x, y, L[(q() * L.length) | 0]]); }
+    g.globalCompositeOperation = 'multiply'; fill(g, w, h, '#75697a'); g.globalCompositeOperation = 'source-over';
+    for (const [x, y, c] of at) g.drawImage(c, 14, 15, 36, 31, x * PW + 7, y * PH + 7, 18, 14);
+  });
+  const walls = [wall(3, 0.16), wall(8, 0.2), wall(21, 0.2)];
+  yield;
+  const { c } = canvas(OUT.w, OUT.h, (g, w, h) => {
+    const X = OUT.x, Y = OUT.y, F = OUT.f, sky = g.createLinearGradient(0, 0, 0, Y); sky.addColorStop(0, '#121016'); sky.addColorStop(0.6, '#1c181d'); sky.addColorStop(1, '#3a2b25'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    blotches(g, w, Y * 0.8, r, 14, '#08070a', 0.4, 80);
+    const mist = (far) => 1 - Math.exp(-far * 0.006), block = (img, x, far, wide) => { const m = F / far, W = wide * m, y = Y - 8.2 * m; g.drawImage(img, X + x * m - W / 2, y, W, 13.7 * m); g.fillStyle = rgba('#c9ced6', 0.35); g.fillRect(X + x * m - W / 2, y - 1, W, 1.4); g.fillStyle = rgba(hex(S.fog.from[0]), mist(far)); g.fillRect(X + x * m - W / 2, y - 1, W, 14.7 * m); };
+    block(walls[0], -34, 140, 50); block(walls[1], 40, 150, 50); block(walls[2], 2.5, 84, 37);
+    for (const [s, near, till] of [[-1, 24, 60], [1, 30, 66]]) { // the two sides of the street: column by column
+      const img = walls[s < 0 ? 0 : 1], side = 14.5; for (let px = 0; px < w; px++) { const far = (side * F) / ((px + 0.5 - X) * s); if (!(far > near && far < till)) continue; const m = F / far, u = (((far * 1.0) / 3) * PW) % img.width; g.drawImage(img, u | 0, 0, 1, img.height, px, Y - 8.2 * m, 1, 13.7 * m); g.fillStyle = rgba(hex(S.fog.from[0]), mist(far)); g.fillRect(px, Y - 8.2 * m - 1, 1, 13.7 * m + 2); g.fillStyle = 'rgba(190,196,208,.4)'; g.fillRect(px, Y - 8.2 * m - 1, 1, 1.5); }
     }
-    for (const [x, bw, bh] of BLOCKS) for (let k = x + 9; k < x + bw - 12; k += 21) { g.fillStyle = 'rgba(52,56,62,.5)'; g.fillRect(k, ground - bh + 3, 2, bh - 3); for (let y = ground - bh + 11; y < ground - 5; y += 8) { g.fillStyle = ['#7d7a74', '#77705f', '#6d747b'][(r() * 3) | 0]; g.fillRect(k + 2, y, 7, 2); } } // balconies
-    { const mist = g.createLinearGradient(0, 60, 0, ground); mist.addColorStop(0, rgba('#a9aeb4', 0)); mist.addColorStop(1, rgba('#b3aca6', 0.55)); g.fillStyle = mist; g.fillRect(0, 60, w, ground - 60); } // wet air
-    g.fillStyle = '#8c8f92'; g.fillRect(0, ground, w, h); blotches(g, w, h, r, 0, '#000000', 0, 1); g.fillStyle = '#6a6c6e'; g.fillRect(0, ground + 8, w, 9); // slush and the road
-    for (const [x, y] of LAMPS) { g.fillStyle = '#3a3b3d'; g.fillRect(x, y, 1.5, ground + 6 - y); g.fillRect(x - 5, y - 1, 7, 2); }
-    g.strokeStyle = '#3d3831'; const twig = (x, y, a, len, wide) => { const x1 = x + Math.sin(a) * len, y1 = y - Math.cos(a) * len; g.lineWidth = wide; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); if (len > 3) for (const s of [-1, 1]) twig(x1, y1, a + s * (0.25 + r() * 0.35), len * (0.62 + r() * 0.16), Math.max(0.6, wide * 0.65)); }; for (const [x, n] of [[84, 13], [160, 11], [176, 8]]) twig(x, ground + 7, (r() - 0.5) * 0.1, n, 2.2); // bare trees
+    // the ground: trodden snow with two ruts, a bank on both sides, light only where the lamps reach
+    const top = Y + 14, d = g.getImageData(0, top, w, h - top), base = new THREE.Color('#c9ced6'), o = new THREE.Color();
+    for (let y = 0; y < h - top; y++) { const far = (F * OUT.eye) / (y + 0.5 + top - Y), m = F / far, k = mist(far); for (let px = 0; px < w; px++) {
+      const x = (px - X) / m, ax = Math.abs(x + Math.sin(far * 0.4) * 0.12), i = (y * w + px) * 4; if (ax > 14.5) continue;
+      let v = 0.17 + r() * 0.03; if (Math.abs(ax - 0.95) < 0.36) v *= 0.4; else if (ax > 3.4 && ax < 6.4) v *= 1.35 + 0.5 * Math.sin(far * 1.3 + x * 2) * Math.sin(far * 0.37 + (x > 0 ? 2 : 0)); else if (ax > 6.4) v *= 0.75;
+      let light = 0; for (const [lx, lf] of OUT.lamps) light += 1 / (1 + (((x - lx * 0.7) ** 2 + (far - lf) ** 2) / 34)) ** 1.6;
+      o.copy(base).multiplyScalar(v * 0.32); const q = v * light * 3.2; o.r += sodium.r * q; o.g += sodium.g * q; o.b += sodium.b * q; o.lerp(fog, k * 0.7).convertLinearToSRGB(); d.data.set([o.r * 255, o.g * 255, o.b * 255, 255], i);
+    } }
+    g.putImageData(d, 0, top);
+    const twig = (x, y, a, len, wide) => { const x1 = x + Math.sin(a) * len, y1 = y - Math.cos(a) * len; g.lineWidth = wide; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); if (len > 5) for (const s of [-1, 1]) twig(x1, y1, a + s * (0.25 + r() * 0.35), len * (0.62 + r() * 0.16), Math.max(0.7, wide * 0.62)); };
+    g.strokeStyle = '#17120f'; for (const [x, far] of [[8.5, 100], [-9, 74], [9.5, 56]]) { const m = F / far; twig(X + x * m, Y + OUT.eye * m, (r() - 0.5) * 0.1, 2.1 * m, 0.3 * m); }
+    const far = [...OUT.lamps].reverse(), glow = (x, y, s, ...stops) => { const k = g.createRadialGradient(x, y, 0, x, y, s); stops.forEach(([a, c]) => k.addColorStop(a, c)); g.fillStyle = k; g.fillRect(x - s, y - s, s * 2, s * 2); }, na = hex(S.light.color);
+    for (const l of far) { const [x, y, m] = lampAt(l), foot = X + l[0] * m; g.fillStyle = '#141115'; g.fillRect(foot - 0.08 * m, y, 0.17 * m, 8 * m); g.fillRect(Math.min(x, foot), y - 0.05 * m, Math.abs(foot - x), 0.13 * m); g.fillStyle = '#ffe2b4'; g.fillRect(x - 0.4 * m, y, 0.8 * m, 0.2 * m + 0.6); }
+    g.globalCompositeOperation = 'lighter';
+    for (const l of far) { const [x, y, m] = lampAt(l); glow(x, y + 0.1 * m, 5.2 * m, [0, rgba(na, 0.5)], [0.2, rgba(na, 0.17)], [1, rgba(na, 0)]); glow(x, y + 0.1 * m, 0.9 * m, [0, '#fff0d0'], [0.4, rgba('#ffb060', 0.7)], [1, rgba(na, 0)]); }
+    g.globalCompositeOperation = 'source-over';
   });
-  const flats = canvas(256, H, (g, w, h) => {
-    fill(g, w, h, '#000000');
-    for (const [x, bw, bh] of BLOCKS) for (let y = ground - bh + 6; y < ground - 5; y += 8) for (let k = x + 4; k < x + bw - 4; k += 7) if (r() < 0.15) { g.fillStyle = ['#c9954a', '#b67f38', '#b9935a', '#c9954a', '#c08a44', '#5b6f80'][(r() * 6) | 0]; g.globalAlpha = 0.35 + r() * 0.5; g.fillRect(k, y, 4, 4); }
-    g.globalAlpha = 1;
-  });
-  return { day: texture(day.c), flats: texture(flats.c) };
+  return { view: texture(c, true) };
 }
 
 // The picture on the monitor: 0 the programme of the day, 1 the staff on duty (P3)
@@ -264,7 +283,7 @@ function buildDesk(F) {
   add(turn(rounded(0.31, 0.175, 0.095, 0.012, F.plain, { y: 0.0885 }, '#3a2a1c')), turn(plane(0.296, 0.155, F.radio, { y: 0.0885, z: 0.0482 })), turn(cyl(0.0028, 0.0028, 0.24, 6, F.plain, { x: -0.17, y: 0.27, z: -0.03, rz: 0.6 }, '#9a9a98')), turn(cyl(0.004, 0.004, 0.016, 6, F.plain, { x: -0.238, y: 0.37, z: -0.03, rz: 0.6 }, '#c0c0bc')));
   add(...[0, 1].map((i) => cyl(0.019 - i * 0.004, 0.019 - i * 0.002, 0.012, 16, F.plain, { x: AT.knob.x, y: AT.knob.y - 0.012 + i * 0.008, z: AT.knob.z }, i ? '#2a231c' : '#1c1712'))); // the volume
   // the telephone (the handset and its cord lie apart), red as they were
-  const T = AT.phone, red = '#8e2b20', tr = (g) => place(soft(g), { ...at(T), ry: -0.42 });
+  const P = AT.phone, red = '#8e2b20', tr = (g) => place(soft(g), { ...at(P), ry: -0.42 });
   const shell = new RoundedBoxGeometry(0.2, 0.085, 0.17, 3, 0.02); for (let i = 0, p = shell.attributes.position; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * 0.82, p.getY(i) * (p.getZ(i) > 0 ? 0.35 : 1.25), p.getZ(i) * 0.92); shell.computeVertexNormals();
   add(tr(place(skin(shell, F.plain, red), { y: 0.045 })), tr(place(skin(new THREE.CylinderGeometry(0.044, 0.05, 0.012, 24), F.plain, '#5e1a13'), { y: 0.083, z: 0.022, rx: 0.36 })), tr(place(skin(new THREE.CircleGeometry(0.043, 24), F.dial), { y: 0.0895, z: 0.0245, rx: -PI / 2 + 0.36 })));
   for (const x of [-0.055, 0.055]) add(tr(rounded(0.022, 0.03, 0.05, 0.006, F.plain, { x, y: 0.105, z: -0.045 }, red)));
@@ -378,7 +397,7 @@ export function* makeOffice() {
   const roomAtlas = paintRoom(), deskAtlas = paintDesk(), [roomMap, roomGlow] = yield* roomAtlas.textures(), [deskMap, deskGlow] = yield* deskAtlas.textures(), R = roomAtlas.cells, D = deskAtlas.cells;
   roomGlow.dispose(); // nothing in the room's picture shines
   yield;
-  const out = outside(), glow = texture(canvas(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(0.25, '#8a8a8a'); d.addColorStop(0.6, '#262626'); d.addColorStop(1, '#000000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }).c, true);
+  const out = yield* outside(), glow = texture(canvas(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(0.25, '#8a8a8a'); d.addColorStop(0.6, '#262626'); d.addColorStop(1, '#000000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }).c, true);
   yield;
   const shadow = texture(canvas(64, 128, (g) => { // a man behind frosted glass, white where he covers the light
     g.fillStyle = '#ffffff'; 

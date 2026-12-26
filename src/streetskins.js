@@ -38,6 +38,13 @@ const WINDOWS = {
   lit0: ['net', '#e8c98a', '#c98f42'], lit1: ['drapes', '#8a4a2c', '#d8a050'], lit2: ['plants', '#e6d6a8', '#cfa860'], lit3: ['half', '#d9d6b4', '#a8b48a'], tv: ['net', '#6f8fc4', '#38568c'],
 };
 
+// a panel with such a window: [its picture, its light or null] (the view from the office is made of them too: officemaker.js)
+export const FLAT = Object.fromEntries(Object.entries(WINDOWS).map(([name, [hang, cloth, light]]) => {
+  const [x, y, w0, h0] = WIN, inside = (g, r) => { if (light) { g.fillStyle = light; g.fillRect(x, y, w0, h0); g.save(); g.beginPath(); g.rect(x, y, w0, h0); g.clip(); g.translate(x, y); blotches(g, w0, h0, r, 4, '#000000', 0.25, 14); g.restore(); } else { g.fillStyle = '#12151b'; g.fillRect(x, y, w0, h0); } curtains[hang](g, x, y, w0, h0, cloth); };
+  return [name, [(g, w, h, r) => { panel(g, w, h, r); inside(g, r); if (!light) { g.fillStyle = '#5d6f8a30'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y); g.lineTo(x + 4, y + h0); g.lineTo(x, y + h0); g.fill(); } frames(g); },
+    light && ((g, w, h, r) => { inside(g, r); g.fillStyle = '#000'; g.fillRect(x + w0 * 0.6, y, 2, h0); g.fillRect(x + w0 * 0.6, y + h0 * 0.3, w0 * 0.4, 1.4); })]];
+}));
+
 function snow(g, w, h, r, dirt = 0) {
   fill(g, w, h, '#c9ced6');
   blotches(g, w, h, r, 12, '#9ea7b5', 0.4, 16); blotches(g, w, h, r, 10, '#e6e9ee', 0.5, 12);
@@ -67,12 +74,7 @@ export function* paintStreet() {
   // ---------- flats ----------
   add('panel', (g, w, h, r) => panel(g, w, h, r));
   add('panel2', (g, w, h, r) => { panel(g, w, h, r, '#827d76'); cracks(g, w, h, r, 3, '#2a2725', 0.7); });
-  for (const [name, [hang, cloth, light]] of Object.entries(WINDOWS)) {
-    const [x, y, w0, h0] = WIN, inside = (g, r) => { if (light) { g.fillStyle = light; g.fillRect(x, y, w0, h0); blotches2(g, x, y, w0, h0, r); } else { g.fillStyle = '#12151b'; g.fillRect(x, y, w0, h0); } curtains[hang](g, x, y, w0, h0, cloth); };
-    add(name, (g, w, h, r) => { panel(g, w, h, r); inside(g, r); if (!light) { g.fillStyle = '#5d6f8a30'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y); g.lineTo(x + 4, y + h0); g.lineTo(x, y + h0); g.fill(); } frames(g); },
-      light && ((g, w, h, r) => { inside(g, r); g.fillStyle = '#000'; g.fillRect(x + w0 * 0.6, y, 2, h0); g.fillRect(x + w0 * 0.6, y + h0 * 0.3, w0 * 0.4, 1.4); }));
-  }
-  function blotches2(g, x, y, w, h, r) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); blotches(g, w, h, r, 4, '#000000', 0.25, 14); g.restore(); }
+  for (const name in FLAT) add(name, ...FLAT[name]);
   const stairs = (light) => (g, w, h, r) => { panel(g, w, h, r, '#77736c'); g.fillStyle = light; g.fillRect(20, 0, 24, h); g.fillStyle = '#00000066'; for (let y = 0; y < h; y += 13) g.fillRect(20, y, 24, 2.2); g.fillRect(31, 0, 2, h); if (r() < 0.9) { g.fillStyle = '#00000088'; g.fillRect(21, 28, 10, 10); } };
   add('stairs', stairs('#1d222a')); add('stairsLit', stairs('#a79a63'), (g, w, h) => { g.fillStyle = '#7d7345'; g.fillRect(20, 0, 24, h); g.fillStyle = '#000'; for (let y = 0; y < h; y += 13) g.fillRect(20, y, 24, 2.2); g.fillRect(31, 0, 2, h); });
   add('plinth', (g, w, h, r) => { fill(g, w, h, '#4f4b48'); blotches(g, w, h, r, 8, '#2e2b29', 0.5, 14); rect(g, '#0c0d10', 20, 18, 24, 18); g.fillStyle = '#77736c'; for (let i = 0; i < 4; i++) g.fillRect(24 + i * 5, 18, 1.4, 18); });

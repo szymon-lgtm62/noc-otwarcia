@@ -12,9 +12,9 @@ Plan budynku i kamer: `HOTEL.md`. Postacie i szef: `POSTACIE.md`.
 ## 2. Biuro działu (prolog) [ustalone]
 
 Pełny opis: `PROLOG-BIURO.md` (23.12.2026).
-- Brudna, stara klitka z PRL-u w budynku TV.pl, piątek ok. 16:00, gracz siedzi sam.
+- Brudna, stara klitka z PRL-u w budynku TV.pl, piątek ok. 18:10, gracz siedzi sam.
 - Lamperia w kolorze starej musztardy, wyżej szare zacieki, brzęcząca świetlówka, która czasem mruga. Drzwi z mleczną szybą, za nimi korytarz.
-- Okno: mokry śnieg i zmierzch, który w trakcie sceny przechodzi w noc; zapalają się latarnie.
+- Okno: noc, śnieg w świetle pomarańczowych latarni, te same bloki co na ulicy.
 - Biurko: gruby beżowy monitor CRT z kartką „Tato, pamiętasz o piątku?”, klawiatura, papiery i teczki, pełna popielniczka, papieros w dłoni, kubek z zaschniętą kawą, telefon z kablem, radio, lampka.
 - Radio: zwykła wiadomość o tragedii w Hotelu X i śledztwie. Bez plotek i bez duchów.
 - **Zasada jakości:** mało rzeczy, ale każda dopracowana. To pierwsze wrażenie z gry.

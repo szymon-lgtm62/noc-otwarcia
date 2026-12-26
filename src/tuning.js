@@ -98,18 +98,17 @@ export const T = {
 
   // The prologue: the office (office.js). Angles in radians
   office: {
-    clock: [15.75, 16.75], // the hour written on the cassette, from dusk to night
+    clock: [18.17, 18.83], // the hour on the cassette and on the computer, from the beginning to the end of the office…
+    lasts: 300,           // …reached after so many seconds
     eye: 1.2, fov: 48,    // metres; a narrower view than in the hotel: things on the desk look natural close up
     pitch: -0.27,         // how far down you look at the start
     limits: { left: 0.88, right: -1.1, up: 0.32, down: -0.8 }, // how far you can look around from the chair
     bossPitch: -0.245,    // …and the highest when the boss stands by the desk: the picture ends at his collar
     lookTurn: 0.22,       // how fast a scene turns the view (seconds; about 3× this to arrive)
     wake: 2.6,            // seconds: the picture comes out of the dark
-    dusk: 0.02, nightfall: 215, // how dark it is at the start (0–1), seconds until it is night
-    streetLamps: [0.34, 0.44, 0.52], // when each street lamp comes on (0 = dusk, 1 = night)
-    blinkEvery: [14, 34], // seconds between two stutters of the fluorescent lamp
+    blinkEvery: [7, 20],  // seconds between two stutters of the fluorescent lamp
     haze: 0.05,           // how smoky the air is
-    light: { sky: 1.25, tube: 3.4, day: 1.5, lamp: 2.9, crt: 0.8 }, hall: 5,
+    light: { sky: 0.48, tube: 1.25, lamp: 3.1, crt: 1.3 }, hall: 5,
     smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls
     smokeLook: 0.16,      // how well the smoke can be seen
     remind: 20,           // seconds of looking elsewhere before the view goes back to what the game waits for (the monitor)

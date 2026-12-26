@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { later } from './clock.js';
-import { makeOffice, paintScreen, AT, BOSS, ELBOW, DESK, DOOR, LAMPS, ROOM, SCREEN, SMOKE, WINDOW } from './officemaker.js';
+import { makeOffice, paintScreen, AT, BOSS, ELBOW, DESK, DOOR, OUT, lampAt, ROOM, SCREEN, SMOKE, WINDOW } from './officemaker.js';
 import { bend } from './dollmaker.js';
 import { run } from './loader.js';
 
@@ -32,14 +32,14 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     const k = yield* makeOffice(), G = k.geometry, M = k.mats, scene = new THREE.Scene(), mesh = (g, m, at) => { const x = new THREE.Mesh(g, m); if (at) x.position.copy(at); return x; };
     const extra = []; // geometries and materials made here, thrown away together with the rest
     const own = (x) => (extra.push(x), x), basic = (p) => own(new THREE.MeshBasicMaterial(p)), quad = (w, h) => own(new THREE.PlaneGeometry(w, h));
-    scene.background = new THREE.Color(0x0a0c12);
-    scene.fog = new THREE.FogExp2(0x2c2a22, T.office.haze);
+    scene.background = new THREE.Color(0x060508);
+    scene.fog = new THREE.FogExp2(0x1c1a15, T.office.haze);
     // ---------- light ----------
-    const L = { sky: new THREE.HemisphereLight(0xa8adb0, 0x4a3a22, 1), tube: new THREE.PointLight(0xe2ecd0, 1, 0, 1.6), day: new THREE.DirectionalLight(0x9db4d8, 1), lamp: new THREE.SpotLight(0xffb869, 1, 4, 1.12, 0.75, 1.6), hall: new THREE.PointLight(0xe8dca0, 0, 6, 1.4), crt: new THREE.PointLight(0x7f9cff, 1, 1.4, 1.6) };
-    L.tube.position.set(0.1, ROOM.h - 0.22, -1.7); L.day.position.set(4, 2.6, -2.6); L.day.target.position.set(0, 0.9, -0.9); L.hall.position.set(-1.2, 1.9, -3.2); L.crt.position.set(0, DESK + 0.16, SCREEN.z + 0.1);
+    const L = { sky: new THREE.HemisphereLight(0xa8adb0, 0x4a3a22, 1), tube: new THREE.PointLight(0xe2ecd0, 1, 0, 1.6), lamp: new THREE.SpotLight(0xffb869, 1, 4, 1.12, 0.75, 1.6), hall: new THREE.PointLight(0xe8dca0, 0, 6, 1.4), crt: new THREE.PointLight(0x7f9cff, 1, 1.4, 1.6) };
+    L.tube.position.set(0.1, ROOM.h - 0.22, -1.7); L.hall.position.set(-1.2, 1.9, -3.2); L.crt.position.set(0, DESK + 0.16, SCREEN.z + 0.1);
     L.lamp.position.copy(AT.head).add(V(-0.012, -0.012, 0.004)); L.lamp.target.position.set(0.1, DESK, -0.68);
     L.lamp.castShadow = true; L.lamp.shadow.mapSize.set(1024, 1024); L.lamp.shadow.autoUpdate = false; L.lamp.shadow.needsUpdate = true; L.lamp.shadow.camera.near = 0.02; L.lamp.shadow.bias = -0.0008; L.lamp.shadow.normalBias = 0.004; L.lamp.shadow.radius = 2.5; // counted once, and again only when the hand or the note has moved
-    scene.add(...Object.values(L), L.day.target, L.lamp.target);
+    scene.add(...Object.values(L), L.lamp.target);
     // ---------- things that stand still ----------
     const room = mesh(G.room, M.room), desk = mesh(G.desk, M.desk);
     desk.castShadow = desk.receiveShadow = true; room.receiveShadow = true;
@@ -67,15 +67,14 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     boss.add(mesh(G.boss_body, suit), mesh(G.boss_head, black), ...Object.values(arm)); boss.visible = false;
     scene.add(boss);
     // ---------- outside ----------
-    const W = 7.4, H = W * 160 / 256, view = V(5.5, 2.1, -4.9), side = (m) => { m.rotation.y = -Math.PI / 2; return m; };
-    const day = side(mesh(quad(W, H), basic({ map: k.tex.day, fog: false }), view)), flats = side(mesh(quad(W, H), basic({ map: k.tex.flats, ...add }), view.clone().add(V(-0.02, 0, 0))));
-    const lamps = LAMPS.map(([x, y]) => { const m = side(mesh(quad(1.5, 1.5), basic({ map: k.tex.glow, color: 0xffa64a, ...add }), V(view.x - 0.04, view.y + H / 2 - (y / 160) * H, view.z - W / 2 + (x / 256) * W))); m.userData.on = 0; return m; });
-    const N = 130, flakes = own(new THREE.BufferGeometry()), fp = new Float32Array(N * 3); for (let i = 0; i < N; i++) fp.set([2 + Math.random() * 3, Math.random() * 4.5, -7.5 + Math.random() * 6.5], i * 3); flakes.setAttribute('position', new THREE.BufferAttribute(fp, 3));
-    const snow = new THREE.Points(flakes, own(new THREE.PointsMaterial({ color: 0xffffff, size: 0.045, fog: false, transparent: true, opacity: 0.75 }))); snow.frustumCulled = false;
+    const W = 7.4, H = (W * OUT.h) / OUT.w, view = V(5.5, 2.75, -4.9), side = (m) => { m.rotation.y = -Math.PI / 2; return m; };
+    const street = side(mesh(quad(W, H), basic({ map: k.tex.view, fog: false }), view)), lamps = OUT.lamps.map((l) => { const [x, y, m] = lampAt(l); return [view.y + H / 2 - (y / OUT.h) * H, view.z - W / 2 + (x / OUT.w) * W, (m * W) / OUT.w]; }); // each: height, z, how big a metre is there
+    const N = 130, flakes = own(new THREE.BufferGeometry()), fp = new Float32Array(N * 3); for (let i = 0; i < N; i++) fp.set([2 + Math.random() * 3, Math.random() * 4.5, -7.5 + Math.random() * 6.5], i * 3); flakes.setAttribute('position', new THREE.BufferAttribute(fp, 3)); flakes.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const snow = new THREE.Points(flakes, own(new THREE.PointsMaterial({ vertexColors: true, size: 0.045, fog: false, ...{ ...add, fog: false } }))); snow.frustumCulled = false;
     const wz = (WINDOW.z0 + WINDOW.z1) / 2, wy = (WINDOW.y0 + WINDOW.y1) / 2;
     const mirror = side(mesh(quad(0.5, 0.2), basic({ map: k.tex.glow, color: 0xcfd8b8, ...add }), V(ROOM.r - 0.004, 1.98, wz + 0.1))), mirror2 = side(mesh(quad(0.34, 0.34), basic({ map: k.tex.glow, color: 0xff9a4a, ...add }), V(ROOM.r - 0.004, 1.2, wz + 0.32))); // at night the panes show the lamps of the room
-    const slush = mesh(own(new THREE.SphereGeometry(1, 14, 6)), own(new THREE.MeshLambertMaterial({ color: 0xaab2bd })), V(ROOM.r + 0.09, WINDOW.y0 + 0.02, wz)); slush.scale.set(0.05, 0.05, (WINDOW.z1 - WINDOW.z0) / 1.9);
-    scene.add(day, flats, ...lamps, snow, mirror, mirror2, slush);
+    const slush = mesh(own(new THREE.SphereGeometry(1, 14, 6)), own(new THREE.MeshLambertMaterial({ color: 0x1f1e27, emissive: 0x1c0e05 })), V(ROOM.r + 0.09, WINDOW.y0 + 0.02, wz)); slush.scale.set(0.05, 0.05, (WINDOW.z1 - WINDOW.z0) / 1.9);
+    scene.add(street, snow, mirror, mirror2, slush);
     // ---------- the hand, the cigarette, its smoke ----------
     const arm0 = new THREE.Group(), palm = mesh(G.hand, M.flesh), cig = new THREE.Group(), cylinder = (r0, r1, h) => own(new THREE.CylinderGeometry(r0, r1, h, 8).translate(0, h / 2, 0));
     palm.castShadow = true; palm.receiveShadow = true;
@@ -99,9 +98,9 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     for (const [w, h, c, y] of [[0.17, 0.2, 0x4a1c06, 0.012], [0.03, 0.074, 0xff8a26, 0.012], [0.014, 0.042, 0xffe9b0, 0.004], [0.013, 0.014, 0x3a62ff, -0.017]]) { const m = mesh(quad(w, h), basic({ map: k.tex.glow, color: c, depthTest: false, ...add }), V(0, y, 0)); m.renderOrder = 21; flame.add(m); }
     flame.position.set(0.012, -0.052, -0.2); flame.visible = false;
     const face = new THREE.Group(); face.add(dark, flame);
-    return { k, scene, L, tubeLight, bulb, beam, crt, leaf, pane, ghost, corridor, hall, hallFloor, boss, suit, flesh, arm, day, flats, lamps, snow, mirror, mirror2, slush, arm0, sleeve, cig, paper, ash, ember, halo, ribbons, crumb, puffs, note, handset, phone, dark: dark, flame, face, extra,
+    return { k, scene, L, tubeLight, bulb, beam, crt, leaf, pane, ghost, corridor, hall, hallFloor, boss, suit, flesh, arm, lamps, snow, mirror, mirror2, arm0, sleeve, cig, paper, ash, ember, halo, ribbons, crumb, puffs, note, handset, phone, dark: dark, flame, face, extra,
       // how things are now
-      s: { dark: 0.1, black: false, boss: false, note: 'up', cig: 1, radio: 'off', page: 0, off: false, ring: false, near: 0, reach: 0, tubeLevel: 1, blink: 6, ashLen: 0.004, mouth: 0, pose: 'rest', puff: [], burn: 1 } };
+      s: { past: 0, black: false, boss: false, note: 'up', cig: 1, radio: 'off', page: 0, off: false, ring: false, near: 0, reach: 0, tubeLevel: 1, blink: 6, ashLen: 0.004, mouth: 0, pose: 'rest', puff: [], burn: 1 } };
   }
 
   // ---------- the pose of everything that moves ----------
@@ -181,7 +180,6 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     put_down() { audio.office.receiver(spots.phone); putBack(); },
     hang_up() { audio.office.busy(); later(2.6, () => { if (!o) return; audio.office.receiver(spots.phone); putBack(); }); },
     list() { audio.beep(1, 900); tween(1, (k) => { o.s.crt = k < 1 && Math.sin(k * 31) < 0 ? 0.15 : 1; if (k > 0.5 && !o.s.page) page(1); }); }, // the monitor blinks and shows the staff
-    night() { const from = o.s.dark; tween(4, (k) => { o.s.dark = Math.max(o.s.dark, mix(from, 1, k)); }); },
     // the end of a cigarette into the ashtray
     stub() {
       o.s.pose = 'tray'; later(0.5, () => { if (!o) return; audio.office.tap(); audio.office.paper(); const y = POSES.tray.at.y; tween(0.7, (k) => { o.arm0.position.y = y - 0.012 * Math.abs(Math.sin(k * 9)); }); });
@@ -213,12 +211,12 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     spots,
     get on() { return !!o; },
     get scene() { return o?.scene; },
-    get state() { return o && { ...o.s, puff: undefined, yaw, pitch, lean: !!lean, ghost: o.ghost.material.opacity, shadow: !!o.L.lamp.shadow.map, handset: o.handset.position.y, door: -o.leaf.rotation.y, lamps: o.lamps.map((l) => l.userData.on) }; }, // tests
+    get state() { return o && { ...o.s, puff: undefined, yaw, pitch, lean: !!lean, ghost: o.ghost.material.opacity, shadow: !!o.L.lamp.shadow.map, handset: o.handset.position.y, door: -o.leaf.rotation.y }; }, // tests
     onTouch: null, // tests and the log: which thing was touched
     enter(d = {}) {
       if (!o) { if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
-      Object.assign(o.s, { black: false, fade: 0, dark: clamp(+d.dark || T.office.dusk, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, cig: 1, ashLen: 0.004, shiver: 0, blinks: 0 });
+      Object.assign(o.s, { black: false, fade: 0, past: clamp(+(d.past ?? d.dark) || 0, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, cig: 1, ashLen: 0.004, shiver: 0, blinks: 0 });
       o.puffs.visible = o.flame.visible = false; o.cig.visible = o.note.visible = true; o.s.crt = 1; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
       o.arm0.position.copy(POSES.rest.at); o.arm0.quaternion.copy(POSES.rest.q);
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
@@ -259,9 +257,9 @@ export function createOffice({ camera, renderer, audio, prepare }) {
       return t ? { label: api.labels[t[1]], go: () => { api.onTouch?.(t[1]); ACTS[t[2]](); } } : null;
     },
     labels: {},
-    get clock() { const [a, b] = T.office.clock; return (a + (b - a) * (o?.s.dark || 0)) * 3600; }, // for the label of the cassette
+    get clock() { const [a, b] = T.office.clock; return (a + (b - a) * (o?.s.past || 0)) * 3600; }, // for the label of the cassette
     relight() { if (o) o.L.lamp.shadow.needsUpdate = true; }, // the picture card has forgotten everything: count the shadow of the lamp again
-    save: () => (o ? { dark: +o.s.dark.toFixed(3) } : null),
+    save: () => (o ? { past: +o.s.past.toFixed(3) } : null),
     load(d) { d ? api.enter(d) : api.leave(); },
     update,
     // points of the head of the boss (tests: it must never be in the picture by the desk)
@@ -289,24 +287,28 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     camera.rotation.set((lean ? mix(pitch, lean.pitch, k) : pitch) + Math.sin(time * 70) * shake, lean ? yaw + wrap(lean.yaw - yaw) * k : yaw, Math.sin(time * 0.7) * 0.002, 'YXZ');
     camera.updateMatrixWorld();
 
-    // ---------- light: the dusk goes over into night by itself, the lamps of the street come on one by one ----------
-    s.dark = Math.min(1, s.dark + dt / T.office.nightfall);
-    const d = ease(s.dark), I = T.office.light;
+    // ---------- light: a desk lamp, a screen, a tired fluorescent lamp; outside it is night ----------
+    s.past = Math.min(1, s.past + dt / T.office.lasts);
+    const I = T.office.light;
     if ((s.blink -= dt) <= 0) { s.blink = mix(...T.office.blinkEvery, Math.random()); s.blinks = 2 + Math.floor(Math.random() * 3); s.nextBlink = 0; } // the fluorescent lamp stutters
     if (s.blinks > 0 && (s.nextBlink -= dt) <= 0) { s.low = !s.low; s.nextBlink = s.low ? 0.05 + Math.random() * 0.06 : 0.08 + Math.random() * 0.22; if (!s.low) { s.blinks--; audio.office.tink(spots.lamp); } }
     const tube = s.off ? 0 : s.low && s.blinks > 0 ? 0.5 : 1 - 0.03 * Math.random();
     if (!(s.blinks > 0)) s.low = false;
     if (Math.abs(tube - s.tubeLevel) > 0.2 || dt === 0) audio.office.hum(tube * (1 - (s.fade || 0) * 0.5)); s.tubeLevel = tube;
     const on = s.off ? 0 : 1;
-    o.L.sky.intensity = (I.sky * mix(1, 0.45, d)) * mix(0.25, 1, tube); o.L.tube.intensity = I.tube * mix(1, 0.7, d) * tube; o.L.day.intensity = I.day * (1 - d) ** 1.3 + 0.05; o.L.lamp.intensity = I.lamp * on; o.L.crt.intensity = I.crt * (0.96 + Math.random() * 0.04) * mix(1, 1.7, d);
+    o.L.sky.intensity = I.sky * mix(0.4, 1, tube); o.L.tube.intensity = I.tube * tube; o.L.lamp.intensity = I.lamp * on; o.L.crt.intensity = I.crt * (0.96 + Math.random() * 0.04);
     o.tubeLight.material.color.setRGB(0.96, 1, 0.9).multiplyScalar(0.12 + 0.88 * tube); o.bulb.material.color.setRGB(1, 0.86, 0.6).multiplyScalar(on ? 1 : 0.1); o.beam.visible = !!on; o.crt.material.emissiveIntensity = (0.9 + Math.random() * 0.03) * s.crt;
-    o.day.material.color.setRGB(mix(1, 0.1, d), mix(1, 0.12, d), mix(1, 0.22, d)); o.scene.background.setRGB(mix(0.18, 0.004, d), mix(0.22, 0.005, d), mix(0.3, 0.012, d)); o.slush.material.color.setRGB(mix(0.6, 0.12, d), mix(0.66, 0.12, d), mix(0.75, 0.16, d));
-    o.flats.material.color.setScalar(clamp((s.dark + 0.05) / 0.7, 0, 1) * 0.95);
-    o.lamps.forEach((l, i) => { const want = s.dark > T.office.streetLamps[i] ? 1 : 0, u = l.userData; if (want && !u.on) { u.on = 0.01; } if (u.on && u.on < 1) u.on = Math.min(1, u.on + dt / 2.2); const f = u.on < 1 && u.on > 0 ? (Math.random() < 0.45 ? 0.25 : 1) * u.on : u.on; l.material.color.setRGB(1, 0.6, 0.25).multiplyScalar(f * 0.95); if (!want) u.on = 0; });
-    o.mirror.material.color.setRGB(0.8, 0.85, 0.72).multiplyScalar(d * 0.34 * tube); o.mirror2.material.color.setRGB(1, 0.6, 0.28).multiplyScalar(d * 0.4 * on);
-    const lit = mix(0.8, 0.42, d); o.snow.material.color.setRGB(lit, lit * mix(1.02, 0.88, d), lit * mix(1.08, 0.75, d));
+    o.mirror.material.color.setRGB(0.8, 0.85, 0.72).multiplyScalar(0.3 * tube); o.mirror2.material.color.setRGB(1, 0.6, 0.28).multiplyScalar(0.36 * on);
     const glow = s.tubeLevel * 0.2 + 0.8; o.pane.material.color.setRGB(0.66 * glow, 0.62 * glow, 0.46 * glow);
-    { const p = o.snow.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (1.1 + (i % 7) * 0.13); if (y < 0) y += 4.5; p.setY(i, y); let z = p.getZ(i) + dt * (0.25 + (i % 5) * 0.05); if (z > -1) z -= 6.5; p.setZ(i, z); } p.needsUpdate = true; }
+    { // the snow: grey in the dark, orange where a lamp shines behind it
+      const p = o.snow.geometry.attributes.position, c = o.snow.geometry.attributes.color, far = 5.5, e = camera.position;
+      for (let i = 0; i < p.count; i++) {
+        let y = p.getY(i) - dt * (1.1 + (i % 7) * 0.13), z = p.getZ(i) + dt * (0.25 + (i % 5) * 0.05); if (y < 0) y += 4.5; if (z > -1) z -= 6.5; p.setY(i, y); p.setZ(i, z);
+        const k = (far - e.x) / (p.getX(i) - e.x), py = e.y + (y - e.y) * k, pz = e.z + (z - e.z) * k; let l = 0; for (const [ly, lz, m] of o.lamps) l += 1 / (1 + ((pz - lz) ** 2 + (py - ly + m) ** 2) / (3.2 * m) ** 2) ** 2;
+        l = Math.min(1, l); c.setXYZ(i, 0.13 + 0.87 * l, 0.135 + 0.5 * l, 0.16 + 0.16 * l);
+      }
+      p.needsUpdate = c.needsUpdate = true;
+    }
 
     // ---------- the hand, the cigarette ----------
     const P = POSES[s.pose], h = o.arm0, near = 1 - Math.exp(-dt / 0.13), moved = h.position.distanceTo(P.at) > 0.004;
