@@ -60,6 +60,13 @@
     #face[hidden] { display: none; }
     .sitting #face { left: max(10px, env(safe-area-inset-left)); top: 178px; width: min(102px, calc(50vw - 240px)); height: auto; } /* in front of the monitor: under the task, above the walkie-talkie */
     #walkie[hidden] { display: none; }
+    #walkie canvas { display: none; }
+    #walkie.real { width: 80px; height: 130px; margin-left: -40px; transform: translateY(44px); background: none; border: 0; box-shadow: none; } /* a picture of a model (faces.js) */
+    #walkie.real canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; filter: drop-shadow(0 0 5px #000); }
+    #walkie.real i, #walkie.real::before { display: none; }
+    #walkie.real::after { left: var(--lx); top: var(--ly); right: auto; width: 5px; height: 5px; margin: -2px; background: #43120a; }
+    #walkie.real.talk::after { background: #ff5a2a; box-shadow: 0 0 7px 1px #ff5a2a; }
+    #walkie.sing[hidden] { display: block; } /* it sings by itself (omens.js) */
     #walkie::before { content: ''; position: absolute; left: 8px; top: -20px; width: 6px; height: 21px; border-radius: 3px 3px 0 0; background: #1d1d1a; border: 1px solid #3b3a33; border-bottom: 0; }
     #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
     #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
@@ -152,9 +159,10 @@
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden] { display: none; }
     #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 0 auto; width: 240px; max-width: 40vw; height: 44px; }
-    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 24px; } /* two columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings] label input { max-width: 27vw !important; }
     [data-page=settings] > .title, [data-page=settings] > button { grid-column: 1 / -1; }
-    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 90px); top: 0; height: 44px; margin: 0; }
+    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: italic 30px serif; letter-spacing: 2px; }
     #menu .slots button:disabled { opacity: .35; }
     .office #btn-radio, .office #task, .office #guide, .office #guide-way { display: none; } /* the prologue: no walkie-talkie, no tasks */
@@ -216,7 +224,7 @@
 <body>
   <div id="msg"></div>
   <canvas id="face" width="72" height="60" hidden></canvas>
-  <div id="walkie" hidden><i></i></div>
+  <div id="walkie" hidden><i></i><canvas width="128" height="208"></canvas></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
   <div id="task" hidden></div>
   <div id="guide" hidden></div>

@@ -32,6 +32,8 @@ export function createKidsSound({ now, rnd, osc, filter, gain, chain, play, plac
       const pos = at && spotAt(at), k = A.laugh * loud; let t = 0.15;
       while (t < seconds - 0.6) { const p = rnd(430, 480), n = 4 + ((Math.random() * 3) | 0); for (let i = 0; i < n && t < seconds - 0.2; i++) { voice(pos, t, [p * (1.02 + i * 0.03), p * (1.2 - i * 0.02), p * (0.98 - i * 0.02)], 0.1, k * (0.7 + 0.3 * Math.sin((i / n) * 3.14)), [480, 2300], 3600); t += rnd(0.135, 0.165); } t += rnd(0.35, 0.7); }
     },
+    // one step of small bare feet that run: light, on a hard floor, never two alike
+    foot(at, loud) { const pos = spotAt(at), v = loud * rnd(0.8, 1.15); boom(pos, 0, 150, 82, 0.5 * v, 0.07, 0.6); puff(pos, 0, 'lowpass', 900, 0.8, 0.002, 0.6 * v, 0.05, 0.6); puff(pos, 0.012, 'bandpass', 2300, 1.5, 0.003, 0.2 * v, 0.035, 0.5); },
     // all the torches at once: a dry click, and nothing
     click() { puff(null, 0, 'highpass', 3200, 1, 0.001, 0.35 * A.click, 0.012, 0.1); boom(null, 0, 240, 180, 0.12 * A.click, 0.03, 0.1); },
     // the doors of an old lift

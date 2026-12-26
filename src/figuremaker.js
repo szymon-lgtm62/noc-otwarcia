@@ -90,6 +90,7 @@ export function moodMap(mood) {
 }
 export const CREW = Object.keys(FACE);
 const cloth = () => run(paintCloth()); // painted already by whoever has asked for the map first
+export const cells = () => cloth().C; // for the walkie-talkie (faces.js)
 export function* figureMap() { return (yield* paintCloth()).map; }
 
 // ---------- the head ----------

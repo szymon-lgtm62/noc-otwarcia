@@ -203,6 +203,14 @@ export const T = {
     soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
   // The crew (crew.js): how they walk. What they look like: content/people.js
+  // Things nobody explains, each once in a night (omens.js). run: 0 = nobody runs past; song: seconds of singing from all the walkie-talkies, 0 = never
+  omens: {
+    run: 1, wait: 13, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet in the first half; pace = seconds between two steps; how loud
+    shadow: 0.62, dark: 0.8,                   // the shadow on the gallery: seconds on the wall, how dark
+    song: 6, volume: 0.8, after: 4,            // after = seconds of silence before the night goes on
+  },
+  walkie: { model: 1 },     // the walkie-talkie in your hand: 1 = a worn one from the nineties, 0 = the simple drawing from before v0.20
+  gates: { fire: 1 },       // what the fire left on the ballroom gates: 0 = nothing (as before v0.20) … 1 = charred edges, soot, gold that ran down, more small hands inside
   // The face of whoever speaks over the walkie-talkie (faces.js): pictures a second, from how much fear (0–1) they look afraid and scream, seconds of snow after somebody has vanished
   faces: { fps: 9, fear: 0.35, scream: 0.6, snow: 1.6 },
   model: { triangles: 12000, texture: 1024 }, // a real model (.glb, docs/MODELE.md): above this the log warns that it is heavy for a phone
