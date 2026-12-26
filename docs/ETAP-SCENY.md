@@ -54,6 +54,7 @@ names: { ty: 'Ty', boss: 'Szef', baza: 'Realizatorka', pietro: 'Dźwiękowiec', 
 | kwestia przez radio | `{ say: 'pietro', line: 'wave', radio: true }` | to samo + trzask krótkofalówki i ikona 📻 przy imieniu | jw. |
 | **wybór** | `{ choose: [opcja, opcja, opcja] }` | 2–3 duże przyciski; gracz może chodzić | po stuknięciu w opcję |
 | opcja wyboru | `{ text: 'yes', set: { heard: true }, then: [kroki], next: 'hear_yes' }` | `text`: klucz tekstu; `set`: flagi; `then`: krótka odpowiedź w tej samej scenie (np. reakcja szefa); `next`: inna scena zamiast reszty tej | — |
+| czynność zamiast słów | `{ text: 'take', silent: true, set: {…} }` | od v0.20.1: zwykłą opcję Nowak najpierw mówi na głos, tej nie | jw. |
 | wybór przez radio | `{ choose: [...], radio: true }` | w A2: ikona 📻 przy przyciskach; od v0.7: najpierw sięgnij po krótkofalówkę | jw. |
 | **pauza** | `{ wait: 1.5 }` | nic się nie dzieje (sekundy czasu gry, stoją w pauzie) | po czasie |
 | **dźwięk** | `{ sound: 'knock', at: 'G' }` | nazwany dźwięk z `audio.js` w miejscu: znak z mapy, `player`, `bell`, `door` | od razu (dźwięk gra dalej sam) |

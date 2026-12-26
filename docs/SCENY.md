@@ -58,7 +58,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wyzwalacz:** nowa taśma (start gry). Czerń, trzask zapalniczki, płomień, wydech.
 - **Chwila spokoju (20–30 s):** strzepnij popiół, przejrzyj papiery, spójrz na kartkę „Tato, pamiętasz o piątku?”. Radio cicho gra.
 - **Mówią:** szef **bez twarzy** (cień na mlecznej szybie, marynarka, dłoń z sygnetem). Chce „bomby” na poniedziałek. Potem radio: dwa tygodnie po tragedii w Hotelu X. Szef pogłaśnia radio: „Zbieraj ekipę”.
-- **Wybór 1:** „Dam ci coś na poniedziałek.” (`boss = loyal`) / „Ludzie robią, co mogą.” (`boss = cold`) / zaciągnij się i milcz (`boss = silent`).
+- **Wybór 1:** „Dam ci coś na poniedziałek.” (`boss = loyal`) / „Ludzie robią, co mogą.” (`boss = cold`) / zaciągnij się i milcz (`boss = silent`). Potem zawsze szef: „Chcę to dzisiaj.”
 - **Wybór 2:** „Tam zginęły dzieci.” → „Właśnie dlatego.” (`asked_children`) / „Kiedy?” (szef już wychodzi).
 - **Koniec:** drzwi trzaskają, zza ściany „DZISIAJ!”, kartka spada z monitora na klawiaturę.
 - **Dźwięk:** zapalniczka, świetlówka, radio z szumem, kroki, kaszel, drzwi.

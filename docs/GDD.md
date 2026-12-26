@@ -53,6 +53,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 
 ### 6.2 Scenki i wybory [ustalone]
 - Scenka = rozmowa z napisami i głosem (AI) + opcjonalny wybór 2–3 odpowiedzi.
+- **[ustalone, v0.20.1] Wybrane zdanie Nowak mówi na głos**, dopiero potem ktoś reaguje. Czynności („Podnieś kartkę”, „Pomóż jej”) są bez słów. Gdy gracz odejdzie od pytania, Nowak milczy.
 - **W wielu scenkach można chodzić joystickiem.** Tylko ważne momenty (gazeta, balon, nagrania) na chwilę kierują wzrok gracza w jedno miejsce.
 - Wybory ustawiają **flagi** (np. `boss`, `entry`, `believed_2`), które wracają później: w kwestiach postaci, w tym, kto i jak znika, w zakończeniu.
 - [propozycja] Bez limitu czasu na wybór (horror, nie test refleksu); wyjątki zaznaczone w `SCENY.md`.

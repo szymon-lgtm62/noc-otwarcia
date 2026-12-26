@@ -653,9 +653,9 @@ suite('computer', async () => {
   });
   ok(calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
   await shot(c, 'phone-office-7-after-calls');
-  // a cassette saved in the middle of the call with Tomek, after the answer: he is asked again, and the last answer counts
+  // a cassette saved in the middle of the call with Tomek, after the answer: that was the answer, whatever you would say now
   const re = await c.evaluate(() => { const G = window.__game; G.toOffice('office_call_tomek', 1); window.__office({ max: 60, answers: { office_call_tomek: 1 }, till: () => G.sceneFlags.with_tomek }); G.save(2); G.load(2); G.tick(0.1); const back = G.scene; window.__office({ max: 60, answers: { office_call_tomek: 0 }, till: () => G.computer === 'list' }); const f = G.sceneFlags; return [back, !!f.with_tomek, !!f.no_tomek, f.tomek].join(); });
-  ok(re === 'office_call_tomek,false,true,let_go', `computer: loaded in the middle of a call, the new answer counts (${re})`);
+  ok(re === 'office_call_tomek,true,false,forced', `computer: loaded in the middle of a call, the answer already given counts (${re})`);
   // the whole crew: three names, then the end of the office
   const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
   ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
@@ -671,14 +671,16 @@ const S = PL.scenes, SAY = {
   self: S.street_self.q, forced: S.street_self.forced.tomek, corner: { q: S.street_corner.q, ...S.street_corner.a }, hotel: [S.street_hotel.here, S.street_hotel.sure],
   back: { q: S.street_back.q, a: [S.street_back.fired_a, S.street_back.hour_a, S.street_back.home_a] },
 };
-const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`);
+const MINE = { light: ['give', 'quit'].map((k) => `nowak: ${S.street_lighter[k]}`), back: ['fired', 'hour', 'home'].map((k) => `nowak: ${S.street_back[k]}`), way: ['over', 'cut', 'back'].map((k) => `nowak: ${S.fence_gate[k]}`) }; // what you pick you say
+const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`)
+  .flatMap((l) => (l.endsWith(SAY.light.a[li]) ? [MINE.light[li], l] : l.endsWith(SAY.back.a[ba]) ? [MINE.back[ba], l] : [l]));
 const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); // these may be dropped by somebody who runs
 [
   { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: [`magda: ${S.fence_a.cut}`], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
   { team: CREWS[1], run: false, li: 1, ba: 1, way: 1, want: talks(['magda', 'ewa'], 'zbyszek', 1, ['ewa', 'magda'], 'ewa', ['magda', 'zbyszek'], 'zbyszek', 'magda', 1), fence: [], flags: { lighter: 'lied', turn_back: 'promise', entry: 'B' } },
   { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: [`ewa: ${S.fence_a.cut}`, `zbyszek: ${S.fence_a.lift}`], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
   { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: [`magda: ${S.fence_c.ask}`, `zbyszek: ${S.fence_c.locked}`], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
-].forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
+].map((x) => ({ ...x, fence: [MINE.way[x.way], ...x.fence] })).forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
   const p = await open('phone-street-' + team.join('-'), 844, 390, true);
   await startGame(p, true, false, true);
   const r = await p.evaluate(({ team, run, li, ba, way, forced }) => {
@@ -1386,7 +1388,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
       const door = i % 2, paint = i === 1 ? 0 : i === 0 ? 1 : 0;
       let radio = 0, low = 0, leaf = 0; const mute = [];
       G.toHall('entrance', team);
-      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c && c.voice !== 'hall' && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
+      const r = window.__hall({ door, paint, cellar: names[who], each: () => { if (G.subtitle.includes('📻')) radio++; const c = G.radio.current; if (c && c.voice !== (c.who === 'nowak' ? 'face' : 'hall') && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
       const f = { ...G.sceneFlags }, cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), sign = G.hall.sign;
       for (let k = 0; k < 900; k++) { G.tick(0.1); if (G.crew.some((q) => q.role === 'piwnica' && q.f === 0)) low = 1; } // everybody walks to their place
       out.push({ who, door, paint, ...r, radio, mute, leaf, flags: { door_try: f.door_try, fake_signs: f.fake_signs, cellar: f.cellar, sign: !!f.sign_hall }, cast, sign, front: G.doors.front.open, task: G.task?.id, places: G.crew.map((q) => ({ role: q.role, f: q.f, x: Math.round(q.x), z: Math.round(q.z), visible: q.visible })), done: G.scenesDone });
@@ -1398,7 +1400,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
     const speakers = [...new Set(r.said.map((s) => s.split(':')[0]))], home = r.said.find((s) => s.includes(PL.scenes.split[r.who]));
     ok(!r.scene && r.flags.door_try === !r.door && r.flags.fake_signs === !r.paint && r.flags.sign === !r.paint && (r.sign === 1) === !r.paint && r.flags.cellar === r.who && r.cast.piwnica === r.who && !r.front && r.task === 'look:base',
       `hall ${team}: ${r.who} goes to the cellar, the door ${r.door ? 'left' : 'tried'}, ${r.paint ? 'no sign' : 'the sign painted'} (${r.t} s; ${JSON.stringify([r.flags, r.cast, r.task])})`);
-    ok(speakers.length >= 3 && speakers.every((n) => kto.includes(n) || n === PL.names.ty) && !r.radio && home, `hall ${team}: only they speak, face to face, and ${r.who} answers for themselves (${speakers}; "${home}")${r.radio ? ' radio!' : ''}`);
+    ok(speakers.length >= 3 && speakers.every((n) => kto.includes(n) || n === PL.names.nowak) && !r.radio && home, `hall ${team}: only they speak, face to face, and ${r.who} answers for themselves (${speakers}; "${home}")${r.radio ? ' radio!' : ''}`);
     ok(!r.mute.length && (r.door ? r.leaf === 0 : r.leaf > 0.005), `hall ${team}: every line is heard from whoever says it; the door gives a little under the shoulder and holds (${r.leaf.toFixed(3)} rad) ${r.mute}`);
     const at = Object.fromEntries(r.places.map((q) => [q.role, q]));
     ok(at.piwnica.f === 1 && at.pietro.f === 2 && Math.hypot(at.baza.x - 38.5, at.baza.z - 32.5) < 2 && at.baza.f === 2 && r.places.every((q) => q.visible), `hall ${team}: everybody has really gone to their camera (${JSON.stringify(r.places)})`);

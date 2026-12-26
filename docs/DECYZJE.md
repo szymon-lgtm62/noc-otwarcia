@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.20.1: Nowak mówi)
+- **Wybrana odpowiedź jest mówiona na głos** (uwaga Szymona, `PLAYTEST.md`): 0,3 s po stuknięciu Nowak mówi zdanie, potem 0,5 s ciszy, dopiero wtedy ktoś reaguje. Zrobione raz, w silniku scen, więc każda nowa scena ma to od razu. Czynności mają w danych `silent: true`.
+- **Odpowiedź trwa krócej niż inne kwestie** (najkrócej ok. 1 s, zwykłe kwestie co najmniej 2,5 s). *Dlaczego:* gracz przed chwilą przeczytał ją na przycisku, a dłuższa psułaby tempo.
+- **Nowak ma cichy głos zastępczy** przy wszystkich swoich kwestiach. Wcześniej mówił samym napisem. *Dlaczego:* bez dźwięku nie czuć, że to on mówi.
+- **Kanał:** Nowak odpowiada tak, jak go zapytano. Pytanie z krótkofalówki: odpowiedź przez krótkofalówkę.
+- **Zapis w połowie odpowiedzi:** wybór jest na kasecie od razu. Po wczytaniu scena zaczyna się od początku, jak zawsze, ale gra nie pyta drugi raz: Nowak sam mówi to samo zdanie.
+- **Bieg do rannego:** Nowak kończy zdanie, nawet gdy gracz jest już na schodach. Dopiero potem słychać kwestię, która się urywa.
+- **Podział zadań:** Nowak mówi samo imię („Magda.”). To osobne teksty w `DIALOGI.md`.
+- *Cofnięcie:* czasy `T.scenes.answer`, głośność Nowaka `T.audio.mine` (0 = sam napis) w `src/tuning.js`. Całość: tag `v0.20`.
+
 ## 26.12.2026 (v0.20: zaległe życzenia)
 - **Śpiew zaczyna się 3 m od drzwi strychu**, po śladach na schodach. Nikt go nie komentuje. *Dlaczego:* słowa zepsułyby ciszę, która po nim następuje.
 - **Pierwszy bieg to same kroki** w spokojnych 34 s przed monitorem, 13 s po ich początku. Na kamerze K1 nikogo nie widać, choć kroki słychać w holu.

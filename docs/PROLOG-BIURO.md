@@ -39,6 +39,7 @@ Mało rzeczy, ale każda dopracowana. To pierwsze wrażenie z gry.
 - „Ludzie robią, co mogą.” → `boss = cold`
 - (zaciągnij się i milcz) → `boss = silent`
 
+> **SZEF:** Chcę to dzisiaj. *(po każdej z trzech odpowiedzi, v0.20.1)*
 > **NOWAK:** Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu.
 > **SZEF:** Każdy ma jakąś małą.
 
