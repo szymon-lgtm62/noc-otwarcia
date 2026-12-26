@@ -2294,7 +2294,7 @@ suite('cellar moments', async () => {
     // the tune: from the stairs, close to the gates, going away, standing still
     const cut = (x, z, f = 1, wait = 0) => { at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(x, z, 0, 0, f); return until(() => G.sceneFlags.song_cut, 90); };
     out.song = { near: cut(31.5, 21.9), edge: cut(31.5, 25.5), gone: cut(45, 37), still: cut(31.5, 30.5) };
-    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
+    at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); until(() => !G.scene, 10); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
     out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.radio.current?.id.startsWith('tape_look_off'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
     return out;
   });
