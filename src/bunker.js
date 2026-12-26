@@ -15,8 +15,8 @@ const Y = FLOORS[0].y, BACK = { x: WARDROBE.x + 0.5, y: Y + 1.25, z: WARDROBE.z0
 const FEET = TRAILS.map((t) => t.map(([x, z]) => ({ x, y: Y + 0.05, z })));
 const PLACES = [[27, 13.5], [31, 7.6], [35.6, 12.4], [30.6, 11]]; // whoever has been to all of these has looked round
 
-export function createBunker({ camera, level, player, audio, cellar, fall, flags, zoneOf, dark }) {
-  const C = T.bunker, S = audio.bunker, o = buildBunker(level), back = cellar.parts.back;
+export function* createBunker({ camera, level, player, audio, cellar, fall, flags, zoneOf, dark }) {
+  const C = T.bunker, S = audio.bunker, o = yield* buildBunker(level), back = cellar.parts.back;
   level.setOpen(BLOCKED, false); o.held.visible = false; camera.add(o.held);
   let jobs = 0, time = 0, open = 0, tune = null, lulled = false, walked = 0, feet = 0, held = false, lift = 0, down = false, tuned = 0, room = 0, since = 0, names = 0, step = null, speck = 0;
   const seen = new Set(), dust = Array.from({ length: o.dust.geometry.attributes.position.count }, () => ({ y: -99, v: 0 }));

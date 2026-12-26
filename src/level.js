@@ -87,10 +87,10 @@ function lookOf(map, partAt, f, x, z) {
   return f === 0 && style === 'plaster' && partAt(f, x, z) !== 'stairs' ? ['damp', 'damp'] : LOOK[style];
 }
 
-export function loadLevel(texts, scene) {
+export function* loadLevel(texts, scene) {
   const map = createMap(texts);
   const { w, h, shape, openAbove } = map;
-  const atlas = buildAtlases();
+  const atlas = yield* buildAtlases();
   const W = atlas.wall.cells, F = atlas.floor.cells;
   const r = mulberry32(1999);
   const partAt = split(map);
@@ -105,9 +105,9 @@ export function loadLevel(texts, scene) {
   const tunnel = (f, x, z) => map.base(f, x, z) === 'u', low = (cell) => slice(cell, 0, DOOR_H / WALL_H); // the tunnel is only as high as a door
   const lifts = liftStops(map), kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
 
-  FLOORS.forEach(({ y: Y, below }, f) => {
+  for (const [f, { y: Y, below }] of FLOORS.entries()) {
     const top = Y + WALL_H;
-    for (let z = 0; z < h; z++)
+    for (let z = 0; z < h; z++, yield)
       for (let x = 0; x < w; x++) {
         const c = shape(f, x, z);
         if (isWall(f, x, z)) {
@@ -166,7 +166,7 @@ export function loadLevel(texts, scene) {
           }
         } else if (!openAbove(f, x, z)) out.floors.down(x, x + 1, z, z + 1, tunnel(f, x, z) ? Y + DOOR_H : top, walls === 'soot' ? F.sootCeiling : walls === 'attic' ? F.roof : F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], 0.75, walls === 'attic' ? 0 : turn);
       }
-  });
+  }
 
   // the red carpet lies on the axis from the front door to the gates (2 m wide)
   for (let z = 20.3, i = 0; z < 40.9; z += 1, i++) for (const s of [0, 1]) {
@@ -174,9 +174,11 @@ export function loadLevel(texts, scene) {
     at(GROUND, 31, 25).axis.up(30.5 + s, 31.5 + s, z, Math.min(z + 1, 40.9), 0.012, { u0, u1: u0 + u, v0, v1: v0 + v });
   }
 
-  const props = buildProps(map, F, at);
-  const screens = buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  const props = yield* buildProps(map, F, at);
+  const screens = yield* buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  yield;
   rails(map, at, partAt);
+  yield;
 
   // ---------- materials: the building uses two wall atlases and one of floors and furniture, lit by light.js and the flashlight ----------
   const [floorMap, floorGlow] = atlas.floor.maps;
@@ -190,18 +192,19 @@ export function loadLevel(texts, scene) {
   const root = new THREE.Group(), groups = {};
   for (const [name, p] of Object.entries(parts)) {
     const g = (groups[name] = new THREE.Group());
-    const add = (geos, m, glow) => { if (geos.length) g.add(new THREE.Mesh(bake.geometry(geos.length > 1 ? mergeGeometries(geos) : geos[0], glow), m)); };
+    function* add(geos, m, glow) { if (!geos.length) return; yield; const one = geos.length > 1 ? mergeGeometries(geos) : geos[0]; yield; g.add(new THREE.Mesh(yield* bake.steps(one, glow), m)); }
     const quads = (buf) => (buf.empty ? [] : [buf.geometry()]);
-    p.walls.forEach((buf, page) => add(quads(buf), wallMats[page]));
-    add([...quads(p.floors), ...p.props], floorMat);
-    add([...quads(p.axis), ...p.far], farMat);
-    add(p.gold, goldMat);
-    add(p.farGold, farGoldMat, SHINE);
+    for (const [page, buf] of p.walls.entries()) yield* add(quads(buf), wallMats[page]);
+    yield* add([...quads(p.floors), ...p.props], floorMat);
+    yield* add([...quads(p.axis), ...p.far], farMat);
+    yield* add(p.gold, goldMat);
+    yield* add(p.farGold, farGoldMat, SHINE);
     for (const [shapeName, matrices] of Object.entries(p.inst)) {
       const im = new THREE.InstancedMesh(bake.instances(props.shapes[shapeName].clone(), matrices), shapeMat[shapeName] || floorMat, matrices.length);
       matrices.forEach((m, i) => im.setMatrixAt(i, m));
       im.computeBoundingSphere();
       g.add(im);
+      yield;
     }
     root.add(g);
   }

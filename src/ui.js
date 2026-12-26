@@ -9,6 +9,15 @@ export function goFullscreen() {
   try { const p = document.documentElement.requestFullscreen?.(); p ? p.then(lock, () => {}) : lock(); } catch { lock(); }
 }
 
+// The cassette that winds while something is being made ready (main.js, game.js): 0 = nothing yet, 1 = all of it. The reels turn by themselves (CSS), also when the game has its hands full
+export function createTape() {
+  const el = document.getElementById('tape');
+  el.innerHTML = `<div class="osd"><span>▶▶ ${PL.tape.title}</span><span class="pct"></span></div><div class="shell"><i></i><i></i><b><u></u></b></div><p>${PL.tape.note}</p>`;
+  const pct = el.querySelector('.pct'), band = el.querySelector('u');
+  const set = (k) => { const n = Math.floor(Math.min(1, Math.max(0, k)) * 100); pct.textContent = n + '%'; band.style.width = n + '%'; };
+  return { show(k) { set(k); el.hidden = false; }, set, hide() { el.hidden = true; } };
+}
+
 // VCR-style screens: start menu with 3 cassettes, brightness calibration, settings, pause, ending.
 const symbolSvg = `<svg class="symbol" viewBox="0 0 40 48"><ellipse cx="20" cy="26" rx="13" ry="16" fill="currentColor"/><path d="M13 22l2.5-5 2.5 5-2.5 5zM22 22l2.5-5 2.5 5-2.5 5z" fill="#000"/><path d="M13 33q7 5 14 0" stroke="#000" stroke-width="2" fill="none"/><path d="M10 12l10-12 10 12z" fill="currentColor"/></svg>`;
 

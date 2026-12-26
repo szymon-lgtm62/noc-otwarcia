@@ -3,6 +3,7 @@ import { T } from './tuning.js';
 import { later } from './clock.js';
 import { makeOffice, paintScreen, AT, BOSS, ELBOW, DESK, DOOR, LAMPS, ROOM, SCREEN, SMOKE, WINDOW } from './officemaker.js';
 import { bend } from './dollmaker.js';
+import { run } from './loader.js';
 
 // The prologue: the office of TV.pl (docs/PROLOG-BIURO.md, docs/ETAP-BIURO.md). A small place of its own: its own scene, lights and pictures, built by
 // enter() and thrown away by leave(); the hotel is not drawn meanwhile. The player sits: looks around within limits, no walking, no flashlight.
@@ -22,13 +23,13 @@ const NOTE = { up: { at: V(0.166, DESK + 0.32, SCREEN.z + 0.0145), r: [-0.02, 0,
 const WALK = [V(-1.22, 0, -3.5), V(-1.22, 0, -2.5), V(-0.78, 0, -1.44)]; // the boss: the corridor, the doorway, by the desk
 const EYE = V(0, T.office.eye, 0.05);
 
-export function createOffice({ camera, renderer, audio, warm }) {
-  let o = null, look = null, lean = null, tweens = [], yaw = 0, pitch = 0, time = 0;
+export function createOffice({ camera, renderer, audio, prepare }) {
+  let made = null, o = null, look = null, lean = null, tweens = [], yaw = 0, pitch = 0, time = 0;
   const spots = { door: V(-1.22, 1.45, -2.7), boss: V(-0.78, 1.2, -1.44), radio: AT.knob, phone: AT.phone.clone().setY(DESK + 0.09), monitor: V(0, DESK + SCREEN.y, SCREEN.z), window: V(ROOM.r, 1.6, -1.5), chart: AT.chart.clone(), ash: AT.tray.clone().setY(DESK + 0.03), note: NOTE.up.at.clone(), lamp: V(0.1, ROOM.h - 0.1, -1.7) };
   const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
 
-  function build() {
-    const k = makeOffice(), G = k.geometry, M = k.mats, scene = new THREE.Scene(), mesh = (g, m, at) => { const x = new THREE.Mesh(g, m); if (at) x.position.copy(at); return x; };
+  function* build() {
+    const k = yield* makeOffice(), G = k.geometry, M = k.mats, scene = new THREE.Scene(), mesh = (g, m, at) => { const x = new THREE.Mesh(g, m); if (at) x.position.copy(at); return x; };
     const extra = []; // geometries and materials made here, thrown away together with the rest
     const own = (x) => (extra.push(x), x), basic = (p) => own(new THREE.MeshBasicMaterial(p)), quad = (w, h) => own(new THREE.PlaneGeometry(w, h));
     scene.background = new THREE.Color(0x0a0c12);
@@ -196,6 +197,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
       later(11, () => o && audio.office.engine(4.8));
     },
   };
+  function scrap(p) { for (const l of Object.values(p.L)) l.dispose?.(); p.extra.forEach((x) => x.dispose()); p.k.dispose(); renderer.renderLists.dispose(); }
   const smokes = (on) => { const s = o.s; s.cig = on ? 1 : 0; s.ashLen = 0.004; s.burn = T.office.burnSlow; o.cig.visible = on; };
   function putBack() { const h = o.handset; h.visible = true; h.position.set(0, 0.127, -0.045); h.rotation.set(0, 0, 0); }
   function slammed() { setGhost(0); audio.office.slam(spots.door); o.s.shake = 0.5; o.s.blink = 0; }
@@ -214,7 +216,7 @@ export function createOffice({ camera, renderer, audio, warm }) {
     get state() { return o && { ...o.s, puff: undefined, yaw, pitch, lean: !!lean, ghost: o.ghost.material.opacity, shadow: !!o.L.lamp.shadow.map, handset: o.handset.position.y, door: -o.leaf.rotation.y, lamps: o.lamps.map((l) => l.userData.on) }; }, // tests
     onTouch: null, // tests and the log: which thing was touched
     enter(d = {}) {
-      if (!o) { o = build(); o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
+      if (!o) { if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
       Object.assign(o.s, { black: false, fade: 0, dark: clamp(+d.dark || T.office.dusk, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, cig: 1, ashLen: 0.004, shiver: 0, blinks: 0 });
       o.puffs.visible = o.flame.visible = false; o.cig.visible = o.note.visible = true; o.s.crt = 1; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
@@ -222,13 +224,16 @@ export function createOffice({ camera, renderer, audio, warm }) {
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
       audio.indoors(true); audio.office.start(spots.lamp, AT.radio); audio.office.radio('off'); audio.office.loud(0.5); o.s.radio = 'off';
       document.body.classList.add('office');
-      update(0, {}); warm(o.scene);
+      update(0, {});
     },
+    // built beforehand, behind the menu (loader.js); forget: nobody is going there
+    *prepare() { const place = yield* build(); yield* prepare(place.scene, [place.face]); made = place; },
+    forget() { if (made) scrap(made); made = null; },
+    get face() { return o?.face; },
     leave() {
       if (!o) return;
       camera.remove(o.face); o.home.add(camera); camera.fov = T.fov; camera.updateProjectionMatrix();
-      for (const l of Object.values(o.L)) l.dispose?.();
-      o.extra.forEach((x) => x.dispose()); o.k.dispose(); renderer.renderLists.dispose();
+      scrap(o);
       o = null; tweens = [];
       audio.indoors(false);
       document.body.classList.remove('office');

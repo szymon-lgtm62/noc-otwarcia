@@ -176,7 +176,7 @@ export const STEPS = (() => {
   return out;
 })();
 
-export function buildKids(level) {
+export function* buildKids(level) {
   const g = level.groups, add = (group, m) => { group.add(m); return m; }, fresh = makeSign({ size: 1, seed: 8 }).draw(1), burnt = makeSign({ size: 1, burnt: true, seed: 11 }).draw(1);
   const rows = {}; for (const [id, list] of Object.entries(SIGNS)) rows[id] = { few: add(id === 'landing' ? g.stairs : g[2], signs(level.bake, list.filter((s) => !s[6]), fresh, F1)), many: add(g[2], signs(level.bake, list.filter((s) => s[6]), fresh, F1)) };
   const { view, grate } = buildWindow(level), lift = buildLift(level);

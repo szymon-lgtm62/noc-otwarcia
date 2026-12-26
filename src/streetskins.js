@@ -53,7 +53,7 @@ const noise = (g, w, h, r, n, a, b) => { for (let i = 0; i < n; i++) rect(g, r()
 // dark glass with a pale reflection of the sky
 function glass(g, w, h, r, c = '#11161e') { fill(g, w, h, c); const k = g.createLinearGradient(0, 0, w, h); k.addColorStop(0, '#4b5a7055'); k.addColorStop(0.4, '#0000'); k.addColorStop(1, '#2a344444'); g.fillStyle = k; g.fillRect(0, 0, w, h); blotches(g, w, h, r, 3, '#000000', 0.4, 18); }
 
-export function paintStreet() {
+export function* paintStreet() {
   const A = new Atlas(64, 64, 2000), add = (n, d, e) => A.add(n, d, e);
   // ---------- ground ----------
   add('snow', snow);
@@ -108,7 +108,7 @@ export function paintStreet() {
   add('planks', (g, w, h, r) => boards(g, w, h, r, '#6f5d48', 5));
   add('beam', (g, w, h, r) => { fill(g, w, h, '#1c1511'); for (let i = 0; i < 40; i++) rect(g, r() < 0.5 ? '#000' : '#33261d', r() * w, r() * h, 5, 3); });
   add('door', (g, w, h, r) => { fill(g, w, h, '#2b1512'); g.strokeStyle = '#b98a34'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h * 0.5); g.strokeRect(5, h * 0.62, w - 10, h * 0.32); rect(g, '#0b0d11', 9, 9, w - 18, h * 0.5 - 8); blotches(g, w, h, r, 4, '#000', 0.4, 14); });
-  const [map, glow] = A.textures();
+  const [map, glow] = yield* A.textures();
 
   // the mesh of a fence: wire crossed in diamonds; far away it melts into an even haze (mipmaps), so it does not flicker
   const net = document.createElement('canvas'); net.width = net.height = 64; const n = net.getContext('2d');

@@ -157,7 +157,7 @@ function fan() { // light that falls out from under a door
   return new THREE.CanvasTexture(c);
 }
 
-export function buildFear(level) {
+export function* buildFear(level) {
   const F = level.cells, bake = level.bake, down = level.groups[0], up = level.groups[1];
   const add = (group, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.visible = false; group.add(m); return m; };
   const decal = (map) => withBaked(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));

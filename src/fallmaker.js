@@ -91,7 +91,7 @@ const hungScarf = (F) => { // over the back of the chair: on the floor of the li
 };
 export const CHAIR = { x: 45.5, z: 39.5, y: G0 + 0.472 };
 
-export function buildFall(level, cam) {
+export function* buildFall(level, cam) {
   const F = level.cells, g = level.groups, mat = level.floorMat, bake = (x) => level.bake.geometry(x), add = (group, m) => { group.add(m); m.visible = false; return m; };
   const blood = add(g.stairs, buildSmear(level.bake)), broken = add(g.stairs, new THREE.Mesh(bake(buildBroken(F)), mat)), left = add(g.stairs, new THREE.Group()), L = buildLeft(F), torch = new THREE.Group();
   torch.position.set(TORCH.x, TORCH.y, TORCH.z); torch.add(new THREE.Mesh(bake(L.torch).translate(-TORCH.x, -TORCH.y, -TORCH.z), mat)); left.add(new THREE.Mesh(bake(L.shoe), mat), torch); // it still rolls a little when you come (fall.js)

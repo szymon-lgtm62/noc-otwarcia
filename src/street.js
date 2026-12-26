@@ -6,6 +6,7 @@ import { makeStreet, bake, at, along, walkable, ROAD, FENCE, DOORS, LAMPS, LIT, 
 import { makeFigure, figureMap, beamGeometry, beamMaterial } from './figure.js';
 import { cast } from './cast.js';
 import { GROUND } from './legend.js';
+import { run } from './loader.js';
 
 // The prologue: the street and the fence (docs/ulica/ULICA-I-PLOT.md, docs/ETAP-ULICA.md). A small place of its own like the office: its own scene, built by
 // enter() and thrown away by leave(); the hotel inside is not drawn meanwhile. The player walks (player.travel), the three of the crew walk along.
@@ -18,9 +19,9 @@ const IN = { A: { x: AXIS(), z: 54.6, yaw: 0 }, B: { x: 45.5, z: 51.2, yaw: 0.98
 function AXIS() { return DOORS.x; }
 const PUFFS = 28, HALL = [69, 80], BURNT = { x: 21, y: 8, z: 10 };
 
-export function createStreet({ camera, renderer, audio, player, warm, flags, talk, busy, dark, checkpoint = () => {} }) {
+export function createStreet({ camera, renderer, audio, player, prepare, flags, talk, busy, dark, checkpoint = () => {} }) {
   const S = T.street;
-  let o = null, tweens = [], time = 0, jobs = 0; // jobs: a number for each visit, so that nothing planned during one happens in the next
+  let made = null, o = null, tweens = [], time = 0, jobs = 0; // jobs: a number for each visit, so that nothing planned during one happens in the next
   const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (o && j === jobs) fn(); }); };
   const crewIds = () => { const c = cast(flags()); return ['ewa', 'magda', 'tomek', 'zbyszek'].filter((id) => Object.values(c).includes(id)); };
@@ -36,13 +37,14 @@ export function createStreet({ camera, renderer, audio, player, warm, flags, tal
     get hall() { return map.near(at(0.5)); },
   };
 
-  function build() {
-    const k = makeStreet(), scene = new THREE.Scene(), { own, mat, geo, C } = k;
+  function* build() {
+    const k = yield* makeStreet(), scene = new THREE.Scene(), { own, mat, geo, C } = k;
     scene.background = new THREE.Color(S.fog.from[0]); scene.fog = new THREE.FogExp2(S.fog.from[0], S.fog.from[1]);
     const sky = new THREE.HemisphereLight(0x8f9fbd, 0x5a5f6c, S.light.sky), moon = new THREE.DirectionalLight(0x9db2de, S.light.moon); moon.position.set(-0.5, 1, 0.75);
     scene.add(sky, moon, k.group, k.hotel.group);
     const add = (m, still = true) => { m.matrixAutoUpdate = !still; m.updateMatrix(); scene.add(m); return m; }, basic = (p) => mat(new THREE.MeshBasicMaterial(p));
 
+    yield;
     // ---------- falling snow: one cloud of points that goes along with you ----------
     const N = S.snow.flakes, seeds = new Float32Array(N * 3).map(() => Math.random()), sg = geo(new THREE.BufferGeometry()); sg.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
     const snow = new THREE.Points(sg, mat(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...k.uniforms, time: { value: 0 }, eye: { value: V(0, 0, 0) }, size: { value: 1 } },
@@ -66,6 +68,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const wide = [S.neon.color, S.town.color].map((color) => { const m = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: k.S.halo, color, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))); m.visible = false; return add(m, false); });
     wide[0].position.set(31.5, 20.4, 41.6); wide[1].position.set(...S.town.at); wide[1].scale.set(...S.town.size, 1);
 
+    yield;
     // ---------- the window: the only light in the block ahead. Somebody stands in it, turned towards the hotel ----------
     const w = WATCHER, f = w.z, WW = 2.3, WH = 1.75, y0 = w.y - 0.05, wall = (W, H, x, y) => box(W, H, 0.16, C.panel, { x: w.x + x, y, z: f + 0.08 }, 0.95), rail = (W, H, x, y) => box(W, H, 0.1, C.white, { x: w.x + x, y, z: f }, '#b9b4a8');
     const frame = k.mesh([wall(3, 2.7 / 2 - WH / 2 + 0.05, 0, y0 + WH / 2 + 0.235), wall(3, 2.7 / 2 - WH / 2 + 0.05, 0, y0 - WH / 2 - 0.235), wall(0.36, 2.7, -1.33, w.y - 0.05), wall(0.36, 2.7, 1.33, w.y - 0.05), rail(WW + 0.1, 0.08, 0, y0 + WH / 2), rail(WW + 0.1, 0.08, 0, y0 - WH / 2), rail(0.07, WH, -WW / 2, y0), rail(0.07, WH, WW / 2, y0), rail(0.05, WH, 0.42, y0), box(WW + 0.3, 0.07, 0.3, C.snow, { x: w.x, y: y0 - WH / 2 - 0.07, z: f - 0.08 })]);
@@ -77,6 +80,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const curtain = new THREE.Mesh(cg, basic({ color: 0x8a5a34, vertexColors: true, side: THREE.DoubleSide })); curtain.position.set(w.x, y0, f + 0.22);
     add(frame); add(back); add(person); add(curtain, false);
 
+    yield;
     // ---------- on the wind: the torn tapes of the police ----------
     const SEG = 14, TAPES = [[[29.9, 1.75, 56.16], [33.1, 1.55, 56.16], 0.34], [[33.25, 1.9, 56.15], null, 2.6], [[23.2, 1.5, 56.12], [29.7, 1.2, 56.12], 0.5], [[20.1, 1.3, 56.12], null, 1.7]];
     const tg = geo(new THREE.BufferGeometry()), tn = TAPES.length * SEG * 6; for (const [n, c] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3], ['baked', 3]]) tg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(tn * c).fill(n === 'color' ? 1 : n === 'baked' ? 0.12 : 0), c));
@@ -84,6 +88,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const cloth = k.solid.clone(); cloth.side = THREE.DoubleSide; cloth.onBeforeCompile = k.solid.onBeforeCompile; cloth.customProgramCacheKey = k.solid.customProgramCacheKey; mat(cloth);
     const tapes = new THREE.Mesh(tg, cloth); tapes.frustumCulled = false; add(tapes);
 
+    yield;
     // ---------- the fence: what each of the three ways in changes for good ----------
     const F = FENCE, H = k.hotel, holeW = F.hole[1] - F.hole[0], fg = new THREE.PlaneGeometry(holeW, 1.6, 6, 1).toNonIndexed(), fu = fg.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * holeW * 1.7, fu.getY(i) * 1.6 * 1.7);
     fg.translate(holeW / 2, 0, 0).setAttribute('color', new THREE.BufferAttribute(new Float32Array(fu.count * 3).fill(1), 3)); geo(bake(fg, [])); const flat = fg.attributes.position.array.slice();
@@ -94,8 +99,9 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     for (const [x, z, s] of [[31.9, 55.35, 0.07], [31.75, 55.1, 0.05], [31.98, 54.9, 0.045], [31.6, 54.45, 0.06], [31.82, 54.3, 0.03], [31.9, 53.5, 0.06], [31.78, 52.9, 0.05], [31.84, 52.75, 0.035], [32, 51.9, 0.06], [31.9, 51.1, 0.05], [32.02, 50.2, 0.045], [31.95, 56.5, 0.06], [31.8, 56.75, 0.04]]) drop(x, 0.262, z, s * 1.7, true); for (const [y, tall] of [[2.27, 0.3], [2.02, 0.05]]) for (const e of [-0.023, 0.023]) red.push(plane(0.04, tall, C.white, { x: 32.01, y, z: F.z1 + e, ry: e < 0 ? Math.PI : 0 }, '#1a0302')); // …and down one bar of the gate
     const blood = new THREE.Mesh(geo(bake(merge(red), [])), k.solid); add(blood);
 
+    yield;
     // ---------- the crew ----------
-    const people = mat(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
+    const people = mat(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
     people.onBeforeCompile = (s) => { Object.assign(s.uniforms, k.uniforms); s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vLit; ${LIT}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n\tvLit = lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal), 0.12);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vLit;'); };
     people.customProgramCacheKey = () => 'street people';
     const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2)), basic({ color: 0x020306, map: k.S.halo, transparent: true, opacity: 1, depthWrite: false }), 3);
@@ -103,6 +109,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
       s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, blink: 3, neon: 1, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
   }
+
+  function scrap(p) { p.crew.forEach((c) => c.fig.dispose()); new Set(p.own).forEach((x) => x.dispose()); p.sky.dispose(); p.moon.dispose(); renderer.renderLists.dispose(); }
 
   // ---------- the three who come along ----------
   function hire() {
@@ -223,7 +231,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     crewOf: () => o?.crew,
     enter(d = {}) {
       api.leave(); jobs++; // always from the beginning: nothing stays from the last time
-      o = build(); o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true);
+      if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true);
       tweens = []; const s = o.s, w = ['road', 'side', 'grounds'].includes(d.where) ? d.where : 'road';
       Object.assign(s, { where: w === 'side' ? 'road' : w, entry: 'ABC'.includes(d.entry || '-') ? d.entry : null, window: d.window ? 3 : 0, quiet: 0, gather: false, gone: false, best: 0, corner: !!d.corner, puff: [] });
       if (w === 'side') Object.assign(d, at(ROAD.gate - 3), { yaw: 0, pitch: 0 }); // saved in the middle of a cut: from the gate again
@@ -231,13 +239,16 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       const p = [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) ? d : { ...at(0.6), yaw: Math.PI, pitch: 0.02 };
       player.teleport(p.x, p.z, p.yaw, p.pitch, GROUND); s.way = s.best = w === 'road' ? along(player.state.x, player.state.z).s : ROAD.gate;
       settle(); document.body.classList.add('street');
-      update(0); warm(o.scene);
+      update(0);
     },
+    // built beforehand, while the player sits in the office (loader.js); somebody stands there meanwhile, for the shader of the people
+    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); place.scene.add(fig.mesh); yield* prepare(place.scene); place.scene.remove(fig.mesh); fig.dispose(); made = place; },
+    forget() { if (made) scrap(made); made = null; },
     leave() {
       if (!o) return;
       jobs++; tweens = [];
       o.home.add(camera); player.travel(null, null); camera.near = 0.05; camera.far = 40; camera.updateProjectionMatrix(); player.light.intensity = T.flashlight.intensity;
-      o.crew.forEach((c) => c.fig.dispose()); new Set(o.own).forEach((x) => x.dispose()); o.sky.dispose(); o.moon.dispose(); renderer.renderLists.dispose();
+      scrap(o);
       o = null; audio.outside(false); document.body.classList.remove('street');
     },
     // How things have to be when a scene begins (at once if they are not so already): a loaded cassette starts the scene again from here

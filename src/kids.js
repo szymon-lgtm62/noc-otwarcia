@@ -15,8 +15,8 @@ import { body } from './eyes.js';
 const ease = (k) => k * k * (3 - 2 * k), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const F1 = FLOORS[2].y, F2 = FLOORS[3].y;
 
-export function createKids({ level, player, audio, eyes, hall, crew, dolls, monitor, flags }) {
-  const C = T.kids, S = audio.kids, o = buildKids(level), who = (role) => crew.people.find((p) => p.role === role);
+export function* createKids({ level, player, audio, eyes, hall, crew, dolls, monitor, flags }) {
+  const C = T.kids, S = audio.kids, o = yield* buildKids(level), who = (role) => crew.people.find((p) => p.role === role);
   const places = Object.fromEntries(Object.entries(SIGNS).map(([id, list]) => [id, list.map(([x, y, z, n, , , many]) => ({ x: x + n[0] * 0.15, y: F1 + y + n[1] * 0.15, z: z + n[2] * 0.15, many }))]));
   const steps = STEPS.map(([x, z, , , y]) => ({ x, y: y + 0.05, z })), [girl, ...ring] = dolls.up, GIRL = { x: girl.x, y: F1 + 1, z: girl.z };
   let tweens = [], jobs = 0, dark = 0, looked = 0, said = 0, known = 0, seen = 0, still = 0, slide = [0, 0], trail = null, hush = false, ride = null, within = false;

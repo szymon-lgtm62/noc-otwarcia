@@ -30,7 +30,7 @@ const RAM = -Math.PI + 0.95; // turned so that the right shoulder goes first
 const LEAD = { slam: [['zbyszek', 'magda'], ['ewa', 'tomek']], door: [['tomek', 'zbyszek']], window: [['magda', 'tomek']], desk: [['zbyszek', 'magda'], ['ewa', 'tomek']], wall: [['zbyszek', 'magda']], boards: [['tomek', 'ewa'], ['zbyszek', 'magda']] }, FASTER = { wall: 0.5, paper: 0.95, boards: 0.35 }; // whoever speaks there; and how much more they hurry (m/s)
 const DUST = 160;
 
-export function createHall({ scene, level, player, audio, crew, flags }) {
+export function* createHall({ scene, level, player, audio, crew, flags }) {
   const H = T.hall, door = level.doors.front, F = level.cells, start = { form: null, eyes: null };
   let up = null; // who holds the playing recorder up, for everybody to hear
   let s = { ...start }, tweens = [], jobs = 0, holding = false, kick = null, stopSong = null, time = 0;

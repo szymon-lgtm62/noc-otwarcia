@@ -51,7 +51,7 @@ export const merge = (parts) => mergeGeometries(parts);
 
 // Adds the furniture of every floor to the part of the hotel it is drawn with: part(f, x, z) = { props: [geometry], gold: [geometry], inst: { shape: [matrix] } }.
 // Returns the shapes of the repeated ones and where the reception bell is.
-export function buildProps(map, F, part) {
+export function* buildProps(map, F, part) {
   const { w, h } = map;
   const r = mulberry32(31);
   let f = 0; // the floor being furnished; everything below works in its own coordinates (floor = 0)
@@ -110,7 +110,7 @@ export function buildProps(map, F, part) {
   const crystalGeo = skin(new THREE.ConeGeometry(0.045, 0.28, 5).rotateX(Math.PI), F.glass, 0.8); // hangs, point down
   const counter = map.find('R');
 
-  for (f = 0; f < FLOORS.length; f++) for (let z = 0; z < h; z++)
+  for (f = 0; f < FLOORS.length; f++) for (let z = 0; z < h; z++, yield)
     for (let x = 0; x < w; x++) {
       const c = at(x, z), cx = x + 0.5, cz = z + 0.5, seed = x * 31 + z * 17;
       switch (c) {

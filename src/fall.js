@@ -18,8 +18,8 @@ const TOP = FLOORS[4].y, F1 = FLOORS[2].y, CELLAR = FLOORS[0].y;
 const SHE = { f: 0, x: DOLL.x, y: CELLAR, z: DOLL.z, yaw: -Math.PI / 2, look: [0, 0.3, 0] }; // face to face with the lens
 export const FACE = { f: 0, x: 1.35 + 0.785 * T.fall.face, y: -1 - 0.156 * T.fall.face - 0.96, z: 34.55 - 0.6 * T.fall.face, yaw: 2.22, look: [0, 0.1, 0.16], size: 1 }; // …and on the tape, right in front of camera 4 (content/cameras.js: k4)
 
-export function createFall({ camera, level, player, audio, eyes, hall, cellar, crew, dolls, monitor, radio, flags, zoneOf }) {
-  const C = T.fall, S = audio.fall, o = buildFall(level, camera4(level.cells)), who = (role) => crew.people.find((p) => p.role === role);
+export function* createFall({ camera, level, player, audio, eyes, hall, cellar, crew, dolls, monitor, radio, flags, zoneOf }) {
+  const C = T.fall, S = audio.fall, o = yield* buildFall(level, camera4(level.cells)), who = (role) => crew.people.find((p) => p.role === role);
   const LIES = [0.1, 0.8, 1.5].map((d) => ({ x: LANDING.x, y: F1 + 0.35, z: LANDING.z + d })), GLOW = { x: TORCH.x, y: F1 + 0.35, z: TORCH.z };
   let jobs = 0, due = 0, done = 0, armed = false, back = 0, dark = 0, inDark = null, spoken = 0, sway = -1, empty = 0, ring = 0, rang = false, up = false, holding = false, line = null, met = 0, stare = 0, crate = false, bloody = false;
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };

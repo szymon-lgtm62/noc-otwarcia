@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { run } from './loader.js';
 import { FLOORS, WINDOWS } from './legend.js';
 
 // Light that never moves (moon, exit sign, computer), worked out once at the start and kept in the corners of the
@@ -80,19 +81,21 @@ export function createBaker(map) {
     const m = ny > 0.5 ? strip(x, y, z) : 0;
     if (m) for (let i = 0; i < 3; i++) out[o + i] += moon[i] * m;
   }
+  function* steps(g, glow) {
+    const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      if (i % 256 === 255) yield;
+      at(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), out, i * 3);
+      if (glow) for (let k = 0; k < 3; k++) out[i * 3 + k] += glow[k];
+    }
+    g.setAttribute('baked', new THREE.BufferAttribute(out, 3));
+    if (!p.isInterleavedBufferAttribute) g.boundingSphere = sphere(p.array); // three.js would do it point by point at the first picture: a second and a half
+    return g;
+  }
   return {
     done() { for (const l of lights) l.seen.clear(); }, // everything is lit: forget who sees what
     // glow = [r, g, b] added everywhere (gilded edges that show from afar)
-    geometry(g, glow) {
-      const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
-      for (let i = 0; i < p.count; i++) {
-        at(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), out, i * 3);
-        if (glow) for (let k = 0; k < 3; k++) out[i * 3 + k] += glow[k];
-      }
-      g.setAttribute('baked', new THREE.BufferAttribute(out, 3));
-      if (!p.isInterleavedBufferAttribute) g.boundingSphere = sphere(p.array); // three.js would do it point by point at the first picture: a second and a half
-      return g;
-    },
+    geometry: (g, glow) => run(steps(g, glow)), steps,
     // one value for a whole instance, taken 0.8 m above its origin
     instances(g, matrices) {
       const out = new Float32Array(matrices.length * 3);

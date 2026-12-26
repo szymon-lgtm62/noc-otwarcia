@@ -374,8 +374,8 @@ function buildBoss(R, D) {
 const curled = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.056, y = Math.max(0, 0.4 - p.getY(i) / 0.056) / 1.4; p.setZ(i, y * y * (0.01 + 0.012 * Math.max(0, x))); } g.computeVertexNormals(); return g; };
 
 // ---------- all of it ----------
-export function makeOffice() {
-  const roomAtlas = paintRoom(), deskAtlas = paintDesk(), [roomMap, roomGlow] = roomAtlas.textures(), [deskMap, deskGlow] = deskAtlas.textures(), R = roomAtlas.cells, D = deskAtlas.cells;
+export function* makeOffice() {
+  const roomAtlas = paintRoom(), deskAtlas = paintDesk(), [roomMap, roomGlow] = yield* roomAtlas.textures(), [deskMap, deskGlow] = yield* deskAtlas.textures(), R = roomAtlas.cells, D = deskAtlas.cells;
   roomGlow.dispose(); // nothing in the room's picture shines
   const out = outside(), glow = texture(canvas(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(0.25, '#8a8a8a'); d.addColorStop(0.6, '#262626'); d.addColorStop(1, '#000000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }).c, true);
   const shadow = texture(canvas(64, 128, (g) => { // a man behind frosted glass, white where he covers the light

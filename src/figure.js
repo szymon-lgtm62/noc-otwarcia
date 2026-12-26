@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { run } from './loader.js';
 import { Atlas, blotches, streaks, mulberry32 } from './textures.js';
 import { PEOPLE } from './content/people.js';
 import { box, ball, merge } from './props.js';
@@ -15,7 +16,7 @@ const NAMES = Object.keys(BONES), B = Object.fromEntries(NAMES.map((n, i) => [n,
 
 // ---------- cloth, hair and faces ----------
 let skins = null;
-function cloth() {
+function* paintCloth() {
   if (skins) return skins;
   const A = new Atlas(64, 64, 41), add = (n, d) => A.add(n, d), fill = (g, w, h, c) => { g.fillStyle = c; g.fillRect(0, 0, w, h); };
   const grain = (g, w, h, r, n, a, b, x = 1, y = 1) => { for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? a : b; g.fillRect(r() * w, r() * h, x, y); } };
@@ -45,10 +46,11 @@ function cloth() {
     const k = g.createLinearGradient(0, 0, w, 0); k.addColorStop(0, '#2a1812a0'); k.addColorStop(0.3, '#2a181200'); k.addColorStop(0.7, '#2a181200'); k.addColorStop(1, '#2a1812a0'); g.fillStyle = k; g.fillRect(0, 0, w, h);
   });
   face('ewa', { brow: '#3a261c', lips: '#8a4640' }); face('magda', { tone: '#c09a86', brow: '#14100e', low: 1.5 }); face('tomek', { tone: '#b08a74', brow: '#3a2a1e', low: 2, stubble: 1 }); face('zbyszek', { tone: '#a97e68', brow: '#8a8680', low: 1, age: 1, stubble: 1 });
-  const [map, glow] = A.textures(); glow.dispose();
+  const [map, glow] = yield* A.textures(); glow.dispose();
   return (skins = { map, C: A.cells });
 }
-export const figureMap = () => cloth().map;
+const cloth = () => run(paintCloth()); // painted already by whoever has asked for the map first
+export function* figureMap() { return (yield* paintCloth()).map; }
 
 // ---------- bodies ----------
 const HEAD = [[0, 0.03, 0.036, -0.026], [0.014, 0.05, 0.06, -0.018], [0.05, 0.067, 0.084, -0.006], [0.1, 0.076, 0.096, 0], [0.15, 0.079, 0.1, 0.004], [0.2, 0.07, 0.088, 0.006], [0.232, 0.045, 0.056, 0.006]], CHIN = 1.505;

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { box, cyl, plane, ball, merge, skin, place } from './props.js';
-import { bake, veiled, fence, FENCE, CANDLES } from './streetmaker.js';
+import { bake, bakeSteps, veiled, fence, FENCE, CANDLES } from './streetmaker.js';
 
 // Hotel X from outside: the picture is docs/ulica/hotel-front.png, the plan docs/hotel-projekt-C/plany/1-parter.png (the same metres as the map of the
 // ground floor). Every room of the map fits inside: the front door on x = 31.5, the burnt ballroom x 21–42, z 0–19 at the back, the dining room with its
 // two windows and the delivery door on the east side. The front with the turrets is symmetrical (x 14–49), the kitchen wing goes on to x = 59.
 const AX = 31.5, FRONT = 42, SIDE = 41.4, FLOORS = [0.7, 4.2, 7.7, 11.1], SNOW = '#d3dae4';
 
-export function makeHotel({ S, C, lights, own, mesh, r }) {
+export function* makeHotel({ S, C, lights, own, mesh, r }) {
   const front = [], hall = [], sign = [], V2 = (x, y) => new THREE.Vector2(x, y);
   // a wall of w × h metres in pieces (so that the light has corners to sit in), looking to +z before the turn; its lower left corner at (x, y)
   const wall = (out, w, h, cell, { x = 0, y = 0, z = 0, ry = 0 }, tint = 1) => { const nx = Math.max(1, Math.round(w / 2.4)), ny = Math.max(1, Math.round(h / 2.4)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) out.push(place(plane(w / nx, h / ny, C[cell], { x: (i + 0.5) * (w / nx) - w / 2, y: (j + 0.5) * (h / ny) }, tint * (0.95 + r() * 0.08)), { x, y, z, ry })); };
@@ -137,6 +137,7 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   const toy = (x, y, z, ry, color, k, ears, lean = 0) => { const f = (rad, px, py, pz, sy = 1, tint = color) => place(skin(new THREE.SphereGeometry(rad, 8, 6).scale(1, sy, 1), C.fur, tint), { x: px, y: py, z: pz }), g = [f(0.17, 0, 0.15, 0, 1.1), f(0.135, 0, 0.42, 0.02), f(0.05, 0, 0.39, 0.13, 0.8, '#d8c8ac'), f(0.07, -0.13, 0.06, 0.13), f(0.07, 0.13, 0.06, 0.13), f(0.05, -0.17, 0.22, 0.06, 1.5), f(0.05, 0.17, 0.22, 0.06, 1.5), f(0.016, -0.05, 0.45, 0.135, 1, '#101010'), f(0.016, 0.05, 0.45, 0.135, 1, '#101010'), f(0.018, 0, 0.41, 0.175, 0.8, '#181210'), place(skin(new THREE.SphereGeometry(0.12, 8, 3, 0, 7, 0, 1.2), C.snow, SNOW), { y: 0.46, z: 0 })]; for (const s of [-1, 1]) g.push(ears ? f(0.035, s * 0.06, 0.62, 0, 3.4) : f(0.05, s * 0.105, 0.52, 0)); posts.push(...g.map((q) => place(place(q.scale(k, k, k), { rz: lean }), { x, y, z, ry }))); };
   toy(26.3, 0.2, F.z1 + 0.62, 0.15, '#7d5a3c', 1, false); toy(27.75, 0.2, F.z1 + 0.66, -0.25, '#a8a29c', 0.85, true); toy(28.75, 0.08, F.z1 + 0.72, 0.5, '#b08a5a', 0.7, false, 0.5);
 
+  yield;
   // ---------- put together ----------
   const veil = { sign: { value: 1 }, hall: { value: 1 }, front: { value: 1 } }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
   for (const k in veil) own.push((mats[k] = veiled(new THREE.MeshLambertMaterial(base), veil[k])));
@@ -146,7 +147,8 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   const lit = (parts, m, g = shine) => { const x = bake(merge(parts.map((p) => (p.index ? p.toNonIndexed() : p))), lights, g); own.push(x); return new THREE.Mesh(x, m); };
   const group = new THREE.Group(), doors = [-1, 1].map((s) => { const m = lit([leaf(s)], mats.front); m.position.set(AX + s * 1.38, 0.2, FRONT - 0.12); return m; });
   const neon = { steady: lit(lamp.steady, mats.sign), blink: lit(lamp.blink, mats.sign.clone()) }; neon.blink.material.onBeforeCompile = mats.sign.onBeforeCompile; neon.blink.material.customProgramCacheKey = mats.sign.customProgramCacheKey; own.push(neon.blink.material);
-  const parts = { front: lit(front, mats.front), hall: lit(hall, mats.hall), sign: lit(sign, mats.sign) };
+  const parts = {}; yield;
+  for (const [name, list] of Object.entries({ front, hall, sign })) { const flat = list.map((p) => (p.index ? p.toNonIndexed() : p)); yield; const g = merge(flat); yield; own.push(yield* bakeSteps(g, lights, shine)); parts[name] = new THREE.Mesh(g, mats[name]); yield; }
   group.add(parts.front, parts.hall, parts.sign, ...doors, neon.steady, neon.blink);
   return { group, veil, parts, doors, neon, posts, nets, flames, lit, lock, bars, F, h, neonAt: [[-5.1, NY], [-1.2, NY], [5, NY]].map(([x, y]) => [AX + x, y, 41.2]) };
 }
