@@ -96,12 +96,12 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     receiver(pos) { if (bell) { const v = bell.gain.value; bell.gain.cancelScheduledValues(now()); bell.gain.setValueAtTime(v, now()); bell.gain.setTargetAtTime(0, now(), 0.02); bell = null; } puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.8, 0.04); puff(pos, 0.07, 'lowpass', 700, 1, 0.002, 0.7, 0.06); tone(pos, 0.02, 'sine', 1120, 0.001, 0.08, 0.3); },
     busy() { for (let i = 0; i < 4; i++) tone(null, i * 0.7, 'sine', 425, 0.01, 0.05, 0.32, 0); puff(null, -0, 'bandpass', 1700, 3, 0.001, 0.25, 0.04); },
     key() { puff(null, 0, 'bandpass', 2300, 2, 0.001, 0.3, 0.025); puff(null, 0.07, 'bandpass', 1500, 2, 0.001, 0.15, 0.03); }, // of the keyboard
-    // three numbers on the dial (it is wound up, then ticks its way back), and at the other end it rings until somebody lifts the receiver
-    dial(pos, again) { // again: the next call, one number and one ring
-      let at = 0;
-      for (const n of again ? [2] : [3, 1, 4]) { puff(pos, at, 'bandpass', 1300, 1.5, 0.06, 0.22, 0.1); for (let i = 0; i < n + 1; i++) puff(pos, at + 0.24 + i * 0.06, 'bandpass', 2500, 5, 0.001, 0.4, 0.014); at += 0.34 + n * 0.07; }
-      for (const s of again ? [0.4] : [0.5, 2.1]) { const t = now() + at + s, o = osc('sine', 425), g = gain(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 0.84); play(chain(o, g), null, 0); o.start(t); o.stop(t + 0.9); }
-      puff(null, at + (again ? 1.9 : 3.2), 'bandpass', 1600, 2, 0.001, 0.3, 0.04, 0);
+    // the dial: plan = [{ n: the number, at: when the finger begins to turn it }] (office.js turns the disc by the same plan); then it rings at the other end until somebody lifts the receiver. again: a shorter call
+    dial(pos, plan, again) {
+      const D = T.office.dial; let end = 0;
+      for (const { n, at, back } of plan) { puff(pos, at, 'bandpass', 1300, 1.5, D.wind * 0.7, 0.2, 0.08); puff(pos, at + D.wind, 'bandpass', 2100, 4, 0.001, 0.35, 0.02); for (let i = 0; i <= n; i++) puff(pos, at + D.wind + 0.04 + i * D.tick, 'bandpass', 2500, 5, 0.001, 0.4, 0.014); end = at + D.wind + back; }
+      for (const s of again ? [0.3] : [0.35, 1.75]) { const t = now() + end + s, o = osc('sine', 425), g = gain(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.7); g.gain.linearRampToValueAtTime(0, t + 0.74); play(chain(o, g), null, 0); o.start(t); o.stop(t + 0.8); }
+      puff(null, end + (again ? 1.2 : 2.6), 'bandpass', 1600, 2, 0.001, 0.3, 0.04, 0);
     },
     // under the black picture at the end: concrete stairs, doors of a car, its engine
     stair() { puff(null, 0, 'bandpass', rnd(600, 900), 1, 0.003, 0.5, 0.07, 0.8); tone(null, 0, 'sine', rnd(85, 110), 0.003, 0.35, 0.08, 0.5); },

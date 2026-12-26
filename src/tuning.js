@@ -108,8 +108,11 @@ export const T = {
     wake: 2.6,            // seconds: the picture comes out of the dark
     blinkEvery: [7, 20],  // seconds between two stutters of the fluorescent lamp
     haze: 0.05,           // how smoky the air is
-    light: { sky: 0.48, tube: 1.25, lamp: 3.1, crt: 1.3 }, hall: 5,
+    light: { sky: 0.48, tube: 1.25, lamp: 3.1, crt: 1.3, flame: 0.045, bounce: 0.05 }, hall: 5,
     smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls
+    smoulder: 7,          // seconds: how long a cigarette that has been put out still smokes in the ashtray
+    quiet: 1.5,           // seconds without a ✋ after the hands have done something
+    dial: { wind: 0.42, tick: 0.07, gap: 0.16 }, // the telephone, seconds: the finger turns the disc, one tick on its way back, the pause before the next number
     smokeLook: 0.16,      // how well the smoke can be seen
     remind: 20,           // seconds of looking elsewhere before the view goes back to what the game waits for (the monitor)
     ringEvery: 4,         // seconds between two rings of the telephone

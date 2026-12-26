@@ -512,14 +512,14 @@ suite('office', async () => {
   }
   await noErrors(o);
 });
-suite('office saves', async () => {
-  const o = await open('phone-office-saves', 844, 390, true);
+for (const half of [0, 1]) suite(half ? 'office saves 2' : 'office saves', async () => { // two halves, side by side
+  const o = await open('phone-office-saves' + (half ? '-2' : ''), 844, 390, true);
   await startGame(o, true);
   await o.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); });
   // saved in the middle of any scene: loads into the same scene and goes on to the street
-  const mid = await o.evaluate(() => {
+  const mid = await o.evaluate((half) => {
     const G = window.__game, out = [];
-    for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
+    for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_')).filter((s, i) => i % 2 === half)) {
       G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), past = G.office.past; G.toHotel(); const away = !G.office;
       localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.past - past) < 0.02;
       window.__office();
@@ -531,11 +531,54 @@ suite('office saves', async () => {
     G.toHotel(); G.teleport(43.5, 34.5); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')), had = s.data.office; delete s.data.office; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(s));
     G.toOffice('office_calm'); G.forget(); G.load(2); const p = G.pos();
     return { out, label, old: had === null && !G.office && Math.abs(p.x - 43.5) < 0.1 && G.scene === null };
-  });
+  }, half);
   ok(mid.out.every(([, good]) => good) && mid.out.length >= 16, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
   ok(mid.old && /^18:[1-4]/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the evening (${mid.label})`);
   await noErrors(o);
 });
+suite('office hands', async () => {
+  const o = await open('phone-office-hands', 844, 390, true); await startGame(o, true, false, true);
+  await o.evaluate(() => {
+    const G = window.__game; G.debugPanel(false); G.pause(true);
+    // small steps; what is seen must never jump: hands, cigarettes, the receiver. each(state, time) after every step
+    window.__watch = (seconds, each, till = () => false) => {
+      const O = G.officeParts(), bad = [], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let was = null, t = 0;
+      for (; t < seconds && G.office && !till(); t += 0.02) {
+        G.tick(0.02); const s = G.office; if (!s) break; const cam = O.scene.children.find((c) => c.isCamera), now = { cam: cam.position.toArray(), hands: s.hands.map((h) => (h[0] ? h.slice(1) : null)), cigs: s.cigs.map((c) => (c.shown ? c.at : null)), phone: [s.phoneAt] };
+        if (was && far(now.cam, was.cam) < 0.03) for (const k of ['hands', 'cigs', 'phone']) now[k].forEach((p, i) => { if (p && was[k][i] && far(p, was[k][i]) > 0.075) bad.push(`${G.scene} ${t.toFixed(2)} s: ${k} ${i} ${far(p, was[k][i]).toFixed(3)} m`); });
+        was = now; each?.(s, t);
+      }
+      return { bad, t };
+    };
+  });
+  const fire = await o.evaluate(() => {
+    const G = window.__game, hand = () => /✋/.test(document.getElementById('choices').textContent), out = { asked: [], flames: 0, loose: 0, smoke: [] }; let end = null;
+    G.toOffice('office_crew'); out.walk = window.__watch(12, (s, t) => {
+      if (s.quiet > 0 && hand()) out.asked.push(+t.toFixed(2)); if (s.flame > 0) { out.flames++; if (!s.lighter || !s.hands[1][0] || s.cigs[1].where !== 'lips') out.loose++; }
+      if (s.butts === 1) { const b = s.cigs[0]; if (end && b.where === 'tray') { if (!b.shown) out.gone = t; } if (b.where === 'tray') { end = b; out.smoke.push(b.smoke); } }
+    });
+    const s = G.office; return { ...out, butt: s.cigs[0], next: s.cigs[1], butts: s.butts, first: out.smoke[20], last: out.smoke.at(-1), smoked: out.smoke.filter((v) => v > 0.02).length * 0.02, smoke: 0 };
+  });
+  ok(!fire.asked.length && fire.flames > 30 && !fire.loose && !fire.walk.bad.length, `office: the second cigarette is lit by a hand with a lighter, no ✋ meanwhile or just after, nothing jumps (${fire.flames} steps of flame, ${JSON.stringify([fire.asked.slice(0, 3), fire.loose, fire.walk.bad.slice(0, 4)])})`);
+  ok(fire.butts === 1 && !fire.gone && fire.butt.shown && fire.butt.where === 'tray' && fire.butt.crush === 1 && !fire.butt.heat && fire.next.where === 'hand' && fire.next.heat === 1 && fire.first > 0.3 && !fire.last && fire.smoked > 4, `office: the first one stays in the ashtray, bent, and smokes for ${fire.smoked.toFixed(1)} s`);
+  for (const id of ['office_call_ewa', 'office_call_pawel']) {
+    const r = await o.evaluate((id) => {
+      const G = window.__game, out = { turned: 0, bare: 0, talk: 0, rim: 0 }; let away = 0; G.toOffice(id); G.setFlag('dialled', id !== 'office_call_ewa' || undefined); G.tick(0.02);
+      const walk = window.__watch(60, (s, t) => { out.turned = Math.max(out.turned, s.dial); if (s.dial > 0.05 && s.receiver !== 'hand') out.bare++; if (s.cigs[1].where === 'rim') out.rim = 1; if ((G.subtitle || G.choice) && G.scene === id) { out.talk++; if (s.receiver !== 'hand' && t < 12) out.bare++; const c = document.getElementById(G.choice ? 'choices' : 'subs').getBoundingClientRect(); if (G.choice && c.left < 300) out.covered = 1; } if (G.choice) G.choose(0); }, () => G.scene !== id);
+      for (let i = 0; i < 80; i++) G.tick(0.02); const s = G.office; return { ...out, ...walk, dial: s.dial, receiver: s.receiver, cig: s.cigs[1].where, hand: s.hands[1][0], scene: G.scene };
+    }, id);
+    ok(!r.bad.length && r.turned > (id === 'office_call_ewa' ? 2 : 1.4) && !r.dial && r.talk > 20 && !r.bare && r.rim && !r.covered && r.receiver === 'down' && r.cig === 'hand' && !r.hand, `office: ${id}: the dial turns and comes back, the receiver is held while anybody talks, then lies down again; the cigarette waits on the ashtray (${JSON.stringify(r)})`);
+  }
+  const kept = await o.evaluate(() => {
+    const G = window.__game, out = []; for (const [id, wait, butts] of [['office_crew', 2.2, 0], ['office_call_ewa', 4, 1], ['office_note', 1.4, 1], ['office_end', 0.5, 2]]) {
+      G.toOffice(id); for (let i = 0; i < wait * 20; i++) G.tick(0.05); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1);
+      const s = G.office; out.push([G.scene === id, s.receiver === 'down' && Math.abs(s.handset - 0.127) < 0.003, s.butts === butts, s.cigs.filter((c) => c.shown && c.where === 'tray').length === butts, s.hands[0][0] === butts < 2, !s.lighter, s.note]); }
+    return out;
+  });
+  ok(kept.every((r) => r.slice(0, 6).every(Boolean) && r[6] === 'down'), `office: a cassette loaded in the middle of putting out, dialling, and at the end: receiver, cigarette, butts and note where they belong (${JSON.stringify(kept)})`);
+  await noErrors(o);
+});
+
 suite('office things', async () => {
   const o = await open('phone-office-things', 844, 390, true);
   const free = await o.evaluate(() => { const s = window.__game.stats(); return [s.geometries, s.textures]; });
@@ -544,7 +587,7 @@ suite('office things', async () => {
   const lift = await o.evaluate(() => {
     const G = window.__game, O = G.officeParts(); G.toOffice('office_phone', 0.8); let t = 0;
     for (; t < 20 && !(G.office.shiver > 0.8); t += 0.05) G.tick(0.05);
-    O.act('pick_up'); G.tick(0.05); G.tick(0.25); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
+    O.act('pick_up'); G.tick(0.05); for (let i = 0; i < 16; i++) G.tick(0.1); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
   });
   ok(lift.rung && lift.y > 0.2 && lift.shiver <= 0, `office: the receiver can be picked up in the middle of a ring (${JSON.stringify(lift)})`);
   // paused, hidden, the picture card lost: the scene waits and goes on

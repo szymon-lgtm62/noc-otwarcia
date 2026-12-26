@@ -15,6 +15,9 @@ export const DOOR = { x0: -1.66, x1: -0.78, h: 2.06, glass: { x: 0.44, y: 1.5, w
 export const WINDOW = { z0: -2.2, z1: -0.95, y0: 0.98, y1: 2.2 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI;
 
+// The dial: ten holes on a circle, "1" at the top right, then against the clock; it turns with the clock as far as the stop. Angles from the right, against the clock
+export const DIAL = { r: 0.0285, stop: -0.44, hole: (n) => 0.96 + (n - 1) * 0.454, turn: (n) => 0.96 + (n - 1) * 0.454 + 0.44 - 0.2, at: V(0, 0.0905, 0.0248), tilt: -PI / 2 + 0.36 };
+
 // ---------- pictures ----------
 const fill = (g, w, h, c) => { g.fillStyle = c; g.fillRect(0, 0, w, h); };
 const text = (g, s, x, y, size, color, { font = 'monospace', bold = true, align = 'left' } = {}) => { g.font = `${bold ? 'bold ' : ''}${size}px ${font}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(s, x, y); };
@@ -102,10 +105,8 @@ function paintDesk() {
   A.add('note', paintNote, null, 2, 2);
   A.add('folder', (g, w, h, r) => { fill(g, w, h, '#a58b5c'); blotches(g, w, h, r, 16, '#6c5530', 0.4, 26); g.strokeStyle = '#4b3a1e'; g.lineWidth = 2; g.strokeRect(w * 0.1, h * 0.1, w * 0.8, h * 0.8); text(g, PL.office.folder, w / 2, h * 0.36, 17, '#3b2c14', { font: 'serif', align: 'center' }); for (let i = 0; i < 3; i++) { g.fillStyle = '#4b3a1e'; g.fillRect(w * 0.22, h * (0.52 + i * 0.1), w * 0.56, 1); } g.strokeStyle = '#d9cfae'; g.beginPath(); g.moveTo(w * 0.5, h); g.bezierCurveTo(w * 0.42, h * 0.9, w * 0.62, h * 0.9, w * 0.5, h * 0.8); g.stroke(); }, null, 2, 2);
   A.add('sheet', (g, w, h, r) => { fill(g, w, h, '#d2cdbb'); blotches(g, w, h, r, 5, '#a69d80', 0.35, 24); g.fillStyle = '#34322c'; g.fillRect(8, 8, 26, 2); for (let y = 20, n = 0; y < h - 14; y += 6) { if (++n % 6 === 0) continue; let x = n % 6 === 1 ? 14 : 8; const end = n % 6 === 5 ? w * (0.4 + r() * 0.3) : w - 8; while (x < end - 3) { const l = 3 + r() * 8; g.fillStyle = rgba('#34322c', 0.62); g.fillRect(x, y, Math.min(l, end - x), 1.6); x += l + 2; } } }, null, 1, 2);
-  A.add('dial', (g, w, h) => { // the dial of the telephone: a disc with ten holes
-    const c = w / 2; fill(g, w, h, '#3a0f0b'); g.fillStyle = '#d9d2bd'; g.beginPath(); g.arc(c, c, 29, 0, 7); g.fill(); g.fillStyle = '#4a1712'; g.beginPath(); g.arc(c, c, 27, 0, 7); g.fill();
-    for (let i = 0; i < 10; i++) { const a = 0.9 + i * 0.52; g.fillStyle = '#cfc7b0'; g.beginPath(); g.arc(c + Math.cos(a) * 19, c + Math.sin(a) * 19, 4.6, 0, 7); g.fill(); g.fillStyle = '#2b2a26'; g.fillRect(c + Math.cos(a) * 19 - 1, c + Math.sin(a) * 19 - 1.5, 2, 3); }
-    g.fillStyle = '#d9d2bd'; g.beginPath(); g.arc(c, c, 9.5, 0, 7); g.fill(); g.fillStyle = '#6d675a'; g.fillRect(c - 6, c - 1, 12, 2);
+  A.add('dial', (g, w, h) => { // under the disc of the telephone: a pale plate with ten numbers
+    const c = w / 2; fill(g, w, h, '#d5cdb6'); for (let n = 1; n <= 10; n++) { const a = DIAL.hole(n), k = (DIAL.r / 0.043) * c; text(g, String(n % 10), c + Math.cos(a) * k, c - Math.sin(a) * k + 0.5, 8, '#1d1a16', { font: 'sans-serif', align: 'center' }); }
   });
   A.add('radio', (g, w, h, r) => { // the front: a grille on the left, a lit scale on the right
     fill(g, w, h, '#3b2a1b'); blotches(g, w, h, r, 8, '#1d130a', 0.4, 20);
@@ -285,7 +286,7 @@ function buildDesk(F) {
   // the telephone (the handset and its cord lie apart), red as they were
   const P = AT.phone, red = '#8e2b20', tr = (g) => place(soft(g), { ...at(P), ry: -0.42 });
   const shell = new RoundedBoxGeometry(0.2, 0.085, 0.17, 3, 0.02); for (let i = 0, p = shell.attributes.position; i < p.count; i++) if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * 0.82, p.getY(i) * (p.getZ(i) > 0 ? 0.35 : 1.25), p.getZ(i) * 0.92); shell.computeVertexNormals();
-  add(tr(place(skin(shell, F.plain, red), { y: 0.045 })), tr(place(skin(new THREE.CylinderGeometry(0.044, 0.05, 0.012, 24), F.plain, '#5e1a13'), { y: 0.083, z: 0.022, rx: 0.36 })), tr(place(skin(new THREE.CircleGeometry(0.043, 24), F.dial), { y: 0.0895, z: 0.0245, rx: -PI / 2 + 0.36 })));
+  add(tr(place(skin(shell, F.plain, red), { y: 0.045 })), tr(place(skin(new THREE.CylinderGeometry(0.044, 0.05, 0.012, 24), F.plain, '#5e1a13'), { y: 0.083, z: 0.022, rx: 0.36 })), tr(place(skin(new THREE.CircleGeometry(0.043, 24), F.dial), { y: 0.0895, z: 0.0245, rx: DIAL.tilt })), tr(box(0.016, 0.0035, 0.004, F.plain, { x: Math.cos(DIAL.stop) * 0.036, y: 0.0935 + Math.sin(DIAL.stop) * 0.036 * Math.sin(0.36), z: 0.0255 - Math.sin(DIAL.stop) * 0.036 * Math.cos(0.36), ry: -0.44, rx: 0.36 }, '#c9c6bc')));
   for (const x of [-0.055, 0.055]) add(tr(rounded(0.022, 0.03, 0.05, 0.006, F.plain, { x, y: 0.105, z: -0.045 }, red)));
   // the mug and the coffee nobody finished
   const mug = [new THREE.LatheGeometry([[0, 0], [0.034, 0], [0.038, 0.01], [0.04, 0.09], [0.0375, 0.09], [0.035, 0.05]].map(([x, yy]) => new THREE.Vector2(x, yy)), 20)], M = V(-0.235, y, -0.775);
@@ -321,7 +322,7 @@ const buildContact = () => merge([[0, -0.96, 0.42, 0.42, 0], [0.01, -0.6, 0.52, 
 // Inside a hand: the wrist at the origin, y towards the fingertips, z = the back of the hand; side 1 = a right hand seen with its back to you
 // and the fingers up has the thumb on the left (−x), −1 = a left hand. curl: how far every finger is bent at its three joints (radians), spread: sideways
 const FINGERS = [[0.029, 0.086, [0.044, 0.027, 0.021], 0.0092], [0.0095, 0.091, [0.047, 0.031, 0.022], 0.0094], [-0.0105, 0.087, [0.044, 0.029, 0.021], 0.009], [-0.029, 0.078, [0.034, 0.021, 0.019], 0.0079]];
-export function hand(cell, { side = 1, curl, spread = [0.05, 0, -0.04, -0.1], thumb = { at: [0.034, 0.03, -0.012], dir: [0.55, 0.75, -0.35], bend: [0.25, 0.5] }, tint = '#d8bca9', nails = '#ecd3c4' }) {
+export function hand(cell, { side = 1, curl, spread = [0.05, 0, -0.04, -0.1], thumb = { at: [0.034, 0.03, -0.012], dir: [0.55, 0.75, -0.35], bend: [0.25, 0.5] }, tint = '#d8bca9', nails = '#ecd3c4', crease = 0.55 }) {
   const X = -side, parts = [], opt = { n: 9, lump: 0.012 };
   const palm = tube([[V(0, -0.05, 0), 0.0265, 0.019], [V(0, -0.012, 0), 0.0265, 0.0185], [V(X * 0.002, 0.02, 0.001), 0.034, 0.0185], [V(X * 0.002, 0.052, 0.002), 0.0405, 0.0165], [V(X * 0.001, 0.078, 0.001), 0.041, 0.0135], [V(0, 0.09, -0.002), 0.038, 0.0105]], cell, tint, { ...opt, n: 12, shade: [0.7, 0.85, 1, 1, 0.98, 0.85] });
   parts.push(palm);
@@ -329,7 +330,7 @@ export function hand(cell, { side = 1, curl, spread = [0.05, 0, -0.04, -0.1], th
     const pts = [base.clone().addScaledVector(dir, -0.012), base.clone()], rs = [rad * 0.98, rad * 1.1], sh = [0.8, 1]; let d = dir.clone(), p = base.clone();
     segs.forEach((len, i) => {
       d.applyAxisAngle(side0, bends[i]); const mid = p.clone().addScaledVector(d, len * 0.5); p = p.clone().addScaledVector(d, len);
-      pts.push(mid, p.clone()); rs.push(rad * (0.93 - i * 0.07), rad * (i === segs.length - 1 ? 0.7 : 1.02 - i * 0.07)); sh.push(1.04, i === segs.length - 1 ? 1.04 : 0.55); // the skin over a joint is darker
+      pts.push(mid, p.clone()); rs.push(rad * (0.93 - i * 0.07), rad * (i === segs.length - 1 ? 0.7 : 1.02 - i * 0.07)); sh.push(1.04, i === segs.length - 1 ? 1.04 : crease); // the skin over a joint is darker
     });
     parts.push(tube(pts.map((q, i) => [q, rs[i]]), cell, tint, { ...opt, shade: sh }));
     const back = d.clone().cross(side0).normalize(); // the nail, on the back of the last joint
@@ -341,14 +342,70 @@ export function hand(cell, { side = 1, curl, spread = [0.05, 0, -0.04, -0.1], th
   return parts.map(soft);
 }
 
-// The arm of the player, from the elbow (−y) to the fingers, a cigarette between two of them (its own mesh: it burns down)
-export const SMOKE = { at: V(-0.0215, 0.122, -0.002), dir: V(-0.3, 0.62, 0.8).normalize() }; // where it sits in the hand and where it points
-function buildHand(F) {
-  const h = hand(F.skin, { curl: [[0.32, 0.42, 0.22], [0.42, 0.5, 0.3], [0.95, 1.0, 0.55], [1.05, 1.05, 0.6]], spread: [0.13, -0.02, -0.03, -0.08], thumb: { at: [0.033, 0.03, -0.014], dir: [0.42, 0.8, -0.5], bend: [0.2, 0.45] } });
+export const SMOKE = { at: V(-0.0215, 0.122, -0.002), dir: V(-0.3, 0.62, 0.8).normalize() }; // where a cigarette sits in the right hand (between two fingers) and where it points
+// An arm of the player, from the elbow (−y) to the fingers: one skin with a bone in every joint, made with straight fingers; office.js bends them
+const THUMB = { at: V(0.033, 0.03, -0.014), dir: V(0.42, 0.8, -0.5).normalize(), base: 0.016, segs: [0.03, 0.026] };
+const BONES = [null, ...FINGERS.flatMap((_, i) => [0, 1, 2].map((j) => [i, j])), [4, 0], [4, 1]]; // 0 = the wrist, then finger by finger, the thumb last
+function buildArm(F, side) {
+  const X = -side, zero = [0, 0, 0], parts = hand(F.skin, { side, curl: [zero, zero, zero, zero], spread: zero.concat(0), thumb: { at: THUMB.at.toArray(), dir: [0.42, 0.8, -0.5], bend: [0, 0] }, crease: 0.8 });
+  // every point belongs to the bone it lies along, at a joint half to each of the two; first: the bone of the first joint, till: how far from a joint both have a say
+  const p = V(), bones = (g, from, dir, joints, first, till = 0.005) => {
+    const a = g.attributes.position, n = a.count, I = new Uint8Array(n * 4), B = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) { const t = from ? p.fromBufferAttribute(a, i).sub(from).dot(dir) : 0; let bone = first, k = 1; if (joints) { bone = 0; k = 0; joints.forEach((J, j) => { const s = Math.min(1, Math.max(0, (t - J) / (2 * till) + 0.5)); if (s > 0) { bone = first + j; k = s; } }); } I.set([bone, bone === first || !bone ? 0 : bone - 1, 0, 0], i * 4); B.set([k, 1 - k, 0, 0], i * 4); }
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(B, 4)); return g;
+  };
+  const up = V(0, 1, 0), d = THUMB.dir.clone(), at = THUMB.at.clone(); d.x *= X; at.x *= X; const base = at.clone().addScaledVector(d, THUMB.base);
+  bones(parts[0], null, null, null, 0);
+  FINGERS.forEach(([x, y, segs], i) => { bones(parts[1 + i * 2], V(X * x, y, 0.001), up, [0, segs[0], segs[0] + segs[1]], 1 + i * 3); bones(parts[2 + i * 2], null, null, null, 3 + i * 3); });
+  bones(parts[9], base, d, [0], 13, 0.014); bones(parts[10], base, d, [0, THUMB.segs[0]], 13); bones(parts[11], null, null, null, 14);
   const wool = '#5b5f52', cuff = tube([[V(0, -0.075, 0), 0.036, 0.03], [V(0, -0.04, 0), 0.037, 0.031], [V(0, -0.022, 0), 0.035, 0.029], [V(0, -0.02, 0), 0.03, 0.024]], F.knit, wool, { n: 12, lump: 0.02, caps: [0, 0], shade: [0.9, 1, 1, 0.35] });
   const sleeve = tube([[V(0, -0.4, -0.02), 0.054, 0.052], [V(0.003, -0.31, -0.016), 0.052, 0.048], [V(-0.003, -0.23, -0.01), 0.049, 0.043], [V(0.002, -0.16, -0.004), 0.044, 0.038], [V(-0.002, -0.115, 0), 0.044, 0.038], [V(0, -0.08, 0), 0.039, 0.033], [V(0, -0.066, 0), 0.035, 0.029]], F.knit, wool, { n: 14, lump: 0.045, shade: [0.8, 0.9, 0.82, 1, 0.82, 1, 0.7], turns: 2 });
-  return merge([...h, soft(cuff), soft(sleeve)]);
+  return merge([...parts, ...[cuff, sleeve].map((g) => bones(soft(g), null, null, null, 0))]);
 }
+// How a hand holds something: 21 numbers (three joints of four fingers, how far they are spread, where the thumb points, its two joints), so that one grip can go over into another
+export const grip = (curl, spread, dir, bend) => [...curl.flat(), ...spread, ...V(...dir).normalize().toArray(), ...bend];
+export function makeArm(geometry, material, side) {
+  const X = -side, bones = BONES.map(() => new THREE.Bone()), mesh = new THREE.SkinnedMesh(geometry, material), out = V(-1, 0, 0), z = V(0, 0, 1), q = new THREE.Quaternion(), to = V();
+  BONES.forEach((b, i) => {
+    if (!b) return mesh.add(bones[0]);
+    const [f, j] = b; (j ? bones[i - 1] : bones[0]).add(bones[i]);
+    if (f < 4) j ? bones[i].position.set(0, FINGERS[f][2][j - 1], 0) : bones[i].position.set(X * FINGERS[f][0], FINGERS[f][1], 0.001);
+    else { const d = THUMB.dir.clone(); d.x *= X; bones[i].position.copy(j ? d.multiplyScalar(THUMB.segs[0]) : d.multiplyScalar(THUMB.base).add(V(X * THUMB.at.x, THUMB.at.y, THUMB.at.z))); }
+  });
+  mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones), new THREE.Matrix4()); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
+  const d0 = THUMB.dir.clone(); d0.x *= X; const ax = V(0, 0, 1).cross(d0).normalize().lerp(V(0, -0.2, 1).normalize(), 0.65).normalize().multiplyScalar(X);
+  return { mesh, set(g) {
+    for (let f = 0; f < 4; f++) for (let j = 0; j < 3; j++) { const b = bones[1 + f * 3 + j].quaternion; if (j) b.setFromAxisAngle(out, g[f * 3 + j]); else b.setFromAxisAngle(z, -X * g[12 + f]).multiply(q.setFromAxisAngle(out, g[f * 3])); }
+    bones[13].quaternion.setFromUnitVectors(d0, to.set(X * g[16], g[17], g[18]).normalize()).multiply(q.setFromAxisAngle(ax, g[19])); bones[14].quaternion.setFromAxisAngle(ax, g[20]);
+  } };
+}
+// Where the tip of the forefinger is in a grip (its spread left out: small)
+export function fingertip(side, g) { const [x, y, segs] = FINGERS[0], p = V(-side * x, y, 0.001); let a = 0; segs.forEach((len, j) => { a += g[j]; p.y += Math.cos(a) * len; p.z -= Math.sin(a) * len; }); return p; }
+// An ordinary gas lighter from a kiosk, worn: its bottom at 0, y up, the wheel at the back (−z), the flame comes out at LIGHTER
+export const LIGHTER = V(0, 0.078, 0.004);
+const buildLighter = (F) => { const c = '#2f6f63'; return merge([rounded(0.025, 0.06, 0.0125, 0.004, F.plastic, { y: 0.03 }, c), box(0.0256, 0.0015, 0.013, F.plain, { y: 0.052 }, '#8f8d84'), rounded(0.022, 0.017, 0.0115, 0.002, F.plain, { y: 0.0685, z: 0.0005 }, '#9b9a94'), box(0.012, 0.0008, 0.006, F.plain, { y: 0.0774, z: 0.003 }, '#141210'), place(skin(new THREE.CylinderGeometry(0.0042, 0.0042, 0.008, 10), F.plain, '#4a4844'), { y: 0.0755, z: -0.0045, rz: PI / 2 }), box(0.012, 0.003, 0.007, F.plain, { y: 0.066, z: -0.0085, rx: 0.3 }, '#a3301f'),
+  plane(0.012, 0.022, F.plain, { x: 0.001, y: 0.026, z: 0.00635 }, '#c9c3ae'), plane(0.009, 0.003, F.plain, { x: 0.001, y: 0.03, z: 0.0065 }, '#8e2a20'), ...[[-0.006, 0.043, 0.7], [0.007, 0.01, -0.4], [-0.008, 0.014, 1.1]].map(([x, y, rz]) => plane(0.007, 0.0006, F.plain, { x, y, z: 0.0064, rz }, '#a9c0b4'))].map(soft)); }; // the rest of a label, scratches
+// The disc that turns: ten holes, a cap in the middle; made lying in the x-y plane
+function buildDisc(F) {
+  const s = new THREE.Shape(); s.absarc(0, 0, 0.0405, 0, PI * 2); for (let n = 1; n <= 10; n++) { const a = DIAL.hole(n), h = new THREE.Path(); h.absarc(Math.cos(a) * DIAL.r, Math.sin(a) * DIAL.r, 0.0062, 0, PI * 2, true); s.holes.push(h); }
+  return merge([place(skin(new THREE.ExtrudeGeometry(s, { depth: 0.0016, bevelEnabled: false, curveSegments: 7 }), F.plain, '#54170f'), {}), place(skin(new THREE.CylinderGeometry(0.0145, 0.0155, 0.0022, 18), F.plain, '#cfc6ae'), { z: 0.0022, rx: PI / 2 })].map(soft));
+}
+// The cord: a coil round a line through five points; lay it again whenever the receiver has moved. Plain numbers and arrays: it is done in every picture of a call
+const CORD = { n: 336, turns: 56, r: 0.007, wire: 0.0029, sides: 3 }, ROUND = Array.from({ length: CORD.sides + 1 }, (_, k) => [Math.cos((k / CORD.sides) * PI * 2), Math.sin((k / CORD.sides) * PI * 2)]);
+export function layCord(g, points) {
+  const P = g.attributes.position.array, M = g.attributes.normal.array, n = CORD.n, last = points.length - 1, L = layCord.line;
+  for (let i = 0; i <= n; i++) { // Catmull–Rom
+    const u = (i / n) * last, k = Math.min(last - 1, Math.floor(u)), t = u - k, b = points[k], c = points[k + 1], a = points[k - 1] || b, d = points[k + 2] || c;
+    for (let x = 0; x < 3; x++) { const [A, B, C, D] = x === 0 ? [a.x, b.x, c.x, d.x] : x === 1 ? [a.y, b.y, c.y, d.y] : [a.z, b.z, c.z, d.z], m = (C - A) / 2, o = (D - B) / 2; L[i * 3 + x] = B + t * (m + t * (3 * (C - B) - 2 * m - o + t * (2 * (B - C) + m + o))); }
+  }
+  for (let i = 0, v = 0; i <= n; i++) {
+    const j = Math.min(i, n - 1) * 3; let tx = L[j + 3] - L[j], ty = L[j + 4] - L[j + 1], tz = L[j + 5] - L[j + 2]; const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
+    const h = Math.hypot(tx, tz) || 1e-6, nx = -tz / h, nz = tx / h, bx = ty * nz, by = tz * nx - tx * nz, bz = -ty * nx, w = (i / n) * CORD.turns * PI * 2, c = Math.cos(w), q = Math.sin(w), x = nx * c + bx * q, y = by * q, z = nz * c + bz * q; // outwards from the line
+    for (let k = 0; k <= CORD.sides; k++, v += 3) { const e = ROUND[k][0], f = ROUND[k][1]; M[v] = x * e + tx * f; M[v + 1] = y * e + ty * f; M[v + 2] = z * e + tz * f; P[v] = L[i * 3] + x * CORD.r + M[v] * CORD.wire; P[v + 1] = L[i * 3 + 1] + y * CORD.r + M[v + 1] * CORD.wire; P[v + 2] = L[i * 3 + 2] + z * CORD.r + M[v + 2] * CORD.wire; }
+  }
+  g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
+}
+layCord.line = new Float32Array((CORD.n + 1) * 3);
 // The rest of his arm, one metre long: office.js puts it between the elbow and the shoulder, so that the sleeve never ends in the air
 export const ELBOW = V(0, -0.4, -0.02);
 const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [0.85, 0.85] : [0.8, 0.82, 0.85] })))); // in four pieces, so that the knit keeps its size
@@ -415,17 +472,12 @@ export function* makeOffice() {
   const room = new THREE.MeshLambertMaterial({ map: roomMap, vertexColors: true }), desk = new THREE.MeshPhongMaterial({ map: deskMap, emissiveMap: deskGlow, emissive: 0xffffff, vertexColors: true, specular: 0x2a2620, shininess: 34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), flesh = new THREE.MeshLambertMaterial({ map: deskMap, vertexColors: true });
   yield;
   const roomGeometry = buildRoom(R); yield; const deskGeometry = buildDesk(D); yield;
-  const geometry = { room: roomGeometry, desk: deskGeometry, contact: buildContact(), hand: buildHand(D), sleeve: buildSleeve(D), ...Object.fromEntries(Object.entries(buildBoss(R, D)).map(([k, g]) => ['boss_' + k, g])),
+  const geometry = { room: roomGeometry, desk: deskGeometry, contact: buildContact(), right: buildArm(D, 1), left: buildArm(D, -1), lighter: buildLighter(D), disc: buildDisc(D), sleeve: buildSleeve(D), ...Object.fromEntries(Object.entries(buildBoss(R, D)).map(([k, g]) => ['boss_' + k, g])),
     leaf: merge([box(DOOR.x1 - DOOR.x0, DOOR.h, 0.04, R.door, { x: (DOOR.x1 - DOOR.x0) / 2, y: DOOR.h / 2 }), box(0.03, 0.03, 0.1, R.metal, { x: 0.8, y: 1.02, z: 0.03 }), box(0.11, 0.022, 0.022, R.metal, { x: 0.755, y: 1.02, z: 0.075 }), box(0.045, 0.19, 0.012, R.metal, { x: 0.8, y: 0.98, z: 0.024 })].map(soft)),
     note: skin(curled(new THREE.PlaneGeometry(0.112, 0.112, 8, 8)), D.note),
     handset: merge([soft(tube([[V(-0.088, -0.004, 0), 0.017, 0.013], [V(-0.06, 0.016, 0), 0.0145, 0.012], [V(0, 0.026, 0), 0.0135, 0.0125], [V(0.06, 0.016, 0), 0.0145, 0.012], [V(0.088, -0.004, 0), 0.017, 0.013]], D.plain, '#96301f', { n: 10, lump: 0 })), ...[-0.086, 0.086].map((x) => cyl(0.0265, 0.023, 0.03, 16, D.plain, { x, y: -0.012 }, '#8b2a1c'))].map(soft)),
-    cigarette: null };
+    cord: skin(new THREE.TubeGeometry(new THREE.LineCurve3(V(), V(0, 1, 0)), CORD.n, CORD.wire, CORD.sides), D.plain, '#6e2016') };
   yield;
-  const curve = new THREE.CatmullRomCurve3([V(0.58, 0.80, -0.82), V(0.53, 0.768, -0.75), V(0.56, 0.766, -0.67), V(0.63, 0.768, -0.71), V(0.65, 0.79, -0.81)]), coil = [];
-  yield;
-  for (let i = 0; i <= 260; i++) { const p = curve.getPointAt(i / 260), a = i * 0.85; coil.push(p.add(V(Math.cos(a) * 0.0065, Math.sin(a) * 0.0065 + 0.004, 0))); }
-  geometry.cord = skin(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), 420, 0.0017, 4), D.plain, '#6e2016');
-  delete geometry.cigarette;
   return { R, D, geometry, mats: { room, desk, flesh }, tex: { roomMap, deskMap, deskGlow, ...out, glow, shadow, screenMap }, screen,
     dispose() { for (const o of [...Object.values(geometry), room, desk, flesh, ...Object.values(this.tex)]) o.dispose(); } };
 }
