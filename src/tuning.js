@@ -93,7 +93,7 @@ export const T = {
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
     office: { outside: 0.05, lamp: 0.05, screen: 0.12, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
-    street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
+    street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, sign: 0.2, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
 
   // The prologue: the office (office.js). Angles in radians
@@ -126,13 +126,17 @@ export const T = {
     wake: 2.4, fade: 0.9, // seconds: the picture comes out of the dark; goes into it at the fence and at the front door
     far: 170,             // metres: how far the camera sees at all
     light: { color: 0xff9a45, lamp: 1.5, candles: 0.5, cone: 0.05, sky: 1.6, moon: 1.05 }, // the sodium lamps (colour, strength on the ground, how well the cone in the air is seen), candles, the light of the night
-    neon: { color: '#ffb648', light: 9, haze: 0.5, every: [2, 7] }, // what works of the sign: colour, its light on the roof, the glow in the fog, seconds between flickers of the T
-    town: { color: '#8d8fa0', light: 0.55, at: [46, 9, -16], size: [110, 46] }, // the pale light on the clouds behind the burnt hall: colour, strength, where, how wide and high (m)
+    sign: { color: '#ffb054', light: 26, haze: 0.16, buzz: 0.9, wait: 6, lit: 1.05 }, // the one letter that lights up once: colour, its light on the roof, the glow in the air; seconds: the buzz before it, how long it waits for your eyes, how long it is lit
+    sky: { color: '#8d9ab8', light: 0.5, of: [31.5, 13, 34], far: 120, size: [210, 105] }, // the pale light of the night behind the hotel: colour, strength, what it stays behind (x, y, z), how far away, how wide and high (m)
+    night: [0.05, 0.42],  // how much of the night's light lies on the hotel: from far away (a black shape) … at the gate
     fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
-    reveal: { glow: [62, 72], sign: [68, 80], hall: [63, 76], front: [74, 93] }, // the hotel comes out of the fog: from … to which metre of the road
+    reveal: { sky: [62, 72], hall: [64, 74], shape: [68, 80], front: [102, 117] }, // out of the fog, from … to which metre of the road: a paler sky, the black burnt hall, the black shape of the hotel, the plaster of its front
     snow: { flakes: 1100, box: 24, fall: 0.75, wind: 0.35, size: 0.035, dark: 0.3 }, // falling snow: how many flakes, how wide the space around you (m), speeds (m/s), size (m), how well one is seen away from the lamps
     window: { hold: 41, at: 48, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on nobody begins a new talk, from which he moves; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
-    crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, run: 3.3, turn: 6, wait: 5, glance: [4, 9] }, // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast, how far they may be ahead before they stop and wait, seconds between two looks around
+    crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, brisk: 1.6, jog: 2.1, run: 3.3, turn: 6, wait: 5, glance: [4, 9], // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast (walking, catching up, running), how far you may go back before they come after you, seconds between two looks around
+      pace: 1.7, behind: 6, gain: 1.5, brake: 1.1, start: [0.35, 0.6, 0.48], // they run only when you go faster than pace or somebody is so many metres behind; how fast they gather speed and slow down; how far each lets you go before they start
+      gate: [[103, 113], [100, 111], [105, 114]] }, // from … to which metre each moves over to their place at the gate
+    lighter: { reach: 0.95, far: 0.52, low: 0.24, light: 2.6, drag: [4, 7], out: [44, 54, 97] }, // the lighter: metres between the two of you, from your eyes to where it changes hands (forward, down), how strong the flame, seconds between two drags, on which metre the cigarette goes into the snow
     door: 1.5,            // metres from the front door: you go in
   },
 
@@ -357,6 +361,6 @@ export const T = {
     dust: 70,             // specks of dust shaken off the door by one blow
     paint: 7.5,           // seconds the sign takes to spray
     sign: { x: 22.03, y: 1.82, z: 34.95, size: 2.3 }, // where on the west wall (its middle, metres on the map) and how big
-    window: { snow: 1, neon: 1 }, // the hall window: how thick the snow, how bright the light of the neon sign
+    window: { snow: 1, night: 0.6 }, // the hall window: how thick the snow, how bright the pale light of the night on it
   },
 };

@@ -23,7 +23,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
 //   { wave: 'pietro', at: 'k3_cam', seconds: 12 }   turns to a spot and waves
 //   { clip: 'kids_door' }                   puts a recording on the tape of the monitor, from this moment (CLIPS in cameras.js)
-//   { gathered: 5 }                         waits until the crew stands where the last stage sent it, at most 5 seconds (the entrance hall)
+//   { gathered: 5 }                         waits until the crew stands where the last stage sent it, at most 5 seconds (the entrance hall, the gate; on the street also until the lighter has done its work)
 //   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
 //   { set: { flag: value } }                set a flag
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before; 'same' = that one again
@@ -330,7 +330,7 @@ export const SCENES = [
     steps: [
       { say: ['zbyszek', 'magda'], line: 'q' },
       { choose: [
-        { text: 'give', set: { lighter: 'shared' }, then: [{ act: 'give', wait: 1.6 }, { say: 'same', line: 'thanks' }] },
+        { text: 'give', set: { lighter: 'shared' }, then: [{ act: 'give', wait: 0.2 }, { gathered: 16 }, { say: 'same', line: 'thanks' }, { gathered: 4 }] }, // from hand to hand: lighter.js
         { text: 'quit', set: { lighter: 'lied' }, then: [{ say: 'same', line: 'smell' }] },
       ] },
     ],
@@ -354,7 +354,9 @@ export const SCENES = [
   {
     id: 'fence_gate', place: 'Brama', trigger: { road: 114 },
     steps: [
-      { stage: { gather: true, torches: false }, wait: 2.6 }, // for the first time only the wind
+      { stage: { gather: true, torches: false }, wait: 0.4 },
+      { gathered: 9 }, { wait: 1.8 }, // everybody has come up; for the first time only the wind
+      { act: 'letter', wait: 0.2 }, { gathered: 9 }, { wait: 1 }, // once in the game: a letter of the dead sign
       { act: 'candles', wait: 5 },
       { act: 'torches', wait: 2.4 },
       { act: 'ways', wait: 1.4 },
@@ -366,7 +368,7 @@ export const SCENES = [
     steps: [
       { stage: { gather: true, torches: true } },
       { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
-      { act: 'climb', wait: 0.9 }, { look: 'gate', seconds: 1, wait: 2 },
+      { act: 'climb', wait: 2 }, { look: 'gate', seconds: 1, wait: 2.1 },
       { act: 'cut_hand', wait: 0.5 },
       { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
       { say: 'zbyszek', line: 'lift' },

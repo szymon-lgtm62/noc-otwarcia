@@ -6,6 +6,7 @@ import { makeStreet, bake, at, along, walkable, ROAD, FENCE, DOORS, LAMPS, LIT, 
 import { makeFigure, figureMap, beamGeometry, beamMaterial } from './figure.js';
 import { cast } from './cast.js';
 import { GROUND } from './legend.js';
+import { createFire } from './lighter.js';
 import { run } from './loader.js';
 
 // The prologue: the street and the fence (docs/ulica/ULICA-I-PLOT.md, docs/ETAP-ULICA.md). A small place of its own like the office: its own scene, built by
@@ -58,15 +59,15 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       fragmentShader: `varying vec4 vC; void main() { if (vC.a < 0.02) discard; gl_FragColor = vC; }` })));
     snow.frustumCulled = false; add(snow);
 
-    // ---------- everything that glows or steams: lamps, neon, candles, torches, breath. One cloud of soft round points ----------
+    // ---------- everything that glows or steams: lamps, candles, torches, breath. One cloud of soft round points ----------
     const M = 90, gg = geo(new THREE.BufferGeometry()); for (const [n, c] of [['position', 3], ['color', 3], ['wide', 1]]) gg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(M * c), c).setUsage(THREE.DynamicDrawUsage));
     const glows = new THREE.Points(gg, mat(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: k.S.halo }, size: { value: 1 } },
       vertexShader: `attribute vec3 color; attribute float wide; uniform float size; varying vec3 vC; void main() { vec4 v = viewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = min(500.0, wide * size / -v.z); vec2 e = abs(gl_Position.xy / gl_Position.w); vC = color * (1.0 - smoothstep(0.86, 1.0, max(e.x, e.y))); }`, // a point goes out at once when its middle leaves the picture: fade before that
       fragmentShader: `uniform sampler2D map; varying vec3 vC; void main() { gl_FragColor = vec4(vC * texture2D(map, gl_PointCoord).a, 1.0); }` })));
     glows.frustumCulled = false; glows.renderOrder = 3; add(glows);
-    // the two big ones as pictures (they may reach far out of the view): the neon in the fog; the light of the town on the clouds behind the burnt hall, so that it stands black against the sky
-    const wide = [S.neon.color, S.town.color].map((color) => { const m = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: k.S.halo, color, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))); m.visible = false; return add(m, false); });
-    wide[0].position.set(31.5, 20.4, 41.6); wide[1].position.set(...S.town.at); wide[1].scale.set(...S.town.size, 1);
+    // the pale light of the night on the clouds, always behind the hotel as you see it: the hotel stands black against it. And the light round the letter
+    const wide = [S.sign.color, S.sky.color].map((color) => { const m = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: k.S.halo, color, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))); m.visible = false; return add(m, false); });
+    wide[0].position.set(30.3, 20.3, 41.6); wide[0].scale.setScalar(9); wide[1].scale.set(...S.sky.size, 1);
 
     yield;
     // ---------- the window: the only light in the block ahead. Somebody stands in it, turned towards the hotel ----------
@@ -105,9 +106,11 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     people.onBeforeCompile = (s) => { Object.assign(s.uniforms, k.uniforms); s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vLit; ${LIT}\nvoid main() {`).replace('#include <project_vertex>', '#include <project_vertex>\n\tvLit = lampLight((modelMatrix * vec4(transformed, 1.0)).xyz, normalize(mat3(modelMatrix) * objectNormal), 0.12);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLit;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vLit;'); };
     people.customProgramCacheKey = () => 'street people';
     const beams = new THREE.InstancedMesh(geo(beamGeometry(T.crew.beam)), mat(beamMaterial()), 3), shade = new THREE.InstancedMesh(geo(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2)), basic({ color: 0x020306, map: k.S.halo, transparent: true, opacity: 1, depthWrite: false }), 3);
+    const cloth2 = mat(people.clone()); cloth2.onBeforeCompile = people.onBeforeCompile; cloth2.customProgramCacheKey = people.customProgramCacheKey; // the same for things without bones
+    const fire = yield* createFire({ scene, people, cloth: cloth2, uniforms: k.uniforms, own, player, audio, allowed, puff });
     own.push(beams, shade); beams.frustumCulled = shade.frustumCulled = false; beams.visible = false; shade.renderOrder = 1; scene.add(beams, shade);
-    return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, crew: [], own, WW,
-      s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, blink: 3, neon: 1, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
+    return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, flap, flat, side, lock, blood, people, beams, shade, fire, crew: [], own, WW,
+      s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, sign: 0, cut: 0, ajar: 0, lockAt: 0, corner: false, puff: [], slow: 1 } };
   }
 
   function scrap(p) { p.crew.forEach((c) => c.fig.dispose()); new Set(p.own).forEach((x) => x.dispose()); p.sky.dispose(); p.moon.dispose(); renderer.renderLists.dispose(); }
@@ -115,32 +118,35 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   // ---------- the three who come along ----------
   function hire() {
     for (const c of o.crew) c.fig.dispose();
-    o.crew = crewIds().map((id, i) => { const fig = makeFigure(id, o.people); o.scene.add(fig.mesh); return { id, i, fig, x: 0, z: 0, yaw: 0, v: 0, gait: 0, walked: Math.random() * 2, stepAt: 0, hy: 0, hp: 0, glance: rnd(1, 5), look: null, talk: 0, give: 0, climb: 0, work: 0, breath: rnd(0, 3), y: 0, busy: null }; });
+    o.crew = crewIds().map((id, i) => { const fig = makeFigure(id, o.people); o.scene.add(fig.mesh); return { id, i, fig, x: 0, z: 0, yaw: 0, v: 0, gait: 0, walked: Math.random() * 2, stepAt: 0, hy: 0, hp: 0, glance: rnd(1, 5), look: null, talk: 0, climb: 0, work: 0, breath: rnd(0, 3), y: 0, busy: null, goal: null, hands: null, fist: false, nod: 0, going: false, run: false, vx: 0, vz: 0 }; });
   }
+  const LETTER = V(30.3, 20.3, 41), GATHER = [{ x: 30.4, z: 59.8, face: { x: 31.5, z: 52 } }, { x: 23.9, z: 57.9, face: { x: 27, z: 56.6 } }, { x: 28.9, z: 62.2, face: { x: 30, z: 54 } }]; // at the gate: a loose group round you, nobody before the gate or the candles
   const slots = () => { // where each of them wants to be: around you on the road, by the gate, on the way to the front door
     const p = player.state, s = o.s, A = S.crew;
     if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(), lockZ = FENCE.side[1] - 0.13, at0 = () => (s.entry === 'C' ? { x: G + 0.5, z: FENCE.side[1] + 0.5 } : { x: G + 0.5, z: FENCE.hole[0] - 0.35 }); /* beside their work, so that you see it */ return o.crew.map((c1, i) => (c1.id === s.worker ? { ...at0(), face: { x: G - 0.1, z: s.entry === 'C' ? lockZ : c.z }, fixed: true } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-2.8, 3.2, 4][i], face: { x: G, z: c.z } })); }
-    if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; if (d < 6) Object.assign(t, [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], { face: { x: DOORS.x, z: 43 } }); return t; });
-    if (s.gather) return [{ x: 28.4, z: 58.3, face: { x: 27, z: 56.6 } }, { x: 33.9, z: 57.5, face: { x: 31.5, z: 52 } }, { x: 35.1, z: 58.9, face: { x: 31.5, z: 52 } }].slice(0, o.crew.length);
-    const q = along(p.x, p.z);
-    return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const s1 = Math.min(ROAD.gate - 2.6, q.s + A.ahead[i]); return { ...at(s1, clamp(l, -4.3, 4.3)), s: s1, mine: along(c.x, c.z).s }; });
+    if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; const e = [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], m = step([-9, -5], -d); return m ? { x: mix(t.x, e.x, m), z: mix(t.z, e.z, m), face: m === 1 ? { x: DOORS.x, z: 43 } : null } : t; });
+    // gone back a little: they stand and wait; further: they come after you. From the hundredth metre each moves over, at their own time, from the place beside you to a place at the gate
+    const q = along(p.x, p.z), way = Math.max(q.s, Math.min(s.best, q.s + A.wait)), first = goer(), left = o.crew.findLast((c) => c !== first); // whoever walks on your left stays on your left: nobody crosses in front of you
+    return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const w = at(Math.min(ROAD.gate - 2.6, way + A.ahead[i]), clamp(l, -4.3, 4.3)), g = c === first ? 0 : c === left ? 1 : 2, k = s.gather ? 1 : step(A.gate[g], way), to = GATHER[g]; return k ? { x: mix(w.x, to.x, k), z: mix(w.z, to.z, k), face: k === 1 ? to.face : null } : w; });
   };
-  const F1 = () => FENCE.x1;
+  const F1 = () => FENCE.x1, goer = () => ['magda', 'ewa', 'tomek'].map(byId).find(Boolean) || o.crew[0]; // whoever would go over the gate first (flag hurt) stands closest to it
   const allowed = (x, z) => open(Math.floor(x), Math.floor(z));
 
   function walk(dt) {
-    const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk();
+    const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk(), own = Math.hypot(p.vx, p.vz), gate = s.where === 'road' && s.way > Math.min(...A.gate.map((g) => g[0]));
     const speaker = said && o.crew.find((c) => c.id === said.who);
     o.crew.forEach((c, i) => {
-      const w = want[i], ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
-      // on the road: somebody ahead of their place waits (you stand or turn back), they do not walk back to you
-      if (w.mine !== undefined && w.mine > w.s) { if (w.mine - w.s < A.wait || c.v < 0.05) d = 0; }
-      const far = d > 0.3 ? clamp((d - 0.1) * 1.3, 0, 1) : 0, own = Math.hypot(p.vx, p.vz), top = d > 2.2 ? A.run : Math.max(A.walk, own * 1.04);
-      c.v += ((c.busy ? 0 : far * top) - c.v) * Math.min(1, dt * 5);
-      if (d > 0.01 && c.v > 0.02) { const m = Math.min(d, c.v * dt); c.x += (dx / d) * m; c.z += (dz / d) * m; }
+      const w = c.goal || want[i], ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
+      // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
+      if (d < 0.14) c.going = false; else if (d > A.start[i]) c.going = true;
+      c.run = !gate && (own > A.pace || d > (c.run ? 2 : A.behind));
+      const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : !gate && d > 1.5 ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06);
+      const tx = d > 0.01 ? (dx / d) * aim - c.vx : -c.vx, tz = d > 0.01 ? (dz / d) * aim - c.vz : -c.vz, need = Math.hypot(tx, tz), give = Math.min(1, ((aim < c.v ? A.brake * 1.6 : A.gain) * dt) / (need || 1)); // also a turn takes its time
+      c.vx += tx * give; c.vz += tz * give; c.v = Math.hypot(c.vx, c.vz);
+      if (!c.busy) { c.x += c.vx * dt; c.z += c.vz * dt; }
       // nobody walks into anybody
       const push = (x, z, room, k) => { let ax = c.x - x, az = c.z - z, a = Math.hypot(ax, az); if (a >= room) return; if (a < 0.01) { ax = 0.01; az = i - 1 || 0.5; a = Math.hypot(ax, az); } const m = (room - a) * k; c.x += (ax / a) * m; c.z += (az / a) * m; };
-      if (!c.busy) { for (const b of o.crew) if (b !== c) push(b.x, b.z, A.apart, Math.min(1, dt * 6)); push(p.x, p.z, A.room, Math.min(1, dt * 7)); push(p.x, p.z, 0.62, 1); }
+      if (!c.busy) { for (const b of o.crew) if (b !== c) push(b.x, b.z, A.apart, Math.min(1, dt * 6)); if (!c.goal) push(p.x, p.z, A.room, Math.min(1, dt * 7)); const gx = c.x - ox, gz = c.z - oz, most = Math.max(c.v, A.walk) * dt, k = Math.min(1, most / (Math.hypot(gx, gz) || 1)); c.x = ox + gx * k; c.z = oz + gz * k; /* making room is no faster than a walk */ push(p.x, p.z, 0.62, 1); }
       if (!c.busy && !allowed(c.x, c.z)) { if (allowed(ox, c.z)) c.x = ox; else if (allowed(c.x, oz)) c.z = oz; else { c.x = ox; c.z = oz; } }
       const mx = c.x - ox, mz = c.z - oz, moved = Math.hypot(mx, mz), speed = dt ? moved / dt : 0;
       c.gait += (clamp(speed / 1.25, 0, 1.55) - c.gait) * Math.min(1, dt * 9); c.walked += moved;
@@ -155,7 +161,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       if (!said && !look) look = s.where === 'road' && s.way > HALL[0] && s.way < HALL[1] ? BURNT : c.around; // the burnt hall comes out of the fog: all of them look that way
       const to = look === 'you' ? { x: p.x, y: p.y + T.eyeHeight, z: p.z } : look?.fig ? { x: look.x, y: look.y + look.fig.height * 0.9, z: look.z } : look, hx = to ? to.x - c.x : 0, hz = to ? to.z - c.z : 0;
       let hy = to ? wrap(Math.atan2(-hx, -hz) - c.yaw) : 0, hp = to ? Math.atan2(to.y - c.y - c.fig.height * 0.9, Math.hypot(hx, hz)) : -0.06; if (Math.abs(hy) > 2) { hy = Math.sign(hy) * 0.9; hp = 0; }
-      const e = Math.min(1, dt * 4.5); c.hy += (hy - c.hy) * e; c.hp += (hp - c.hp) * e;
+      const e = Math.min(1, dt * 4.5); c.hy += (hy - c.hy) * e; c.hp += (hp - c.nod - c.hp) * e;
       const loud = c === speaker ? Math.max(0, Math.sin(time * 13 + i) * 0.55 + Math.sin(time * 7.3) * 0.45 + 0.15) * (Math.sin(time * 2.1 + i) > -0.75 ? 1 : 0) : 0; c.talk += (loud - c.talk) * Math.min(1, dt * 22);
       // breath in the frost: more of it from the one who speaks
       if ((c.breath -= dt * (c === speaker ? 3.4 : 1)) <= 0) { c.breath = rnd(2.6, 3.8); puff(c.fig.mouthAt(tmp), Math.sin(c.yaw + c.hy), Math.cos(c.yaw + c.hy), c === speaker ? 0.75 : 1); }
@@ -166,12 +172,12 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const tmp = V(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = V(1, 1, 1), UP = V(0, 1, 0);
   function put(c) {
     c.fig.mesh.position.set(c.x, c.y + (c.up || 0), c.z); c.fig.mesh.rotation.y = c.yaw;
-    c.fig.pose({ walked: c.walked, gait: c.gait, yaw: c.hy, pitch: c.hp, talk: c.talk, torch: o.s.torches && !c.climb && !c.work, give: c.give, climb: c.climb, work: c.work, t: time + c.i * 2 });
+    c.fig.pose({ walked: c.walked, gait: c.gait, yaw: c.hy, pitch: c.hp, talk: c.talk, torch: o.s.torches && !c.climb && !c.work, climb: c.climb, work: c.work, hands: c.hands, fist: c.fist, t: time + c.i * 2 });
     o.shade.setMatrixAt(c.i, m4.makeTranslation(c.x, c.y + 0.05, c.z));
     if (o.s.torches) { c.fig.mesh.updateMatrixWorld(); c.fig.handAt(tmp); o.beams.setMatrixAt(c.i, m4.compose(tmp, q4.setFromAxisAngle(UP, c.yaw), c.climb || c.work ? one.clone().setScalar(0.001) : one)); o.beams.instanceMatrix.needsUpdate = true; }
   }
-  function puff(p, sx, cz, k = 1) { const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k }); }
-  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (!w.fixed && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, gait: 0, busy: null, climb: 0, work: 0, up: 0, give: 0, look: null, face: null }); }); };
+  function puff(p, sx, cz, k = 1, life = 1.7) { const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k, life }); }
+  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (!w.fixed && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, vx: 0, vz: 0, gait: 0, busy: null, climb: 0, work: 0, up: 0, look: null, face: null, goal: null, hands: null, fist: false, nod: 0, going: false, run: false }); }); };
 
   // ---------- how the fence looks ----------
   function setFlap(k) { // 0 = the mesh is whole, 1 = cut and sprung back
@@ -185,10 +191,12 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   function torches(on, sound = false) { const s = o.s; s.torches = on; o.beams.visible = on; player.light.intensity = on ? T.flashlight.intensity : 0; if (sound) audio.street.click(null); }
 
   // ---------- what can happen ----------
+  const asks = () => byId('zbyszek') || byId('magda'); // whoever has no fire of their own
   const byId = (id) => o.crew.find((c) => c.id === id);
   const ACTS = {
     // the lighter goes from hand to hand
-    give() { const c = byId(['zbyszek', 'magda'].find((id) => byId(id))); if (!c) return; tween(0.5, (k) => { c.give = ease(k); }); plan(0.7, () => audio.office.lighter()); plan(1.6, () => tween(0.6, (k) => { c.give = 1 - ease(k); })); },
+    give() { const c = asks(); if (!c) return; o.fire.give(c); o.crew.forEach((q) => { if (q !== c) q.face = c; }); }, // lighter.js
+    letter() { const s = o.s; if (s.sign) return; s.sign = 1; s.signT = s.seen = 0; audio.street.buzz(true); const c = goer(); plan(1.1, () => { if (s.sign > 0) c.look = LETTER; }); }, // sign(); one of them looks up, without a word
     // at the gate: they see the candles and the toys
     candles() { const c = { x: 27, y: 0.4, z: 56.6 }; o.crew.forEach((q, i) => plan(i * 0.7, () => { q.look = c; q.face = i ? null : c; })); },
     // each of them would go another way: one looks over the gate, one along the mesh, one round to the back
@@ -198,7 +206,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       const c = byId(flags().hurt) || o.crew[0]; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: 31.7, z: 56 }; });
       const from = { x: c.x, z: c.z }, p = player.state, p0 = { x: p.x, z: p.z }; c.busy = 'climb';
       tween(1.4, (k) => { p.x = mix(p0.x, 30.7, ease(k)); p.z = mix(p0.z, 59.2, ease(k)); }); // you step back: from here the whole gate is in the picture and in the light
-      tween(0.9, (k) => { c.x = mix(from.x, 31.95, ease(k)); c.z = mix(from.z, 56.42, ease(k)); c.gait = Math.sin(k * Math.PI); c.walked += 0.012; c.yaw += wrap(0 - c.yaw) * 0.2; }, () => { audio.street.rattle({ x: 31.9, y: 1.6, z: 56 }); tween(2, (k) => { c.climb = Math.min(1, k * 5); c.up = ease(k) * 1.15; if (k > 0.5 && !c.r2) { c.r2 = true; audio.street.rattle({ x: 31.9, y: 2, z: 56 }); } }); });
+      tween(Math.max(0.9, Math.hypot(31.95 - c.x, 56.42 - c.z) / 1.8), (k) => { c.x = mix(from.x, 31.95, ease(k)); c.z = mix(from.z, 56.42, ease(k)); c.gait = Math.sin(k * Math.PI); c.walked += 0.012; c.yaw += wrap(0 - c.yaw) * 0.2; }, () => { audio.street.rattle({ x: 31.9, y: 1.6, z: 56 }); tween(2, (k) => { c.climb = Math.min(1, k * 5); c.up = ease(k) * 1.15; if (k > 0.5 && !c.r2) { c.r2 = true; audio.street.rattle({ x: 31.9, y: 2, z: 56 }); } }); });
     },
     cut_hand() { audio.street.rattle({ x: 31.9, y: 2.3, z: 56 }); const c = byId(flags().hurt); if (c) { c.climb = 0.5; tween(0.3, (k) => { c.up = 1.15 - 0.22 * k; }); } }, // the wire; nothing is shown
     over() { // everybody over, in the dark
@@ -221,29 +229,31 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     get on() { return !!o; }, get scene() { return o?.scene; }, acts: ACTS, map,
     spots: { gate: V(31.8, 2.2, 56), door: V(DOORS.x, 1.5, DOORS.z) },
     get way() { return o ? o.s.way : 0; },
+    get holding() { return !!o?.fire.holding; }, // you stand and may only look round
+    get still() { return !o || (o.fire.still && o.s.sign <= 0 && (!o.s.gather || o.crew.every((c) => c.busy || (!c.going && c.v < 0.1)))); }, // { gathered } in a scene waits for this
     get finished() { return !!o?.s.gone; },
     // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
     get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
     get left() { const p = player.state; return o.s.where === 'road' ? ROAD.gate + 20 - o.s.way : Math.hypot(DOORS.x - p.x, DOORS.z - p.z); }, // metres to the front door, so that every step along the road counts as progress
     // may a talk that waits for this place on the road begin now?
     ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0 && !(o.s.window === 0 && o.s.best >= S.window.hold && o.s.best < ROAD.turn + 2), // close to the window everybody waits with the next talk until its light has gone out
-    get state() { return o && { ...o.s, puff: undefined, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, climb: c.climb, work: c.work, head: c.hy })), veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.blood.visible, lock: o.lock.position.y }; }, // tests
+    get state() { return o && { ...o.s, puff: undefined, fire: o.fire.state, sign: o.s.sign, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, climb: c.climb, work: c.work, head: c.hy })), veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.blood.visible, lock: o.lock.position.y }; }, // tests
     crewOf: () => o?.crew,
     enter(d = {}) {
       api.leave(); jobs++; // always from the beginning: nothing stays from the last time
       if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); player.travel(map, o.scene); camera.near = 0.08; camera.far = S.far; camera.updateProjectionMatrix(); audio.outside(true);
       tweens = []; const s = o.s, w = ['road', 'side', 'grounds'].includes(d.where) ? d.where : 'road';
-      Object.assign(s, { where: w === 'side' ? 'road' : w, entry: 'ABC'.includes(d.entry || '-') ? d.entry : null, window: d.window ? 3 : 0, quiet: 0, gather: false, gone: false, best: 0, corner: !!d.corner, puff: [] });
+      Object.assign(s, { where: w === 'side' ? 'road' : w, entry: 'ABC'.includes(d.entry || '-') ? d.entry : null, window: d.window ? 3 : 0, quiet: 0, gather: false, gone: false, best: 0, corner: !!d.corner, sign: d.sign ? -1 : 0, puff: [] });
       if (w === 'side') Object.assign(d, at(ROAD.gate - 3), { yaw: 0, pitch: 0 }); // saved in the middle of a cut: from the gate again
       hire(); torches(w === 'grounds'); marks(); setWindow();
       const p = [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) ? d : { ...at(0.6), yaw: Math.PI, pitch: 0.02 };
       player.teleport(p.x, p.z, p.yaw, p.pitch, GROUND); s.way = s.best = w === 'road' ? along(player.state.x, player.state.z).s : ROAD.gate;
-      settle(); document.body.classList.add('street');
+      settle(); o.fire.load(d.cig, asks()); s.litAt = d.cig === 'hand' ? s.best : null; document.body.classList.add('street');
       update(0);
     },
     // built beforehand, while the player sits in the office (loader.js); somebody stands there meanwhile, for the shader of the people
     // the shaders are made for as many lights as there will be: the player brings a torch
-    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); const torch = new THREE.SpotLight(); place.scene.add(fig.mesh, torch); yield* prepare(place.scene); place.scene.remove(fig.mesh, torch); fig.dispose(); made = place; },
+    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); const torch = new THREE.SpotLight(); place.scene.add(fig.mesh, torch); place.fire.meshes.forEach((m) => { m.visible = true; }); yield* prepare(place.scene); place.fire.reset(); place.scene.remove(fig.mesh, torch); fig.dispose(); made = place; },
     forget() { if (made) scrap(made); made = null; },
     leave() {
       if (!o) return;
@@ -262,7 +272,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     },
     act(name) { if (!ACTS[name]) throw new Error('street: no act ' + name); if (o) ACTS[name](); },
     get clock() { return mix(...S.clock, clamp((o?.s.best || 0) / ROAD.gate, 0, 1) * 0.8 + (o?.s.where === 'grounds' ? 0.2 : 0)) * 3600; }, // for the label of the cassette
-    save: () => { if (!o) return null; const p = player.state, s = o.s; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3), where: s.where, entry: s.entry, window: s.window > 0, corner: s.corner }; },
+    save: () => { if (!o) return null; const p = player.state, s = o.s; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3), where: s.where, entry: s.entry, window: s.window > 0, corner: s.corner, cig: o.fire.save(), sign: s.sign > 1 || s.sign < 0 ? 1 : undefined }; },
     load(d) { d ? api.enter({ ...d }) : api.leave(); },
     update,
   };
@@ -281,7 +291,10 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     for (const t of [...tweens]) { t.t += dt; const k = Math.min(1, t.t / t.seconds); t.fn(k); if (k === 1) { tweens = tweens.filter((x) => x !== t); t.done?.(); if (!o) return; } }
     if (s.where === 'road') { s.way = along(p.x, p.z).s; s.best = Math.max(s.best, s.way); }
     s.quiet = Math.max(0, s.quiet - dt);
+    const held = o.fire.holding; o.fire.update(dt); if (held && !o.fire.holding) { s.litAt = s.best; o.crew.forEach((c) => { c.face = null; }); }
+    if (s.litAt != null && s.best >= (S.lighter.out.find((m) => m > s.litAt + 5) ?? Infinity) && s.way >= s.best - 3 && o.fire.out()) s.litAt = null; // smoked: into the snow before the corner (or before the gate, for somebody who ran)
     if (dt) walk(dt); else o.crew.forEach(put);
+    o.fire.place(dt);
     if (!s.corner && s.best > ROAD.turn + 3) { s.corner = true; checkpoint(); }
 
     // ---------- the window: he draws the curtain, then the light goes out. No sound, no word, nobody turns your head ----------
@@ -294,34 +307,44 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
 
     // ---------- the hotel comes out of the fog ----------
     const way = s.where === 'road' ? s.way : 200, R = S.reveal, v = o.k.hotel.veil, near = step(S.fog.between, way);
-    for (const n of ['sign', 'hall', 'front']) v[n].value = 1 - step(R[n], way);
-    o.k.hotel.group.visible = way > Math.min(R.sign[0], R.hall[0]);
-    o.k.hotel.parts.front.visible = v.front.value < 0.995; o.k.hotel.doors.forEach((d) => { d.visible = v.front.value < 0.9; });
+    for (const n of ['hall', 'shape']) v[n].value = 1 - step(R[n], way);
+    o.k.hotel.night.value = mix(...S.night, step(R.front, way));
+    o.k.hotel.group.visible = way > R.hall[0];
+    o.k.hotel.parts.front.visible = o.k.hotel.parts.sign.visible = v.shape.value < 0.995; o.k.hotel.doors.forEach((d) => { d.visible = v.shape.value < 0.9; });
     o.scene.fog.color.setHex(S.fog.from[0]).lerp(cTo.setHex(S.fog.to[0]), near); o.scene.background.copy(o.scene.fog.color); o.scene.fog.density = mix(S.fog.from[1], S.fog.to[1], near);
-    if ((s.blink -= dt) <= 0) { s.neon = s.neon > 0.5 ? rnd(0.05, 0.3) : 1; s.blink = s.neon > 0.5 ? (Math.random() < 0.6 ? rnd(0.04, 0.2) : rnd(...S.neon.every)) : rnd(0.04, 0.16); if (s.neon < 0.5 && v.sign.value < 0.4) audio.street.tick(); } // the T stutters
-    o.k.hotel.neon.blink.material.emissive.setScalar(s.neon);
     const ajar = s.where === 'grounds' || way > 0 ? 0.5 : 0; o.k.hotel.doors[0].rotation.y = ajar * 1.1; o.k.hotel.doors[1].rotation.y = -ajar * 0.7;
 
-    glow(step(R.glow, way), dt); tape();
+    sign(dt); glow(step(R.sky, way), dt); tape();
     const px = T.renderHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));
     o.snow.material.uniforms.time.value = time % 3000; o.snow.material.uniforms.eye.value.copy(camera.position); o.snow.material.uniforms.size.value = S.snow.size * px; o.glows.material.uniforms.size.value = px;
     if (dt && (s.own = (s.own ?? 1.5) - dt) <= 0) { s.own = rnd(3, 4.2); puff(tmp.set(p.x - Math.sin(p.yaw) * 0.35, p.y + 1.42, p.z - Math.cos(p.yaw) * 0.35), Math.sin(p.yaw), Math.cos(p.yaw), 0.6); } // your own breath
-    audio.street.update(dt, { way, veil: v.sign.value, quiet: s.slow, gate: s.where !== 'road' || s.gather, mouth: o.crew.find((c) => c.id === talk()?.who)?.fig.mouthAt(tmp) });
+    audio.street.update(dt, { way, quiet: s.slow, gate: s.where !== 'road' || s.gather, mouth: o.crew.find((c) => c.id === talk()?.who)?.fig.mouthAt(tmp) });
     if (dt && s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
   }
+  // ---------- the T on the dead sign: once in the whole game, in the first silence at the gate. A buzz from above; it waits a few seconds for your eyes, then lights up weakly and goes out with a crack ----------
+  function sign(dt) {
+    const s = o.s, L = o.k.hotel.letter; if (s.sign > 0) {
+      const G = S.sign; s.signT += dt;
+      if (s.sign === 1) { tmp.copy(LETTER).project(camera); s.seen = tmp.z < 1 && Math.abs(tmp.x) < 0.9 && Math.abs(tmp.y) < 0.9 ? s.seen + dt : 0; if (s.signT > G.buzz && s.seen > 0.3) { s.sign = 2; s.signT = 0; checkpoint(); } else if (s.signT > G.wait) signOut(false); }
+      else if (s.signT > G.lit) signOut(true);
+    }
+    const on = s.sign === 2 ? (s.signT < 0.12 ? 0.5 * (Math.sin(s.signT * 90) > 0) : 0.75 + 0.25 * Math.sin(s.signT * 71) * Math.sin(s.signT * 23)) : 0;
+    L.mesh.visible = on > 0; L.mesh.material.color.set(S.sign.color).multiplyScalar(on * 0.9); L.at.w = S.sign.light * on; o.wide[0].material.opacity = S.sign.haze * on;
+  }
+  function signOut(crack) { o.s.sign = -1; audio.street.buzz(false, crack); for (const c of o.crew) if (c.look === LETTER) c.look = null; if (!crack) checkpoint(); } // the cassette remembers it: never again
+
   // ---------- the glows ----------
   function glow(haze, dt) {
     const g = o.glows.geometry.attributes, s = o.s, H = o.k.hotel, c = S.light.color; let n = 0;
     const put = (x, y, z, size, r, gr, b, k) => { g.position.setXYZ(n, x, y, z); g.color.setXYZ(n, r * k, gr * k, b * k); g.wide.setX(n++, size); };
     const cam = camera.position, thin = (x, z) => Math.exp(-Math.hypot(x - cam.x, z - cam.z) * 0.016);
     for (const l of LAMPS) if (l.on) { const k = thin(l.hx, l.hz); put(l.hx, l.y - 0.12, l.hz, 3.4, 1, 0.5, 0.16, 0.5 * k); put(l.hx, l.y - 0.1, l.hz, 0.9, 1, 0.78, 0.5, 0.95 * k); }
-    const shown = 1 - H.veil.sign.value, near = clamp(Math.hypot(cam.x - 31.5, cam.z - 41) / 60, 0.2, 1), I = S.neon.haze;
-    const [neon, town] = o.wide; neon.material.opacity = haze * I * (0.35 + 0.65 * (1 - shown * 0.55)) * near; neon.scale.setScalar(34 * (0.75 + near * 0.5)); town.material.opacity = S.town.light * (1 - H.veil.hall.value); for (const m of o.wide) m.visible = m.material.opacity > 0.004;
-    if (haze > 0) { H.neonAt.forEach(([x, y, z], i) => { const k = haze * (i === 1 ? s.neon : 1); put(x, y, z, 5.4, 1, 0.56, 0.18, k * (0.2 + 0.25 * shown)); }); }
-    if (H.group.visible) H.flames.forEach(([x, y, z], i) => { const f = (0.78 + 0.22 * Math.sin(time * 9 + i * 2.7) * Math.sin(time * 5.3 + i)) * (1 - H.veil.front.value * 0.6); put(x, y + 0.02, z, 0.34, 1, 0.42, 0.1, 0.55 * f); put(x, y + 0.03, z, 0.09, 1, 0.8, 0.4, f); });
+    const sky = o.wide[1], C0 = S.sky.of; sky.material.opacity = S.sky.light * haze; sky.position.set(C0[0] - cam.x, C0[1] - cam.y, C0[2] - cam.z).setLength(S.sky.far).add(cam); for (const m of o.wide) m.visible = m.material.opacity > 0.004;
+    if (H.group.visible) H.flames.forEach(([x, y, z], i) => { const f = (0.78 + 0.22 * Math.sin(time * 9 + i * 2.7) * Math.sin(time * 5.3 + i)) * (1 - H.veil.shape.value * 0.6); put(x, y + 0.02, z, 0.34, 1, 0.42, 0.1, 0.55 * f); put(x, y + 0.03, z, 0.09, 1, 0.8, 0.4, f); });
+    o.fire.glow(put);
     if (s.torches) for (const q of o.crew) if (!q.climb && !q.work) { q.fig.handAt(tmp); put(tmp.x - Math.sin(q.yaw) * 0.16, tmp.y, tmp.z - Math.cos(q.yaw) * 0.16, 0.42, 1, 0.86, 0.6, 0.4); }
-    for (const q of s.puff) { q.t += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y += dt * 0.07; q.vx *= 1 - dt * 1.2; q.vz *= 1 - dt * 1.2; const k = q.t / 1.7; if (k < 1 && n < g.wide.count) put(q.x, q.y, q.z, 0.16 + 0.5 * k, 0.5, 0.56, 0.66, 0.3 * q.k * Math.min(1, k * 8) * (1 - k) ** 1.6); }
-    s.puff = s.puff.filter((q) => q.t < 1.7);
+    for (const q of s.puff) { q.t += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y += dt * 0.07; q.vx *= 1 - dt * 1.2; q.vz *= 1 - dt * 1.2; const k = q.t / q.life; if (k < 1 && n < g.wide.count) put(q.x, q.y, q.z, 0.16 + 0.5 * k, 0.5, 0.56, 0.66, 0.3 * q.k * Math.min(1, k * 8) * (1 - k) ** 1.6); }
+    s.puff = s.puff.filter((q) => q.t < q.life);
     o.glows.geometry.setDrawRange(0, n); for (const a of [g.position, g.color, g.wide]) a.needsUpdate = true;
   }
   function tape() {

@@ -122,7 +122,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         return;
       }
       if (st.until && !matches(st.until)) { until = st.until; return; }
-      if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
+      if (st.gathered > 0 && !(street?.on ? street : hall).still) { steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
       if (st.goto) return finish(st.goto);
       if (st.tell) return tell(st.tell);
       if (st.told) telling = false;

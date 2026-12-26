@@ -29,9 +29,10 @@ Fasada jest symetryczna jak na szkicu (x 14…49), a na wschód od niej stoi ni�
 | 34 | 4. Coś o sobie | słucha |
 | 41–60 | **Okno**: od 41 m nikt nie zaczyna nowej rozmowy, od 48 m postać zasłania zasłonę; dźwięki o połowę ciszej | patrzy przed siebie |
 | 59 | pies milknie; 5. Za zakrętem | słucha |
-| 62–93 | poświata neonu → czarna sala → front; od 85 m 6. Widać hotel | patrzy na hotel |
+| 62–114 | jaśniejsze niebo → czarna spalona sala → czarna sylwetka hotelu → front dopiero przy bramie; od 85 m 6. Widać hotel (martwy szyld, żadne okno nie świeci) | patrzy na hotel |
 | 93 | 7. Zawracamy?, **wybór** | odpowiedź |
-| 114 | Brama: cisza, potem latarki, **wybór A / B / C** | wybór |
+| 100–114 | ekipa po kolei zwalnia i staje przy bramie, nikt nie biegnie | podchodzi |
+| 114 | Brama: cisza, **raz zapala się litera T**, potem latarki, **wybór A / B / C** | wybór |
 | teren | kilkanaście metrów do uchylonych drzwi | wejście |
 
 Rozmowy idą zawsze po kolei przez jedną kolejkę (`radio.speak`). Kto biegnie, usłyszy ważne (2, 4, 6, 7) później, a drobne (1, 3, 5) może minąć. Przy bramie wybór płotu czeka na koniec rozmów.

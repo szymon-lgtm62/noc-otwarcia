@@ -758,8 +758,8 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); /
       });
       if (s.light > 0 && road && !busy) note('a flashlight on the street', s.way);
       if (s.quiet > 0 && (G.subtitle || G.radio.busy)) note('somebody talks at the window', s.way);
-      if (s.way < 60 && s.veil.sign + s.veil.hall + s.veil.front < 3) note('the hotel shows before the corner', s.way);
-      if (s.veil.front < 1 && s.veil.hall > 0.5) note('the front before the hall', s.way);
+      if (s.way < 60 && s.veil.hall + s.veil.shape < 2) note('the hotel shows before the corner', s.way);
+      if (s.veil.shape < 1 && s.veil.hall > 0.65) note('the hotel before the burnt hall', s.way);
     } });
     return { ...walk, bad, flags: G.sceneFlags, hotel: !G.street && !G.office, zone: G.zone(), scene: G.scene, dark: G.dark, light: G.streetParts().on, clock: G.clock };
   }, { team, run, li, ba, way, forced });
@@ -771,6 +771,47 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); /
   ok(r.hotel && r.zone && r.dark > 0.9 && Math.abs(r.clock - T.night.start * 3600) < 60 && r.seconds < (run ? 150 : 240), `street ${team}: through the front door into the hotel after ${Math.round(r.seconds)} s, out of the dark (${r.dark.toFixed(2)}, ${r.zone})`);
   await noErrors(p);
 }));
+
+// the crew walks like people: nobody runs at the gate, each stops at their own moment, close to you and out of the way; the T lights up once; the lighter comes back
+suite('street gate', async () => {
+  const p = await open('phone-street-gate', 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(async () => {
+    const G = window.__game, S = G.streetParts(), ready = S.ready, out = { teams: [], ways: [] };
+    G.debugPanel(false); G.pause(true);
+    const dt = 1 / 30, watch = (n, inp, seen, from0 = 0) => { let top = 0, jump = 0; let was = G.street.crew.map((c) => [c.x, c.z]), v0 = null; for (let i = 0; i < n; i++) { G.tick(dt, inp(i)); const now = G.street.crew.map((c) => [c.x, c.z]), v = now.map(([x, z], k) => Math.hypot(x - was[k][0], z - was[k][1]) / dt); if (!from0 || G.street.way > from0) top = Math.max(top, ...v); if (v0) jump = Math.max(jump, ...v.map((q, k) => Math.abs(q - v0[k]) / dt)); v0 = v; was = now; seen?.(i * dt, v); } return { top: +top.toFixed(2), jump: +jump.toFixed(1) }; };
+    for (const team of [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek']]) {
+      G.toStreet(94, team); S.ready = () => false; G.tick(4); const stops = [0, 0, 0], see = (t, v) => v.forEach((q, k) => { if (q > 0.15) stops[k] = t; });
+      const w = watch(660, () => ({ moveY: G.street.way < 114 ? 1 : 0 }), see, 101); S.ready = ready; let still = 0; for (; still < 12 && G.scene !== 'fence_gate'; still += dt) G.tick(dt); const q = G.pos(), crew = G.street.crew, far = crew.map((c) => +Math.hypot(c.x - q.x, c.z - q.z).toFixed(1));
+      const between = (c, x, z) => { const ax = x - q.x, az = z - q.z, k = ((c.x - q.x) * ax + (c.z - q.z) * az) / (ax * ax + az * az); return k > 0 && k < 1 && Math.hypot(q.x + ax * k - c.x, q.z + az * k - c.z) < 0.4; };
+      out.teams.push({ team: team.map((t) => t[0]).join(''), ...w, far, stops: stops.map((t) => +t.toFixed(1)), hides: crew.filter((c) => [[29.9, 56], [31.5, 56], [33.1, 56], [25.6, 56.6], [27, 56.6], [28.5, 56.6]].some(([x, z]) => between(c, x, z))).map((c) => c.id), apart: Math.min(...crew.flatMap((c, i) => crew.slice(i + 1).map((b) => Math.hypot(c.x - b.x, c.z - b.z)))) });
+    }
+    // the player stops, turns back, runs, goes sideways: on the road and at the gate
+    for (const [name, from, inp] of [['stops', 100, (i) => ({ moveY: i < 150 ? 1 : 0 })], ['stops and goes', 98, (i) => ({ moveY: i % 120 < 60 ? 1 : 0 })], ['back', 108, (i) => ({ moveY: i < 90 ? 1 : i < 240 ? -1 : 0 })], ['sideways', 104, (i) => ({ moveX: i % 200 < 100 ? 1 : -1 })], ['road sideways', 70, (i) => ({ moveX: i % 200 < 100 ? 1 : -1, moveY: 0.6 })], ['road back', 75, (i) => ({ moveY: i < 90 ? 1 : i < 200 ? -1 : 1 })], ['runs up', 88, (i) => ({ moveY: G.street.way < 114 ? 1 : 0, run: true })], ['road runs', 64, (i) => ({ moveY: i < 160 ? 1 : 0, run: true })]]) {
+      G.toStreet(from, ['ewa', 'magda', 'tomek']); S.ready = () => false; G.tick(4); let atGate = 0; const w = watch(420, inp, (t, v) => { if (G.street.way > 106) atGate = Math.max(atGate, ...v); }); out.ways.push([name, w.top, w.jump, +atGate.toFixed(2)]);
+    }
+    S.ready = ready;
+    // the letter: only when you look, for a second, once; after a loaded cassette never again. And whoever does not look, misses it
+    const letter = (look) => { let lit = 0, times = 0, was = false, said = ''; for (let i = 0; i < 900 && G.scene === 'fence_gate' && !G.choice; i++) { if (look && G.street.sign === 1) { const q = G.pos(); G.teleport(q.x, q.z, -0.24, 0.55, q.f); } G.tick(dt); const on = G.street.sign === 2; if (on) { lit += dt; if (G.subtitle) said = G.subtitle; } if (on && !was) times++; was = on; } return { lit: +lit.toFixed(2), times, said, sign: G.street.sign }; };
+    const gate = () => { G.toStreet(114); for (let i = 0; i < 300 && G.scene !== 'fence_gate'; i++) G.tick(dt); };
+    gate(); out.seen = letter(true); G.save(2); G.forget(); G.load(2); G.tick(0.1); out.again = [G.scene, letter(true)]; gate(); out.missed = letter(false);
+    // the lighter: from your hand into theirs and back, a flame between; you stand meanwhile and may look round; the cigarette is smoked and lies in the snow before the corner
+    out.fire = ['ewa magda tomek', 'ewa tomek zbyszek'].map((t) => {
+      const go = (ans, run) => { G.toStreet(8, t.split(' ')); for (let i = 0; i < 400 && !(G.choice && G.scene === 'street_lighter'); i++) G.tick(dt, { moveY: 1, run }); G.choose(ans); };
+      go(1); let nothing = true; for (let i = 0; i < 300; i++) { G.tick(dt); const f = G.street.fire; nothing &&= !f.on && !f.hand && !f.lighter && !f.shown; }
+      go(0, true); const seq = []; let flame = 0, moved = 0, secs = 0, turned = 0, gone = 0; for (let i = 0; i < 900; i++) { const q = G.pos(), f0 = G.street.fire; G.tick(dt, { moveY: 1, lookX: 0.002 }); const f = G.street.fire, e = G.pos(); if (seq.length && !f.on) break; if (!f.on) continue; secs += dt; if (f.t > 0) { moved += Math.hypot(e.x - q.x, e.z - q.z); turned += Math.abs(e.yaw - q.yaw); } if (seq.at(-1) !== f.holder) seq.push(f.holder); if (f.flame > 0.5) flame += dt; if (f0.shown && !f.shown) gone++; }
+      const after = G.street.fire, bad = []; G.save(2); G.forget(); G.load(2); G.tick(dt); const kept = G.street.fire.cig; let shown = G.street.fire.shown, fell = 0; S.ready = () => false; for (let i = 0; i < 1300 && G.street.way < 58; i++) { G.tick(dt, { moveY: 1 }); const f = G.street.fire; if (!f.shown) bad.push(i); if (f.cig === 'snow' && !fell) fell = G.street.way; } S.ready = ready;
+      return { t, nothing, seq: seq.join('>'), flame: +flame.toFixed(2), moved: +moved.toFixed(2), secs: +secs.toFixed(1), turned: +turned.toFixed(2), gone, after: [after.hand, after.lighter, after.cig], kept, shown, bad: bad.length, fell: +fell.toFixed(1) };
+    });
+    return out;
+  });
+  if (process.env.VERBOSE) console.log(JSON.stringify(r, null, 1));
+  for (const t of r.teams) { ok(t.top <= 1.42 && t.jump < 6, `gate ${t.team}: they walk up, nobody runs (${t.top} m/s, ${t.jump} m/s²)`); ok(t.far.every((d) => d >= 1.9 && d <= 5.3) && t.apart > 0.8 && !t.hides.length && new Set(t.stops).size === 3, `gate ${t.team}: a loose group ${t.far} m from you, not before the gate or the candles ${t.hides}, each stops at their own moment (${t.stops} s)`); }
+  ok(r.ways.every(([n, top, jump, g]) => g <= 1.42 && jump < 9 && (/run/.test(n) || top <= 1.75)), `street: whatever you do, only your run makes them run, never at the gate ${JSON.stringify(r.ways)}`);
+  ok(r.seen.times === 1 && r.seen.lit > 0.9 && r.seen.lit < 1.3 && !r.seen.said && r.again[0] === 'fence_gate' && r.again[1].times === 0 && r.missed.times === 0 && r.missed.sign === -1, `the letter lights up once, for whoever looks (${JSON.stringify([r.seen, r.again, r.missed])})`);
+  for (const f of r.fire) { ok(f.nothing, `lighter ${f.t}: "I quit": no hand, no lighter, no cigarette`); ok(f.seq === 'me>them>me' && f.flame > 0.9 && f.moved < 0.05 && f.turned > 0.1 && f.secs < 9 && !f.gone && !f.after[0] && !f.after[1], `lighter ${f.t}: from hand to hand and back in ${f.secs} s, you stand and look round (${JSON.stringify(f)})`); ok(f.after[2] === 'hand' && f.kept === 'hand' && f.shown && !f.bad && f.fell > 25 && f.fell < 57, `lighter ${f.t}: smoked on the way, also from a cassette, into the snow at ${f.fell} m`); }
+  await noErrors(p);
+});
 
 suite('street edges', async () => {
   const p = await open('phone-street-edges', 844, 390, true);

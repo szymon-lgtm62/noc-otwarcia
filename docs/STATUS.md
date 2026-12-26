@@ -522,7 +522,7 @@ Gracz wie, po co tu jest (szef kazał sfałszować nawiedzenie), wie, że nie wy
 
 - **Szef:** „Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie”.
 - **Drzwi:** huk za plecami po wejściu do holu. Można je sprawdzić (barkiem, z drugą osobą) albo zostawić. Zamknięte do końca gry, zawsze da się podejść i szarpnąć.
-- **Okno:** całe, za nim śnieg, płot i światło neonu. Deski czekają na flagę `window_boarded` (część 3).
+- **Okno:** całe, za nim śnieg, płot i blade światło nocy (do v0.20.2: światło neonu). Deski czekają na flagę `window_boarded` (część 3).
 - **Hol:** ekipa świeci na to, o czym mówi, odwraca głowy do mówiącego i ustępuje z drogi. Kto stoi obok, mówi bez krótkofalówki.
 - **Magnetofon i spray:** własna melodia (`song()` w `src/hallsound.js`: głośność, odległość, rozstrojenie, tłumienie), która wróci zza wrót. Znak albo zostaje na zachodniej ścianie i na K1, albo spray wraca do torby.
 - **Znak:** jeden rysunek w `src/signs.js`, gotowy do postawienia gdziekolwiek, także na suficie i w wersji starej.
@@ -570,7 +570,7 @@ Po ciemności na końcu biura gracz staje na zaśnieżonej ulicy i idzie z ekip�
 - **Ekipa:** wybrana trójka idzie z graczem, czeka, gdy stoi, i nadrabia, gdy biegnie. Każdy ma swoją sylwetkę i ubranie, w hotelu wygląda tak samo.
 - **Rozmowy:** siedem, dla każdego z czterech składów, z dwoma wyborami (zapalniczka, „Zawracamy?”). Ważnych nie da się zgubić, trzy drobne może minąć ktoś, kto biegnie.
 - **Okno:** na końcu bloków ktoś patrzy w stronę hotelu, zasłania zasłonę i gasi światło. Nikt o tym nie mówi.
-- **Hotel z zewnątrz:** najpierw poświata neonu, potem czarna spalona sala, na końcu front.
+- **Hotel z zewnątrz:** najpierw jaśniejsze niebo, potem czarna spalona sala, czarna sylwetka hotelu, na końcu front (od v0.20.3; szyld jest martwy).
 - **Płot:** znicze i pluszaki, cisza, latarki, wybór wejścia: przez bramę (krew na płocie), przez siatkę (wycięta dziura), przez dostawy (kłódka i uchylona brama).
 - **Flagi:** `lighter`, `turn_back`, `entry` (A/B/C), `hurt` (kto się skaleczył). Hotel je pamięta, ale jeszcze na nie nie reaguje.
 - **Zapis:** sam na starcie ulicy, za zakrętem, przy każdej rozmowie i po płocie. Stare kasety działają jak dotąd. „Pomiń prolog” = wejście przez bramę, skaleczona Magda.

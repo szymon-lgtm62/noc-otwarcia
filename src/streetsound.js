@@ -3,7 +3,7 @@ import { LAMPS } from './streetmaker.js';
 
 // Sounds of the street (docs/ulica/ULICA-I-PLOT.md ch. 7), made in code like all the others. kit = the building blocks of audio.js.
 // Among the flats: snow under everybody's boots, lamps, a TV behind a wall, a dog, a train far away. At the window half of it is left.
-// Behind the corner: steps and wind; the dog stops in the middle of a bark. Then the neon. At the gate: wind, tapes, the chain.
+// Behind the corner: steps and wind; the dog stops in the middle of a bark. At the gate: wind, tapes, the chain, once a letter that buzzes.
 export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus }) {
   const A = T.audio.street;
   let L = null, half = 1; // the loops, while you are here
@@ -19,16 +19,16 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     const hum = run(loop(2, A.hum), [osc('sawtooth', 100), filter('bandpass', 300, 1.2), gain(0.7)], [osc('square', 200), filter('bandpass', 1400, 4), gain(0.15)]);
     const tv = run(loop(6, A.tv), [noise(), filter('bandpass', 330, 1.4), gain(0.8)]); // words behind a wall: only their tune
     const word = osc('sawtooth', 120), wg = gain(0.4); tv.src.push(word); chain(word, filter('lowpass', 420), wg, tv.g); word.start();
-    const neon = run(loop(9, A.neon), [osc('sawtooth', 100), filter('bandpass', 900, 0.8), gain(0.7)], [osc('square', 50), filter('lowpass', 260), gain(0.5)], [noise(), filter('bandpass', 5200, 2), gain(0.05)]);
-    place(tv.spot, { x: -19.5, y: 8, z: 6 }); place(neon.spot, { x: 31.5, y: 20, z: 41 });
+    place(tv.spot, { x: -19.5, y: 8, z: 6 });
     const voice = makeSpot(); voice.setRefDistance(2); const bus = makeBus(1); bus.connect(voice.getOutput());
-    L = { hum, tv, neon, word, voice, bus, dog: 3, train: 9, far: [{ x: -70, y: 1, z: 30 }, { x: -90, y: 2, z: -30 }].map((p) => { const s = place(makeSpot(), p); s.setRefDistance(A.far); return s; }), tape: 1, chain: 2, cut: false, say: 0 };
+    L = { hum, tv, word, voice, bus, dog: 3, train: 9, far: [{ x: -70, y: 1, z: 30 }, { x: -90, y: 2, z: -30 }].map((p) => { const s = place(makeSpot(), p); s.setRefDistance(A.far); return s; }), tape: 1, chain: 2, cut: false, say: 0 };
   }
   function stop() { // the street is left: nothing of it stays in the audio graph
     if (!L) return;
-    for (const l of [L.hum, L.tv, L.neon]) { l.src.forEach((s) => { try { s.stop(); } catch {} s.disconnect(); }); l.g.disconnect(); }
+    api.buzz(false);
+    for (const l of [L.hum, L.tv]) { l.src.forEach((s) => { try { s.stop(); } catch {} s.disconnect(); }); l.g.disconnect(); }
     L.bus.disconnect();
-    for (const s of [L.hum.spot, L.tv.spot, L.neon.spot, L.voice, ...L.far]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
+    for (const s of [L.hum.spot, L.tv.spot, L.voice, ...L.far]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
     L = null; half = 1;
   }
   // one bark: a short rough tone that falls; cut = the last one stops in the middle
@@ -45,7 +45,7 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     for (let k = 1.5; k < 9.5; k += 0.72) for (const e of [0, 0.13]) puff(pos, k + e, 'bandpass', 420, 2, 0.004, A.train * 5 * Math.sin((k / 11) * Math.PI), 0.06, 0.3);
   }
 
-  return {
+  const api = {
     start, stop,
     get input() { return L?.bus; },
     // snow under a boot: it is pressed, squeaks and gives way. pos null = your own
@@ -61,7 +61,16 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     snip(from) { const pos = from && spotAt(from); puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.7, 0.03); puff(pos, 0.05, 'bandpass', 3400, 7, 0.001, 0.8, 0.05); tone(pos, 0.05, 'triangle', 2350, 0.001, 0.09, 0.2); },
     pick(from) { const pos = from && spotAt(from); for (let i = 0; i < 7; i++) puff(pos, i * 0.26 + rnd(0, 0.12), 'bandpass', rnd(2600, 4200), 6, 0.001, rnd(0.2, 0.45), 0.02); },
     hinge(pos) { const t = now(), o = osc('sawtooth', 40), bp = filter('bandpass', 1350, 9), g = gain(0); o.frequency.setValueAtTime(40, t); o.frequency.linearRampToValueAtTime(74, t + 0.7); o.frequency.linearRampToValueAtTime(48, t + 1.5); env(g, t, 0.2, 0.3, 1.4); play(chain(o, bp, g), pos, 0.05); o.start(t); o.stop(t + 1.8); },
-    tick() { puff({ x: 31.5, y: 20, z: 41 }, 0, 'highpass', 3000, 1, 0.001, A.neon * 6, 0.02); },
+    hiss(from) { puff(from && spotAt(from), 0, 'highpass', 4200, 0.8, 0.01, 0.25, 0.4); }, // a cigarette in the snow
+    // the letter on the roof: on = it buzzes, from above; off with a crack, or it only dies away
+    buzz(on, crack) {
+      const pos = { x: 30.3, y: 20, z: 41 }, t = now();
+      if (L?.buzz) { const { g, src } = L.buzz; L.buzz = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, crack ? 0.004 : 0.15); src.forEach((s) => s.stop(t + 0.8)); if (crack) { puff(pos, 0, 'highpass', 2600, 1, 0.001, A.sign * 9, 0.03, 0.2); puff(pos, 0.02, 'bandpass', 900, 1.5, 0.001, A.sign * 7, 0.07, 0.25); for (let i = 0; i < 3; i++) puff(pos, 0.09 + i * rnd(0.05, 0.12), 'highpass', 5200, 1, 0.001, A.sign * 2, 0.015, 0.2); } }
+      if (!on || !L) return;
+      const g = gain(0), a = osc('sawtooth', 100), b = osc('square', 50), n = noise(), fa = filter('bandpass', 1500, 0.7), fb = filter('lowpass', 420), fn = filter('bandpass', 5200, 2), s = gain(0.12);
+      chain(a, fa, g); chain(b, fb, g); chain(n, fn, s, g); for (let k = 0; k < 40; k++) g.gain.setTargetAtTime(Math.random() < 0.22 ? A.sign * 0.15 : A.sign * rnd(0.7, 1.1) * Math.min(1, 0.4 + k * 0.15), t + k * 0.2 + rnd(0, 0.1), 0.012); // it stutters
+      play(g, pos, 0.12); for (const x of [a, b, n]) { x.start(t); x.stop(t + 12); } L.buzz = { g, src: [a, b, n] };
+    },
     laugh(who) { const pos = who && spotAt({ x: who.x, y: 1.55, z: who.z }); for (const [at, v] of [[0, 1], [0.19, 0.8], [0.36, 0.55]]) { puff(pos, at, 'bandpass', 1250, 1.4, 0.015, 0.4 * v, 0.1); tone(pos, at, 'triangle', 235 - at * 60, 0.015, 0.16 * v, 0.1); } }, // a short one, through the nose
     // somebody talks and there is no recording yet: a voice without words, from where they walk
     murmur(seconds, pitch = 160, to = L?.bus) {
@@ -76,13 +85,13 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     },
     get level() { return half; },
     state: () => L && { dog: L.dog, cut: L.cut, half, tv: L.tv.g.gain.value }, // tests
-    update(dt, { way, veil, quiet, gate, mouth }) {
+    update(dt, { way, quiet, gate, mouth }) {
       if (!L || !dt) return;
       half = quiet; const t = now(), to = (g, v) => g.gain.setTargetAtTime(v, t, 0.25), flats = way < 60 ? 1 : Math.max(0, 1 - (way - 60) / 8);
       const ear = L.voice.listener.parent.position; // the camera
       const near = LAMPS.filter((l) => l.on).sort((a, b) => Math.hypot(a.hx - ear.x, a.hz - ear.z) - Math.hypot(b.hx - ear.x, b.hz - ear.z))[0];
       place(L.hum.spot, { x: near.hx, y: 5.5, z: near.hz }); to(L.hum.g, gate ? 0 : L.hum.level * half * 6);
-      to(L.tv.g, L.tv.level * flats * half * 5); to(L.neon.g, L.neon.level * (1 - veil) * (1 + way / 200) * half * 5);
+      to(L.tv.g, L.tv.level * flats * half * 5);
       if ((L.say -= dt) <= 0) { L.say = rnd(0.12, 0.35); L.word.frequency.setTargetAtTime(rnd(95, 170), t, 0.05); }
       if (mouth) place(L.voice, mouth);
       // the dog, until the corner. Then it stops, once and for good
@@ -97,4 +106,5 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
       }
     },
   };
+  return api;
 }

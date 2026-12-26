@@ -25,7 +25,8 @@ Jest styczeń 2000, piątek, ok. 20:45. Śnieg, mgła, mróz, ponuro. **Nic nadp
 Nie kloc. Bogaty kicz z lat 90. („nowe pieniądze”), a za nim czarna, spalona dziura.
 
 - **Front:** łososiowy tynk, kremowe gzymsy, dwie narożne wieżyczki ze spiczastymi blaszanymi hełmami i złotą kulą, trójkątny szczyt z okrągłym oknem, pionowy pas złotych, lustrzanych szyb nad wejściem, okna w kilku kształtach (łukowe, prostokątne, okrągłe), półokrągły złoty daszek na gipsowych kolumnach, dwuskrzydłowe drzwi z okrągłymi złotymi klamkami. Śnieg na dachach i gzymsach.
-- **Neon HOTEL X** na dachu: świecą tylko H, T i X, jedna z nich mruga i brzęczy.
+- **Z daleka [ustalone, v0.20.3]:** prawie czarna sylwetka z wieżami, odcięta od odrobinę jaśniejszego nieba. Żadne okno nie świeci. Różowy tynk i zniszczenia widać dopiero blisko bramy i w świetle latarek.
+- **Szyld HOTEL X** na dachu jest **martwy**: zardzewiały i zaśnieżony. *(Zastępuje dawny świecący neon.)* Jeden jedyny raz, przy bramie, litera T bzyczy, słabo świeci ok. 1 s i gaśnie z trzaskiem (rozdz. 6).
 - **Spalona sala balowa** wystaje z tyłu, na lewo od frontu, i widać ją najlepiej **idąc od zakrętu**: czarna, bez dachu, sterczą belki, okna zabite deskami, sadza nad nimi. W środku sala nie ma okien, więc z zewnątrz okna są zabite na głucho.
 - **Płot:** wysoka siatka na słupkach, metalowa brama na łańcuchu z kłódką, zerwane taśmy policyjne ruszające się na wietrze.
 - **Pod bramą [ustalone]:** zasypane śniegiem **zapalone znicze i pluszaki**. [propozycja] Zniczy jest dokładnie 20, tyle co dzieci. Nikt tego nie mówi.
@@ -55,6 +56,7 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
 **2. Zapalniczka (pierwsza latarnia), WYBÓR.**
 - Zbyszek → Magda: „Ma ktoś ogień? Moja zdechła.”
   - *„Trzymaj.”* → „Ratujesz życie.” → `lighter = shared`
+  - **Przebieg [ustalone, v0.20.3]:** oboje stają, osoba podchodzi na wyciągnięcie ręki. Dłoń Nowaka podaje **tę samą zapalniczkę co w biurze**. Osoba bierze ją, osłania ogień drugą dłonią, płomień oświetla jej twarz i padający śnieg, papieros się żarzy. Oddaje zapalniczkę, dłoń ją chowa. Gracz stoi, ale może się rozglądać. Papierosa osoba pali w marszu i gasi w śniegu przed zakrętem.
   - *„Rzuciłem.”* → „Taa. Cały pokój ci się dymi.” → `lighter = lied`
 
 **3. Szef (druga latarnia).**
@@ -72,7 +74,7 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
 - Magda → Tomek → Ewa: „Kto stawia hotel na takim zadupiu?”
 - Zbyszek: „Ktoś, kto dostał ziemię za grosze.” / Tomek: „Ktoś, kto chciał przyoszczędzić.”
 
-**6. Widać hotel.** Rozmowa się urywa, kilka kroków ciszy. Najpierw z mgły wychodzi poświata neonu, potem czarna sala, na końcu cały front.
+**6. Widać hotel.** Rozmowa się urywa, kilka kroków ciszy. Najpierw niebo robi się odrobinę jaśniejsze, potem wychodzi z mgły czarna spalona sala, potem czarna sylwetka hotelu, a front dopiero blisko bramy.
 - Nowak: „To chyba tu.”
 - Tomek → Zbyszek → Magda: „…Nie. To na pewno tu.”
 
@@ -85,7 +87,11 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
 
 ## 6. Płot, WYBÓR [ustalone]
 
-Przy bramie wszyscy milkną. **Pierwszy raz w grze słychać sam wiatr**, taśmy i brzęczenie neonu. Ekipa widzi znicze i pluszaki, nikt nie żartuje. Potem zapalają latarki.
+Przy bramie wszyscy milkną. **Pierwszy raz w grze słychać sam wiatr** i taśmy. Ekipa dochodzi spokojnym krokiem, każdy staje w innym momencie, luźno, 2–5 m od gracza, i nie zasłania bramy ani zniczy [ustalone].
+
+**Litera [ustalone, v0.20.3]:** w tej pierwszej ciszy, zanim ktokolwiek zauważy znicze, z góry słychać bzyczenie. Gdy gracz spojrzy na szyld, litera T zapala się słabo na ok. 1 s, oświetla kawałek dachu i gaśnie z trzaskiem. Czeka na jego wzrok kilka sekund; jeśli nie spojrzy, moment przepada. Raz w całej grze, także po wczytaniu kasety. **Nikt tego nie komentuje.**
+
+Ekipa widzi znicze i pluszaki, nikt nie żartuje. Potem zapalają latarki.
 
 Każdy radzi co innego, a gracz wybiera:
 
@@ -108,8 +114,8 @@ Każdy radzi co innego, a gracz wybiera:
 | bloki | skrzypienie śniegu pod butami każdej osoby, buczenie latarni, stłumiony telewizor, pies w oddali, daleki pociąg |
 | okno | wszystko cichnie o połowę, bez muzyki |
 | za zakrętem | pies milknie, telewizora już nie ma, zostają kroki i wiatr |
-| widok hotelu | brzęczenie neonu, coraz głośniejsze |
-| brama | sam wiatr, taśmy, łańcuch |
+| widok hotelu | tylko wiatr i kroki |
+| brama | sam wiatr, taśmy, łańcuch; raz bzyczenie litery i trzask |
 
 ## 8. Czego tu nie ma
 

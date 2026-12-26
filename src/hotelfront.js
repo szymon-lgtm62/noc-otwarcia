@@ -125,14 +125,13 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
   yield;
   for (let i = 0; i < 6; i++) hall.push(box(9 + r() * 5, 0.28, 0.26, C.beam, { x: 25 + r() * 9, y: 11 + r() * 2.6, z: 2 + i * 2.9, rz: 0.2 + r() * 0.45, ry: (r() - 0.5) * 0.5 })); // trusses that have come down on one side
 
-  // ---------- the neon on the roof: only H, T and X still work ----------
+  // ---------- the sign on the roof: dead, rusty, snow on every letter. One letter can light up once (street.js) ----------
   const NY = 20.3, letter = (name, x) => { const b = 0.23, H = 2.1, w = 1.25, q = (W0, h, dx, dy, rz = 0) => [W0, h, dx, dy, rz]; const L = { H: [q(b, H, -w / 2, 0), q(b, H, w / 2, 0), q(w, b, 0, 0)], O: [q(b, H - 0.5, -w / 2, 0), q(b, H - 0.5, w / 2, 0), q(w - 0.4, b, 0, H / 2 - b / 2), q(w - 0.4, b, 0, -H / 2 + b / 2), ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, c]) => q(0.4, b, a * (w / 2 - 0.13), c * (H / 2 - 0.24), -a * c * 0.8))], T: [q(b, H, 0, 0), q(w + 0.1, b, 0, H / 2 - b / 2)], E: [q(b, H, -w / 2, 0), ...[-1, 0, 1].map((k) => q(w - (k ? 0 : 0.2), b, k ? 0 : -0.1, k * (H / 2 - b / 2)))], L: [q(b, H, -w / 2, 0), q(w, b, 0, -H / 2 + b / 2)], X: [q(b, H * 1.12, 0, 0, 0.53), q(b, H * 1.12, 0, 0, -0.53)] }[name]; return (cell, tint, z) => L.map(([W0, h, dx, dy, rz]) => box(W0, h, 0.14, C[cell], { x: AX + x + dx, y: NY + dy, z, rz }, tint)); };
-  const NAME = [['H', -5.1], ['O', -3.1], ['T', -1.2], ['E', 0.75], ['L', 2.55], ['X', 5]], glow = T.street.neon;
+  const NAME = [['H', -5.1], ['O', -3.1], ['T', -1.2], ['E', 0.75], ['L', 2.55], ['X', 5]], rust = ['#c08a68', '#a88a72', '#c48058', '#b0906c', '#b88462', '#a47e66'];
   yield;
   sign.push(box(13.2, 3, 0.22, C.metal, { x: AX, y: NY, z: 40.7 }, '#2b2a2c'), ...[-1, 1].flatMap((s) => [box(13.4, 0.12, 0.3, C.gold, { x: AX, y: NY + s * 1.52, z: 40.72 }, 0.8), box(0.12, 3.1, 0.3, C.gold, { x: AX + s * 6.65, y: NY, z: 40.72 }, 0.8), cyl(0.09, 0.09, 6, 6, C.metal, { x: AX + s * 4.4, y: 16.6, z: 40.6 }, 0.5), box(0.08, 5, 0.08, C.metal, { x: AX + s * 4.4, y: 16.5, z: 39.6, rx: 0.4 }, 0.5)]), box(13.4, 0.2, 0.42, C.snow, { x: AX, y: NY + 1.66, z: 40.72 }, SNOW));
-  const lamp = { steady: [], blink: [] };
   yield;
-  for (const [n, x] of NAME) if ('OEL'.includes(n)) sign.push(...letter(n, x)('metal', '#6d5b41', 40.9)); else lamp[n === 'T' ? 'blink' : 'steady'].push(...letter(n, x)('shine', glow.color, 40.92));
+  NAME.forEach(([n, x], i) => { sign.push(...letter(n, x)('metal', rust[i], 40.9)); for (const [dx, w, y] of { H: [[-0.62, 0.3, 1.05], [0.62, 0.3, 1.05], [0, 1, 0.115]], O: [[0, 1, 1.05], [0, 0.8, -0.82]], T: [[0, 1.4, 1.05]], E: [[0, 1.3, 1.05], [0, 0.9, 0.115], [0.05, 1.1, -0.82]], L: [[-0.62, 0.3, 1.05], [0.1, 1.1, -0.82]], X: [[-0.52, 0.34, 1.02], [0.52, 0.34, 1.02], [0, 0.4, 0.16]] }[n]) sign.push(box(w, 0.1 + r() * 0.09, 0.2, C.snow, { x: AX + x + dx, y: NY + y + 0.05, z: 40.92, rz: (r() - 0.5) * 0.08 }, SNOW)); }); // snow lies on every bar
 
   // ---------- on the ground: the fence, the gate on its chain, candles and toys in the snow ----------
   const posts = [], nets = [], F = FENCE, h = 2.5;
@@ -167,17 +166,14 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
 
   yield;
   // ---------- put together ----------
-  const veil = { sign: { value: 1 }, hall: { value: 1 }, front: { value: 1 } }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
+  const veil = { hall: { value: 1 }, shape: { value: 1 } }, night = { value: 0 }, letterAt = { value: new THREE.Vector4(AX - 1.2, NY, 41.4, 0) }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
   yield;
-  for (const k in veil) own.push((mats[k] = veiled(new THREE.MeshLambertMaterial(base), veil[k])));
-  const c = new THREE.Color(glow.color), shine = (x, y, z, nx, ny, nz, out, o) => { // the neon paints the roof and the gable under it
-    for (const [lx, k] of [[-5.1, 1], [-1.2, 0.8], [5, 1]]) { const dx = AX + lx - x, dy = NY - y, dz = 41.6 - z, q = dx * dx + dy * dy + dz * dz + 2, d = Math.sqrt(q), v = ((glow.light * k) / q) * Math.max(0, ((nx * dx + ny * dy + nz * dz) / d) * 0.7 + 0.3); out[o] += c.r * v; out[o + 1] += c.g * v; out[o + 2] += c.b * v; }
-  };
-  const lit = (parts, m, g = shine) => { const x = bake(merge(parts.map((p) => (p.index ? p.toNonIndexed() : p))), lights, g); own.push(x); return new THREE.Mesh(x, m); };
-  const group = new THREE.Group(), doors = [-1, 1].map((s) => { const m = lit([leaf(s)], mats.front); m.position.set(AX + s * 1.38, 0.2, FRONT - 0.12); return m; });
-  const neon = { steady: lit(lamp.steady, mats.sign), blink: lit(lamp.blink, mats.sign.clone()) }; neon.blink.material.onBeforeCompile = mats.sign.onBeforeCompile; neon.blink.material.customProgramCacheKey = mats.sign.customProgramCacheKey; own.push(neon.blink.material);
+  for (const k in veil) own.push((mats[k] = veiled(new THREE.MeshLambertMaterial(base), veil[k], { night, letter: letterAt })));
+  const lit = (parts, m) => { const x = bake(merge(parts.map((p) => (p.index ? p.toNonIndexed() : p))), lights); own.push(x); return new THREE.Mesh(x, m); };
+  const group = new THREE.Group(), doors = [-1, 1].map((s) => { const m = lit([leaf(s)], mats.shape); m.position.set(AX + s * 1.38, 0.2, FRONT - 0.12); return m; });
+  const T0 = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }); own.push(T0); const spark = lit(letter('T', -1.2)('white', '#ffffff', 41), T0); spark.visible = false; // the T when it glows
   const parts = {}; yield;
-  for (const [name, list] of Object.entries({ front, hall, sign })) { const flat = list.map((p) => (p.index ? p.toNonIndexed() : p)); yield; const g = merge(flat); yield; own.push(yield* bakeSteps(g, lights, shine)); parts[name] = new THREE.Mesh(g, mats[name]); yield; }
-  group.add(parts.front, parts.hall, parts.sign, ...doors, neon.steady, neon.blink);
-  return { group, veil, parts, doors, neon, posts, nets, flames, lit, lock, bars, F, h, neonAt: [[-5.1, NY], [-1.2, NY], [5, NY]].map(([x, y]) => [AX + x, y, 41.2]) };
+  for (const [name, list] of Object.entries({ front, hall, sign })) { const flat = list.map((p) => (p.index ? p.toNonIndexed() : p)); yield; const g = merge(flat); yield; own.push(yield* bakeSteps(g, lights)); parts[name] = new THREE.Mesh(g, mats[name === 'hall' ? 'hall' : 'shape']); yield; }
+  group.add(parts.front, parts.hall, parts.sign, ...doors, spark);
+  return { group, veil, night, letter: { at: letterAt.value, mesh: spark }, parts, doors, posts, nets, flames, lit, lock, bars, F, h };
 }
