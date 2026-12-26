@@ -73,8 +73,11 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
   const now = apply(source, at, all.changes), mod = await import('data:text/javascript,' + encodeURIComponent(now));
   if (all.errors.length || own.some((id) => said(id.startsWith('radio.') ? mod.PL : mod.PL.scenes, id) !== mark(id)) || JSON.stringify(mod.PL.tasks) !== JSON.stringify(PL.tasks)) bad.push('changed texts do not arrive ' + all.errors[0]);
   // each mistake: refused, in the right line
-  const n = lines.findIndex((l) => l.endsWith('[office_boss.bars]')), broken = { 'bez znacznika': (l) => l.replace(/ \[.*/, ''), 'zły znacznik': (l) => l.replace('bars', 'barz'), 'przerwany znacznik': (l) => l.slice(0, -1), pusta: (l) => l.replace(/: .* \[/, ': ['), 'za długa': (l) => l.replace(': ', ': ' + 'bardzo '.repeat(20)), klamra: (l) => l.replace(': ', ': {pietro '), imię: (l) => l.replace(': ', ': {pitro} '), 'dwa razy': (l) => l + '\n' + l, 'dwie linie': (l) => l.replace('Bo ja', '\nBo ja'), nawias: (l) => l.replace(': ', ': <b> '), 'bez myślnika': (l) => l.slice(2) };
-  for (const [k, f] of Object.entries(broken)) { const r = read(lines.map((l, i) => (i === n ? f(l) : l)).join('\n'), at), m = +r.errors[0]?.match(/^Linia (\d+):/)?.[1]; if (![n + 1, n + 2].includes(m) || (m === n + 2 && k !== 'dwa razy')) bad.push(`${k}: ${r.errors[0]}`); }
+  const n = lines.findIndex((l) => l.endsWith('[office_boss.bars]')), broken = { 'bez znacznika': (l) => l.replace(/ \[.*/, ''), 'zły znacznik': (l) => l.replace('bars', 'barz'), 'przerwany znacznik': (l) => l.slice(0, -1), pusta: (l) => l.replace(/: .* \[/, ': ['), 'za długa': (l) => l.replace(': ', ': ' + 'bardzo '.repeat(20)), klamra: (l) => l.replace(': ', ': {pietro '), imię: (l) => l.replace(': ', ': {pitro} '), 'dwa razy': (l) => l + '\n' + l, 'dwie linie': (l) => l.replace(/: (\S+) /, ': $1\n'), osoba: (l) => l.replace('SZEF', 'EWA'), kolejność: (l, i) => lines[i + 1] + '\n' + l, dopisek: (l) => l + '\nEWA: Nowa kwestia.', nawias: (l) => l.replace(': ', ': <b> '), 'bez myślnika': (l) => l.slice(2) };
+  for (const [k, f] of Object.entries(broken)) { const r = read(lines.map((l, i) => (i === n ? f(l, i) : l)).join('\n'), at), m = +r.errors[0]?.match(/^Linia (\d+):/)?.[1]; if (![n + 1, n + 2].includes(m) || (m === n + 2 && !['dwa razy', 'kolejność', 'dopisek'].includes(k))) bad.push(`${k}: ${r.errors[0]}`); }
+  if (!read(text.replace('\n- SZEF:', '\n- \uFFFDSZEF:'), at).errors[0]?.includes('UTF-8')) bad.push('a file in another encoding goes in');
+  if (read(lines.map((l) => l.replace(/^(\s*)- /, '$1–\u00a0')).join('\n'), at).errors.length) bad.push('the dashes of Word are refused');
+  { const id = own.find((x) => kinds[x] === 'hand'), r = read(lines.map((l) => (l.endsWith(`[${id}]`) ? l.replace(': ', ': {pietro} ') : l)).join('\n'), at); if (!r.errors[0]?.includes('w klamrach')) bad.push('a name on a button'); }
   if (!read(lines.filter((l, i) => i !== n).join('\n'), at).errors[0]?.includes('[office_boss.bars]')) bad.push('a missing line goes unnoticed');
   for (const id of own) if (at[id].text.length > LIMIT[kinds[id]]) bad.push(`${id} is longer than allowed`);
   console.log(`${bad.length ? 'FAIL' : 'ok  '} dialogues: DIALOGI.md is the game, out and in changes nothing, ${Object.keys(broken).length + 1} kinds of mistakes are refused (${own.length} texts)${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
@@ -652,22 +655,18 @@ suite('computer', async () => {
 
 // ---------- v0.12: the street and the fence ----------
 // what has to be said, word for word (docs/ulica/ULICA-I-PLOT.md ch. 5 and 6), for each of the four crews with other answers, ways in and speeds
-const SAY = {
-  snow: { q: 'Ale najebało tego śniegu.', tomek: 'Mam go już w butach.', ewa: 'Dzisiaj nawet pługi mają wolne.', zbyszek: 'To jest śnieg? W siedemdziesiątym dziewiątym był śnieg.' },
-  light: { q: 'Ma ktoś ogień? Moja zdechła.', a: ['Ratujesz życie.', 'Taa. Cały pokój ci się dymi.'] },
-  boss: { q: 'Szef pewnie już w domu. Pod kocem.', magda: 'On nawet nie wie, jaki dziś dzień.', zbyszek: 'Mój szósty szef. Każdy siedzi pod kocem.' },
-  self: { ewa: 'Mały został u sąsiadki. W ostatniej chwili się zlitowała.', tomek: 'Chcę zdążyć zadzwonić do szpitala.', magda: 'Rok temu o tej porze… Nieważne. Zimno.' }, forced: 'Skoro już muszę tu być.',
-  corner: { q: 'Kto stawia hotel na takim zadupiu?', zbyszek: 'Ktoś, kto dostał ziemię za grosze.', tomek: 'Ktoś, kto chciał przyoszczędzić.' },
-  hotel: ['To chyba tu.', '…Nie. To na pewno tu.'],
-  back: { q: 'Wracamy. Powiemy, że było zamknięte.', a: ['Nas też. Dobra, chodź.', 'Trzymam cię za słowo.', 'No to chodź, zanim zamarzniemy.'] },
+const S = PL.scenes, SAY = {
+  snow: { q: S.street_snow.q, ...S.street_snow.a }, light: { q: S.street_lighter.q, a: [S.street_lighter.thanks, S.street_lighter.smell] }, boss: { q: S.street_boss.q, ...S.street_boss.a },
+  self: S.street_self.q, forced: S.street_self.forced.tomek, corner: { q: S.street_corner.q, ...S.street_corner.a }, hotel: [S.street_hotel.here, S.street_hotel.sure],
+  back: { q: S.street_back.q, a: [S.street_back.fired_a, S.street_back.hour_a, S.street_back.home_a] },
 };
 const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [[snow[0], SAY.snow.q], [snow[1], SAY.snow[snow[1]]], [light, SAY.light.q], [light, SAY.light.a[li]], [boss[0], SAY.boss.q], [boss[1], SAY.boss[boss[1]]], [self, SAY.self[self]], ...(forced ? [[self, SAY.forced]] : []), [corner[0], SAY.corner.q], [corner[1], SAY.corner[corner[1]]], ['nowak', SAY.hotel[0]], [sure, SAY.hotel[1]], [back, SAY.back.q], [back, SAY.back.a[ba]]].map(([w, t]) => `${w}: ${t}`);
 const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); // these may be dropped by somebody who runs
 [
-  { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: ['magda: Kurwa… Nic mi nie jest.'], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
+  { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: [`magda: ${S.fence_a.cut}`], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
   { team: CREWS[1], run: false, li: 1, ba: 1, way: 1, want: talks(['magda', 'ewa'], 'zbyszek', 1, ['ewa', 'magda'], 'ewa', ['magda', 'zbyszek'], 'zbyszek', 'magda', 1), fence: [], flags: { lighter: 'lied', turn_back: 'promise', entry: 'B' } },
-  { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: ['ewa: Kurwa… Nic mi nie jest.', 'zbyszek: Podsadźcie dziadka.'], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
-  { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: ['magda: Nie pytaj, skąd umiem.', 'zbyszek: Ona w ogóle była zamknięta?'], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
+  { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: [`ewa: ${S.fence_a.cut}`, `zbyszek: ${S.fence_a.lift}`], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
+  { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: [`magda: ${S.fence_c.ask}`, `zbyszek: ${S.fence_c.locked}`], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
 ].forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
   const p = await open('phone-street-' + team.join('-'), 844, 390, true);
   await startGame(p, true, false, true);
@@ -2281,7 +2280,7 @@ suite('cellar moments', async () => {
     const cut = (x, z, f = 1, wait = 0) => { at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(x, z, 0, 0, f); return until(() => G.sceneFlags.song_cut, 90); };
     out.song = { near: cut(31.5, 21.9), edge: cut(31.5, 25.5), gone: cut(45, 37), still: cut(31.5, 30.5) };
     at('song', 23.5, 32.5, -1.4, 1); until(() => G.cellar.song, 10); G.tick(5); G.teleport(31.5, 22, 0, 0, 1); until(() => G.sceneFlags.song_cut); out.hall = [G.lulled]; for (let i = 0; i < 900 && !G.sceneFlags.heard; i++) { G.tick(0.1); talk(); } out.hall.push(G.lulled); G.tick(1); G.teleport(37.3, 35.7, -1.75, -0.4, 1); G.tick(0.3);
-    out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.subtitle.includes('Szpulki'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
+    out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.radio.current?.id.startsWith('tape_look_off'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
     return out;
   });
   ok(r.calm[0] >= 30 && r.calm[0] <= 40 && !r.calm[1], `cellar: ${r.calm[0]} s of calm before K4 snows, nobody says a word (${r.calm[1]})`);
@@ -2538,7 +2537,7 @@ suite('dialogues', async () => {
   for (const place of ['hotel', 'monitor']) {
     const r = await p.evaluate(([place, line, option]) => {
       const G = window.__game, box = (el) => { const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-      G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '21px'); document.body.classList.toggle('sitting', place === 'monitor');
+      document.getElementById('menu').hidden = true; G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '21px'); document.body.classList.toggle('sitting', place === 'monitor');
       G.showChoices([option, option, option]); G.showSubtitle(`Zbyszek: ${line}`, 60);
       const s = box(document.getElementById('subs')), c = [...document.querySelectorAll('#choices button')].map((b) => { const q = b.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, cut: b.scrollWidth > b.clientWidth + 1 }; });
       const inside = (q) => q.l >= 0 && q.t >= 0 && q.r <= innerWidth && q.b <= innerHeight;
@@ -2814,7 +2813,7 @@ suite('phone', async () => {
     });
     await frames(phone);
     await phone.screenshot({ path: 'screenshots/phone-31-hand.png', animations: 'disabled' });
-    ok(!h.far && !h.away && h.near && /Księga gości/.test(h.label), `✋ shows only close to the reception desk and facing it (far ${h.far}, back turned ${h.away}, near ${h.near})`);
+    ok(!h.far && !h.away && h.near && h.label.includes(S.guestbook.hand), `✋ shows only close to the reception desk and facing it (far ${h.far}, back turned ${h.away}, near ${h.near})`);
     await phone.tap('#choices [data-hand]');
     const lk = await phone.evaluate(() => {
       const G = window.__game, b = { x: 38.5, z: 35.5 }, scene = G.scene;

@@ -1,6 +1,6 @@
 // npm run dialogi          writes docs/DIALOGI.md: everything that is said in the game, in the order of the game, for somebody who does not touch code
 // npm run dialogi:wczytaj  brings the changed texts back into src/content/pl.js: all of them, or (one mistake is enough) none
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseAst } from 'vite';
 import { SCENES, RADIO } from '../src/content/scenes.js';
@@ -8,7 +8,7 @@ import { OPISY, RADIA } from './dialogi-opisy.js';
 
 const HERE = new URL('..', import.meta.url), TEXTS = new URL('src/content/pl.js', HERE), FILE = new URL('docs/DIALOGI.md', HERE);
 // How long a text may be, so that it fits on a phone with the largest subtitles (checked in scripts/check.js: suite "dialogues")
-export const LIMIT = { say: 120, choice: 48, hand: 24 };
+export const LIMIT = { say: 120, choice: 40, hand: 24 };
 
 // ---------- where every text is in pl.js: { path: { text, start, end } }; a text that is used in two places is one text (alias) ----------
 export function locate(source) {
@@ -34,7 +34,7 @@ const WHEN = {
   'tomek=forced': 'gdy Tomek usłyszał o etatach', 'fake_signs=true': 'gdy ekipa namalowała znak', 'fake_signs=false': 'gdy ekipa nie malowała', 'heard=insist': 'gdy gracz upierał się przy melodii', 'heard=doubt': 'gdy gracz przyznał rację rurom',
   'entry=A': 'gdy weszli przez bramę', 'entry=B': 'gdy weszli przez siatkę', 'entry=C': 'gdy weszli od dostaw', 'told_prints=false': 'gdy gracz nie powiedział o śladach', 'mate_in=true': 'gdy ktoś jest obok', 'mate_in=undefined': 'gdy gracz jest sam',
   'paper=boss': 'gdy gracz obwinił szefa o gazetę', 'paper=nobody': 'gdy gracz powiedział, że to nikt z nich', 'turn_back=promise': 'gdy obiecał „godzina i nas nie ma”', 'turn_back=honest': 'gdy przyznał, że boi się o pracę', 'turn_back=human': 'gdy powiedział, że też wolałby do domu',
-  'ewa_child=your_idea': 'gdy gracz kazał jej wziąć synka ze sobą', 'cry_passed=undefined': null, 'room_dolls=undefined': null, 'asked_zbyszek=false': 'gdy gracz go o to nie zapytał', 'asked_zbyszek=true': 'gdy gracz go o to zapytał', 'blame=lost': 'gdy gracz nie uwierzył tej osobie w dziecko na korytarzu', 'blame=mate': 'gdy gracz nie uwierzył mówiącemu w dziecko na korytarzu',
+  'ewa_child=your_idea': 'gdy gracz kazał jej wziąć synka ze sobą', 'cry_passed=undefined': null, 'room_dolls=undefined': null, 'asked_zbyszek=false': 'gdy gracz spytał przez telefon „Jesteś trzeźwy?”', 'asked_zbyszek=true': 'gdy gracz spytał przez telefon „I jak było?”', 'blame=lost': 'gdy gracz nie uwierzył tej osobie w dziecko na korytarzu', 'blame=mate': 'gdy gracz nie uwierzył mówiącemu w dziecko na korytarzu',
   'fell=undefined': null, 'trust_magda=doubt': 'gdy gracz spytał przez telefon „Dasz radę?”', 'wife_call=ignored': 'gdy gracz nie odebrał telefonu żony', 'answered=undefined': null,
 };
 const when = (flags) => Object.entries(flags || {}).map(([k, v]) => {
@@ -47,7 +47,15 @@ const when = (flags) => Object.entries(flags || {}).map(([k, v]) => {
 
 const HEAD = `# Dialogi gry
 
-Tu są wszystkie kwestie, wybory i napisy przy ✋, scena po scenie, w kolejności z gry. Zmieniaj tylko słowa między dwukropkiem a nawiasem kwadratowym na końcu linii. Nawiasu kwadratowego, na przykład \`[office_boss.bars]\`, nie ruszaj i nie usuwaj całych linii, bo po nim gra poznaje, gdzie wstawić tekst. Słowa w klamrach, na przykład \`{pietro kogo}\`, gra zamienia na imię (kto? \`{pietro}\`, kogo? \`{pietro kogo}\`, z kim? \`{pietro kim}\`, zawołanie \`{pietro o}\`, a \`{pietro go|ją}\` wybiera słowo dla mężczyzny albo kobiety). Gdy skończysz, zapisz plik i uruchom \`npm run dialogi:wczytaj\`: jeśli coś jest nie tak, dostaniesz numer linii i nic się nie zmieni, a kwestia może mieć najwyżej ${LIMIT.say} znaków, wybór ${LIMIT.choice}, a napis przy ✋ ${LIMIT.hand}.
+1. To są wszystkie kwestie, wybory gracza i napisy na przycisku ✋, scena po scenie, w kolejności z gry.
+2. Zmieniaj tylko słowa między dwukropkiem a nawiasem kwadratowym na końcu linii.
+3. Nawiasów kwadratowych, na przykład \`[office_boss.bars]\`, nie zmieniaj i nie usuwaj żadnej linii: po nich gra poznaje, gdzie wstawić tekst.
+4. Kwestia musi zostać w jednej linii i mieć najwyżej ${LIMIT.say} znaków (wybór gracza ${LIMIT.choice}, napis na przycisku ✋ ${LIMIT.hand}).
+5. Na koniec zapisz plik i wpisz w terminalu \`npm run dialogi:wczytaj\`: jeśli coś jest nie tak, zobaczysz numer linii, a gra zostanie bez zmian.
+
+**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: \`{pietro}\` = Tomek, \`{pietro kogo}\` = Tomka, \`{pietro kim}\` = z Tomkiem, \`{pietro o}\` = wołanie „Tomek!”, \`{pietro go|ją}\` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo \`{baza}\` i \`{piwnica}\`.
+
+**Kto mówi:** „OSOBA W BAZIE”, „OSOBA OD PIWNICY” i „OSOBA OD PIĘTRA” to ta osoba z ekipy, która dostała to zadanie. „MAGDA albo TOMEK” znaczy: mówi pierwsza z nich, która jest w ekipie i nie odezwała się przed chwilą. Taką kwestię może więc powiedzieć i kobieta, i mężczyzna: unikaj w niej słów typu „byłam” i „widziałem”.
 `;
 export function render(at) {
   const out = [HEAD], done = new Set(), kinds = {};
@@ -70,12 +78,12 @@ export function render(at) {
   const steps = (id, list, depth) => {
     for (const s of list || []) {
       const c = s.say || s.hand || s.choose ? when(s.if) : '';
-      if (s.say) said(depth, s.say, [c, s.radio ? 'z bliska albo przez radio' : s.voice === 'phone' ? 'w słuchawce' : s.voice === 'wall' ? 'zza ściany' : ''].filter(Boolean).join(', '), `${id}.${s.line}`);
+      if (s.say) said(depth, s.say, [c, s.radio ? 'z bliska albo przez radio' : s.line === 'hangs' ? 'tylko napis' : s.voice === 'phone' ? 'w słuchawce' : s.voice === 'hall' ? 'z dołu, z daleka' : s.voice === 'wall' ? 'zza ściany' : ''].filter(Boolean).join(', '), `${id}.${s.line}`);
       if (s.hand && at[`${id}.${s.label}`]) line(depth, 'PRZYCISK ✋' + (c ? ` (${c})` : ''), `${id}.${s.label}`, 'hand');
       if (s.choose) {
         const mine = s.choose.filter((o) => o.text); if (!mine.length) { out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA OSOBĘ, a ona odpowiada:`); for (const o of s.choose) steps(id, o.then, depth + 1); continue; }
         out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA:`);
-        s.choose.forEach((o, i) => { line(depth + 1, `wybór ${i + 1}`, `${id}.${o.text}`, 'choice'); steps(id, o.then, depth + 2); if (o.next) out.push(`${'  '.repeat(depth + 2)}- (dalej: scena \`${o.next}\`)`); });
+        s.choose.forEach((o, i) => { line(depth + 1, `wybór ${i + 1}`, `${id}.${o.text}`, 'choice'); steps(id, o.then, depth + 2); if (o.next) out.push(`${'  '.repeat(depth + 2)}- (dalej: ${Object.keys(at).some((k) => k.startsWith(o.next + '.')) ? `scena \`${o.next}\`` : `${OPISY[o.next]?.[1] ?? o.next} Bez słów.`})`); });
       }
     }
   };
@@ -103,26 +111,34 @@ export function render(at) {
 const ROLES = ['baza', 'piwnica', 'pietro'], FORMS = ['kto', 'kogo', 'kim', 'o'];
 export function read(text, at) {
   const errors = [], notes = [], changes = {}, where = {}, { kinds } = render(at), wrong = (n, m) => errors.push(`Linia ${n}: ${m}`);
+  // everything but the texts has to be as it was written here: a changed speaker, condition or order would be lost without a word
+  const flat = (l) => l.trim().replace(/^[-*–—•]\s+/, '- ').replace(/\s+/g, ' '), split = (l) => l.match(/^(.*?):(.*)\[([\w.]+)\]$/), names = {}, order = [], plain = new Set();
+  render(at).text.split('\n').forEach((l) => { const m = flat(l).match(/^- /) && split(flat(l)); if (m) { names[m[3]] = m[1]; order.push(m[3]); } else if (l.trim()) plain.add(flat(l)); });
+  if (text.includes('\uFFFD')) return { changes, notes, errors: ['Plik jest zapisany w złym kodowaniu i polskie litery się zepsuły. Zapisz go jeszcze raz, wybierając kodowanie UTF-8.'] };
+  let step = 0;
   text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((raw, i) => {
-    const n = i + 1, l = raw.trimEnd(), item = /^\s*[-*] /.test(l), tag = l.match(/\[([\w.]+)\]$/);
+    const n = i + 1, l = flat(raw), item = l.startsWith('- '), tag = l.match(/\[([\w.]+)\]$/);
     if (!tag) {
-      if (item && !/:$/.test(l) && !/^\s*[-*] \(dalej: /.test(l) && !/: \((ta sama kwestia|te same kwestie) co wyżej/.test(l)) wrong(n, `na końcu brakuje znacznika w nawiasie kwadratowym (albo coś stoi za nim, albo kwestia ma dwie linie): „${l.trim().slice(0, 60)}”`);
-      else if (!item && l && /\[[\w.]*$|^[\w.]+\]$/.test(l)) wrong(n, 'znacznik w nawiasie kwadratowym jest przerwany');
-      else if (!item && l && where.last && where.last === n - 1) wrong(n, `ta linia nie należy do żadnej kwestii (kwestia musi być w jednej linii): „${l.trim().slice(0, 60)}”`);
-      return;
+      if (!l || plain.has(l)) return;
+      if (/\(ta sama kwestia co wyżej|\(te same kwestie co wyżej/.test(l)) return wrong(n, 'ta kwestia jest już wyżej i tam ją zmień. Tę linię przywróć, jak była');
+      return wrong(n, `${/\[[\w.]*$|^[\w.]+\]$/.test(l) ? 'znacznik w nawiasie kwadratowym jest przerwany' : item ? 'na końcu brakuje znacznika w nawiasie kwadratowym (coś stoi za nim, kwestia ma dwie linie albo to nowa linia)' : 'tej linii gra nie zna (kwestia musi być w jednej linii)'}: „${l.slice(0, 60)}”. W tym pliku można zmieniać tylko słowa kwestii; nową kwestię albo scenę opisz Claude'owi`);
     }
     const id = tag[1], old = at[id];
     if (!item) return wrong(n, 'linia z kwestią musi się zaczynać od myślnika i spacji');
     if (!old || old.alias) return wrong(n, `nie ma takiego znacznika w grze: [${id}]`);
     if (where[id]) return wrong(n, `znacznik [${id}] jest drugi raz (pierwszy raz w linii ${where[id]})`);
-    where[id] = n; where.last = n;
+    where[id] = n;
     const body = l.slice(0, tag.index), cut = body.indexOf(':');
     if (cut < 0) return wrong(n, 'brakuje dwukropka po tym, kto mówi');
+    if (body.slice(0, cut) !== names[id]) return wrong(n, `przed dwukropkiem powinno być „${names[id].slice(2)}”. Kto i kiedy mówi, tu się nie zmieni; opisz to Claude'owi`);
+    if (order.indexOf(id) < step) return wrong(n, `ta linia stoi nie na swoim miejscu [${id}]. Kolejności tu się nie zmieni; opisz ją Claude'owi`);
+    step = order.indexOf(id);
     const t = body.slice(cut + 1).trim(), kind = kinds[id], max = LIMIT[kind];
     if (!t) return wrong(n, `kwestia jest pusta [${id}]`);
     if (t === old.text) return;
     if (/[<>\\`]/.test(t)) return wrong(n, 'znaków < > \\ ` nie można używać');
     if (t.replace(/\{[^{}]*\}/g, '').match(/[{}]/)) return wrong(n, 'klamra { } nie jest zamknięta albo otwarta');
+    if (/\{/.test(t) && (kind === 'hand' || id.startsWith('radio.'))) return wrong(n, 'tutaj nie można użyć imienia w klamrach');
     for (const m of t.match(/\{[^{}]*\}/g) || []) {
       const [, role, form] = m.match(/^\{(\S+)(?: (.+))?\}$/) || [];
       if (!ROLES.includes(role) || (form && !FORMS.includes(form) && !/^[^|]+\|[^|]+$/.test(form))) return wrong(n, `nie znam ${m}. Dobre są na przykład {pietro}, {pietro kogo}, {baza kim}, {piwnica o}, {pietro go|ją}`);
@@ -132,7 +148,8 @@ export function read(text, at) {
     if ((old.text.match(/\{/g) || []).length > (t.match(/\{/g) || []).length) notes.push(`Linia ${n}: w tej kwestii było imię w klamrach (${old.text.match(/\{[^}]*\}/)[0]}), a teraz go nie ma. Może tak być, ale sprawdź.`);
     changes[id] = t;
   });
-  for (const id in at) if (!at[id].alias && !where[id]) errors.push(`Brakuje kwestii [${id}]: „${at[id].text.slice(0, 60)}”. Dopisz ją z powrotem albo zrób plik od nowa.`);
+  const prev = (id) => { const p = order.slice(0, order.indexOf(id)).reverse().find((q) => where[q]); return p ? ` (powinna być za linią ${where[p]})` : ''; };
+  for (const id of order) if (!where[id]) errors.push(`Brakuje linii${prev(id)}. Wklej ją z powrotem:\n    ${names[id]}: ${at[id].text} [${id}]`);
   return { changes, errors, notes };
 }
 export function apply(source, at, changes) {
@@ -143,16 +160,15 @@ export function apply(source, at, changes) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const source = readFileSync(TEXTS, 'utf8'), at = locate(source);
+  const source = readFileSync(TEXTS, 'utf8'), at = locate(source), opened = () => new TextDecoder().decode(readFileSync(FILE)); // letters that are not UTF-8 become \uFFFD
   if (process.argv[2] !== 'wczytaj') {
-    let old = null; try { old = readFileSync(FILE, 'utf8'); } catch {}
-    const mine = old && read(old, at);
+    const mine = existsSync(FILE) && read(opened(), at);
     if (mine && !process.argv.includes('--od-nowa') && (mine.errors.length || Object.keys(mine.changes).length)) { console.log('W docs/DIALOGI.md są zmiany, których gra jeszcze nie ma. Nic nie nadpisuję.\nNajpierw: npm run dialogi:wczytaj\nAlbo, żeby je porzucić: npm run dialogi -- --od-nowa'); process.exit(1); }
     writeFileSync(FILE, render(at).text); console.log(`Gotowe: docs/DIALOGI.md (${Object.values(at).filter((t) => !t.alias).length} kwestii)`);
   } else {
-    let text; try { text = readFileSync(FILE, 'utf8'); } catch { console.log('Nie ma pliku docs/DIALOGI.md. Zrób go: npm run dialogi'); process.exit(1); }
-    const { changes, errors, notes } = read(text, at), n = Object.keys(changes).length;
-    if (errors.length) { console.log(`Nic nie zmieniłem w grze. Do poprawienia (${errors.length}):\n\n${errors.slice(0, 40).join('\n')}${errors.length > 40 ? '\n…' : ''}`); process.exit(1); }
+    if (!existsSync(FILE)) { console.log('Nie ma pliku docs/DIALOGI.md. Zrób go: npm run dialogi'); process.exit(1); }
+    const { changes, errors, notes } = read(opened(), at), n = Object.keys(changes).length;
+    if (errors.length) { console.log(`Nic nie zmieniłem w grze. Do poprawienia (${errors.length}; jeśli wolisz porzucić swoje zmiany i dostać świeży plik: npm run dialogi -- --od-nowa):\n\n${errors.slice(0, 40).join('\n')}${errors.length > 40 ? '\n…' : ''}`); process.exit(1); }
     if (n) { const now = apply(source, at, changes); writeFileSync(TEXTS, now); writeFileSync(FILE, render(locate(now)).text); }
     console.log([...notes, n ? `Gotowe. Zmienione kwestie: ${n}` : 'Żadna kwestia się nie zmieniła.', ...Object.entries(changes).map(([id, t]) => `  [${id}] ${t}`)].join('\n'));
   }

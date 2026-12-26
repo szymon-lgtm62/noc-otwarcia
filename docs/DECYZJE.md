@@ -2,6 +2,15 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.18.1: dialogi w jednym pliku)
+- **Źródłem tekstów zostaje `src/content/pl.js`**, a `docs/DIALOGI.md` to jego czytelna kopia. Każda linia kończy się znacznikiem, na przykład `[office_boss.bars]`. *Dlaczego:* po znaczniku komputer bez zgadywania wie, gdzie wstawić tekst.
+- **Wczytanie jest „wszystko albo nic”**: jeden błąd w pliku i gra zostaje bez zmian. Po udanym wczytaniu plik sam się odświeża.
+- **`npm run dialogi` nie nadpisze Twoich zmian**, których gra jeszcze nie ma. Żeby je porzucić: `npm run dialogi -- --od-nowa`.
+- **Granice długości:** kwestia 120 znaków, wybór 40, napis przy ✋ 24. Sprawdzone na telefonie 844×390 z największymi napisami. Najdłuższa dzisiejsza kwestia ma 113 znaków.
+- **Poza plikiem są** zadania i podpowiedzi, teczki pracowników, gazeta i menu: to nie dialogi. Dalej są w `src/content/pl.js`.
+- **Opisy scen** („Co się dzieje”) są w `scripts/dialogi-opisy.js`. Nowa scena bez opisu zatrzyma `npm run dialogi`.
+- *Cofnięcie:* usunąć `scripts/dialogi*.js` i dwie linie w `package.json`; gra z nich nie korzysta.
+
 ## 26.12.2026 (v0.18: szybki start)
 Laptop na zasilaczu, emulacja telefonu 844×390, mediana z kilku uruchomień. „×4” = procesor sztucznie zwolniony cztery razy (mniej więcej słabszy telefon). Pomiar: `node scripts/start-time.js 1 4`.
 
