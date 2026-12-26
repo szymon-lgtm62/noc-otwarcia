@@ -2,6 +2,18 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.20.2: Biuro nocą)
+- **Noc od pierwszej sekundy, bez zmierzchu** (uwaga Szymona, zmienia wcześniejsze ustalenie). Godziny w biurze 18:10–18:50, ulica dalej o 20:45. *Dlaczego:* biuro i ulica mają być jednym miastem jednego wieczoru. *Cofnięcie:* `T.office.clock`; widok z okna rysuje `outside()` w `officemaker.js`.
+- **Dłonie to teraz dwie siatki z kośćmi w palcach**, a nie jedna sztywna bryła. *Dlaczego:* tylko tak ta sama dłoń może trzymać papierosa, zapalniczkę, słuchawkę i kręcić tarczą bez podmiany na oczach.
+- **Papieros przy zapalaniu jest w ustach.** Prawa dłoń go tam wkłada i odchodzi, lewa podaje ogień. *Dlaczego:* dwie dłonie naraz przed oczami zasłaniały i ogień, i siebie.
+- **Słuchawkę trzyma lewa dłoń, tarczą kręci prawa.** Papieros leży wtedy na brzegu popielniczki. Po wybraniu numeru prawa dłoń bierze go z powrotem.
+- **Płomień i odbicie światła na dłoni przy uchu pożyczają lampę z korytarza**, która świeci tylko przy otwartych drzwiach. *Dlaczego:* każde dodatkowe światło spowalnia telefon.
+- **Monitor z bliska to prawdziwy monitor z biurka** plus ostra strona położona dokładnie na jego szybie. *Dlaczego:* sam obraz 3D z niskiej rozdzielczości byłby nieczytelny. Kineskop z kamer (v0.20) to efekt na obrazie wideo i na tekst się nie nadawał; przejęty jest jego wygląd: linie, pas, wypukłe rogi.
+- **Pola do stukania mają co najmniej 44 px** (było 48). *Dlaczego:* tak chciał Szymon, a dzięki temu widać obudowę także na małym telefonie.
+- **Paweł dostał własną twarz na zdjęciu.** Reszta zdjęć powstaje z tych samych twarzy, które chodzą po ulicy, a on w grze nie występuje.
+- **Nowe napisy:** tylko „KADRY” na stemplu. Treść teczek bez zmian.
+- **Czego nie ma:** wyłącznika efektów monitora. Migotanie i pas gasną same, gdy telefon ma włączone „ogranicz ruch”.
+
 ## 26.12.2026 (v0.20.1: Nowak mówi)
 - **Wybrana odpowiedź jest mówiona na głos** (uwaga Szymona, `PLAYTEST.md`): 0,3 s po stuknięciu Nowak mówi zdanie, potem 0,5 s ciszy, dopiero wtedy ktoś reaguje. Zrobione raz, w silniku scen, więc każda nowa scena ma to od razu. Czynności mają w danych `silent: true`.
 - **Odpowiedź trwa krócej niż inne kwestie** (najkrócej ok. 1 s, zwykłe kwestie co najmniej 2,5 s). *Dlaczego:* gracz przed chwilą przeczytał ją na przycisku, a dłuższa psułaby tempo.

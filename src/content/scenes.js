@@ -310,7 +310,7 @@ export const SCENES = [
       { act: 'stub', wait: 2.4 },
       { look: 'ash', seconds: 1.5, wait: 1.3 }, // the note is then left of the answers
       { choose: [
-        { text: 'take', silent: true, set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.2 }] },
+        { text: 'take', silent: true, set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.7 }] },
         { text: 'leave', silent: true, set: { note: 'left' }, then: [{ wait: 0.6 }] },
       ] },
     ],

@@ -119,6 +119,12 @@ Trzy nazwiska na ekranie. Dłoń gasi papierosa. Na podłodze leży kartka „Ta
 
 ---
 
+**Ręce i monitor w grze (v0.20.2) [ustalone]:**
+- **Zapalanie:** papieros w ustach, lewa dłoń podnosi starą zapalniczkę, dwie iskry, płomień z jej końcówki, zaciągnięcie. Prawa dłoń zabiera papierosa. Żaden przycisk nie pojawia się w trakcie ani przez chwilę po.
+- **Gaszenie:** trzy dociśnięcia, iskra, palce się prostują i cofają. Zgięty pet zostaje w popielniczce i kilka sekund dymi.
+- **Telefon (każda rozmowa):** papieros na brzeg popielniczki, lewa dłoń trzyma słuchawkę przy uchu, palec prawej kręci tarczą, prawa bierze papierosa z powrotem, słuchawka wraca na widełki. Gdy żona się rozłącza, Nowak chwilę patrzy na słuchawkę.
+- **Monitor:** głowa pochyla się do tego samego monitora. Program kadr: ramki, zegar, pasek klawiszy, teczka linia po linii. Zielony wiersz „√ JEDZIE”, wyszarzony i przekreślony, kto nie jedzie.
+
 **W grze (v0.11 cz. 2):** kartka leży na klawiaturze, bo tam spada w P1; podniesienie albo zostawienie to wybór z dwóch odpowiedzi [propozycja]. Daty i drobne wpisy w teczkach (np. „14.09 dziecko”) są [robocze], w `pl.js`.
 
 ## Role w hotelu [propozycja], w grze od v0.11 cz. 2

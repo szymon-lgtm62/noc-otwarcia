@@ -117,7 +117,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
       stick.position.y = -0.005; stick.add(paper, ash, ember, halo); g.add(stick, filter); paper.castShadow = true; scene.add(g);
       return { g, stick, paper, ash, ember, halo };
     });
-    const hands = [1, -1].map((side) => { const arm = makeArm(side > 0 ? S.right : S.left, M.flesh, side), sleeve = mesh(S.sleeve, M.flesh); sleeve.castShadow = sleeve.receiveShadow = true; extra.push(arm.mesh.skeleton); scene.add(arm.mesh, sleeve); return { side, arm, sleeve, now: { at: V(), q: new THREE.Quaternion(), g: [] } }; });
+    const cloth = own(M.flesh.clone()), hands = [1, -1].map((side) => { const arm = makeArm(side > 0 ? S.right : S.left, M.flesh, side), sleeve = mesh(S.sleeve, cloth); sleeve.castShadow = sleeve.receiveShadow = true; extra.push(arm.mesh.skeleton); scene.add(arm.mesh, sleeve); return { side, arm, sleeve, now: { at: V(), q: new THREE.Quaternion(), g: [] } }; });
     const lighter = mesh(S.lighter, M.desk), spark = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: k.tex.glow, color: 0xffb060, depthTest: false, ...add }))); lighter.castShadow = true; lighter.visible = spark.visible = false; spark.renderOrder = 22; scene.add(lighter, spark);
     const SEG = 26, ribbons = [0, 1].map(() => { const g = own(new THREE.BufferGeometry()), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 9), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(SEG * 9), 3)); for (let i = 0; i < SEG - 1; i++) for (const s of [0, 1]) { const a = i * 3 + s; idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } g.setIndex(idx); const m = mesh(g, basic({ vertexColors: true, side: THREE.DoubleSide, ...add })); m.frustumCulled = false; return m; });
     const crumb = mesh(own(new THREE.SphereGeometry(0.0045, 5, 4)), grey); crumb.visible = false;
@@ -217,7 +217,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     exhale() { audio.office.exhale(); breathe(); },
     drag() { const c = lit(); if (!c) return; quiet(2.2); go(o.R, POSES.mouth, 0.6, 0.02); later(0.6, () => { if (!o) return; audio.office.inhale(); tween(0.8, (k) => { c.heat = 1 + Math.sin(k * Math.PI) * 0.8; }); }); later(1.5, () => { if (!o) return; go(o.R, POSES.rest, 0.75, 0.02); audio.office.exhale(); breathe(); }); }, // the third answer: say nothing, smoke
     // ash into the ashtray
-    flick() { const c = lit(); if (!c) return; quiet(0); go(o.R, POSES.tray, 0.5, 0.015); later(0.55, () => { if (!o) return; audio.office.tap(); const m = o.crumb, from = c.ash.getWorldPosition(V()); c.ashLen = 0.003; tween(0.3, (k) => { m.visible = k < 1; m.position.set(mix(from.x, AT.tray.x, k), mix(from.y, DESK + 0.025, k * k), mix(from.z, AT.tray.z, k)); }); }); later(1.15, () => o && go(o.R, POSES.rest, 0.55, 0.01)); },
+    flick() { const c = lit(); if (!c) return; quiet(0); go(o.R, POSES.tray, 0.5, 0.015); later(0.55, () => { if (!o) return; audio.office.tap(); const m = o.crumb, from = c.ash.getWorldPosition(V()); c.ashLen = 0.003; tween(0.3, (k) => { m.visible = k < 1; m.position.set(mix(from.x, AT.tray.x, k), mix(from.y, DESK + 0.025, k * k), mix(from.z, AT.tray.z, k)); }); }); later(1.15, () => o && o.R.to === POSES.tray && go(o.R, POSES.rest, 0.55, 0.01)); }, // unless the hand is already doing something else
     papers() { audio.office.paper(); leanTo(V(-0.24, 1.06, -0.36), AT.chart.clone().add(V(0, 0, 0.012)), 34, 7); },
     read() { const n = spots.note; leanTo(o.s.note === 'up' ? n.clone().add(V(-0.05, 0.03, 0.34)) : n.clone().add(V(-0.02, 0.3, 0.17)), n, 33, 6); },
     burn() { o.s.burn = T.office.burnFast; }, // nobody smokes it any more: it burns down by itself
@@ -270,8 +270,8 @@ export function createOffice({ camera, renderer, audio, prepare }) {
       const s = o.s, i = s.butts, c = lit(); if (!c) return; quiet(2.2); s.butts = i + 1; leanTo(V(0.12, 1.1, -0.3), AT.tray.clone().setY(DESK + 0.05), 36, 1.75);
       const spot = AT.tray.clone().add(V(0.004, 0.02, 0.004)), press = (deep, x) => smoking(spot.clone().addScaledVector(V(...STUB.c).normalize(), -mix(0.012 + 0.046 * c.left, 0.017, x) - 0.002).add(V(0, 0.004 - deep, 0)).toArray(), STUB.c, STUB.y, 0, G.pinch, PINCH);
       go(o.R, press(-0.012, 0), 0.5, 0.03); tween(0.45, (k) => { s.pinch = ease(k); });
-      [0.3, 0.7, 1].forEach((x, n) => { const at = 0.52 + n * 0.24, was = [0, 0.3, 0.7][n]; later(at, () => { if (!o) return; n || audio.office.tap(); audio.office.paper(); go(o.R, press(0.002, x), 0.12); tween(0.12, (k) => { c.crush = mix(was, x, k); c.heat = 1 - c.crush; }); if (n < 2) { const at = c.ember.getWorldPosition(V()); tween(0.22, (k) => { o.spark.visible = k < 1; o.spark.position.copy(at).add(V(0.03 * k * (n ? -1 : 1), 0.035 * k - 0.05 * k * k, 0.02 * k)); o.spark.scale.setScalar(0.016 * (1 - k) + 0.004); }); } }); later(at + 0.13, () => o && n < 2 && go(o.R, press(-0.004, x), 0.1)); });
-      later(1.28, () => { if (!o) return; c.bent = LYING[i].bent; c.crush = 1; c.heat = 0; go(o.R, grasp(press(-0.002, 1), G.open), 0.22); lay(c, LYING[i].p, LYING[i].q, 0.2); tween(T.office.smoulder, (k) => { c.smoke = 0.6 * (1 - k); }); });
+      [0.3, 0.7, 1].forEach((x, n) => { const at = 0.52 + n * 0.24, was = [0, 0.3, 0.7][n]; later(at, () => { if (!o) return; n || audio.office.tap(); audio.office.paper(); go(o.R, press(0.002, x), 0.12); tween(0.12, (k) => { c.crush = mix(was, x, k); c.heat = 1 - c.crush; }); if (n < 2 && c.left > 0) { const at = c.ember.getWorldPosition(V()); tween(0.22, (k) => { o.spark.visible = k < 1; o.spark.position.copy(at).add(V(0.03 * k * (n ? -1 : 1), 0.035 * k - 0.05 * k * k, 0.02 * k)); o.spark.scale.setScalar(0.016 * (1 - k) + 0.004); }); } }); later(at + 0.13, () => o && n < 2 && go(o.R, press(-0.004, x), 0.1)); });
+      later(1.28, () => { if (!o) return; c.bent = LYING[i].bent; c.crush = 1; c.heat = 0; go(o.R, grasp(press(-0.002, 1), G.open), 0.22); lay(c, LYING[i].p, LYING[i].q, 0.2); tween(T.office.smoulder, (k) => { c.smoke = c.left > 0 ? 0.6 * (1 - k) : 0; }); });
       later(1.55, () => o && go(o.R, HOVER, 0.45)); later(2.05, () => o && go(o.R, POSES.gone, 0.7));
     },
     another() { // …and a new one, that lasts through the telephone calls
@@ -280,7 +280,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     take_note() { // two fingers under its corner, up to the eyes, into the pocket
       const n = o.note, at = n.position.clone().add(V(0.05, 0.012, 0.03)), take = pose(G.pinch, [0, 0, 0], [-0.36, -0.3, -0.88], [-0.12, 0.92, -0.36]); o.s.taking = true; take.at.copy(at).sub(V(0.024, 0.142, -0.06).applyQuaternion(take.q)); quiet(3);
       go(o.R, late(take), 0.6, 0.03); later(0.62, () => { if (!o) return; audio.office.paper(); const inv = o.R.now.q.clone().invert(), p = n.position.clone().sub(o.R.now.at).applyQuaternion(inv), q = inv.clone().multiply(n.quaternion); o.s.noteHeld = { p, q }; const h = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.25, -0.12, 0.05)).multiply(q.clone().invert()); go(o.R, { g: G.pinch, head: 1, q: h, at: V(0.05, -0.06, -0.33).sub(p.clone().applyQuaternion(h)) }, 0.7, 0.04); }); // its written side to the eyes
-      later(2, () => o && go(o.R, { ...POSES.gone, g: G.pinch }, 0.6)); later(2.65, () => { if (!o) return; n.visible = false; o.s.noteHeld = null; o.s.note = 'gone'; });
+      later(2, () => o && go(o.R, { ...POSES.gone, g: G.pinch }, 0.6)); later(2.65, () => { if (!o) return; n.visible = false; o.s.noteHeld = null; o.s.taking = false; o.s.note = 'gone'; });
     },
     lights_out() { audio.office.click(spots.door); o.s.off = true; later(0.9, () => o && tween(0.8, (k) => { o.s.fade = k; })); for (let i = 0; i < 5; i++) later(1.2 + i * 0.5, () => o && step({ x: -1, y: 0, z: -1.5 - i * 0.6 })); later(3.3, () => o && audio.office.slam(spots.door));
       for (let i = 0; i < 11; i++) later(4.3 + i * 0.34 + (i > 5 ? 0.4 : 0), () => o && audio.office.stair()); // two flights
@@ -314,7 +314,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     enter(d = {}) {
       if (!o) { if (!made) run(api.prepare()); o = made; made = null; o.home = camera.parent; o.scene.add(camera); camera.add(o.face); }
       tweens = []; look = lean = null; yaw = 0; pitch = T.office.pitch;
-      Object.assign(o.s, { black: false, fade: 0, past: clamp(+(d.past ?? d.dark) || 0, 0, 1), off: false, ring: false, shake: 0, pose: 'rest', puff: [], reach: 0, turn: 0, burn: 1, shiver: 0, blinks: 0, butts: 0, quiet: 0, flame: 0, dial: 0, noteHeld: null, taking: false });
+      Object.assign(o.s, { black: false, fade: 0, past: clamp(+(d.past ?? d.dark) || 0, 0, 1), off: false, ring: false, shake: 0, puff: [], reach: 0, turn: 0, burn: 1, shiver: 0, blinks: 0, butts: 0, quiet: 0, flame: 0, dial: 0, noteHeld: null, taking: false });
       o.puffs.visible = o.lighter.visible = o.spark.visible = o.crumb.visible = false; o.note.visible = true; fresh(o.cigs[0]); o.cigs[1].g.visible = false; o.R.dialling = false; o.s.crt = 1; putBack(); setDoor(0); setGhost(0); setBoss(0); setNote(0); o.s.note = 'up'; o.s.boss = false; if (o.s.page) page(0);
       go(o.R, POSES.rest, 0); go(o.H, POSES.away, 0);
       camera.fov = T.office.fov; camera.updateProjectionMatrix();
@@ -420,7 +420,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
       const f = o.flame, on = s.flame > 0, H = o.L.hall, borrow = (p, color, much) => { H.position.copy(p); H.color.setHex(color); H.intensity = much; o.borrowed = true; }; f.visible = on;
       if (on) { const p = LIGHTER.clone().add(V(0, 0.004, 0)).applyMatrix4(o.lighter.matrixWorld), w = s.flame; f.scale.set(w * (0.88 + Math.random() * 0.24), w * (0.85 + Math.random() * 0.3), 1); f.position.copy(camera.worldToLocal(p.clone())); p.y += 0.02; p.addScaledVector(V(0, 0.2, 1).applyQuaternion(camera.quaternion), 0.07); borrow(p, 0xff9a45, I.flame * w * (0.85 + Math.random() * 0.3)); }
       else if (s.receiver === 'hand') borrow(o.H.now.at.clone().add(V(0.2, 0.02, 0.1).applyQuaternion(camera.quaternion)), 0xffb27a, I.bounce);
-      else if (s.taking) borrow(o.R.now.at.clone().add(V(0.02, 0.16, 0.14)), 0xffb27a, I.bounce);
+      else if (s.taking && !s.off) borrow(o.R.now.at.clone().add(V(0.02, 0.16, 0.14)), 0xffb27a, I.bounce);
       else if (o.borrowed) { o.borrowed = false; H.position.set(-1.2, 1.9, -3.2); H.color.setHex(0xe8dca0); setDoor(-o.leaf.rotation.y); }
     }
     if (s.noteHeld) { o.note.position.copy(s.noteHeld.p).applyQuaternion(o.R.now.q).add(o.R.now.at); o.note.quaternion.copy(o.R.now.q).multiply(s.noteHeld.q); }

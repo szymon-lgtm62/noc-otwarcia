@@ -51,12 +51,12 @@ export function createComputer({ office, audio, flags, onSit }) {
   const loading = () => !!F[page] && loaded < T.office.file;
 
   // ---------- where the glass is ----------
-  function place(atOnce = false) { // as big as fits: a bit of the case is seen below the glass, more of it on both sides; the height of the glass = 22 em
+  function place() { // as big as fits: a bit of the case is seen below the glass, more of it on both sides; the height of the glass = 22 em
     const css = getComputedStyle(el), w = innerWidth - 2 * parseFloat(css.paddingLeft), room = innerHeight, spare = Math.max(8, Math.min(46, (room - 300) * 0.5), room * 0.1 - 20), h = Math.floor(Math.min(room - spare, w / T.office.glass));
     const next = { h, w: Math.round(h * T.office.glass), x: innerWidth / 2, y: Math.round((room - h) * (room - h > 90 ? 0.4 : 0.22) + h / 2), at: innerWidth + 'x' + room };
     if (box?.at === next.at && box.h === h) return;
-    const turned = box && shown > 0 && answer; box = next; flat = '';
-    el.style.setProperty('--h', h + 'px'); if (turned || atOnce) office.toScreen(box, true);
+    const turned = box && answer; box = next; flat = '';
+    el.style.setProperty('--h', h + 'px'); if (turned) office.toScreen(box, shown > 0);
   }
   // After every step of the office: the page is laid on the four corners of the glass, wherever the head is
   function glue() {
@@ -123,11 +123,11 @@ export function createComputer({ office, audio, flags, onSit }) {
     open(done) {
       answer = done; page = null; t = deaf = 0; onSit?.(); el.hidden = false; el.classList.remove('away'); box = null; draw(whole() ? 'full' : 'list'); office.repaint(); office.toScreen(box); audio.office.screen(1);
     },
-    shut() { answer = page = null; shown = 0; el.hidden = true; el.innerHTML = ''; }, // also when a cassette is loaded: nobody gets an answer
+    shut() { if (answer) audio.office.screen(0); answer = page = null; shown = 0; el.hidden = true; el.innerHTML = ''; }, // also when a cassette is loaded: nobody gets an answer
     // keys: 1–5 a file, Enter calls, Esc or E goes back; true = used up
     key(code, down) {
       if (!answer) return false;
-      if (down && page && t >= DEAF && !(deaf > 0) && !(code === 'Enter' && hurry())) {
+      if (down && page && !(code === 'Enter' && hurry()) && t >= DEAF && !(deaf > 0)) {
         const n = ids[/^Digit(\d)$/.exec(code)?.[1] - 1], file = PEOPLE[page];
         if (n && page !== 'full') open(n);
         else if (code === 'Enter' && file && !status(page)) close(page);

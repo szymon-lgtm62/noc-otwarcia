@@ -1,6 +1,26 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19, v0.20 i v0.20.1 „Nowak mówi” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1 i v0.20.2 „Biuro nocą” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.2 „Biuro nocą” (26.12.2026, tag `v0.20.2`)
+- **Noc za oknem** od pierwszej sekundy, ta sama ulica co później. W biurze 18:10–18:50.
+- **Dwie prawdziwe dłonie:** zapalniczka, gaszenie, pet w popielniczce, słuchawka przy uchu, tarcza, kartka.
+- **Monitor z ekipą:** jeden ruch głowy do tego samego monitora, program kadr, teczki ze zdjęciami i stemplem.
+- Liczby do strojenia: `T.office` w `src/tuning.js`.
+- **Oglądający, który nie zna gry,** z samych zdjęć dobrze odczytał porę dnia, papierosy, rozmowy i monitor.
+@@REVIEW@@
+
+### Test na telefonie (5 kroków)
+1. Nowa taśma. Zaraz po zapaleniu papierosa popatrz w okno: czy to ta sama noc co na ulicy? Czy biurko nie jest za ciemne?
+2. Porozmawiaj z żoną. Czy dłoń ze słuchawką wygląda naturalnie i nie przeszkadza w czytaniu?
+3. Drugi papieros zapala się sam. Czy żaden przycisk nie wyskakuje i czy pet zostaje w popielniczce?
+4. Podejdź do monitora i otwórz wszystkie teczki. Czy wszystko da się przeczytać i trafić palcem? Obróć na chwilę telefon.
+5. Zadzwoń do trzech osób. Czy tarcza kręci się w rytm dźwięku? W połowie rozmowy zamknij kartę i wróć przez „Kontynuuj”.
+
+### Znane słabości
+- Papieros w ustach, widziany z góry, jest gruby. Tak wygląda coś trzymanego tuż przed oczami.
+- Gdy lewa ręka odkłada słuchawkę, rękaw na chwilę zasłania dłoń i telefon.
+- Zdjęcia w teczkach są rysowane, więc pięć osób ma podobne kołnierzyki.
 
 ## v0.20.1 „Nowak mówi” (26.12.2026, tag `v0.20.1`)
 - **Wybierasz odpowiedź, Nowak ją mówi**, chwila ciszy, dopiero potem ktoś reaguje. We wszystkich scenach, przez krótkofalówkę i przy telefonie. Czynności zostają bez słów.
