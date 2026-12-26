@@ -58,7 +58,7 @@
     /* whoever speaks over it: a small bad picture in the upper left corner (faces.js) */
     #face { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); width: 108px; height: 90px; z-index: 3; image-rendering: pixelated; border: 2px solid #1b1c19; border-radius: 9px / 11px; box-shadow: 0 0 0 1px #4a4b42, inset 0 0 14px #000; pointer-events: none; filter: contrast(1.15); }
     #face[hidden] { display: none; }
-    .sitting #face { left: max(10px, env(safe-area-inset-left)); top: 206px; width: 102px; height: 85px; } /* in front of the monitor: under the task, above the walkie-talkie */
+    .sitting #face { left: max(10px, env(safe-area-inset-left)); top: 160px; width: min(102px, calc(50vw - 246px)); height: auto; } /* in front of the monitor: under the task, above the walkie-talkie */
     #walkie[hidden] { display: none; }
     #walkie::before { content: ''; position: absolute; left: 8px; top: -20px; width: 6px; height: 21px; border-radius: 3px 3px 0 0; background: #1d1d1a; border: 1px solid #3b3a33; border-bottom: 0; }
     #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
