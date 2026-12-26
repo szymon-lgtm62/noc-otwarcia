@@ -2513,7 +2513,7 @@ suite('desktop', async () => {
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
-    const k = await desk.evaluate(() => ({ scene: window.__game.scene, tried: window.__game.sceneFlags.door_try, done: window.__game.scenesDone }));
+    const k = await desk.evaluate(() => { const G = window.__game, tried = G.sceneFlags.door_try; G.tick(4); return { tried, done: G.scenesDone }; }); // Nowak says it first
     await desk.evaluate(() => { const G = window.__game; G.toHall('cameras'); G.tick(1); G.drain(); G.teleport(36.8, 35.5, -Math.PI / 2); G.tick(0.1); }); // drain: ✋ waits while the crew talks on the radio
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-07-hand.png', animations: 'disabled' });
@@ -2896,7 +2896,8 @@ suite('phone', async () => {
       for (let i = 0; i < 100 && !G.choice; i++) G.tick(0.25);
       const choice = G.choice, before = G.snapshot();
       G.choose(0);
-      const yes = { scene: G.scene, tried: G.sceneFlags.door_try };
+      const yes = { tried: G.sceneFlags.door_try };
+      G.tick(4); yes.scene = G.scene; // Nowak says it first
       const yesTask = (G.tick(0.2), G.task?.id);
       // load the cassette from before the choice: same flags, the scene starts again from its beginning
       window.__oldJob = false;
@@ -2955,7 +2956,7 @@ suite('phone', async () => {
     });
     await phone.tap('#choices button[data-i="0"]');
     await phone.waitForTimeout(300);
-    const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(); G.pause(true); __ev('pointerup', 150, 250); return { yaw: p.yaw, pitch: p.pitch, moved: 0, x: p.x, z: p.z, scene: G.scene, tried: G.sceneFlags.door_try, hidden: document.getElementById('choices').hidden }; });
+    const a = await phone.evaluate(() => { const G = window.__game, p = G.pos(), tried = G.sceneFlags.door_try, hidden = document.getElementById('choices').hidden; G.pause(true); __ev('pointerup', 150, 250); G.tick(4); return { yaw: p.yaw, pitch: p.pitch, x: p.x, z: p.z, scene: G.scene, tried, hidden }; });
     await frames(phone);
     await phone.screenshot({ path: 'screenshots/phone-33-choice-yes.png', animations: 'disabled' });
     ok(a.yaw === t.yaw && a.pitch === t.pitch, `tapping a choice while holding the joystick does not turn the view (yaw ${t.yaw.toFixed(3)} → ${a.yaw.toFixed(3)})`);
@@ -2973,7 +2974,7 @@ suite('phone', async () => {
       await touch('touchMove', [{ ...joy, y: 250 }]);
       await touch('touchStart', [{ ...joy, y: 250 }, tap]);
       await touch('touchEnd', [tap]); // the tap is lifted, the joystick stays held
-      const two = await phone.evaluate(() => ({ scene: window.__game.scene, tried: window.__game.sceneFlags.door_try, done: window.__game.scenesDone.includes('door_leave'), yaw: window.__game.pos().yaw }));
+      const two = await phone.evaluate(() => { const G = window.__game, tried = G.sceneFlags.door_try, yaw = G.pos().yaw; G.tick(4); return { tried, done: G.scenesDone.includes('door_leave'), yaw }; });
       await touch('touchEnd', [{ ...joy, y: 250 }]);
       await phone.evaluate(() => window.__game.tick(1));
       await frames(phone);
