@@ -334,6 +334,78 @@ const nightUnderWay = (page) => page.evaluate(() => { const G = window.__game; G
 // the end of a suite: nothing in the console, the page closes (it would keep drawing)
 const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console errors${p.errors.length ? '\n       ' + p.errors.join('\n       ') : ''}`); await p.context().close(); };
 
+// ---------- v0.18: the start without ?debug, as a player has it: the menu first, then the office, the hotel and the street behind it ----------
+suite('start', async () => {
+  const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:text-is("${t}")`);
+  // watches the start from the first moment: which place grows, the longest piece of work, what the bar says
+  const fresh = async (name, context, prologue) => {
+    context ??= await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    const p = await context.newPage(); p.errors = []; p.label = name;
+    p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text())); p.on('pageerror', (e) => p.errors.push(e.message));
+    await p.addInitScript((prologue) => {
+      if (prologue) localStorage.setItem('noc-otwarcia.prologue', 'true');
+      const W = (window.__w = { at: {}, first: {}, bar: [], order: [] });
+      window.__onStep = (n, k) => { if (!W.at[n]) { W.order.push(n); W.first[n] = { office: document.body.classList.contains('office'), hotel: W.at.hotel || 0 }; } W.at[n] = k; };
+      const look = () => { const t = document.getElementById('tape'); if (t && !t.hidden) W.bar.push(parseInt(t.querySelector('.pct').textContent)); requestAnimationFrame(look); }; requestAnimationFrame(look);
+    }, prologue);
+    await p.goto(url, { waitUntil: 'commit' });
+    return p;
+  };
+  const saved = (p, slot) => p.evaluate((k) => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(k))?.data ?? null; }, KEY + slot);
+  const inGame = (p) => p.waitForFunction(() => document.getElementById('tape').hidden && document.getElementById('menu').hidden, null, { timeout: 120000 });
+  const settled = (p, name) => p.waitForFunction((n) => { const W = window.__w, k = W.at[n]; if (!k) return false; if (W.last !== k) { W.last = k; W.since = performance.now(); return false; } return performance.now() - W.since > 1500; }, name, { timeout: 180000 });
+  const p = await fresh('phone-start');
+  await press(p, '▶ NOWA TAŚMA'); await p.tap('[data-slot="1"]'); await press(p, '▶ GRAJ'); // as fast as fingers go: before the game is there
+  const early = await p.evaluate(() => ({ tape: !document.getElementById('tape').hidden, hotel: window.__w.at.hotel || 0 }));
+  await p.screenshot({ path: 'screenshots/phone-00d-winding.png', animations: 'disabled' });
+  await p.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 120000 });
+  const inOffice = await p.evaluate(() => ({ tape: document.getElementById('tape').hidden, at: { ...window.__w.at }, bar: window.__w.bar }));
+  const half = await saved(p, 1); // the phone rings, the app is hidden: the hotel is not there yet
+  await settled(p, 'street');
+  const all = await p.evaluate(() => window.__w), whole = await saved(p, 1);
+  const rising = (b) => b.every((v, i) => !i || v >= b[i - 1]);
+  ok(early.tape && early.hotel === 0 && inOffice.tape && !inOffice.at.street && rising(inOffice.bar), `start: whoever is faster than the game sees the cassette wind (${inOffice.bar.slice(0, 1)}–${inOffice.bar.at(-1)}%), then the office (${JSON.stringify(inOffice.at)})`);
+  ok(all.order.join() === 'office,hotel,street' && all.first.street.office && all.first.street.hotel === all.at.hotel, `start: the office, then behind it the whole hotel, then the street (${JSON.stringify(all.at)})`);
+  ok(half?.office && half.scenes && !half.player && whole?.office && whole.player && whole.crew && whole.haunt, 'start: a cassette saved in the office before there is a hotel, and after it');
+  const jobs = Object.fromEntries(Object.entries(T.start.jobs).map(([n, j]) => [n, +(all.at[n] / j.steps).toFixed(2)]));
+  ok(Object.values(jobs).every((k) => k > 0.85 && k < 1.18), `start: the bar tells the truth: T.start.jobs counts as many steps as there are (${JSON.stringify(jobs)})`);
+  // that early cassette, on a new page: back into the office, and from there on the hotel grows again
+  const ctx = p.context();
+  const early2 = await fresh('phone-start-early-cassette', ctx);
+  await early2.evaluate(([k, d]) => { const s = JSON.parse(localStorage.getItem(k)); s.data = d; localStorage.setItem(k, JSON.stringify(s)); }, [KEY + 1, half]);
+  await press(early2, '⏏ WCZYTAJ KASETĘ'); await early2.tap('[data-slot="1"]'); await early2.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 120000 }); await settled(early2, 'street');
+  const again = await saved(early2, 1);
+  ok(again?.office && /^office_/.test(again.scenes.current) && again.player && !early2.errors.length, `start: a cassette saved before there was a hotel loads (${again?.scenes.current}${early2.errors.length ? ', ' + early2.errors : ''})`);
+  await early2.close();
+  ok(!p.errors.length, `start: no console errors${p.errors.length ? '\n       ' + p.errors.join('\n       ') : ''}`);
+  // without the prologue, right away: the cassette winds until the hotel is there, and the office is not needed any more
+  const s = await fresh('phone-start-skip', null, true);
+  await press(s, '▶ NOWA TAŚMA'); await s.tap('[data-slot="1"]'); await s.tap('[data-go="skip"]'); await inGame(s);
+  const k = await s.evaluate(() => ({ ...window.__w, office: document.body.classList.contains('office') })), d = await saved(s, 1);
+  ok(k.bar.length > 3 && rising(k.bar) && k.bar.at(-1) >= 80 && !k.office && !k.at.street && d.player && !d.office && d.scenes.flags.with_ewa, `start: the prologue skipped: the bar goes evenly to its end (${k.bar.length} pictures, ${k.bar[0]}–${k.bar.at(-1)}%), then the hotel`);
+  await s.screenshot({ path: 'screenshots/phone-00e-after-winding.png', animations: 'disabled' });
+  // cassettes from the hotel and from the street, made by the game itself
+  const maker = await open('phone-start-maker', 844, 390, true, '?debug', s.context()); await press(maker, '▶ NOWA TAŚMA'); await maker.tap('[data-slot="2"]'); await press(maker, '▶ GRAJ'); await maker.waitForFunction(() => window.__game.state === 'play');
+  const made = await maker.evaluate(() => { const G = window.__game; G.pause(true); G.toHotel(); G.teleport(43.5, 34.5); G.tick(0.1); G.save(2); G.toStreet(30, ['magda', 'tomek', 'zbyszek']); G.tick(0.5); G.save(3); const r = [2, 3].map((n) => JSON.parse(localStorage.getItem('noc-otwarcia.tape.' + n)).data); return { hotel: r[0].player, street: r[1].street }; });
+  await maker.close(); await s.close();
+  for (const [slot, name] of [[2, 'hotel'], [3, 'street']]) {
+    const c = await fresh('phone-start-' + name, s.context()); await press(c, '⏏ WCZYTAJ KASETĘ'); await c.tap(`[data-slot="${slot}"]`); await inGame(c);
+    const at = await c.evaluate(() => window.__w), got = (await saved(c, slot))[name === 'hotel' ? 'player' : 'street'], want = made[name];
+    ok(Math.hypot(got.x - want.x, got.z - want.z) < 1.5 && (name === 'hotel' || !!at.at.street) && rising(at.bar) && !c.errors.length, `start: a cassette from the ${name} winds and goes on where it was (${Math.hypot(got.x - want.x, got.z - want.z).toFixed(2)} m away; ${JSON.stringify(at.at)})${c.errors.length ? ' ' + c.errors : ''}`);
+    await c.close();
+  }
+  // the picture is lost while the hotel is being made (iPhone), and comes back
+  const l = await fresh('phone-start-lost', s.context()); await press(l, '⏏ WCZYTAJ KASETĘ'); await l.tap('[data-slot="2"]');
+  await l.waitForFunction(() => window.__w.at.hotel > 300, null, { timeout: 120000 });
+  await l.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); g.loseContext(); window.__back = () => g.restoreContext(); });
+  await l.waitForFunction(() => !document.getElementById('lost').hidden); const stopped = await l.evaluate(() => window.__w.at.hotel);
+  await l.waitForTimeout(300); const still = await l.evaluate(() => window.__w.at.hotel);
+  await l.evaluate(() => window.__back()); await inGame(l);
+  const after = await saved(l, 2), errs = l.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
+  ok(stopped === still && Math.hypot(after.player.x - made.hotel.x, after.player.z - made.hotel.z) < 1.5 && !errs.length, `start: the picture lost while the hotel is being made: the work waits (${stopped}), then goes on, and the cassette loads${errs.length ? ' ' + errs : ''}`);
+  await l.context().close(); await p.context().close();
+});
+
 // ---------- v0.11: the prologue in the office (own night) ----------
 suite('office', async () => {
   const o = await open('phone-office', 844, 390, true);
@@ -448,7 +520,7 @@ suite('office things', async () => {
   ok(left.a.join() === left.b.join() && left.camera === T.fov && !left.shown, `office: thrown away on leaving, nothing stays in the memory of the picture card (${JSON.stringify(left)}, at the start ${free})`);
   // a phone without WebGL 2 gets a sentence, not a black page
   const old = await o.context().newPage(); await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  await old.goto(o.url()); await old.waitForTimeout(500); const said = await old.evaluate(() => document.body.innerText); await old.close();
+  await old.goto(o.url()); await old.waitForFunction((t) => document.body.innerText.includes(t), PL.noWebgl.slice(0, 30), { timeout: 10000 }).catch(() => {}); const said = await old.evaluate(() => document.body.innerText); await old.close();
   ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
   // the next tape may skip it, once this one has been to its end
   await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); G.toHotel(); });

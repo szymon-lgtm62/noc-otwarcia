@@ -2,7 +2,7 @@
 
 export const T = {
   // how the game is built behind the menu and the office (loader.js): milliseconds of work between two pictures; ms and steps of each place only for the bar on the cassette
-  start: { menu: 24, play: 6, bar: 60, jobs: { office: { ms: 500, steps: 400 }, hotel: { ms: 2000, steps: 2000 }, street: { ms: 700, steps: 500 } } },
+  start: { menu: 24, play: 6, bar: 60, jobs: { office: { ms: 500, steps: 200 }, hotel: { ms: 2000, steps: 2380 }, street: { ms: 450, steps: 425 } } },
   // Image
   renderHeight: 300,      // vertical resolution of the 3D image (lower = faster and chunkier)
   fov: 62,                // camera field of view, degrees (vertical)

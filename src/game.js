@@ -52,7 +52,7 @@ scene.background = new THREE.Color(T.fog.color);
 scene.fog = new THREE.FogExp2(T.fog.color, T.fog.density);
 const camera = new THREE.PerspectiveCamera(T.fov, 1, 0.05, 40);
 scene.add(camera); // the audio listener rides on the camera
-const { renderer, vhs, render, film, warm, prepare } = createRenderer(camera);
+const { renderer, vhs, render, film, prepare } = createRenderer(camera);
 const audio = createAudio(camera, scene);
 const fx = { bright: false }; // debug panel
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
@@ -134,7 +134,7 @@ yield* monitor.warm();
 render(monitor.room, 0, monitor.view); // the monitor's screen: otherwise the first look at it stops the game for 0.1–0.25 s
 yield;
 hotel = { ...empty, ...savedHotel(), office: null, street: null };
-if (office.on) furnish(laid); // the player is in the office: what the cassette knows about the hotel
+if (office.on) furnish({ player: hotel.player, ...laid }); // the player is in the office: what the cassette knows about the hotel
 laid = {};
 }
 const loader = createLoader({ office: { make: () => office.prepare(), ...T.start.jobs.office }, hotel: { make: buildHotel, ...T.start.jobs.hotel }, street: { make: () => street.prepare(), ...T.start.jobs.street } });
@@ -145,6 +145,7 @@ function when(names, then) {
   names = names.filter((n) => !loader.ready(n));
   if (!names.length) return then();
   loader.want(...names);
+  if (debugged) { while (!names.every(loader.ready)) loader.work(Infinity); return then(); } // the panel and the tests jump at once
   bar = { names, then };
   game.state = 'loading';
   tape.show(loader.progress(names));
@@ -178,7 +179,7 @@ function furnish(d) {
   level.load(scenes.flags, d.haunt?.gates); // before anyone is put on the map: a door tile can only be stood on when it is open
   dolls.update();
   if (street.on && !d.street) street.leave(); // the player is back on the map of the hotel
-  if (!d.street) player.load(d.player ?? hotel.player);
+  if (!d.street) player.load(d.player);
   sights.load(d.sights);
   for (const id in sights.done) scenes.flags['saw_' + id] = true;
   events.load(d.events ?? hotel.events);
@@ -543,7 +544,7 @@ function build() {
   if (game.state === 'lost' || broken) return;
   const S = T.start;
   if (office.on && hotel && loader.idle && !loader.ready('street')) loader.want('street'); // only now: in the menu it would only take memory
-  if (loader.idle && game.state === 'menu' && !debugged && !loader.ready('hotel')) loader.want('hotel');
+  if (loader.idle && (game.state === 'menu' || office.on) && !debugged && !loader.ready('hotel')) loader.want('hotel');
   try { loader.work(bar ? S.bar : game.state === 'menu' ? (debugged ? S.bar : S.menu) : game.state === 'play' ? S.play : S.menu); } catch (e) { // without the hotel there is no game: say so, a tap loads the page again
     broken = true; logError('build', e); game.state = 'lost'; beforeLost = 'menu'; tape.hide(); lost.textContent = PL.noGame; lost.hidden = false; return;
   }

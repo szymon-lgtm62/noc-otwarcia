@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
-import { WAIT } from './loader.js';
+import { WAIT, pace } from './loader.js';
 
 // Low-res renderer: the scene renders into a ~300 px tall target, then one cheap full-screen
 // VHS shader (noise, scanlines, colour bleed, tracking glitches, night vision, brightness, vignette)
@@ -97,8 +97,6 @@ export function createRenderer(camera) {
       try { renderer.render(postScene, postCam); } finally { post.material = screen; renderer.setRenderTarget(null); }
     },
     vhs: uniforms, // strength, disturbance, gamma, vignette: set from the game; nv: debug pictures
-    // shaders for something that has just come into a place (the crew on the street)
-    warm(scene) { renderer.setRenderTarget(target); renderer.compile(scene, camera); renderer.setRenderTarget(null); },
     // Everything in a scene really drawn once, piece by piece (loader.js), also what is hidden now: shaders, geometry and textures reach the graphics
     // chip here and not in the middle of the game. held = things that hang in front of the eyes (they go back to holder, if there is one), drawn along with it
     *prepare(scene, held = [], holder) {
@@ -109,7 +107,12 @@ export function createRenderer(camera) {
       for (const [o] of was) { o.visible = true; o.frustumCulled = false; }
       for (const o of things) { renderer.setRenderTarget(target); renderer.compile(o, eye, scene); renderer.setRenderTarget(null); yield; }
       for (let i = 0; i < 300 && renderer.info.programs.some((p) => !p.isReady()); i++) yield WAIT; // the chip builds them beside the game; after 300 pictures it has to stop for the rest
-      for (const o of things) {
+      if (pace.hurry) { // all of them in one picture
+        for (const o of things) o.layers.enable(LAYER);
+        for (const s of shadows) s.needsUpdate = true;
+        renderer.setRenderTarget(target); renderer.render(scene, eye); renderer.setRenderTarget(null);
+        for (const o of things) o.layers.disable(LAYER);
+      } else for (const o of things) {
         o.layers.enable(LAYER); if (o.castShadow) for (const s of shadows) s.needsUpdate = true;
         renderer.setRenderTarget(target); renderer.render(scene, eye); renderer.setRenderTarget(null);
         o.layers.disable(LAYER);

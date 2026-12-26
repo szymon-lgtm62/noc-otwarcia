@@ -5,7 +5,11 @@
 export const WAIT = Symbol('wait');
 
 // All of it at once, here and now
-export function run(gen) { for (;;) { const r = gen.next(); if (r.done) return r.value; } }
+export const pace = { hurry: false }; // nobody waits for the next picture now: what can be done in one go (render.js) is
+export function run(gen) {
+  const was = pace.hurry; pace.hurry = true;
+  try { for (;;) { const r = gen.next(); if (r.done) return r.value; } } finally { pace.hurry = was; }
+}
 
 // jobs = { name: { make: () => generator, ms: how long it takes compared to the others, steps: how many times it stops } } (T.start.jobs)
 export function createLoader(jobs) {
@@ -25,6 +29,7 @@ export function createLoader(jobs) {
     // work for about so many milliseconds
     work(ms) {
       const end = now() + ms;
+      pace.hurry = ms === Infinity;
       while (order.length) {
         const name = order[0], s = (state[name] ??= { gen: jobs[name].make(), steps: 0 }), t = now(), r = s.gen.next(), took = now() - t;
         s.steps++;
