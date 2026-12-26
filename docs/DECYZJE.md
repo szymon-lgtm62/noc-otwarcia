@@ -2,6 +2,25 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.18: szybki start)
+Laptop na zasilaczu, emulacja telefonu 844×390, mediana z kilku uruchomień. „×4” = procesor sztucznie zwolniony cztery razy (mniej więcej słabszy telefon). Pomiar: `node scripts/start-time.js 1 4`.
+
+| Co | przed (v0.17.1) | po (v0.18) | przed ×4 | po ×4 |
+|---|---|---|---|---|
+| menu na ekranie | 2,3–3,0 s (pierwszy raz 6,8 s) | **0,1–0,3 s** | 19–24 s | **0,3–0,7 s** |
+| biuro po „GRAJ” | 0,5–0,6 s | **0,1–0,3 s** | 3,9–4,5 s | **0,3–0,8 s** |
+| hotel gotowy w tle | (przed menu) | po ok. 4–10 s | (przed menu) | po ok. 14–25 s |
+| najdłuższe przycięcie w biurze | brak | 0,03 s, a gdy ktoś stuka od razu: 0,13 s | brak | 0,15–0,37 s |
+
+Co trwało najdłużej przed zmianą (jeden start, 6,8 s): karta graficzna 3,4 s, pierwsze narysowanie wszystkiego 1,0 s, ściany i światło 0,8 s, dźwięk 0,3 s, lalki 0,3 s, bunkier, pokoje dzieci, gazeta i postacie razem 0,5 s.
+
+- **Biuro powstaje, gdy gracz jest w menu, a hotel zaraz po nim.** Ulica dopiero wtedy, gdy gracz siedzi w biurze i hotel jest gotowy: wcześniej tylko zajmowałaby pamięć. *Ile pracy na klatkę:* `T.start` w `src/tuning.js`.
+- **Pasek liczy prawdziwe kroki budowania**, a nie czas. Pilnuje tego test: gdy hotel urośnie, trzeba poprawić liczby kroków w `T.start.jobs`.
+- **Plik gry jest podzielony na dwa**: menu (97 kB) i resztę (1,1 MB). Dalszy podział nic nie dawał, bo prawie wszystko jest potrzebne w hotelu.
+- **Tryb debug (`?debug`) buduje hotel od razu**, jak dawniej, żeby skoki z panelu działały natychmiast.
+- **Każdy przedmiot jest raz narysowany poza ekranem**, zanim gracz go zobaczy. Dzięki temu pierwsze spojrzenie do sali balowej dalej nie przycina. Kolejne części budowania wpisuje się jako `yield` w plikach `*maker.js`.
+- *Cofnięcie całości:* tag `v0.17.1`.
+
 ## 24.12.2026 (v0.17.1: szlif całości)
 - **Trzy wybory z biura wracają po jednym zdaniu** [propozycja]. Po „Weź go ze sobą” Ewa mówi w pokoju dzieci: „A ty kazałeś mi go tu zabrać.” Po „Dasz radę?” Magda mówi po upadku: „A pytałeś, czy dam radę.” Po „Jesteś trzeźwy?” Nowak przy pełnej piersiówce: „Pytałem go, czy jest trzeźwy.” *Cofnięcie:* `your_idea`, `doubted`, `sober` w `src/content/scenes.js`.
 - **Drugi i trzeci telefon z biura wybiera się krócej** (jeden numer, jeden sygnał). *Dlaczego:* trzy razy to samo czekanie nudziło. *Cofnięcie:* `dial_again` w `src/content/scenes.js`.

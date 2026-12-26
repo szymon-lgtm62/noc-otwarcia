@@ -14,7 +14,7 @@ export function createTape() {
   const el = document.getElementById('tape');
   el.innerHTML = `<div class="osd"><span>▶▶ ${PL.tape.title}</span><span class="pct"></span></div><div class="shell"><i></i><i></i><b><u></u></b></div><p>${PL.tape.note}</p>`;
   const pct = el.querySelector('.pct'), band = el.querySelector('u');
-  const set = (k) => { const n = Math.floor(Math.min(1, Math.max(0, k)) * 100); pct.textContent = n + '%'; band.style.width = n + '%'; };
+  const set = (k) => { const n = Math.floor(Math.min(1, Math.max(0, k)) * 100); pct.textContent = n + '%'; band.style.width = n + '%'; el.style.setProperty('--k', n / 100); };
   return { show(k) { set(k); el.hidden = false; }, set, hide() { el.hidden = true; } };
 }
 

@@ -2,7 +2,7 @@
 
 ZAKOŃCZENIE = BRAK
 
-**Stan:** kolejka zapisana, żadne zadanie jeszcze nie zaczęte. Następne: zadanie 1.
+**Stan:** zadanie 1 gotowe (v0.18). Następne: zadanie 2.
 
 Tryb autonomiczny z `CLAUDE.md`: Szymona nie ma ok. 6 godzin, o nic nie pytaj. Decyzje zapisuj w `docs/DECYZJE.md`, sprawy dla Szymona w `docs/STATUS.md`. Zgoda Szymona na scalenie i wdrożenie każdego zadania jest udzielona.
 
@@ -25,15 +25,15 @@ Tryb autonomiczny z `CLAUDE.md`: Szymona nie ma ok. 6 godzin, o nic nie pytaj. D
 
 ## Zadania
 
-### [ ] Zadanie 1: v0.18 „Szybki start”
+### [x] Zadanie 1: v0.18 „Szybki start”
 
 Problem: start trwa ok. 12 s na laptopie, bo cały hotel powstaje, zanim gracz zobaczy biuro.
 
-- [ ] Zmierz, co ile trwa. Tabela przed i po w `docs/DECYZJE.md`.
-- [ ] Nowa taśma: najpierw tylko menu i biuro. Ulica i hotel powstają małymi porcjami w tle, gdy gracz siedzi w biurze, bez spadków płynności i trzasków dźwięku. Gdy ktoś pomija prolog albo wczytuje kasetę z hotelu, pokaż uczciwy pasek postępu w stylu kasety.
-- [ ] Cel: menu do 2 s, biuro do 4 s na laptopie. Zmierz też przy procesorze spowolnionym 4 razy.
-- [ ] Zachowaj to, co naprawiono wcześniej: brak przycięcia przy pierwszym spojrzeniu do sali, brak wycieków, utratę i powrót obrazu na iPhonie.
-- [ ] Podziel plik gry na części, jeśli to realnie skraca start.
+- [x] Zmierz, co ile trwa. Tabela przed i po w `docs/DECYZJE.md`.
+- [x] Nowa taśma: najpierw tylko menu i biuro. Ulica i hotel powstają małymi porcjami w tle, gdy gracz siedzi w biurze, bez spadków płynności i trzasków dźwięku. Gdy ktoś pomija prolog albo wczytuje kasetę z hotelu, pokaż uczciwy pasek postępu w stylu kasety.
+- [x] Cel: menu do 2 s, biuro do 4 s na laptopie. Zmierz też przy procesorze spowolnionym 4 razy.
+- [x] Zachowaj to, co naprawiono wcześniej: brak przycięcia przy pierwszym spojrzeniu do sali, brak wycieków, utratę i powrót obrazu na iPhonie.
+- [x] Podziel plik gry na części, jeśli to realnie skraca start.
 
 ### [ ] Zadanie 2: v0.18.1 „Dialogi dla Szymona”
 
