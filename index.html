@@ -152,9 +152,10 @@
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden] { display: none; }
     #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 0 auto; width: 240px; max-width: 40vw; height: 44px; }
-    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 24px; } /* two columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings] label input { max-width: 27vw !important; }
     [data-page=settings] > .title, [data-page=settings] > button { grid-column: 1 / -1; }
-    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 90px); top: 0; height: 44px; margin: 0; }
+    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: italic 30px serif; letter-spacing: 2px; }
     #menu .slots button:disabled { opacity: .35; }
     .office #btn-radio, .office #task, .office #guide, .office #guide-way { display: none; } /* the prologue: no walkie-talkie, no tasks */
