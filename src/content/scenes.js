@@ -648,9 +648,9 @@ export const SCENES = [
       { until: { song_cut: true } }, // you have come close, or gone away
       { done: 'song' },
       { wait: 1.8 },
-      { say: 'nowak', line: 'stop' },
+      { say: 'nowak', line: 'stop', radio: true, important: true },
       { say: ['zbyszek', 'magda'], line: 'what', radio: true, important: true }, // whose tape recorder it is
-      { say: 'nowak', line: 'recorder' },
+      { say: 'nowak', line: 'recorder', radio: true, important: true },
       { say: ['zbyszek', 'magda'], line: 'counter', radio: true, important: true },
       { say: 'nowak', line: 'damn' },
       { wait: 1.2 },
@@ -1267,7 +1267,7 @@ export const SCENES = [
       { if: { trust_magda: 'doubt' }, say: 'pietro', line: 'doubted', radio: true, important: true }, // only Magda has these words
       { say: 'baza', line: 'slipped', radio: true, important: true },
       { say: 'baza', line: 'near', radio: true, important: true },
-      { say: 'nowak', line: 'turned' },
+      { say: 'nowak', line: 'turned', radio: true, important: true },
       { task: 'wounded', at: 'landing' },
       { choose: [{ text: 'go', set: { went_down: 'for_them' } }, { text: 'stay', set: { went_down: 'base_stays' } }], drop: ['on_stairs', 0] },
     ],
@@ -1295,7 +1295,7 @@ export const SCENES = [
       { done: 'wounded', quiet: true },
       { wait: 3 },
       { say: 'baza', line: 'what', radio: true, important: true },
-      { say: 'nowak', line: 'torch' },
+      { say: 'nowak', line: 'torch', radio: true, important: true },
       { task: 'trail', at: 'wardrobe' },
     ],
   },

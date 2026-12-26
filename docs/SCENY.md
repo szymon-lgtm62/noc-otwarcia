@@ -158,7 +158,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Miejsce:** baza, monitor (obraz K3).
 - **Wyzwalacz:** czas po scenie 4, gdy gracz widzi K3.
 - **Mówią [propozycja]:** drzwi pokoju dzieci same się uchylają. {PIĘTRO} przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Pierwszy raz odpowiedź brzmi niepewnie.
-- **Wybory:** odpowiedz {PIĘTRO}: *„To przeciąg, wracaj”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_pietro`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`). Potem {PIĘTRO} idzie po mikrofony na galerię. Spotkanie przy recepcji usunięte [propozycja].
+- **Wybory:** odpowiedz {PIĘTRO}: *„To przeciąg, wracaj do roboty”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_pietro`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`). Potem {PIĘTRO} idzie po mikrofony na galerię. Spotkanie przy recepcji usunięte [propozycja].
 - **Dźwięk:** w ciszy bazy skrzypnięcie słychać przez radio, nie z monitora.
 - **Kamery:** K3: drzwi się uchylają i stoją uchylone już do końca nocy.
 - **Strach:** pierwszy raz „coś się ruszyło samo”. Gracz nie wie, czy mu się nie wydawało (`STRACH.md` zasada 8).
@@ -309,7 +309,7 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Miejsce [ustalone]:** piętro 1, pokoje dzieci 101, 102, 103 (po 6–7 łóżek: razem 20 dzieci = 20 lalek), pokój wychowawczyni 104.
 - **Obraz:** łóżka, **plecaki i puste worki po kostiumach** [ustalone] (stroje „ściągnięte z dzieci”), rysunki. Okno z drabiną: drabina urwana / okno zakratowane.
 - **Mówią:** postać 2 (jeśli jest) widzi dziecko na końcu korytarza; nikt inny go nie widzi („Znowu coś brałaś?”).
-- **Wybory:** *„Wierzę ci”* / *„Uspokój się”* (`believed_2`).
+- **Wybory:** *„Magda/Tomek, wierzę ci”* / *„Magda/Tomek, uspokój się”* (`believed_2`).
 - **Kamery:** K3 pokazuje ten korytarz z daleka; {BAZA} przez radio: „Widzę was. Tylko was”.
 
 ### 19 · Płacz w rogu pokoju (pułapka)
@@ -333,7 +333,7 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Miejsce:** wschodnie schody główne (parter → piętro 1 → piętro 2), apartament 203; znaki są w sypialni [propozycja].
 - **Obraz:** znaki okultystów (wypalone na boazerii, pod dywanem). [otwarte] W scenariuszu „widoczne w noktowizji”, a gracz nie nosi kamery: może je pokazać dopiero kamera.
 - **Mówią:** postać 3 (jeśli jest) pierwsza rozpoznaje znaki, boi się, modli szeptem. Pierwsze słowo „okultyści”.
-- **Wybory:** *„Wychodzimy z tego pokoju”* / *„Nagrajmy to”*.
+- **Wybory:** *„Wychodzimy z tego pokoju”* / *„Nagrajmy te znaki”*.
 
 ### 22 · Pierwsze zniknięcie
 `id: first_gone` · [otwarte: jak; propozycja]

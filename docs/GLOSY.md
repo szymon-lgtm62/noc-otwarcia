@@ -91,9 +91,9 @@ Na dworze, twarzą w twarz: **bez radia i bez telefonu**, nagrywaj czysto i blis
 | `street_back_hour_a_magda` | Magda | Trzymam cię za słowo. | pół żartem, pół serio |
 | `street_back_hour_a_ewa` | Ewa | Trzymam cię za słowo. | pół żartem, pół serio |
 | `street_back_hour_a_tomek` | Tomek | Trzymam cię za słowo. | pół żartem, pół serio |
-| `street_back_home_a_magda` | Magda | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
-| `street_back_home_a_ewa` | Ewa | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
-| `street_back_home_a_tomek` | Tomek | No to chodź, zanim zamarzniemy. | pół żartem, pół serio |
+| `street_back_home_a_magda` | Magda | No to wchodźmy, zanim zamarzniemy. | pół żartem, pół serio |
+| `street_back_home_a_ewa` | Ewa | No to wchodźmy, zanim zamarzniemy. | pół żartem, pół serio |
+| `street_back_home_a_tomek` | Tomek | No to wchodźmy, zanim zamarzniemy. | pół żartem, pół serio |
 | `fence_a_cut_magda` | Magda | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
 | `fence_a_cut_ewa` | Ewa | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
 | `fence_a_cut_tomek` | Tomek | Kurwa… Nic mi nie jest. | przez zęby, z bólu |
@@ -273,11 +273,9 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_who_magda` | Magda | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
 | `whose_joke_who_tomek` | Tomek | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
 | `whose_joke_who_ewa` | Ewa | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
-| `whose_joke_boss` | Nowak (wybór) | To szef nas wkręca. | chce w to wierzyć |
 | `whose_joke_fax_zbyszek` | Zbyszek | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
 | `whose_joke_fax_magda` | Magda | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
 | `whose_joke_fax_ewa` | Ewa | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
-| `whose_joke_nobody` | Nowak (wybór) | Nikt z nas tego nie zrobił. | poważnie |
 | `whose_joke_then_who_tomek` | Tomek | To kto? | głos się łamie |
 | `whose_joke_then_who_ewa` | Ewa | To kto? | głos się łamie |
 | `whose_joke_then_who_zbyszek` | Zbyszek | To kto? | głos się łamie |
@@ -379,9 +377,6 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 | `ballroom_dolls_only_ewa` | Ewa | To lalki. To tylko lalki. | szeptem, do siebie |
 | `ballroom_dolls_only_magda` | Magda | To lalki. To tylko lalki. | szeptem, do siebie |
 | `ballroom_dolls_only_tomek` | Tomek | To lalki. To tylko lalki. | szeptem, do siebie |
-| `fire_exit_shoulder` | Nowak (wybór) | Pchnij barkiem | przycisk, bez nagrania |
-| `fire_exit_kick` | Nowak (wybór) | Kopnij | przycisk, bez nagrania |
-| `fire_exit_call` | Nowak (wybór) | Zawołaj kogoś do pomocy | przycisk, bez nagrania |
 | `fire_exit_help` | Nowak | Pomóż mi. | krótko, przez ramię |
 | `fire_exit_welded` | Tomek | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
 | `fire_exit_welded_ewa` | Ewa | Zaspawane. Ktoś je zaspawał. | zadyszka, potem rozumie, co mówi |
@@ -454,11 +449,9 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `argument_ladder` | Tomek | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
 | `argument_ladder_magda` | Magda | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
 | `argument_ladder_zbyszek` | Zbyszek | Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa. | nagle z nadzieją |
-| `argument_all` | Nowak (wybór) | Idziemy wszyscy. | przycisk, bez nagrania |
 | `argument_no` | Ewa | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
 | `argument_no_magda` | Magda | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
 | `argument_no_zbyszek` | Zbyszek | Nie. Ktoś musi widzieć, co macie za plecami. | stanowczo, choć się boi |
-| `argument_stay` | Nowak (wybór) | Ty zostań przy monitorach. | przycisk, bez nagrania |
 | `argument_talk` | Ewa | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
 | `argument_talk_magda` | Magda | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
 | `argument_talk_zbyszek` | Zbyszek | Zostanę. Tylko mówcie do mnie. Cały czas. | za spokojnie; w środku strach |
@@ -481,10 +474,8 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `child_seen_calm_magda_tomek` | Tomek | Magda… tam nikogo nie ma. | zmęczenie, trochę wstydu |
 | `child_seen_calm_tomek_ewa` | Ewa | Nikogo tam nie ma. Oddychaj. | uspokaja, siebie też |
 | `child_seen_calm_tomek_zbyszek` | Zbyszek | Cień od latarki. Widziałem takich setki. | uspokaja, siebie też |
-| `child_seen_believe` | Nowak (wybór) | Wierzę ci. | przycisk, bez nagrania |
 | `child_seen_thanks_magda` | Magda | …Dzięki. Serio. | zaskoczenie, ulga |
 | `child_seen_thanks_tomek` | Tomek | …Dziękuję. | zaskoczenie, ulga |
-| `child_seen_calm` | Nowak (wybór) | Uspokój się. | przycisk, bez nagrania |
 | `child_seen_fine_magda` | Magda | Jasne. Rok trzeźwa i dalej nikt mi nie wierzy. | urażony głos, zimno |
 | `child_seen_fine_tomek` | Tomek | Jestem spokojny. Wiem, co widziałem. | urażony głos, zimno |
 | `child_seen_only_you` | Ewa | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
@@ -520,8 +511,6 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `crying_dont_magda` | Magda | Nie wchodź tam. | szybko, szeptem |
 | `crying_dont_ewa` | Ewa | Nie wchodź tam. | szybko, szeptem |
 | `crying_dont_tomek` | Tomek | Nie wchodź tam. | szybko, szeptem |
-| `cry_near_help` | Nowak (wybór) | Pomóż jej | przycisk, bez nagrania |
-| `cry_near_leave` | Nowak (wybór) | Zostaw ją | przycisk, bez nagrania |
 | `cry_help_hey` | Nowak | Hej. Już dobrze. | miękko, jak do dziecka |
 | `cry_help_out_zbyszek` | Zbyszek | Wyłaź stamtąd! Już! | krzyk zza drzwi |
 | `cry_help_out_magda` | Magda | Wyłaź stamtąd! Już! | krzyk zza drzwi |
@@ -544,11 +533,9 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `rewind_seen_still_ewa` | Ewa | Ona tam dalej jest. | szeptem |
 | `rewind_seen_still_magda` | Magda | Ona tam dalej jest. | szeptem |
 | `rewind_seen_still_tomek` | Tomek | Ona tam dalej jest. | szeptem |
-| `rewind_seen_check` | Nowak (wybór) | Idę sprawdzić. | przycisk, bez nagrania |
 | `rewind_seen_touch` | Ewa | Tylko jej nie dotykaj. | cicho |
 | `rewind_seen_touch_magda` | Magda | Tylko jej nie dotykaj. | cicho |
 | `rewind_seen_touch_zbyszek` | Zbyszek | Tylko jej nie dotykaj. | cicho |
-| `rewind_seen_nobody` | Nowak (wybór) | Nikt tam nie idzie. | przycisk, bez nagrania |
 | `rewind_seen_must` | Ewa | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
 | `rewind_seen_must_magda` | Magda | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
 | `rewind_seen_must_zbyszek` | Zbyszek | I tak musicie. Innej drogi nie ma. | rzeczowo, ze współczuciem |
@@ -572,8 +559,6 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `occult_signs_empty` | Tomek | Szafka na klucze. Pusta. | zrezygnowanie |
 | `occult_signs_empty_magda` | Magda | Szafka na klucze. Pusta. | zrezygnowanie |
 | `occult_signs_empty_zbyszek` | Zbyszek | Szafka na klucze. Pusta. | zrezygnowanie |
-| `occult_signs_go` | Nowak (wybór) | Wychodzimy stąd. | przycisk, bez nagrania |
-| `occult_signs_film` | Nowak (wybór) | Nagrajmy to. | przycisk, bez nagrania |
 | `occult_signs_bomb` | Zbyszek | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
 | `occult_signs_bomb_ewa` | Ewa | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
 | `occult_signs_bomb_magda` | Magda | Do rana ma być bomba, tak? | czarny humor, nikt się nie śmieje |
@@ -585,16 +570,14 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `lift_plan_power` | Tomek | Przecież tu nie ma prądu. | nieufnie |
 | `lift_plan_power_magda` | Magda | Przecież tu nie ma prądu. | nieufnie |
 | `lift_plan_power_zbyszek` | Zbyszek | Przecież tu nie ma prądu. | nieufnie |
-| `lift_plan_go` | Nowak (wybór) | Jedź. Spotkamy się na dole. | przycisk, bez nagrania |
 | `lift_plan_first` | Zbyszek | Będę pierwszy. | z uśmiechem |
 | `lift_plan_first_ewa` | Ewa | Będę pierwsza. | z uśmiechem |
 | `lift_plan_first_magda` | Magda | Będę pierwsza. | z uśmiechem |
 | `lift_plan_first_tomek` | Tomek | Będę pierwszy. | z uśmiechem |
-| `lift_plan_come` | Nowak (wybór) | Chodź z nami schodami. | przycisk, bez nagrania |
-| `lift_plan_two` | Zbyszek | Dwa piętra. Co się może stać. | z uśmiechem |
-| `lift_plan_two_ewa` | Ewa | Dwa piętra. Co się może stać. | z uśmiechem |
-| `lift_plan_two_magda` | Magda | Dwa piętra. Co się może stać. | z uśmiechem |
-| `lift_plan_two_tomek` | Tomek | Dwa piętra. Co się może stać. | z uśmiechem |
+| `lift_plan_two` | Zbyszek | Dwa piętra windą. Co się może stać. | z uśmiechem |
+| `lift_plan_two_ewa` | Ewa | Dwa piętra windą. Co się może stać. | z uśmiechem |
+| `lift_plan_two_magda` | Magda | Dwa piętra windą. Co się może stać. | z uśmiechem |
+| `lift_plan_two_tomek` | Tomek | Dwa piętra windą. Co się może stać. | z uśmiechem |
 | `lift_ride_riding` | Zbyszek | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
 | `lift_ride_riding_ewa` | Ewa | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
 | `lift_ride_riding_magda` | Magda | Jadę. Powoli, ale jadę. | przez krótkofalówkę, spokojnie |
@@ -761,7 +744,7 @@ Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje
 | `split_call_zbyszek` | Nowak | Zbyszek. | jak wyżej |
 | `cams_online_see` | Nowak | Widzę cię. | spokojnie |
 | `cams_online_wave` | Nowak | Pomachaj. | pół żartem |
-| `first_unease_back` | Nowak | To przeciąg, wracaj. | chce, żeby tak było |
+| `first_unease_back` | Nowak | To przeciąg, wracaj do roboty. | chce, żeby tak było |
 | `first_unease_stay` | Nowak | Zostań jeszcze chwilę, nagrywa się. | prosi, ale brzmi jak polecenie |
 | `first_unease_nothing` | Nowak | Nic nie widziałem. | za szybko |
 | `wardrobe_ask_prints` | Nowak | Były tu ślady. | niepewnie |
@@ -772,12 +755,14 @@ Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje
 | `whose_joke_nobody` | Nowak | Nikt z nas tego nie zrobił. | powoli, patrząc po twarzach |
 | `argument_all` | Nowak | Idziemy wszyscy. | ostro |
 | `argument_stay` | Nowak | Ty zostań przy monitorach. | prosi |
-| `child_seen_believe` | Nowak | Wierzę ci. | cicho, od razu |
-| `child_seen_calm` | Nowak | Uspokój się. | za ostro |
+| `child_seen_believe_magda` | Nowak | Magda, wierzę ci. | cicho, od razu |
+| `child_seen_believe_tomek` | Nowak | Tomek, wierzę ci. | cicho, od razu |
+| `child_seen_calm_magda` | Nowak | Magda, uspokój się. | za ostro |
+| `child_seen_calm_tomek` | Nowak | Tomek, uspokój się. | za ostro |
 | `rewind_seen_check` | Nowak | Idę sprawdzić. | krótko |
 | `rewind_seen_nobody` | Nowak | Nikt tam nie idzie. | ostro, ze strachu |
 | `occult_signs_go` | Nowak | Wychodzimy stąd. | cicho, stanowczo |
-| `occult_signs_film` | Nowak | Nagrajmy to. | odruch z pracy |
+| `occult_signs_film` | Nowak | Nagrajmy te znaki. | odruch z pracy |
 | `lift_plan_go` | Nowak | Jedź. Spotkamy się na dole. | zmęczony, ustępuje |
 | `lift_plan_come` | Nowak | Chodź z nami schodami. | prosi |
 | `fall_voice_go` | Nowak | Idę po niego. | już w biegu, bez tchu |

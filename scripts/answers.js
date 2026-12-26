@@ -33,7 +33,7 @@ function game(place, near) {
   return g;
 }
 const of = (s) => (s.id.startsWith('office_') ? 'office' : /^(street|fence)_/.test(s.id) ? 'street' : 'hotel');
-const same = (l, id) => l?.id === id || l?.id === id + '_she'; // „po niego”, „po nią”
+const same = (l, id) => !!l && (l.id === id || (l.who === 'nowak' && l.id.startsWith(id + '_'))); // „po niego”, „po nią”; „Magda, …”, „Tomek, …”
 const write = (l) => `${l.voice === 'walkie' ? '📻 ' : ''}${PL.names[l.who] || l.who}: ${l.text}`;
 
 export function everyAnswer() {
@@ -41,7 +41,7 @@ export function everyAnswer() {
   for (const sc of SCENES) for (const st of sc.steps.filter((x) => x.choose)) for (const o of st.choose) for (const team of CREW) for (const near of of(sc) === 'hotel' ? [true, false] : [true]) {
     if (o.who && !team.includes(o.who)) continue;
     const name = `${sc.id}.${o.text || o.who}`, id = `${sc.id}_${o.who ? 'call_' + o.who : o.text}`, wrong = (m) => bad.push(`${name} (${team.join('+')}${near ? '' : ', far'}): ${m}`);
-    const flags = Object.fromEntries(team.map((p) => ['with_' + p, true])), begin = (d) => { const g = game(of(sc), near); g.scenes.load(d); g.radio.load({}); return g; };
+    const flags = { ...Object.fromEntries(team.map((p) => ['with_' + p, true])), seer: ['magda', 'tomek'].find((p) => team.includes(p)) }, begin = (d) => { const g = game(of(sc), near); g.scenes.load(d); g.radio.load({}); return g; };
     const reaction = (o.then || []).find((x) => x.say && !x.if), kept = (tape) => Object.entries(o.set || {}).every(([k, v]) => tape.flags[k] === v) && (o.next && o.silent || tape.picked?.option === (o.text || o.who));
     const check = (g, t0, from) => { // from = how many lines had been said when you picked it
       if (!g.scenes.done.has(sc.id)) wrong(`the scene never ends (${g.said.at(-1)?.id})`);

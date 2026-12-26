@@ -80,7 +80,7 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
 - Magda → Ewa → Tomek: „Wracamy. Powiemy, że było zamknięte.”
   - *„Szef mnie za to wywali.”* → `turn_back = honest` → „Nas też. Dobra, chodź.”
   - *„Godzina i nas nie ma.”* → `turn_back = promise` → „Trzymam cię za słowo.”
-  - *„Też bym wolał do domu.”* → `turn_back = human` → *(krótki śmiech)* „No to chodź, zanim zamarzniemy.”
+  - *„Też bym wolał do domu.”* → `turn_back = human` → *(krótki śmiech)* „No to wchodźmy, zanim zamarzniemy.”
 - Każda odpowiedź prowadzi dalej. Flaga zostaje na później.
 
 ## 6. Płot, WYBÓR [ustalone]

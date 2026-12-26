@@ -74,8 +74,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     run();
   }
   function tell(o) {
-    const sc = current, key = o.who ? `call_${o.who}` : o.text, words = text(key), role = words.match(/\{(\w+) [^}]*\|/)?.[1]; // role: „po niego” or „po nią” are two recordings
-    radio.speak({ who: 'nowak', text: named(words, flags), id: `${sc.id}_${key}${role && PL.crew[cast(flags)[role]].she ? '_she' : ''}`, radio: aired, important: aired, answer: true }, () => current === sc && run());
+    const sc = current, key = o.who ? `call_${o.who}` : o.text, words = text(key), [, role, either] = words.match(/\{(\w+)( [^}]*\|)?/) || [], who = cast(flags)[role] ?? flags[role]; // „po niego” or „po nią”, „Magda, …” or „Tomek, …”: a recording for each
+    radio.speak({ who: 'nowak', text: named(words, flags), id: `${sc.id}_${key}${either ? (PL.crew[who].she ? '_she' : '') : who ? '_' + who : ''}`, radio: aired, important: aired, answer: true }, () => current === sc && run());
   }
 
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever

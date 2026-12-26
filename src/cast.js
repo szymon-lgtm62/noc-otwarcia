@@ -32,4 +32,4 @@ export function lineFor(flags, name, text, id) {
   return words ? { who, text: words, id: crew[name] && PEOPLE[who].role !== name ? `${id}_${who}` : id } : null;
 }
 // Names in tasks and hints: {pietro} → Tomek, {pietro kogo} → Tomka, {pietro kim} → z Tomkiem (the forms: PL.crew); {pietro his|her} → the first word for a man, the second for a woman
-export const named = (text, flags) => text?.replace(/\{(\w+)(?: ([^}]+))?\}/g, (_, role, form = 'kto') => { const p = PL.crew[cast(flags)[role]]; return form.includes('|') ? form.split('|')[p.she ? 1 : 0] : p[form]; });
+export const named = (text, flags) => text?.replace(/\{(\w+)(?: ([^}]+))?\}/g, (_, role, form = 'kto') => { const p = PL.crew[cast(flags)[role] ?? flags[role]]; /* {seer}: whoever saw the child */ return form.includes('|') ? form.split('|')[p.she ? 1 : 0] : p[form]; });
