@@ -94,6 +94,7 @@ function* buildHotel() {
 const hands = new Set(camera.children); // what the modules below hang in front of the eyes
 level = yield* loadLevel(FLOORS.map((f) => maps[f.id]), scene);
 player = createPlayer(camera, level, scene);
+if (office.on) office.update(0, {}); // the camera is still in the office
 yield;
 dolls = yield* createDolls({ level });
 events = createEvents({
@@ -131,10 +132,13 @@ Object.assign(game, { level, player, events, dolls, eyes, haunt, sights, objecti
 const mine = camera.children.filter((c) => !hands.has(c) && c !== office.face);
 yield* prepare(scene, mine, camera);
 yield* monitor.warm();
-render(monitor.room, 0, monitor.view); // the monitor's screen: otherwise the first look at it stops the game for 0.1–0.25 s
+yield* prepare(monitor.room); // the monitor's screen: otherwise the first look at it stops the game for 0.1–0.25 s
 yield;
 hotel = { ...empty, ...savedHotel(), office: null, street: null };
-if (office.on) furnish({ player: hotel.player, ...laid }); // the player is in the office: what the cassette knows about the hotel
+if (office.on) { // the player is in the office: what the cassette knows about the hotel
+  try { furnish({ player: hotel.player, ...laid }); } catch (e) { logError('furnish', e); keepDamaged(game.slot); furnish(hotel); } // damaged: the hotel as new, the office goes on
+  office.update(0, {});
+}
 laid = {};
 }
 const loader = createLoader({ office: { make: () => office.prepare(), ...T.start.jobs.office }, hotel: { make: buildHotel, ...T.start.jobs.hotel }, street: { make: () => street.prepare(), ...T.start.jobs.street } });
@@ -142,6 +146,7 @@ const game = { state: 'menu', slot: 1, camera, audio, radio, hud, scenes, office
 // These places have to be there first: finished on the spot, with a cassette winding on the screen; then go on
 let bar = null;
 function when(names, then) {
+  tape.hide(); // main.js may have shown it already
   names = names.filter((n) => !loader.ready(n));
   if (!names.length) return then();
   loader.want(...names);
@@ -310,6 +315,7 @@ addEventListener('pagehide', () => autosave());
 
 let debug = null;
 const showDebug = () => {
+  if (!hotel) return; // nothing to jump to yet
   debug ??= createDebug(game);
   debug.setVisible(true);
 };
@@ -332,6 +338,7 @@ document.addEventListener('pointerlockchange', () => { if (!document.pointerLock
 const trapBack = () => { try { if (!history.state?.noc) history.pushState({ noc: 1 }, ''); } catch {} };
 addEventListener('popstate', () => {
   if (history.state?.noc) return; // our own step forward
+  if (game.state === 'loading') { try { history.forward(); } catch {} return; } // the cassette is winding: nothing to pause yet
   if (game.state !== 'play' && game.state !== 'paused') return; // in the menu "back" works as usual
   log('back', 'gest wstecz: pauza zamiast wyjścia');
   pauseGame();
@@ -397,7 +404,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
   if (game.state !== 'lost') return;
   lost.hidden = true;
   office.relight();
-  if (beforeLost === 'menu' || beforeLost === 'ended' || beforeLost === 'loading') { game.state = beforeLost; if (beforeLost === 'menu') audio.pause(false); return; }
+  if (beforeLost === 'menu' || beforeLost === 'ended' || beforeLost === 'loading') { game.state = beforeLost; if (beforeLost !== 'ended') audio.pause(false); return; }
   game.state = 'play';
   pauseGame(); // the player picks the game back up with "Wznów"
 });

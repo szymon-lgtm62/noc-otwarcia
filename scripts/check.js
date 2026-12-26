@@ -344,6 +344,7 @@ suite('start', async () => {
     p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text())); p.on('pageerror', (e) => p.errors.push(e.message));
     await p.addInitScript((prologue) => {
       if (prologue) localStorage.setItem('noc-otwarcia.prologue', 'true');
+      const AC = window.AudioContext; window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__ac = this; } };
       const W = (window.__w = { at: {}, first: {}, bar: [], order: [] });
       window.__onStep = (n, k) => { if (!W.at[n]) { W.order.push(n); W.first[n] = { office: document.body.classList.contains('office'), hotel: W.at.hotel || 0 }; } W.at[n] = k; };
       const look = () => { const t = document.getElementById('tape'); if (t && !t.hidden) W.bar.push(parseInt(t.querySelector('.pct').textContent)); requestAnimationFrame(look); }; requestAnimationFrame(look);
@@ -379,6 +380,13 @@ suite('start', async () => {
   ok(again?.office && /^office_/.test(again.scenes.current) && again.player && !early2.errors.length, `start: a cassette saved before there was a hotel loads (${again?.scenes.current}${early2.errors.length ? ', ' + early2.errors : ''})`);
   await early2.close();
   ok(!p.errors.length, `start: no console errors${p.errors.length ? '\n       ' + p.errors.join('\n       ') : ''}`);
+  // an office cassette whose hotel part is damaged, before there is a hotel: the office goes on, the hotel is a new one
+  const bad = await fresh('phone-start-damaged', ctx);
+  await bad.evaluate(([k, d]) => { const s = JSON.parse(localStorage.getItem(k)); s.data = { ...d, events: {}, crew: null, monitor: { tape: 5 } }; localStorage.setItem(k, JSON.stringify(s)); }, [KEY + 1, half]);
+  await press(bad, '⏏ WCZYTAJ KASETĘ'); await bad.tap('[data-slot="1"]'); await bad.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 300000 }); await settled(bad, 'street');
+  const mended = await saved(bad, 1);
+  ok(mended?.office && mended.player && mended.crew && await bad.evaluate(() => document.getElementById('lost').hidden), 'start: a damaged cassette from the office goes on in the office, with a new hotel');
+  await bad.close();
   // without the prologue, right away: the cassette winds until the hotel is there, and the office is not needed any more
   const s = await fresh('phone-start-skip', null, true);
   await press(s, '▶ NOWA TAŚMA'); await s.tap('[data-slot="1"]'); await s.tap('[data-go="skip"]'); await inGame(s);
@@ -402,6 +410,8 @@ suite('start', async () => {
   await l.waitForFunction(() => !document.getElementById('lost').hidden); const stopped = await l.evaluate(() => window.__w.at.hotel);
   await l.waitForTimeout(300); const still = await l.evaluate(() => window.__w.at.hotel);
   await l.evaluate(() => window.__back()); await inGame(l);
+  const heard = await l.waitForFunction(() => window.__ac.state === 'running', null, { timeout: 5000 }).then(() => true, () => false);
+  ok(heard, 'start: …and the sound comes back with it');
   const after = await saved(l, 2), errs = l.errors.filter((e) => !/context|CONTEXT_LOST/i.test(e));
   ok(stopped === still && Math.hypot(after.player.x - made.hotel.x, after.player.z - made.hotel.z) < 1.5 && !errs.length, `start: the picture lost while the hotel is being made: the work waits (${stopped}), then goes on, and the cassette loads${errs.length ? ' ' + errs : ''}`);
   await l.context().close(); await p.context().close();
@@ -3604,7 +3614,7 @@ await Promise.all(Array.from({ length: AT_ONCE }, async () => {
     console.log(`     suite "${s.name}": ${Math.round((Date.now() - t0) / 1000)} s`);
   }
 }));
-ok(maxCalls > 0 && maxCalls < 100, `draw calls under budget (max ${maxCalls} < 100)`);
+ok((maxCalls > 0 || only.length) && maxCalls < 100, `draw calls under budget (max ${maxCalls} < 100)`);
 
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3000))]); // sometimes hangs for a minute on Windows; Playwright stops its browser on exit anyway
 server.httpServer.close();

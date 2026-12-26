@@ -242,7 +242,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       update(0);
     },
     // built beforehand, while the player sits in the office (loader.js); somebody stands there meanwhile, for the shader of the people
-    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); place.scene.add(fig.mesh); yield* prepare(place.scene); place.scene.remove(fig.mesh); fig.dispose(); made = place; },
+    // the shaders are made for as many lights as there will be: the player brings a torch
+    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); const torch = new THREE.SpotLight(); place.scene.add(fig.mesh, torch); yield* prepare(place.scene); place.scene.remove(fig.mesh, torch); fig.dispose(); made = place; },
     forget() { if (made) scrap(made); made = null; },
     leave() {
       if (!o) return;
