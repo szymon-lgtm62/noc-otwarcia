@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.18.1] 2026-12-26: Dialogi dla Szymona
+- `npm run dialogi` tworzy `docs/DIALOGI.md`: wszystkie kwestie, wybory i napisy przy ✋ w jednym czytelnym pliku.
+- `npm run dialogi:wczytaj` przenosi zmiany z tego pliku do gry. Przy każdym błędzie podaje numer linii i niczego nie zmienia.
+- W samej grze nic się nie zmieniło.
+
 ## [v0.18] 2026-12-26: Szybki start
 - Menu jest od razu, biuro po ułamku sekundy. Hotel i ulica powstają w tle małymi porcjami, gdy gracz siedzi w biurze.
 - Pasek w stylu kasety („PRZEWIJANIE TAŚMY”), gdy ktoś pomija prolog, wczytuje kasetę z hotelu albo jest szybszy niż gra. Pokazuje prawdziwy postęp.

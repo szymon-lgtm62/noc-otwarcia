@@ -1,6 +1,14 @@
 # Dialogi gry
 
-Tu są wszystkie kwestie, wybory i napisy przy ✋, scena po scenie, w kolejności z gry. Zmieniaj tylko słowa między dwukropkiem a nawiasem kwadratowym na końcu linii. Nawiasu kwadratowego, na przykład `[office_boss.bars]`, nie ruszaj i nie usuwaj całych linii, bo po nim gra poznaje, gdzie wstawić tekst. Słowa w klamrach, na przykład `{pietro kogo}`, gra zamienia na imię (kto? `{pietro}`, kogo? `{pietro kogo}`, z kim? `{pietro kim}`, zawołanie `{pietro o}`, a `{pietro go|ją}` wybiera słowo dla mężczyzny albo kobiety). Gdy skończysz, zapisz plik i uruchom `npm run dialogi:wczytaj`: jeśli coś jest nie tak, dostaniesz numer linii i nic się nie zmieni, a kwestia może mieć najwyżej 120 znaków, wybór 48, a napis przy ✋ 24.
+1. To są wszystkie kwestie, wybory gracza i napisy na przycisku ✋, scena po scenie, w kolejności z gry.
+2. Zmieniaj tylko słowa między dwukropkiem a nawiasem kwadratowym na końcu linii.
+3. Nawiasów kwadratowych, na przykład `[office_boss.bars]`, nie zmieniaj i nie usuwaj żadnej linii: po nich gra poznaje, gdzie wstawić tekst.
+4. Kwestia musi zostać w jednej linii i mieć najwyżej 120 znaków (wybór gracza 40, napis na przycisku ✋ 24).
+5. Na koniec zapisz plik i wpisz w terminalu `npm run dialogi:wczytaj`: jeśli coś jest nie tak, zobaczysz numer linii, a gra zostanie bez zmian.
+
+**Słowa w klamrach** gra zamienia na imię osoby, która akurat jest w bazie, w piwnicy albo na piętrze. Dla piętra: `{pietro}` = Tomek, `{pietro kogo}` = Tomka, `{pietro kim}` = z Tomkiem, `{pietro o}` = wołanie „Tomek!”, `{pietro go|ją}` = pierwsze słowo dla mężczyzny, drugie dla kobiety. Tak samo `{baza}` i `{piwnica}`.
+
+**Kto mówi:** „OSOBA W BAZIE”, „OSOBA OD PIWNICY” i „OSOBA OD PIĘTRA” to ta osoba z ekipy, która dostała to zadanie. „MAGDA albo TOMEK” znaczy: mówi pierwsza z nich, która jest w ekipie i nie odezwała się przed chwilą. Taką kwestię może więc powiedzieć i kobieta, i mężczyzna: unikaj w niej słów typu „byłam” i „widziałem”.
 
 
 ## 1. Biuro (`office_boss`)
@@ -44,7 +52,7 @@ Co się dzieje: Dzwoni telefon: żona. Można odebrać albo nie.
 - PRZYCISK ✋: Odbierz [office_phone.hand]
 - ŻONA (w słuchawce): Siedzi w kurtce przy drzwiach. Od godziny. [office_phone.coat]
 - TY (NOWAK): Muszę zostać. Tylko dziś. [office_phone.stay]
-- ŻONA (zza ściany): (odkłada słuchawkę) [office_phone.hangs]
+- ŻONA (tylko napis): (odkłada słuchawkę) [office_phone.hangs]
 
 ## 5. Biuro (`office_crew`)
 
@@ -187,7 +195,7 @@ Co się dzieje: Znicze i maskotki przy zamkniętej bramie. Gracz wybiera, któr�
   - wybór 1: Przez płot. [fence_gate.over]
     - (dalej: scena `fence_a`)
   - wybór 2: Tniemy siatkę. [fence_gate.cut]
-    - (dalej: scena `fence_b`)
+    - (dalej: Wejście bokiem, przez przeciętą siatkę. Bez słów.)
   - wybór 3: Od tyłu, przez dostawy. [fence_gate.back]
     - (dalej: scena `fence_c`)
 
@@ -215,7 +223,7 @@ Co się dzieje: Drzwi zatrzaskują się za ekipą.
   - wybór 1: Sprawdźmy je. [enter_hall.check]
     - (dalej: scena `door_try`)
   - wybór 2: Zostaw. Do roboty. [enter_hall.leave]
-    - (dalej: scena `door_leave`)
+    - (dalej: Gracz zostawia drzwi w spokoju. Bez słów.)
 
 ## 23. Wiatrołap (`door_try`)
 
@@ -260,9 +268,9 @@ Co się dzieje: Z torby wychodzi magnetofon ze śmiechem dzieci, a potem spray.
   - EWA: Tu zginęły dzieci. Serio chcecie po tym mazać? [tape.no.ewa]
 - GRACZ WYBIERA:
   - wybór 1: Malujemy. Taka robota. [tape.paint]
-    - (dalej: scena `spray_paint`)
+    - (dalej: Ekipa maluje znak na ścianie. Bez słów.)
   - wybór 2: Nie. Bez tego. [tape.leave]
-    - (dalej: scena `spray_no`)
+    - (dalej: Spray wraca do torby, nikt nic nie maluje. Bez słów.)
 
 ## 28. Hol (`split`)
 
@@ -792,7 +800,7 @@ Co się dzieje: Winda jest pusta. Leży w niej rzecz osoby, która zniknęła.
 - TY (NOWAK) (gdy w windzie znikła osoba, którą jest Magda): Żeton. „Rok bez alkoholu”. [lift_empty.token]
 - TY (NOWAK) (gdy w windzie znikła osoba, którą jest Tomek): Jego różaniec. [lift_empty.rosary]
 - TY (NOWAK) (gdy w windzie znikła osoba, którą jest Zbyszek): Piersiówka. Pełna. [lift_empty.flask]
-- TY (NOWAK) (gdy w windzie znikła osoba, którą jest Zbyszek, gdy gracz go o to nie zapytał): Pytałem go, czy jest trzeźwy. [lift_empty.sober]
+- TY (NOWAK) (gdy w windzie znikła osoba, którą jest Zbyszek, gdy gracz spytał przez telefon „Jesteś trzeźwy?”): Pytałem go, czy jest trzeźwy. [lift_empty.sober]
 - OSOBA OD PIĘTRA (gdy gracz nie uwierzył tej osobie w dziecko na korytarzu, gdy w windzie znikła osoba, którą jest Magda, z bliska albo przez radio): Mówiła, że kogoś widziała. Nie uwierzyliśmy jej. [lift_empty.she_saw]
 - OSOBA OD PIĘTRA (gdy gracz nie uwierzył tej osobie w dziecko na korytarzu, gdy w windzie znikła osoba, którą jest Tomek, z bliska albo przez radio): Mówił, że kogoś widział. Nie uwierzyliśmy mu. [lift_empty.he_saw]
 - OSOBA OD PIĘTRA (gdy gracz nie uwierzył mówiącemu w dziecko na korytarzu, z bliska albo przez radio): Teraz mi wierzysz? [lift_empty.now]
@@ -838,7 +846,7 @@ Co się dzieje: Głos z dołu klatki: żyje, ma złamaną nogę.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Co to było? Co to był za huk? [fall_voice.what]
 - TY (NOWAK): {pietro o}! [fall_voice.name]
-- OSOBA OD PIĘTRA: …Jestem. [fall_voice.here]
+- OSOBA OD PIĘTRA (z dołu, z daleka): …Jestem. [fall_voice.here]
 - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
   - TOMEK: Chyba noga. Tylko nie mówcie mojej mamie. [fall_voice.leg.tomek]
   - ZBYSZEK: Noga. Rok mi został, kurwa. [fall_voice.leg.zbyszek]
