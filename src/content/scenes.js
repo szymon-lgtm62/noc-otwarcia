@@ -39,7 +39,7 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { act: 'pick_up' }                      pick_up, put_down, pull, delivery, hush, marks, boiler (ACTS in fear.js), release (hall.js: nobody keeps them together any more).
 //                                           What stays is a flag: window_boarded, boiler: false (shut) / true (open), embers, fire_out, gates
 // Only in the office of the prologue (office.js); there "look" and ✋ know these spots: door, boss, radio, phone, monitor, window, note
-//   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', cig: true | false, page,
+//   { stage: { boss: true, note: 'down' } } how things have to be from here on (black, boss, note: 'up' | 'down' | 'gone', butts: how many cigarettes have been put out, page,
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
 //   { act: 'ring' }                         something happens (ACTS in office.js: lighter, exhale, approach, cough, enter, turn_up, leave, note_falls…)
 //   { hand: 'phone', label: 'key', within: 30, late: 'scene id' }   …and when nobody takes it in 30 s, another scene comes
@@ -155,9 +155,9 @@ export const SPOTS = {
 for (const s of Object.values(SPOTS)) { s.f ??= GROUND; s.y = FLOORS[s.f].y + (s.y ?? 1.2); } // from here on: height in the world
 
 // The desk while the crew is being put together, and what every call begins and ends with
-const DESK = { boss: false, note: 'down', radio: 'low', page: 1, cig: true };
+const DESK = { boss: false, note: 'down', radio: 'low', page: 1, butts: 1 };
 // the first call takes its time, the next ones are quicker
-const CALL = [{ stage: DESK, look: 'phone', seconds: 1.5 }, { if: { dialled: true }, act: 'dial_again', wait: 3.2 }, { if: { dialled: undefined }, act: 'dial', wait: 5.6 }, { set: { dialled: true } }], BYE = { act: 'put_down', wait: 0.9 };
+const CALL = [{ stage: DESK, look: 'phone', seconds: 1.5 }, { if: { dialled: true }, act: 'dial_again', wait: 3.8 }, { if: { dialled: undefined }, act: 'dial', wait: 7 }, { set: { dialled: true } }], BYE = { act: 'put_down', wait: 0.9 };
 
 // The last part of the story that is ready: the title "Ciąg dalszy nastąpi…" comes after the scene that sets title: PART (main.js: ending). An older cassette that ended earlier goes on.
 // One part further = move that flag to the new last scene and raise the number
@@ -231,7 +231,7 @@ export const SCENES = [
       { act: 'ring', wait: 0.7 },
       { look: 'phone', seconds: 1.5 },
       { hand: 'phone', label: 'hand', within: 31, late: 'office_silence' }, // eight rings
-      { act: 'pick_up', set: { wife_call: 'answered' }, wait: 1.2 },
+      { act: 'pick_up', set: { wife_call: 'answered' }, wait: 1.6 },
       { say: 'wife', line: 'coat', voice: 'phone' },
       { say: 'nowak', line: 'stay' },
       { act: 'hang_up' },
@@ -245,8 +245,8 @@ export const SCENES = [
   {
     id: 'office_crew', place: 'Biuro', next: 'office_list',
     steps: [
-      { stage: { boss: false, note: 'down', radio: 'low' }, act: 'night', wait: 0.6 },
-      { act: 'another', wait: 4.6 },
+      { stage: { boss: false, note: 'down', radio: 'low' }, wait: 0.6 },
+      { act: 'another', wait: 6.9 },
       { act: 'list', look: 'monitor', seconds: 1.5, wait: 1.6 },
       { hand: 'monitor', label: 'screen' },
     ],
@@ -307,10 +307,10 @@ export const SCENES = [
     id: 'office_note', place: 'Biuro', next: 'office_end',
     steps: [
       { stage: DESK, wait: 0.8 },
-      { act: 'stub', wait: 2.2 },
+      { act: 'stub', wait: 2.4 },
       { look: 'ash', seconds: 1.5, wait: 1.3 }, // the note is then left of the answers
       { choose: [
-        { text: 'take', silent: true, set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.2 }] },
+        { text: 'take', silent: true, set: { note: 'taken' }, then: [{ act: 'take_note', wait: 2.7 }] },
         { text: 'leave', silent: true, set: { note: 'left' }, then: [{ wait: 0.6 }] },
       ] },
     ],
@@ -318,7 +318,7 @@ export const SCENES = [
   {
     id: 'office_end', place: 'Biuro',
     steps: [
-      { stage: { boss: false, note: 'down', radio: 'low', page: 1, cig: false } },
+      { stage: { boss: false, note: 'down', radio: 'low', page: 1, butts: 2 } },
       { if: { note: 'taken' }, stage: { note: 'gone' } },
       { act: 'lights_out', wait: 15.8 }, // the dark: stairs, the doors of the car, the engine
     ],

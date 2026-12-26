@@ -63,7 +63,7 @@ src/
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
   map.js           # 5 map jako liczby: wysokość podłogi, kto gdzie wejdzie, drogi, co widać (bez grafiki)
-  office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; dłoń, szef, zmierzch, kartka
+  office.js        # biuro TV.pl (prolog): osobne małe miejsce, gracz siedzi; obie dłonie, papieros, telefon, szef, noc za oknem, kartka
                    # (bryły i rysunki: officemaker.js, dźwięki: officesound.js, pismo odręczne: handwriting.js)
   street.js        # ulica i płot (prolog): osobne miejsce, ekipa w marszu, okno, trzy wejścia
                    # (ulica: streetmaker.js, tekstury: streetskins.js, hotel z zewnątrz: hotelfront.js, dźwięki: streetsound.js)

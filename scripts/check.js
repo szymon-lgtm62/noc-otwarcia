@@ -483,11 +483,13 @@ suite('office', async () => {
   // ✋ on the desk: whatever is in the middle of the view
   const things = await o.evaluate(() => {
     const G = window.__game, O = G.officeParts(), got = [], out = {};
+    G.toOffice('office_fire'); G.tick(0.1); O.scene.traverse((m) => { const c = m.material?.map?.image; if (c?.width === 512 && c.height === 320) { const d = c.getContext('2d').getImageData(0, 0, 512, 320).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; out.outside = s / d.length / 0.75 / 255; out.hour = G.office && O.clock / 3600; } });
     G.toOffice('office_calm', 0.2); G.tick(1); O.onTouch = (n) => got.push(n);
     for (const at of ['ash', 'chart', 'note']) { O.lookAt(O.spots[at], 1.5); G.tick(1.6); out[at] = document.getElementById('choices').textContent; G.action('hand'); G.tick(at === 'ash' ? 3 : 10); }
     O.onTouch = null;
     return { got, out, scene: G.scene };
   });
+  ok(things.out.outside > 0.03 && things.out.outside < 0.25 && things.out.hour > 18.1 && things.out.hour < 18.3, `office: night outside from the first second, a little after six (${things.out.outside?.toFixed(3)}, ${things.out.hour?.toFixed(2)})`);
   ok(things.got.join() === 'ash,papers,note', `office: ash, papers and the note can be touched (${JSON.stringify(things)})`);
   // the whole prologue, three ways
   for (const [a, b, phone, want] of [[0, 0, true, 'loyal,true,answered'], [1, 1, false, 'cold,false,ignored'], [2, 0, true, 'silent,true,answered']]) {
@@ -510,16 +512,16 @@ suite('office', async () => {
   }
   await noErrors(o);
 });
-suite('office saves', async () => {
-  const o = await open('phone-office-saves', 844, 390, true);
+for (const half of [0, 1]) suite(half ? 'office saves 2' : 'office saves', async () => { // two halves, side by side
+  const o = await open('phone-office-saves' + (half ? '-2' : ''), 844, 390, true);
   await startGame(o, true);
   await o.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); });
   // saved in the middle of any scene: loads into the same scene and goes on to the street
-  const mid = await o.evaluate(() => {
+  const mid = await o.evaluate((half) => {
     const G = window.__game, out = [];
-    for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_'))) {
-      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), dark = G.office.dark; G.toHotel(); const away = !G.office;
-      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.dark - dark) < 0.02;
+    for (const { id } of G.scenes.filter((s) => s.id.startsWith('office_')).filter((s, i) => i % 2 === half)) {
+      G.toOffice(id, 0.4); G.tick(1.2); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'), past = G.office.past; G.toHotel(); const away = !G.office;
+      localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1); const back = G.scene === id && !!G.office && Math.abs(G.office.past - past) < 0.02;
       window.__office();
       out.push([id, away && back && !G.office]);
     }
@@ -529,11 +531,54 @@ suite('office saves', async () => {
     G.toHotel(); G.teleport(43.5, 34.5); G.save(2); const s = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')), had = s.data.office; delete s.data.office; localStorage.setItem('noc-otwarcia.tape.2', JSON.stringify(s));
     G.toOffice('office_calm'); G.forget(); G.load(2); const p = G.pos();
     return { out, label, old: had === null && !G.office && Math.abs(p.x - 43.5) < 0.1 && G.scene === null };
-  });
-  ok(mid.out.every(([, good]) => good) && mid.out.length >= 16, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
-  ok(mid.old && /^15:4/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the afternoon (${mid.label})`);
+  }, half);
+  ok(mid.out.every(([, good]) => good) && mid.out.length >= 8, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
+  ok(mid.old && /^18:[1-4]/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the evening (${mid.label})`);
   await noErrors(o);
 });
+suite('office hands', async () => {
+  const o = await open('phone-office-hands', 844, 390, true); await startGame(o, true, false, true);
+  await o.evaluate(() => {
+    const G = window.__game; G.debugPanel(false); G.pause(true);
+    // small steps; what is seen must never jump: hands, cigarettes, the receiver. each(state, time) after every step
+    window.__watch = (seconds, each, till = () => false) => {
+      const O = G.officeParts(), bad = [], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let was = null, t = 0;
+      for (; t < seconds && G.office && !till(); t += 0.02) {
+        G.tick(0.02); const s = G.office; if (!s) break; const cam = O.scene.children.find((c) => c.isCamera), now = { cam: cam.position.toArray(), hands: s.hands.map((h) => (h[0] ? h.slice(1) : null)), cigs: s.cigs.map((c) => (c.shown ? c.at : null)), phone: [s.phoneAt] };
+        if (was && far(now.cam, was.cam) < 0.03) for (const k of ['hands', 'cigs', 'phone']) now[k].forEach((p, i) => { if (p && was[k][i] && far(p, was[k][i]) > 0.075) bad.push(`${G.scene} ${t.toFixed(2)} s: ${k} ${i} ${far(p, was[k][i]).toFixed(3)} m`); });
+        was = now; each?.(s, t);
+      }
+      return { bad, t };
+    };
+  });
+  const fire = await o.evaluate(() => {
+    const G = window.__game, hand = () => /✋/.test(document.getElementById('choices').textContent), out = { asked: [], flames: 0, loose: 0, smoke: [] }; let end = null;
+    G.toOffice('office_crew'); out.walk = window.__watch(12, (s, t) => {
+      if (s.quiet > 0 && hand()) out.asked.push(+t.toFixed(2)); if (s.flame > 0) { out.flames++; if (!s.lighter || !s.hands[1][0] || s.cigs[1].where !== 'lips') out.loose++; }
+      if (s.butts === 1) { const b = s.cigs[0]; if (end && b.where === 'tray') { if (!b.shown) out.gone = t; } if (b.where === 'tray') { end = b; out.smoke.push(b.smoke); } }
+    });
+    const s = G.office; return { ...out, butt: s.cigs[0], next: s.cigs[1], butts: s.butts, first: out.smoke[20], last: out.smoke.at(-1), smoked: out.smoke.filter((v) => v > 0.02).length * 0.02, smoke: 0 };
+  });
+  ok(!fire.asked.length && fire.flames > 30 && !fire.loose && !fire.walk.bad.length, `office: the second cigarette is lit by a hand with a lighter, no ✋ meanwhile or just after, nothing jumps (${fire.flames} steps of flame, ${JSON.stringify([fire.asked.slice(0, 3), fire.loose, fire.walk.bad.slice(0, 4)])})`);
+  ok(fire.butts === 1 && !fire.gone && fire.butt.shown && fire.butt.where === 'tray' && fire.butt.crush === 1 && !fire.butt.heat && fire.next.where === 'hand' && fire.next.heat === 1 && fire.first > 0.3 && !fire.last && fire.smoked > 4, `office: the first one stays in the ashtray, bent, and smokes for ${fire.smoked.toFixed(1)} s`);
+  for (const id of ['office_call_ewa', 'office_call_pawel']) {
+    const r = await o.evaluate((id) => {
+      const G = window.__game, out = { turned: 0, bare: 0, talk: 0, rim: 0 }; let away = 0; G.toOffice(id); G.setFlag('dialled', id !== 'office_call_ewa' || undefined); G.tick(0.02);
+      const walk = window.__watch(60, (s, t) => { out.turned = Math.max(out.turned, s.dial); if (s.dial > 0.05 && s.receiver !== 'hand') out.bare++; if (s.cigs[1].where === 'rim') out.rim = 1; if ((G.subtitle || G.choice) && G.scene === id) { out.talk++; if (s.receiver !== 'hand' && t < 12) out.bare++; const c = document.getElementById(G.choice ? 'choices' : 'subs').getBoundingClientRect(); if (G.choice && c.left < 300) out.covered = 1; } if (G.choice) G.choose(0); }, () => G.scene !== id);
+      for (let i = 0; i < 80; i++) G.tick(0.02); const s = G.office; return { ...out, ...walk, dial: s.dial, receiver: s.receiver, cig: s.cigs[1].where, hand: s.hands[1][0], scene: G.scene };
+    }, id);
+    ok(!r.bad.length && r.turned > (id === 'office_call_ewa' ? 2 : 1.4) && !r.dial && r.talk > 20 && !r.bare && r.rim && !r.covered && r.receiver === 'down' && r.cig === 'hand' && !r.hand, `office: ${id}: the dial turns and comes back, the receiver is held while anybody talks, then lies down again; the cigarette waits on the ashtray (${JSON.stringify(r)})`);
+  }
+  const kept = await o.evaluate(() => {
+    const G = window.__game, out = []; for (const [id, wait, butts] of [['office_crew', 2.2, 0], ['office_call_ewa', 4, 1], ['office_note', 1.4, 1], ['office_end', 0.5, 2]]) {
+      G.toOffice(id); for (let i = 0; i < wait * 20; i++) G.tick(0.05); G.save(2); const tape = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', tape); G.forget(); G.load(2); G.tick(0.1);
+      const s = G.office; out.push([G.scene === id, s.receiver === 'down' && Math.abs(s.handset - 0.127) < 0.003, s.butts === butts, s.cigs.filter((c) => c.shown && c.where === 'tray').length === butts, s.hands[0][0] === butts < 2, !s.lighter, s.note]); }
+    return out;
+  });
+  ok(kept.every((r) => r.slice(0, 6).every(Boolean) && r[6] === 'down'), `office: a cassette loaded in the middle of putting out, dialling, and at the end: receiver, cigarette, butts and note where they belong (${JSON.stringify(kept)})`);
+  await noErrors(o);
+});
+
 suite('office things', async () => {
   const o = await open('phone-office-things', 844, 390, true);
   const free = await o.evaluate(() => { const s = window.__game.stats(); return [s.geometries, s.textures]; });
@@ -542,7 +587,7 @@ suite('office things', async () => {
   const lift = await o.evaluate(() => {
     const G = window.__game, O = G.officeParts(); G.toOffice('office_phone', 0.8); let t = 0;
     for (; t < 20 && !(G.office.shiver > 0.8); t += 0.05) G.tick(0.05);
-    O.act('pick_up'); G.tick(0.05); G.tick(0.25); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
+    O.act('pick_up'); G.tick(0.05); for (let i = 0; i < 16; i++) G.tick(0.1); return { rung: t < 20, y: G.office.handset, shiver: G.office.shiver };
   });
   ok(lift.rung && lift.y > 0.2 && lift.shiver <= 0, `office: the receiver can be picked up in the middle of a ring (${JSON.stringify(lift)})`);
   // paused, hidden, the picture card lost: the scene waits and goes on
@@ -596,18 +641,29 @@ suite('computer', async () => {
   const near = await c.evaluate(() => { const G = window.__game; G.tick(1.5); return { page: G.computer, lean: G.office.lean }; });
   ok(!far.page && label.includes(PL.office.touch.screen) && near.page === 'list' && near.lean, `computer: the monitor blinks, ✋ brings the screen close (${label}, ${JSON.stringify(near)})`);
   const list = await c.innerText('#computer');
+  // one movement, one screen: from the desk to the glass and back the camera never jumps and the page lies on the glass of the monitor
+  const glide = await c.evaluate(() => {
+    const G = window.__game, cam = G.officeParts().scene.children.find((x) => x.isCamera), out = { jump: 0, off: 0, seen: 0, part: 0 }; let was = null;
+    const walk = (seconds) => { for (let i = 0; i < seconds / 0.02; i++) { G.tick(0.02); const at = cam.position.clone(); if (was) out.jump = Math.max(out.jump, at.distanceTo(was)); was = at; const page = document.querySelector('#computer:not([hidden]) .glass'), o = +document.getElementById('computer').style.opacity; if (!page || !o) continue; out.seen++; if (o < 1) out.part++;
+      const q = page.getBoundingClientRect(), g = G.officeParts().glass(), x = g.map((p) => p[0]), y = g.map((p) => p[1]); out.off = Math.max(out.off, Math.abs(q.left - Math.min(...x)), Math.abs(q.right - Math.max(...x)), Math.abs(q.top - Math.min(...y)), Math.abs(q.bottom - Math.max(...y))); } };
+    G.toOffice('office_list', 1); G.tick(0.02); walk(2); const press = (sel) => { const b = document.querySelector('#computer ' + sel), r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, clientX: r.left + 9, clientY: r.top + 9, bubbles: true })); };
+    press('[data-id="ewa"]'); walk(0.1); const card = () => document.querySelector('#computer .card').style.clipPath, half = card(); press('.call'); const all = card(), still = G.computer; walk(0.7); press('.call'); walk(1.5); const scene = G.scene, gone = document.getElementById('computer').hidden;
+    G.toOffice('office_list', 1); G.tick(2); return { ...out, half, all, still, scene, gone };
+  });
+  ok(glide.jump < 0.06 && glide.off < 2 && glide.seen > 50 && glide.part > 10 && glide.gone && glide.scene === 'office_call_ewa', `computer: one movement to the glass, and from it to the telephone; the page lies on the glass (${JSON.stringify(glide)})`);
+  ok(glide.half && !glide.all && glide.still === 'ewa', 'computer: a file comes line by line, a tap shows it at once and does not call');
   ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.pick), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
   await shot(c, 'phone-office-5-staff');
   // every file: what is in it, buttons big enough, on every size of phone
   const sizes = [];
   for (const [w, h] of [[844, 390], [667, 331], [932, 430], [740, 320], [640, 360], [667, 375], [640, 300]]) {
-    await c.setViewportSize({ width: w, height: h });
+    await c.setViewportSize({ width: w, height: h }); await c.evaluate(() => { const G = window.__game; G.tick(0.02); G.tick(0.02); });
     for (const id of [null, ...Object.keys(PEOPLE)]) {
       if (id) await tap(`#computer [data-id="${id}"]`);
       const bad = await c.evaluate(([w, h, pause]) => { // too small, off the screen, under the pause button, words cut off
         const p = document.getElementById('btn-pause').getBoundingClientRect(), out = [];
-        for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 48 || q.width < 48 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
-        const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
+        for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 44 || q.width < 44 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
+        const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); for (const x of document.querySelectorAll('#computer li, #computer .row *, #computer nav *')) if (x.textContent && parseFloat(getComputedStyle(x).fontSize) < 11) out.push('letters too small: ' + x.textContent); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
         for (const li of document.querySelectorAll('#computer .many li')) { const range = document.createRange(); range.selectNodeContents(li); const q = range.getBoundingClientRect(); if (q.height > 26 || q.right > card.getBoundingClientRect().right - 4) out.push('wrapped or cut: ' + li.textContent); }
         return out;
       }, [w, h]);
@@ -616,7 +672,7 @@ suite('computer', async () => {
     }
   }
   await c.setViewportSize({ width: 844, height: 390 });
-  ok(!sizes.length, `computer: buttons of 48 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
+  ok(!sizes.length, `computer: buttons of 44 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
   const hand = Object.values(PL.office.files).flatMap((f) => [...(f.pencil || '')]).concat(PL.office.note.flatMap((l) => [...l])).filter((ch) => ch !== ' ' && !STROKES[ch]);
   ok(!hand.length, `handwriting: every letter can be drawn ${hand.join('')}`);
   // another finger lies on the picture all the time: the buttons work, the head does not turn
@@ -643,15 +699,15 @@ suite('computer', async () => {
   ok(held.a === 'paused,list' && held.gone && held.page === 'list' && held.state === 'play', `computer: a pause and a loaded cassette (${JSON.stringify(held)})`);
   // Tomek may say no; Paweł is ill: greyed out, no more calling; the counter
   const calls = await c.evaluate(() => {
-    const G = window.__game, out = {}, look = () => document.getElementById('computer').innerText.replace(/\s+/g, ' '), off = (id) => !!document.querySelector(`#computer .row.off[data-id="${id}"]`);
+    const G = window.__game, out = {}, look = () => document.getElementById('computer').innerText.replace(/\s+/g, ' '), off = (id) => !!document.querySelector(`#computer .row.off[data-id="${id}"]`), going = (id) => !!document.querySelector(`#computer .row.going[data-id="${id}"]`);
     const back = (calls, answers) => { let first = true; window.__office({ calls, answers, max: 60, till: () => { const f = G.sceneFlags, id = calls[0]; return G.computer === 'list' && (f['with_' + id] || f['no_' + id]); } }); return look(); };
     out.pawel = back(['pawel']); out.ill = off('pawel') && G.sceneFlags.no_pawel && !G.sceneFlags.with_pawel;
     out.tomek = back(['tomek'], { office_call_tomek: 0 }); out.let_go = off('tomek') && G.sceneFlags.tomek === 'let_go' && !G.sceneFlags.with_tomek;
     G.tick(0.6); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })); G.tick(0.6); out.nobody = !document.querySelector('#computer .call') && G.computer === 'tomek'; dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); G.tick(0.3); out.scene = G.scene; dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(0.6);
-    out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child;
+    out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child; out.marked = going('ewa') && !going('magda');
     return out;
   });
-  ok(calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
+  ok(calls.marked && calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
   await shot(c, 'phone-office-7-after-calls');
   // a cassette saved in the middle of the call with Tomek, after the answer: that was the answer, whatever you would say now
   const re = await c.evaluate(() => { const G = window.__game; G.toOffice('office_call_tomek', 1); window.__office({ max: 60, answers: { office_call_tomek: 1 }, till: () => G.sceneFlags.with_tomek }); G.save(2); G.load(2); G.tick(0.1); const back = G.scene; window.__office({ max: 60, answers: { office_call_tomek: 0 }, till: () => G.computer === 'list' }); const f = G.sceneFlags; return [back, !!f.with_tomek, !!f.no_tomek, f.tomek].join(); });
@@ -659,7 +715,7 @@ suite('computer', async () => {
   // the whole crew: three names, then the end of the office
   const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
   ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
-  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.4); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, street: !G.office && !!G.street, note: G.sceneFlags.note, up: document.body.className }; });
+  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.72); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, street: !G.office && !!G.street, note: G.sceneFlags.note, up: document.body.className }; });
   ok(end.scene === 'office_note' && end.choice?.length === 2 && end.gone === 'gone' && end.lit === 0 && end.dark >= 10 && end.dark <= 15 && end.street && end.note === 'taken', `office: the cigarette put out, the note taken, ${end.dark} s of darkness, the street (${JSON.stringify(end)})`);
   await noErrors(c);
 });

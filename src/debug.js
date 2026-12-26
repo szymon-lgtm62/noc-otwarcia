@@ -209,7 +209,7 @@ export function createDebug(game) {
     get scene() { return game.scenes.current; },
     scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },
     get office() { return game.office.on ? game.office.state : null; },
-    officeParts: () => game.office, toOffice: (id, dark) => game.toOffice(id, dark), toHotel: () => game.toHotel(),
+    officeParts: () => game.office, toOffice: (id, past) => game.toOffice(id, past), toHotel: () => game.toHotel(),
     get street() { return game.street.on ? game.street.state : null; },
     streetParts: () => game.street, toStreet: (where, team) => game.toStreet(where, team), get dark() { return game.curtain.now; }, toHall: (id, team, o) => game.toHall(id, team, o), get hall() { return game.hall.state; }, get fall() { return game.fall.state; }, fallParts: () => game.fall, get bunker() { return game.bunker.state; }, bunkerParts: () => game.bunker, playing: (id) => game.monitor.playing(id), get kids() { return game.kids.state; }, get fear() { return game.fear.state; }, get ballroom() { return game.ballroom.state; }, ballroomParts: () => game.ballroom, fearParts: () => game.fear, kidsParts: () => game.kids, dollParts: () => game.dolls, get cellar() { return game.cellar.state; }, cellarParts: () => game.cellar, hallParts: () => game.hall, people: () => game.crew.people, get windowBoarded() { return game.level.pane.boarded; },
     get choice() { return game.scenes.choice; },

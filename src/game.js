@@ -203,7 +203,7 @@ function furnish(d) {
 }
 // Into the office at one of its scenes (debug panel), and out of it to the hotel: at the end of the prologue, or a jump. What the scenes
 // of the office have set (flags) goes along; the night starts at its beginning
-function toOffice(id, dark = { office_fire: 0, office_phone: 0.75 }[id] ?? 1) { clearClock(); safeRestore({ ...fresh(), office: { dark }, scenes: { ...hotel.scenes, current: id } }); showHint(); }
+function toOffice(id, past = { office_fire: 0, office_phone: 0.45 }[id] ?? 0.5) { clearClock(); safeRestore({ ...fresh(), office: { past }, scenes: { ...hotel.scenes, current: id } }); showHint(); }
 // Out of the office onto the street: out of the dark (the same dark the office ends in). where = metres on the road, 0 = the start; what was said before that place counts as said
 function toStreet(where = 0, team) {
   const s = office.on || street.on ? scenes.save() : JSON.parse(JSON.stringify(hotel.scenes));
@@ -466,7 +466,7 @@ function update(dt, inp) {
     radio.update(dt);
     scenes.update(dt);
     computer.update(dt);
-    office.update(dt, computer.on ? STILL : inp);
+    office.update(dt, computer.on ? STILL : inp); computer.glue();
     vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
     audio.update(dt);
     if (!scenes.busy) when(['hotel', 'street'], () => { game.state = 'play'; toStreet(); }); // no scene comes any more

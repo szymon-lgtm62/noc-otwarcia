@@ -121,39 +121,48 @@
     .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
     .sitting #choices:not([hidden]) ~ #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 104px; }
     .sitting.four #choices ~ #subs { bottom: 34px; }
-    /* the computer in the office (computer.js): the same screen as on the desk, close up. Everything that is tapped is at least 48 px high */
-    #computer { --side: max(118px, calc(env(safe-area-inset-left) + 112px), calc(env(safe-area-inset-right) + 64px)); position: fixed; inset: 0; z-index: 2; touch-action: none; font: bold 16px/1.2 monospace; color: #cdd6e6; }
-    #computer[hidden] { display: none; }
+    /* the computer in the office (computer.js): the page lies on the glass of the monitor that stands on the desk. The height of the glass (--h) = 22 em, the same numbers as in
+       officemaker.js: paintScreen. Everything that is tapped is at least 44 px high */
+    #computer { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; --h: 340px; --side: max(118px, calc(env(safe-area-inset-left) + 112px), calc(env(safe-area-inset-right) + 64px)); position: fixed; inset: 0; z-index: 2; padding: 0 var(--side); touch-action: none; font: bold 16px/1.2 monospace; color: #e2e8f4; }
+    #computer[hidden], #computer [hidden] { display: none; }
+    #computer.away { pointer-events: none; } #computer.away .up { visibility: hidden; }
     #computer button { box-sizing: border-box; margin: 0; font: inherit; color: inherit; border: 0; border-radius: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
     #computer .up { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); width: 102px; height: 52px; padding: 0; background: #000a; color: #ece6d0; border: 2px solid #ece6d099; border-radius: 6px; font-size: 14px; }
-    #computer .glass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; height: min(calc(100% - 24px), 440px); width: min(calc(100vw - 2 * var(--side)), 580px); padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 3px; background: #13236b; border-radius: 12px; box-shadow: 0 0 0 11px #26231d, 0 0 0 12px #4a4538, 0 0 60px 20px #000c; text-shadow: 0 0 5px #7f9cff66; overflow: hidden; animation: crt .22s ease-out; }
-    @keyframes crt { from { filter: brightness(2.2); } }
-    #computer .glass::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px, #0002 2px 3px); box-shadow: inset 0 0 34px #000b; border-radius: 12px; } /* the lines of the tube */
-    #computer header { flex: none; display: flex; align-items: center; gap: 12px; height: 26px; margin: 0 -10px 2px; padding: 0 16px; background: #aeb9cc; color: #13236b; text-shadow: none; }
-    #computer header em { margin-left: auto; font-style: normal; color: #8a1a12; }
-    #computer .row { flex: 1 1 48px; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: #1b2f86; text-align: left; }
-    #computer .row:active { background: #aeb9cc; color: #13236b; }
-    #computer .row b { width: 6em; font-size: 19px; } #computer .row i { font-style: normal; color: #93a4d0; } #computer .row u { margin-left: auto; text-decoration: none; color: #f0dc84; }
-    #computer .off { opacity: .45; }
-    #computer .full { align-items: center; gap: 22px; } #computer .full header { align-self: stretch; } #computer .full p { margin: auto 0 0; color: #f0dc84; } #computer .full strong:last-child { margin-bottom: auto; }
-    #computer strong { font-size: 27px; letter-spacing: 3px; } #computer strong i { display: inline-block; margin-left: 14px; font: bold 15px monospace; letter-spacing: 0; color: #93a4d0; }
+    #computer .glass { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; height: var(--h); width: calc(var(--h) * 1.3194); font-size: calc(var(--h) / 22); background: #13236b; border-radius: 1.1em / .9em; overflow: hidden; text-shadow: 0 0 .12em #cfdcff66, .05em 0 #ff6a5a30, -.05em 0 #5ab4ff30; animation: tube 3.7s steps(1) infinite; }
+    @keyframes tube { 0%, 100% { filter: none; } 31% { filter: brightness(1.045); } 33% { filter: none; } 62% { filter: brightness(.965); } 65% { filter: brightness(1.02); } 67% { filter: none; } }
+    #computer .glass::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: repeating-linear-gradient(#0000 0 2px, #00000026 2px 3px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3Cfilter id='c' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='1.3'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' fill-rule='evenodd' d='M-9-9H141V109H-9ZM20 109c1-23 13-30 29-33-6-5-9-13-9-22 0-14 8-23 19-23s19 9 19 23c0 9-3 17-9 22 16 3 28 10 29 33z' fill='%23dfe8ff' opacity='.1'/%3E%3Cg filter='url(%23c)' transform='rotate(-24 108 20)'%3E%3Cellipse cx='108' cy='19' rx='9' ry='3.4' fill='%23ffd9a0' opacity='.34'/%3E%3Cellipse cx='108' cy='19' rx='4' ry='1.3' fill='%23fff3dc' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100%; box-shadow: inset 0 0 2.6em #000a, inset 0 0 .5em #000c; } /* the lines of the tube, the lamp and whoever sits here on the glass, its bulging edge: painted once */
+    #computer .glass::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 3; pointer-events: none; background: linear-gradient(#0000, #cfdcff12 45%, #cfdcff12 55%, #0000); will-change: transform; animation: roll 7s linear infinite; } /* a pale bar rolling down: only moved, never painted again */
+    @keyframes roll { from { transform: translateY(-100%); } to { transform: translateY(334%); } }
+    @media (prefers-reduced-motion: reduce) { #computer .glass, #computer .glass::after { animation: none; } }
+    #computer header { position: absolute; left: .5em; right: .5em; top: .35em; height: 1.6em; box-sizing: border-box; display: flex; align-items: center; gap: .6em; padding: 0 .45em; background: #aeb9cc; color: #13236b; white-space: nowrap; }
+    #computer header b { font-size: 1.15em; } #computer header span { font-size: .82em; } #computer header em { margin-left: auto; font-style: normal; font-size: .95em; color: #8a1a12; } #computer header time { font-size: 1.15em; }
+    #computer .frame { position: absolute; left: .5em; right: .5em; top: 2.45em; height: 17.65em; box-sizing: border-box; border: .4em double #8fa2dc; }
+    #computer h2 { position: absolute; left: .55em; top: -.95em; margin: 0; padding: 0 .35em; font-size: 1em; line-height: 1.2; background: #13236b; color: #f0dc84; }
+    #computer .row { position: absolute; left: .1em; right: .1em; height: 3.4em; display: block; padding: 0; background: #0000; text-align: left; }
+    #computer .row::before { content: ''; position: absolute; inset: .1em 0; z-index: -1; } #computer .frame { z-index: 0; }
+    #computer .row:nth-of-type(1) { top: .1em; } #computer .row:nth-of-type(2) { top: 3.5em; } #computer .row:nth-of-type(3) { top: 6.9em; } #computer .row:nth-of-type(4) { top: 10.3em; } #computer .row:nth-of-type(5) { top: 13.7em; }
+    #computer .row > * { position: absolute; top: 50%; transform: translateY(-50%); line-height: 1; } #computer .row b { left: .32em; font-size: 1.9em; } #computer .row i { left: 6.6em; font-size: 1.45em; font-style: normal; color: #a9b7de; } #computer .row u { right: .5em; font-size: 1.3em; text-decoration: none; color: #ffe27a; }
+    #computer .row.on { color: #13236b; } #computer .row.on::before, #computer .row:active::before { background: #aeb9cc; } #computer .row.on i { color: #33437f; }
+    #computer .row.on b::after { content: ''; display: inline-block; width: .5em; height: .12em; margin-left: .12em; background: currentColor; animation: cursor 1s steps(1) infinite; } @keyframes cursor { 50% { opacity: 0; } }
+    #computer .row.going::before { background: #1f6b4c; } #computer .row.going u::before { content: '√ '; }
+    #computer .row:active { color: #13236b; }
+    #computer .row.off { opacity: .5; } #computer .row.off b { text-decoration: line-through .08em; }
+    #computer footer { position: absolute; left: .5em; right: .5em; top: 20.4em; height: 1.25em; display: flex; align-items: center; white-space: nowrap; } #computer footer b, #computer footer i { font-size: 1.05em; line-height: 1.19; font-style: normal; padding: 0 .2em; } #computer footer i { margin-right: .75em; background: #aeb9cc; color: #13236b; }
+    #computer .full { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2em; } #computer .full p { margin: 0; color: #f0dc84; font-size: 1.3em; }
+    #computer strong { font-size: 2em; letter-spacing: .1em; } #computer strong i { display: inline-block; margin-left: .5em; font-style: normal; font-size: .6em; letter-spacing: 0; color: #a9b7de; }
     /* a file: the card of a person put through a scanner */
-    #computer .card { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; padding: 9px 12px 8px 112px; background: #d6cdb2 linear-gradient(100deg, #0000 60%, #7a6a3a33); color: #26241f; text-shadow: none; }
-    #computer .photo { position: absolute; left: 12px; top: 11px; width: 84px; height: 106px; background: #efe9d8; box-shadow: 0 0 0 4px #efe9d8, 1px 2px 5px 4px #0005; overflow: hidden; }
+    #computer .card { position: absolute; left: .5em; right: .5em; top: 2.2em; height: 15.7em; box-sizing: border-box; overflow: hidden; padding: .6em .7em 0 7.4em; background: #d6cdb2 linear-gradient(100deg, #0000 60%, #7a6a3a33); color: #26241f; text-shadow: none; }
+    #computer .photo { position: absolute; left: .75em; top: .8em; width: 5.7em; height: 7.2em; box-shadow: 0 0 0 .25em #efe9d8, .1em .15em .4em .25em #0006; transform: rotate(-1.2deg); }
     #computer canvas { position: static; display: block; width: 100%; height: 100%; image-rendering: auto; }
-    #computer .photo canvas { filter: blur(2.5px); transform: scale(1.08); }
-    #computer h3 { margin: 0 0 6px; font-size: 17px; border-bottom: 1px solid #26241f55; padding-bottom: 4px; }
-    #computer ul { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; }
-    #computer .many { display: grid; grid-template-columns: repeat(3, auto); column-gap: 10px; font-size: 13px; line-height: 1.4; } #computer .many li:nth-child(-n+2) { grid-column: 1 / -1; font-size: 15px; }
-    #computer .card > canvas { position: absolute; inset: auto auto 2px 104px; width: min(330px, calc(100% - 110px)); height: auto; transform: rotate(-4deg); }
-    #computer nav { flex: none; display: flex; gap: 10px; align-items: center; height: 52px; margin-top: 4px; }
-    #computer nav button { height: 50px; padding: 0 16px; background: #aeb9cc; color: #13236b; text-shadow: none; font-size: 17px; } #computer nav button:active { background: #f0dc84; }
-    #computer nav .call { flex: 1; background: #f0dc84; } #computer nav u { flex: 1; text-align: center; text-decoration: none; color: #f0dc84; font-size: 19px; }
-    @media (max-width: 760px) { #computer .card { padding-left: 88px; } #computer .photo { width: 62px; height: 80px; } #computer .many { font-size: 12px; column-gap: 6px; } #computer .card > canvas { left: 80px; } }
-    @media (max-width: 700px) { #computer .many { font-size: 11px; white-space: nowrap; } #computer .many li:nth-child(-n+2) { font-size: 15px; } }
-    @media (max-height: 315px) { #computer .glass { height: calc(100% - 8px); padding: 4px 10px; gap: 1px; } #computer header { height: 22px; margin-bottom: 0; } } /* a browser with its bars */
+    #computer h3 { margin: 0 0 .3em; font-size: 1.25em; border-bottom: 1px solid #26241f55; padding-bottom: .2em; }
+    #computer ul { margin: 0; padding: 0; list-style: none; font-size: 1.08em; line-height: 1.45; }
+    #computer .many { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; font-size: .84em; white-space: nowrap; } #computer .many li:nth-child(-n+2) { grid-column: 1 / -1; font-size: 1.28em; }
+    #computer .card > canvas { position: absolute; inset: auto auto .2em 6.6em; width: 19.5em; height: auto; transform: rotate(-3deg); }
+    #computer .scan { position: absolute; left: .5em; top: calc(2.2em + 15.7em * var(--at)); width: .7em; height: 1.1em; background: #e2e8f4; }
+    #computer nav { position: absolute; left: .5em; right: .5em; top: 18.15em; height: 3.45em; display: flex; gap: .5em; align-items: center; }
+    #computer nav button { height: 100%; padding: 0 1em; background: #aeb9cc; color: #13236b; text-shadow: none; font-size: 1.1em; } #computer nav button:active { background: #fff3c0; }
+    #computer nav .call { flex: 1; background: #f0dc84; } #computer nav u { flex: 1; text-align: center; text-decoration: none; color: #ffe27a; font-size: 1.3em; }
     #computer header span:not(:empty)::before { content: '/ '; }
-    @media (min-height: 360px) and (min-width: 701px) { #computer h3 { font-size: 19px; } #computer ul { font-size: 17px; } #computer .many { font-size: 15px; } #computer .many li:nth-child(-n+2) { font-size: 17px; } }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000d; color: #e6e6e6; font: bold 17px monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; overflow: auto; }
     #pause.see { background: #0007; } /* settings: the game behind them shows how bright it is */
     #pause .page { text-align: center; } #pause input { accent-color: #999; }

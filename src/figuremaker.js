@@ -17,7 +17,7 @@ export const CHIN = 1.505, TOP = 0.235;
 
 // ---------- faces ----------
 // tone, brow = colours; age 0–1 (lines, hollows), stubble 0–1, tired 0–1 (under the eyes), wide = eyes further apart, long = a longer nose, jaw = a heavier jaw, thin = hollow cheeks, eye = colour
-const FACE = {
+export const FACE = {
   ewa: { tone: '#b48a74', brow: '#38251b', lips: '#8a4a42', eye: '#4a3a28', age: 0.35, tired: 0.9, stubble: 0, wide: 0, long: 0.001, jaw: -0.003, thin: 0.5, freckles: 0.4 },
   magda: { tone: '#b8917e', brow: '#17110e', lips: '#7c453f', eye: '#3b4a46', age: 0.15, tired: 1, stubble: 0, wide: 0.0015, long: -0.002, jaw: -0.001, thin: 0.9, freckles: 0 },
   tomek: { tone: '#ab8570', brow: '#33241a', lips: '#80504a', eye: '#44505a', age: 0.2, tired: 0.6, stubble: 0.6, wide: -0.001, long: 0.005, jaw: 0.002, thin: 0.8, freckles: 0.2 },

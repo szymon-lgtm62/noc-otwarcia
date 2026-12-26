@@ -92,25 +92,29 @@ export const T = {
     bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.62, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
-    office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
+    office: { outside: 0.05, lamp: 0.05, screen: 0.12, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
 
   // The prologue: the office (office.js). Angles in radians
   office: {
-    clock: [15.75, 16.75], // the hour written on the cassette, from dusk to night
+    clock: [18.17, 18.83], // the hour on the cassette and on the computer, from the beginning to the end of the office…
+    lasts: 300,           // …reached after so many seconds
     eye: 1.2, fov: 48,    // metres; a narrower view than in the hotel: things on the desk look natural close up
     pitch: -0.27,         // how far down you look at the start
     limits: { left: 0.88, right: -1.1, up: 0.32, down: -0.8 }, // how far you can look around from the chair
     bossPitch: -0.245,    // …and the highest when the boss stands by the desk: the picture ends at his collar
     lookTurn: 0.22,       // how fast a scene turns the view (seconds; about 3× this to arrive)
     wake: 2.6,            // seconds: the picture comes out of the dark
-    dusk: 0.02, nightfall: 215, // how dark it is at the start (0–1), seconds until it is night
-    streetLamps: [0.34, 0.44, 0.52], // when each street lamp comes on (0 = dusk, 1 = night)
-    blinkEvery: [14, 34], // seconds between two stutters of the fluorescent lamp
+    blinkEvery: [7, 20],  // seconds between two stutters of the fluorescent lamp
+    file: 0.5, glass: 1.3194, // seconds: a file comes from the disk; the glass of the monitor is so many times wider than high (index.html and officemaker.js: SCREEN)
+    lean: 0.75,           // seconds: how long the head takes to come close to something
     haze: 0.05,           // how smoky the air is
-    light: { sky: 1.25, tube: 3.4, day: 1.5, lamp: 2.9, crt: 0.8 }, hall: 5,
+    light: { sky: 0.48, tube: 1.25, lamp: 3.1, crt: 1.3, flame: 0.045, bounce: 0.05 }, hall: 5,
     smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls
+    smoulder: 7,          // seconds: how long a cigarette that has been put out still smokes in the ashtray
+    quiet: 1.5,           // seconds without a ✋ after the hands have done something
+    dial: { wind: 0.42, tick: 0.07, gap: 0.16 }, // the telephone, seconds: the finger turns the disc, one tick on its way back, the pause before the next number
     smokeLook: 0.16,      // how well the smoke can be seen
     remind: 20,           // seconds of looking elsewhere before the view goes back to what the game waits for (the monitor)
     ringEvery: 4,         // seconds between two rings of the telephone

@@ -289,7 +289,7 @@ export const PL = {
       rows: [['17:00 Teleturniej', 'ok'], ['18:00 Serial', 'ok'], ['19:00 Reportaż', 'BRAK'], ['19:30 Pogoda', 'ok'], ['20:00 Film', 'ok']],
       staff: 'PRACOWNICY', duty: 'DYŻUR PIĄTEK', pick: 'ZADZWOŃ DO TRZECH', keys2: 'Enter Teczka   F10 Koniec',
       // close up, on the whole phone (computer.js)
-      team: 'EKIPA', going: 'JEDZIE', full: 'Ekipa w komplecie', file: 'TECZKA', list: '◀\uFE0E LISTA', call: '☎\uFE0E ZADZWOŃ', up: 'ODSUŃ SIĘ',
+      team: 'EKIPA', going: 'JEDZIE', full: 'Ekipa w komplecie', file: 'TECZKA', list: '◀\uFE0E LISTA', call: '☎\uFE0E ZADZWOŃ', up: 'ODSUŃ SIĘ', stamp: 'KADRY',
     },
     // The files of the staff: post = on the list, job = in the file, facts = one line each, pencil = written by hand (pen: true = with a pen;
     // a new letter needs its strokes in handwriting.js), no = the word on the list when this person does not go

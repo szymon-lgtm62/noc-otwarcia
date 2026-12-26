@@ -42,7 +42,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 - Ofiar nigdy nie pokazujemy wprost. Mówi się o nich, widać ślady.
 
 ## 4. Przebieg (szkielet) [ustalone]
-1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 16:00, zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Szef sam nie wierzy w duchy, ale każe je sfałszować** („Ludzie chcą duchów, więc im je dacie”) [ustalone, 23.12.2026, `AKT-1.md` rozdz. 0].
+1. **Biuro TV.pl** (pełny opis: **`PROLOG-BIURO.md`**, 23.12.2026): piątek 14.01.2000, ok. 18:10–18:50, za oknem noc od pierwszej sekundy (zmiana Szymona, 26.12.2026; wcześniej ok. 16:00 i zmierzch), zwykły zmęczony dzień. Nowak przy biurku, w radiu wiadomość o pożarze. Wchodzi szef bez twarzy (cień, marynarka, dłoń z sygnetem) i chce „bomby” na poniedziałek: ekipa ma wejść do Hotelu X, rozstawić kamery i do rana mieć materiał, którego nie ma nikt. Rozmowa z wyborami. Potem dzwoni żona. **Szef sam nie wierzy w duchy, ale każe je sfałszować** („Ludzie chcą duchów, więc im je dacie”) [ustalone, 23.12.2026, `AKT-1.md` rozdz. 0].
 2. **Wybór ekipy** na komputerze: trzy osoby z pięciu (Ewa, Magda, Tomek, Zbyszek, Paweł), do każdej się dzwoni.
 3. Czarny ekran, potem **zaśnieżona ulica** do Hotelu X (pełny opis: **`ulica/ULICA-I-PLOT.md`**). **Rozmowa z ekipą w marszu, z wyborami odpowiedzi**, żeby gracz się z nimi utożsamił.
 4. **Wejście na teren z wyborem:** przez płot, dziura w siatce albo brama dostaw. Wybór wraca później.

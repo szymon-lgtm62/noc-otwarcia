@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20.2] 2026-12-26: Biuro nocą
+- Za oknem biura jest noc od pierwszej sekundy: ta sama ulica co w następnej scenie, latarnie, śnieg, zaspy, kilka ciepłych okien. Godzina w biurze: 18:10–18:50.
+- Nowak ma dwie prawdziwe dłonie: pięć palców, stawy, te same rękawy. Ruszają się płynnie i nic nie znika na oczach.
+- Papieros: druga dłoń podnosi zużytą zapalniczkę i zapala, bez żadnej ikonki. Gaszenie to trzy dociśnięcia; zgięty pet zostaje w popielniczce i chwilę dymi.
+- Telefon: papieros czeka na brzegu popielniczki, jedna dłoń trzyma słuchawkę przez całą rozmowę, palec drugiej kręci tarczą w rytm dźwięku, kabel wisi. Na końcu słuchawka wraca na widełki. Tak samo z żoną.
+- Wybór ekipy: jeden ruch głowy do tego samego monitora. Pożółkła obudowa, naklejka, lampka, linie obrazu, odbicie lampki i zarys gracza, szum i pisk.
+- Program kadr jak z lat dziewięćdziesiątych: ramki, pasek klawiszy, zegar, kursor. Teczka wczytuje się linia po linii (pół sekundy), stuknięcie pokazuje ją od razu. Zdjęcia legitymacyjne z twarzy ekipy, ze stemplem. Kto jedzie, ten ma zielony wiersz.
+- Testy: zestaw `office hands`, ruch do monitora, noc od startu; `scripts/office-shots.js` fotografuje każdą fazę.
+
 ## [v0.20.1] 2026-12-26: Nowak mówi
 - Wybrana odpowiedź jest mówiona na głos: okienko znika, Nowak mówi zdanie, krótka pauza, dopiero potem ktoś reaguje. We wszystkich scenach i w odpowiedziach przez krótkofalówkę.
 - Czynności (na przykład „Podnieś kartkę”, „Pomóż jej”) zostają bez słów. Gdy gracz odejdzie od pytania, Nowak milczy.
