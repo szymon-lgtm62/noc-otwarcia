@@ -92,7 +92,7 @@ export const T = {
     bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.62, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
     ballroom: { metal: 0.8, squeak: 0.13 }, // blows on the steel door of the emergency exit; the rubber of the balloon
-    office: { outside: 0.05, lamp: 0.05, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
+    office: { outside: 0.05, lamp: 0.05, screen: 0.12, radio: 0.5, lighter: 0.5, cough: 0.7, door: 0.62, ring: 0.3 }, // the prologue: the street through the window, the hum of the lamp, the radio…
     street: { wind: 0.42, step: 0.5, others: 0.75, hum: 0.05, tv: 0.12, dog: 0.35, train: 0.12, far: 10, neon: 0.13, tapes: 0.16, chain: 0.25, voice: 0.55, half: 0.5 }, // the street: your own steps, theirs, the lamps, a TV behind a wall…; far = from how many metres the dog and the train begin to fade; half = what is left of everything at the window
   },
 
@@ -107,6 +107,8 @@ export const T = {
     lookTurn: 0.22,       // how fast a scene turns the view (seconds; about 3× this to arrive)
     wake: 2.6,            // seconds: the picture comes out of the dark
     blinkEvery: [7, 20],  // seconds between two stutters of the fluorescent lamp
+    file: 0.5, glass: 1.3194, // seconds: a file comes from the disk; the glass of the monitor is so many times wider than high (index.html and officemaker.js: SCREEN)
+    lean: 0.75,           // seconds: how long the head takes to come close to something
     haze: 0.05,           // how smoky the air is
     light: { sky: 0.48, tube: 1.25, lamp: 3.1, crt: 1.3, flame: 0.045, bounce: 0.05 }, hall: 5,
     smoke: 190, burnFast: 3.2, burnSlow: 0.3, // seconds one cigarette lasts; how much faster when nobody smokes it, and slower during the telephone calls

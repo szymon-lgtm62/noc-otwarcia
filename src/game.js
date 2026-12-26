@@ -466,7 +466,7 @@ function update(dt, inp) {
     radio.update(dt);
     scenes.update(dt);
     computer.update(dt);
-    office.update(dt, computer.on ? STILL : inp);
+    office.update(dt, computer.on ? STILL : inp); computer.glue();
     vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
     audio.update(dt);
     if (!scenes.busy) when(['hotel', 'street'], () => { game.state = 'play'; toStreet(); }); // no scene comes any more

@@ -8,7 +8,7 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
   const tone = (pos, at, type, freq, attack, peak, decay, wet = 0.04) => { const t = now() + at, o = osc(type, freq), g = gain(0); env(g, t, attack, peak, decay); play(chain(o, g), pos, wet); o.start(t); o.stop(t + attack + decay + 0.05); };
 
   // ---------- what goes on all the time: the fluorescent lamp, the radio on the desk ----------
-  let bell = null, lamp = null, set = null;
+  let bell = null, lamp = null, set = null, crt = null;
   function start(lampAt, radioAt) {
     if (!lamp) {
       const spot = makeSpot(); spot.setRefDistance(1.2);
@@ -22,16 +22,20 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
       chain(set.src[0], filter('bandpass', 2600, 0.5), set.hiss, set.bus);
       set.level.connect(rs.getOutput());
       set.src[0].start();
+      crt = { level: gain(A.screen * 0.3), src: [osc('sawtooth', 50), osc('sine', 7800), noise()] }; // the monitor: a hum, a thin whine, a fan
+      chain(crt.src[0], filter('lowpass', 170), gain(0.5), crt.level); chain(crt.src[1], gain(0.03), crt.level); chain(crt.src[2], filter('bandpass', 700, 0.5), gain(0.12), crt.level);
+      crt.level.connect(out); crt.src.forEach((s) => s.start());
     }
     place(lamp.spot, lampAt); place(set.spot, radioAt);
   }
+  const screen = (close) => crt?.level.gain.setTargetAtTime(A.screen * (0.3 + 0.7 * close), now(), 0.15); // 0–1: how close the head is
   function stop() { // the office is left: nothing of it stays in the audio graph
     if (!lamp) return;
     hush();
-    [...lamp.src, ...set.src].forEach((s) => { try { s.stop(); } catch {} s.disconnect(); });
-    for (const n of [lamp.level, set.bus, set.hiss, set.level]) n.disconnect();
+    [...lamp.src, ...set.src, ...crt.src].forEach((s) => { try { s.stop(); } catch {} s.disconnect(); });
+    for (const n of [crt.level, lamp.level, set.bus, set.hiss, set.level]) n.disconnect();
     for (const s of [lamp.spot, set.spot]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
-    lamp = set = null;
+    lamp = set = crt = null;
   }
   const hum = (level) => lamp?.level.gain.setTargetAtTime(level * A.lamp, now(), 0.02);
   const hush = () => { set.talk.forEach((x) => { try { x.stop(); } catch {} }); set.talk = []; };
@@ -95,6 +99,8 @@ export function createOfficeSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     hush() { if (bell) { bell.gain.cancelScheduledValues(now()); bell.gain.setTargetAtTime(0, now(), 0.012); bell = null; } }, // it stops in the middle
     receiver(pos) { if (bell) { const v = bell.gain.value; bell.gain.cancelScheduledValues(now()); bell.gain.setValueAtTime(v, now()); bell.gain.setTargetAtTime(0, now(), 0.02); bell = null; } puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.8, 0.04); puff(pos, 0.07, 'lowpass', 700, 1, 0.002, 0.7, 0.06); tone(pos, 0.02, 'sine', 1120, 0.001, 0.08, 0.3); },
     busy() { for (let i = 0; i < 4; i++) tone(null, i * 0.7, 'sine', 425, 0.01, 0.05, 0.32, 0); puff(null, -0, 'bandpass', 1700, 3, 0.001, 0.25, 0.04); },
+    screen,
+    disk() { for (let i = 0; i < 9; i++) puff(null, i * 0.055 + rnd(0, 0.02), 'bandpass', rnd(500, 900), 3, 0.002, rnd(0.05, 0.12), 0.03); }, // it reads a file
     key() { puff(null, 0, 'bandpass', 2300, 2, 0.001, 0.3, 0.025); puff(null, 0.07, 'bandpass', 1500, 2, 0.001, 0.15, 0.03); }, // of the keyboard
     // the dial: plan = [{ n: the number, at: when the finger begins to turn it }] (office.js turns the disc by the same plan); then it rings at the other end until somebody lifts the receiver. again: a shorter call
     dial(pos, plan, again) {

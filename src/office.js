@@ -52,6 +52,7 @@ const POINTING = turn(Y, Z, V(-0.45, -0.36, -0.82), V(0.1, 0.9, -0.42));
 const hole = (n, turned) => { const a = DIAL.hole(n) - turned; return V(Math.cos(a) * DIAL.r, Math.sin(a) * DIAL.r, 0.0035).applyAxisAngle(X, DIAL.tilt).add(DIAL.at).applyMatrix4(PHONE); };
 const LYING = [[V(0.016, 0.034, 0.018), [-0.72, -0.2, -0.66], 0.9], [V(-0.012, 0.037, 0.026), [-0.1, -0.16, -0.98], -0.8]].map(([p, c, bent]) => ({ p: AT.tray.clone().add(p), q: new THREE.Quaternion().setFromUnitVectors(Y, V(...c).normalize()), bent })); // the two put out cigarettes
 const STUB = { c: [-0.25, -0.93, -0.25], y: [-0.74, -0.62, -0.24] }, HOVER = pose(G.open, [0.41, 0.93, -0.55], [-0.72, -0.1, -0.68], [0.05, 0.95, -0.2]), TO_PHONE = [V(0.27, 1.15, -0.33), AT.phone.clone().add(V(-0.06, 0.09, 0)), 40]; // over the ashtray; the head by the telephone
+const GLASS = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => V((x * SCREEN.w) / 2, DESK + SCREEN.y + (y * SCREEN.h) / 2, SCREEN.z + 0.0055));
 const NOTE = { up: { at: V(0.166, DESK + 0.32, SCREEN.z + 0.0145), r: [-0.02, 0, -0.08] }, down: { at: V(0.05, DESK + 0.043, -0.6), r: [-1.42, 0.09, 0.35] } }; // on the monitor, on the keyboard
 const WALK = [V(-1.22, 0, -3.5), V(-1.22, 0, -2.5), V(-0.78, 0, -1.44)]; // the boss: the corridor, the doorway, by the desk
 const EYE = V(0, T.office.eye, 0.05);
@@ -171,7 +172,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     n.children[0].visible = k === 0;
     spots.note.copy(n.position); o.L.lamp.shadow.needsUpdate = true;
   }
-  const page = (n) => { const { c, g } = o.k.screen; o.s.page = n; paintScreen(g, c.width, c.height, n); o.k.tex.screenMap.needsUpdate = true; };
+  const page = (n) => { const { c, g } = o.k.screen; o.s.page = n; o.s.minute = Math.floor(api.clock / 60); paintScreen(g, c.width, c.height, n ? api.staff() : null, api.clock); o.k.tex.screenMap.needsUpdate = true; };
   function setDoor(a) { o.leaf.rotation.y = -a; o.corridor.visible = a > 0.01; o.L.hall.intensity = T.office.hall * clamp(a, 0, 1); }
   function setGhost(k) { // the man behind the glass: far away a pale blur, close to it dark and sharp
     o.ghost.material.opacity = k * 0.86; const z = mix(1.55, 0.92, k), t = o.k.tex.shadow; // a repeat over 1 makes him smaller
@@ -297,7 +298,7 @@ export function createOffice({ camera, renderer, audio, prepare }) {
   function slammed() { setGhost(0); audio.office.slam(spots.door); o.s.shake = 0.5; o.s.blink = 0; }
   function breathe() { const c = V(0, 0, -1).applyQuaternion(camera.quaternion); o.s.puff = Array.from({ length: 14 }, (_, i) => ({ t: -i * 0.07, p: camera.position.clone().addScaledVector(c, 0.16).add(V(0.01, -0.07, 0)), v: c.clone().multiplyScalar(0.42 + Math.random() * 0.2).add(V((Math.random() - 0.5) * 0.16, 0.02 + Math.random() * 0.12, 0)) })); }
   // The head goes closer to something for a while; looking around ends it
-  function leanTo(eye, at, fov, seconds) { lean = { eye, fov, t: seconds, k: 0, moved: 0, yaw: Math.atan2(eye.x - at.x, eye.z - at.z), pitch: Math.atan2(at.y - eye.y, Math.hypot(at.x - eye.x, at.z - eye.z)) }; }
+  function leanTo(eye, at, fov, seconds, still = false) { lean = { from: lean && { p: camera.position.clone(), yaw: camera.rotation.y, pitch: camera.rotation.x, fov: camera.fov }, still, eye, fov, t: seconds, k: 0, moved: 0, yaw: Math.atan2(eye.x - at.x, eye.z - at.z), pitch: Math.atan2(at.y - eye.y, Math.hypot(at.x - eye.x, at.z - eye.z)) }; }
 
   const ahead = (at) => { const c = V(0, 0, -1).applyQuaternion(camera.quaternion), d = at.clone().sub(camera.position).normalize(); return Math.acos(clamp(c.dot(d), -1, 1)); }; // radians off the middle of the view
   // what can be touched whenever nothing more important goes on
@@ -345,7 +346,17 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     act(name) { if (!ACTS[name]) throw new Error('office: no act ' + name); if (o) ACTS[name](); },
     acts: ACTS,
     lookAt(at, seconds) { if (lean) lean.out = true; const d = at.clone().sub(EYE); look = { t: seconds, yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) - 0.06 }; },
-    toScreen(on) { if (on) leanTo(V(0, DESK + SCREEN.y, SCREEN.z + 0.36), spots.monitor, 30, Infinity); else if (lean) lean.out = true; }, // the head close to the computer (computer.js), and back
+    // The head close to the computer (computer.js), so close that the glass fills this box of the window (pixels: x, y = its middle, h); null = back. at once: the phone was turned
+    toScreen(box, atOnce) {
+      if (!box) { if (lean) lean.out = true; return; }
+      const fov = 30, metre = box.h / SCREEN.h, eye = V((innerWidth / 2 - box.x) / metre, DESK + SCREEN.y + (box.y - innerHeight / 2) / metre, SCREEN.z + 0.0055 + innerHeight / 2 / metre / Math.tan((fov / 2 / 180) * Math.PI));
+      leanTo(eye, eye.clone().add(V(0, 0, -1)), fov, Infinity, true); if (atOnce) { lean.k = 1; lean.from = null; }
+    },
+    // where the corners of the glass are in the window now, and how close the head is (0–1)
+    glass: () => GLASS.map((c) => { const p = c.clone().project(camera); return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight]; }),
+    get close() { return lean?.still ? ease(lean.k) : 0; },
+    staff: () => null, // the rows of the list (computer.js knows who is going)
+    repaint() { if (o?.s.page) page(1); },
     facing: (name) => !lean && ahead(spots[name]) < 0.3,
     offer() { // the ✋ button: the thing in the middle of the view
       if (!o || o.s.boss || o.s.black || o.s.off || o.s.fade > 0.3 || lean || o.s.quiet > 0 || o.hands.some((h) => h.busy)) return null;
@@ -371,20 +382,21 @@ export function createOffice({ camera, renderer, audio, prepare }) {
     // looking around: limits of a man in a chair; with the boss by the desk the picture ends at his collar
     const lx = inp.lookX || 0, ly = inp.lookY || 0, L = T.office.limits;
     if (look) { const k = 1 - Math.exp(-dt / T.office.lookTurn); yaw += wrap(look.yaw - yaw) * k; pitch += (look.pitch - pitch) * k; if ((look.t -= dt) <= 0) look = null; } else if (!lean) { yaw -= lx; pitch -= ly; }
-    if (lean) { lean.moved += Math.abs(lx) + Math.abs(ly); if ((lean.t -= dt) <= 0 || lean.moved > 0.12) lean.out = true; lean.k = clamp(lean.k + (lean.out ? -dt : dt) / 0.75, 0, 1); if (lean.out && lean.k === 0) lean = null; }
+    if (lean?.out && lean.from) Object.assign(lean, { eye: camera.position.clone(), yaw: camera.rotation.y, pitch: camera.rotation.x, fov: camera.fov, from: null, k: 1 }); // turned back half-way: from there
+    if (lean) { lean.moved += Math.abs(lx) + Math.abs(ly); if ((lean.t -= dt) <= 0 || lean.moved > 0.12) lean.out = true; lean.k = clamp(lean.k + (lean.out ? -dt : dt) / T.office.lean, 0, 1); if (lean.k === 1) lean.from = null; if (lean.out && lean.k === 0) lean = null; }
     yaw = clamp(yaw, L.right, L.left);
     const top = mix(L.up, T.office.bossPitch, ease(clamp((s.near - 0.3) / 0.35, 0, 1)));
     pitch = clamp(pitch, L.down, top);
-    const k = lean ? ease(lean.k) : 0, breath = Math.sin(time * 1.5) * 0.0022;
-    camera.position.copy(EYE); if (lean) camera.position.lerp(lean.eye, k); camera.position.y += breath;
-    const fov = lean ? mix(T.office.fov, lean.fov, k) : T.office.fov;
+    const k = lean ? ease(lean.k) : 0, calm = lean?.still ? 1 - k : 1, breath = Math.sin(time * 1.5) * 0.0022 * calm, f0 = lean?.from, yaw0 = f0 ? f0.yaw : yaw, pitch0 = f0 ? f0.pitch : pitch, fov0 = f0 ? f0.fov : T.office.fov;
+    camera.position.copy(f0 ? f0.p : EYE); if (lean) camera.position.lerp(lean.eye, k); camera.position.y += breath;
+    const fov = lean ? mix(fov0, lean.fov, k) : T.office.fov;
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const shake = (s.shake = Math.max(0, (s.shake || 0) - dt * 1.6)) ** 2 * 0.02;
-    camera.rotation.set((lean ? mix(pitch, lean.pitch, k) : pitch) + Math.sin(time * 70) * shake, lean ? yaw + wrap(lean.yaw - yaw) * k : yaw, Math.sin(time * 0.7) * 0.002, 'YXZ');
+    camera.rotation.set((lean ? mix(pitch0, lean.pitch, k) : pitch) + Math.sin(time * 70) * shake, lean ? yaw0 + wrap(lean.yaw - yaw0) * k : yaw, Math.sin(time * 0.7) * 0.002 * calm, 'YXZ');
     camera.updateMatrixWorld();
 
     // ---------- light: a desk lamp, a screen, a tired fluorescent lamp; outside it is night ----------
-    s.past = Math.min(1, s.past + dt / T.office.lasts);
+    s.past = Math.min(1, s.past + dt / T.office.lasts); if (Math.floor(api.clock / 60) !== s.minute) page(s.page || 0); // the clock on the screen
     const I = T.office.light;
     if ((s.blink -= dt) <= 0) { s.blink = mix(...T.office.blinkEvery, Math.random()); s.blinks = 2 + Math.floor(Math.random() * 3); s.nextBlink = 0; } // the fluorescent lamp stutters
     if (s.blinks > 0 && (s.nextBlink -= dt) <= 0) { s.low = !s.low; s.nextBlink = s.low ? 0.05 + Math.random() * 0.06 : 0.08 + Math.random() * 0.22; if (!s.low) { s.blinks--; audio.office.tink(spots.lamp); } }

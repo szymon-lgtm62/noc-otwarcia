@@ -6,6 +6,7 @@ import { tube, net } from './dollmaker.js';
 import { PL } from './content/pl.js';
 import { write } from './handwriting.js';
 import { FLAT } from './streetskins.js';
+import { TEAM } from './cast.js';
 import { T } from './tuning.js';
 
 // The office of TV.pl (docs/PROLOG-BIURO.md): shapes and pictures only; what happens in it: office.js.
@@ -181,12 +182,20 @@ function* outside() {
 }
 
 // The picture on the monitor: 0 the programme of the day, 1 the staff on duty (P3)
-export function paintScreen(g, w, h, page) { // big letters: on a phone the whole screen is about a hundred pixels wide
-  const P = PL.office.screen, bar = '#aeb9cc', blue = '#13236b', rows = page ? Object.entries(PL.office.files).map(([id, f]) => [PL.crew[id].kto.toUpperCase(), f.post]) : P.rows, top = page ? 58 : 32, step = page ? 23 : 27, lit = page ? 0 : 2;
-  fill(g, w, h, blue); fill(g, w, 26, bar); text(g, page ? P.staff : P.plan, 6, 14, 20, blue);
-  if (page) text(g, P.duty, 6, 41, 20, '#f0dc84');
-  rows.forEach(([a, b], i) => { const y = top + step / 2 + i * step, on = i === lit; if (on) { g.fillStyle = bar; g.fillRect(3, y - step / 2 + 1, w - 6, step - 2); } text(g, a, 7, y, 19, on ? blue : '#cdd6e6'); text(g, b, w - 7, y, 17, on ? '#8a1a12' : '#93a4d0', { align: 'right' }); });
-  g.fillStyle = bar; g.fillRect(0, h - 20, w, 20); text(g, page ? P.keys2 : P.keys, 6, h - 9, 15, blue);
+// The program on the monitor. Close up it is index.html: #computer; the same numbers there: the height of the glass = 22 u.
+// staff = the rows of the list [name, post, word, 'on' | 'going' | 'off'] (computer.js) or null = the plan of the day
+export function paintScreen(g, w, h, staff, clock) {
+  const P = PL.office.screen, bar = '#aeb9cc', blue = '#13236b', u = h / 22, W = w / u, rows = staff || P.rows.map(([a, b]) => [a, '', b, b === 'ok' ? '' : 'on']), hour = `${Math.floor(clock / 3600)}:${String(Math.floor(clock / 60) % 60).padStart(2, '0')}`;
+  const put = (s, x, y, size, c, o) => text(g, s, x * u, y * u, size * u, c, o), block = (x, y, bw, bh, c) => { g.fillStyle = c; g.fillRect(x * u, y * u, bw * u, bh * u); }, frame = (d) => g.strokeRect((0.5 + d) * u, (2.45 + d) * u, (W - 1 - 2 * d) * u, (17.65 - 2 * d) * u);
+  block(0, 0, W, 22, blue); block(0.5, 0.35, W - 1, 1.6, bar); put(staff ? P.staff : P.plan, 0.9, 1.2, 1.15, blue); put(hour, W - 0.9, 1.2, 1.15, blue, { align: 'right' });
+  if (staff) { put(`/ ${P.pick}`, 9.6, 1.2, 0.8, blue); put(`${P.team} ${rows.filter((r) => r[3] === 'going').length}/${TEAM}`, W - 4.8, 1.2, 0.95, '#8a1a12', { align: 'right' }); }
+  g.strokeStyle = '#8fa2dc'; g.lineWidth = u * 0.12; frame(0); frame(0.28);
+  if (staff) { block(1.4, 2, P.duty.length * 0.62 + 0.8, 1, blue); put(P.duty, 1.8, 2.55, 1, '#f0dc84'); }
+  rows.forEach(([name, post, word, kind], i) => {
+    const y = 2.95 + i * 3.4, m = y + 1.75, on = kind === 'on'; if (on) block(1, y + 0.1, W - 2, 3.2, bar); if (kind === 'going') block(1, y + 0.1, W - 2, 3.2, '#1f6b4c');
+    g.globalAlpha = kind === 'off' ? 0.5 : 1; put(name, 1.5, m, staff ? 1.9 : 1.75, on ? blue : '#e2e8f4'); put(post, 10.4, m, 1.45, on ? '#33437f' : '#a9b7de'); put(kind === 'going' ? '√ ' + word : word, W - 1.5, m, staff ? 1.3 : 1.6, on ? '#8a1a12' : staff ? '#ffe27a' : '#93a4d0', { align: 'right' }); g.globalAlpha = 1;
+  });
+  let x = 0.5; for (const key of (staff ? P.keys2 : P.keys).split(/ {2,}/)) { const [k, ...v] = key.split(' '); put(k, x + 0.2, 21, 1.05, '#e2e8f4'); x += k.length * 0.65 + 0.4; const l = v.join(' ').length * 0.65 + 0.5; block(x, 20.4, l, 1.25, bar); put(v.join(' '), x + 0.25, 21, 1.05, blue); x += l + 0.8; }
 }
 
 // ---------- shapes ----------
@@ -252,7 +261,7 @@ export const SCREEN = { w: 0.285, h: 0.216, y: 0.225, z: -0.806 }; // the glass:
 
 function buildDesk(F) {
   const r = mulberry32(3), parts = [], add = (...g) => parts.push(...g), at = (p, o = {}) => ({ x: p.x + (o.x || 0), y: p.y + (o.y || 0), z: p.z + (o.z || 0), rx: o.rx, ry: o.ry, rz: o.rz });
-  const beige = '#d8cba6', y = DESK;
+  const beige = '#ecd596', y = DESK;
   add(place(skin(new THREE.PlaneGeometry(1.9, 0.86), F.top), { x: 0.02, y, z: -0.72, rx: -PI / 2 }), box(1.9, 0.035, 0.012, F.top, { x: 0.02, y: y - 0.018, z: -1.15 }, 0.5));
   for (const x of [-0.91, 0.95]) add(box(0.03, DESK - 0.02, 0.84, F.top, { x, y: (DESK - 0.02) / 2, z: -0.73 }, 0.42)); // the sides of the desk
   add(box(1.86, 0.5, 0.02, F.top, { x: 0.02, y: 0.45, z: -1.1 }, 0.3), box(1.9, 0.034, 0.012, F.top, { x: 0.02, y: y - 0.017, z: -0.292 }, 0.8), box(0.012, 0.034, 0.86, F.top, { x: 0.968, y: y - 0.017, z: -0.72 }, 0.7));
@@ -267,6 +276,8 @@ function buildDesk(F) {
   }
   add(...[0, 1, 2, 3].map((i) => rounded(0.016, 0.008, 0.006, 0.002, F.plastic, { x: 0.03 + i * 0.022, y: cy - 0.143, z: fz }, '#9d9172')), rounded(0.022, 0.014, 0.008, 0.003, F.plastic, { x: 0.146, y: cy - 0.143, z: fz }, '#a89b7a'));
   add(plane(0.05, 0.018, F.plain, { x: -0.13, y: cy - 0.143, z: fz + 0.0012 }, '#8d2f25'), plane(0.044, 0.005, F.plain, { x: -0.13, y: cy - 0.143, z: fz + 0.0018 }, '#e0d8c0'));
+  add(plane(0.026, 0.036, F.plain, { x: -0.1755, y: cy - 0.055, z: fz + 0.0012, rz: 0.05 }, '#cfc7ad'), plane(0.026, 0.008, F.plain, { x: -0.1748, y: cy - 0.041, z: fz + 0.0016, rz: 0.05 }, '#8d2f25'), ...[0, 1, 2, 4, 5].map((i) => plane(0.002 + (i % 2) * 0.0014, 0.013, F.plain, { x: -0.184 + i * 0.0036, y: cy - 0.062, z: fz + 0.0016, rz: 0.05 }, '#2a2620'))); // the sticker of the inventory
+  add(cyl(0.0052, 0.0052, 0.003, 10, F.plain, { x: 0.1755, y: cy - 0.075, z: fz + 0.001, rx: PI / 2 }, '#4a4432'), cyl(0.0036, 0.0036, 0.005, 10, F.plain, { x: 0.1755, y: cy - 0.075, z: fz + 0.001, rx: PI / 2 }, '#9dff7a')); // the lamp: it is on
   add(cyl(0.09, 0.105, 0.035, 18, F.plastic, { x: 0, y: y + 0.028, z: m.z + 0.02 }, '#a89b7a'), rounded(0.27, 0.022, 0.25, 0.01, F.plastic, { x: 0, y: y + 0.011, z: m.z + 0.02 }, '#b8ab88'));
   // the keyboard: every key by itself, so that the lamp finds its edges
   const K = AT.keys, tilt = 0.09, kb = [];
@@ -467,7 +478,7 @@ export function* makeOffice() {
     { const n = mulberry32(3); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${n() * 0.28})`; g.fillRect(n() * 64, n() * 128, 1, 1); } } // the bumps of the glass
   }).c, true);
   yield;
-  const screen = canvas(256, 192, (g, w, h) => paintScreen(g, w, h, 0)), screenMap = texture(screen.c);
+  const screen = canvas(512, 388, (g, w, h) => paintScreen(g, w, h, null, T.office.clock[0] * 3600)), screenMap = texture(screen.c, true);
   yield;
   const room = new THREE.MeshLambertMaterial({ map: roomMap, vertexColors: true }), desk = new THREE.MeshPhongMaterial({ map: deskMap, emissiveMap: deskGlow, emissive: 0xffffff, vertexColors: true, specular: 0x2a2620, shininess: 34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), flesh = new THREE.MeshLambertMaterial({ map: deskMap, vertexColors: true });
   yield;

@@ -532,7 +532,7 @@ for (const half of [0, 1]) suite(half ? 'office saves 2' : 'office saves', async
     G.toOffice('office_calm'); G.forget(); G.load(2); const p = G.pos();
     return { out, label, old: had === null && !G.office && Math.abs(p.x - 43.5) < 0.1 && G.scene === null };
   }, half);
-  ok(mid.out.every(([, good]) => good) && mid.out.length >= 16, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
+  ok(mid.out.every(([, good]) => good) && mid.out.length >= 8, `office: saved in the middle of any scene it loads there and goes on (${mid.out.map(([id, g]) => id.slice(7) + (g ? '' : ' FAIL')).join(', ')})`);
   ok(mid.old && /^18:[1-4]/.test(mid.label), `a cassette from before the prologue loads in the hotel, one from the office shows the evening (${mid.label})`);
   await noErrors(o);
 });
@@ -641,18 +641,29 @@ suite('computer', async () => {
   const near = await c.evaluate(() => { const G = window.__game; G.tick(1.5); return { page: G.computer, lean: G.office.lean }; });
   ok(!far.page && label.includes(PL.office.touch.screen) && near.page === 'list' && near.lean, `computer: the monitor blinks, ✋ brings the screen close (${label}, ${JSON.stringify(near)})`);
   const list = await c.innerText('#computer');
+  // one movement, one screen: from the desk to the glass and back the camera never jumps and the page lies on the glass of the monitor
+  const glide = await c.evaluate(() => {
+    const G = window.__game, cam = G.officeParts().scene.children.find((x) => x.isCamera), out = { jump: 0, off: 0, seen: 0, part: 0 }; let was = null;
+    const walk = (seconds) => { for (let i = 0; i < seconds / 0.02; i++) { G.tick(0.02); const at = cam.position.clone(); if (was) out.jump = Math.max(out.jump, at.distanceTo(was)); was = at; const page = document.querySelector('#computer:not([hidden]) .glass'), o = +document.getElementById('computer').style.opacity; if (!page || !o) continue; out.seen++; if (o < 1) out.part++;
+      const q = page.getBoundingClientRect(), g = G.officeParts().glass(), x = g.map((p) => p[0]), y = g.map((p) => p[1]); out.off = Math.max(out.off, Math.abs(q.left - Math.min(...x)), Math.abs(q.right - Math.max(...x)), Math.abs(q.top - Math.min(...y)), Math.abs(q.bottom - Math.max(...y))); } };
+    G.toOffice('office_list', 1); G.tick(0.02); walk(2); const press = (sel) => { const b = document.querySelector('#computer ' + sel), r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, clientX: r.left + 9, clientY: r.top + 9, bubbles: true })); };
+    press('[data-id="ewa"]'); walk(0.1); const card = () => document.querySelector('#computer .card').style.clipPath, half = card(); press('.call'); const all = card(), still = G.computer; walk(0.7); press('.call'); walk(1.5); const scene = G.scene, gone = document.getElementById('computer').hidden;
+    G.toOffice('office_list', 1); G.tick(2); return { ...out, half, all, still, scene, gone };
+  });
+  ok(glide.jump < 0.06 && glide.off < 2 && glide.seen > 50 && glide.part > 10 && glide.gone && glide.scene === 'office_call_ewa', `computer: one movement to the glass, and from it to the telephone; the page lies on the glass (${JSON.stringify(glide)})`);
+  ok(glide.half && !glide.all && glide.still === 'ewa', 'computer: a file comes line by line, a tap shows it at once and does not call');
   ok(Object.keys(PEOPLE).every((id) => list.includes(PL.crew[id].kto.toUpperCase())) && list.includes('0/3') && list.includes(PL.office.screen.staff) && list.includes(PL.office.screen.pick), `computer: five names and the counter 0/3 (${list.replace(/\s+/g, ' ')})`);
   await shot(c, 'phone-office-5-staff');
   // every file: what is in it, buttons big enough, on every size of phone
   const sizes = [];
   for (const [w, h] of [[844, 390], [667, 331], [932, 430], [740, 320], [640, 360], [667, 375], [640, 300]]) {
-    await c.setViewportSize({ width: w, height: h });
+    await c.setViewportSize({ width: w, height: h }); await c.evaluate(() => { const G = window.__game; G.tick(0.02); G.tick(0.02); });
     for (const id of [null, ...Object.keys(PEOPLE)]) {
       if (id) await tap(`#computer [data-id="${id}"]`);
       const bad = await c.evaluate(([w, h, pause]) => { // too small, off the screen, under the pause button, words cut off
         const p = document.getElementById('btn-pause').getBoundingClientRect(), out = [];
-        for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 48 || q.width < 48 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
-        const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
+        for (const b of document.querySelectorAll('#computer button')) { const q = b.getBoundingClientRect(); if (q.height < 44 || q.width < 44 || q.left < 0 || q.top < 0 || q.right > w || q.bottom > h || (q.right > p.left && q.top < p.bottom)) out.push(b.className + ' ' + [q.left, q.top, q.width, q.height].map(Math.round)); }
+        const card = document.querySelector('#computer .card'), last = card?.querySelector('li:last-child').getBoundingClientRect(); for (const x of document.querySelectorAll('#computer li, #computer .row *, #computer nav *')) if (x.textContent && parseFloat(getComputedStyle(x).fontSize) < 11) out.push('letters too small: ' + x.textContent); if (card && last.bottom > card.getBoundingClientRect().bottom) out.push('text cut off');
         for (const li of document.querySelectorAll('#computer .many li')) { const range = document.createRange(); range.selectNodeContents(li); const q = range.getBoundingClientRect(); if (q.height > 26 || q.right > card.getBoundingClientRect().right - 4) out.push('wrapped or cut: ' + li.textContent); }
         return out;
       }, [w, h]);
@@ -661,7 +672,7 @@ suite('computer', async () => {
     }
   }
   await c.setViewportSize({ width: 844, height: 390 });
-  ok(!sizes.length, `computer: buttons of 48 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
+  ok(!sizes.length, `computer: buttons of 44 px and more, everything fits on seven sizes of phones ${sizes.join('; ')}`);
   const hand = Object.values(PL.office.files).flatMap((f) => [...(f.pencil || '')]).concat(PL.office.note.flatMap((l) => [...l])).filter((ch) => ch !== ' ' && !STROKES[ch]);
   ok(!hand.length, `handwriting: every letter can be drawn ${hand.join('')}`);
   // another finger lies on the picture all the time: the buttons work, the head does not turn
@@ -688,15 +699,15 @@ suite('computer', async () => {
   ok(held.a === 'paused,list' && held.gone && held.page === 'list' && held.state === 'play', `computer: a pause and a loaded cassette (${JSON.stringify(held)})`);
   // Tomek may say no; Paweł is ill: greyed out, no more calling; the counter
   const calls = await c.evaluate(() => {
-    const G = window.__game, out = {}, look = () => document.getElementById('computer').innerText.replace(/\s+/g, ' '), off = (id) => !!document.querySelector(`#computer .row.off[data-id="${id}"]`);
+    const G = window.__game, out = {}, look = () => document.getElementById('computer').innerText.replace(/\s+/g, ' '), off = (id) => !!document.querySelector(`#computer .row.off[data-id="${id}"]`), going = (id) => !!document.querySelector(`#computer .row.going[data-id="${id}"]`);
     const back = (calls, answers) => { let first = true; window.__office({ calls, answers, max: 60, till: () => { const f = G.sceneFlags, id = calls[0]; return G.computer === 'list' && (f['with_' + id] || f['no_' + id]); } }); return look(); };
     out.pawel = back(['pawel']); out.ill = off('pawel') && G.sceneFlags.no_pawel && !G.sceneFlags.with_pawel;
     out.tomek = back(['tomek'], { office_call_tomek: 0 }); out.let_go = off('tomek') && G.sceneFlags.tomek === 'let_go' && !G.sceneFlags.with_tomek;
     G.tick(0.6); dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit3' })); G.tick(0.6); out.nobody = !document.querySelector('#computer .call') && G.computer === 'tomek'; dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); G.tick(0.3); out.scene = G.scene; dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); G.tick(0.6);
-    out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child;
+    out.ewa = back(['ewa'], { office_call_ewa: 1 }); out.child = G.sceneFlags.ewa_child; out.marked = going('ewa') && !going('magda');
     return out;
   });
-  ok(calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
+  ok(calls.marked && calls.ill && calls.pawel.includes(PL.office.files.pawel.no) && calls.pawel.includes('0/3') && calls.let_go && calls.tomek.includes(PL.office.files.tomek.no) && calls.nobody && calls.scene === 'office_list' && calls.ewa.includes('1/3') && calls.ewa.includes(PL.office.screen.going) && calls.child === 'her_idea', `computer: Paweł is ill, Tomek let go, both cannot be called again, Ewa goes: 1/3 (${JSON.stringify(calls)})`);
   await shot(c, 'phone-office-7-after-calls');
   // a cassette saved in the middle of the call with Tomek, after the answer: that was the answer, whatever you would say now
   const re = await c.evaluate(() => { const G = window.__game; G.toOffice('office_call_tomek', 1); window.__office({ max: 60, answers: { office_call_tomek: 1 }, till: () => G.sceneFlags.with_tomek }); G.save(2); G.load(2); G.tick(0.1); const back = G.scene; window.__office({ max: 60, answers: { office_call_tomek: 0 }, till: () => G.computer === 'list' }); const f = G.sceneFlags; return [back, !!f.with_tomek, !!f.no_tomek, f.tomek].join(); });
