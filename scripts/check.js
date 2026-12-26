@@ -149,6 +149,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
   for (const f of files) readFileSync('src/' + f, 'utf8').split('\n').forEach((l, i) => {
     const code = l.replace(/^\s*\/\/.*|\s\/\/ .*$/, '').replace(/(place|enter): '[^']*'/g, '') /* a label for us */.replace(/\blog(Error)?\([^;]*/g, '');
     if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
+    if (/\.at\(-|\.findLast|\.toSorted|\.replaceAll\(/.test(code)) bad.push(`${f}:${i + 1} (iOS before 15.4 does not know this call)`);
   });
   console.log(`${bad.length ? 'FAIL' : 'ok  '} texts: nothing for the player outside pl.js (${files.length} files)${bad.length ? ' — ' + bad.join(', ') : ''}`);
   { const here = readFileSync('src/log.js', 'utf8').match(/VERSION = '(.*?)'/)[1], top = readFileSync('CHANGELOG.md', 'utf8').match(/## \[(v.*?)\]/)[1]; if (here !== top) bad.push(here); console.log(`${here === top ? 'ok  ' : 'FAIL'} version: the report of the game says what CHANGELOG.md says (${here}, ${top})`); }
@@ -794,22 +795,25 @@ suite('street gate', async () => {
     // the letter: only when you look, for a second, once; after a loaded cassette never again. And whoever does not look, misses it
     const letter = (look) => { let lit = 0, times = 0, was = false, said = ''; for (let i = 0; i < 900 && G.scene === 'fence_gate' && !G.choice; i++) { if (look && G.street.sign === 1) { const q = G.pos(); G.teleport(q.x, q.z, -0.24, 0.55, q.f); } G.tick(dt); const on = G.street.sign === 2; if (on) { lit += dt; if (G.subtitle) said = G.subtitle; } if (on && !was) times++; was = on; } return { lit: +lit.toFixed(2), times, said, sign: G.street.sign }; };
     const gate = () => { G.toStreet(114); for (let i = 0; i < 300 && G.scene !== 'fence_gate'; i++) G.tick(dt); };
+    // you stand exactly where somebody would like to stand: the scene goes on all the same
+    G.toStreet(114); { const q = G.pos(); G.teleport(30.2, 59.9, q.yaw, 0, q.f); } let wait = 0; for (; wait < 25 && G.street.sign === 0; wait += dt) G.tick(dt); out.blocked = +wait.toFixed(1);
     gate(); out.seen = letter(true); G.save(2); G.forget(); G.load(2); G.tick(0.1); out.again = [G.scene, letter(true)]; gate(); out.missed = letter(false);
     // the lighter: from your hand into theirs and back, a flame between; you stand meanwhile and may look round; the cigarette is smoked and lies in the snow before the corner
     out.fire = ['ewa magda tomek', 'ewa tomek zbyszek'].map((t) => {
       const go = (ans, run) => { G.toStreet(8, t.split(' ')); for (let i = 0; i < 400 && !(G.choice && G.scene === 'street_lighter'); i++) G.tick(dt, { moveY: 1, run }); G.choose(ans); };
       go(1); let nothing = true; for (let i = 0; i < 300; i++) { G.tick(dt); const f = G.street.fire; nothing &&= !f.on && !f.hand && !f.lighter && !f.shown; }
       go(0, true); const seq = []; let flame = 0, moved = 0, secs = 0, turned = 0, gone = 0; for (let i = 0; i < 900; i++) { const q = G.pos(), f0 = G.street.fire; G.tick(dt, { moveY: 1, lookX: 0.002 }); const f = G.street.fire, e = G.pos(); if (seq.length && !f.on) break; if (!f.on) continue; secs += dt; if (f.t > 0) { moved += Math.hypot(e.x - q.x, e.z - q.z); turned += Math.abs(e.yaw - q.yaw); } if (seq.at(-1) !== f.holder) seq.push(f.holder); if (f.flame > 0.5) flame += dt; if (f0.shown && !f.shown) gone++; }
-      const after = G.street.fire, bad = []; G.save(2); G.forget(); G.load(2); G.tick(dt); const kept = G.street.fire.cig; let shown = G.street.fire.shown, fell = 0; S.ready = () => false; for (let i = 0; i < 1300 && G.street.way < 58; i++) { G.tick(dt, { moveY: 1 }); const f = G.street.fire; if (!f.shown) bad.push(i); if (f.cig === 'snow' && !fell) fell = G.street.way; } S.ready = ready;
-      return { t, nothing, seq: seq.join('>'), flame: +flame.toFixed(2), moved: +moved.toFixed(2), secs: +secs.toFixed(1), turned: +turned.toFixed(2), gone, after: [after.hand, after.lighter, after.cig], kept, shown, bad: bad.length, fell: +fell.toFixed(1) };
+      const after = G.street.fire, bad = []; G.save(2); const early = JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')).data.street.cig; for (let i = 0; i < 400 && (G.scene === 'street_lighter' || G.radio.busy); i++) G.tick(dt); G.save(2); G.forget(); G.load(2); G.tick(dt); const kept = G.street.fire.cig; let shown = G.street.fire.shown, fell = 0; S.ready = () => false; for (let i = 0; i < 1300 && G.street.way < 58; i++) { G.tick(dt, { moveY: 1 }); const f = G.street.fire; if (!f.shown) bad.push(i); if (f.cig === 'snow' && !fell) fell = G.street.way; } S.ready = ready;
+      return { t, nothing, seq: seq.join('>'), flame: +flame.toFixed(2), moved: +moved.toFixed(2), secs: +secs.toFixed(1), turned: +turned.toFixed(2), gone, after: [after.hand, after.lighter, after.cig], early, kept, shown, bad: bad.length, fell: +fell.toFixed(1) };
     });
     return out;
   });
   if (process.env.VERBOSE) console.log(JSON.stringify(r, null, 1));
   for (const t of r.teams) { ok(t.top <= 1.42 && t.jump < 6, `gate ${t.team}: they walk up, nobody runs (${t.top} m/s, ${t.jump} m/s²)`); ok(t.far.every((d) => d >= 1.9 && d <= 5.3) && t.apart > 0.8 && !t.hides.length && new Set(t.stops).size === 3, `gate ${t.team}: a loose group ${t.far} m from you, not before the gate or the candles ${t.hides}, each stops at their own moment (${t.stops} s)`); }
   ok(r.ways.every(([n, top, jump, g]) => g <= (/runs up/.test(n) ? 1.65 : 1.42) && jump < 9 && (/run/.test(n) || top <= 1.75)), `street: whatever you do, only your run makes them run, never at the gate ${JSON.stringify(r.ways)}`);
+  ok(r.blocked < 8, `gate: standing in somebody's place does not hold the scene (${r.blocked} s)`);
   ok(r.seen.times === 1 && r.seen.lit > 0.9 && r.seen.lit < 1.3 && !r.seen.said && r.again[0] === 'fence_gate' && r.again[1].times === 0 && r.missed.times === 0 && r.missed.sign === -1, `the letter lights up once, for whoever looks (${JSON.stringify([r.seen, r.again, r.missed])})`);
-  for (const f of r.fire) { ok(f.nothing, `lighter ${f.t}: "I quit": no hand, no lighter, no cigarette`); ok(f.seq === 'me>them>me' && f.flame > 0.9 && f.moved < 0.05 && f.turned > 0.1 && f.secs < 9 && !f.gone && !f.after[0] && !f.after[1], `lighter ${f.t}: from hand to hand and back in ${f.secs} s, you stand and look round (${JSON.stringify(f)})`); ok(f.after[2] === 'hand' && f.kept === 'hand' && f.shown && !f.bad && f.fell > 25 && f.fell < 57, `lighter ${f.t}: smoked on the way, also from a cassette, into the snow at ${f.fell} m`); }
+  for (const f of r.fire) { ok(f.nothing, `lighter ${f.t}: "I quit": no hand, no lighter, no cigarette`); ok(f.seq === 'me>them>me' && f.flame > 0.9 && f.moved < 0.05 && f.turned > 0.1 && f.secs < 9 && !f.gone && !f.after[0] && !f.after[1], `lighter ${f.t}: from hand to hand and back in ${f.secs} s, you stand and look round (${JSON.stringify(f)})`); ok(f.after[2] === 'hand' && !f.early && f.kept === 'hand' && f.shown && !f.bad && f.fell > 25 && f.fell < 57, `lighter ${f.t}: smoked on the way, also from a cassette, into the snow at ${f.fell} m`); }
   await noErrors(p);
 });
 

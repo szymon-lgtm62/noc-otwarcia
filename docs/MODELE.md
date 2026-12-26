@@ -73,6 +73,9 @@ Możesz też po prostu wrzucić pliki do folderu i napisać do mnie „podłącz
 
 **Jak wrócić do postaci z kodu:** wpisz z powrotem `model: null`.
 
+## Czego model na razie nie umie
+- **Podanie zapalniczki na ulicy** (v0.20.3): osoba, która prosi o ogień (Zbyszek, a bez niego Magda), sięga dłonią w wybrane miejsce, a to potrafią tylko postacie z kodu. Gdy dodasz model jednej z tych dwóch osób, poproś Claude o dopisanie tego ruchu, inaczej zapalniczka i papieros zawisną obok dłoni.
+
 ## Źródła (sprawdzone 26.12.2026)
 - Meshy, licencja: <https://intercom.help/meshy/en/articles/16102098-can-i-use-meshy-assets-commercially>
 - Meshy, plany: <https://docs.meshy.ai/en/webapp/pricing>

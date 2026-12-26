@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20.3] 2026-12-27: Droga do hotelu
+- Zapalniczka: po „Trzymaj.” osoba podchodzi, dłoń Nowaka podaje tę samą zapalniczkę co w biurze. Osoba bierze ją, osłania ogień dłonią, płomień oświetla jej twarz i śnieg. Potem ją oddaje. Papierosa pali w marszu i gasi w śniegu przed zakrętem.
+- Hotel z daleka to prawie czarna bryła na odrobinę jaśniejszym niebie. Różowy tynk widać dopiero przy bramie i w świetle latarek.
+- Szyld HOTEL X jest martwy: rdza i śnieg na literach. Raz w grze, w ciszy przy bramie, litera T bzyczy, zapala się na sekundę i gaśnie z trzaskiem.
+- Ekipa przy bramie: każdy zwalnia i staje w innym momencie, luźno wokół gracza, nikt nie biegnie i nikt nie przecina mu drogi. Rozpędzają się i hamują łagodnie na całej drodze.
+- Scena przy bramie czeka, aż wszyscy dojdą.
+- Okno w holu: blade światło nocy zamiast pomarańczowego neonu.
+- Testy: zestaw `street gate` (prędkości, miejsca, litera, zapalniczka); `scripts/street-shots.js` fotografuje każdą fazę.
+
 ## [v0.20.2] 2026-12-26: Biuro nocą
 - Za oknem biura jest noc od pierwszej sekundy: ta sama ulica co w następnej scenie, latarnie, śnieg, zaspy, kilka ciepłych okien. Godzina w biurze: 18:10–18:50.
 - Nowak ma dwie prawdziwe dłonie: pięć palców, stawy, te same rękawy. Ruszają się płynnie i nic nie znika na oczach.

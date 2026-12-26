@@ -39,7 +39,7 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 - „render hotelu z daleka: bardziej ciemny i usunąć albo zmienić neon”
 - „jak podchodzimy do bramy hotelu, postacie nagle szybko podchodzą”
 
-Do zrobienia w v0.20.3 „Droga do hotelu” (zlecone, niezaczęte).
+Zrobione w v0.20.3 „Droga do hotelu” (27.12.2026): całe podanie zapalniczki z ręki do ręki, czarny hotel z martwym szyldem, ekipa dochodzi do bramy krokiem.
 
 ## v0.20.1, 26.12.2026, uwagi Szymona z gry (biuro)
 „drugi papieros: ikonka jak przy zapalaniu na początku, niepotrzebna”

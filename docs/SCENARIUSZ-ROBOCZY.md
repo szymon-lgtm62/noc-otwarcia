@@ -23,7 +23,7 @@ Oznaczenia: **[ustalone]** = decyzja Szymona i Darii, **[propozycja]** = pomysł
 ## 2a. Wygląd hotelu [ustalone]
 - **Post-PRL-owski przerost formy nad treścią:** nowobogacki kicz lat 90., który miał udawać luksus.
 - Dużo złota i drobiazgów: **złote, okrągłe klamki**, kryształowe żyrandole, **ciężkie, grube, ciemnoczerwone zasłony** (zamsz, welur).
-- [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, zegar z kukułką albo pozłacany, neon z nazwą hotelu nad wejściem (połowa liter nie świeci), recepcja z mosiężnym dzwonkiem.
+- [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, zegar z kukułką albo pozłacany, martwy, zardzewiały szyld z nazwą hotelu na dachu (od v0.20.3, zamiast neonu), recepcja z mosiężnym dzwonkiem.
 - [propozycja] Kontrast: przepych zestawiony z sadzą, zalaną wodą z akcji gaszenia, porzuconymi rzeczami po ewakuacji i policyjnymi taśmami. Złoto w świetle latarki błyszczy, a reszta tonie w ciemności.
 - [ustalone] Piętra różnią się **kolorem** (parter bordo, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno), żeby gracz zawsze wiedział, gdzie jest.
 

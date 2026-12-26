@@ -126,7 +126,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     if (s.where === 'side') { const c = SIDE[s.entry] || SIDE.B, G = F1(), lockZ = FENCE.side[1] - 0.13, at0 = () => (s.entry === 'C' ? { x: G + 0.5, z: FENCE.side[1] + 0.5 } : { x: G + 0.5, z: FENCE.hole[0] - 0.35 }); /* beside their work, so that you see it */ return o.crew.map((c1, i) => (c1.id === s.worker ? { ...at0(), face: { x: G - 0.1, z: s.entry === 'C' ? lockZ : c.z }, fixed: true } : { x: c.x - 0.6 + (i % 2) * 0.7, z: c.z + [-2.8, 3.2, 4][i], face: { x: G, z: c.z } })); }
     if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], dx = DOORS.x - p.x, dz = 45 - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(ahead, Math.max(0, d - 2)); const t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: Math.max(46.7, p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5) }; const e = [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], m = step([-9, -5], -d); return m ? { x: mix(t.x, e.x, m), z: mix(t.z, e.z, m), face: m === 1 ? { x: DOORS.x, z: 43 } : null } : t; });
     // gone back a little: they stand and wait; further: they come after you. From the hundredth metre each moves over, at their own time, from the place beside you to a place at the gate
-    const q = along(p.x, p.z), way = Math.max(q.s, Math.min(s.best, q.s + A.wait)), first = goer(), left = o.crew.findLast((c) => c !== first); // whoever walks on your left stays on your left: nobody crosses in front of you
+    const q = along(p.x, p.z), way = Math.max(q.s, Math.min(s.best, q.s + A.wait)), first = goer(), left = o.crew.filter((c) => c !== first).pop(); // whoever walks on your left stays on your left: nobody crosses in front of you
     return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const w = at(Math.min(ROAD.gate - 2.6, way + A.ahead[i]), clamp(l, -4.3, 4.3)), g = c === first ? 0 : c === left ? 1 : 2, k = s.gather ? 1 : step(A.gate[g], way), to = GATHER[g]; return k ? { x: mix(w.x, to.x, k), z: mix(w.z, to.z, k), face: k === 1 ? to.face : null } : w; });
   };
   const F1 = () => FENCE.x1, goer = () => ['magda', 'ewa', 'tomek'].map(byId).find(Boolean) || o.crew[0]; // whoever would go over the gate first (flag hurt) stands closest to it
@@ -138,7 +138,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     o.crew.forEach((c, i) => {
       const w = c.goal || want[i], ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
       // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
-      if (d < 0.14) c.going = false; else if (d > A.start[i]) c.going = true;
+      if (d < 0.14) c.going = false; else if (d > (c.goal ? 0.14 : A.start[i])) c.going = true;
       c.run = !gate && (own > A.pace || d > (c.run ? 2 : A.behind));
       const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06);
       const tx = d > 0.01 ? (dx / d) * aim - c.vx : -c.vx, tz = d > 0.01 ? (dz / d) * aim - c.vz : -c.vz, need = Math.hypot(tx, tz), give = Math.min(1, ((aim < c.v ? A.brake * 1.6 : A.gain) * dt) / (need || 1)); // also a turn takes its time
@@ -230,7 +230,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     spots: { gate: V(31.8, 2.2, 56), door: V(DOORS.x, 1.5, DOORS.z) },
     get way() { return o ? o.s.way : 0; },
     get holding() { return !!o?.fire.holding; }, // you stand and may only look round
-    get still() { return !o || (o.fire.still && o.s.sign <= 0 && (!o.s.gather || o.crew.every((c) => c.busy || (!c.going && c.v < 0.1)))); }, // { gathered } in a scene waits for this
+    get still() { return !o || (o.fire.still && o.s.sign <= 0 && (!o.s.gather || o.crew.every((c) => c.busy || c.gait < 0.1))); }, // { gathered } in a scene waits for this: nobody walks (also when you stand on their place and they cannot get there)
     get finished() { return !!o?.s.gone; },
     // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
     get goal() { if (!o) return null; const s = o.s, [x, z] = s.where === 'grounds' ? [DOORS.x, DOORS.z] : s.where === 'side' ? [FENCE.x1, SIDE[s.entry].z] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
@@ -248,7 +248,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       hire(); torches(w === 'grounds'); marks(); setWindow();
       const p = [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) ? d : { ...at(0.6), yaw: Math.PI, pitch: 0.02 };
       player.teleport(p.x, p.z, p.yaw, p.pitch, GROUND); s.way = s.best = w === 'road' ? along(player.state.x, player.state.z).s : ROAD.gate;
-      settle(); o.fire.load(d.cig, asks()); s.litAt = d.cig === 'hand' ? s.best : null; document.body.classList.add('street');
+      settle(); o.fire.load(d.cig, asks()); s.litAt = d.cig === 'hand' ? 0 : null; document.body.classList.add('street');
       update(0);
     },
     // built beforehand, while the player sits in the office (loader.js); somebody stands there meanwhile, for the shader of the people
@@ -292,7 +292,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     if (s.where === 'road') { s.way = along(p.x, p.z).s; s.best = Math.max(s.best, s.way); }
     s.quiet = Math.max(0, s.quiet - dt);
     const held = o.fire.holding; o.fire.update(dt); if (held && !o.fire.holding) { s.litAt = s.best; o.crew.forEach((c) => { c.face = null; }); }
-    if (s.litAt != null && s.best >= (S.lighter.out.find((m) => m > s.litAt + 5) ?? Infinity) && s.way >= s.best - 3 && o.fire.out()) s.litAt = null; // smoked: into the snow before the corner (or before the gate, for somebody who ran)
+    else if (!busy()) o.fire.sure();
+    if (s.litAt != null && (s.gather || s.where !== 'road' || s.best >= (S.lighter.out.find((m) => m > s.litAt + 5) ?? Infinity)) && o.fire.out()) s.litAt = null; // smoked: into the snow before the corner (or before the gate, for somebody who ran)
     if (dt) walk(dt); else o.crew.forEach(put);
     o.fire.place(dt);
     if (!s.corner && s.best > ROAD.turn + 3) { s.corner = true; checkpoint(); }

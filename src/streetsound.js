@@ -20,15 +20,16 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     const tv = run(loop(6, A.tv), [noise(), filter('bandpass', 330, 1.4), gain(0.8)]); // words behind a wall: only their tune
     const word = osc('sawtooth', 120), wg = gain(0.4); tv.src.push(word); chain(word, filter('lowpass', 420), wg, tv.g); word.start();
     place(tv.spot, { x: -19.5, y: 8, z: 6 });
+    const roof = place(makeSpot(), { x: 30.3, y: 20, z: 41 }); // the letter on the roof: a place of its own, it buzzes longer than the footsteps leave it one of theirs
     const voice = makeSpot(); voice.setRefDistance(2); const bus = makeBus(1); bus.connect(voice.getOutput());
-    L = { hum, tv, word, voice, bus, dog: 3, train: 9, far: [{ x: -70, y: 1, z: 30 }, { x: -90, y: 2, z: -30 }].map((p) => { const s = place(makeSpot(), p); s.setRefDistance(A.far); return s; }), tape: 1, chain: 2, cut: false, say: 0 };
+    L = { hum, tv, roof, word, voice, bus, dog: 3, train: 9, far: [{ x: -70, y: 1, z: 30 }, { x: -90, y: 2, z: -30 }].map((p) => { const s = place(makeSpot(), p); s.setRefDistance(A.far); return s; }), tape: 1, chain: 2, cut: false, say: 0 };
   }
   function stop() { // the street is left: nothing of it stays in the audio graph
     if (!L) return;
     api.buzz(false);
     for (const l of [L.hum, L.tv]) { l.src.forEach((s) => { try { s.stop(); } catch {} s.disconnect(); }); l.g.disconnect(); }
     L.bus.disconnect();
-    for (const s of [L.hum.spot, L.tv.spot, L.voice, ...L.far]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
+    for (const s of [L.hum.spot, L.tv.spot, L.roof, L.voice, ...L.far]) { s.panner.disconnect(); s.gain.disconnect(); s.parent?.remove(s); }
     L = null; half = 1;
   }
   // one bark: a short rough tone that falls; cut = the last one stops in the middle
@@ -69,7 +70,7 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
       if (!on || !L) return;
       const g = gain(0), a = osc('sawtooth', 100), b = osc('square', 50), n = noise(), fa = filter('bandpass', 1500, 0.7), fb = filter('lowpass', 420), fn = filter('bandpass', 5200, 2), s = gain(0.12);
       chain(a, fa, g); chain(b, fb, g); chain(n, fn, s, g); for (let k = 0; k < 40; k++) g.gain.setTargetAtTime(Math.random() < 0.22 ? A.sign * 0.15 : A.sign * rnd(0.7, 1.1) * Math.min(1, 0.4 + k * 0.15), t + k * 0.2 + rnd(0, 0.1), 0.012); // it stutters
-      play(g, pos, 0.12); for (const x of [a, b, n]) { x.start(t); x.stop(t + 12); } L.buzz = { g, src: [a, b, n] };
+      play(g, pos, 0.12, L.roof); for (const x of [a, b, n]) { x.start(t); x.stop(t + 12); } L.buzz = { g, src: [a, b, n] };
     },
     laugh(who) { const pos = who && spotAt({ x: who.x, y: 1.55, z: who.z }); for (const [at, v] of [[0, 1], [0.19, 0.8], [0.36, 0.55]]) { puff(pos, at, 'bandpass', 1250, 1.4, 0.015, 0.4 * v, 0.1); tone(pos, at, 'triangle', 235 - at * 60, 0.015, 0.16 * v, 0.1); } }, // a short one, through the nose
     // somebody talks and there is no recording yet: a voice without words, from where they walk
