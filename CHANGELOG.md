@@ -6,6 +6,7 @@
 - Przy podziale zadań Nowak mówi imię osoby, którą wysyła do piwnicy.
 - Nowak ma własny głos zastępczy (cichy pomruk), dopóki nie ma nagrań.
 - Szef w biurze mówi „Chcę to dzisiaj.”, zanim Nowak odpowie „Nie dzisiaj”.
+- Pięć małych poprawek w tekstach, żeby pytanie, odpowiedź i reakcja do siebie pasowały.
 - Kaseta zapisana w połowie odpowiedzi pamięta wybór i nie pyta drugi raz.
 - Testy: każda odpowiedź w grze z każdym składem, z bliska i przez radio; zestaw `answers` na telefonie.
 

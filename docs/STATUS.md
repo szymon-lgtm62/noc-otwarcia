@@ -1,6 +1,38 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19 i v0.20 „Zaległe życzenia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19, v0.20 i v0.20.1 „Nowak mówi” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.1 „Nowak mówi” (26.12.2026, tag `v0.20.1`)
+- **Wybierasz odpowiedź, Nowak ją mówi**, chwila ciszy, dopiero potem ktoś reaguje. We wszystkich scenach, przez krótkofalówkę i przy telefonie. Czynności zostają bez słów.
+- **Szef** mówi „Chcę to dzisiaj.”, zanim Nowak odpowie „Nie dzisiaj…”.
+- **Testy:** 65 różnych odpowiedzi, każda z każdym składem, z bliska i przez radio, także po wczytaniu kasety z połowy zdania. Niezależny przegląd kodu: 8 uwag, wszystkie poprawione.
+
+### Test na telefonie (3 kroki)
+1. Nowa taśma: w biurze odpowiedz szefowi. Czy słychać kolejno: Ciebie, „Chcę to dzisiaj.”, „Nie dzisiaj…”?
+2. W holu podziel zadania i odpowiedz przez krótkofalówkę przy kamerach. Czy tempo jest naturalne, czy za wolne? (`T.scenes.answer` w `src/tuning.js`)
+3. Wybierz odpowiedź i od razu zamknij kartę. Po powrocie i „Kontynuuj” gra nie powinna pytać drugi raz.
+
+### Teksty, które zmieniłem (najmniejsza możliwa zmiana)
+| Scena | Było | Jest | Dlaczego |
+|---|---|---|---|
+| `child_seen` | „Wierzę ci.” / „Uspokój się.” | „Magda, wierzę ci.” / „Magda, uspokój się.” (albo Tomek) | tuż przed tym ktoś mówi „tam nikogo nie ma” i nie było wiadomo, komu Nowak wierzy |
+| `first_unease` | „To przeciąg, wracaj.” | „To przeciąg, wracaj do roboty.” | odpowiedź brzmi „Dobra. Idę na galerię…” |
+| `occult_signs` | „Nagrajmy to.” | „Nagrajmy te znaki.” | „to” wskazywało na pustą szafkę na klucze |
+| `street_back` | „No to chodź, zanim zamarzniemy.” | „No to wchodźmy, zanim zamarzniemy.” | po „Też bym wolał do domu” brzmiało jak zgoda na powrót |
+| `lift_plan` | „Dwa piętra. Co się może stać.” | „Dwa piętra windą. Co się może stać.” | po „Chodź z nami schodami” brzmiało jak zgoda na schody |
+
+### Do decyzji Szymona: miejsca, które budzą wątpliwości (nie ruszałem)
+Wskazał je czytelnik, który nie zna projektu.
+1. `split`: Nowak mówi samo imię, a nikt na głos nie wspomina o piwnicy. Może „Ewa, piwnica.”?
+2. `whose_joke`: „To ty, prawda?” brzmi jak do Magdy, a odpowiada Nowak („Nie ja.”). Może „Nowak, to ty, prawda?”.
+3. `office_bomb`: „Kiedy?” pada zaraz po „Do rana ma być bomba.”. Może „Jeszcze dziś?”.
+4. `wardrobe_ask`: po „Sprawdzam.” kwestia „Cały czas byłeś tam sam.” wisi w powietrzu, bo o śladach nikt nie mówił.
+5. `child_seen` → `lift_ride`: Magda mówi „Rok trzeźwa…”, a kilka minut później wyznaje to w windzie jak tajemnicę.
+6. `rewind_seen`: najpierw „I tak musicie. Innej drogi nie ma.”, dopiero potem, że chodzi o klucze w 203.
+7. `lift_plan`: „Nie idę drugi raz obok tamtej.” brzmi, jakby chodziło o windę, a chodzi o lalkę.
+8. `embers`: dwie osoby mówią „idę z tobą” i „idę za tobą”, ale do kogo innego: jedna wraca do kamer, druga schodzi z Nowakiem.
+9. `argument`: „Sam mówiłeś, że rury” mówi czasem ta sama osoba, która pierwsza powiedziała o rurach.
+10. `phone`: „Tato?” pada jako drugie zdanie dziecka, choć brzmi jak pierwsze.
 
 ## v0.20 „Zaległe życzenia” (26.12.2026, tag `v0.20`)
 - **Śpiew z krótkofalówek** przed strychem, **dwa przebiegnięcia**, **spalone wrota**, **nowa krótkofalówka** i **monitor jak stary kineskop**.
