@@ -189,6 +189,17 @@
     }
     #debug select, #debug input { font: inherit; font-size: 11px; background: #111; color: #cfc; border: 1px solid #3a3; margin: 2px; max-width: 170px; }
     #debug button.off { color: #666; border-color: #333; }
+    /* a cassette winds while the game is being made ready (ui.js: createTape) */
+    #tape { position: fixed; inset: 0; z-index: 8; background: #000; color: #e6e6e6; font: bold 18px/1.4 monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 2px 2px 0 #222; }
+    #tape[hidden] { display: none; }
+    #tape .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
+    #tape p { margin: 18px 0 0; font-size: 14px; color: #999; }
+    #tape .shell { position: relative; box-sizing: border-box; width: 270px; height: 160px; border-radius: 8px; background: linear-gradient(#24231f, #171613); border: 2px solid #3d3b34; box-shadow: inset 0 0 0 6px #1c1b18; }
+    #tape .shell i { position: absolute; top: 30px; width: 62px; height: 62px; box-sizing: border-box; border-radius: 50%; background: repeating-conic-gradient(#d8d2c0 0 14deg, #0d0c0b 14deg 60deg); border: 9px solid #0d0c0b; box-shadow: 0 0 0 calc(3px + 17px * var(--full)) #3a2b22; animation: reel 1.1s linear infinite; }
+    #tape .shell i:first-child { left: 40px; --full: calc(1 - var(--k, 0)); } #tape .shell i + i { right: 40px; --full: var(--k, 0); } /* the tape goes from one reel to the other */
+    @keyframes reel { to { transform: rotate(360deg); } }
+    #tape .shell b { position: absolute; left: 26px; right: 26px; bottom: 20px; height: 14px; box-sizing: border-box; border: 2px solid #d8d2c0aa; background: #000; }
+    #tape .shell u { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #d8d2c0 0 8px, #0000 8px 10px); }
     #lost { position: fixed; inset: 0; z-index: 10; background: #000; color: #e6e6e6; font: bold 20px/1.6 monospace; letter-spacing: 2px; white-space: pre-line; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
     #lost[hidden] { display: none; }
     #rotate {
@@ -213,6 +224,7 @@
   <div id="choices" hidden></div>
   <div id="subs"></div>
   <div id="menu"></div>
+  <div id="tape" hidden></div>
   <div id="joy"><div></div></div>
   <div id="hint"></div>
   <div id="rotate"></div>

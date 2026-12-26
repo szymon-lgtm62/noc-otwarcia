@@ -51,7 +51,9 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 ```
 index.html
 src/
-  main.js          # start, pętla gry, stany (menu, gra, pauza, koniec)
+  main.js          # to, co widać od razu: menu, ustawienia, pasek kasety; potem dociąga game.js
+  game.js          # gra: pętla, stany (menu, gra, pauza, koniec), zapis; hotel i ulica powstają w tle
+  loader.js        # praca porcjami: budujące funkcje to generatory (`yield` = tu można przerwać), liczby w T.start
   render.js        # renderer, niska rozdzielczość, efekt VHS
   textures.js      # tekstury rysowane w kodzie (3 atlasy canvas 512 px)
   light.js         # światło nieruchome (księżyc, wyjście, monitor) policzone raz przy starcie

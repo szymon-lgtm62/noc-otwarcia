@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
+import { WAIT, pace } from './loader.js';
 
 // Low-res renderer: the scene renders into a ~300 px tall target, then one cheap full-screen
 // VHS shader (noise, scanlines, colour bleed, tracking glitches, night vision, brightness, vignette)
@@ -96,8 +97,31 @@ export function createRenderer(camera) {
       try { renderer.render(postScene, postCam); } finally { post.material = screen; renderer.setRenderTarget(null); }
     },
     vhs: uniforms, // strength, disturbance, gamma, vignette: set from the game; nv: debug pictures
-    // build every shader now, also those of rooms not seen yet: no hitch when the gates open
-    warm(scene) { renderer.setRenderTarget(target); renderer.compile(scene, camera); renderer.setRenderTarget(null); },
+    // Everything in a scene really drawn once, piece by piece (loader.js), also what is hidden now: shaders, geometry and textures reach the graphics
+    // chip here and not in the middle of the game. held = things that hang in front of the eyes (they go back to holder, if there is one), drawn along with it
+    *prepare(scene, held = [], holder) {
+      const LAYER = 7, eye = new THREE.PerspectiveCamera(), hold = new THREE.Group(), was = [], things = [], shadows = [], lit = (o) => !o || (o.visible && lit(o.parent));
+      eye.layers.set(LAYER); scene.add(hold);
+      if (held.length) hold.add(...held);
+      scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); if (o.isLight) { if (lit(o)) o.layers.enable(LAYER); if (o.castShadow) shadows.push(o.shadow); } else if (o.material) things.push(o); }); // the same lights as in the game: another number of them would mean other shaders
+      for (const [o] of was) { o.visible = true; o.frustumCulled = false; }
+      for (const o of things) { renderer.setRenderTarget(target); renderer.compile(o, eye, scene); renderer.setRenderTarget(null); yield; }
+      for (let i = 0; i < 300 && renderer.info.programs.some((p) => !p.isReady()); i++) yield WAIT; // the chip builds them beside the game; after 300 pictures it has to stop for the rest
+      if (pace.hurry) { // all of them in one picture
+        for (const o of things) o.layers.enable(LAYER);
+        for (const s of shadows) s.needsUpdate = true;
+        renderer.setRenderTarget(target); renderer.render(scene, eye); renderer.setRenderTarget(null);
+        for (const o of things) o.layers.disable(LAYER);
+      } else for (const o of things) {
+        o.layers.enable(LAYER); if (o.castShadow) for (const s of shadows) s.needsUpdate = true;
+        renderer.setRenderTarget(target); renderer.render(scene, eye); renderer.setRenderTarget(null);
+        o.layers.disable(LAYER);
+        yield;
+      }
+      for (const [o, visible, culled] of was) { o.visible = visible; o.frustumCulled = culled; if (o.isLight) o.layers.disable(LAYER); }
+      hold.remove(...held); if (holder && held.length) holder.add(...held);
+      scene.remove(hold);
+    },
     render(scene, t, eye = camera) {
       count();
       counting = false;

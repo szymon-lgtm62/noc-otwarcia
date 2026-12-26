@@ -61,6 +61,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.16 Klatka** (24.12.2026, tag `v0.16`; sceny 24–28 i telefon; opis: `AKT-2.md`)**:** upadek, ślad do szafy, nagrania, telefon, gracz zostaje sam.
 - [x] **v0.17 Szafa i bunkier** (24.12.2026, tag `v0.17`; sceny 29–30; opis: `AKT-2.md`)**:** ślady do szafy, pukanie, tunel, bunkier, zdjęcie z sygnetem, cios.
 - [x] **v0.17.1 Szlif całości** (24.12.2026, tag `v0.17.1`)**:** wczytywanie, tempo telefonów i kamer, wracające wybory, 10 najsłabszych obrazów, głośności, przegląd kodu.
+- [x] **v0.18 Szybki start** (26.12.2026, tag `v0.18`)**:** najpierw menu i biuro, hotel i ulica w tle, pasek kasety.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 
 **Gotowe (pierwsza połowa), gdy:** całość P1 → 16 przechodzi się na telefonie w ok. 30 minut, gracz nie gubi drogi, a wybory z prologu wracają w hotelu.

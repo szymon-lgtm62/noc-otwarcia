@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.18] 2026-12-26: Szybki start
+- Menu jest od razu, biuro po ułamku sekundy. Hotel i ulica powstają w tle małymi porcjami, gdy gracz siedzi w biurze.
+- Pasek w stylu kasety („PRZEWIJANIE TAŚMY”), gdy ktoś pomija prolog, wczytuje kasetę z hotelu albo jest szybszy niż gra. Pokazuje prawdziwy postęp.
+- Plik gry podzielony: najpierw mały plik z menu, potem reszta. Gdy reszta się nie wczyta (brak internetu), gra to mówi.
+- Składanie brył dwa razy szybsze, obraz ten sam.
+- Kaseta zapisana w biurze, zanim powstał hotel, wczytuje się normalnie. Uszkodzona część hotelowa nie psuje biura.
+- Testy: zestaw `start` (bez trybu debug, jak u gracza), pomiar `node scripts/start-time.js 1 4`.
+
 ## [v0.17.1] 2026-12-24: Szlif całości
 - Wczytywanie krótsze o ok. jedną trzecią: światło liczone oszczędniej, shadery ruszają wcześniej. Obraz identyczny.
 - Biuro: „ZADZWOŃ DO TRZECH” na liście, drugi i trzeci numer wybiera się krócej. Meldunki kamer idą szybciej.

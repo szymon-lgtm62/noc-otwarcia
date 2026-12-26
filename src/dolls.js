@@ -44,8 +44,8 @@ function sootMark(seed, size = 1, black = 1) {
   return new THREE.BufferGeometry().setIndex(index).setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(col, 4)).translate(0, 0.022, 0);
 }
 
-export function createDolls({ level }) {
-  const skins = buildDollSkins(), cloth = dollMaterial(skins.maps), clear = dollMaterial(skins.maps, { fog: false });
+export function* createDolls({ level }) {
+  const skins = yield* buildDollSkins(), cloth = dollMaterial(skins.maps), clear = dollMaterial(skins.maps, { fog: false });
   const sootMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
   const at = (d) => new THREE.Matrix4().makeRotationY(d.yaw).setPosition(d.x, d.y, d.z);
 
@@ -61,7 +61,7 @@ export function createDolls({ level }) {
   const data = (d) => DOLLS.find((o) => o.id === d.id);
 
   // ---------- several dolls as one mesh; bones: body, head, body, head… ----------
-  function rig(dolls, mat, group, pale = 1) {
+  function* rig(dolls, mat, group, pale = 1) {
     const bones = [], geos = [], joints = [];
     for (const d of dolls) {
       const { body, head, neck } = make(data(d), skins.cells), b = new THREE.Bone(), h = new THREE.Bone();
@@ -70,8 +70,10 @@ export function createDolls({ level }) {
       b.add(h);
       for (const g of [body, head]) { joints.push([bones.length + (g === head), g.attributes.position.count]); geos.push(g.applyMatrix4(at(d))); }
       bones.push(b, h);
+      yield;
     }
-    const g = level.bake.geometry(mergeGeometries(geos)), n = g.attributes.position.count, index = new Uint16Array(n * 4), weight = new Float32Array(n * 4);
+    const whole = mergeGeometries(geos); yield;
+    const g = yield* level.bake.steps(whole), n = g.attributes.position.count, index = new Uint16Array(n * 4), weight = new Float32Array(n * 4);
     let i = 0;
     for (const [bone, count] of joints) for (let k = 0; k < count; k++, i++) { index[i * 4] = bone; weight[i * 4] = 1; }
     g.setAttribute('skinIndex', new THREE.BufferAttribute(index, 4)).setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4));
@@ -90,7 +92,7 @@ export function createDolls({ level }) {
     return { mesh, put: (i, d, size = 1) => { const b = bones[i * 2]; b.scale.setScalar(d ? size : 0); if (d) { b.position.set(d.x, d.y, d.z); b.rotation.y = d.yaw; } b.updateMatrix(); b.matrixWorldNeedsUpdate = true; }, turn: (i, d) => { const h = bones[i * 2 + 1]; h.quaternion.copy(lookOf(d)); h.updateMatrix(); h.matrixWorldNeedsUpdate = true; }, bones };
   }
   const boy = list.find((d) => d.id === 'knight' && !d.seated), others = list.filter((d) => d !== boy), ball = level.groups.ballroom; // drawn (or not) together with the ballroom
-  const crowd = others.length ? rig(others, cloth, ball) : null, hero = boy && rig([boy], clear, ball);
+  const crowd = others.length ? yield* rig(others, cloth, ball) : null, hero = boy && (yield* rig([boy], clear, ball));
   if (list.length) ball.add(new THREE.Mesh(mergeGeometries(list.map((d, i) => sootMark(i + 5).applyMatrix4(at(d)))), sootMat)); // stays when a doll has gone
 
   // the balloon: a thing of its own. The only one in the room that has not burnt: a little smoke has settled on it, no more.
@@ -115,7 +117,7 @@ export function createDolls({ level }) {
   const gone = others.find((d) => d.id === LEAVES), i = others.indexOf(gone), home = { ...gone };
   let out = null;
   // ---------- scene 19: the girl in the corner of room 102, and those who stand behind you afterwards (kids.js). While they are there, their places in the ballroom are empty ----------
-  const up = UPSTAIRS.map(([id, x, z, yaw]) => ({ id, x, y: FLOORS[2].y, z, yaw, look: [...data({ id }).look] })), girl = rig(up.slice(0, 1), cloth, level.groups[2]), ring = rig(up.slice(1), cloth, level.groups[2]);
+  const up = UPSTAIRS.map(([id, x, z, yaw]) => ({ id, x, y: FLOORS[2].y, z, yaw, look: [...data({ id }).look] })), girl = yield* rig(up.slice(0, 1), cloth, level.groups[2]), ring = yield* rig(up.slice(1), cloth, level.groups[2]);
   girl.mesh.visible = ring.mesh.visible = false;
   function upstairs(who, on, looks) { // who = 'girl' or 'ring'; looks = one [turn, nod, tilt] for each
     const r = who === 'girl' ? girl : ring, list2 = who === 'girl' ? up.slice(0, 1) : up.slice(1);
@@ -142,7 +144,7 @@ export function createDolls({ level }) {
   };
   if (!gone) { level.bake.done(); return Object.assign(core, { update() {}, pose() {}, drawn: () => [], drawnInside: () => others.length, spots: () => [] }); } // taken off the map: nobody leaves
   const there = { ...gone, ...HALL, y: FLOORS[gone.f].y };
-  out = rig([there], cloth, level.groups[gone.f], T.dolls.pale);
+  out = yield* rig([there], cloth, level.groups[gone.f], T.dolls.pale);
   const hall = out.mesh, place = { f: gone.f, x: Math.floor(HALL.x), z: Math.floor(HALL.z) };
   out.bones[0].add(new THREE.Mesh(sootMark(3, ...T.dolls.hallSoot), sootMat));
   hall.visible = false;

@@ -10,8 +10,8 @@ import { buildCellar, buildHands, PRINTS, MARKS, WARDROBE, BULB, CABLE, LIGHTER,
 // Nothing appears while it is looked at, and nobody is ever shown.
 const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createCellar({ scene, camera, level, player, audio, eyes, hall, flags, zoneOf }) {
-  const C = T.cellar, o = buildCellar(level), S = audio.cellar, CELLAR = 0, HALL = level.rooms.find((r) => r.f === 1 && r.id === '2')?.name;
+export function* createCellar({ scene, camera, level, player, audio, eyes, hall, flags, zoneOf }) {
+  const C = T.cellar, o = yield* buildCellar(level), S = audio.cellar, CELLAR = 0, HALL = level.rooms.find((r) => r.f === 1 && r.id === '2')?.name;
   const all = PRINTS.map(([x, z]) => ({ x, y: Y + 0.02, z })), pts = all.filter((_, i) => i % 2 === 0), EXIT = { x: 14, z: 33 }, DOORS = { x: WARDROBE.x, z: WARDROBE.z1 };
   const LIFE = { drip: [[2.4, 26.6], [12.2, 30.9], [9.2, 32.4], [16.6, 33.2]], pipe: [[1.2, 30.6], [13.8, 30.6], [7, 24.2]], rat: [[11.5, 24.6], [2.5, 25.5], [12.3, 34.3]] }; // [x, z] where it comes from
 

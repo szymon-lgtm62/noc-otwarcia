@@ -27,16 +27,16 @@ const pick = (r, arr) => arr[(r() * arr.length) | 0];
 
 export class Atlas {
   constructor(cw, ch, seed) {
-    Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {} });
+    Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {}, todo: [] });
     this.r = mulberry32(seed);
     [this.c, this.e] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE }));
-    this.g = this.c.getContext('2d');
+    this.g = this.c.getContext('2d', { willReadFrequently: true }); // grain() reads all of it back: from the graphics chip that takes longer than the painting
     this.ge = this.e.getContext('2d');
     this.ge.fillStyle = '#000';
     this.ge.fillRect(0, 0, SIZE, SIZE);
   }
 
-  // draw(g, w, h, r) paints the colour map, glow(...) the emissive (light) map
+  // draw(g, w, h, r) paints the colour map, glow(...) the emissive (light) map; the painting itself waits for textures()
   add(name, draw, glow, gw = 1, gh = 1) {
     const { cols, rows, used } = this;
     let slot = -1;
@@ -59,14 +59,14 @@ export class Atlas {
       fn(g, w, h, this.r);
       g.restore();
     };
-    paint(this.g, draw);
-    if (glow) paint(this.ge, glow);
+    this.todo.push(() => { paint(this.g, draw); if (glow) paint(this.ge, glow); });
     const i = 0.5 / SIZE; // half-texel inset against bleeding between cells
     this.cells[name] = { u0: x / SIZE + i, u1: (x + w) / SIZE - i, v0: 1 - (y + h) / SIZE + i, v1: 1 - y / SIZE - i };
   }
 
-  textures() {
-    grain(this.g, this.r);
+  *textures() {
+    for (const paint of this.todo.splice(0)) { paint(); yield; }
+    yield* grain(this.g, this.r);
     return [this.c, this.e].map((cv) => {
       const t = new THREE.CanvasTexture(cv);
       t.magFilter = t.minFilter = THREE.NearestFilter;
@@ -78,12 +78,15 @@ export class Atlas {
 }
 
 // Per-pixel grain over the whole atlas: breaks up flat colours, very PS1
-function grain(g, r) {
+function* grain(g, r) {
+  yield;
   const img = g.getImageData(0, 0, SIZE, SIZE), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
+    if (i % (SIZE * 64) === 0) yield;
     const k = 0.88 + r() * 0.24;
     d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
   }
+  yield;
   g.putImageData(img, 0, 0);
 }
 
@@ -381,7 +384,7 @@ function buildWallAtlases() {
   for (const name of ['tiles', 'plaster', 'damp', 'bunker', 'attic']) { wall(B, name, false); wall(B, name, true); }
   for (const name of ['hall', 'green', 'bar']) wall(A, name, false, { id: 'Win' });
   wall(A, 'hall', false, { id: 'Tall', from: 0.6, to: 2.95 }); // high over the front door
-  wall(A, 'bar', true, { id: 'Board', bars: true, boards: makeBoards(A.r).slice(0, 2) });
+  { let boards; wall(A, 'bar', true, { id: 'Board', bars: true, get boards() { return (boards ??= makeBoards(A.r).slice(0, 2)); } }); } // chosen when the cell before it has been painted: the same boards every time
   A.add('gate', (g, w, h, r) => gateLeaf(g, w, h, r, false), null, 2);
   A.add('gateIn', (g, w, h, r) => gateLeaf(g, w, h, r, true), null, 2);
   A.add('door', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a1a14', GOLD); knob(g, w - 6, h - 1.05 * PX); ageWall(g, w, h, r, false); }); // front door, balcony
@@ -799,8 +802,9 @@ function buildFloorAtlas() {
 }
 
 // Cells of both wall atlases in one list; page = which of the two a cell is on
-export function buildAtlases() {
+export function* buildAtlases() {
   const walls = buildWallAtlases(), floor = buildFloorAtlas(), cells = {};
   walls.forEach((A, page) => { for (const k in A.cells) cells[k] = { ...A.cells[k], page }; });
-  return { wall: { cells, maps: walls.map((A) => A.textures()) }, floor: { cells: floor.cells, maps: floor.textures() } };
+  const maps = []; for (const A of walls) maps.push(yield* A.textures());
+  return { wall: { cells, maps }, floor: { cells: floor.cells, maps: yield* floor.textures() } };
 }

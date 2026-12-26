@@ -97,9 +97,9 @@ const SKINS = {
   buttonPale: [(g, w, h) => { fill(g, w, h, '#7c705c'); g.strokeStyle = '#453c30'; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 22, 0, 7); g.stroke(); line(g, [[23, 23], [41, 41]], '#0c0a08', 6); line(g, [[41, 23], [23, 41]], '#0c0a08', 6); }, (g, w, h) => fill(g, w, h, '#a0a0a0')],
 };
 
-export function buildDollSkins() {
+export function* buildDollSkins() {
   const A = new Atlas(64, 64, 1931);
   for (const d of DOLLS) A.add('face-' + d.id, face(d), null, ...(d.id === 'knight' ? [2, 2] : [])); // the closest one is painted finer
   for (const [name, [draw, shine]] of Object.entries(SKINS)) A.add(name, draw, shine);
-  return { cells: A.cells, maps: A.textures() };
+  return { cells: A.cells, maps: yield* A.textures() };
 }

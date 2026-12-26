@@ -91,21 +91,29 @@ const hungScarf = (F) => { // over the back of the chair: on the floor of the li
 };
 export const CHAIR = { x: 45.5, z: 39.5, y: G0 + 0.472 };
 
-export function buildFall(level, cam) {
+export function* buildFall(level, cam) {
   const F = level.cells, g = level.groups, mat = level.floorMat, bake = (x) => level.bake.geometry(x), add = (group, m) => { group.add(m); m.visible = false; return m; };
+  yield;
   const blood = add(g.stairs, buildSmear(level.bake)), broken = add(g.stairs, new THREE.Mesh(bake(buildBroken(F)), mat)), left = add(g.stairs, new THREE.Group()), L = buildLeft(F), torch = new THREE.Group();
   torch.position.set(TORCH.x, TORCH.y, TORCH.z); torch.add(new THREE.Mesh(bake(L.torch).translate(-TORCH.x, -TORCH.y, -TORCH.z), mat)); left.add(new THREE.Mesh(bake(L.shoe), mat), torch); // it still rolls a little when you come (fall.js)
+  yield;
   const beam = new THREE.Mesh(beamGeometry(4), beamMaterial()); beam.position.set(-Math.sin(TORCH.yaw) * 0.12, 0, -Math.cos(TORCH.yaw) * 0.12); beam.rotation.set(0.36, TORCH.yaw, 0, 'YXZ'); torch.add(beam); // 0.36: the cone itself points down
+  yield;
   const lens = new THREE.Mesh(new THREE.CircleGeometry(0.032, 12), new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false })); lens.position.set(-Math.sin(TORCH.yaw) * 0.145, 0, -Math.cos(TORCH.yaw) * 0.145); lens.rotation.y = TORCH.yaw + PI; torch.add(lens);
+  yield;
   const tel = buildPhone(F), phone = add(g[1], new THREE.Mesh(bake(tel.body), mat)), receiver = add(g[1], new THREE.Mesh(bake(tel.receiver), mat)); phone.visible = receiver.visible = true;
+  yield;
   const leaves = [[LEAF.z, 1], [LEAF.z - 3, -1]].map(([z, s]) => { const m = add(g.stairs, new THREE.Mesh(bake(buildLeaf(F).rotateY(s < 0 ? PI : 0).translate(LEAF.x, G0, z)).translate(-LEAF.x, -G0, -z), mat)); m.position.set(LEAF.x, G0, z); m.visible = true; return m; }),
     leaf = { get shut() { return Math.abs(leaves[0].rotation.y) / PI; }, set shut(k) { leaves.forEach((m, i) => { m.rotation.y = (i ? 1 : -1) * PI * k; }); } };
   // what the one from the base has left on the chair
   const things = Object.fromEntries(['ewa', 'magda', 'tomek', 'zbyszek'].map((id) => [id, add(g[1], new THREE.Mesh(bake(id === 'ewa' ? hungScarf(F) : belonging(F, id, CHAIR).translate(0, CHAIR.y, 0)), mat))]));
+  yield;
   const arm = add(g.stairs, new THREE.Mesh(buildArm(F).scale(1.35, 1.35, 1.35), new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xc8c8c8 }))), taken = add(g[0], new THREE.Mesh(bake(buildTaken(F, cam)), mat));
   // the piece of railing that breaks: one of many equal ones
   let whole = null; const m = new THREE.Matrix4(), p = new THREE.Vector3();
+  yield;
   g.stairs.traverse((o) => { if (o.isInstancedMesh && !whole) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); p.setFromMatrixPosition(m); if (Math.abs(p.x - RAIL.x) < 0.3 && Math.abs(p.z - RAIL.z) < 0.2 && Math.abs(p.y - RAIL.y) < 0.3) { whole = { mesh: o, i, at: m.clone() }; break; } } });
+  yield;
   const none = new THREE.Matrix4().makeScale(0, 0, 0);
   return { blood, broken, left, torch, phone, receiver, leaf, things, arm, taken, whole, rail(on) { if (broken.visible === !on) return; broken.visible = !on; if (whole) { whole.mesh.setMatrixAt(whole.i, on ? whole.at : none); whole.mesh.instanceMatrix.needsUpdate = true; } } };
 }

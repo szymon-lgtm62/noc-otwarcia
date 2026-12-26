@@ -129,18 +129,28 @@ export function glowMap() {
 
 // Everything that lies or hangs in the cellar, in the group of its floor
 export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x48586a, vertexColors: true, specular: 0x62727f, shininess: 2.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-export function buildCellar(level) {
+export function* buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
+  yield;
   const prints = add(new THREE.Mesh(buildPrints(), wetFloor()));
+  yield;
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
+  yield;
   const marks = add(new THREE.Mesh(plane, withBaked(new THREE.MeshLambertMaterial({ map: paintMarks(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+  yield;
   const inside = add(new THREE.Mesh(buildInside(F, bake), level.floorMat));
+  yield;
   const back = add(new THREE.Mesh(bake.geometry(merge(BACK.slice(2).map((b) => b(F)))).translate(-HINGE.x, 0, -HINGE.z), level.floorMat)); back.position.set(HINGE.x, 0, HINGE.z);
+  yield;
   const swing = add(new THREE.Mesh(bake.geometry(hanger(F).rotateY(0.6).translate(8.12, WARDROBE.y, 23.76)).translate(-8.12, -WARDROBE.y, -23.76), level.floorMat)); swing.position.set(8.12, WARDROBE.y, 23.76);
+  yield;
   add(new THREE.Mesh(buildFixtures(F, bake), level.floorMat));
+  yield;
   const cam = add(new THREE.Mesh(bake.geometry(camera4(F).rotateX(-0.18).rotateY(-0.9).translate(K4.x, K4.y, K4.z)), level.floorMat)); // looks into the room (content/cameras.js: k4)
+  yield;
   const map = glowMap(), bulb = add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 9, 7).scale(1, 1.25, 1), new THREE.MeshBasicMaterial({ color: 0x2a2520 }))), halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xffa95a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
   bulb.position.copy(BULB); halo.position.copy(BULB); halo.scale.setScalar(0.75);
+  yield;
   for (const m of [prints, marks, swing]) m.renderOrder = 1;
   return { cam, prints, marks, inside, back, swing, bulb, halo, glow: map };
 }

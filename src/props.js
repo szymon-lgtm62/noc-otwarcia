@@ -9,16 +9,28 @@ import { FLOORS, WALLS, WALL_H, DOOR_H } from './legend.js';
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 // Map the geometry's 0..1 UVs onto an atlas cell, add a vertex colour (tint: 0..1 = grey, '#rrggbb' = a colour), drop the index
+// (written out over plain arrays: thousands of pieces go through here while the game is being built)
 export function skin(geo, cell, tint = 1) {
-  const g = geo.index ? geo.toNonIndexed() : geo;
-  const uv = g.attributes.uv, c = typeof tint === 'string' ? new THREE.Color(tint).toArray() : [tint, tint, tint];
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, cell.u0 + uv.getX(i) * (cell.u1 - cell.u0), cell.v0 + uv.getY(i) * (cell.v1 - cell.v0));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(Float32Array.from({ length: uv.count * 3 }, (_, i) => c[i % 3]), 3));
+  const g = geo.index ? unindexed(geo) : geo, uv = g.attributes.uv, a = uv.array, n = uv.count, C = new Float32Array(n * 3);
+  const [r, gr, b] = typeof tint === 'string' ? COLOR.set(tint).toArray() : [tint, tint, tint], w = cell.u1 - cell.u0, h = cell.v1 - cell.v0;
+  for (let i = 0, k = 0; i < n; i++, k += 3) { a[i * 2] = cell.u0 + a[i * 2] * w; a[i * 2 + 1] = cell.v0 + a[i * 2 + 1] * h; C[k] = r; C[k + 1] = gr; C[k + 2] = b; }
+  uv.needsUpdate = true;
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
   return g;
 }
-export function place(geo, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
-  geo.rotateZ(rz); geo.rotateX(rx); geo.rotateY(ry); geo.translate(x, y, z);
-  return geo;
+const COLOR = new THREE.Color();
+function unindexed(geo) {
+  const g = new THREE.BufferGeometry(), at = geo.index.array, n = at.length;
+  for (const name in geo.attributes) {
+    const { array, itemSize: s } = geo.attributes[name], out = new Float32Array(n * s);
+    for (let i = 0, k = 0; i < n; i++) for (let c = 0, from = at[i] * s; c < s; c++) out[k++] = array[from + c];
+    g.setAttribute(name, new THREE.BufferAttribute(out, s));
+  }
+  return g;
+}
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+export function place(geo, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) { // turned around z, then x, then y, then moved
+  return rx || ry || rz || x || y || z ? geo.applyMatrix4(M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), ONE)) : geo;
 }
 export const box = (w, h, d, cell, at, tint) => place(skin(new THREE.BoxGeometry(w, h, d), cell, tint), at);
 export const cyl = (r0, r1, h, seg, cell, at, tint) => place(skin(new THREE.CylinderGeometry(r0, r1, h, seg), cell, tint), at);
@@ -51,7 +63,7 @@ export const merge = (parts) => mergeGeometries(parts);
 
 // Adds the furniture of every floor to the part of the hotel it is drawn with: part(f, x, z) = { props: [geometry], gold: [geometry], inst: { shape: [matrix] } }.
 // Returns the shapes of the repeated ones and where the reception bell is.
-export function buildProps(map, F, part) {
+export function* buildProps(map, F, part) {
   const { w, h } = map;
   const r = mulberry32(31);
   let f = 0; // the floor being furnished; everything below works in its own coordinates (floor = 0)
@@ -110,7 +122,7 @@ export function buildProps(map, F, part) {
   const crystalGeo = skin(new THREE.ConeGeometry(0.045, 0.28, 5).rotateX(Math.PI), F.glass, 0.8); // hangs, point down
   const counter = map.find('R');
 
-  for (f = 0; f < FLOORS.length; f++) for (let z = 0; z < h; z++)
+  for (f = 0; f < FLOORS.length; f++) for (let z = 0; z < h; z++, yield)
     for (let x = 0; x < w; x++) {
       const c = at(x, z), cx = x + 0.5, cz = z + 0.5, seed = x * 31 + z * 17;
       switch (c) {

@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { box, cyl, plane, ball, merge, skin, place } from './props.js';
-import { bake, veiled, fence, FENCE, CANDLES } from './streetmaker.js';
+import { bake, bakeSteps, veiled, fence, FENCE, CANDLES } from './streetmaker.js';
 
 // Hotel X from outside: the picture is docs/ulica/hotel-front.png, the plan docs/hotel-projekt-C/plany/1-parter.png (the same metres as the map of the
 // ground floor). Every room of the map fits inside: the front door on x = 31.5, the burnt ballroom x 21–42, z 0–19 at the back, the dining room with its
 // two windows and the delivery door on the east side. The front with the turrets is symmetrical (x 14–49), the kitchen wing goes on to x = 59.
 const AX = 31.5, FRONT = 42, SIDE = 41.4, FLOORS = [0.7, 4.2, 7.7, 11.1], SNOW = '#d3dae4';
 
-export function makeHotel({ S, C, lights, own, mesh, r }) {
+export function* makeHotel({ S, C, lights, own, mesh, r }) {
   const front = [], hall = [], sign = [], V2 = (x, y) => new THREE.Vector2(x, y);
   // a wall of w × h metres in pieces (so that the light has corners to sit in), looking to +z before the turn; its lower left corner at (x, y)
   const wall = (out, w, h, cell, { x = 0, y = 0, z = 0, ry = 0 }, tint = 1) => { const nx = Math.max(1, Math.round(w / 2.4)), ny = Math.max(1, Math.round(h / 2.4)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) out.push(place(plane(w / nx, h / ny, C[cell], { x: (i + 0.5) * (w / nx) - w / 2, y: (j + 0.5) * (h / ny) }, tint * (0.95 + r() * 0.08)), { x, y, z, ry })); };
@@ -57,16 +57,25 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
 
   // ---------- the middle: golden mirror glass over the entrance, a gable with a round window ----------
   const W = 11.8, TOP = 12, PEAK = 17.4;
+  yield;
   for (const s of [-1, 1]) { wall(front, 4.5, 3.2, 'pink2', { x: AX + s * 3.65, y: 0.6, z: FRONT }); front.push(box(4.4, 0.75, 0.3, C.concrete, { x: AX + s * 3.75, y: 0.35, z: FRONT + 0.05 }, 0.7)); wall(front, 0.6, TOP, 'pink2', { x: AX + (s * W) / 2, z: FRONT - 0.3, ry: (s * Math.PI) / 2 }); }
+  yield;
   wall(front, W, TOP - 3.7, 'pink2', { x: AX, y: 3.7, z: FRONT });
+  yield;
   front.push(flat(new THREE.Shape([V2(-W / 2, 0), V2(W / 2, 0), V2(0, PEAK - TOP)]), 'pink2', { x: AX, y: TOP, z: FRONT }));
+  yield;
   for (const s of [-1, 1]) for (let k = 0; k < 8; k++) front.push(box(0.5, 0.34, 0.3, C.cream, { x: AX + s * (W / 2 - 0.1), y: 1 + k * 1.42, z: FRONT + 0.03 })); // corner stones
   { const L = Math.hypot(W / 2, PEAK - TOP) + 0.9, a = Math.atan2(PEAK - TOP, W / 2); for (const s of [-1, 1]) { const at = (o, z) => ({ x: AX + s * (W / 4 + 0.16 + Math.sin(a) * o), y: (TOP + PEAK) / 2 - 0.14 + Math.cos(a) * o, z, rz: -s * a }); front.push(box(L, 0.26, 0.5, C.cream, at(0.02, FRONT + 0.16)), box(L, 0.2, 5, C.tin, at(0.2, FRONT - 1.9)), box(L + 0.1, 0.3, 5.1, C.snow, at(0.43, FRONT - 1.85), SNOW)); } }
+  yield;
   cornice(front, 2.6, 11.3, { x: AX - 4.5, z: FRONT }, 1.1); cornice(front, 2.6, 11.3, { x: AX + 4.5, z: FRONT }, 1.1);
+  yield;
   hang(front, win('round', 1.7, 1.7, 'gold'), { x: AX, y: 14.1, z: FRONT });
   const gw = 5.9, gh = 7.5, gy = 4.4;
+  yield;
   front.push(plane(gw, gh, C.mirror, { x: AX, y: gy + gh / 2, z: FRONT + 0.05 })); // one reflection of the sky across all the panes
+  yield;
   for (let i = 0; i <= 3; i++) front.push(box(i % 3 ? 0.1 : 0.26, gh + 0.2, i % 3 ? 0.14 : 0.3, C.gold, { x: AX + (i - 1.5) * (gw / 3), y: gy + gh / 2, z: FRONT + 0.1 }));
+  yield;
   for (let j = 0; j <= 4; j++) front.push(box(gw + 0.3, j % 4 ? 0.1 : 0.26, j % 4 ? 0.14 : 0.3, C.gold, { x: AX, y: gy + (j * gh) / 4, z: FRONT + 0.1 }));
 
   // the half-round golden roof over the entrance, on plaster columns
@@ -76,14 +85,19 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
     for (const a of [-1.2, -0.6, 0.6, 1.2]) { const x = AX + Math.sin(a) * 3.75, z = FRONT + Math.cos(a) * 3.75; front.push(cyl(0.21, 0.26, 2.9, 10, C.cream, { x, y: 1.9, z }), box(0.66, 0.3, 0.66, C.cream, { x, y: 0.35, z }), cyl(0.36, 0.22, 0.3, 10, C.cream, { x, y: 3.45, z }), box(0.7, 0.08, 0.7, C.snow, { x, y: 0.52, z }, SNOW)); } }
   // the way in: a dark vestibule behind two doors left ajar
   front.push(box(3.4, 0.14, 1.5, C.concrete, { x: AX, y: 0.14, z: FRONT + 0.5 }, 0.9));
+  yield;
   for (const s of [-1, 1]) front.push(box(0.2, 3.3, 0.4, C.gold, { x: AX + s * 1.48, y: 1.85, z: FRONT + 0.05 }), plane(3, 3.6, C.char, { x: AX + s * 1.4, y: 1.7, z: FRONT - 1.5, ry: (-s * Math.PI) / 2 }, 0.3));
+  yield;
   front.push(box(3.2, 0.24, 0.4, C.gold, { x: AX, y: 3.4, z: FRONT + 0.05 }), plane(3, 3.6, C.char, { x: AX, y: 1.7, z: FRONT - 3 }, 0.12), plane(3, 3, C.char, { x: AX, y: 3.3, z: FRONT - 1.5, rx: Math.PI / 2 }, 0.2), plane(3, 3, C.tin, { x: AX, y: 0.2, z: FRONT - 1.5, rx: -Math.PI / 2 }, 0.45));
   const leaf = (s) => merge([box(1.36, 3.05, 0.09, C.door, { x: -s * 0.68, y: 1.53 }), ball(0.13, C.gold, { x: -s * 1.2, y: 1.35, z: 0.14 }), cyl(0.05, 0.05, 0.12, 6, C.gold, { x: -s * 1.2, y: 1.35, z: 0.06, rx: Math.PI / 2 })]);
 
   // ---------- behind the front: the hall, the service stairs, the kitchen wing ----------
   for (const [w, h, x, z, ry] of [[12.8, 13.5, 14, 34.4, -Math.PI / 2], [12.8, 13.5, 49, 34.4, Math.PI / 2], [35, 13.5, AX, 28, Math.PI], [9, 8, 21, 23.5, -Math.PI / 2], [9, 4.3, 14, 23.5, -Math.PI / 2], [7, 4.3, 17.5, 19, Math.PI]]) { wall(front, w, h, 'pink', { x, z, ry }, 0.92); cornice(front, w, h - 0.25, { x, z, ry }); }
+  yield;
   front.push(plane(35, 13.2, C.snow, { x: AX, y: 13.6, z: 34.6, rx: -Math.PI / 2 }, SNOW), plane(21, 9, C.snow, { x: AX, y: 8, z: 23.5, rx: -Math.PI / 2 }, SNOW), plane(7, 9, C.snow, { x: 17.5, y: 4.3, z: 23.5, rx: -Math.PI / 2 }, SNOW));
+  yield;
   for (const z of [30.5, 34.2]) for (const [y, k] of [[1.45, 'rect'], [5.05, 'rect'], [8.3, 'arch']]) hang(front, win(k, 1.4, 2.1), { x: 14, y, z, ry: -Math.PI / 2 });
+  yield;
   for (const f of FLOORS.slice(1, 3)) cornice(front, 12.8, f, { x: 14, z: 34.4, ry: -Math.PI / 2 }, 0.7);
   { const h = 7.8; wall(front, 10, h, 'pink2', { x: 54, z: 41.8 }); wall(front, 20, h, 'pink2', { x: 59, z: 31.8, ry: Math.PI / 2 }, 1.1);
     front.push(plane(10, 20, C.snow, { x: 54, y: h + 0.05, z: 31.8, rx: -Math.PI / 2 }, SNOW));
@@ -104,41 +118,57 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
     }
     for (const k of holes) { const at = { x: x0 + (x1 - x0) * k, y: 1.3, z: z0 + (z1 - z0) * k, ry }; hang(hall, [plane(1.7, 3, C.char, { y: 1.5, z: 0.27 }, 0.25), place(skin(new THREE.CircleGeometry(0.85, 10, 0, Math.PI), C.char, 0.25), { y: 3, z: 0.27 }), arc(0.95, 0.11, 'sooty', { y: 3, z: 0.3 }, Math.PI, 1.6), box(0.2, 3, 0.2, C.sooty, { x: -0.95, y: 1.5, z: 0.3 }, 1.6), box(0.2, 3, 0.2, C.sooty, { x: 0.95, y: 1.5, z: 0.3 }, 1.6), ...[0.4, 1.15, 1.9, 2.7, 3.3].map((y, i) => box(2.5 - (i % 2) * 0.3, 0.27, 0.07, C.planks, { x: (r() - 0.5) * 0.2, y, z: 0.38, rz: (r() - 0.5) * 0.24 }, 1.1)), plane(2.1, 2.6, C.char, { y: 5, z: 0.265 }, 0.12)], at); }
   }
+  yield;
   ruin(21, 0, 21, 19, [0.16, 0.42, 0.68, 0.9]); ruin(42, 19, 42, 0, [0.3, 0.7]); ruin(42, 0, 21, 0, [0.25, 0.75]);
   // (0.5 m thick, the outer side is the one the windows are on: west, east, north)
   for (let i = 0; i < 9; i++) { const x = 22.5 + r() * 16, z = 1.5 + i * 1.9, h = 14 + r() * 5; hall.push(box(0.3, h, 0.26, C.beam, { x, y: h / 2 + 0.4, z, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.35 })); }
+  yield;
   for (let i = 0; i < 6; i++) hall.push(box(9 + r() * 5, 0.28, 0.26, C.beam, { x: 25 + r() * 9, y: 11 + r() * 2.6, z: 2 + i * 2.9, rz: 0.2 + r() * 0.45, ry: (r() - 0.5) * 0.5 })); // trusses that have come down on one side
 
   // ---------- the neon on the roof: only H, T and X still work ----------
   const NY = 20.3, letter = (name, x) => { const b = 0.23, H = 2.1, w = 1.25, q = (W0, h, dx, dy, rz = 0) => [W0, h, dx, dy, rz]; const L = { H: [q(b, H, -w / 2, 0), q(b, H, w / 2, 0), q(w, b, 0, 0)], O: [q(b, H - 0.5, -w / 2, 0), q(b, H - 0.5, w / 2, 0), q(w - 0.4, b, 0, H / 2 - b / 2), q(w - 0.4, b, 0, -H / 2 + b / 2), ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, c]) => q(0.4, b, a * (w / 2 - 0.13), c * (H / 2 - 0.24), -a * c * 0.8))], T: [q(b, H, 0, 0), q(w + 0.1, b, 0, H / 2 - b / 2)], E: [q(b, H, -w / 2, 0), ...[-1, 0, 1].map((k) => q(w - (k ? 0 : 0.2), b, k ? 0 : -0.1, k * (H / 2 - b / 2)))], L: [q(b, H, -w / 2, 0), q(w, b, 0, -H / 2 + b / 2)], X: [q(b, H * 1.12, 0, 0, 0.53), q(b, H * 1.12, 0, 0, -0.53)] }[name]; return (cell, tint, z) => L.map(([W0, h, dx, dy, rz]) => box(W0, h, 0.14, C[cell], { x: AX + x + dx, y: NY + dy, z, rz }, tint)); };
   const NAME = [['H', -5.1], ['O', -3.1], ['T', -1.2], ['E', 0.75], ['L', 2.55], ['X', 5]], glow = T.street.neon;
+  yield;
   sign.push(box(13.2, 3, 0.22, C.metal, { x: AX, y: NY, z: 40.7 }, '#2b2a2c'), ...[-1, 1].flatMap((s) => [box(13.4, 0.12, 0.3, C.gold, { x: AX, y: NY + s * 1.52, z: 40.72 }, 0.8), box(0.12, 3.1, 0.3, C.gold, { x: AX + s * 6.65, y: NY, z: 40.72 }, 0.8), cyl(0.09, 0.09, 6, 6, C.metal, { x: AX + s * 4.4, y: 16.6, z: 40.6 }, 0.5), box(0.08, 5, 0.08, C.metal, { x: AX + s * 4.4, y: 16.5, z: 39.6, rx: 0.4 }, 0.5)]), box(13.4, 0.2, 0.42, C.snow, { x: AX, y: NY + 1.66, z: 40.72 }, SNOW));
   const lamp = { steady: [], blink: [] };
+  yield;
   for (const [n, x] of NAME) if ('OEL'.includes(n)) sign.push(...letter(n, x)('metal', '#6d5b41', 40.9)); else lamp[n === 'T' ? 'blink' : 'steady'].push(...letter(n, x)('shine', glow.color, 40.92));
 
   // ---------- on the ground: the fence, the gate on its chain, candles and toys in the snow ----------
   const posts = [], nets = [], F = FENCE, h = 2.5;
+  yield;
   fence(C, posts, nets, [F.x0, F.z1], [F.gate[0], F.z1], h, 0.1); fence(C, posts, nets, [F.gate[1], F.z1], [F.x1, F.z1], h, 0.1); fence(C, posts, nets, [F.x0, F.z0], [F.x0, F.z1], h, 0.1);
+  yield;
   fence(C, posts, nets, [F.x1, F.z1], [F.x1, F.side[1]], h, 0.1); fence(C, posts, nets, [F.x1, F.side[0]], [F.x1, F.hole[1]], h, 0.1); fence(C, posts, nets, [F.x1, F.hole[0]], [F.x1, F.z0], h, 0.1);
   { const [a, b] = F.hole, w = b - a, g = new THREE.PlaneGeometry(w, h - 1.6, 1, 1).toNonIndexed(), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w * 1.7, uv.getY(i) * (h - 1.6) * 1.7); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(1), 3)); nets.push(place(g, { x: F.x1, y: 0.1 + 1.6 + (h - 1.6) / 2, z: (a + b) / 2, ry: Math.PI / 2 })); posts.push(box(0.022, 0.022, w, C.metal, { x: F.x1, y: h + 0.24, z: (a + b) / 2 })); } // above the place that will be cut
   const bars = (w, x0) => { const g = []; for (let i = 0; i <= Math.round(w / 0.24); i++) g.push(box(0.04, h - 0.2, 0.04, C.metal, { x: x0 + i * 0.24, y: h / 2 + 0.15 }, 0.42)); for (const y of [0.25, h * 0.5, h]) g.push(box(w, 0.08, 0.06, C.metal, { x: x0 + w / 2, y }, 0.42)); g.push(box(0.09, h, 0.08, C.metal, { x: x0, y: h / 2 + 0.1 }, 0.4), box(0.09, h, 0.08, C.metal, { x: x0 + w, y: h / 2 + 0.1 }, 0.4), box(w, 0.06, 0.09, C.snow, { x: x0 + w / 2, y: h + 0.07 }, SNOW)); return g; };
   const post = (x, z) => [box(0.24, 3.1, 0.24, C.metal, { x, y: 1.55, z }, 0.4), box(0.3, 0.12, 0.3, C.snow, { x, y: 3.15, z }, SNOW)];
+  yield;
   posts.push(...post(F.gate[0], F.z1), ...post(F.gate[1], F.z1), ...post(F.x1, F.side[0]), ...post(F.x1, F.side[1]));
+  yield;
   posts.push(...[...bars(1.62, -1.65), ...bars(1.62, 0.03)].map((g) => place(g, { x: AX, z: F.z1 })));
+  yield;
   for (let i = 0; i < 15; i++) { const k = i / 14, x = (k - 0.5) * 0.9, y = 1.42 - Math.sin(k * Math.PI) * 0.3; for (const e of [0, 0.13]) posts.push(place(skin(new THREE.TorusGeometry(0.045, 0.014, 4, 7), C.metal, '#c8ccd2'), { x: AX + x, y: y - e, z: F.z1 + 0.09, ry: i % 2 ? 1.2 : 0.3 })); } // the chain, twice round
   const lock = (tint = 1) => merge([box(0.2, 0.2, 0.07, C.gold, {}, tint), arc(0.065, 0.016, 'metal', { y: 0.1 }, Math.PI, 1.3)]);
+  yield;
   posts.push(place(lock(), { x: AX, y: 0.92, z: F.z1 + 0.13 }));
+  yield;
   const flames = [], mound = place(skin(new THREE.SphereGeometry(1, 14, 5, 0, 7, 0, 1.5), C.snow, SNOW).scale(2.05, 0.3, 0.62), { x: 27, y: 0, z: F.z1 + 0.55 });
+  yield;
   posts.push(mound);
+  yield;
   for (let i = 0; i < CANDLES; i++) { // twenty, as many as there were children. Nobody says so
     const row = i % 3, x = 25.35 + (i / (CANDLES - 1)) * 3.3 + (r() - 0.5) * 0.14, z = F.z1 + 0.34 + row * 0.23 + (r() - 0.5) * 0.08, y = 0.16 + 0.17 * Math.max(0, 1 - ((x - 27) / 2) ** 2) - row * 0.035, t = 0.17 + r() * 0.08;
     posts.push(cyl(0.05, 0.06, t, 7, C.candle, { x, y: y + t / 2, z }), cyl(0.056, 0.056, 0.025, 7, C.gold, { x, y: y + t + 0.01, z })); flames.push([x, y + t * 0.75, z]);
   }
   const toy = (x, y, z, ry, color, k, ears, lean = 0) => { const f = (rad, px, py, pz, sy = 1, tint = color) => place(skin(new THREE.SphereGeometry(rad, 8, 6).scale(1, sy, 1), C.fur, tint), { x: px, y: py, z: pz }), g = [f(0.17, 0, 0.15, 0, 1.1), f(0.135, 0, 0.42, 0.02), f(0.05, 0, 0.39, 0.13, 0.8, '#d8c8ac'), f(0.07, -0.13, 0.06, 0.13), f(0.07, 0.13, 0.06, 0.13), f(0.05, -0.17, 0.22, 0.06, 1.5), f(0.05, 0.17, 0.22, 0.06, 1.5), f(0.016, -0.05, 0.45, 0.135, 1, '#101010'), f(0.016, 0.05, 0.45, 0.135, 1, '#101010'), f(0.018, 0, 0.41, 0.175, 0.8, '#181210'), place(skin(new THREE.SphereGeometry(0.12, 8, 3, 0, 7, 0, 1.2), C.snow, SNOW), { y: 0.46, z: 0 })]; for (const s of [-1, 1]) g.push(ears ? f(0.035, s * 0.06, 0.62, 0, 3.4) : f(0.05, s * 0.105, 0.52, 0)); posts.push(...g.map((q) => place(place(q.scale(k, k, k), { rz: lean }), { x, y, z, ry }))); };
+  yield;
   toy(26.3, 0.2, F.z1 + 0.62, 0.15, '#7d5a3c', 1, false); toy(27.75, 0.2, F.z1 + 0.66, -0.25, '#a8a29c', 0.85, true); toy(28.75, 0.08, F.z1 + 0.72, 0.5, '#b08a5a', 0.7, false, 0.5);
 
+  yield;
   // ---------- put together ----------
   const veil = { sign: { value: 1 }, hall: { value: 1 }, front: { value: 1 } }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
+  yield;
   for (const k in veil) own.push((mats[k] = veiled(new THREE.MeshLambertMaterial(base), veil[k])));
   const c = new THREE.Color(glow.color), shine = (x, y, z, nx, ny, nz, out, o) => { // the neon paints the roof and the gable under it
     for (const [lx, k] of [[-5.1, 1], [-1.2, 0.8], [5, 1]]) { const dx = AX + lx - x, dy = NY - y, dz = 41.6 - z, q = dx * dx + dy * dy + dz * dz + 2, d = Math.sqrt(q), v = ((glow.light * k) / q) * Math.max(0, ((nx * dx + ny * dy + nz * dz) / d) * 0.7 + 0.3); out[o] += c.r * v; out[o + 1] += c.g * v; out[o + 2] += c.b * v; }
@@ -146,7 +176,8 @@ export function makeHotel({ S, C, lights, own, mesh, r }) {
   const lit = (parts, m, g = shine) => { const x = bake(merge(parts.map((p) => (p.index ? p.toNonIndexed() : p))), lights, g); own.push(x); return new THREE.Mesh(x, m); };
   const group = new THREE.Group(), doors = [-1, 1].map((s) => { const m = lit([leaf(s)], mats.front); m.position.set(AX + s * 1.38, 0.2, FRONT - 0.12); return m; });
   const neon = { steady: lit(lamp.steady, mats.sign), blink: lit(lamp.blink, mats.sign.clone()) }; neon.blink.material.onBeforeCompile = mats.sign.onBeforeCompile; neon.blink.material.customProgramCacheKey = mats.sign.customProgramCacheKey; own.push(neon.blink.material);
-  const parts = { front: lit(front, mats.front), hall: lit(hall, mats.hall), sign: lit(sign, mats.sign) };
+  const parts = {}; yield;
+  for (const [name, list] of Object.entries({ front, hall, sign })) { const flat = list.map((p) => (p.index ? p.toNonIndexed() : p)); yield; const g = merge(flat); yield; own.push(yield* bakeSteps(g, lights, shine)); parts[name] = new THREE.Mesh(g, mats[name]); yield; }
   group.add(parts.front, parts.hall, parts.sign, ...doors, neon.steady, neon.blink);
   return { group, veil, parts, doors, neon, posts, nets, flames, lit, lock, bars, F, h, neonAt: [[-5.1, NY], [-1.2, NY], [5, NY]].map(([x, y]) => [AX + x, y, 41.2]) };
 }

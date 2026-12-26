@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { WAIT } from './loader.js';
 import { PL } from './content/pl.js';
 import { shine } from './signs.js';
 import { CAMS, CLIPS } from './content/cameras.js';
@@ -267,11 +268,12 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       }
       if (sitting) captions();
     },
-    // while the game loads, under the menu: every camera and the frame with its buttons drawn once, so that sitting down is smooth
-    warm() {
-      FIELDS.forEach((_, i) => shoot(i, 0));
-      el.hidden = false;
-      requestAnimationFrame(() => requestAnimationFrame(() => { el.hidden = !sitting; }));
+    // while the game is being built: every camera and the frame with its buttons (nobody sees it) made once, so that sitting down is smooth
+    *warm() {
+      for (const i of FIELDS.keys()) { shoot(i, 0); yield; }
+      el.style.visibility = 'hidden'; el.hidden = false;
+      yield WAIT; yield WAIT;
+      el.hidden = !sitting; el.style.visibility = '';
     },
     // once a frame, before the game's own picture: at most one camera
     draw(t) {

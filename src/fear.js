@@ -13,8 +13,8 @@ import { SPOTS } from './content/scenes.js';
 // Nothing changes while the player or a camera sees it, and nobody is ever shown.
 const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function createFear({ offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
-  const C = T.fear, S = audio.fear, o = buildFear(level), page = buildPage(level.cells, level.floorMat.map), BASE = 'Baza';
+export function* createFear({ offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
+  const C = T.fear, S = audio.fear, o = yield* buildFear(level), page = yield* buildPage(level.cells, level.floorMat.map), BASE = 'Baza';
   const WINDOW = [24.2, 25, 25.8].flatMap((x) => [1.2, 2.4].map((y) => ({ x, y, z: 36.9 }))), HANDLE = { x: 31.4, y: 1.05, z: 40.95 }, DOORWAY = [0.3, 1.8].map((y) => ({ x: DOOR.x, y: Y + y, z: 34.9 })), GATES = [-2.4, 0, 2.4].flatMap((d) => [0.4, 1.6].map((y) => ({ x: SPOTS.G.x + d, y, z: 20.5 })));
   page.visible = false; camera.add(page);
   let tweens = [], jobs = 0, time = 0, glow = 0, holding = null, held = false, known = 0;

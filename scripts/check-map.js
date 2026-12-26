@@ -179,15 +179,15 @@ function walk(p, points, { run = false, dt = 1 / 60 } = {}) {
 {
   const brush = new Proxy(() => brush, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : brush), set: () => true }), any = () => brush;
   globalThis.document = { createElement: () => ({ getContext: any }) };
-  const { loadLevel } = await import('../src/level.js'), { createDolls } = await import('../src/dolls.js');
+  const { loadLevel } = await import('../src/level.js'), { createDolls } = await import('../src/dolls.js'), { run } = await import('../src/loader.js');
   const texts = FLOORS.map((f) => read(`../src/levels/${f.id}.txt`)), said = [], error = console.error;
   console.error = (m) => said.push(m);
-  const build = (edit) => { try { const dolls = createDolls({ level: loadLevel(texts.map((t, f) => { const [rows, ...names] = t.replace(/\r/g, '').split('\n\n'); return [edit(rows, f), ...names].join('\n\n'); }), new THREE.Scene()) }); dolls.update(); return ''; } catch (e) { return e.message; } };
+  const build = (edit) => { try { const dolls = run(createDolls({ level: run(loadLevel(texts.map((t, f) => { const [rows, ...names] = t.replace(/\r/g, '').split('\n\n'); return [edit(rows, f), ...names].join('\n\n'); }), new THREE.Scene())) })); dolls.update(); return ''; } catch (e) { return e.message; } };
   const put = (F, x, z, c) => (rows, f) => (f !== F ? rows : rows.split('\n').map((r, i) => (i === z ? r.slice(0, x) + c + r.slice(x + 1) : r)).join('\n'));
   const plain = build((r) => r), quiet = !said.length;
   ok(!plain && quiet, `the hotel is built without a complaint${plain || said.length ? ': ' + (plain || said[0]) : ''}`);
   // the 20 dolls of docs/ETAP-LALKI.md, each at its place; every head turns on its own, the balloon is a thing of its own
-  const level = loadLevel(texts, new THREE.Scene()), dolls = createDolls({ level }), ids = dolls.list.map((d) => d.id), ball = level.groups.ballroom;
+  const level = run(loadLevel(texts, new THREE.Scene())), dolls = run(createDolls({ level })), ids = dolls.list.map((d) => d.id), ball = level.groups.ballroom;
   ok(new Set(ids).size === 20 && DOLLS.every((d) => ids.includes(d.id) && COSTUMES[d.id]) && new Set(Object.values(COSTUMES).map(String)).size === 20 && DOLLS.every((d) => dolls.list.some((o) => o.id === d.id && `${o.tile.x},${o.tile.z}` === d.tile)), '20 dolls in 20 different costumes, each on its own letter of the map');
   const empty = map.find('n').filter((t) => t.x > 22 && t.x < 30), near = dolls.list.filter((d) => empty.some((t) => Math.hypot(d.x - t.x - 0.5, d.z - t.z - 0.5) < 0.8)).map((d) => d.id);
   ok(empty.length === 1 && !near.length, `one chair at the long table is empty and nobody is near it${near.length ? ': ' + near : ''}`);

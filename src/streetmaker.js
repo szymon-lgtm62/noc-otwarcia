@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { run } from './loader.js';
 import { T } from './tuning.js';
 import { mulberry32 } from './textures.js';
 import { box, cyl, plane, ball, merge, skin, place } from './props.js';
@@ -33,9 +34,11 @@ function lightsOf() {
 export const LIT = `uniform vec4 lampAt[6]; uniform vec4 lampHow[6];
 vec3 lampLight(vec3 p, vec3 n, float side) { vec3 s = vec3(0.0); for (int i = 0; i < 6; i++) { vec3 d = lampAt[i].xyz - p; float q = dot(d, d), up = d.y / sqrt(q); s += lampHow[i].rgb * lampAt[i].w / (q + 1.0) * mix(1.0, clamp(up * 1.6, 0.0, 1.0), lampHow[i].a) * max(0.0, dot(n, d) / sqrt(q) * (1.0 - side) + side); } return s; }`;
 const litUniforms = (lights) => ({ lampAt: { value: lights.map((l) => new THREE.Vector4(...l.at, l.w)) }, lampHow: { value: lights.map((l) => new THREE.Vector4(...l.c, l.down)) } });
-export function bake(g, lights, glow) {
+export const bake = (g, lights, glow) => run(bakeSteps(g, lights, glow));
+export function* bakeSteps(g, lights, glow) {
   const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
+    if (i % 1024 === 1023) yield;
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
     for (const l of lights) {
       const dx = l.at[0] - x, dy = l.at[1] - y, dz = l.at[2] - z, q = dx * dx + dy * dy + dz * dz;
@@ -169,40 +172,46 @@ export function fence(C, solid, nets, [x0, z0], [x1, z1], h, y0 = 0) {
   nets.push(place(g, { x: mx, y: y0 + h / 2, z: mz, ry }));
 }
 
-export function makeStreet() {
-  const S = paintStreet(), C = S.cells, r = mulberry32(114), lights = lightsOf(), uniforms = litUniforms(lights);
+export function* makeStreet() {
+  const S = yield* paintStreet(), C = S.cells, r = mulberry32(114), lights = lightsOf(), uniforms = litUniforms(lights);
   const left = [], right = [], ahead = [], small = [], posts = [], nets = [], cones = [];
 
   // ---------- the first part: flats on both sides, the block straight ahead ----------
-  left.push(...flats(C, { x: -43, z: 8, ry: Math.PI / 2, cols: 9, style: 'balcony', paint: '#c9a86a', r, lit: { '1,1': 'tv', '4,0': 'lit0', '7,2': 'lit2', '4,3': 'lit1', '2,2': 'lit3' } }), ...flats(C, { x: -43, z: 40, ry: Math.PI / 2, cols: 8, style: 'balcony', paint: '#8fa39a', r, lit: { '1,2': 'lit1', '4,1': 'lit0', '6,3': 'lit2' } }));
-  right.push(...flats(C, { x: -14, z: 6, ry: -Math.PI / 2, cols: 9, style: 'stairs', tint: 0.95, r, lit: { '2,1': 'lit2', '6,2': 'lit0', '4,4': 'tv', '7,0': 'lit1' } }), ...flats(C, { x: -14, z: 33, ry: -Math.PI / 2, cols: 6, style: 'stairs', tint: 1.02, r, lit: { '3,1': 'lit3', '4,2': 'lit0' } }));
+  left.push(...flats(C, { x: -43, z: 8, ry: Math.PI / 2, cols: 9, style: 'balcony', paint: '#c9a86a', r, lit: { '1,1': 'tv', '4,0': 'lit0', '7,2': 'lit2', '4,3': 'lit1', '2,2': 'lit3' } })); yield; left.push(...flats(C, { x: -43, z: 40, ry: Math.PI / 2, cols: 8, style: 'balcony', paint: '#8fa39a', r, lit: { '1,2': 'lit1', '4,1': 'lit0', '6,3': 'lit2' } }));
+  yield;
+  right.push(...flats(C, { x: -14, z: 6, ry: -Math.PI / 2, cols: 9, style: 'stairs', tint: 0.95, r, lit: { '2,1': 'lit2', '6,2': 'lit0', '4,4': 'tv', '7,0': 'lit1' } })); yield; right.push(...flats(C, { x: -14, z: 33, ry: -Math.PI / 2, cols: 6, style: 'stairs', tint: 1.02, r, lit: { '3,1': 'lit3', '4,2': 'lit0' } }));
   const none = Object.fromEntries(Array.from({ length: 35 }, (_, k) => [`${k % 7},${(k / 7) | 0}`, k % 7 === 2 ? 'stairs' : 'dark' + (k * 7 + 3) % 5])); // the only light in this wall is his
+  yield;
   ahead.push(...flats(C, { x: ROAD.x, z: WATCHER.z + 5.5, ry: Math.PI, cols: 7, style: 'plain', r, skip: '3,1', lit: none }));
+  yield;
   for (const [x, z, ry, cols, floors] of [[-78, 24, Math.PI / 2, 14, 10], [-52, 92, Math.PI, 12, 8], [-6, -30, 0, 14, 8]]) ahead.push(...flats(C, { x, z, ry, cols, floors, r, far: true, tint: 0.7 })); // more of the same in the fog
-  left.push(...hedge(C, -35.6, 1, -35.6, 20, r), ...hedge(C, -35.6, 29, -35.6, 50, r)); right.push(...hedge(C, -21.2, 27, -21.2, 41, r));
-  for (const [x, z, h, to] of [[-36.6, 24.2, 7, left], [-35.9, 52.5, 8.5, left], [-20.6, 22, 7.5, right], [-20.8, 43.6, 6.5, right], [-37, 63, 8, ahead], [-20.5, 1, 6.5, right], [-16.5, 66.6, 6, ahead]]) to.push(...tree(C, x, z, h, r));
+  yield;
+  left.push(...hedge(C, -35.6, 1, -35.6, 20, r)); yield; left.push(...hedge(C, -35.6, 29, -35.6, 50, r)); right.push(...hedge(C, -21.2, 27, -21.2, 41, r));
+  for (const [x, z, h, to] of [[-36.6, 24.2, 7, left], [-35.9, 52.5, 8.5, left], [-20.6, 22, 7.5, right], [-20.8, 43.6, 6.5, right], [-37, 63, 8, ahead], [-20.5, 1, 6.5, right], [-16.5, 66.6, 6, ahead]]) { to.push(...tree(C, x, z, h, r)); yield; }
   // the frame for beating carpets, the phone box, a litter bin, a bench, a car that has been under the snow since Christmas
   small.push(...[-1.1, 1.1].map((k) => cyl(0.05, 0.05, 2.4, 5, C.metal, { x: -36.2, y: 1.2, z: 25.9 + k }, 0.7)), ...[1.5, 2.35].map((y) => box(0.07, 0.07, 2.3, C.metal, { x: -36.2, y, z: 25.9 }, 0.7)), box(0.12, 0.07, 2.3, C.snow, { x: -36.2, y: 2.42, z: 25.9 }));
   small.push(box(1, 2.3, 1, C.phone, { x: -35.5, y: 1.55, z: 22.6 }), box(1.1, 0.16, 1.1, C.snow, { x: -35.5, y: 2.78, z: 22.6 }), box(1.1, 0.5, 1.1, C.concrete, { x: -35.5, y: 0.3, z: 22.6 }));
   small.push(cyl(0.24, 0.19, 0.75, 8, C.metal, { x: -22.6, y: 0.95, z: 14 }, 0.75), cyl(0.25, 0.25, 0.12, 8, C.snow, { x: -22.6, y: 1.36, z: 14 }), box(0.5, 0.08, 1.7, C.wood, { x: -21.9, y: 1.05, z: 11.6 }), box(0.5, 0.12, 1.7, C.snow, { x: -21.9, y: 1.14, z: 11.6 }), box(0.08, 0.5, 1.7, C.wood, { x: -21.65, y: 1.35, z: 11.6 }));
   { const car = [box(1.6, 0.6, 3.7, C.metal, { y: 0.75 }, '#5a6f86'), box(1.4, 0.5, 1.9, C.glass, { y: 1.22, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.85, 0.32, 1.15), { y: 1.38, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.86, 0.3, 1.95), { y: 0.95 }), box(2.2, 0.7, 4.4, C.snow2, { y: 0.2 })]; small.push(...car.map((g) => place(g, { x: -20.9, z: 17.6, ry: 0.04 }))); }
-  small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r), ...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r), // behind the start, and where the road ends
-    ...heap(C, 15.4, 50, 5, 13.5, 1.5, r), ...heap(C, 59.6, 50, 5, 13.5, 1.5, r), ...heap(C, 21.7, 44, 8.8, 3.2, 0.75, r), ...heap(C, 46.8, 44, 21, 3.2, 0.75, r), // shovelled aside inside the fence, on both sides of the front; slid off the roof, along the wall
-    ...heap(C, 70, 18.4, 8, 4, 1.7, r), ...heap(C, 70, 46.6, 8, 4, 1.7, r), ...heap(C, 73, 32.5, 4, 27, 1.4, r)); // …and outside, by the two eastern ways in
+  small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r)); yield; small.push(...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r)); yield; // behind the start, and where the road ends
+    small.push(...heap(C, 15.4, 50, 5, 13.5, 1.5, r)); yield; small.push(...heap(C, 59.6, 50, 5, 13.5, 1.5, r)); yield; small.push(...heap(C, 21.7, 44, 8.8, 3.2, 0.75, r)); yield; small.push(...heap(C, 46.8, 44, 21, 3.2, 0.75, r)); yield; // shovelled aside inside the fence, on both sides of the front; slid off the roof, along the wall
+    small.push(...heap(C, 70, 18.4, 8, 4, 1.7, r)); yield; small.push(...heap(C, 70, 46.6, 8, 4, 1.7, r)); yield; small.push(...heap(C, 73, 32.5, 4, 27, 1.4, r)); // …and outside, by the two eastern ways in
 
+  yield;
   // ---------- the second part: garages, a hedge, gardens with empty huts ----------
   for (let i = 0; i < 3; i++) { const x = -17.6 + i * 3.3, h // three, as on the plan: the burnt hall has to be seen past them
       = 2.5 + (i % 2) * 0.12; small.push(box(3.3, h, 6, C.concrete, { x, y: h / 2 + 0.2, z: 48 }, 0.75), box(2.5, 2.05, 0.08, C.garage, { x, y: 1.2, z: 51.02 }, ['#9fb0a4', '#a08a78', '#8e98a8', '#9fb0a4', '#a89a80'][i]), box(3.3, 0.26, 6.2, C.snow, { x, y: h + 0.33, z: 48.05 }), box(3.2, 0.12, 0.14, C.roof, { x, y: h + 0.14, z: 51.1 })); }
-  small.push(...hedge(C, -1, 53.4, 3.4, 53.4, r), ...tree(C, 0.8, 50, 7, r));
+  small.push(...hedge(C, -1, 53.4, 3.4, 53.4, r)); yield; small.push(...tree(C, 0.8, 50, 7, r));
   fence(C, posts, nets, [-15, 67.5], [40, 67.5], 1.5, 0.75);
   for (const [x, z, ry, w, paint] of [[-9, 73, 0.12, 3.4, '#8a9a86'], [3.5, 75, -0.1, 4, '#a08c70'], [16.5, 72.6, 0.06, 3.2, '#8796a0'], [29, 75.5, 0.2, 3.8, '#9a8a80']]) {
     const hut = [box(w, 2.2, 3, C.wood, { y: 1.3 }, paint), box(0.9, 0.7, 0.06, C.planks, { x: -w * 0.22, y: 1.6, z: -1.53 }), box(0.85, 1.8, 0.06, C.wood, { x: w * 0.25, y: 1.15, z: -1.53 }, 0.6)];
     for (const s of [-1, 1]) hut.push(box(w * 0.62, 0.1, 3.5, C.roof, { x: s * w * 0.27, y: 2.75, rz: -s * 0.42 }), box(w * 0.62, 0.17, 3.5, C.snow, { x: s * w * 0.27, y: 2.88, rz: -s * 0.42 }));
     small.push(...hut.map((g) => place(g, { x, z, ry })));
   }
-  for (const [x, z, h] of [[-13, 70.5, 4.5], [-3.5, 71, 4], [9.5, 71.5, 4.6], [22.5, 70.6, 4.2], [35, 72, 5]]) small.push(...tree(C, x, z, h, r));
+  for (const [x, z, h] of [[-13, 70.5, 4.5], [-3.5, 71, 4], [9.5, 71.5, 4.6], [22.5, 70.6, 4.2], [35, 72, 5]]) { small.push(...tree(C, x, z, h, r)); yield; }
   small.push(cyl(0.3, 0.3, 0.9, 9, C.metal, { x: 6.8, y: 0.8, z: 71 }, '#5a7890'), cyl(0.31, 0.31, 0.14, 9, C.snow, { x: 6.8, y: 1.3, z: 71 }));
 
+  yield;
   // ---------- street lamps ----------
   for (const l of LAMPS) {
     const dx = l.hx - l.x, dz = l.hz - l.z, ry = Math.atan2(-dz, dx), len = Math.hypot(dx, dz), mx = (l.x + l.hx) / 2, mz = (l.z + l.hz) / 2;
@@ -219,10 +228,13 @@ export function makeStreet() {
   const air = mat(new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, // the cones: no hard edge, thinner far away
     vertexShader: 'attribute vec3 color; varying vec3 vC; void main() { vec4 v = modelViewMatrix * vec4(position, 1.0); float k = abs(dot(normalize((normalMatrix * normal).xz), normalize(v.xz))); vC = color * k * k * k * exp(v.z * 0.016) * smoothstep(0.5, 5.0, -v.z); gl_Position = projectionMatrix * v; }',
     fragmentShader: 'varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.0); }' }));
+  yield;
+  function* meshes(parts, m = solid) { const flat = []; for (const [i, g] of parts.entries()) { if (i % 64 === 63) yield; flat.push(g.index ? g.toNonIndexed() : g); } yield; const g = m === air ? merge(parts) : merge(flat); yield; return new THREE.Mesh(geo(m === air ? g : yield* bakeSteps(g, lights)), m); }
   const mesh = (parts, m = solid) => new THREE.Mesh(geo(m === air ? merge(parts) : bake(merge(parts.map((g) => (g.index ? g.toNonIndexed() : g))), lights)), m);
   const group = new THREE.Group();
-  group.add(...[ground(C, r), left, right, ahead, small, posts].map((p) => mesh(p)), mesh(nets, net), mesh(cones, air));
-  const hotel = makeHotel({ S, C, lights, own, mesh, solid, net, r: mulberry32(1999) });
+  const land = ground(C, r); yield;
+  for (const [p, m] of [[land], [left], [right], [ahead], [small], [posts], [nets, net], [cones, air]]) { group.add(yield* meshes(p, m)); yield; }
+  const hotel = yield* makeHotel({ S, C, lights, own, mesh, solid, net, r: mulberry32(1999) });
   group.add(mesh(hotel.posts), mesh(hotel.nets, net));
   return { S, C, lights, uniforms, group, hotel, solid, net, air, mesh, mat, geo, own };
 }

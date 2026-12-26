@@ -87,10 +87,10 @@ function lookOf(map, partAt, f, x, z) {
   return f === 0 && style === 'plaster' && partAt(f, x, z) !== 'stairs' ? ['damp', 'damp'] : LOOK[style];
 }
 
-export function loadLevel(texts, scene) {
+export function* loadLevel(texts, scene) {
   const map = createMap(texts);
   const { w, h, shape, openAbove } = map;
-  const atlas = buildAtlases();
+  const atlas = yield* buildAtlases();
   const W = atlas.wall.cells, F = atlas.floor.cells;
   const r = mulberry32(1999);
   const partAt = split(map);
@@ -105,9 +105,9 @@ export function loadLevel(texts, scene) {
   const tunnel = (f, x, z) => map.base(f, x, z) === 'u', low = (cell) => slice(cell, 0, DOOR_H / WALL_H); // the tunnel is only as high as a door
   const lifts = liftStops(map), kids = kidsDoor(map), isKids = (f, x, z) => kids && kids.f === f && kids.x === x && kids.z === z;
 
-  FLOORS.forEach(({ y: Y, below }, f) => {
+  for (const [f, { y: Y, below }] of FLOORS.entries()) {
     const top = Y + WALL_H;
-    for (let z = 0; z < h; z++)
+    for (let z = 0; z < h; z++, yield)
       for (let x = 0; x < w; x++) {
         const c = shape(f, x, z);
         if (isWall(f, x, z)) {
@@ -166,7 +166,7 @@ export function loadLevel(texts, scene) {
           }
         } else if (!openAbove(f, x, z)) out.floors.down(x, x + 1, z, z + 1, tunnel(f, x, z) ? Y + DOOR_H : top, walls === 'soot' ? F.sootCeiling : walls === 'attic' ? F.roof : F['ceiling' + (r() < 0.75 ? 0 : r() < 0.6 ? 1 : 2)], 0.75, walls === 'attic' ? 0 : turn);
       }
-  });
+  }
 
   // the red carpet lies on the axis from the front door to the gates (2 m wide)
   for (let z = 20.3, i = 0; z < 40.9; z += 1, i++) for (const s of [0, 1]) {
@@ -174,9 +174,11 @@ export function loadLevel(texts, scene) {
     at(GROUND, 31, 25).axis.up(30.5 + s, 31.5 + s, z, Math.min(z + 1, 40.9), 0.012, { u0, u1: u0 + u, v0, v1: v0 + v });
   }
 
-  const props = buildProps(map, F, at);
-  const screens = buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  const props = yield* buildProps(map, F, at);
+  const screens = yield* buildDress(map, F, (kind, f, x, z, geo) => at(f, Math.floor(x), Math.floor(z))[kind].push(geo));
+  yield;
   rails(map, at, partAt);
+  yield;
 
   // ---------- materials: the building uses two wall atlases and one of floors and furniture, lit by light.js and the flashlight ----------
   const [floorMap, floorGlow] = atlas.floor.maps;
@@ -190,18 +192,19 @@ export function loadLevel(texts, scene) {
   const root = new THREE.Group(), groups = {};
   for (const [name, p] of Object.entries(parts)) {
     const g = (groups[name] = new THREE.Group());
-    const add = (geos, m, glow) => { if (geos.length) g.add(new THREE.Mesh(bake.geometry(geos.length > 1 ? mergeGeometries(geos) : geos[0], glow), m)); };
+    function* add(geos, m, glow) { if (!geos.length) return; yield; const one = geos.length > 1 ? mergeGeometries(geos) : geos[0]; yield; g.add(new THREE.Mesh(yield* bake.steps(one, glow), m)); }
     const quads = (buf) => (buf.empty ? [] : [buf.geometry()]);
-    p.walls.forEach((buf, page) => add(quads(buf), wallMats[page]));
-    add([...quads(p.floors), ...p.props], floorMat);
-    add([...quads(p.axis), ...p.far], farMat);
-    add(p.gold, goldMat);
-    add(p.farGold, farGoldMat, SHINE);
+    for (const [page, buf] of p.walls.entries()) yield* add(quads(buf), wallMats[page]);
+    yield* add([...quads(p.floors), ...p.props], floorMat);
+    yield* add([...quads(p.axis), ...p.far], farMat);
+    yield* add(p.gold, goldMat);
+    yield* add(p.farGold, farGoldMat, SHINE);
     for (const [shapeName, matrices] of Object.entries(p.inst)) {
       const im = new THREE.InstancedMesh(bake.instances(props.shapes[shapeName].clone(), matrices), shapeMat[shapeName] || floorMat, matrices.length);
       matrices.forEach((m, i) => im.setMatrixAt(i, m));
       im.computeBoundingSphere();
       g.add(im);
+      yield;
     }
     root.add(g);
   }
@@ -221,9 +224,11 @@ export function loadLevel(texts, scene) {
   };
   const boiler = map.find('D').find((t) => t.f === 0 && t.z === 35);
   if (boiler) doors.boiler = door('boiler', [boiler], { cell: 'boiler', into: 1, hinge: 0.08, swing: 1.5, speed: T.doors.speed, open: true }); // the boiler room: stands open until nobody looks (fear.js), then shut until scene 12
-  const gateLook = dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
+  const gateLook = yield* dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
+  yield;
   const night = nightOutside(doors.front);
   groups[GROUND].add(night);
+  yield;
   const pane = hallWindow(map, F, floorMat, bake, groups[GROUND]);
   const gates = doors.gates;
   Object.assign(map, {
@@ -384,14 +389,16 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
 //   knob    …and a knob turns by itself (7)     doll    open; a doll stands in the hall, one fewer inside (after 20)
 // Open gates (flag gates) have both strips hanging, whatever the look.
 export const GATE_LOOKS = ['sealed', 'torn', 'knob', 'paper', 'shut', 'doll'];
-function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
+function* dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
   const { x, z: zc, f, leaves } = gates, z = zc + 0.5, group = groups[f];
   const PALE = [0.09, 0.09, 0.1]; // the tape and the newspaper can just be made out from the hall
   const mesh = (geo, m = floorMat, glow = PALE) => { const o = new THREE.Mesh(bake.geometry(geo, glow), m); group.add(o); return o; };
   for (const l of leaves) { // gold on the leaves
+    yield;
     const g = gateTrim(F, -l.side, l.len), p = l.mesh.position;
     l.mesh.add(new THREE.Mesh(bake.geometry(g.translate(p.x, p.y, p.z), shine).translate(-p.x, -p.y, -p.z), goldMat));
   }
+  yield;
   const right = leaves.find((l) => l.side > 0), knob = new THREE.Mesh(bake.geometry(gateKnob(F, 1), shine), goldMat);
   knob.position.set(-(right.len - 0.14), 1.25, 0);
   right.mesh.add(knob);
@@ -402,8 +409,10 @@ function dressGates(gates, F, floorMat, goldMat, groups, bake, shine) {
     const g = mergeGeometries(parts);
     return g.rotateZ(Math.atan2(by - ay, bx - ax)).translate(x + (ax + bx) / 2, (ay + by) / 2, z + 0.36 + dz);
   };
+  yield;
   const crossA = mesh(strip([-2.75, 2.1], [2.75, 1.0], 0.02)), crossB = mesh(strip([-2.75, 1.15], [2.75, 1.6]));
   const hangA = mesh(strip([-2.74, 2.1], [-2.66, 0.35], 0.02)), hangB = mesh(mergeGeometries([strip([2.75, 1.6], [2.68, 0.02]), plane(1.1, 0.09, F.tape, { x: x + 2.2, y: 0.02, z: z + 0.6, rx: -Math.PI / 2, rz: 0.4 })]));
+  yield;
   const paper = mesh(box(0.6, 0.008, 0.74, F.paper, { x: x + 0.1, y: 0.026, z: z + 1.3, ry: 0.35 }), floorMat, [0.45, 0.45, 0.45]); // on the dark carpet, and paler than it should be: on K2 it is a few pixels
   let look = null, t = 0;
   const api = {

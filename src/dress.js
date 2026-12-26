@@ -18,7 +18,7 @@ function drape(w, h, cell, tint) {
   return merge(parts);
 }
 
-export function buildDress(map, F, put) {
+export function* buildDress(map, F, put) {
   const kids = kidsDoor(map), screens = {}; // the two screens in the base, switched on by monitor.js: { x, y, z, w, h } (middle, size), facing north
   const Y = (f) => FLOORS[f].y, half = Math.PI / 2;
   // a map without the letters a decoration needs loses that decoration, not the game
@@ -26,6 +26,7 @@ export function buildDress(map, F, put) {
   const clockFace = { u0: F.clock.u0 + (F.clock.u1 - F.clock.u0) * 0.1, u1: F.clock.u1 - (F.clock.u1 - F.clock.u0) * 0.1, v0: F.clock.v0 + (F.clock.v1 - F.clock.v0) * 0.1, v1: F.clock.v1 - (F.clock.v1 - F.clock.v0) * 0.1 };
 
   // ---------- the portal of the gates: pilasters, lintel, crest with a clock stopped at 23:58 ----------
+  yield;
   dress(() => {
     const G = map.find('G'), f = G[0].f, x = (G[0].x + G[G.length - 1].x + 1) / 2, z = G[0].z + 1, w = G.length / 2;
     const curve = new THREE.Shape().moveTo(-w, 0).quadraticCurveTo(-w * 0.88, 1, -w * 0.36, 1.05).quadraticCurveTo(0, 1.9, w * 0.36, 1.05).quadraticCurveTo(w * 0.88, 1, w, 0);
@@ -51,6 +52,7 @@ export function buildDress(map, F, put) {
   });
 
   // ---------- main stairs: dark posts with golden balls at the foot of every flight ----------
+  yield;
   for (const { f, x, z } of map.find('A')) {
     if (map.at(f, x - 1, z) === 'A' || map.at(f, x, z + 1) === 'A') continue; // its south-west tile
     let x1 = x;
@@ -62,6 +64,7 @@ export function buildDress(map, F, put) {
   }
 
   // ---------- windows: bordeaux curtains with a gilded rod (hall, dining room) ----------
+  yield;
   for (const { f, x, z } of [...map.find('O'), ...map.find('K')]) {
     const open = [[0, -1], [1, 0], [0, 1], [-1, 0]].find(([a, b]) => !map.hides(f, x + a, z + b));
     if (!open) continue;
@@ -73,6 +76,7 @@ export function buildDress(map, F, put) {
   }
 
   // ---------- the stage: panelled front, half-drawn curtain with a gap, valance; behind it the emergency exit ----------
+  yield;
   dress(() => {
     const S = map.find('^').concat(map.find('C').filter((t) => map.base(t.f, t.x, t.z) === '^')), f = S[0].f, xs = S.map((t) => t.x), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z1 = Math.max(...S.map((t) => t.z)) + 1;
     const mid = (x0 + x1) / 2, w = x1 - x0, gap = 0.6, SOOT = '#8c7070';
@@ -96,6 +100,7 @@ export function buildDress(map, F, put) {
   });
 
   // ---------- the lift: a gilded doorway on every floor it stops at ----------
+  yield;
   for (const { f, x, z } of map.find('L')) {
     const y = Y(f), cz = z + 0.5, X = x;
     put('gold', f, x - 1, z, merge([...[-1, 1].map((s) => box(0.12, 2.5, 0.2, F.gold, { x: X - 0.05, y: y + 1.25, z: cz + s * 1.05 })), box(0.14, 0.24, 2.4, F.gold, { x: X - 0.05, y: y + 2.55, z: cz }), place(skin(new THREE.CircleGeometry(0.42, 14, 0, Math.PI), F.gold, 0.8), { x: X - 0.13, y: y + 2.66, z: cz, ry: -half })]));
@@ -103,6 +108,7 @@ export function buildDress(map, F, put) {
   }
 
   // ---------- doors standing open in the rooms upstairs: the leaf lies against the side of the doorway, its round knob shows ----------
+  yield;
   for (const { f, x, z } of map.find('D')) {
     if (!roomDoor(map, f, x, z) || (kids && kids.f === f && kids.x === x && kids.z === z)) continue; // the one that moves has its knob in the picture
     const across = map.hides(f, x - 1, z), hall = across && (map.hides(f, x, z + 3) || map.at(f, x, z + 3) === 'D') ? 0.88 : 0.12; // the corridor side (two tiles wide), away from the hinges
@@ -111,12 +117,14 @@ export function buildDress(map, F, put) {
   }
 
   // ---------- service stairs: boards over the shaft on floor 1 ----------
+  yield;
   dress(() => {
     const q = map.find('q'), f = q[0].f, x0 = Math.min(...q.map((t) => t.x)), z0 = Math.min(...q.map((t) => t.z)), z1 = Math.max(...q.map((t) => t.z)) + 1, n = 7, d = (z1 - z0) / n;
     put('props', f, x0, z0, merge(Array.from({ length: n }, (_, i) => box(1.98, 0.07, d - 0.09, F.planks, { x: x0 + 1, y: Y(f) - 0.03 + (i % 3) * 0.012, z: z0 + (i + 0.5) * d, ry: ((i * 7) % 5 - 2) * 0.012 }, 0.8 + ((i * 3) % 4) * 0.08))));
   });
 
   // ---------- cellar: the wardrobe around its doors, pipes under the ceiling ----------
+  yield;
   dress(() => {
     const N = map.find('N'), f = N[0].f, y = Y(f), x0 = N[0].x, x1 = N[N.length - 1].x + 1, z = N[0].z + 1;
     put('props', f, x0, z, merge([...[x0 - 0.05, x1 + 0.05].map((x) => box(0.12, 2.35, 0.3, F.wood, { x, y: y + 1.17, z: z + 0.02 }, 0.6)), box(x1 - x0 + 0.34, 0.14, 0.36, F.wood, { x: (x0 + x1) / 2, y: y + 2.33, z: z + 0.03 }, 0.7), box(x1 - x0 + 0.2, 0.1, 0.3, F.darkWood, { x: (x0 + x1) / 2, y: y + 0.05, z: z + 0.02 })]));
@@ -124,6 +132,7 @@ export function buildDress(map, F, put) {
   });
 
   // ---------- attic: posts and rafters ----------
+  yield;
   dress(() => {
     const f = FLOORS.length - 1, y = Y(f), parts = [];
     for (let z = 25.5; z < 42; z += 4) {
@@ -135,6 +144,7 @@ export function buildDress(map, F, put) {
   });
 
   // ---------- the base: what the crew brought from work, on the desk ----------
+  yield;
   dress(() => {
     const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X[X.length - 1].x + 1) / 2, CREAM = '#c8bfa4';
     const crt = (id, x, s) => { screens[id] = { f, x, y: 0.78 + s * 0.54, z: z + 0.285 - s * 0.175, w: s, h: s * 0.76 }; return merge([box(s * 1.24, s, s * 0.35, F.metal, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.metal, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, F.glass, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]); };

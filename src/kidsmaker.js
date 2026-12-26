@@ -116,38 +116,47 @@ const LARGER = { ewa: 1.25, magda: 1.6, tomek: 1.6, zbyszek: 1.55 };
 export function belonging(F, id, at) {
   const things = {
     // one long band dropped in a loop, darker stripes and a fringe at both ends
-    ewa: (() => {
+    ewa: () => {
       const N = 44, on = (k) => { const a = -0.7 + k * 5.6; return [at.x + Math.sin(a) * 0.17 + (k - 0.5) * 0.1, at.z - 0.27 + k * 0.5 + Math.cos(a) * 0.09]; };
       return Array.from({ length: N }, (_, i) => { const [x0, z0] = on(i / N), [x1, z1] = on((i + 1) / N), turn = Math.atan2(x1 - x0, z1 - z0), end = i === 0 || i === N - 1, y = 0.022 + 0.02 * Math.sin((i / N) * PI) + 0.006 * Math.sin(i * 1.3);
         return [box(0.115, 0.02, Math.hypot(x1 - x0, z1 - z0) + 0.012, F.sheet, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: turn }, [3, 6, N - 4, N - 7].includes(i) ? '#6e0d0a' : '#c42420'),
           ...(end ? [-0.045, -0.022, 0, 0.022, 0.045].map((d) => { const s = i ? 1 : -1; return box(0.009, 0.01, 0.07, F.sheet, { x: (i ? x1 : x0) + Math.sin(turn) * s * 0.035 + Math.cos(turn) * d, y: 0.018, z: (i ? z1 : z0) + Math.cos(turn) * s * 0.035 - Math.sin(turn) * d, ry: turn }, '#a81c18'); }) : [])]; }).flat();
-    })(),
-    magda: [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
-    tomek: [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
-    zbyszek: [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
+    },
+    magda: () => [cyl(0.075, 0.075, 0.014, 18, F.gold, { x: at.x, y: 0.025, z: at.z }), cyl(0.056, 0.056, 0.018, 18, F.gold, { x: at.x, y: 0.026, z: at.z }, 0.55), box(0.05, 0.02, 0.012, F.gold, { x: at.x, y: 0.029, z: at.z }, 1.3)],
+    tomek: () => [...Array.from({ length: 26 }, (_, i) => ball(0.0125, F.darkWood, { x: at.x + Math.cos(i * 0.2417) * (0.13 + 0.02 * Math.sin(i * 1.1)), y: 0.026, z: at.z + Math.sin(i * 0.2417) * (0.1 + 0.02 * Math.cos(i)) }, '#6a4024')), ...[0, 1, 2].map((i) => ball(0.0125, F.darkWood, { x: at.x - 0.15 - i * 0.035, y: 0.026, z: at.z + 0.01 * i }, '#6a4024')), box(0.11, 0.012, 0.018, F.metal, { x: at.x - 0.29, y: 0.024, z: at.z + 0.03 }, 1.4), box(0.018, 0.012, 0.07, F.metal, { x: at.x - 0.265, y: 0.024, z: at.z + 0.03 }, 1.4)],
+    zbyszek: () => [box(0.13, 0.035, 0.19, F.metal, { x: at.x, y: 0.03, z: at.z, ry: 0.5 }, 1.25), cyl(0.02, 0.02, 0.04, 8, F.iron, { x: at.x + 0.055, y: 0.03, z: at.z + 0.105, rx: PI / 2, rz: 0.5 }, 1.6)],
   }, k = LARGER[id];
-  return merge(things[id]).translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
+  return merge(things[id]()).translate(-at.x, -0.012, -at.z).scale(k, k, k).translate(at.x, 0.014, at.z);
 }
 
 // ---------- the lift: doors that slide, a cabin with a light, and what is left in it ----------
 export const LIFT = { x: 41, z: 21.5, y: [FLOORS[1].y, F2] }; // the doorway; it stops on the ground floor and on floor 2
-function buildLift(level) {
+function* buildLift(level) {
   const F = level.cells, x = LIFT.x, z = LIFT.z, lit = new THREE.MeshBasicMaterial({ map: level.floorMaps[0], vertexColors: true });
+  yield;
   const shade = (g, fn) => { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const k = fn(p.getX(i), p.getY(i), p.getZ(i)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * 0.86, c.getZ(i) * k * 0.62); } return g; };
+  yield;
   const fall = (px, y, pz) => Math.min(1.05, 0.34 + 0.75 / (1 + 0.55 * ((px - x - 1.3) ** 2 + (y - 2.4) ** 2 + (pz - z) ** 2)));
+  yield;
   const cabin = new THREE.Mesh(shade(merge([
     plane(2.3, 2, F.darkWood, { x: x + 1.2, y: 0.01, z, rx: -PI / 2 }, 1.25), plane(2.3, 2, F.marble, { x: x + 1.2, y: 2.43, z, rx: PI / 2 }, 0.8),
     plane(2, 2.44, F.wood, { x: x + 2.35, y: 1.22, z, ry: -PI / 2 }, 0.9), plane(2.3, 2.44, F.wood, { x: x + 1.2, y: 1.22, z: z - 1 }, 0.8), plane(2.3, 2.44, F.wood, { x: x + 1.2, y: 1.22, z: z + 1, ry: PI }, 0.8),
     box(0.03, 1.15, 1.25, F.glass, { x: x + 2.33, y: 1.6, z }, 0.9), ...[-0.68, 0.68].map((d) => box(0.05, 1.3, 0.07, F.gold, { x: x + 2.32, y: 1.6, z: z + d })), ...[0.99, 2.21].map((y) => box(0.05, 0.07, 1.42, F.gold, { x: x + 2.32, y, z })),
     ...[-0.93, 0.93].map((d) => cyl(0.02, 0.02, 1.9, 6, F.gold, { x: x + 1.2, y: 0.95, z: z + d, rz: PI / 2 })), box(0.03, 0.34, 0.16, F.gold, { x: x + 0.5, y: 1.25, z: z - 0.985, ry: PI / 2 }), ...[0, 1, 2, 3].map((i) => ball(0.017, F.iron, { x: x + 0.5, y: 1.14 + i * 0.07, z: z - 0.965 })),
   ]), fall), lit);
+  yield;
   const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12).rotateX(PI / 2).translate(x + 1.2, 2.42, z), new THREE.MeshBasicMaterial({ color: 0xffdfa4, fog: false })); cabin.add(lamp);
+  yield;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3).rotateX(-PI / 2).translate(x - 1.2, 0.03, z), new THREE.MeshBasicMaterial({ map: glowMap(), color: 0xffb866, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })); cabin.add(pool);
+  yield;
   const leaf = (s, y) => { const g = level.bake.geometry(merge([box(0.05, LIFT_H, 1, F.metal, { x: x - 0.02, y: y + LIFT_H / 2, z: z + s * 0.5 }, '#b89a5a'), box(0.02, LIFT_H - 0.3, 0.05, F.gold, { x: x - 0.05, y: y + LIFT_H / 2, z: z + s * 0.32 }, 0.5), box(0.02, LIFT_H, 0.02, F.iron, { x: x - 0.045, y: y + LIFT_H / 2, z: z + s * 0.01 }, 0.4)])); return new THREE.Mesh(g, level.floorMat); };
+  yield;
   const doors = LIFT.y.map((y) => [leaf(-1, y), leaf(1, y)]);
   // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody (somewhat larger than life: it has to be known at a glance on a phone)
   const at = { x: x + 0.45, z: z + 0.1 }, left = Object.fromEntries(Object.keys(LARGER).map((id) => { const m = new THREE.Mesh(shade(belonging(F, id, at), () => 1.5), lit); m.visible = false; cabin.add(m); return [id, m]; }));
+  yield;
   const radio = [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8), box(0.02, 0.055, 0.02, F.sheet, { x: at.x + 0.36, y: 0.037, z: at.z - 0.36 }, '#ff2010')];
+  yield;
   const box2 = new THREE.Mesh(shade(merge(radio), () => 1.7), lit); box2.visible = false; cabin.add(box2);
   return { cabin, doors, left, radio: box2, item: { ...at, y: 0.1 } };
 }
@@ -176,14 +185,20 @@ export const STEPS = (() => {
   return out;
 })();
 
-export function buildKids(level) {
+export function* buildKids(level) {
   const g = level.groups, add = (group, m) => { group.add(m); return m; }, fresh = makeSign({ size: 1, seed: 8 }).draw(1), burnt = makeSign({ size: 1, burnt: true, seed: 11 }).draw(1);
+  yield;
   const rows = {}; for (const [id, list] of Object.entries(SIGNS)) rows[id] = { few: add(id === 'landing' ? g.stairs : g[2], signs(level.bake, list.filter((s) => !s[6]), fresh, F1)), many: add(g[2], signs(level.bake, list.filter((s) => s[6]), fresh, F1)) };
-  const { view, grate } = buildWindow(level), lift = buildLift(level);
+  yield;
+  const { view, grate } = buildWindow(level); yield; const lift = yield* buildLift(level);
   add(g[2], view); add(g[2], grate); grate.visible = false;
+  yield;
   add(g[1], lift.cabin); lift.cabin.visible = false;
+  yield;
   lift.doors[0].forEach((m) => add(g[1], m)); lift.doors[1].forEach((m) => add(g[3], m));
+  yield;
   const black = add(g[3], signs(level.bake, BURNT, burnt, F2)), up = add(g.stairs, new THREE.Mesh(buildPrints(STEPS), wetFloor())); up.renderOrder = 1; up.visible = false;
-  add(g[2], buildDrawings(level.bake)); add(g[2], buildBags(level)); add(g[3], buildCabinet(level));
+  yield;
+  add(g[2], buildDrawings(level.bake)); yield; add(g[2], buildBags(level)); yield; add(g[3], buildCabinet(level));
   return { rows, grate, black, up, lift };
 }

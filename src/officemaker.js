@@ -374,10 +374,12 @@ function buildBoss(R, D) {
 const curled = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 0.056, y = Math.max(0, 0.4 - p.getY(i) / 0.056) / 1.4; p.setZ(i, y * y * (0.01 + 0.012 * Math.max(0, x))); } g.computeVertexNormals(); return g; };
 
 // ---------- all of it ----------
-export function makeOffice() {
-  const roomAtlas = paintRoom(), deskAtlas = paintDesk(), [roomMap, roomGlow] = roomAtlas.textures(), [deskMap, deskGlow] = deskAtlas.textures(), R = roomAtlas.cells, D = deskAtlas.cells;
+export function* makeOffice() {
+  const roomAtlas = paintRoom(), deskAtlas = paintDesk(), [roomMap, roomGlow] = yield* roomAtlas.textures(), [deskMap, deskGlow] = yield* deskAtlas.textures(), R = roomAtlas.cells, D = deskAtlas.cells;
   roomGlow.dispose(); // nothing in the room's picture shines
+  yield;
   const out = outside(), glow = texture(canvas(64, 64, (g) => { const d = g.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#ffffff'); d.addColorStop(0.25, '#8a8a8a'); d.addColorStop(0.6, '#262626'); d.addColorStop(1, '#000000'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); }).c, true);
+  yield;
   const shadow = texture(canvas(64, 128, (g) => { // a man behind frosted glass, white where he covers the light
     g.fillStyle = '#ffffff'; 
     for (let i = 0; i < 9; i++) { // turned a little, one shoulder lower; drawn many times, further aside each time: dark in the middle, no edge (Safari has no ctx.filter)
@@ -388,14 +390,20 @@ export function makeOffice() {
     g.globalAlpha = 1; { const d = g.createLinearGradient(0, 46, 0, 128); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = d; g.fillRect(0, 0, 64, 128); } // fainter downwards: his coat stands further from the glass
     { const n = mulberry32(3); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${n() * 0.28})`; g.fillRect(n() * 64, n() * 128, 1, 1); } } // the bumps of the glass
   }).c, true);
+  yield;
   const screen = canvas(256, 192, (g, w, h) => paintScreen(g, w, h, 0)), screenMap = texture(screen.c);
+  yield;
   const room = new THREE.MeshLambertMaterial({ map: roomMap, vertexColors: true }), desk = new THREE.MeshPhongMaterial({ map: deskMap, emissiveMap: deskGlow, emissive: 0xffffff, vertexColors: true, specular: 0x2a2620, shininess: 34, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), flesh = new THREE.MeshLambertMaterial({ map: deskMap, vertexColors: true });
-  const geometry = { room: buildRoom(R), desk: buildDesk(D), contact: buildContact(), hand: buildHand(D), sleeve: buildSleeve(D), ...Object.fromEntries(Object.entries(buildBoss(R, D)).map(([k, g]) => ['boss_' + k, g])),
+  yield;
+  const roomGeometry = buildRoom(R); yield; const deskGeometry = buildDesk(D); yield;
+  const geometry = { room: roomGeometry, desk: deskGeometry, contact: buildContact(), hand: buildHand(D), sleeve: buildSleeve(D), ...Object.fromEntries(Object.entries(buildBoss(R, D)).map(([k, g]) => ['boss_' + k, g])),
     leaf: merge([box(DOOR.x1 - DOOR.x0, DOOR.h, 0.04, R.door, { x: (DOOR.x1 - DOOR.x0) / 2, y: DOOR.h / 2 }), box(0.03, 0.03, 0.1, R.metal, { x: 0.8, y: 1.02, z: 0.03 }), box(0.11, 0.022, 0.022, R.metal, { x: 0.755, y: 1.02, z: 0.075 }), box(0.045, 0.19, 0.012, R.metal, { x: 0.8, y: 0.98, z: 0.024 })].map(soft)),
     note: skin(curled(new THREE.PlaneGeometry(0.112, 0.112, 8, 8)), D.note),
     handset: merge([soft(tube([[V(-0.088, -0.004, 0), 0.017, 0.013], [V(-0.06, 0.016, 0), 0.0145, 0.012], [V(0, 0.026, 0), 0.0135, 0.0125], [V(0.06, 0.016, 0), 0.0145, 0.012], [V(0.088, -0.004, 0), 0.017, 0.013]], D.plain, '#96301f', { n: 10, lump: 0 })), ...[-0.086, 0.086].map((x) => cyl(0.0265, 0.023, 0.03, 16, D.plain, { x, y: -0.012 }, '#8b2a1c'))].map(soft)),
     cigarette: null };
+  yield;
   const curve = new THREE.CatmullRomCurve3([V(0.58, 0.80, -0.82), V(0.53, 0.768, -0.75), V(0.56, 0.766, -0.67), V(0.63, 0.768, -0.71), V(0.65, 0.79, -0.81)]), coil = [];
+  yield;
   for (let i = 0; i <= 260; i++) { const p = curve.getPointAt(i / 260), a = i * 0.85; coil.push(p.add(V(Math.cos(a) * 0.0065, Math.sin(a) * 0.0065 + 0.004, 0))); }
   geometry.cord = skin(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil), 420, 0.0017, 4), D.plain, '#6e2016');
   delete geometry.cigarette;

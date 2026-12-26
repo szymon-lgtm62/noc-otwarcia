@@ -14,17 +14,18 @@ import { lamps, withBaked } from './light.js';
 // hall.js) and step out of your way. Their torches really light the walls (lamps in light.js).
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 
-export function createCrew({ scene, level, player, audio, flags, talk = () => null }) {
+export function* createCrew({ scene, level, player, audio, flags, talk = () => null }) {
   const C = T.crew;
   let who; // role → person
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
   const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, i });
-  const material = withBaked(new THREE.MeshLambertMaterial({ map: figureMap(), vertexColors: true }));
+  const material = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
   const beams = new THREE.InstancedMesh(beamGeometry(C.beam), beamMaterial(), roles.length);
   beams.frustumCulled = false; scene.add(beams); // they move: no stale bounding sphere
   const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, gait: 0, step: 0, repath: 0, waving: 0, fig: null, ...calm(i) }));
   const dress = (f) => { who = cast(f); for (const p of people) if (p.fig?.id !== who[p.role]) { p.fig?.dispose(); p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); } }; // role → the person who has it tonight
-  dress({});
+  who = cast({});
+  for (const p of people) { p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); yield; } // one at a time
   const by = {}, index = () => { for (const p of people) by[p.role] = p; };
   index();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), out = new Set(); // out = who is drawn

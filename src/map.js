@@ -38,15 +38,17 @@ export function createMap(texts) {
   // The floor under every tile: floor characters are themselves, markers and furniture stand on the floor around them
   const base = parsed.map((_, f) => {
     const g = Array.from({ length: h }, (_, z) => Array.from({ length: w }, (_, x) => (FLOOR_STYLE[at(f, x, z)] ? at(f, x, z) : null)));
-    for (let pass = 0; pass < 12; pass++)
+    for (let pass = 0, more = true; pass < 12 && more; pass++) {
+      more = false;
       for (let z = 0; z < h; z++)
         for (let x = 0; x < w; x++) {
           if (g[z][x] || WALLS.includes(at(f, x, z)) || VOID.includes(at(f, x, z))) continue;
           const count = {};
           for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const c = g[z + dz]?.[x + dx]; if (c && !RUNS.includes(c)) count[c] = (count[c] || 0) + 1; }
           const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-          if (best) g[z][x] = best[0];
+          if (best) { g[z][x] = best[0]; more = true; }
         }
+    }
     return g;
   });
   const baseAt = (f, x, z) => base[f][z]?.[x] || null;

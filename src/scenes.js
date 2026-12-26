@@ -19,7 +19,8 @@ export const SOUNDS = {
 
 // office, street = the prologue (office.js, street.js): while one of them is on, spots, stage and act are its own; in the office only scenes started by
 // hand or by another scene run (✋ and "look" are its own too), on the street also those that wait for a place on the road (trigger.road). In the hotel stage and act belong to the entrance hall (hall.js).
-export function createScenes({ hud, audio, radio, player, objectives, crew, hall, zoneOf, sees = () => false, desk = () => null, office, street, computer, checkpoint }) {
+export function createScenes({ hud, audio, radio, sees = () => false, desk = () => null, office, computer, checkpoint }) {
+  let player, objectives, crew, hall, street, zoneOf; // the hotel: comes later (move()), the office does without
   const place = () => (office?.on ? office : street?.on ? street : null);
   const over = (s) => done.has(s.id) && !s.repeat; // repeat: true = may be started again and again
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
@@ -124,6 +125,7 @@ export function createScenes({ hud, audio, radio, player, objectives, crew, hall
   }
 
   const api = {
+    move(there) { ({ player, objectives, crew, hall, street, zoneOf } = there); },
     get busy() { return !!current || queue.length > 0; },
     get current() { return current?.id || null; },
     get waitsFor() { return until; }, // flags an "until" step waits for

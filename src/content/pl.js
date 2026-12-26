@@ -304,6 +304,8 @@ export const PL = {
     },
   },
   lost: 'Obraz zgasł. Gra jest zapisana.\nDotknij, żeby wrócić',
+  tape: { title: 'PRZEWIJANIE TAŚMY', note: 'Jeszcze chwila.' },
+  noGame: 'Gra się nie wczytała.\nSprawdź internet i dotknij, żeby spróbować jeszcze raz',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
   signs: { exit: 'WYJŚCIE', police: 'POLICJA', band: 'UKF', stereo: 'stereo', station: 'TV.pl' }, // painted on things (textures.js)
   menu: {

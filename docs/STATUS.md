@@ -1,6 +1,23 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 24.12.2026. **v0.17.1 „Szlif całości” gotowa i scalona** (tag `v0.17.1`, za zgodą Szymona bez wcześniejszego testu na telefonie). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18 „Szybki start” gotowa i scalona** (tag `v0.18`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.18 „Szybki start” (26.12.2026, tag `v0.18`)
+- **Menu jest od razu**, biuro po ułamku sekundy (tabela przed i po: `DECYZJE.md`). Hotel i ulica powstają w tle.
+- **Pasek kasety** widać, gdy pomijasz prolog, wczytujesz kasetę z hotelu albo stukasz szybciej, niż gra się wczytuje.
+- **Kod:** `src/main.js` to teraz tylko menu i pasek, gra jest w `src/game.js`, praca porcjami w `src/loader.js`, liczby w `T.start`.
+- **Przegląd kodu:** niezależny recenzent znalazł 7 błędów, wszystkie poprawione. Najważniejsze: cisza do końca nocy po utracie obrazu w trakcie wczytywania, mignięcie monitora w biurze, przycięcie na początku ulicy.
+
+### Test na telefonie (5 kroków)
+1. Otwórz stronę. Czy menu jest od razu?
+2. Nowa taśma, stukaj najszybciej, jak umiesz. Ile sekund mija do biura?
+3. W biurze rozglądaj się przez pierwsze pół minuty. Czy obraz się nie zacina?
+4. Dojdź na ulicę i do hotelu. Czy przejścia są płynne?
+5. Wyjdź do menu i wczytaj kasetę z hotelu. Czy pasek idzie równo do końca?
+
+### Znane problemy
+- Na słabym telefonie w pierwszych sekundach biura mogą być pojedyncze krótkie przycięcia, bo w tle powstaje hotel. Jeśli przeszkadzają, zmniejsz `T.start.play` (teraz 6): przycięć będzie mniej, a hotel będzie gotowy później.
+- Czasy są z laptopa. Na telefonie dochodzi pobranie gry z internetu (ok. 0,4 MB).
 
 ## v0.17.1 „Szlif całości” (24.12.2026, tag `v0.17.1`)
 Bez nowych scen i bez zmian w fabule.
