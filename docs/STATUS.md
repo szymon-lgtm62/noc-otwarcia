@@ -1,6 +1,14 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18 „Szybki start” gotowa i scalona** (tag `v0.18`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18 „Szybki start” i v0.18.1 „Dialogi dla Szymona” gotowe i scalone** (tagi `v0.18`, `v0.18.1`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.18.1 „Dialogi dla Szymona” (26.12.2026, tag `v0.18.1`)
+**Jak przepisać dialogi:**
+1. Otwórz `docs/DIALOGI.md` (instrukcja jest na górze) i zmieniaj kwestie. Plik jest gotowy, nic nie trzeba uruchamiać.
+2. Zapisz i wpisz w terminalu, w folderze gry: `npm run dialogi:wczytaj`. Jeśli coś jest nie tak, dostaniesz numer linii, a gra zostanie bez zmian.
+3. Obejrzyj wynik w grze (`npm run dev`). Żeby zmiany trafiły na stronę, napisz do mnie „wyślij dialogi”.
+
+W grze na telefonie nic się nie zmieniło.
 
 ## v0.18 „Szybki start” (26.12.2026, tag `v0.18`)
 - **Menu jest od razu**, biuro po ułamku sekundy (tabela przed i po: `DECYZJE.md`). Hotel i ulica powstają w tle.

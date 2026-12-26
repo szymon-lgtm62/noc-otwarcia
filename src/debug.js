@@ -241,6 +241,7 @@ export function createDebug(game) {
     get programs() { return renderer.info.programs.length; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
+    showChoices: (list) => game.hud.choices(list),
     get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
     silence: (seconds) => game.audio.silence(seconds),
     zone: (p = player.state) => game.events.zoneOf(p),

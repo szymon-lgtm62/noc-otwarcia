@@ -2,7 +2,7 @@
 
 ZAKOŃCZENIE = BRAK
 
-**Stan:** zadanie 1 gotowe (v0.18). Następne: zadanie 2.
+**Stan:** zadania 1–2 gotowe (v0.18, v0.18.1). Następne: zadanie 3.
 
 Tryb autonomiczny z `CLAUDE.md`: Szymona nie ma ok. 6 godzin, o nic nie pytaj. Decyzje zapisuj w `docs/DECYZJE.md`, sprawy dla Szymona w `docs/STATUS.md`. Zgoda Szymona na scalenie i wdrożenie każdego zadania jest udzielona.
 
@@ -35,14 +35,14 @@ Problem: start trwa ok. 12 s na laptopie, bo cały hotel powstaje, zanim gracz z
 - [x] Zachowaj to, co naprawiono wcześniej: brak przycięcia przy pierwszym spojrzeniu do sali, brak wycieków, utratę i powrót obrazu na iPhonie.
 - [x] Podziel plik gry na części, jeśli to realnie skraca start.
 
-### [ ] Zadanie 2: v0.18.1 „Dialogi dla Szymona”
+### [x] Zadanie 2: v0.18.1 „Dialogi dla Szymona”
 
 Szymon chce sam przepisać wszystkie dialogi, bez dotykania kodu.
 
-- [ ] `npm run dialogi`: tworzy `docs/DIALOGI.md`. Jeden czytelny plik, sceny po kolei jak w grze, przy każdej: gdzie jesteśmy, co się dzieje, kto mówi, kwestia, wybory gracza i odpowiedzi, warianty dla różnych ekip.
-- [ ] `npm run dialogi:wczytaj`: przenosi zmiany Szymona z powrotem do gry. Sprawdza brakujące i uszkodzone linie, zepsute znaczniki, zbyt długie napisy na telefon. Błędy po polsku, z numerem linii. Niczego nie psuje przy złym pliku.
-- [ ] Test: eksport i wczytanie bez zmian daje identyczną grę. Na początku pliku 5 zdań instrukcji dla nieprogramisty.
-- [ ] Kwestii, które już są, nie przepisuj.
+- [x] `npm run dialogi`: tworzy `docs/DIALOGI.md`. Jeden czytelny plik, sceny po kolei jak w grze, przy każdej: gdzie jesteśmy, co się dzieje, kto mówi, kwestia, wybory gracza i odpowiedzi, warianty dla różnych ekip.
+- [x] `npm run dialogi:wczytaj`: przenosi zmiany Szymona z powrotem do gry. Sprawdza brakujące i uszkodzone linie, zepsute znaczniki, zbyt długie napisy na telefon. Błędy po polsku, z numerem linii. Niczego nie psuje przy złym pliku.
+- [x] Test: eksport i wczytanie bez zmian daje identyczną grę. Na początku pliku 5 zdań instrukcji dla nieprogramisty.
+- [x] Kwestii, które już są, nie przepisuj.
 
 ### [ ] Zadanie 3: v0.19 „Ludzie”
 
