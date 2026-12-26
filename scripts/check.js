@@ -18,6 +18,7 @@ import { STROKES } from '../src/handwriting.js';
 import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
 import { LIMIT, apply, locate, read, render } from './dialogi.js';
 import { testModel } from './test-model.js';
+import { everyAnswer } from './answers.js';
 
 const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
@@ -53,7 +54,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
       if (st.hand) { spot(sc.id, st.hand); txt(sc.id, st.label); }
       if (st.choose) {
         if (!st.choose[0].who && (st.choose.length < 2 || st.choose.length > 3)) bad.push(`${sc.id}: choice needs 2–3 options`);
-        for (const o of st.choose) { o.who ? PL.crew[o.who] || bad.push(`${sc.id}: nobody called ${o.who}`) : txt(sc.id, o.text); if (o.next && !ids.includes(o.next)) bad.push(`${sc.id}: no scene ${o.next}`); }
+        for (const o of st.choose) { for (const k in o) ['text', 'who', 'set', 'then', 'next', 'silent'].includes(k) || bad.push(`${sc.id}: unknown answer ${k}`); o.who ? txt(sc.id, 'call_' + o.who) : txt(sc.id, o.text); if (o.next && !ids.includes(o.next)) bad.push(`${sc.id}: no scene ${o.next}`); }
       }
     }
   }
@@ -82,6 +83,14 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
   if (!read(lines.filter((l, i) => i !== n).join('\n'), at).errors[0]?.includes('[office_boss.bars]')) bad.push('a missing line goes unnoticed');
   for (const id of own) if (at[id].text.length > LIMIT[kinds[id]]) bad.push(`${id} is longer than allowed`);
   console.log(`${bad.length ? 'FAIL' : 'ok  '} dialogues: DIALOGI.md is the game, out and in changes nothing, ${Object.keys(broken).length + 1} kinds of mistakes are refused (${own.length} texts)${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.20.1: every answer in the game (no browser): you pick it, Nowak says it, then somebody reacts ----------
+{
+  const { bad, count, silent, talks } = everyAnswer();
+  if (talks.length < 60) bad.push(`only ${talks.length} different answers`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} answers: ${talks.length} different ones, ${count} with every crew, beside you and over the radio: first Nowak says it, then they react (${silent} are done, not said); a second tap, a cassette from the middle and walking away change nothing${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -2549,6 +2558,49 @@ suite('dialogues', async () => {
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
   }
+  await noErrors(p);
+});
+
+// ---------- v0.20.1: the answer you pick is said out loud (the order in every scene: "answers" above; here with fingers, legs, radio and cassettes) ----------
+suite('answers', async () => {
+  const p = await open('phone-answers', 844, 390, true);
+  await startGame(p, true);
+  await p.evaluate(() => {
+    const G = window.__game, A = G.audio, was = A.radioVoice; G.debugPanel(false); window.__voices = []; A.radioVoice = (s, v, pitch) => { window.__voices.push(v + (pitch || '')); return was(s, v, pitch); };
+    // the lines from now on, with the seconds: [[id, from, to, over the radio, subtitle]…]
+    window.__lines = () => { const out = [], tick = G.tick; let t = 0, now = null; G.tick = (dt, inp) => { for (let left = dt; left > 1e-6; left -= 0.05) { tick(Math.min(left, 0.05), inp); t += 0.05; const c = G.radio.current; if (c?.id !== now?.[0]) { if (now) now[2] = t; now = c ? [c.id, t, null, c.voice === 'walkie', G.subtitle] : null; if (now) out.push(now); } } }; out.time = () => t; out.stop = () => { G.tick = tick; }; return out; };
+    G.pause(true); for (let i = 0; i < 200 && !G.choice; i++) G.tick(0.1);
+  });
+  // two quick taps on the real button, and at once you run
+  const b = await p.evaluate(() => { const r = document.querySelector('#choices button').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await p.touchscreen.tap(b.x, b.y); await p.touchscreen.tap(b.x, b.y);
+  const r = await p.evaluate(() => {
+    const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s)), F = () => G.sceneFlags, ids = (l) => l.map((x) => x[0]);
+    let L = window.__lines(); out.scene = [G.scene, G.choice, F().door_try, document.getElementById('choices').hidden]; const at = G.pos(); G.tick(4, { moveY: 1, run: true });
+    out.tap = L.slice(); out.ran = Math.hypot(G.pos().x - at.x, G.pos().z - at.z) > 1; out.next = [G.scene, G.scenesDone.includes('enter_hall')]; out.murmur = window.__voices.slice(); L.stop();
+    // saved while Nowak speaks: what you chose is on the cassette, and after loading it is said once
+    const ask = (id) => { for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); return G.scene === id; };
+    G.toHall('door'); G.tick(0.1); if (G.scene !== 'tape') G.startScene('tape'); out.tape = ask('tape'); G.choose(1); for (let i = 0; i < 40 && G.radio.current?.id !== 'tape_leave'; i++) G.tick(0.05); G.tick(0.3); G.save(3); const flag = F().fake_signs; G.load(3); L = window.__lines(); let asked = 0;
+    for (let i = 0; i < 400 && G.scene !== 'spray_no' && !G.scenesDone.includes('spray_no'); i++) { if (G.choice) asked++; G.tick(0.1); } out.loaded = [flag, F().fake_signs, asked, ids(L).filter((x) => x === 'tape_leave').length, G.scenesDone.includes('tape')]; L.stop();
+    // over the radio: your answer, their answer; somebody else is still waiting on the belt while you choose
+    G.toHall('cameras'); for (let i = 0; i < 100 && (G.scene || G.radio.busy); i++) G.tick(0.1); G.setFlag('bell_lie', undefined);
+    const listen = () => { G.say('bell', true); for (let i = 0; i < 300 && G.radio.ask !== 'after'; i++) { if (G.radio.state === 'signal') G.pickUp(); G.tick(0.1); } G.action('choose1'); };
+    listen(); L = window.__lines(); G.action('choose0'); G.tick(12); out.radio = L.slice(); out.lie = F().bell_lie; L.stop();
+    listen(); G.action('choose1'); for (let i = 0; i < 40 && G.radio.current?.id !== 'bell_not_me'; i++) G.tick(0.05); const s = line(G.snapshot()); G.restoreSnapshot(s); L = window.__lines(); G.tick(14); out.radioLoaded = ids(L); L.stop();
+    G.toHall('rail'); for (let i = 0; i < 900 && !(G.choice && G.scene === 'fall_voice'); i++) { if (!F().fell) G.teleport(15.9, 33.2, F().fall_due ? 2.4 : -0.75, 0, 4); G.tick(0.1); } // up in the attic: they have fallen
+    // the wounded one: you answer and run at once; the answer is heard to its end, then the sentence that breaks off
+    L = window.__lines(); out.idle = G.say('idle1', true) || G.say('idle2', true) || G.say('idle3', true); G.choose(0); window.__walk({ x: 15.5, z: 31, f: 2 }, { run: true, max: 9 }); G.tick(6); out.fall = L.slice(); L.stop();
+    // the telephone: after your answer nothing is heard until the two notes
+    G.toHall('alone'); G.teleport(37, 34.2, -Math.PI / 2, -0.2, 1); G.tick(0.5); G.action('hand'); for (let i = 0; i < 200 && !G.choice; i++) G.tick(0.1); L = window.__lines(); G.choose(0); G.tick(9); out.phone = L.slice(); L.stop();
+    return out;
+  });
+  const gap = (l) => l[1][1] - l[0][2];
+  ok(r.scene[0] === 'enter_hall' && !r.scene[1] && r.scene[2] === true && r.scene[3] && r.tap[0]?.[0] === 'enter_hall_check' && r.tap.filter((l) => l[0] === 'enter_hall_check').length === 1 && /^Nowak: Sprawdźmy je/.test(r.tap[0][4]) && r.tap[0][1] < 0.5 && r.ran && r.next[1] && r.murmur.includes('face112'), `answers: two taps and running, Nowak says it once, with his own voice (${JSON.stringify([r.scene, r.tap, r.ran, r.next, r.murmur.slice(-3)])})`);
+  ok(r.tape && r.loaded.join() === 'false,false,0,1,true', `answers: saved while he speaks: the choice stays, nobody asks again, it is said once (${r.loaded})`);
+  ok(r.lie === true && r.radio[0]?.[0] === 'bell_me' && r.radio[1]?.[0].startsWith('bell_calm') && r.radio.slice(0, 2).every((l) => l[3] && l[4].startsWith('📻')) && gap(r.radio) >= 0.4 && gap(r.radio) <= 0.8 && r.radioLoaded[0] === 'bell_not_me' && r.radioLoaded[1]?.startsWith('bell_rat') && r.radioLoaded.length === 2, `answers: over the walkie-talkie too, also from a cassette saved in the middle (${JSON.stringify([r.radio, r.radioLoaded])})`);
+  ok(r.fall[0]?.[0] === 'fall_voice_go' && r.fall[0][3] && r.fall[0][2] - r.fall[0][1] >= T.radio.minLength && r.fall[1]?.[0].startsWith('dragged_talk') && gap(r.fall) <= 0.9, `answers: running to the wounded one you finish your sentence, and theirs still breaks off (${JSON.stringify(r.fall)})`);
+  ok(r.phone.length === 1 && r.phone[0][0] === 'phone_soon' && !r.phone[0][3], `answers: into the receiver, and then silence (${JSON.stringify(r.phone)})`);
+  await p.evaluate(() => { const G = window.__game; G.toHall('door'); G.startScene('tape'); for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); G.choose(0); G.tick(0.8); }); await frames(p); await p.screenshot({ path: 'screenshots/phone-answers-said.png' });
   await noErrors(p);
 });
 

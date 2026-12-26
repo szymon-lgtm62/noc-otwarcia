@@ -24,6 +24,7 @@ export const PL = {
       bars: 'Widziałeś słupki? Bo ja widziałem. Przegrywamy z powtórką serialu.',
       bomb: 'Potrzebuję bomby. Czegoś, o czym w poniedziałek będzie gadał cały kraj.',
       loyal: 'Dam ci coś na poniedziałek.', cold: 'Ludzie robią, co mogą.', silent: '(zaciągnij się i milcz)',
+      want: 'Chcę to dzisiaj.',
       tonight: 'Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu.',
       small: 'Każdy ma jakąś małą.',
     },
@@ -103,7 +104,7 @@ export const PL = {
       paint: 'Malujemy. Taka robota.', leave: 'Nie. Bez tego.',
     },
     // who goes to the cellar: each takes it in their own way
-    split: { ewa: 'Jasne. Samotna matka do piwnicy.', magda: 'Zawsze chciałam zobaczyć hotel od zaplecza.', tomek: '…Dobra. Tylko mówcie do mnie przez radio.', zbyszek: 'Trzydzieści jeden lat i znowu piwnica.' },
+    split: { call_ewa: 'Ewa.', call_magda: 'Magda.', call_tomek: 'Tomek.', call_zbyszek: 'Zbyszek.', ewa: 'Jasne. Samotna matka do piwnicy.', magda: 'Zawsze chciałam zobaczyć hotel od zaplecza.', tomek: '…Dobra. Tylko mówcie do mnie przez radio.', zbyszek: 'Trzydzieści jeden lat i znowu piwnica.' },
     // v0.9: the monitor in the base (SCENY.md 3, 4, 5 and a test of 13)
     computer_on: { hand: 'Włącz komputer' },
     program_on: { hand: 'Uruchom program' },

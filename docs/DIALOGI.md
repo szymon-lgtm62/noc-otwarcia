@@ -10,6 +10,8 @@
 
 **Kto mówi:** „OSOBA W BAZIE”, „OSOBA OD PIWNICY” i „OSOBA OD PIĘTRA” to ta osoba z ekipy, która dostała to zadanie. „MAGDA albo TOMEK” znaczy: mówi pierwsza z nich, która jest w ekipie i nie odezwała się przed chwilą. Taką kwestię może więc powiedzieć i kobieta, i mężczyzna: unikaj w niej słów typu „byłam” i „widziałem”.
 
+**Wybory gracza:** wybrane zdanie Nowak mówi na głos, zanim ktoś mu odpowie. Wybór z dopiskiem „czynność, bez słów” to coś, co robi, a nie mówi.
+
 
 ## 1. Biuro (`office_boss`)
 
@@ -20,7 +22,8 @@ Co się dzieje: Szef wchodzi bez pukania. Jego twarzy nigdy nie widać.
 - GRACZ WYBIERA:
   - wybór 1: Dam ci coś na poniedziałek. [office_boss.loyal]
   - wybór 2: Ludzie robią, co mogą. [office_boss.cold]
-  - wybór 3: (zaciągnij się i milcz) [office_boss.silent]
+  - wybór 3 (czynność, bez słów): (zaciągnij się i milcz) [office_boss.silent]
+- SZEF: Chcę to dzisiaj. [office_boss.want]
 - TY (NOWAK): Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu. [office_boss.tonight]
 - SZEF: Każdy ma jakąś małą. [office_boss.small]
 
@@ -115,8 +118,8 @@ Co się dzieje: Rozmowa z Pawłem. Jest chory i nie pojedzie.
 Co się dzieje: Z monitora spadła żółta kartka. Można ją podnieść albo zostawić.
 
 - GRACZ WYBIERA:
-  - wybór 1: Podnieś kartkę [office_note.take]
-  - wybór 2: Zostaw ją [office_note.leave]
+  - wybór 1 (czynność, bez słów): Podnieś kartkę [office_note.take]
+  - wybór 2 (czynność, bez słów): Zostaw ją [office_note.leave]
 
 ## 12. Ulica (`street_snow`)
 
@@ -276,11 +279,15 @@ Co się dzieje: Z torby wychodzi magnetofon ze śmiechem dzieci, a potem spray.
 
 Co się dzieje: Gracz wybiera, kto pójdzie sam do piwnicy.
 
-- GRACZ WYBIERA OSOBĘ, a ona odpowiada:
-  - EWA: Jasne. Samotna matka do piwnicy. [split.ewa]
-  - MAGDA: Zawsze chciałam zobaczyć hotel od zaplecza. [split.magda]
-  - TOMEK: …Dobra. Tylko mówcie do mnie przez radio. [split.tomek]
-  - ZBYSZEK: Trzydzieści jeden lat i znowu piwnica. [split.zbyszek]
+- GRACZ WYBIERA OSOBĘ, Nowak mówi jej imię, a ona odpowiada:
+  - TY (NOWAK): Ewa. [split.call_ewa]
+    - EWA: Jasne. Samotna matka do piwnicy. [split.ewa]
+  - TY (NOWAK): Magda. [split.call_magda]
+    - MAGDA: Zawsze chciałam zobaczyć hotel od zaplecza. [split.magda]
+  - TY (NOWAK): Tomek. [split.call_tomek]
+    - TOMEK: …Dobra. Tylko mówcie do mnie przez radio. [split.tomek]
+  - TY (NOWAK): Zbyszek. [split.call_zbyszek]
+    - ZBYSZEK: Trzydzieści jeden lat i znowu piwnica. [split.zbyszek]
 
 ## 29. Recepcja (`tape_look`)
 
@@ -566,9 +573,9 @@ Co się dzieje: W środku stoi dwadzieścia lalek w dziecięcych strojach.
 Co się dzieje: Wyjście ewakuacyjne za kurtyną nie chce się otworzyć.
 
 - GRACZ WYBIERA:
-  - wybór 1: Pchnij barkiem [fire_exit.shoulder]
-  - wybór 2: Kopnij [fire_exit.kick]
-  - wybór 3: Zawołaj kogoś do pomocy [fire_exit.call]
+  - wybór 1 (czynność, bez słów): Pchnij barkiem [fire_exit.shoulder]
+  - wybór 2 (czynność, bez słów): Kopnij [fire_exit.kick]
+  - wybór 3 (czynność, bez słów): Zawołaj kogoś do pomocy [fire_exit.call]
     - TY (NOWAK): Pomóż mi. [fire_exit.help]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Zaspawane. Ktoś je zaspawał. [fire_exit.welded]
 
@@ -696,9 +703,9 @@ Co się dzieje: Z pokoju 102 słychać płacz.
 Co się dzieje: W kącie siedzi lalka i płacze. Pomóc czy zostawić?
 
 - GRACZ WYBIERA:
-  - wybór 1: Pomóż jej [cry_near.help]
+  - wybór 1 (czynność, bez słów): Pomóż jej [cry_near.help]
     - (dalej: scena `cry_help`)
-  - wybór 2: Zostaw ją [cry_near.leave]
+  - wybór 2 (czynność, bez słów): Zostaw ją [cry_near.leave]
     - (dalej: scena `cry_leave`)
 
 ## 67. Pokój 102 (`cry_help`)
@@ -888,7 +895,7 @@ Co się dzieje: Ślad kończy się przy szafie.
 - TY (NOWAK): Przecież tu nie ma przejścia. [trail_ends.no_way]
 - OSOBA W BAZIE (z bliska albo przez radio): Wracaj. Proszę cię. [trail_ends.back]
 - GRACZ WYBIERA:
-  - wybór 1: Zajrzyj do szafy [trail_ends.look]
+  - wybór 1 (czynność, bez słów): Zajrzyj do szafy [trail_ends.look]
   - wybór 2: Sprawdźmy kamery. [trail_ends.cams]
 
 ## 85. Baza, monitor (`tapes`)

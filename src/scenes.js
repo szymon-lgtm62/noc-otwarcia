@@ -54,10 +54,30 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return run(); // nobody here would say it
     last = l.who;
-    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
+    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, (over) => { if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
   }
 
   const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on
+  // The answer you pick is said out loud first, and only then does anybody react to it: over the walkie-talkie if that is how you were asked, otherwise simply said.
+  // silent (in the data: something you do, not words; here: you walked away from the question) = nothing is said.
+  // picked = kept on the cassette: loaded in the middle of it, the scene starts again and the same answer gives itself
+  let picked = null, aired = false, telling = false; // telling = from the tap until the pause after it is over: nothing cuts this off
+  function pick(o, silent) {
+    choice = null;
+    hud.choices(null);
+    Object.assign(flags, o.set);
+    picked = { scene: current.id, option: o.text || o.who, silent };
+    const A = T.scenes.answer;
+    telling = !silent && !o.silent;
+    steps = [...(telling ? [{ wait: A.before }, { tell: o }, { wait: A.after }, { told: true }] : []), ...(o.next ? [{ goto: o.next }] : o.then || []), ...steps];
+    checkpoint();
+    run();
+  }
+  function tell(o) {
+    const sc = current, key = o.who ? `call_${o.who}` : o.text;
+    radio.speak({ who: 'nowak', text: named(text(key), flags), id: `${sc.id}_${key}`, radio: aired, important: aired }, () => current === sc && run());
+  }
+
   // A step that throws (a missing sound, spot or text) ends the scene instead of leaving it open forever
   // (an open scene holds back the radio, the scares and the ending)
   function run() {
@@ -103,21 +123,31 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       }
       if (st.until && !matches(st.until)) { until = st.until; return; }
       if (st.gathered > 0 && !hall.still) { steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
+      if (st.goto) return finish(st.goto);
+      if (st.tell) return tell(st.tell);
+      if (st.told) telling = false;
       if (st.say) return say(st);
       if (st.wait && !st.walk) return pause(st.wait);
-      if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); choice.drop = st.drop; hud.choices(api.choice, st.radio); return; }
+      if (st.choose) {
+        choice = st.choose.filter((o) => !o.who || here().includes(o.who));
+        choice.drop = st.drop;
+        const again = picked?.scene === current.id && choice.find((o) => (o.text || o.who) === picked.option); // a cassette from after the answer
+        if (again) return pick(again, picked.silent);
+        hud.choices(api.choice, st.radio);
+        return;
+      }
     }
   }
   function finish(next) {
     Object.assign(flags, current.sets);
     done.add(current.id);
-    current = choice = hand = until = null;
+    current = choice = hand = until = picked = null; telling = false;
     if (!radio.owns) hud.choices(null); // the radio may be showing its own buttons
     if (next) start(next); else checkpoint(); // …and at the end of the last one of a row
   }
   function start(id) {
     if (current) { if (!queue.includes(id)) queue.push(id); return; }
-    current = byId[id] || null; last = null;
+    current = byId[id] || null; last = null; aired = false;
     if (!current) return logError('scene', new Error('unknown: ' + id)); // from a cassette of another version
     checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
     steps = [...current.steps];
@@ -134,18 +164,13 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     done,
     flags,
     start,
-    choose(i) { // pick option i of the open choice (UI, keys or debug)
+    choose(i, silent = false) { // pick option i of the open choice (UI, keys or debug)
       const o = choice?.[i];
-      if (!o) return false;
-      choice = null;
-      hud.choices(null);
-      Object.assign(flags, o.set);
-      if (o.next) finish(o.next);
-      else { steps.unshift(...(o.then || [])); run(); }
-      return true;
+      if (o) pick(o, silent);
+      return !!o;
     },
     // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
-    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null }),
+    save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null, picked }),
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);
@@ -156,6 +181,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       computer?.shut();
       hud.choices(null);
       steps = [];
+      picked = d.picked || null; telling = false;
       queue = byId[d.current] ? [d.current] : [];
     },
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
@@ -163,8 +189,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     update(dt = 0) {
       if (!place()) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
-      if (current?.cut && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
-      if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1]); // walked away from the question: that was the answer
+      if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
+      if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1], true); // walked away from the question: that was the answer, without a word
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run
         if (!queue.length && !place()) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && s.trigger.road === undefined && !over(s) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }
