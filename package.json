@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "vite build && node scripts/check-map.js && node scripts/route.js && node scripts/check.js",
+    "dialogi": "node scripts/dialogi.js",
+    "dialogi:wczytaj": "node scripts/dialogi.js wczytaj",
     "soak": "vite build && node scripts/soak.js"
   },
   "dependencies": {

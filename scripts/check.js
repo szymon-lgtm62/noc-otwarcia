@@ -16,6 +16,7 @@ import { createPlayer } from '../src/player.js';
 import { PEOPLE } from '../src/content/people.js';
 import { STROKES } from '../src/handwriting.js';
 import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
+import { LIMIT, apply, locate, read, render } from './dialogi.js';
 
 const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
@@ -56,6 +57,27 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     }
   }
   console.log(`${bad.length ? 'FAIL' : 'ok  '} scene data: links, texts, names and spots exist${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+
+// ---------- v0.18.1: docs/DIALOGI.md (no browser): out and back in changes nothing, a damaged file is refused with the number of the line ----------
+{
+  const bad = [], source = readFileSync('src/content/pl.js', 'utf8'), at = locate(source), { text, kinds } = render(at), lines = text.split('\n');
+  const same = read(text, at), own = Object.keys(at).filter((id) => !at[id].alias), said = (o, path) => path.split('.').reduce((x, k) => x?.[k], o);
+  if (same.errors.length || Object.keys(same.changes).length || apply(source, at, {}) !== source) bad.push('out and in is not the same');
+  if (own.some((id) => !text.includes(` [${id}]\n`))) bad.push('a text is missing');
+  for (const id in at) if (said(id.startsWith('radio.') ? PL : PL.scenes, id) !== at[id].text) bad.push(`${id} is not what the game says`);
+  if (readFileSync('docs/DIALOGI.md', 'utf8').replaceAll('\r\n', '\n') !== text) bad.push('docs/DIALOGI.md is not the game: npm run dialogi:wczytaj (or npm run dialogi)');
+  // every text changed at once, also with quotes and in a file saved by Windows: all of them arrive, and the rest of pl.js stays
+  const mark = (id) => `„Ż${own.indexOf(id)}” d'${'x'.repeat(4)} "ok"`, all = read('\uFEFF' + lines.map((l) => l.replace(/^(\s*- [^:]*: ).* (\[([\w.]+)\])$/, (_, a, tag, id) => a + mark(id) + ' ' + tag)).join('\r\n'), at);
+  const now = apply(source, at, all.changes), mod = await import('data:text/javascript,' + encodeURIComponent(now));
+  if (all.errors.length || own.some((id) => said(id.startsWith('radio.') ? mod.PL : mod.PL.scenes, id) !== mark(id)) || JSON.stringify(mod.PL.tasks) !== JSON.stringify(PL.tasks)) bad.push('changed texts do not arrive ' + all.errors[0]);
+  // each mistake: refused, in the right line
+  const n = lines.findIndex((l) => l.endsWith('[office_boss.bars]')), broken = { 'bez znacznika': (l) => l.replace(/ \[.*/, ''), 'zły znacznik': (l) => l.replace('bars', 'barz'), 'przerwany znacznik': (l) => l.slice(0, -1), pusta: (l) => l.replace(/: .* \[/, ': ['), 'za długa': (l) => l.replace(': ', ': ' + 'bardzo '.repeat(20)), klamra: (l) => l.replace(': ', ': {pietro '), imię: (l) => l.replace(': ', ': {pitro} '), 'dwa razy': (l) => l + '\n' + l, 'dwie linie': (l) => l.replace('Bo ja', '\nBo ja'), nawias: (l) => l.replace(': ', ': <b> '), 'bez myślnika': (l) => l.slice(2) };
+  for (const [k, f] of Object.entries(broken)) { const r = read(lines.map((l, i) => (i === n ? f(l) : l)).join('\n'), at), m = +r.errors[0]?.match(/^Linia (\d+):/)?.[1]; if (![n + 1, n + 2].includes(m) || (m === n + 2 && k !== 'dwa razy')) bad.push(`${k}: ${r.errors[0]}`); }
+  if (!read(lines.filter((l, i) => i !== n).join('\n'), at).errors[0]?.includes('[office_boss.bars]')) bad.push('a missing line goes unnoticed');
+  for (const id of own) if (at[id].text.length > LIMIT[kinds[id]]) bad.push(`${id} is longer than allowed`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} dialogues: DIALOGI.md is the game, out and in changes nothing, ${Object.keys(broken).length + 1} kinds of mistakes are refused (${own.length} texts)${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
   if (bad.length) process.exitCode = 1;
 }
 
@@ -2507,6 +2529,25 @@ suite('portrait', async () => {
   ok(await port.evaluate(() => getComputedStyle(document.getElementById('rotate')).display === 'flex'), '"Obróć telefon" shown in portrait');
   await port.screenshot({ path: 'screenshots/phone-portrait.png', animations: 'disabled' });
   await noErrors(port);
+});
+
+// ---------- v0.18.1: the longest texts that dialogi:wczytaj lets in fit on a phone, with the largest subtitles ----------
+suite('dialogues', async () => {
+  const p = await open('phone-dialogues', 844, 390, true);
+  const words = (n) => 'Zbyszek wymawia długie zdania, '.repeat(9).slice(0, n - 1) + '.';
+  for (const place of ['hotel', 'monitor']) {
+    const r = await p.evaluate(([place, line, option]) => {
+      const G = window.__game, box = (el) => { const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+      G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '21px'); document.body.classList.toggle('sitting', place === 'monitor');
+      G.showChoices([option, option, option]); G.showSubtitle(`Zbyszek: ${line}`, 60);
+      const s = box(document.getElementById('subs')), c = [...document.querySelectorAll('#choices button')].map((b) => { const q = b.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, cut: b.scrollWidth > b.clientWidth + 1 }; });
+      const inside = (q) => q.l >= 0 && q.t >= 0 && q.r <= innerWidth && q.b <= innerHeight;
+      return { s, c, inside: inside(s) && c.every(inside), hit: c.some((q) => q.cut || (q.l < s.r && s.l < q.r && q.t < s.b && s.t < q.b)), high: s.b - s.t };
+    }, [place, words(LIMIT.say), words(LIMIT.choice)]);
+    await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
+    ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
+  }
+  await noErrors(p);
 });
 
 // ---------- Phone, landscape ----------
