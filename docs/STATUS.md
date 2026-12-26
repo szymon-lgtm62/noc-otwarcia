@@ -1,6 +1,23 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18 „Szybki start” i v0.18.1 „Dialogi dla Szymona” gotowe i scalone** (tagi `v0.18`, `v0.18.1`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1 i v0.19 „Ludzie” gotowe i scalone** (tagi `v0.18`, `v0.18.1`, `v0.19`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.19 „Ludzie” (26.12.2026, tag `v0.19`)
+- **Ekipa z bliska wygląda jak ludzie:** twarze, dłonie, fałdy, każdy stoi i chodzi inaczej. Im dalej w noc, tym bardziej się kulą.
+- **Okienko z twarzą** przy krótkofalówce. Wyłącznik: Ustawienia → „Twarz w krótkofalówce”.
+- **Prawdziwe modele:** instrukcja krok po kroku w `docs/MODELE.md`.
+- **Przegląd kodu:** 8 uwag, wszystkie poprawione. Najważniejsza: przy każdym wzroście strachu głowy przez sekundę szarpały.
+
+### Test na telefonie (5 kroków)
+1. W holu podejdź do każdej osoby na metr. Czy twarz wygląda jak ludzka i zmęczona?
+2. Stań i popatrz na nich 20 sekund. Czy każdy stoi inaczej i nic nie szarpie?
+3. Odbierz krótkofalówkę w piwnicy. Czy okienko z twarzą jest czytelne i niczego nie zasłania?
+4. Porównaj ekipę po sali balowej z początkiem nocy. Czy widać, że się boją?
+5. Czy gra dalej jest płynna, gdy cała ekipa stoi blisko?
+
+### Do decyzji Szymona
+- Czy okienko z twarzą zostaje domyślnie włączone? (★ tak)
+- Czy robisz modele w Meshy albo Tripo? Potrzebny jest płatny miesiąc, bo darmowa licencja nie pasuje do naszej zasady.
 
 ## v0.18.1 „Dialogi dla Szymona” (26.12.2026, tag `v0.18.1`)
 **Jak przepisać dialogi:**

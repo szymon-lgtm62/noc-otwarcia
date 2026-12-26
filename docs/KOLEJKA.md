@@ -2,7 +2,7 @@
 
 ZAKOŃCZENIE = BRAK
 
-**Stan:** zadania 1–2 gotowe (v0.18, v0.18.1). Następne: zadanie 3.
+**Stan:** zadania 1–3 gotowe (v0.18, v0.18.1, v0.19). Następne: zadanie 4.
 
 Tryb autonomiczny z `CLAUDE.md`: Szymona nie ma ok. 6 godzin, o nic nie pytaj. Decyzje zapisuj w `docs/DECYZJE.md`, sprawy dla Szymona w `docs/STATUS.md`. Zgoda Szymona na scalenie i wdrożenie każdego zadania jest udzielona.
 
@@ -44,7 +44,7 @@ Szymon chce sam przepisać wszystkie dialogi, bez dotykania kodu.
 - [x] Test: eksport i wczytanie bez zmian daje identyczną grę. Na początku pliku 5 zdań instrukcji dla nieprogramisty.
 - [x] Kwestii, które już są, nie przepisuj.
 
-### [ ] Zadanie 3: v0.19 „Ludzie”
+### [x] Zadanie 3: v0.19 „Ludzie”
 
 Ekipa z bliska wygląda jak manekiny. To dziś najsłabszy punkt gry.
 

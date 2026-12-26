@@ -20,6 +20,9 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
   const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, i });
   const material = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
+  { // a torch held a metre from somebody's face would burn it out to a white patch: on people strong light is held back
+    const lit = material.onBeforeCompile; material.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `	outgoingLight /= 1.0 + ${C.glare.toFixed(2)} * dot(outgoingLight, vec3(0.3, 0.59, 0.11));\n#include <opaque_fragment>`); };
+  }
   const beams = new THREE.InstancedMesh(beamGeometry(C.beam), beamMaterial(), roles.length);
   beams.frustumCulled = false; scene.add(beams); // they move: no stale bounding sphere
   const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, gait: 0, step: 0, repath: 0, waving: 0, fig: null, ...calm(i) }));
@@ -30,6 +33,8 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   index();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), out = new Set(); // out = who is drawn
   const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  let scare = 0; // how afraid they are now: comes over them slowly
+  const dread = () => C.fear.reduce((k, [flag, v]) => (flags()[flag] ? v : k), 0);
   let time = 0, told = 0, saying = null; // told = seconds of the line being said
 
   const isDoor = (p) => 'DGBNW'.includes(level.at(p.f, Math.floor(p.x), Math.floor(p.z)));
@@ -42,7 +47,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     const torch = p.visible && !p.lie && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
       mesh.position.set(p.x, p.y + (p.lie ? 0.13 : 0), p.z); mesh.rotation.set(p.lie ? Math.PI / 2 : -(p.tilt || 0), p.yaw, 0, 'YXZ'); // lie: on their back, feet to where they look (fall.js); tilt: falling forward, on a recording
-      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, t: time + p.i });
+      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, fear: scare, t: time + p.i });
       mesh.updateMatrixWorld();
       p.fig.handAt(pos);
     }
@@ -104,6 +109,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   let dark = false; // all torches out (kids.js)
   const api = {
     people, // hall.js moves them about
+    get scare() { return scare; },
     set dark(on) { dark = on; }, get dark() { return dark; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
@@ -130,12 +136,13 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
     pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: q === p ? p.waving : 0, gait: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
     drawn: () => [...people.flatMap((p) => [p.fig.id, p.fig.mesh.visible, ...(p.visible ? [...p.fig.mesh.matrixWorld.elements, ...Object.values(p.fig.bones).flatMap((b) => b.quaternion.toArray())] : [])]), ...beams.instanceMatrix.array, beams.visible, material.emissive.r], // tests: what is really drawn
+    wear: (id, file) => Promise.all(people.filter((p) => p.fig.id === id).map((p) => p.fig.wear(file))), // a real model (figure.js)
     lit(k) { material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)
     save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
     load(d = {}) {
-      dress(flags()); // loaded before the crew (main.js)
+      dress(flags()); scare = dread(); // loaded before the crew (game.js)
       for (const p of people) {
         Object.assign(p, { visible: false, follow: false, waving: 0, goal: null, path: [], done: null }, calm(p.i), d[p.role] || {});
         if (p.goal) p.path = level.route(p, p.goal) || [];
@@ -145,6 +152,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     update(dt) {
       const pl = player.state;
       time += dt;
+      scare += clamp(dread() - scare, -dt * 0.2, dt * 0.2);
       const said = talk();
       told = said && saying?.text === said.text ? told + dt : 0; saying = said;
       for (const p of people) {

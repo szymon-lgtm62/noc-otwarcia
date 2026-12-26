@@ -55,6 +55,10 @@
     #top #btn-radio.call { animation: call 0.9s steps(2) infinite; }
     #walkie { position: fixed; left: 50%; bottom: 0; width: 58px; height: 84px; margin-left: -29px; transform: translateY(26px); z-index: 3; pointer-events: none;
       border-radius: 9px 9px 3px 3px; background: linear-gradient(90deg, #1b1b18, #2e2d28 45%, #171714); border: 2px solid #3b3a33; box-shadow: 0 0 14px #000; }
+    /* whoever speaks over it: a small bad picture in the upper left corner (faces.js) */
+    #face { position: fixed; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); width: 108px; height: 90px; z-index: 3; image-rendering: pixelated; border: 2px solid #1b1c19; border-radius: 9px / 11px; box-shadow: 0 0 0 1px #4a4b42, inset 0 0 14px #000; pointer-events: none; filter: contrast(1.15); }
+    #face[hidden] { display: none; }
+    .sitting #face { left: max(10px, env(safe-area-inset-left)); top: 178px; width: min(102px, calc(50vw - 240px)); height: auto; } /* in front of the monitor: under the task, above the walkie-talkie */
     #walkie[hidden] { display: none; }
     #walkie::before { content: ''; position: absolute; left: 8px; top: -20px; width: 6px; height: 21px; border-radius: 3px 3px 0 0; background: #1d1d1a; border: 1px solid #3b3a33; border-bottom: 0; }
     #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
@@ -148,9 +152,10 @@
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden] { display: none; }
     #pause label, #menu label { display: block; margin: 6px auto; font-size: 14px; } #pause input, #menu label input { display: block; margin: 0 auto; width: 240px; max-width: 40vw; height: 44px; }
-    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: auto auto; column-gap: 24px; } /* two columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
+    [data-page=settings] label input { max-width: 27vw !important; }
     [data-page=settings] > .title, [data-page=settings] > button { grid-column: 1 / -1; }
-    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 90px); top: 0; height: 44px; margin: 0; }
+    #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: italic 30px serif; letter-spacing: 2px; }
     #menu .slots button:disabled { opacity: .35; }
     .office #btn-radio, .office #task, .office #guide, .office #guide-way { display: none; } /* the prologue: no walkie-talkie, no tasks */
@@ -211,6 +216,7 @@
 </head>
 <body>
   <div id="msg"></div>
+  <canvas id="face" width="72" height="60" hidden></canvas>
   <div id="walkie" hidden><i></i></div>
   <div id="top" hidden><button id="btn-radio">📻</button><button id="btn-hint" hidden>?</button><button id="btn-pause">❚❚</button></div>
   <div id="task" hidden></div>

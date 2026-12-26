@@ -17,6 +17,7 @@ import { PEOPLE } from '../src/content/people.js';
 import { STROKES } from '../src/handwriting.js';
 import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
 import { LIMIT, apply, locate, read, render } from './dialogi.js';
+import { testModel } from './test-model.js';
 
 const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
@@ -316,7 +317,7 @@ async function open(name, width, height, mobile, query = '?debug', context) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultNavigationTimeout(90000); // four browsers start at once: the start of the game is measured elsewhere
   await page.goto(url + query);
-  if (query) await page.waitForFunction(() => window.__game?.ready, null, { timeout: 90000 });
+  if (query) await page.waitForFunction(() => window.__game?.ready, null, { timeout: 240000 }); // a suite beside it may be winding through half the game
   else await page.waitForTimeout(1500);
   page.errors = errors;
   page.label = name;
@@ -2546,6 +2547,89 @@ suite('dialogues', async () => {
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
   }
+  await noErrors(p);
+});
+
+// ---------- v0.19: people: bodies, fear, the face in the walkie-talkie, real models ----------
+suite('people', async () => {
+  const p = await open('phone-people', 844, 390, true);
+  await p.route('**/assets/people/*.glb', (r) => { const u = r.request().url(); return u.includes('missing') ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body: u.includes('broken') ? 'not a model' : testModel({ faces: u.includes('heavy') ? 15000 : 0, ...(u.includes('bare') && { clips: [] }), ...(u.includes('-walk') && { clips: ['Armature|Walking'], away: true }), ...(u.includes('-idle') && { clips: ['Idle'], away: true }) }), contentType: 'model/gltf-binary' }); });
+  await startGame(p, true);
+  await p.evaluate(() => { const G = window.__game; G.toHall('cameras'); G.pause(true); G.debugPanel(false); G.teleport(31.5, 27.5, Math.PI, 0, 1); G.tick(0.2); });
+  const R = ['baza', 'piwnica', 'pietro'];
+  { // the bodies: light enough, as tall as they should be, feet on the floor, each standing in their own way, bent by fear
+    const r = await p.evaluate((R) => {
+      const G = window.__game, out = {}, at = (o) => { const e = o.matrixWorld.elements; return [e[12], e[13], e[14]]; };
+      for (const role of R) {
+        const { fig } = G.crewFigure(role), b = fig.bones, base = () => { fig.mesh.updateMatrixWorld(true); return at(fig.mesh)[1]; }, see = (how) => { fig.pose(how); const y = base(); return { head: at(b.head)[1] - y, hand: at(b.torch)[1] - y, hips: at(b.hips)[1] - y, lean: b.torso.rotation.x, turn: b.head.rotation.y, elbow: b.foreL.rotation.x }; };
+        let faces = 0; fig.mesh.traverse((o) => { if (o.isMesh) faces += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; });
+        const many = (how) => Array.from({ length: 80 }, (_, i) => see({ ...how, t: i * 0.25 })), mean = (l, k) => l.reduce((s, q) => s + q[k], 0) / l.length, span = (l, k) => Math.max(...l.map((q) => q[k])) - Math.min(...l.map((q) => q[k]));
+        const calm = many({}), afraid = many({ fear: 1 }), lit = see({ torch: true }), step = Array.from({ length: 40 }, (_, i) => see({ walked: i * 0.05, gait: 1 }));
+        out[fig.id] = { faces, tall: fig.height, head: calm[0].head, lean: mean(calm, 'lean'), bent: mean(afraid, 'lean'), look: span(calm, 'turn'), elbow: mean(calm, 'elbow'), hand: lit.hand, bob: span(step, 'hips'), bad: [...calm, ...afraid, ...step].some((q) => Object.values(q).some((v) => !Number.isFinite(v))) };
+      }
+      return out;
+    }, R), list = Object.values(r), ids = Object.keys(r);
+    ok(list.length === 3 && list.every((q) => !q.bad && q.faces < 14000 && q.head > q.tall * 0.82 && q.head < q.tall * 0.95 && q.hand > q.tall * 0.4 && q.hand < q.tall * 0.72 && q.bob > 0.01 && q.bob < 0.12), `people: light bodies of the right height, the torch at the belt, a step with weight (${JSON.stringify(r)})`);
+    ok(list.every((q) => q.bent < q.lean - 0.1) && new Set(ids.map((id) => r[id].elbow.toFixed(1) + r[id].lean.toFixed(2))).size === ids.length, 'people: everybody stands in their own way, and fear bends all of them');
+  }
+  { // fear comes with what has happened, slowly; somebody in a cassette is afraid from the start
+    const r = await p.evaluate(() => { const G = window.__game, out = [G.scare]; G.setFlag('gates', true); G.tick(0.5); out.push(G.scare); G.tick(6); out.push(G.scare); return out; }), most = T.crew.fear.find(([f]) => f === 'gates')[1];
+    ok(r[0] === 0 && r[1] > 0 && r[1] < most && Math.abs(r[2] - most) < 0.01, `people: fear grows with the night (${r.map((v) => v.toFixed(2))})`);
+  }
+  { // …and never throws their heads about while it grows, however long the night has lasted
+    const r = await p.evaluate((R) => R.map((role) => { const { fig } = window.__game.crewFigure(role), b = fig.bones; let was = null, jumps = 0; for (let i = 0; i < 150; i++) { fig.pose({ t: 900 + i / 30, fear: i / 150 }); const now = [b.head.rotation.y, b.torso.rotation.x]; if (was && (Math.abs(now[0] - was[0]) > 0.25 || Math.abs(now[1] - was[1]) > 0.03)) jumps++; was = now; } return jumps; }), R);
+    ok(r.every((n) => n < 8), `people: heads and chests move smoothly while fear grows (${r} jumps in 5 s)`);
+  }
+  { // the face: only when somebody speaks over the radio; moods; snow; the setting; clear of everything else on the screen, also on a small phone and at the monitor
+    const r = await p.evaluate(async () => {
+      const G = window.__game, out = {}, F = G.faces, line = (who, text) => ({ who, text });
+      const see = (...a) => { F.update(0.05, ...a); return F.shown; };
+      out.none = see(null, 0); out.calm = see(line('magda', 'Halo.'), 0); out.fear = see(line('magda', 'Halo.'), 0.5); out.shout = see(line('magda', 'Halo!'), 1); out.quiet = see(line('magda', 'Halo.'), 1); out.stranger = see(line('nowak', 'Halo.'), 0); out.end = see(null, 0);
+      out.lost = see(null, 1, 1); for (let i = 0; i < 60; i++) see(null, 1, 1); out.after = F.shown; F.load(); out.loaded = see(null, 1, 2); out.dead = see(null, 1, 2, true); for (let i = 0; i < 4; i++) see(null, 1, 2); out.down = F.shown;
+      F.off = true; out.off = see(line('magda', 'Halo.'), 0); F.off = false; F.load();
+      const g = F.sheet.getContext('2d'), look = (id, m) => { const [x, y] = F.cells[id][m], d = g.getImageData(x, y, 72, 60).data; let s = 0, h = 0; for (let i = 0; i < d.length; i += 4) { s += d[i] + d[i + 1] + d[i + 2]; h = (h * 31 + d[i] * 7 + d[i + 1]) | 0; } return [s / (72 * 60 * 3), h]; };
+      out.cells = Object.keys(F.cells).flatMap((id) => ['calm0', 'calm1', 'fear0', 'scream1'].map((m) => look(id, m)));
+      return out;
+    });
+    ok(r.none === null && r.calm === 'magda calm' && r.fear === 'magda fear' && r.shout === 'magda scream' && r.quiet === 'magda fear' && r.stranger === null && r.end === null, `face: who speaks and how afraid they are (${JSON.stringify({ ...r, cells: 0 })})`);
+    ok(r.lost === 'snow' && r.after === null && r.loaded === null && r.dead === 'snow' && r.down === null && r.off === null, 'face: snow when somebody vanishes and when nobody is left to answer; the setting turns it off');
+    ok(r.cells.length === 16 && new Set(r.cells.map((c) => c[1])).size === 16 && r.cells.every(([l]) => l > 12 && l < 140), `face: sixteen different pictures, none black or burnt (${r.cells.map((c) => c[0].toFixed(0))})`);
+    for (const [w, h, sitting, four] of [[844, 390, false], [844, 390, true], [844, 390, true, true], [667, 375, false], [667, 375, true], [667, 375, true, true], [1280, 720, false]]) {
+      await p.setViewportSize({ width: w, height: h });
+      const q = await p.evaluate(([sitting, four, line, option]) => {
+        const G = window.__game, box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; document.body.classList.toggle('sitting', sitting); document.body.classList.toggle('four', !!four); document.body.classList.add('held'); document.documentElement.style.setProperty('--subs', '21px');
+        G.faces.update(0.3, { who: 'magda', text: 'Halo.' }, 0); G.showChoices([option, option, option]); G.showSubtitle('Zbyszek: ' + line, 60);
+        const f = box(document.getElementById('face')), text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const others = { subs: box(text), ...Object.fromEntries([...document.querySelectorAll('#task, #choices button, body > button, #hud button, #radio')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').filter((e) => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden').map((e, i) => [(e.id || e.textContent.trim()).slice(0, 14) + i, box(e)])) };
+        return { f, hit: Object.keys(others).filter((k) => { const b = others[k]; return f[0] < b[2] && b[0] < f[2] && f[1] < b[3] && b[1] < f[3]; }), middle: f[2] > innerWidth * 0.3 && f[3] > innerHeight * 0.3 && f[1] < innerHeight * 0.7, inside: f[0] >= 0 && f[1] >= 0 && f[3] <= innerHeight };
+      }, [sitting, four, 'Zbyszek wymawia długie zdania, '.repeat(4).slice(0, LIMIT.say), 'Zbyszek wymawia długie zdania, i jeszcze'.slice(0, LIMIT.choice)]);
+      await p.screenshot({ path: `screenshots/phone-people-face-${w}${sitting ? '-monitor' : ''}${four ? '-4' : ''}.png`, animations: 'disabled' });
+      ok(q.inside && !q.hit.length && !q.middle, `face ${w}×${h}${sitting ? ' at the monitor' : ''}${four ? ', four pictures' : ''}: covers nothing (${JSON.stringify(q)})`);
+    }
+    await p.setViewportSize({ width: 844, height: 390 }); await p.evaluate(() => { document.body.classList.remove('sitting', 'four', 'held'); window.__game.showChoices([]); window.__game.showSubtitle('', 0); });
+  }
+  { // a real model: bones, clips, the torch in its hand; a missing or broken file leaves the figure from the code; a heavy one says so in the log
+    const r = await p.evaluate(async () => {
+      const G = window.__game, out = {}, id = (role) => G.crewFigure(role).fig.id, wear = async (f) => { await G.crewModel(id('piwnica'), f); return G.crewFigure('piwnica').model; };
+      out.missing = await wear('people/missing.glb'); out.broken = await wear('people/broken.glb'); out.still = !!G.crewFigure('piwnica').fig.bones.torch;
+      out.good = await wear('people/good.glb'); const { fig } = G.crewFigure('piwnica'), y = (v) => v.y - fig.mesh.getWorldPosition(v.clone()).y;
+      fig.pose({}); fig.mesh.updateMatrixWorld(true); out.mouth = y(fig.mouthAt()) / fig.height; const a = fig.bones.head.quaternion.clone(); fig.pose({ yaw: 0.8 }); out.turned = a.angleTo(fig.bones.head.quaternion);
+      const legs = [0, 0.3].map((walked) => { fig.pose({ walked, gait: 1 }); fig.mesh.updateMatrixWorld(true); return fig.bones.hand.quaternion.clone(); }); out.swing = legs[0].angleTo(legs[1]);
+      const spin = [0, 0, 0, 0, 0].map(() => { fig.pose({ yaw: 0.3, t: 1 }); return a.angleTo(fig.bones.head.quaternion); }); out.spin = Math.max(...spin) - Math.min(...spin);
+      const bodies = () => { let n = 0; fig.mesh.traverseVisible((o) => { if (o.isSkinnedMesh) n++; }); return n; }; fig.mesh.traverse((o) => { o.visible = true; }); fig.pose({}); out.bodies = bodies();
+      const lit = () => { let k = null; fig.mesh.traverseVisible((o) => { if (o.isSkinnedMesh) k = o.material.emissive.r; }); return k; }; G.crewLit(0.5); out.lit = lit(); G.crewLit(0);
+      out.parts = (await wear(['people/bare.glb', 'people/bare-walk.glb', 'people/bare-idle.glb']))?.clips.sort().join(); const at = (walked) => { fig.pose({ walked, gait: 1 }); fig.mesh.updateMatrixWorld(true); const v = fig.mouthAt(), w = fig.mesh.getWorldPosition(v.clone()); return Math.hypot(v.x - w.x, v.z - w.z); }; out.away = Math.max(at(0), at(0.4), at(0.8), at(1.2));
+      const mem = []; for (let i = 0; i < 6; i++) { await wear('people/good.glb'); G.tick(0.2); await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); mem.push(G.stats().geometries); }
+      out.mem = mem; out.heavy = await wear('people/heavy.glb'); out.log = localStorage.getItem('noc-otwarcia.log') ; return out;
+    });
+    ok(r.missing === null && r.broken === null && r.still, 'model: a missing or broken file leaves the figure from the code');
+    ok(r.good?.clips.sort().join() === 'stand,talk,walk' && r.mouth > 0.8 && r.mouth < 1 && r.turned > 0.5 && r.swing > 0.01, `model: a .glb walks, stands, talks, turns its head and holds the torch (${JSON.stringify({ ...r, log: 0 })})`);
+    ok(r.spin < 0.001 && r.bodies === 1 && r.lit > 0.4, `model: the head does not spin, one body and not two, seen by the infrared cameras (${r.spin}, ${r.bodies}, ${r.lit})`);
+    ok(r.parts === 'stand,walk' && r.away < 0.35, `model: movements from separate files, told apart by the names of the files; a walk that runs away is held in place (${r.parts}, ${r.away.toFixed(2)} m)`);
+    ok(r.mem.at(-1) <= r.mem[1], `model: changing it leaves nothing behind (${r.mem})`);
+    ok(r.heavy?.faces > T.model.triangles && r.log.includes('trójkątów'), 'model: one too heavy for a phone says so in the log');
+  }
+  ok(!readdirSync('public/assets', { recursive: true }).some((f) => f.endsWith('.glb')) || Object.values(PEOPLE).some((q) => q.model), 'model: no test file on the site');
+  p.errors = p.errors.filter((e) => !/404/.test(e)); // the missing file above
   await noErrors(p);
 });
 
