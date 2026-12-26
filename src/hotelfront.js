@@ -166,7 +166,7 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
 
   yield;
   // ---------- put together ----------
-  const veil = { hall: { value: 1 }, shape: { value: 1 } }, night = { value: 0 }, letterAt = { value: new THREE.Vector4(AX - 1.2, NY, 41.4, 0) }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
+  const veil = { hall: { value: 1 }, shape: { value: 1 } }, night = { value: 0 }, letterAt = { value: new THREE.Vector4(AX - 1.2, NY - 1.3, 42.3, 0) }, mats = {}, base = { map: S.map, emissiveMap: S.glow, emissive: 0xffffff, vertexColors: true };
   yield;
   for (const k in veil) own.push((mats[k] = veiled(new THREE.MeshLambertMaterial(base), veil[k], { night, letter: letterAt })));
   const lit = (parts, m) => { const x = bake(merge(parts.map((p) => (p.index ? p.toNonIndexed() : p))), lights); own.push(x); return new THREE.Mesh(x, m); };

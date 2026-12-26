@@ -65,7 +65,7 @@ export function* createFire({ scene, people, cloth, uniforms, own, player, audio
           c.hands = { L: [pocket.lerp(mouth, span(0.36, 0.78, n)), span(0, 0.3, n) * (1 - span(0.86, 1.2, n))] };
           if (smoke) smoke.k = span(0.7, 0.86, n);
           if (n > 0.86 && smoke) smoke.at = 'lips';
-          if ((d < 0.12 && c.v < 0.25 && n > 1.2 && f.up === 1 && f.set) || (n > 10 && f.set)) { f.t = 0; f.up = 1; c.busy = 'lighter'; }
+          if ((d < 0.2 && c.v < 0.45 && n > 1.2 && f.up === 1 && f.set) || (n > 10 && f.set)) { f.t = 0; f.up = 1; c.busy = 'lighter'; }
           f.open = 0;
         } else {
           const was = f.t, t = (f.t += dt), at = (s) => was < s && t >= s; let tipAt = null;

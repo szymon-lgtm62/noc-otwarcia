@@ -140,7 +140,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
       if (d < 0.14) c.going = false; else if (d > A.start[i]) c.going = true;
       c.run = !gate && (own > A.pace || d > (c.run ? 2 : A.behind));
-      const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : !gate && d > 1.5 ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06);
+      const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06);
       const tx = d > 0.01 ? (dx / d) * aim - c.vx : -c.vx, tz = d > 0.01 ? (dz / d) * aim - c.vz : -c.vz, need = Math.hypot(tx, tz), give = Math.min(1, ((aim < c.v ? A.brake * 1.6 : A.gain) * dt) / (need || 1)); // also a turn takes its time
       c.vx += tx * give; c.vz += tz * give; c.v = Math.hypot(c.vx, c.vz);
       if (!c.busy) { c.x += c.vx * dt; c.z += c.vz * dt; }

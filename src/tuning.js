@@ -126,7 +126,7 @@ export const T = {
     wake: 2.4, fade: 0.9, // seconds: the picture comes out of the dark; goes into it at the fence and at the front door
     far: 170,             // metres: how far the camera sees at all
     light: { color: 0xff9a45, lamp: 1.5, candles: 0.5, cone: 0.05, sky: 1.6, moon: 1.05 }, // the sodium lamps (colour, strength on the ground, how well the cone in the air is seen), candles, the light of the night
-    sign: { color: '#ffb054', light: 26, haze: 0.16, buzz: 0.9, wait: 6, lit: 1.05 }, // the one letter that lights up once: colour, its light on the roof, the glow in the air; seconds: the buzz before it, how long it waits for your eyes, how long it is lit
+    sign: { color: '#ffb054', light: 13, haze: 0.16, buzz: 0.9, wait: 6, lit: 1.05 }, // the one letter that lights up once: colour, its light on the roof, the glow in the air; seconds: the buzz before it, how long it waits for your eyes, how long it is lit
     sky: { color: '#8d9ab8', light: 0.5, of: [31.5, 13, 34], far: 120, size: [210, 105] }, // the pale light of the night behind the hotel: colour, strength, what it stays behind (x, y, z), how far away, how wide and high (m)
     night: [0.05, 0.42],  // how much of the night's light lies on the hotel: from far away (a black shape) … at the gate
     fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
