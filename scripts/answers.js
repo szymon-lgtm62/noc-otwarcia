@@ -41,7 +41,7 @@ export function everyAnswer() {
   for (const sc of SCENES) for (const st of sc.steps.filter((x) => x.choose)) for (const o of st.choose) for (const team of CREW) for (const near of of(sc) === 'hotel' ? [true, false] : [true]) {
     if (o.who && !team.includes(o.who)) continue;
     const name = `${sc.id}.${o.text || o.who}`, id = `${sc.id}_${o.who ? 'call_' + o.who : o.text}`, wrong = (m) => bad.push(`${name} (${team.join('+')}${near ? '' : ', far'}): ${m}`);
-    const flags = { ...Object.fromEntries(team.map((p) => ['with_' + p, true])), seer: ['magda', 'tomek'].find((p) => team.includes(p)) }, begin = (d) => { const g = game(of(sc), near); g.scenes.load(d); g.radio.load({}); return g; };
+    const flags = Object.fromEntries(team.map((p) => ['with_' + p, true])), begin = (d) => { const g = game(of(sc), near); g.scenes.load(d); g.radio.load({}); return g; };
     const reaction = (o.then || []).find((x) => x.say && !x.if), kept = (tape) => Object.entries(o.set || {}).every(([k, v]) => tape.flags[k] === v) && (o.next && o.silent || tape.picked?.option === (o.text || o.who));
     const check = (g, t0, from) => { // from = how many lines had been said when you picked it
       if (!g.scenes.done.has(sc.id)) wrong(`the scene never ends (${g.said.at(-1)?.id})`);
@@ -66,7 +66,7 @@ export function everyAnswer() {
     count++; if (o.silent) silent++;
     g.till(() => g.scenes.done.has(sc.id) && (!g.scenes.current || g.said.length > from + 3) && g.t > t0 + 3, 60);
     check(g, t0, from);
-    if (near && team === CREW.find((c) => !o.who || c.includes(o.who))) talks.push(`[${name}]\n${g.said.slice(Math.max(0, from - 2), from).map(write).join('\n')}\n   > ${o.silent ? '(robi to, bez słów)' : 'wybór'}: ${o.who ? PL.crew[o.who].kto : named(PL.scenes[sc.id][o.text], flags)}\n${g.said.slice(from, from + 4).map(write).join('\n')}`);
+    if (near && team === CREW.find((c) => !o.who || c.includes(o.who))) talks.push(`[${name}]\n${g.said.slice(Math.max(0, from - 2), from).map(write).join('\n')}\n   > ${o.silent ? '(robi to, bez słów)' : 'wybór'}: ${o.who ? PL.crew[o.who].kto : named(PL.scenes[sc.id][o.text], g.scenes.flags)}\n${g.said.slice(from, from + 4).map(write).join('\n')}`);
     // the page is closed at once, while Nowak speaks, and in the pause after it; and opened again
     if (o.next && o.silent) continue; // the next scene has begun
     for (const s of o.silent ? [0] : [0, A.before + 0.4, (g.said[from].to - t0) + A.after / 2]) {

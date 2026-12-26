@@ -978,6 +978,7 @@ export const SCENES = [
   {
     id: 'child_seen', place: 'Piętro 1',
     steps: [
+      { if: { seer: undefined }, first: { seer: ['magda', 'tomek'] }, along: true }, // the answers call them by their name
       { act: 'child' },
       { say: ['magda', 'tomek'], along: true, line: 'there', radio: true, important: true },
       { if: { looked_down: undefined }, task: 'corridor', at: 'corridor' },
