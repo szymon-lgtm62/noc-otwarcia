@@ -152,3 +152,18 @@ Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. 
 | mokre ślady | szare plamki | czytelne małe stopy |
 | piec w kotłowni | biała ramka jak błąd obrazu | żelazne drzwiczki obrośnięte szronem |
 | lalka przed kamerą | drobna i ciemna | jaśniejsze tło, jej sylwetka się odcina |
+
+# Co doszło w v0.20 i dlaczego nie jest za gęsto (26.12.2026)
+
+| Nowość | Kiedy | Ile trwa | Co było przed | Co jest po | Napięcie |
+|---|---|---|---|---|---|
+| kroki w holu | 12:08, pierwsza połowa | 1,5 s | 13 s zupełnego spokoju przy kamerach | 21 s spokoju, dopiero potem gaśnie K4 | 1–2 → 2 |
+| coś zasłania okna | ok. 1:15, druga połowa | 1,4 s | kłótnia skończona, cicha droga przez hotel | ponad 30 s do kartki „Mamo, wracam w niedzielę” | 2 → 3 |
+| śpiew krótkofalówek | ok. 10:50, przed strychem | 6 s | ponad minuta cichej drogi po śladach | 4 s ciszy, potem 30 s spokoju na strychu przed upadkiem | 3 → 4 |
+
+- **Wybrane miejsca** to trzy najdłuższe spokojne fragmenty: 11:55–12:30, 1:05–1:52 i 9:32–11:05.
+- **Ominięte** są oddechy zaraz po szczytach: droga po kotłowni (20:10), schody po pokoju 102 (4:05), 40 s w bazie po windzie (8:50) i cisza po śladzie (2:43 po upadku).
+- **Szczytów (5) jest tyle samo co wcześniej.** Żadna z nowości nie ma nagłego huku, żadna nie jest głośniejsza od szafy, nikt o nich nie mówi.
+- **Razem 9 sekund zdarzeń** i 4 s ciszy na ok. 43 minuty gry.
+- Wrota, krótkofalówka i monitor nic nie dodają do przebiegu: to tylko wygląd.
+- Jeśli na telefonie okaże się za dużo, pierwsze do wyłączenia są kroki w holu (`T.omens.run: 0` wyłącza oba biegi).

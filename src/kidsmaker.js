@@ -7,6 +7,8 @@ import { buildPrints, wetFloor, glowMap } from './cellarmaker.js';
 import { LIFT_H } from './dress.js';
 import { FLOORS } from './legend.js';
 import { PL } from './content/pl.js';
+import { RADIO, radioParts } from './radiomaker.js';
+import { T } from './tuning.js';
 
 // Shapes and pictures of the scenes 17–23 (docs/AKT-2.md); what happens with them: kids.js. Metres, in the world.
 const PI = Math.PI, F1 = FLOORS[2].y, F2 = FLOORS[3].y;
@@ -155,7 +157,7 @@ function* buildLift(level) {
   // on the floor of the cabin: a walkie-talkie and one thing that belonged to somebody (somewhat larger than life: it has to be known at a glance on a phone)
   const at = { x: x + 0.45, z: z + 0.1 }, left = Object.fromEntries(Object.keys(LARGER).map((id) => { const m = new THREE.Mesh(shade(belonging(F, id, at), () => 1.5), lit); m.visible = false; cabin.add(m); return [id, m]; }));
   yield;
-  const radio = [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8), box(0.02, 0.055, 0.02, F.sheet, { x: at.x + 0.36, y: 0.037, z: at.z - 0.36 }, '#ff2010')];
+  const radio = T.walkie.model ? [radioParts({ plastic: F.iron, rubber: F.iron, metal: F.metal, tape: F.sheet }).scale(1.6, 1.6, 1.6).rotateX(-PI / 2).rotateY(0.9).translate(at.x + 0.26, 0.035, at.z - 0.24), box(0.012, 0.01, 0.012, F.sheet, { x: at.x + 0.26 - Math.cos(0.9) * -RADIO.led[0] * 1.6 - Math.sin(0.9) * RADIO.led[1] * 1.6, y: 0.066, z: at.z - 0.24 - Math.sin(0.9) * RADIO.led[0] * 1.6 - Math.cos(0.9) * RADIO.led[1] * 1.6 }, '#ff2010')] : [box(0.075, 0.045, 0.2, F.iron, { x: at.x + 0.3, y: 0.035, z: at.z - 0.32, ry: 0.9 }, 1.5), cyl(0.008, 0.008, 0.16, 5, F.iron, { x: at.x + 0.43, y: 0.05, z: at.z - 0.44, rx: PI / 2, ry: 0.9 }, 1.2), box(0.05, 0.05, 0.05, F.metal, { x: at.x + 0.27, y: 0.037, z: at.z - 0.29, ry: 0.9 }, 0.8), box(0.02, 0.055, 0.02, F.sheet, { x: at.x + 0.36, y: 0.037, z: at.z - 0.36 }, '#ff2010')];
   yield;
   const box2 = new THREE.Mesh(shade(merge(radio), () => 1.7), lit); box2.visible = false; cabin.add(box2);
   return { cabin, doors, left, radio: box2, item: { ...at, y: 0.1 } };

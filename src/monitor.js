@@ -29,7 +29,11 @@ uniform float time, tape; // tape: 0 live, 1 playing, 2 winding forward, -2 back
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
-  vec2 uv = field.xy + vUv * field.zw, px = 0.5 / vec2(${T.monitor.width * 2}.0, ${T.monitor.height * 2}.0);
+  const float K = float(${T.monitor.tube}); // an old picture tube: bulging glass, lines, a bar rolling through, a camera that slips now and then
+  vec2 b = vUv * 2.0 - 1.0; b *= 1.0 + K * 0.075 * (dot(b, b) - 1.0) * vec2(0.8, 1.0); // the middles of the edges stay where they are, the corners are pulled in
+  vec2 at = b * 0.5 + 0.5, rim = 1.0 - abs(b); float glass = K > 0.0 ? smoothstep(0.0, 0.02, min(rim.x, rim.y)) : 1.0;
+  at = clamp(at, 0.0, 1.0);
+  vec2 uv = field.xy + at * field.zw, px = 0.5 / vec2(${T.monitor.width * 2}.0, ${T.monitor.height * 2}.0);
   float line = floor(vUv.y * 120.0), bar = 0.0;
   if (tape != 0.0) { // torn lines, and bars of noise rolling over the picture while it winds
     float fast = step(1.5, abs(tape)), roll = fract(vUv.y * 2.5 + time * 1.7 * sign(tape));
@@ -39,13 +43,26 @@ void main() {
   }
   vec2 side = step(0.5, uv);
   float s = side.y > 0.5 ? (side.x > 0.5 ? state.y : state.x) : (side.x > 0.5 ? state.w : state.z);
-  vec3 c = texture2D(map, clamp(uv, side * 0.5 + px, side * 0.5 + 0.5 - px)).rgb;
+  vec2 lo = side * 0.5 + px, hi = side * 0.5 + 0.5 - px, look = uv;
+  float own = side.x + side.y * 2.0, beat = floor(time * 5.0 + own * 1.7), slip = K * step(0.985, hash(vec2(beat, own + 3.0))); // for a fifth of a second one of the cameras loses its hold
+  look.y = side.y * 0.5 + 0.5 * fract((uv.y - side.y * 0.5) * 2.0 + slip * (0.06 + 0.2 * fract(time * 5.0 + own * 1.7)));
+  look.x += K * ((hash(vec2(line, floor(time * 24.0))) - 0.5) * 0.0016 + slip * 0.012 * sin(uv.y * 40.0)) * field.z;
+  vec2 fringe = vec2(K * 0.0016 * b.x * field.z, 0.0);
+  vec3 c = vec3(texture2D(map, clamp(look + fringe, lo, hi)).r, texture2D(map, clamp(look, lo, hi)).g, texture2D(map, clamp(look - fringe, lo, hi)).b);
   float n = hash(floor(uv / px * 0.5) + fract(time * 7.1) * 91.0);
   if (s < 0.5) c = vec3(0.05, 0.08, 0.3) + n * 0.03;   // no signal: an empty blue field
   else if (s > 2.5) c = vec3(0.015) + n * 0.02;        // dead: black
   else if (s > 1.5) c = mix(c * 0.4, vec3(n), 0.42 + 0.25 * hash(vec2(floor(uv.y * 60.0), floor(time * 12.0)))); // snow: hardly anything through the noise
   c = mix(c, vec3(n * 0.8 + 0.1), bar * 0.8);
   if (field.z > 0.9) c *= step(0.004, min(abs(uv.x - 0.5), abs(uv.y - 0.5))); // black lines between the four
+  if (K > 0.0) {
+    float hum = fract(at.y + time * 0.09);
+    c *= 1.0 + K * (0.16 * smoothstep(0.0, 0.1, hum) * smoothstep(0.22, 0.1, hum) - 0.13 * mod(floor(gl_FragCoord.y), 2.0)); // the bar, the lines
+    c += K * (n - 0.5) * 0.05;
+    c *= 1.0 - K * 0.42 * pow(dot(b, b) * 0.5, 1.6);                      // the picture is weaker towards the corners
+    c += K * vec3(0.05, 0.055, 0.05) * smoothstep(0.55, 0.0, length((vUv - vec2(0.2, 0.9)) * vec2(0.9, 2.2))); // the room in the glass
+    c = max(c, 0.0) * glass;
+  }
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
 }`;
 export const STATES = [undefined, 'live', 'snow', 'dead'];

@@ -2,7 +2,7 @@
 
 ZAKOŃCZENIE = BRAK
 
-**Stan:** zadania 1–3 gotowe (v0.18, v0.18.1, v0.19). Następne: zadanie 4.
+**Stan:** zadania 1–4 gotowe (v0.18, v0.18.1, v0.19, v0.20). Zadanie 5 pominięte (ZAKOŃCZENIE = BRAK). Następne: zadanie 6.
 
 Tryb autonomiczny z `CLAUDE.md`: Szymona nie ma ok. 6 godzin, o nic nie pytaj. Decyzje zapisuj w `docs/DECYZJE.md`, sprawy dla Szymona w `docs/STATUS.md`. Zgoda Szymona na scalenie i wdrożenie każdego zadania jest udzielona.
 
@@ -48,23 +48,23 @@ Szymon chce sam przepisać wszystkie dialogi, bez dotykania kodu.
 
 Ekipa z bliska wygląda jak manekiny. To dziś najsłabszy punkt gry.
 
-- [ ] Popraw `figure.js`: proporcje ciała, szyja i ramiona, dłonie z palcami, kształt głowy, włosy, materiał ubrań, fałdy. Twarze realistyczne, zmęczone, nieładne, z różnym wiekiem, w półcieniu. Zostają stroje, po których Szymon ich poznaje.
-- [ ] Ruch: naturalny krok z ciężarem, oddech, przenoszenie ciężaru, rozglądanie się, latarka trzymana jak latarka. Każdy rusza się inaczej: Tomek przygarbiony, Zbyszek wolny, Magda niespokojna, Ewa skulona z zimna. Strach widać po ciele w drugiej połowie.
-- [ ] Okienko z twarzą, gdy ktoś mówi przez krótkofalówkę: małe, ziarniste, trzy miny (spokój, strach, krzyk). Po zniknięciu osoby sam szum. Nie może zasłaniać napisów ani środka obrazu. Wyłącznik w ustawieniach.
-- [ ] Gotowość na prawdziwe modele: wczytywanie `.glb` z `people.js` (szkielet, chód, stanie, mówienie), a gdy pliku brak, zostaje postać z kodu. Sprawdź to na pliku testowym zrobionym samodzielnie, którego nie wdrażasz.
-- [ ] `docs/MODELE.md`: instrukcja dla Szymona krok po kroku: gotowe opisy do wygenerowania zdjęcia każdej osoby, ustawienia eksportu w Meshy albo Tripo, limity trójkątów i tekstur, gdzie wrzucić plik, jak sprawdzić.
-- [ ] Porównaj zrzuty przed i po z 1, 3 i 6 m. Jeśli coś wygląda śmieszniej niż wcześniej, cofnij.
+- [x] Popraw `figure.js`: proporcje ciała, szyja i ramiona, dłonie z palcami, kształt głowy, włosy, materiał ubrań, fałdy. Twarze realistyczne, zmęczone, nieładne, z różnym wiekiem, w półcieniu. Zostają stroje, po których Szymon ich poznaje.
+- [x] Ruch: naturalny krok z ciężarem, oddech, przenoszenie ciężaru, rozglądanie się, latarka trzymana jak latarka. Każdy rusza się inaczej: Tomek przygarbiony, Zbyszek wolny, Magda niespokojna, Ewa skulona z zimna. Strach widać po ciele w drugiej połowie.
+- [x] Okienko z twarzą, gdy ktoś mówi przez krótkofalówkę: małe, ziarniste, trzy miny (spokój, strach, krzyk). Po zniknięciu osoby sam szum. Nie może zasłaniać napisów ani środka obrazu. Wyłącznik w ustawieniach.
+- [x] Gotowość na prawdziwe modele: wczytywanie `.glb` z `people.js` (szkielet, chód, stanie, mówienie), a gdy pliku brak, zostaje postać z kodu. Sprawdź to na pliku testowym zrobionym samodzielnie, którego nie wdrażasz.
+- [x] `docs/MODELE.md`: instrukcja dla Szymona krok po kroku: gotowe opisy do wygenerowania zdjęcia każdej osoby, ustawienia eksportu w Meshy albo Tripo, limity trójkątów i tekstur, gdzie wrzucić plik, jak sprawdzić.
+- [x] Porównaj zrzuty przed i po z 1, 3 i 6 m. Jeśli coś wygląda śmieszniej niż wcześniej, cofnij.
 
-### [ ] Zadanie 4: v0.20 „Zaległe życzenia”
+### [x] Zadanie 4: v0.20 „Zaległe życzenia”
 
 To rzeczy, które Szymon ustalił wcześniej, a odłożyliśmy.
 
-- [ ] Śpiew ze wszystkich krótkofalówek naraz, raz w grze: przed wejściem na strych, po zniknięciu pierwszej osoby. Jej radio też śpiewa, z głębi szybu windy. 6 s i cisza.
-- [ ] Ktoś przebiega: raz w pierwszej i raz w drugiej połowie, tylko jako kroki albo cień na granicy widzenia, nigdy wyraźna postać. Wybierz z `PRZEBIEG.md` najdłuższe spokojne fragmenty, ale nie te 40–60 s oddechu zaraz po szczycie.
-- [ ] Wrota sali balowej: mocniejsze ślady ognia, osmalone krawędzie, stopione złocenia, odciski dłoni od środka widoczne dopiero po otwarciu.
-- [ ] Krótkofalówka: ładniejszy, dokładny model z epoki, zużyty, z diodą i anteną.
-- [ ] Monitor kamer: prawdziwy obraz starego kineskopu: wypukłość, zakłócenia, przeskoki, data. Nadal czytelny na telefonie.
-- [ ] Każdą nowość da się wyłączyć jedną liczbą w `tuning.js`. `PRZEBIEG.md` ma pokazać, że nie zrobiło się za gęsto.
+- [x] Śpiew ze wszystkich krótkofalówek naraz, raz w grze: przed wejściem na strych, po zniknięciu pierwszej osoby. Jej radio też śpiewa, z głębi szybu windy. 6 s i cisza.
+- [x] Ktoś przebiega: raz w pierwszej i raz w drugiej połowie, tylko jako kroki albo cień na granicy widzenia, nigdy wyraźna postać. Wybierz z `PRZEBIEG.md` najdłuższe spokojne fragmenty, ale nie te 40–60 s oddechu zaraz po szczycie.
+- [x] Wrota sali balowej: mocniejsze ślady ognia, osmalone krawędzie, stopione złocenia, odciski dłoni od środka widoczne dopiero po otwarciu.
+- [x] Krótkofalówka: ładniejszy, dokładny model z epoki, zużyty, z diodą i anteną.
+- [x] Monitor kamer: prawdziwy obraz starego kineskopu: wypukłość, zakłócenia, przeskoki, data. Nadal czytelny na telefonie.
+- [x] Każdą nowość da się wyłączyć jedną liczbą w `tuning.js`. `PRZEBIEG.md` ma pokazać, że nie zrobiło się za gęsto.
 
 ### [ ] Zadanie 5: v0.21 „Zakończenie”
 

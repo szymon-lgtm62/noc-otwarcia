@@ -1819,7 +1819,7 @@ CREWS.forEach((team, n) => suite('kids ' + team.join(' '), async () => {
     const want = [S.argument[r.o.paper], S.argument.ladder, S.kids_corridor.theirs, S.kids_room.sunday, S.kids_room.packed[[C.pietro, C.piwnica].includes('ewa') ? 'ewa' : 'magda'], S.child_seen.there[seer], S.child_seen['calm_' + seer][mate], S.child_seen.only_you, own(S.ladder.was_not, C.pietro), S.ladder.welded, r.o.fake_signs ? S.signs_seen.how_many : S.signs_seen.never, S.signs_seen.wet, S.crying.someone, help ? S.cry_help.out : S.cry_leave.dont_turn, S.hurry.quick, S.rewind_seen.minute, S.rewind_seen.keys, S.occult_signs.burnt, S.occult_signs.occult[team.includes('tomek') ? 'tomek' : 'zbyszek'], S.occult_signs.empty, S.lift_plan.lift[C.piwnica], S.lift_ride.riding, S.lift_ride.talk[C.piwnica], S.lift_ride.call, S.lift_empty[{ ewa: 'scarf', magda: 'token', tomek: 'rosary', zbyszek: 'flask' }[C.piwnica]], S.lift_empty.who, S.stairs_prints.where, S.stairs_prints.maybe, S.to_attic.feet, S.to_attic.up, S.attic_camera.have].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `kids ${team}, ${r.who} was in the cellar: every line, in this order (${want})`);
     ok([[S.argument.ladder, C.pietro], [S.kids_corridor.theirs, C.piwnica], [S.kids_room.sunday, mate], [S.child_seen.there[seer], seer], [S.child_seen.only_you, C.baza], [S.lift_ride.riding, C.piwnica], [S.lift_ride.call, C.pietro]].every(([t, w]) => by(t) === kto(w)) && seer !== C.baza, `kids ${team}, ${r.who}: everybody says what is theirs`);
-    ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.second && F.lost === C.piwnica && r.when['+corridor'] && r.when['+hall'] && r.when['-hall'] && r.when['+up'] && !!r.when['+ring'] === help, `kids ${team}, ${r.who}: from the quarrel to the title with the tasks alone; nothing changes in sight, whoever is lost stays lost (${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s) ${r.bad} ${r.ended ? '' : r.scene + JSON.stringify(r.pos)}`);
+    ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.ended && F.second && F.lost === C.piwnica && r.when['+corridor'] && r.when['+hall'] && r.when['-hall'] && r.when['+up'] && !!r.when['+ring'] === help && F.ran_2, `kids ${team}, ${r.who}: from the quarrel to the title with the tasks alone; nothing changes in sight, whoever is lost stays lost (${r.order.join(' → ')}; ${JSON.stringify(r.when)}; ${r.seconds} s) ${r.bad} ${r.ended ? '' : r.scene + JSON.stringify(r.pos)}`);
   }
   await noErrors(p);
 }));
@@ -2128,12 +2128,14 @@ suite('hotel loudness', async () => { // the first half and the children: the sl
     await measure('nothing', () => {}); { const five = []; for (let i = 0; i < 5; i++) { await measure('wardrobe', () => A.cellar.jerk(at())); five.push(out.wardrobe); } out.wardrobe = [0, 1].map((k) => five.reduce((q, v) => q + v[k], 0) / 5); }
     for (const [m, names] of Object.entries({ hall: ['bang', 'blow', 'thump', 'shake', 'tug', 'key'], cellar: ['bulbOut', 'plug', 'flick', 'blow'], fear: ['pull'], kids: ['laugh'], office: ['slam', 'ring', 'click'] })) for (const k of names) await measure(m + '.' + k, () => A[m][k](at(), 1));
     await measure('scratch', () => A.cellar.scratch(1.5)); await measure('beep', () => A.beep()); await measure('creak', () => A.doorCreak(at()));
+    await measure('omen feet', () => { for (let i = 0; i < 6; i++) setTimeout(() => A.kids.foot(at(), G.tuning.omens.loud), i * 190); }); { const O = G.tuning.omens, q = at(), L = [{ volume: O.volume, near: 3, muffle: 0.3, detune: -40 }, { volume: O.volume * 0.7, near: 2, muffle: 0.36, detune: -72 }, { volume: O.volume * 0.75, near: 24, muffle: 0.62, detune: -110 }]; await measure('omen song', () => L.forEach((how) => A.hall.song(q, { seconds: 3, pace: 0.95, ...how })), 3.2); }
     await measure('radio', () => A.radioVoice(1.2, 'walkie')); return out;
   });
   if (process.env.SHOW) console.log(JSON.stringify(r));
   const top = Math.max(r.wardrobe[1], r['hall.bang'][1]);
   ok(top > 0.01 && Object.values(r).every((v) => v[0] < 1 && v[1] <= top * 1.05), `the hotel: nothing is louder than the front door and the wardrobe, nothing distorts (peak, rms: ${JSON.stringify(r)})`);
   ok(r.radio[1] > r.nothing[1] * 1.5 + 0.002, 'the radio can be heard over the hotel');
+  ok(r['omen feet'][1] > r.nothing[1] * 1.3 + 0.001 && r['omen song'][1] > r.nothing[1] * 1.5 + 0.002, 'the feet that run past and the singing radios can be heard');
   await noErrors(p);
 });
 suite('bunker moments', async () => { // walking off after the knock, waiting, standing still in the tunnel, going back, leaving the photograph alone, backs to the wall; old cassettes; the panel
@@ -2546,6 +2548,49 @@ suite('dialogues', async () => {
     }, [place, words(LIMIT.say), words(LIMIT.choice)]);
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
+  }
+  await noErrors(p);
+});
+
+// ---------- v0.20: the wishes from before: feet and a shadow, all radios singing, the burnt gates, the walkie-talkie, the picture tube ----------
+suite('omens', async () => {
+  const p = await open('phone-omens', 844, 390, true);
+  await startGame(p, true);
+  const r = await p.evaluate((spots) => {
+    const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s)); G.debugPanel(false); G.pause(true);
+    const calm = () => { G.toHall('k3'); G.sit(); let snow = 0; for (let t = 0; t < 90; t += 0.1) { if (G.choice) G.choose(0); G.tick(0.1); if (G.omens.ran[0] && !out.ran1) out.ran1 = Math.round(t * 10) / 10; if (G.scene === 'k4_snow') { snow = t; break; } } return Math.round(snow * 10) / 10; };
+    out.snow = calm(); { const s = line(G.snapshot()); out.k1 = G.sceneFlags.ran_1; G.restoreSnapshot(s); out.kept = G.omens.ran[0]; }
+    // the gallery: only while you look along it, and only once
+    G.toHall('ladder'); G.teleport(31, 33, 0, 0, 2); for (let i = 0; i < 20; i++) G.tick(0.1); out.away = G.omens.ran[1];
+    const T = G.tuning.omens, see = []; G.teleport(31, 33, Math.PI / 2, 0, 2); for (let i = 0; i < 30 && !G.omens.shadow; i++) G.tick(0.05); for (let i = 0; i < 40; i++) { if (G.omens.shadow) see.push(G.omens.at[2]); G.tick(0.05); }
+    out.shadow = [see.length * 0.05, see[0], see.at(-1), G.omens.shadow, G.omens.ran[1]]; for (let i = 0; i < 100; i++) { G.tick(0.05); if (G.omens.shadow) out.twice = true; }
+    // the attic door: they sing for six seconds, it is quiet for four, and the night goes on; loaded in the middle it begins again
+    G.toHall('prints'); G.teleport(45, 38.4, Math.PI, 0, 1); for (let i = 0; i < 400 && !G.sceneFlags.prints_up_seen; i++) { const t = G.task; if (t?.id === 'attic') G.teleport(18, 32.6, 0, 0, 1); if (G.choice) G.choose(0); G.tick(0.1); }
+    const up = () => { for (let i = 0; i < 600 && G.scene !== 'radios_sing'; i++) { const a = spots.attic_door; G.teleport(a.x, a.z, 0, 0, a.f); if (G.choice) G.choose(0); G.tick(0.1); } return G.scene; };
+    const sing = () => { let on = 0, all = 0; for (; all < 20 && G.scene === 'radios_sing'; all += 0.1) { G.tick(0.1); if (G.omens.singing) on += 0.1; } return [Math.round(on * 10) / 10, Math.round(all * 10) / 10]; };
+    out.up = up(); G.tick(2); out.early = line(G.snapshot()); out.look = [document.getElementById('walkie').className, getComputedStyle(document.getElementById('walkie')).display];
+    out.sung = sing(); out.done = [!!G.omens.sang, document.getElementById('walkie').classList.contains('sing')]; for (let i = 0; i < 300; i++) { if (G.scene === 'radios_sing') out.again = true; G.tick(0.1); }
+    G.restoreSnapshot(out.early); delete out.early; for (let i = 0; i < 20; i++) G.tick(0.1); up(); out.loaded = [sing()[0] > 3.5, !!G.omens.sang];
+    // all of it switched off: nothing runs, nothing sings, the way up is open
+    Object.assign(T, { run: 0, song: 0 }); const was = out.ran1; out.ran1 = 0; calm(); out.off = [out.ran1, G.omens.ran[0]]; out.ran1 = was;
+    G.toHall('attic'); for (let i = 0; i < 600 && !G.scenesDone.includes('attic_camera'); i++) { if (G.task?.id === 'attic') G.teleport(13, 33, Math.PI / 2, 0, 4); if (G.choice) G.choose(0); G.tick(0.1); } out.off.push(G.scenesDone.includes('attic_camera'), G.omens.sang);
+    return out;
+  }, SPOTS);
+  ok(r.ran1 > 0 && r.snow - r.ran1 > 12 && r.k1 && r.kept, `omens: feet run past once in the calm before the monitor, long before the camera goes (${JSON.stringify([r.ran1, r.snow, r.kept])})`);
+  ok(!r.away && r.shadow[0] > 0.3 && r.shadow[0] < 0.9 && r.shadow[2] < r.shadow[1] - 4 && !r.shadow[3] && r.shadow[4] && !r.twice, `omens: a shadow crosses the far end of the gallery for half a second, once, only while you look there (${JSON.stringify([r.away, r.shadow, r.twice])})`);
+  ok(r.up === 'radios_sing' && Math.abs(r.sung[0] + 2 - 6) < 0.4 && Math.abs(r.sung[1] + 2 - 10.2) < 0.8 && r.done[0] && !r.done[1] && !r.again && /sing/.test(r.look[0]) && r.look[1] === 'block', `omens: all walkie-talkies sing in front of the attic: 6 s, then 4 s of nothing, once (${JSON.stringify(r)})`);
+  ok(r.loaded.every(Boolean), `omens: a cassette from the middle of the song sings it from the beginning and goes on (${r.loaded})`);
+  ok(!r.off[0] && !r.off[1] && r.off[2] && !r.off[3], `omens: with the numbers at 0 nobody runs, nobody sings, and the way to the attic is open (${r.off})`);
+  { // the walkie-talkie: a photograph with a lamp of its own, inside the screen, above it the subtitles
+    const w = await p.evaluate(() => { const G = window.__game, el = document.getElementById('walkie'), c = el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let full = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) full++; el.hidden = false; el.classList.add('talk'); const b = el.getBoundingClientRect(), led = getComputedStyle(el, '::after').backgroundColor; el.classList.remove('talk'); const dark = getComputedStyle(el, '::after').backgroundColor; el.hidden = true; return { real: el.classList.contains('real'), full: full / (c.width * c.height), top: b.top, h: innerHeight, led, dark }; });
+    ok(w.real && w.full > 0.15 && w.full < 0.7 && w.h - w.top > 80 && w.h - w.top < 120 && w.led !== w.dark, `the walkie-talkie is a picture of the model, and its light goes on when somebody speaks (${JSON.stringify(w)})`);
+  }
+  { // the monitor: bulging glass (its corners are dark), every camera readable; the wood and leather of the gates
+    await p.evaluate(() => { const G = window.__game; Object.assign(G.tuning.omens, { run: 1, song: 6 }); G.toHall('ballroom'); G.teleport(45.3, 38.4, Math.PI); G.tick(0.2); G.sit(); for (let i = 0; i < 40; i++) G.tick(0.1); G.pause(false); }); await p.waitForTimeout(1500);
+    const m = await p.evaluate(() => { const g = document.querySelector('#monitor .glass').getBoundingClientRect(); return { x: g.x, y: g.y, width: g.width, height: g.height }; }), png = await p.screenshot({ path: 'screenshots/phone-omens-monitor.png' });
+    const v = await p.evaluate(async ({ b, m }) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'), k = i.width / innerWidth; c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const mean = (x, y, w, h) => { const d = g.getImageData((m.x + x * m.width) * k, (m.y + y * m.height) * k, w * m.width * k, h * m.height * k).data; let s = 0; for (let j = 0; j < d.length; j += 4) s += d[j] + d[j + 1] + d[j + 2]; return Math.round((s / (d.length / 4) / 3) * 10) / 10; }; return { corner: mean(0.003, 0.09, 0.006, 0.05), four: [mean(0.08, 0.14, 0.34, 0.2), mean(0.58, 0.14, 0.34, 0.2), mean(0.08, 0.64, 0.34, 0.2), mean(0.58, 0.64, 0.34, 0.2)] }; }, { b: png.toString('base64'), m });
+    ok(v.corner < 14 && v.four.every((q) => q > 18), `the monitor is an old tube and all four cameras can still be read (${JSON.stringify(v)})`);
+    await p.evaluate(() => { const G = window.__game; G.pause(true); G.stand(); G.toHall('smoke'); G.teleport(31.5, 23.2, 0, 0, 1); G.tick(0.1); G.pause(false); }); await p.waitForTimeout(400); await p.screenshot({ path: 'screenshots/phone-omens-gates.png' });
   }
   await noErrors(p);
 });

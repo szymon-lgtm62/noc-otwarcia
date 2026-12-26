@@ -89,7 +89,7 @@
     /* sitting in front of the monitor: the picture 4:3 in the middle (drawn on the canvas under the "glass"), a thumb's column on each side */
     #monitor { --side: 128px; --l: max(10px, env(safe-area-inset-left)); --r: max(10px, env(safe-area-inset-right)); position: fixed; inset: 0; z-index: 2; touch-action: none; font: bold 12px/1.2 monospace; color: #e6efe6; }
     #monitor[hidden], #monitor [hidden] { display: none; }
-    #monitor .glass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 4 / 3; border-radius: 14px;
+    #monitor .glass { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 4 / 3; border-radius: 24px / 20px;
       height: min(calc(100% - 26px), calc((100vw - 2 * var(--side) - env(safe-area-inset-left) - env(safe-area-inset-right)) * 0.75));
       box-shadow: 0 0 0 12px #26231d, 0 0 0 13px #4a4538, inset 0 0 26px #000c; }
     #monitor .f { position: absolute; width: 50%; height: 50%; box-sizing: border-box; padding: 9px 11px; cursor: pointer; text-shadow: 1px 1px 0 #000, 0 0 3px #000; -webkit-tap-highlight-color: transparent; }
