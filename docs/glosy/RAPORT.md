@@ -1,0 +1,743 @@
+# Raport z nagrań
+
+Zrobiony przez `npm run glosy`. Nie zmieniaj go ręcznie.
+
+**Nagrane: 0 z 681 kwestii.**
+
+| Osoba | Nagrane | Brakuje | Lista |
+|---|---|---|---|
+| Nowak (gracz) | 0 | 41 | [nowak.csv](nowak.csv) |
+| Szef | 0 | 8 | [boss.csv](boss.csv) |
+| Żona | 0 | 1 | [wife.csv](wife.csv) |
+| Radio | 0 | 3 | [radio.csv](radio.csv) |
+| Dziecko | 0 | 2 | [child.csv](child.csv) |
+| Ewa | 0 | 138 | [ewa.csv](ewa.csv) |
+| Magda | 0 | 181 | [magda.csv](magda.csv) |
+| Tomek | 0 | 136 | [tomek.csv](tomek.csv) |
+| Zbyszek | 0 | 170 | [zbyszek.csv](zbyszek.csv) |
+| Paweł | 0 | 1 | [pawel.csv](pawel.csv) |
+
+## Do poprawy
+
+Nic.
+
+## Bez wskazówki „jak powiedzieć”
+
+- `cold_furnace_cold_me` (Nowak (gracz))
+- `idle2_daylight` (Ewa)
+- `idle3_mum` (Tomek)
+- `idle4_retire` (Zbyszek)
+
+## Czego brakuje
+
+
+### Nowak (gracz) (41)
+
+- `office_boss_tonight`: Nie dzisiaj. Żona już się do mnie nie odzywa. Miałem odebrać małą od teściowej. Godzinę temu.
+- `office_phone_stay`: Muszę zostać. Tylko dziś.
+- `street_hotel_here`: To chyba tu.
+- `hall_song_stop`: Wyłącz to.
+- `hall_song_recorder`: Magnetofon.
+- `hall_song_damn`: Co, kurwa…
+- `paper_call_all`: Wszyscy do holu. Natychmiast.
+- `whose_joke_not_me`: Nie ja.
+- `cold_furnace_cold_me`: Zimny jak lód.
+- `gates_seen_nobody`: Otwierają się same. Nikogo przy nich nie ma.
+- `ballroom_dolls_what`: Co tu się, kurwa, dzieje?
+- `fire_exit_help`: Pomóż mi.
+- `balloon_who`: On go trzymał. Kto to zrobił?
+- `argument_dunno`: Nie wiem.
+- `signs_seen_one`: Jeden.
+- `cry_help_hey`: Hej. Już dobrze.
+- `lift_empty_scarf`: Jej szalik.
+- `lift_empty_token`: Żeton. „Rok bez alkoholu”.
+- `lift_empty_rosary`: Jego różaniec.
+- `lift_empty_flask`: Piersiówka. Pełna.
+- `lift_empty_sober`: Pytałem go, czy jest trzeźwy.
+- `lift_empty_she-magda`: Magda… Nie ma jej.
+- `lift_empty_she-ewa`: Ewa… Nie ma jej.
+- `lift_empty_she-tomek`: Tomek… Nie ma jej.
+- `lift_empty_she-zbyszek`: Zbyszek… Nie ma jej.
+- `lift_empty_he-magda`: Magda… Nie ma go.
+- `lift_empty_he-ewa`: Ewa… Nie ma go.
+- `lift_empty_he-tomek`: Tomek… Nie ma go.
+- `lift_empty_he-zbyszek`: Zbyszek… Nie ma go.
+- `fall_voice_name-tomek`: Tomek!
+- `fall_voice_name-magda`: Magda!
+- `fall_voice_name-zbyszek`: Zbyszek!
+- `fall_voice_turned`: Byłem odwrócony.
+- `landing_torch`: Latarka. I but.
+- `trail_ends_no_way`: Przecież tu nie ma przejścia.
+- `tape_k4_name-ewa`: Ewa?
+- `tape_k4_name-magda`: Magda?
+- `tape_k4_name-zbyszek`: Zbyszek?
+- `knock_hollow`: Pusto.
+- `under_hall_under`: To jest pod salą.
+- `hooks_twenty`: Dwadzieścia. Tyle co lalek.
+
+### Szef (8)
+
+- `office_boss_bars`: Widziałeś słupki? Bo ja widziałem. Przegrywamy z powtórką serialu.
+- `office_boss_bomb`: Potrzebuję bomby. Czegoś, o czym w poniedziałek będzie gadał cały kraj.
+- `office_boss_small`: Każdy ma jakąś małą.
+- `office_bomb_crew`: No i masz. Zbieraj ekipę. I zabierasz się za to.
+- `office_bomb_plan`: Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery.
+- `office_bomb_ghosts`: Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie. Szmery, cienie, znaki na ścianach. Do rana ma być bomba.
+- `office_bomb_because`: Właśnie dlatego.
+- `office_slam_today`: DZISIAJ!
+
+### Żona (1)
+
+- `office_phone_coat`: Siedzi w kurtce przy drzwiach. Od godziny.
+
+### Radio (3)
+
+- `office_bomb_news1`: …dwa tygodnie po tragedii w Hotelu X.
+- `office_bomb_news2`: W noc sylwestrową, podczas balu karnawałowego, w pożarze sali balowej zginęły dzieci ze szkolnej wycieczki.
+- `office_bomb_news3`: Policja nadal prowadzi śledztwo. Przyczyna pożaru nie jest…
+
+### Dziecko (2)
+
+- `phone_mum`: Mama dzwoniła. Nie odebrałeś.
+- `phone_friday`: Tato? Czekam przy drzwiach. Jest piątek.
+
+### Ewa (138)
+
+- `office_call_ewa_today`: Dzisiaj? Nie mam go z kim zostawić…
+- `office_call_ewa_fine`: …Dobra. Ale jak będzie marudził, to twoja wina.
+- `office_call_ewa_nobody`: Nie mam nikogo. Wezmę go.
+- `street_snow_a_ewa`: Dzisiaj nawet pługi mają wolne.
+- `street_lighter_thanks_ewa`: Ratujesz życie.
+- `street_lighter_smell_ewa`: Taa. Cały pokój ci się dymi.
+- `street_boss_q_ewa`: Szef pewnie już w domu. Pod kocem.
+- `street_self_q_ewa`: Mały został u sąsiadki. W ostatniej chwili się zlitowała.
+- `street_corner_q_ewa`: Kto stawia hotel na takim zadupiu?
+- `street_back_q_ewa`: Wracamy. Powiemy, że było zamknięte.
+- `street_back_fired_a_ewa`: Nas też. Dobra, chodź.
+- `street_back_hour_a_ewa`: Trzymam cię za słowo.
+- `street_back_home_a_ewa`: No to chodź, zanim zamarzniemy.
+- `fence_a_cut_ewa`: Kurwa… Nic mi nie jest.
+- `fence_c_locked_ewa`: Ona w ogóle była zamknięta?
+- `enter_hall_wind_ewa`: Jaki przeciąg? Przecież nie wieje.
+- `window_plan_work_ewa`: Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.
+- `hall_talk_children_ewa`: Tu zginęły dzieci. Dwa tygodnie temu.
+- `tape_what_ewa`: Kurwa! Co to jest?!
+- `tape_spray_ewa`: A tym machniemy jakiś znak na ścianie. Pentagram albo coś.
+- `tape_no_ewa`: Tu zginęły dzieci. Serio chcecie po tym mazać?
+- `split_ewa`: Jasne. Samotna matka do piwnicy.
+- `cams_online_k1`: Jedynka stoi. Powinieneś widzieć hol.
+- `cams_online_k2_ewa`: Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju.
+- `cams_online_k4_ewa`: Czwórka też stoi. Piwnica, kurz i nic więcej.
+- `cams_online_sign`: Znak wygląda jak prawdziwy.
+- `cams_online_watch`: Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.
+- `first_unease_draught`: …Pewnie tak.
+- `k4_snow_snow`: Piwnica śnieży. Ktoś musi ruszyć kabel.
+- `k4_snow_turn_ewa`: Ja tam drugi raz nie schodzę. Twoja kolej.
+- `cable_picture`: Jest obraz.
+- `wardrobe_ask_why`: Po co otwierałeś tę szafę?
+- `wardrobe_ask_what_prints`: Jakie ślady? Nic nie widzę.
+- `wardrobe_ask_faster`: Sprawdzaj szybciej.
+- `wardrobe_ask_alone`: Cały czas byłeś tam sam.
+- `hall_song_too_ewa`: Ja też to słyszałam.
+- `paper_seen_what`: Co tam leży? Pod wrotami.
+- `whose_joke_read_ewa`: „Najgorętsza noc karnawału”. Pierwszy stycznia.
+- `whose_joke_yours_zbyszek_ewa`: Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?
+- `whose_joke_yours_magda_ewa`: Magda, twój magnetofon. Twoja torba. Twoja gazeta?
+- `whose_joke_you_sign_ewa`: To ty, prawda? Znak na ścianie to też był twój pomysł.
+- `whose_joke_you_plain_ewa`: To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.
+- `whose_joke_burning_ewa`: Patrzcie na zdjęcie. Tam już się pali.
+- `whose_joke_who_ewa`: Kto by zrobił zdjęcie w trakcie pożaru?
+- `whose_joke_fax_ewa`: Szef faksu nie umie obsłużyć.
+- `whose_joke_then_who_ewa`: To kto?
+- `window_out_out_ewa`: Wychodzę. Oknem.
+- `boarded_window_were_not_ewa`: Tu nie było desek.
+- `boarded_window_inside_ewa`: Przybite. Od środka.
+- `boarded_window_stuck_ewa`: Ani drgną.
+- `boarded_window_burnt_ewa`: Osmalone. Jak z pożaru.
+- `boarded_window_wired_ewa`: Przez szparę widać siatkę. Dziura jest zadrutowana.
+- `boarded_window_our_hole_ewa`: Przecież tamtędy weszliśmy.
+- `embers_hear_ewa`: Słyszycie? Coś się pali.
+- `embers_below_ewa`: Z dołu. Z piwnicy.
+- `embers_cams`: Wracam do kamer. Ale nie w pojedynkę.
+- `embers_with_you_ewa`: Idę z tobą. Na dół drugi raz nie zejdę.
+- `ballroom_open_open`: Drzwi od sali balowej są otwarte.
+- `ballroom_open_nobody`: Nikt ich nie otwierał.
+- `gates_rewind_rewind`: Cofnij nagranie. Sam zobacz.
+- `gates_seen_paper_gone_ewa`: Gazety też już nie ma.
+- `ballroom_walk_together_ewa`: Nie idziesz tam bez nas.
+- `ballroom_walk_stay`: Zostaję przy kamerach. Ktoś musi was widzieć.
+- `ballroom_dolls_only_ewa`: To lalki. To tylko lalki.
+- `balloon_react_too_ewa`: Miał sznurek w ręce. Widziałam.
+- `balloon_noise`: Co się tam dzieje? Na dwójce mam sam śnieg.
+- `argument_snow`: Na dwójce był sam śnieg. Trzy minuty.
+- `argument_placed_ewa`: Ktoś te lalki przyniósł. Ubrał. Ustawił.
+- `argument_boss_ewa`: Dalej myślisz, że to szef?
+- `argument_nobody_ewa`: Mówiłeś, że to nikt z nas. Dalej tak myślisz?
+- `argument_promise_ewa`: „Godzina i nas nie ma”. Która jest?
+- `argument_honest_ewa`: Bałeś się, że szef cię wywali. Gratuluję, pracę masz.
+- `argument_human_ewa`: Mówiłeś, że też wolisz do domu. Trzeba było zawrócić.
+- `argument_police_ewa`: Dzwonimy na policję.
+- `argument_deaf`: Telefon na recepcji głuchy. Sprawdzałam.
+- `argument_break_ewa`: To wybijamy okno. Pierwsze lepsze.
+- `argument_bars_ewa`: Na parterze są kraty. Tylko to w holu ich nie miało.
+- `argument_no`: Nie. Ktoś musi widzieć, co macie za plecami.
+- `argument_talk`: Zostanę. Tylko mówcie do mnie. Cały czas.
+- `kids_corridor_theirs_ewa`: Zaczekajcie. To ich pokój.
+- `kids_room_sunday_ewa`: „Mamo, wracam w niedzielę”.
+- `kids_room_packed_ewa`: Mój ma taki sam plecak.
+- `kids_room_your_idea_ewa`: A ty kazałeś mi go tu zabrać.
+- `child_seen_calm_magda_ewa`: Nikogo tam nie ma. Oddychaj.
+- `child_seen_calm_tomek_ewa`: Nikogo tam nie ma. Oddychaj.
+- `child_seen_only_you`: Widzę was na trójce. Tylko was.
+- `ladder_welded_ewa`: Przyspawana.
+- `signs_seen_how_many_ewa`: Ile tego namalowałeś?
+- `signs_seen_never_ewa`: Przecież nic nie malowaliśmy.
+- `signs_seen_back_ewa`: Wracamy. Już.
+- `crying_someone_ewa`: Tam ktoś płacze.
+- `crying_dont_ewa`: Nie wchodź tam.
+- `cry_help_out_ewa`: Wyłaź stamtąd! Już!
+- `cry_leave_dont_turn_ewa`: Nie odwracaj się. Idź.
+- `hurry_quick`: Chodźcie szybko! Coś się stało z kamerą w holu.
+- `rewind_1_rewind`: Hol. Cofnij nagranie i patrz.
+- `rewind_seen_minute`: Szliście tamtędy minutę temu.
+- `rewind_seen_still_ewa`: Ona tam dalej jest.
+- `rewind_seen_touch`: Tylko jej nie dotykaj.
+- `rewind_seen_must`: I tak musicie. Innej drogi nie ma.
+- `rewind_seen_keys`: Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji.
+- `occult_signs_burnt_ewa`: To nie farba. To jest wypalone.
+- `occult_signs_same_ewa`: Ten sam, co na dole. Ten, który namalowaliśmy.
+- `occult_signs_same_as_ewa`: Ten sam, co na korytarzu.
+- `occult_signs_bomb_ewa`: Do rana ma być bomba, tak?
+- `lift_plan_lift_ewa`: Winda działa. Nie idę drugi raz obok tej lalki.
+- `lift_plan_first_ewa`: Będę pierwsza.
+- `lift_plan_two_ewa`: Dwa piętra. Co się może stać.
+- `lift_ride_riding_ewa`: Jadę. Powoli, ale jadę.
+- `lift_ride_talk_ewa`: Jak wrócę, zrobię małemu naleśniki. Obiecałam mu, że w sobotę…
+- `lift_empty_who`: Kto tam jest? Czemu nic nie mówicie?
+- `stairs_prints_where-magda`: To gdzie jest Magda?
+- `stairs_prints_where-tomek`: To gdzie jest Tomek?
+- `stairs_prints_where-zbyszek`: To gdzie jest Zbyszek?
+- `stairs_prints_caught`: Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.
+- `attic_camera_have`: Mam strych. Tylko belki i kurz.
+- `attic_fall_rail`: Stań przy barierce. Zobaczę, czy dwójka łapie schody.
+- `attic_fall_stay`: Widać. Zostań tak chwilę.
+- `fall_voice_what`: Co to było? Co to był za huk?
+- `fall_voice_slipped-tomek`: Potknął się. Prawda? Powiedz, że się potknął.
+- `fall_voice_slipped-magda`: Potknęła się. Prawda? Powiedz, że się potknęła.
+- `fall_voice_slipped-zbyszek`: Potknął się. Prawda? Powiedz, że się potknął.
+- `fall_voice_near`: Stałeś dwa metry dalej.
+- `taken_name-tomek`: Tomek! Tomek!
+- `taken_name-magda`: Magda! Magda!
+- `taken_name-zbyszek`: Zbyszek! Zbyszek!
+- `landing_what`: Co tam jest? Mów do mnie.
+- `trail_ends_back`: Wracaj. Proszę cię.
+- `tapes_waited`: Nie oglądałam bez ciebie. Cofnij.
+- `tape_k2_no`: Cofnij. …Nie. Nie cofaj.
+- `tape_k3_who-tomek`: Kto go ciągnie?
+- `tape_k3_who-magda`: Kto ją ciągnie?
+- `tape_k3_who-zbyszek`: Kto go ciągnie?
+- `tape_k1_down`: Do piwnicy. Przełącz na piwnicę!
+- `bell_bell_ewa`: Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.
+- `bell_calm_ewa`: To dobrze. Mam dość wrażeń jak na jeden wieczór.
+- `bell_rat_ewa`: Aha. To przeciąg. Takie dzwonki są lekkie.
+- `idle2_daylight`: Kto wymyślił robić to w nocy? W dzień ten hotel byłby po prostu brzydki.
+
+### Magda (181)
+
+- `office_call_magda_plans`: Spalony hotel w nocy? I tak nie miałam planów.
+- `office_call_magda_about_me`: Pytasz o hotel czy o mnie?
+- `office_call_magda_long_ago`: Dawno nikt mi tego nie mówił.
+- `street_snow_q_magda`: Ale najebało tego śniegu.
+- `street_lighter_q_magda`: Ma ktoś ogień? Moja zdechła.
+- `street_lighter_thanks_magda`: Ratujesz życie.
+- `street_lighter_smell_magda`: Taa. Cały pokój ci się dymi.
+- `street_boss_a_magda`: On nawet nie wie, jaki dziś dzień.
+- `street_self_q_magda`: Rok temu o tej porze… Nieważne. Zimno.
+- `street_corner_q_magda`: Kto stawia hotel na takim zadupiu?
+- `street_hotel_sure_magda`: …Nie. To na pewno tu.
+- `street_back_q_magda`: Wracamy. Powiemy, że było zamknięte.
+- `street_back_fired_a_magda`: Nas też. Dobra, chodź.
+- `street_back_hour_a_magda`: Trzymam cię za słowo.
+- `street_back_home_a_magda`: No to chodź, zanim zamarzniemy.
+- `fence_a_cut_magda`: Kurwa… Nic mi nie jest.
+- `fence_c_ask`: Nie pytaj, skąd umiem.
+- `enter_hall_draught_magda`: Przeciąg.
+- `window_plan_window_magda`: Jest okno. Najwyżej wyjdziemy oknem.
+- `hall_talk_luxury_magda`: O kurwa. Ale luksus.
+- `hall_talk_home_magda`: Dobra. Robimy swoje i do domu.
+- `tape_calm_magda`: Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.
+- `tape_spray_magda`: A tym machniemy jakiś znak na ścianie. Pentagram albo coś.
+- `split_magda`: Zawsze chciałam zobaczyć hotel od zaplecza.
+- `cams_online_k1_magda`: Jedynka stoi. Hol w kadrze, złoto aż kapie.
+- `cams_online_k2`: Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.
+- `cams_online_k4`: Czwórka też stoi. Piwnica jak piwnica.
+- `cams_online_k3_magda`: Trójka wisi. Pierwsze piętro, korytarz z pokojami.
+- `cams_online_visible_magda`: Sprawdź, czy mnie widać.
+- `cams_online_good_magda`: No i dobrze. Drugi raz się nie czeszę.
+- `cams_online_waving_magda`: Macham. Pozdrawiam całą redakcję i pana kierownika.
+- `cams_online_sign_magda`: Znak wygląda jak prawdziwy.
+- `cams_online_watch_magda`: Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.
+- `first_unease_again_magda`: Znowu przeciąg?
+- `first_unease_draught_magda`: …Pewnie tak.
+- `first_unease_coming_magda`: Już mnie tu nie ma. Idę na galerię, do mikrofonów.
+- `first_unease_staying_magda`: Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek.
+- `first_unease_enough_magda`: Starczy tych atrakcji. Idę na galerię, do mikrofonów.
+- `first_unease_ajar_magda`: Nie? To przetrzyj ekran, stoją otworem. Idę na galerię, do mikrofonów.
+- `k4_snow_snow_magda`: Piwnica śnieży. Ktoś musi ruszyć kabel.
+- `k4_snow_turn`: Ja tam drugi raz nie schodzę. Twoja kolej.
+- `cable_picture_magda`: Jest obraz.
+- `wardrobe_ask_why_magda`: Po co otwierałeś tę szafę?
+- `wardrobe_ask_what_prints_magda`: Jakie ślady? Nic nie widzę.
+- `wardrobe_ask_faster_magda`: Sprawdzaj szybciej.
+- `wardrobe_ask_alone_magda`: Cały czas byłeś tam sam.
+- `hall_song_what_magda`: Co mam wyłączyć?
+- `hall_song_counter_magda`: To nie ja. Leży na ladzie.
+- `hall_song_pipes_magda`: Przesłyszeliście się. Stary budynek, rury.
+- `paper_seen_what_magda`: Co tam leży? Pod wrotami.
+- `paper_call_coming_magda`: Idę. Co się stało?
+- `whose_joke_joke_magda`: Czyj to głupi żart?
+- `whose_joke_yours_zbyszek_magda`: Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?
+- `whose_joke_you_sign_magda`: To ty, prawda? Znak na ścianie to też był twój pomysł.
+- `whose_joke_you_plain_magda`: To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.
+- `whose_joke_insist_magda`: Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.
+- `whose_joke_burning_magda`: Patrzcie na zdjęcie. Tam już się pali.
+- `whose_joke_who_magda`: Kto by zrobił zdjęcie w trakcie pożaru?
+- `whose_joke_fax_magda`: Szef faksu nie umie obsłużyć.
+- `boarded_window_were_not_magda`: Tu nie było desek.
+- `boarded_window_delivery_magda`: Drzwi dostaw!
+- `boarded_window_burnt_magda`: Osmalone. Jak z pożaru.
+- `boarded_window_blood_magda`: Na klamce jest krew.
+- `boarded_window_mine`: Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.
+- `boarded_window_wired_magda`: Przez szparę widać siatkę. Dziura jest zadrutowana.
+- `boarded_window_chain_magda`: Łańcuch. Od środka.
+- `embers_below_magda`: Z dołu. Z piwnicy.
+- `embers_cams_magda`: Wracam do kamer. Ale nie w pojedynkę.
+- `embers_with_you`: Idę z tobą. Na dół drugi raz nie zejdę.
+- `embers_behind_magda`: Idę za tobą.
+- `child_hands_nothing_magda`: …Mówiłeś, że nic tu nie ma.
+- `cold_furnace_cold_magda`: Zimny jak lód.
+- `ballroom_open_open_magda`: Drzwi od sali balowej są otwarte.
+- `ballroom_open_nobody_magda`: Nikt ich nie otwierał.
+- `gates_rewind_rewind_magda`: Cofnij nagranie. Sam zobacz.
+- `gates_seen_paper_gone`: Gazety też już nie ma.
+- `gates_seen_exit_magda`: Sala ma z tyłu wyjście ewakuacyjne.
+- `ballroom_walk_together`: Nie idziesz tam bez nas.
+- `ballroom_walk_stay_magda`: Zostaję przy kamerach. Ktoś musi was widzieć.
+- `ballroom_alone_wait_magda`: Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.
+- `ballroom_dolls_kids_magda`: To są te dzieci z gazety.
+- `ballroom_dolls_only`: To lalki. To tylko lalki.
+- `fire_exit_welded_magda`: Zaspawane. Ktoś je zaspawał.
+- `balloon_react_magda`: Nie. Nie, nie. Wychodzimy stąd.
+- `balloon_react_too`: Nie. Nie, nie. Wychodzimy stąd.
+- `balloon_noise_magda`: Co się tam dzieje? Na dwójce mam sam śnieg.
+- `doll_turned_she_magda`: Ta księżniczka… Wcześniej patrzyła w drugą stronę.
+- `argument_snow_magda`: Na dwójce był sam śnieg. Trzy minuty.
+- `argument_placed_magda`: Ktoś te lalki przyniósł. Ubrał. Ustawił.
+- `argument_boss_magda`: Dalej myślisz, że to szef?
+- `argument_nobody_magda`: Mówiłeś, że to nikt z nas. Dalej tak myślisz?
+- `argument_insist_magda`: Od początku mówiłeś, że tam ktoś jest.
+- `argument_doubt_magda`: Rury. Sam mówiłeś, że rury.
+- `argument_promise_magda`: „Godzina i nas nie ma”. Która jest?
+- `argument_honest_magda`: Bałeś się, że szef cię wywali. Gratuluję, pracę masz.
+- `argument_human_magda`: Mówiłeś, że też wolisz do domu. Trzeba było zawrócić.
+- `argument_phone_magda`: Czym? Komórkę ma tylko szef.
+- `argument_deaf_magda`: Telefon na recepcji głuchy. Sprawdzałam.
+- `argument_break_magda`: To wybijamy okno. Pierwsze lepsze.
+- `argument_ladder_magda`: Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa.
+- `argument_no_magda`: Nie. Ktoś musi widzieć, co macie za plecami.
+- `argument_talk_magda`: Zostanę. Tylko mówcie do mnie. Cały czas.
+- `kids_corridor_theirs`: Zaczekajcie. To ich pokój.
+- `kids_room_sunday_magda`: „Mamo, wracam w niedzielę”.
+- `kids_room_packed_magda`: Spakowani do domu.
+- `child_seen_there_magda`: Ktoś tam stoi. Na końcu korytarza.
+- `child_seen_thanks_magda`: …Dzięki. Serio.
+- `child_seen_fine_magda`: Jasne. Rok trzeźwa i dalej nikt mi nie wierzy.
+- `child_seen_only_you_magda`: Widzę was na trójce. Tylko was.
+- `ladder_was_not_magda`: Wieszałam tu kamerę. Tej kraty nie było.
+- `ladder_welded`: Przyspawana.
+- `signs_seen_how_many`: Ile tego namalowałeś?
+- `signs_seen_never`: Przecież nic nie malowaliśmy.
+- `signs_seen_wet_magda`: Mokra.
+- `signs_seen_back_magda`: Wracamy. Już.
+- `crying_someone_magda`: Tam ktoś płacze.
+- `crying_dont_magda`: Nie wchodź tam.
+- `cry_help_out_magda`: Wyłaź stamtąd! Już!
+- `cry_leave_dont_turn_magda`: Nie odwracaj się. Idź.
+- `hurry_quick_magda`: Chodźcie szybko! Coś się stało z kamerą w holu.
+- `rewind_1_rewind_magda`: Hol. Cofnij nagranie i patrz.
+- `rewind_seen_minute_magda`: Szliście tamtędy minutę temu.
+- `rewind_seen_still`: Ona tam dalej jest.
+- `rewind_seen_touch_magda`: Tylko jej nie dotykaj.
+- `rewind_seen_must_magda`: I tak musicie. Innej drogi nie ma.
+- `rewind_seen_keys_magda`: Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji.
+- `occult_signs_burnt_magda`: To nie farba. To jest wypalone.
+- `occult_signs_same_magda`: Ten sam, co na dole. Ten, który namalowaliśmy.
+- `occult_signs_made_up_magda`: Wymyśliłam go na poczekaniu.
+- `occult_signs_same_as_magda`: Ten sam, co na korytarzu.
+- `occult_signs_empty_magda`: Szafka na klucze. Pusta.
+- `occult_signs_bomb`: Do rana ma być bomba, tak?
+- `lift_plan_lift`: O, winda. Nie idę drugi raz obok tamtej.
+- `lift_plan_power_magda`: Przecież tu nie ma prądu.
+- `lift_plan_first`: Będę pierwsza.
+- `lift_plan_two`: Dwa piętra. Co się może stać.
+- `lift_ride_riding`: Jadę. Powoli, ale jadę.
+- `lift_ride_talk`: Wiesz, że dzisiaj mija rok? Równy rok. Chciałam wam powiedzieć przy…
+- `lift_ride_call_magda-tomek`: Tomek?
+- `lift_ride_call_magda-ewa`: Ewa?
+- `lift_ride_call_magda-zbyszek`: Zbyszek?
+- `lift_ride_call2_magda-tomek`: Tomek! Odezwij się!
+- `lift_ride_call2_magda-ewa`: Ewa! Odezwij się!
+- `lift_ride_call2_magda-zbyszek`: Zbyszek! Odezwij się!
+- `lift_empty_she_saw_magda`: Mówiła, że kogoś widziała. Nie uwierzyliśmy jej.
+- `lift_empty_he_saw_magda`: Mówił, że kogoś widział. Nie uwierzyliśmy mu.
+- `lift_empty_now_magda`: Teraz mi wierzysz?
+- `lift_empty_who_magda`: Kto tam jest? Czemu nic nie mówicie?
+- `stairs_prints_where_magda-ewa`: To gdzie jest Ewa?
+- `stairs_prints_where_magda-zbyszek`: To gdzie jest Zbyszek?
+- `stairs_prints_caught_magda`: Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.
+- `stairs_prints_maybe_magda-tomek`: Może to Tomek. Idziemy.
+- `stairs_prints_maybe_magda-ewa`: Może to Ewa. Idziemy.
+- `stairs_prints_maybe_magda-zbyszek`: Może to Zbyszek. Idziemy.
+- `stairs_prints_tape_magda`: Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie.
+- `to_attic_feet_magda-tomek`: To nie Tomek. Małe. I boso.
+- `to_attic_feet_magda-ewa`: To nie Ewa. Małe. I boso.
+- `to_attic_feet_magda-zbyszek`: To nie Zbyszek. Małe. I boso.
+- `to_attic_up_magda`: Na strych.
+- `attic_camera_have_magda`: Mam strych. Tylko belki i kurz.
+- `attic_fall_rail_magda`: Stań przy barierce. Zobaczę, czy dwójka łapie schody.
+- `attic_fall_seen_magda`: Stoję. Widać mnie?
+- `attic_fall_stay_magda`: Widać. Zostań tak chwilę.
+- `fall_voice_what_magda`: Co to było? Co to był za huk?
+- `fall_voice_here_magda`: …Jestem.
+- `fall_voice_leg_magda`: Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie.
+- `fall_voice_doubted_magda`: A pytałeś, czy dam radę.
+- `fall_voice_slipped_magda-tomek`: Potknął się. Prawda? Powiedz, że się potknął.
+- `fall_voice_near_magda`: Stałeś dwa metry dalej.
+- `dragged_talk_magda`: Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…
+- `taken_name_magda-tomek`: Tomek! Tomek!
+- `landing_what_magda`: Co tam jest? Mów do mnie.
+- `trail_ends_back_magda`: Wracaj. Proszę cię.
+- `tapes_waited_magda`: Nie oglądałam bez ciebie. Cofnij.
+- `tape_k2_no_magda`: Cofnij. …Nie. Nie cofaj.
+- `tape_k3_who_magda-tomek`: Kto go ciągnie?
+- `tape_k1_down_magda`: Do piwnicy. Przełącz na piwnicę!
+- `bell_bell`: Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.
+- `bell_calm`: No i super. Bo już miałam się zacząć bać.
+- `bell_rat`: Aha. To pewnie szczur z talentem.
+- `idle1_sober`: Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.
+
+### Tomek (136)
+
+- `office_call_tomek_refuse`: …A mogę odmówić?
+- `office_call_tomek_thanks`: Dziękuję.
+- `office_call_tomek_coming`: …Rozumiem. Będę.
+- `street_snow_q_tomek`: Ale najebało tego śniegu.
+- `street_snow_a_tomek`: Mam go już w butach.
+- `street_lighter_thanks_tomek`: Ratujesz życie.
+- `street_lighter_smell_tomek`: Taa. Cały pokój ci się dymi.
+- `street_boss_q_tomek`: Szef pewnie już w domu. Pod kocem.
+- `street_self_q_tomek`: Chcę zdążyć zadzwonić do szpitala.
+- `street_self_forced_tomek`: Skoro już muszę tu być.
+- `street_corner_q_tomek`: Kto stawia hotel na takim zadupiu?
+- `street_corner_a_tomek`: Ktoś, kto chciał przyoszczędzić.
+- `street_hotel_sure_tomek`: …Nie. To na pewno tu.
+- `street_back_q_tomek`: Wracamy. Powiemy, że było zamknięte.
+- `street_back_fired_a_tomek`: Nas też. Dobra, chodź.
+- `street_back_hour_a_tomek`: Trzymam cię za słowo.
+- `street_back_home_a_tomek`: No to chodź, zanim zamarzniemy.
+- `fence_a_cut_tomek`: Kurwa… Nic mi nie jest.
+- `fence_c_locked_tomek`: Ona w ogóle była zamknięta?
+- `enter_hall_wind_tomek`: Jaki przeciąg? Przecież nie wieje.
+- `door_try_stuck_tomek`: Stary mechanizm. Zaklinowało się na amen.
+- `window_plan_window_tomek`: Jest okno. Najwyżej wyjdziemy oknem.
+- `window_plan_work_tomek`: Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.
+- `hall_talk_gold_tomek`: Kto to wszystko odkurzał?
+- `hall_talk_children_tomek`: Tu zginęły dzieci. Dwa tygodnie temu.
+- `hall_talk_home_tomek`: Dobra. Robimy swoje i do domu.
+- `tape_what_tomek`: Kurwa! Co to jest?!
+- `tape_spray_tomek`: A tym machniemy jakiś znak na ścianie. Pentagram albo coś.
+- `tape_no_tomek`: Ja tego nie maluję. I wy też nie powinniście.
+- `split_tomek`: …Dobra. Tylko mówcie do mnie przez radio.
+- `cams_online_k2_tomek`: Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej.
+- `cams_online_k4_tomek`: Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów.
+- `cams_online_k3`: Trójka wisi. Pierwsze piętro, korytarz z pokojami.
+- `cams_online_visible`: Sprawdź, czy mnie widać.
+- `cams_online_good`: To dobrze. Głupio tu tak stać samemu.
+- `cams_online_waving`: Macham. Jak na weselu u kuzyna.
+- `first_unease_again`: Znowu przeciąg?
+- `first_unease_coming`: Dobra. Idę na galerię, do mikrofonów.
+- `first_unease_staying`: Dobra. Chwilę. Tylko mów coś do mnie.
+- `first_unease_enough`: Wystarczy. Idę na galerię, do mikrofonów.
+- `first_unease_ajar`: Nie? Przecież stoją otworem. Idę na galerię, do mikrofonów.
+- `k4_snow_turn_tomek`: Ja tam drugi raz nie schodzę. Twoja kolej.
+- `hall_song_too_tomek`: Ja też to słyszałem.
+- `hall_song_pipes_tomek`: Przesłyszeliście się. Stary budynek, rury.
+- `paper_call_coming`: Idę. Co się stało?
+- `whose_joke_read_tomek`: „Najgorętsza noc karnawału”. Pierwszy stycznia.
+- `whose_joke_joke_tomek`: Czyj to głupi żart?
+- `whose_joke_yours_zbyszek_tomek`: Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?
+- `whose_joke_yours_magda_tomek`: Magda, twój magnetofon. Twoja torba. Twoja gazeta?
+- `whose_joke_insist_tomek`: Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.
+- `whose_joke_doubt_tomek`: Sam mówiłeś, że to rury. Rury nie roznoszą gazet.
+- `whose_joke_burning_tomek`: Patrzcie na zdjęcie. Tam już się pali.
+- `whose_joke_who_tomek`: Kto by zrobił zdjęcie w trakcie pożaru?
+- `whose_joke_then_who_tomek`: To kto?
+- `window_out_out_tomek`: Wychodzę. Oknem.
+- `boarded_window_inside_tomek`: Przybite. Od środka.
+- `boarded_window_stuck_tomek`: Ani drgną.
+- `boarded_window_blood_tomek`: Na klamce jest krew.
+- `boarded_window_wired_tomek`: Przez szparę widać siatkę. Dziura jest zadrutowana.
+- `embers_hear_tomek`: Słyszycie? Coś się pali.
+- `embers_with_you_tomek`: Idę z tobą. Na dół drugi raz nie zejdę.
+- `embers_behind`: Idę za tobą.
+- `child_hands_nothing`: …Mówiłeś, że nic tu nie ma.
+- `cold_furnace_cold`: Zimny jak lód.
+- `gates_seen_paper_gone_tomek`: Gazety też już nie ma.
+- `gates_seen_exit`: Sala ma z tyłu wyjście ewakuacyjne.
+- `ballroom_walk_together_tomek`: Nie idziesz tam bez nas.
+- `ballroom_alone_wait`: Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.
+- `ballroom_dolls_kids`: To są te dzieci z gazety.
+- `ballroom_dolls_only_tomek`: To lalki. To tylko lalki.
+- `fire_exit_welded`: Zaspawane. Ktoś je zaspawał.
+- `balloon_react`: Nikogo tam nie było. Przecież byśmy usłyszeli.
+- `balloon_react_too_tomek`: Nikogo tam nie było. Przecież byśmy usłyszeli.
+- `doll_turned_she`: Ta księżniczka… Wcześniej patrzyła w drugą stronę.
+- `argument_insist_tomek`: Od początku mówiłeś, że tam ktoś jest.
+- `argument_doubt_tomek`: Rury. Sam mówiłeś, że rury.
+- `argument_police_tomek`: Dzwonimy na policję.
+- `argument_phone_tomek`: Czym? Komórkę ma tylko szef.
+- `argument_break_tomek`: To wybijamy okno. Pierwsze lepsze.
+- `argument_bars_tomek`: Na parterze są kraty. Tylko to w holu ich nie miało.
+- `argument_ladder`: Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa.
+- `kids_corridor_theirs_tomek`: Zaczekajcie. To ich pokój.
+- `kids_room_sunday_tomek`: „Mamo, wracam w niedzielę”.
+- `kids_room_packed_tomek`: Spakowani do domu.
+- `child_seen_there_tomek`: Tam jest dziecko. Na końcu korytarza. W przebraniu.
+- `child_seen_calm_magda_tomek`: Magda… tam nikogo nie ma.
+- `child_seen_thanks_tomek`: …Dziękuję.
+- `child_seen_fine_tomek`: Jestem spokojny. Wiem, co widziałem.
+- `ladder_was_not`: Wieszałem tu kamerę. Tej kraty nie było.
+- `ladder_welded_tomek`: Przyspawana.
+- `signs_seen_how_many_tomek`: Ile tego namalowałeś?
+- `signs_seen_never_tomek`: Przecież nic nie malowaliśmy.
+- `signs_seen_wet`: Mokra.
+- `signs_seen_back_tomek`: Wracamy. Już.
+- `crying_someone_tomek`: Tam ktoś płacze.
+- `crying_dont_tomek`: Nie wchodź tam.
+- `cry_help_out_tomek`: Wyłaź stamtąd! Już!
+- `cry_leave_dont_turn_tomek`: Nie odwracaj się. Idź.
+- `rewind_seen_still_tomek`: Ona tam dalej jest.
+- `occult_signs_burnt_tomek`: To nie farba. To jest wypalone.
+- `occult_signs_same_tomek`: Ten sam, co na dole. Ten, który namalowaliśmy.
+- `occult_signs_same_as_tomek`: Ten sam, co na korytarzu.
+- `occult_signs_occult_tomek`: Widziałem taki znak. Na religii, na zdjęciach. Okultyści.
+- `occult_signs_empty`: Szafka na klucze. Pusta.
+- `occult_signs_bomb_tomek`: Do rana ma być bomba, tak?
+- `lift_plan_lift_tomek`: Winda jest. Ja drugi raz koło niej nie przejdę.
+- `lift_plan_power`: Przecież tu nie ma prądu.
+- `lift_plan_first_tomek`: Będę pierwszy.
+- `lift_plan_two_tomek`: Dwa piętra. Co się może stać.
+- `lift_ride_riding_tomek`: Jadę. Powoli, ale jadę.
+- `lift_ride_talk_tomek`: Mama na pewno nie śpi. Rano zadzwonię i powiem jej, że za tę noc to już…
+- `lift_ride_call-magda`: Magda?
+- `lift_ride_call-ewa`: Ewa?
+- `lift_ride_call-zbyszek`: Zbyszek?
+- `lift_ride_call2-magda`: Magda! Odezwij się!
+- `lift_ride_call2-ewa`: Ewa! Odezwij się!
+- `lift_ride_call2-zbyszek`: Zbyszek! Odezwij się!
+- `lift_empty_she_saw`: Mówiła, że kogoś widziała. Nie uwierzyliśmy jej.
+- `lift_empty_he_saw`: Mówił, że kogoś widział. Nie uwierzyliśmy mu.
+- `lift_empty_now`: Teraz mi wierzysz?
+- `stairs_prints_maybe-magda`: Może to Magda. Idziemy.
+- `stairs_prints_maybe-ewa`: Może to Ewa. Idziemy.
+- `stairs_prints_maybe-zbyszek`: Może to Zbyszek. Idziemy.
+- `stairs_prints_tape`: Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie.
+- `to_attic_feet-magda`: To nie Magda. Małe. I boso.
+- `to_attic_feet-ewa`: To nie Ewa. Małe. I boso.
+- `to_attic_feet-zbyszek`: To nie Zbyszek. Małe. I boso.
+- `to_attic_up`: Na strych.
+- `attic_fall_seen`: Stoję. Widać mnie?
+- `fall_voice_here`: …Jestem.
+- `fall_voice_leg`: Chyba noga. Tylko nie mówcie mojej mamie.
+- `dragged_talk`: Zimno tu. Pospieszysz się? Bo chyba ktoś…
+- `bell_bell_tomek`: Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.
+- `bell_calm_tomek`: Aha. To dobrze. Tak tylko pytałem.
+- `bell_rat_tomek`: Nie ty? To pewnie przeciąg. Prawda?
+- `idle3_mum`: Mama pytała, czemu biorę nocki. Powiedziałem, że płacą podwójnie. Nie powiedziałem gdzie.
+
+### Zbyszek (170)
+
+- `office_call_zbyszek_opening`: Hotel X? Byłem tam. Na otwarciu.
+- `office_call_zbyszek_gold`: Złoto. Dużo złota. Dobra, będę.
+- `office_call_zbyszek_friday`: Jest piątek, szefie. Będę.
+- `street_snow_q_zbyszek`: Ale najebało tego śniegu.
+- `street_snow_a_zbyszek`: To jest śnieg? W siedemdziesiątym dziewiątym był śnieg.
+- `street_lighter_q_zbyszek`: Ma ktoś ogień? Moja zdechła.
+- `street_lighter_thanks_zbyszek`: Ratujesz życie.
+- `street_lighter_smell_zbyszek`: Taa. Cały pokój ci się dymi.
+- `street_boss_a_zbyszek`: Mój szósty szef. Każdy siedzi pod kocem.
+- `street_corner_a_zbyszek`: Ktoś, kto dostał ziemię za grosze.
+- `street_hotel_sure_zbyszek`: …Nie. To na pewno tu.
+- `street_back_fired_a_zbyszek`: Nas też. Dobra, chodź.
+- `street_back_hour_a_zbyszek`: Trzymam cię za słowo.
+- `street_back_home_a_zbyszek`: No to chodź, zanim zamarzniemy.
+- `fence_a_lift`: Podsadźcie dziadka.
+- `fence_c_locked_zbyszek`: Ona w ogóle była zamknięta?
+- `enter_hall_draught_zbyszek`: Przeciąg.
+- `door_try_stuck_zbyszek`: Stary mechanizm. Zaklinowało się na amen.
+- `window_plan_work_zbyszek`: Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.
+- `hall_talk_luxury_zbyszek`: O kurwa. Ale luksus.
+- `hall_talk_gold_zbyszek`: Tyle złota i ani jednego sprawnego grzejnika.
+- `hall_talk_home_zbyszek`: Dobra. Robimy swoje i do domu.
+- `tape_calm_zbyszek`: Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.
+- `tape_spray_zbyszek`: A tym machniemy jakiś znak na ścianie. Pentagram albo coś.
+- `split_zbyszek`: Trzydzieści jeden lat i znowu piwnica.
+- `cams_online_k1_zbyszek`: Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala.
+- `cams_online_k2_zbyszek`: Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem.
+- `cams_online_k4_zbyszek`: Czwórka też stoi. Kręciłem w gorszych piwnicach.
+- `cams_online_k3_zbyszek`: Trójka wisi. Pierwsze piętro, korytarz z pokojami.
+- `cams_online_visible_zbyszek`: Sprawdź, czy mnie widać.
+- `cams_online_good_zbyszek`: No. Całe życie za kamerą, a teraz przed.
+- `cams_online_waving_zbyszek`: Macham, macham. Trzydzieści jeden lat pracy i na co mi przyszło.
+- `cams_online_sign_zbyszek`: Znak wygląda jak prawdziwy.
+- `cams_online_watch_zbyszek`: Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.
+- `first_unease_again_zbyszek`: Znowu przeciąg?
+- `first_unease_draught_zbyszek`: …Pewnie tak.
+- `first_unease_coming_zbyszek`: Idę, szefie. Na galerię, do mikrofonów.
+- `first_unease_staying_zbyszek`: Dobra, postoję. Ale chwilę, szefie. Nie dłużej.
+- `first_unease_enough_zbyszek`: Starczy tego. Idę na galerię, do mikrofonów.
+- `first_unease_ajar_zbyszek`: Nie? To przetrzyj ekran, bo stoją otworem. Idę na galerię, do mikrofonów.
+- `k4_snow_snow_zbyszek`: Piwnica śnieży. Ktoś musi ruszyć kabel.
+- `k4_snow_turn_zbyszek`: Ja tam drugi raz nie schodzę. Twoja kolej, szefie.
+- `cable_picture_zbyszek`: Jest obraz.
+- `wardrobe_ask_why_zbyszek`: Po co otwierałeś tę szafę?
+- `wardrobe_ask_what_prints_zbyszek`: Jakie ślady? Nic nie widzę.
+- `wardrobe_ask_faster_zbyszek`: Sprawdzaj szybciej.
+- `wardrobe_ask_alone_zbyszek`: Cały czas byłeś tam sam.
+- `hall_song_what_zbyszek`: Co mam wyłączyć?
+- `hall_song_counter_zbyszek`: To nie ja. Leży na ladzie.
+- `paper_seen_what_zbyszek`: Co tam leży? Pod wrotami.
+- `paper_call_coming_zbyszek`: Idę. Co się stało?
+- `whose_joke_not_mine`: Torba moja. Gazeta nie. Z dzieci nie robię żartów.
+- `whose_joke_doubt_zbyszek`: Sam mówiłeś, że to rury. Rury nie roznoszą gazet.
+- `whose_joke_fax_zbyszek`: Szef faksu nie umie obsłużyć.
+- `whose_joke_then_who_zbyszek`: To kto?
+- `boarded_window_inside_zbyszek`: Przybite. Od środka.
+- `boarded_window_delivery_zbyszek`: Drzwi dostaw!
+- `boarded_window_blood_zbyszek`: Na klamce jest krew.
+- `boarded_window_our_hole_zbyszek`: Przecież tamtędy weszliśmy.
+- `boarded_window_chain_zbyszek`: Łańcuch. Od środka.
+- `embers_below_zbyszek`: Z dołu. Z piwnicy.
+- `embers_cams_zbyszek`: Wracam do kamer. Ale nie w pojedynkę.
+- `embers_with_you_zbyszek`: Idę z tobą. Na dół drugi raz nie zejdę.
+- `embers_behind_zbyszek`: Idę za tobą.
+- `child_hands_nothing_zbyszek`: …Mówiłeś, że nic tu nie ma.
+- `cold_furnace_cold_zbyszek`: Zimny jak lód.
+- `ballroom_open_open_zbyszek`: Drzwi od sali balowej są otwarte.
+- `ballroom_open_nobody_zbyszek`: Nikt ich nie otwierał.
+- `gates_rewind_rewind_zbyszek`: Cofnij nagranie. Sam zobacz.
+- `gates_seen_paper_gone_zbyszek`: Gazety też już nie ma.
+- `gates_seen_exit_zbyszek`: Sala ma z tyłu wyjście ewakuacyjne.
+- `ballroom_walk_together_zbyszek`: Nie idziesz tam bez nas.
+- `ballroom_walk_stay_zbyszek`: Zostaję przy kamerach. Ktoś musi was widzieć.
+- `ballroom_alone_wait_zbyszek`: Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.
+- `ballroom_dolls_kids_zbyszek`: To są te dzieci z gazety.
+- `ballroom_dolls_only_zbyszek`: To lalki. To tylko lalki.
+- `fire_exit_welded_zbyszek`: Zaspawane. Ktoś je zaspawał.
+- `balloon_react_zbyszek`: Do wyjścia. Nie biegnij.
+- `balloon_react_too_zbyszek`: Do wyjścia. Nie biegnij.
+- `balloon_noise_zbyszek`: Co się tam dzieje? Na dwójce mam sam śnieg.
+- `doll_turned_she_zbyszek`: Ta księżniczka… Wcześniej patrzyła w drugą stronę.
+- `argument_snow_zbyszek`: Na dwójce był sam śnieg. Trzy minuty.
+- `argument_placed_zbyszek`: Ktoś te lalki przyniósł. Ubrał. Ustawił.
+- `argument_boss_zbyszek`: Dalej myślisz, że to szef?
+- `argument_nobody_zbyszek`: Mówiłeś, że to nikt z nas. Dalej tak myślisz?
+- `argument_promise_zbyszek`: „Godzina i nas nie ma”. Która jest?
+- `argument_honest_zbyszek`: Bałeś się, że szef cię wywali. Gratuluję, pracę masz.
+- `argument_human_zbyszek`: Mówiłeś, że też wolisz do domu. Trzeba było zawrócić.
+- `argument_police_zbyszek`: Dzwonimy na policję.
+- `argument_phone_zbyszek`: Czym? Komórkę ma tylko szef.
+- `argument_deaf_zbyszek`: Telefon na recepcji głuchy. Sprawdzałem.
+- `argument_bars_zbyszek`: Na parterze są kraty. Tylko to w holu ich nie miało.
+- `argument_ladder_zbyszek`: Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa.
+- `argument_no_zbyszek`: Nie. Ktoś musi widzieć, co macie za plecami.
+- `argument_talk_zbyszek`: Zostanę. Tylko mówcie do mnie. Cały czas.
+- `kids_corridor_theirs_zbyszek`: Zaczekajcie. To ich pokój.
+- `kids_room_sunday_zbyszek`: „Mamo, wracam w niedzielę”.
+- `kids_room_packed_zbyszek`: Spakowani do domu.
+- `child_seen_calm_magda_zbyszek`: Magda. Piłaś coś?
+- `child_seen_calm_tomek_zbyszek`: Cień od latarki. Widziałem takich setki.
+- `child_seen_only_you_zbyszek`: Widzę was na trójce. Tylko was.
+- `ladder_was_not_zbyszek`: Wieszałem tu kamerę. Tej kraty nie było.
+- `ladder_welded_zbyszek`: Przyspawana.
+- `signs_seen_how_many_zbyszek`: Ile tego namalowałeś?
+- `signs_seen_never_zbyszek`: Przecież nic nie malowaliśmy.
+- `signs_seen_wet_zbyszek`: Mokra.
+- `signs_seen_back_zbyszek`: Wracamy. Już.
+- `crying_dont_zbyszek`: Nie wchodź tam.
+- `cry_help_out_zbyszek`: Wyłaź stamtąd! Już!
+- `cry_leave_dont_turn_zbyszek`: Nie odwracaj się. Idź.
+- `hurry_quick_zbyszek`: Chodźcie szybko! Coś się stało z kamerą w holu.
+- `rewind_1_rewind_zbyszek`: Hol. Cofnij nagranie i patrz.
+- `rewind_seen_minute_zbyszek`: Szliście tamtędy minutę temu.
+- `rewind_seen_still_zbyszek`: Ona tam dalej jest.
+- `rewind_seen_touch_zbyszek`: Tylko jej nie dotykaj.
+- `rewind_seen_must_zbyszek`: I tak musicie. Innej drogi nie ma.
+- `rewind_seen_keys_zbyszek`: Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji.
+- `occult_signs_burnt_zbyszek`: To nie farba. To jest wypalone.
+- `occult_signs_made_up_zbyszek`: Wymyśliłem go na poczekaniu.
+- `occult_signs_occult_zbyszek`: Robiłem o takich materiał, w osiemdziesiątym szóstym. Okultyści.
+- `occult_signs_empty_zbyszek`: Szafka na klucze. Pusta.
+- `occult_signs_bomb_zbyszek`: Do rana ma być bomba, tak?
+- `lift_plan_lift_zbyszek`: Winda działa. Moje kolana mówią: dość.
+- `lift_plan_power_zbyszek`: Przecież tu nie ma prądu.
+- `lift_plan_first_zbyszek`: Będę pierwszy.
+- `lift_plan_two_zbyszek`: Dwa piętra. Co się może stać.
+- `lift_ride_riding_zbyszek`: Jadę. Powoli, ale jadę.
+- `lift_ride_talk_zbyszek`: Kupiłem działkę nad jeziorem. Podobno jest tam tak cicho, że…
+- `lift_ride_call_zbyszek-magda`: Magda?
+- `lift_ride_call_zbyszek-tomek`: Tomek?
+- `lift_ride_call2_zbyszek-magda`: Magda! Odezwij się!
+- `lift_ride_call2_zbyszek-tomek`: Tomek! Odezwij się!
+- `lift_empty_she_saw_zbyszek`: Mówiła, że kogoś widziała. Nie uwierzyliśmy jej.
+- `lift_empty_he_saw_zbyszek`: Mówił, że kogoś widział. Nie uwierzyliśmy mu.
+- `lift_empty_now_zbyszek`: Teraz mi wierzysz?
+- `lift_empty_who_zbyszek`: Kto tam jest? Czemu nic nie mówicie?
+- `stairs_prints_where_zbyszek-ewa`: To gdzie jest Ewa?
+- `stairs_prints_where_zbyszek-magda`: To gdzie jest Magda?
+- `stairs_prints_where_zbyszek-tomek`: To gdzie jest Tomek?
+- `stairs_prints_caught_zbyszek`: Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.
+- `stairs_prints_maybe_zbyszek-magda`: Może to Magda. Idziemy.
+- `stairs_prints_maybe_zbyszek-tomek`: Może to Tomek. Idziemy.
+- `stairs_prints_tape_zbyszek`: Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie.
+- `to_attic_feet_zbyszek-magda`: To nie Magda. Małe. I boso.
+- `to_attic_feet_zbyszek-tomek`: To nie Tomek. Małe. I boso.
+- `to_attic_up_zbyszek`: Na strych.
+- `attic_camera_have_zbyszek`: Mam strych. Tylko belki i kurz.
+- `attic_fall_rail_zbyszek`: Stań przy barierce. Zobaczę, czy dwójka łapie schody.
+- `attic_fall_seen_zbyszek`: Stoję. Widać mnie?
+- `attic_fall_stay_zbyszek`: Widać. Zostań tak chwilę.
+- `fall_voice_what_zbyszek`: Co to było? Co to był za huk?
+- `fall_voice_here_zbyszek`: …Jestem.
+- `fall_voice_leg_zbyszek`: Noga. Rok mi został, kurwa.
+- `fall_voice_slipped_zbyszek-magda`: Potknęła się. Prawda? Powiedz, że się potknęła.
+- `fall_voice_slipped_zbyszek-tomek`: Potknął się. Prawda? Powiedz, że się potknął.
+- `fall_voice_near_zbyszek`: Stałeś dwa metry dalej.
+- `dragged_talk_zbyszek`: Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to…
+- `taken_name_zbyszek-magda`: Magda! Magda!
+- `taken_name_zbyszek-tomek`: Tomek! Tomek!
+- `landing_what_zbyszek`: Co tam jest? Mów do mnie.
+- `trail_ends_back_zbyszek`: Wracaj. Proszę cię.
+- `tapes_waited_zbyszek`: Nie oglądałem bez ciebie. Cofnij.
+- `tape_k2_no_zbyszek`: Cofnij. …Nie. Nie cofaj.
+- `tape_k3_who_zbyszek-magda`: Kto ją ciągnie?
+- `tape_k3_who_zbyszek-tomek`: Kto go ciągnie?
+- `tape_k1_down_zbyszek`: Do piwnicy. Przełącz na piwnicę!
+- `bell_bell_zbyszek`: Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.
+- `bell_calm_zbyszek`: No to dobrze. Bo już myślałem, że ktoś chce się zameldować.
+- `bell_rat_zbyszek`: Aha. No to przeciąg. Dzwonki są lekkie.
+- `idle4_retire`: Został mi rok do emerytury. Myślałem, że w tym ostatnim roku to już będą same teleturnieje.
+
+### Paweł (1)
+
+- `office_call_pawel_fever`: (kaszel) Szefie, mam czterdzieści stopni. Dziś nie dam rady.

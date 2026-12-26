@@ -239,6 +239,7 @@ export const T = {
     handDistance: 2.2,    // metres: the ✋ button shows this close to its spot (and only when you face it)
   },
   radio: {
+    breath: 0.4,          // seconds between a recorded line and the next one
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
     signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds

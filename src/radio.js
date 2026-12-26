@@ -13,13 +13,16 @@ import { lineFor, lost } from './cast.js';
 // During a scene its own lines go first; other messages wait (without a signal) until it ends, except what the
 // player asked for on the radio (listen again, the reply to an answer).
 // A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
-// Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
+// Voice: if there is a recording public/assets/voice/<id>.mp3 (.m4a, .wav) it plays, and the line lasts as long as it does; otherwise crackle + a muffled bed.
+// The list of recordings is made from the folder (vite.config.js).
 export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, handsFull = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
   const base = import.meta.env?.BASE_URL ?? '/';
-  let voices = new Set(), queue = [], current = null, last = null, later = [];
+  let voices = new Map(), queue = [], current = null, last = null, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '', near = false; // near = somebody beside you spoke last: nobody holds a walkie-talkie to their ear then
   const played = new Set();
-  fetch(base + 'assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((ids) => { voices = new Set(ids); }).catch(() => {});
+  fetch(base + 'assets/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((files) => { voices = new Map(files.map((f) => [f.replace(/\.\w+$/, ''), base + 'assets/voice/' + f])); }).catch(() => {});
+  const ready = (m) => { if (m && voices.has(m.id)) audio.loadVoice(voices.get(m.id)).catch(() => {}); };
+  const spoken = new Set(); // every line said since the game was opened (tests)
 
   // A message → its lines; the answers hang on its last line
   const lines = (id, list, extra = {}) => list.map(([who, key]) => lineFor(flags(), who, PL.radio[id]?.[key], `${id}_${key}`)).filter(Boolean).map((l) => ({ ...l, radio: true, beat: id, ...extra }));
@@ -44,11 +47,14 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
     const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = PEOPLE[m.who]?.pitch ?? (m.who === 'child' ? 330 : undefined); // where it comes from (audio.js); face to face without a recording: the subtitle only
     near = voice === 'hall' || (near && voice === 'face');
-    if (voices.has(m.id)) // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
-      audio.playVoice(base + 'assets/voice/' + m.id + '.mp3', voice).then((len) => {
+    spoken.add(m.id);
+    if (voices.has(m.id)) { // a recording exists: decode it into Web Audio (works on iOS after the first tap, follows volume and pause)
+      audio.playVoice(voices.get(m.id), voice, () => current === cur).then((len) => {
         if (current !== cur) return;
-        if (len) { cur.length = len + 0.4; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length, voice, pitch);
+        if (len) { cur.t = 0; cur.length = len + T.radio.breath; hud.subtitle(m.text, cur.length + 0.5, name(m)); } else audio.radioVoice(cur.length - cur.t, voice, pitch); // the time counts from the moment it is heard
       });
+      ready(next());
+    }
     else audio.radioVoice(current.length, voice, pitch);
   }
   function stop() { audio.radioStop(); current = null; }
@@ -97,7 +103,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     get signals() { return signals; },
     get current() { return current && { id: current.id, who: current.who, text: current.text, scene: !!current.scene, voice: current.voice }; },
     get queue() { return queue.map((m) => m.id); },
-    played,
+    played, spoken,
     // Play a message once (or again with force); now = straight on air, cutting off whatever plays
     say(id, force, now) {
       if (played.has(id) && !force) return false;

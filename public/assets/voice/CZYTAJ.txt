@@ -1,0 +1,2 @@
+Tu wrzucaj nagrania. Nazwa pliku = id kwestii z docs/glosy, na przyklad office_boss_bars.mp3
+Jak nagrywac: docs/GLOSY.md

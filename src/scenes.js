@@ -3,7 +3,7 @@ import { PL } from './content/pl.js';
 import { SCENES, SPOTS } from './content/scenes.js';
 import { WALL_H } from './legend.js';
 import { later } from './clock.js';
-import { TEAM, team, cast, present, lineFor, named } from './cast.js';
+import { TEAM, team, cast, present, lineFor, named, calling } from './cast.js';
 import { logError } from './log.js';
 
 // Scene engine (docs/ETAP-SCENY.md): runs the steps of one scene at a time on the game clock (stops in the pause).
@@ -54,7 +54,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return run(); // nobody here would say it
     last = l.who;
-    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
+    radio.speak({ ...l, id: calling(l.id, l.text, flags), text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, () => current === sc && run());
   }
 
   const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on

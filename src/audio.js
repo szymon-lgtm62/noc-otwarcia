@@ -249,6 +249,7 @@ export function createAudio(camera, scene) {
   const voiceBus = makeBus(0.9); // people in the room
   voiceBus.connect(out);
   let radioNodes = [];
+  const takes = new Map(); // address of a recording → promise of the sound
   function radioCrackle(seconds = 0.3) {
     const t = now(), n = noise(false), g = gain(0);
     env(g, t, 0.005, 0.25, seconds);
@@ -392,9 +393,11 @@ export function createAudio(camera, scene) {
     // in the office of the prologue: no creaks of an old building, the street far below
     indoors(on) { indoors = on; if (started) setAmb(ambNow(), 1); if (!on) office.stop(); },
     // A recorded line: decoded and played as it sounds where it comes from (radio, receiver, behind the wall…). Resolves to its length, or 0 on any failure.
-    async playVoice(url, voice = 'walkie') {
+    // still(): is that line still being said? A recording that comes too late is not played over the next one
+    async playVoice(url, voice = 'walkie', still = () => true) {
       try {
-        const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+        const buf = await this.loadVoice(url);
+        if (!still()) return 0;
         radioStop();
         const src = ctx.createBufferSource();
         src.buffer = buf;
@@ -403,6 +406,11 @@ export function createAudio(camera, scene) {
         radioNodes = [src];
         return buf.duration;
       } catch { return 0; }
+    },
+    // The last few recordings, ready to be played: the line after this one is fetched while this one is being said
+    loadVoice(url) {
+      if (!takes.has(url)) { const t = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)); t.catch(() => takes.delete(url)); takes.set(url, t); if (takes.size > 6) takes.delete(takes.keys().next().value); }
+      return takes.get(url);
     },
     spots: () => pool.map((p) => ({ x: p.position.x, z: p.position.z })), // for tests (panner params follow on the audio thread)
     update(dt) {

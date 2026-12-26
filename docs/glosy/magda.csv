@@ -1,0 +1,182 @@
+﻿id;tekst;jak powiedzieć;gdzie to słychać
+office_call_magda_plans;Spalony hotel w nocy? I tak nie miałam planów.;obojętnie;Biuro, telefon, w słuchawce telefonu
+office_call_magda_about_me;Pytasz o hotel czy o mnie?;ciszej;Biuro, telefon, w słuchawce telefonu
+office_call_magda_long_ago;Dawno nikt mi tego nie mówił.;po ciszy, bez żartu;Biuro, telefon, w słuchawce telefonu
+street_snow_q_magda;Ale najebało tego śniegu.;idąc, lekko zdyszany głos;Ulica, z bliska
+street_lighter_q_magda;Ma ktoś ogień? Moja zdechła.;papieros w ustach, luźno;Ulica, z bliska
+street_lighter_thanks_magda;Ratujesz życie.;papieros w ustach, luźno;Ulica, z bliska
+street_lighter_smell_magda;Taa. Cały pokój ci się dymi.;papieros w ustach, luźno;Ulica, z bliska
+street_boss_a_magda;On nawet nie wie, jaki dziś dzień.;złośliwie, bez złości;Ulica, z bliska
+street_self_q_magda;Rok temu o tej porze… Nieważne. Zimno.;ciszej, sam z siebie;Ulica, z bliska
+street_corner_q_magda;Kto stawia hotel na takim zadupiu?;zmarznięty głos;Ulica, zakręt, z bliska
+street_hotel_sure_magda;…Nie. To na pewno tu.;prawie szeptem;Ulica, z bliska
+street_back_q_magda;Wracamy. Powiemy, że było zamknięte.;pół żartem, pół serio;Ulica, z bliska
+street_back_fired_a_magda;Nas też. Dobra, chodź.;pół żartem, pół serio;Ulica, z bliska
+street_back_hour_a_magda;Trzymam cię za słowo.;pół żartem, pół serio;Ulica, z bliska
+street_back_home_a_magda;No to chodź, zanim zamarzniemy.;pół żartem, pół serio;Ulica, z bliska
+fence_a_cut_magda;Kurwa… Nic mi nie jest.;przez zęby, z bólu;Brama, z bliska
+fence_c_ask;Nie pytaj, skąd umiem.;sucho;Brama dostaw, z bliska
+enter_hall_draught_magda;Przeciąg.;wzrusza ramionami;Hol, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+window_plan_window_magda;Jest okno. Najwyżej wyjdziemy oknem.;lekko, bez strachu;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+hall_talk_luxury_magda;O kurwa. Ale luksus.;szczery podziw, na wdechu;Hol, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+hall_talk_home_magda;Dobra. Robimy swoje i do domu.;żeby przerwać ciszę;Hol, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+tape_calm_magda;Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.;z uśmiechem, wyłącza taśmę;Recepcja, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+tape_spray_magda;A tym machniemy jakiś znak na ścianie. Pentagram albo coś.;jak o drobiazgu;Recepcja, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+split_magda;Zawsze chciałam zobaczyć hotel od zaplecza.;ironia;Hol, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+cams_online_k1_magda;Jedynka stoi. Hol w kadrze, złoto aż kapie.;rzeczowo;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_k2;Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.;rzeczowo;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_k4;Czwórka też stoi. Piwnica jak piwnica.;z piwnicy, lekki pogłos;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_k3_magda;Trójka wisi. Pierwsze piętro, korytarz z pokojami.;rzeczowo;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_visible_magda;Sprawdź, czy mnie widać.;ciepło;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_good_magda;No i dobrze. Drugi raz się nie czeszę.;ciepło, z uśmiechem;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_waving_magda;Macham. Pozdrawiam całą redakcję i pana kierownika.;żart, uśmiech słychać w głosie;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_sign_magda;Znak wygląda jak prawdziwy.;z zadowoleniem, trochę za długo patrzy;Baza, monitor, przez krótkofalówkę albo z bliska
+cams_online_watch_magda;Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży.;spokojnie;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_again_magda;Znowu przeciąg?;lekko, pół żartem;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_draught_magda;…Pewnie tak.;chwila wahania, pierwszy raz niepewnie;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_coming_magda;Już mnie tu nie ma. Idę na galerię, do mikrofonów.;chce już stamtąd iść;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_staying_magda;Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek.;nie jest mu ani jej do śmiechu;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_enough_magda;Starczy tych atrakcji. Idę na galerię, do mikrofonów.;z ulgą, że może odejść;Baza, monitor, przez krótkofalówkę albo z bliska
+first_unease_ajar_magda;Nie? To przetrzyj ekran, stoją otworem. Idę na galerię, do mikrofonów.;zdziwienie;Baza, monitor, przez krótkofalówkę albo z bliska
+k4_snow_snow_magda;Piwnica śnieży. Ktoś musi ruszyć kabel.;rzeczowo, trochę znudzone;Baza, monitor, przez krótkofalówkę albo z bliska
+k4_snow_turn;Ja tam drugi raz nie schodzę. Twoja kolej.;stanowczo, bez wyjaśnień;Baza, monitor, przez krótkofalówkę albo z bliska
+cable_picture_magda;Jest obraz.;rzeczowo, zadowolenie;Piwnica, przez krótkofalówkę albo z bliska
+wardrobe_ask_why_magda;Po co otwierałeś tę szafę?;zdziwienie, bez pretensji;Piwnica, przez krótkofalówkę albo z bliska
+wardrobe_ask_what_prints_magda;Jakie ślady? Nic nie widzę.;patrzy na monitor, naprawdę nic nie widzi;Piwnica, przez krótkofalówkę albo z bliska
+wardrobe_ask_faster_magda;Sprawdzaj szybciej.;niecierpliwie;Piwnica, przez krótkofalówkę albo z bliska
+wardrobe_ask_alone_magda;Cały czas byłeś tam sam.;spokojnie, bez cienia groźby;Piwnica, przez krótkofalówkę albo z bliska
+hall_song_what_magda;Co mam wyłączyć?;szczere zdziwienie;Hol, przez krótkofalówkę albo z bliska
+hall_song_counter_magda;To nie ja. Leży na ladzie.;"krótko; to nie żart";Hol, przez krótkofalówkę albo z bliska
+hall_song_pipes_magda;Przesłyszeliście się. Stary budynek, rury.;pewnym głosem, ucina temat;Hol, przez krótkofalówkę albo z bliska
+paper_seen_what_magda;Co tam leży? Pod wrotami.;spokojnie, zwykłe pytanie;Baza, przez krótkofalówkę albo z bliska
+paper_call_coming_magda;Idę. Co się stało?;zdziwienie;Hol, przez krótkofalówkę albo z bliska
+whose_joke_joke_magda;Czyj to głupi żart?;zły śmiech bez śmiechu;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_yours_zbyszek_magda;Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?;oskarżenie, po kolei;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_you_sign_magda;To ty, prawda? Znak na ścianie to też był twój pomysł.;cicho, patrzy prosto na gracza;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_you_plain_magda;To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.;cicho, patrzy prosto na gracza;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_insist_magda;Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.;niechętnie, zaczyna wierzyć;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_burning_magda;Patrzcie na zdjęcie. Tam już się pali.;powoli, dopiero to widzi;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_who_magda;Kto by zrobił zdjęcie w trakcie pożaru?;szeptem, nikt nie odpowie;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+whose_joke_fax_magda;Szef faksu nie umie obsłużyć.;próba żartu, nikt się nie śmieje;Hol, wrota, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_were_not_magda;Tu nie było desek.;nie rozumie;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_delivery_magda;Drzwi dostaw!;krzyk przez ramię, biegnie;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_burnt_magda;Osmalone. Jak z pożaru.;cicho;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_blood_magda;Na klamce jest krew.;świeci na klamkę;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_mine;Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.;zaczyna rzeczowo, kończy przestraszonym głosem;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_wired_magda;Przez szparę widać siatkę. Dziura jest zadrutowana.;z twarzą przy szparze;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+boarded_window_chain_magda;Łańcuch. Od środka.;zadyszka;Hol, okno, z bliska (przez krótkofalówkę, gdy gracz odszedł)
+embers_below_magda;Z dołu. Z piwnicy.;pewność, której nie chce;Hol, przez krótkofalówkę albo z bliska
+embers_cams_magda;Wracam do kamer. Ale nie w pojedynkę.;udaje rozsądek;Hol, przez krótkofalówkę albo z bliska
+embers_with_you;Idę z tobą. Na dół drugi raz nie zejdę.;szybko, bez wstydu;Hol, przez krótkofalówkę albo z bliska
+embers_behind_magda;Idę za tobą.;mało przekonująco;Hol, przez krótkofalówkę albo z bliska
+child_hands_nothing_magda;…Mówiłeś, że nic tu nie ma.;szeptem, z wyrzutem;Piwnica, przez krótkofalówkę albo z bliska
+cold_furnace_cold_magda;Zimny jak lód.;zdziwienie, ręka na piecu;Piwnica, kotłownia, przez krótkofalówkę albo z bliska
+ballroom_open_open_magda;Drzwi od sali balowej są otwarte.;cicho, bez emocji;Baza, przez krótkofalówkę albo z bliska
+ballroom_open_nobody_magda;Nikt ich nie otwierał.;jeszcze ciszej;Baza, przez krótkofalówkę albo z bliska
+gates_rewind_rewind_magda;Cofnij nagranie. Sam zobacz.;pokazuje głową na monitor;Baza, monitor, przez krótkofalówkę albo z bliska
+gates_seen_paper_gone;Gazety też już nie ma.;dopiero teraz to widzi;Baza, monitor, przez krótkofalówkę albo z bliska
+gates_seen_exit_magda;Sala ma z tyłu wyjście ewakuacyjne.;chwyta się tego jak deski;Baza, monitor, przez krótkofalówkę albo z bliska
+ballroom_walk_together;Nie idziesz tam bez nas.;krótko, bez dyskusji;Baza, przez krótkofalówkę albo z bliska
+ballroom_walk_stay_magda;Zostaję przy kamerach. Ktoś musi was widzieć.;spokojnie, trochę z ulgą;Baza, przez krótkofalówkę albo z bliska
+ballroom_alone_wait_magda;Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.;zadyszka, biegnie za graczem;Sala balowa, przez krótkofalówkę albo z bliska
+ballroom_dolls_kids_magda;To są te dzieci z gazety.;bardzo cicho;Sala balowa, przez krótkofalówkę albo z bliska
+ballroom_dolls_only;To lalki. To tylko lalki.;szeptem, do siebie;Sala balowa, przez krótkofalówkę albo z bliska
+fire_exit_welded_magda;Zaspawane. Ktoś je zaspawał.;zadyszka, potem rozumie, co mówi;Sala balowa, scena, przez krótkofalówkę albo z bliska
+balloon_react_magda;Nie. Nie, nie. Wychodzimy stąd.;głos się łamie, każdy po swojemu;Sala balowa, przez krótkofalówkę albo z bliska
+balloon_react_too;Nie. Nie, nie. Wychodzimy stąd.;zaraz po poprzedniej osobie, ciszej;Sala balowa, przez krótkofalówkę albo z bliska
+balloon_noise_magda;Co się tam dzieje? Na dwójce mam sam śnieg.;przez krótkofalówkę, zaniepokojony głos;Sala balowa, przez krótkofalówkę albo z bliska
+doll_turned_she_magda;Ta księżniczka… Wcześniej patrzyła w drugą stronę.;staje w progu, szeptem;Sala balowa, przez krótkofalówkę albo z bliska
+argument_snow_magda;Na dwójce był sam śnieg. Trzy minuty.;zmęczony głos, patrzy w monitor;Baza, przez krótkofalówkę albo z bliska
+argument_placed_magda;Ktoś te lalki przyniósł. Ubrał. Ustawił.;wylicza, coraz ciszej;Baza, przez krótkofalówkę albo z bliska
+argument_boss_magda;Dalej myślisz, że to szef?;zaczepnie;Baza, przez krótkofalówkę albo z bliska
+argument_nobody_magda;Mówiłeś, że to nikt z nas. Dalej tak myślisz?;zaczepnie;Baza, przez krótkofalówkę albo z bliska
+argument_insist_magda;Od początku mówiłeś, że tam ktoś jest.;bez pretensji, raczej ze strachem;Baza, przez krótkofalówkę albo z bliska
+argument_doubt_magda;Rury. Sam mówiłeś, że rury.;gorzko;Baza, przez krótkofalówkę albo z bliska
+argument_promise_magda;„Godzina i nas nie ma”. Która jest?;cytuje gracza, bez uśmiechu;Baza, przez krótkofalówkę albo z bliska
+argument_honest_magda;Bałeś się, że szef cię wywali. Gratuluję, pracę masz.;ironia, która nie wychodzi;Baza, przez krótkofalówkę albo z bliska
+argument_human_magda;Mówiłeś, że też wolisz do domu. Trzeba było zawrócić.;z żalem;Baza, przez krótkofalówkę albo z bliska
+argument_phone_magda;Czym? Komórkę ma tylko szef.;sucho;Baza, przez krótkofalówkę albo z bliska
+argument_deaf_magda;Telefon na recepcji głuchy. Sprawdzałam.;cicho, unika wzroku;Baza, przez krótkofalówkę albo z bliska
+argument_break_magda;To wybijamy okno. Pierwsze lepsze.;głośniej, prawie krzyk;Baza, przez krótkofalówkę albo z bliska
+argument_ladder_magda;Na piętrze, tam gdzie wisi trójka, jest okno. Za nim drabina pożarowa.;nagle z nadzieją;Baza, przez krótkofalówkę albo z bliska
+argument_no_magda;Nie. Ktoś musi widzieć, co macie za plecami.;stanowczo, choć się boi;Baza, przez krótkofalówkę albo z bliska
+argument_talk_magda;Zostanę. Tylko mówcie do mnie. Cały czas.;"za spokojnie; w środku strach";Baza, przez krótkofalówkę albo z bliska
+kids_corridor_theirs;Zaczekajcie. To ich pokój.;szeptem, w progu;Piętro 1, przez krótkofalówkę albo z bliska
+kids_room_sunday_magda;„Mamo, wracam w niedzielę”.;czyta powoli, na końcu głos siada;Pokój 101, przez krótkofalówkę albo z bliska
+kids_room_packed_magda;Spakowani do domu.;cicho, bez emocji;Pokój 101, przez krótkofalówkę albo z bliska
+child_seen_there_magda;Ktoś tam stoi. Na końcu korytarza.;szeptem, bez ruchu;Piętro 1, przez krótkofalówkę albo z bliska
+child_seen_thanks_magda;…Dzięki. Serio.;zaskoczenie, ulga;Piętro 1, przez krótkofalówkę albo z bliska
+child_seen_fine_magda;Jasne. Rok trzeźwa i dalej nikt mi nie wierzy.;urażony głos, zimno;Piętro 1, przez krótkofalówkę albo z bliska
+child_seen_only_you_magda;Widzę was na trójce. Tylko was.;"przez krótkofalówkę, zwyczajnie; to przeraża";Piętro 1, przez krótkofalówkę albo z bliska
+ladder_was_not_magda;Wieszałam tu kamerę. Tej kraty nie było.;szarpie, zadyszka;Piętro 1, okno, przez krótkofalówkę albo z bliska
+ladder_welded;Przyspawana.;stwierdza;Piętro 1, okno, przez krótkofalówkę albo z bliska
+signs_seen_how_many;Ile tego namalowałeś?;nie odrywa wzroku od ściany;Piętro 1, przez krótkofalówkę albo z bliska
+signs_seen_never;Przecież nic nie malowaliśmy.;cicho, wolno;Piętro 1, przez krótkofalówkę albo z bliska
+signs_seen_wet_magda;Mokra.;patrzy na własne palce;Piętro 1, przez krótkofalówkę albo z bliska
+signs_seen_back_magda;Wracamy. Już.;krótko, rozkaz;Piętro 1, przez krótkofalówkę albo z bliska
+crying_someone_magda;Tam ktoś płacze.;szeptem;Piętro 1, przez krótkofalówkę albo z bliska
+crying_dont_magda;Nie wchodź tam.;szybko, szeptem;Piętro 1, przez krótkofalówkę albo z bliska
+cry_help_out_magda;Wyłaź stamtąd! Już!;krzyk zza drzwi;Pokój 102, przez krótkofalówkę albo z bliska
+cry_leave_dont_turn_magda;Nie odwracaj się. Idź.;szeptem, przez zęby;Piętro 1, przez krótkofalówkę albo z bliska
+hurry_quick_magda;Chodźcie szybko! Coś się stało z kamerą w holu.;przez krótkofalówkę, zadyszka;Klatka, przez krótkofalówkę albo z bliska
+rewind_1_rewind_magda;Hol. Cofnij nagranie i patrz.;bez wstępu;Baza, monitor, przez krótkofalówkę albo z bliska
+rewind_seen_minute_magda;Szliście tamtędy minutę temu.;wolno;Baza, monitor, przez krótkofalówkę albo z bliska
+rewind_seen_still;Ona tam dalej jest.;szeptem;Baza, monitor, przez krótkofalówkę albo z bliska
+rewind_seen_touch_magda;Tylko jej nie dotykaj.;cicho;Baza, monitor, przez krótkofalówkę albo z bliska
+rewind_seen_must_magda;I tak musicie. Innej drogi nie ma.;rzeczowo, ze współczuciem;Baza, monitor, przez krótkofalówkę albo z bliska
+rewind_seen_keys_magda;Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji.;łapie się planu;Baza, monitor, przez krótkofalówkę albo z bliska
+occult_signs_burnt_magda;To nie farba. To jest wypalone.;dotyka ściany;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+occult_signs_same_magda;Ten sam, co na dole. Ten, który namalowaliśmy.;ciszej z każdym słowem;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+occult_signs_made_up_magda;Wymyśliłam go na poczekaniu.;nie wierzy we własne słowa;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+occult_signs_same_as_magda;Ten sam, co na korytarzu.;cicho;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+occult_signs_empty_magda;Szafka na klucze. Pusta.;zrezygnowanie;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+occult_signs_bomb;Do rana ma być bomba, tak?;czarny humor, nikt się nie śmieje;Piętro 2, apartament 203, przez krótkofalówkę albo z bliska
+lift_plan_lift;O, winda. Nie idę drugi raz obok tamtej.;lekko, prawie wesoło;Piętro 2, przez krótkofalówkę albo z bliska
+lift_plan_power_magda;Przecież tu nie ma prądu.;nieufnie;Piętro 2, przez krótkofalówkę albo z bliska
+lift_plan_first;Będę pierwsza.;z uśmiechem;Piętro 2, przez krótkofalówkę albo z bliska
+lift_plan_two;Dwa piętra. Co się może stać.;z uśmiechem;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_riding;Jadę. Powoli, ale jadę.;przez krótkofalówkę, spokojnie;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_talk;Wiesz, że dzisiaj mija rok? Równy rok. Chciałam wam powiedzieć przy…;"ciepło, jak do przyjaciela; urwać w pół słowa, bez krzyku";Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call_magda-tomek;Tomek?;pytająco;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call_magda-ewa;Ewa?;pytająco;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call_magda-zbyszek;Zbyszek?;pytająco;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call2_magda-tomek;Tomek! Odezwij się!;głośniej, głos pęka;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call2_magda-ewa;Ewa! Odezwij się!;głośniej, głos pęka;Piętro 2, przez krótkofalówkę albo z bliska
+lift_ride_call2_magda-zbyszek;Zbyszek! Odezwij się!;głośniej, głos pęka;Piętro 2, przez krótkofalówkę albo z bliska
+lift_empty_she_saw_magda;Mówiła, że kogoś widziała. Nie uwierzyliśmy jej.;oskarża też siebie;Hol, winda, przez krótkofalówkę albo z bliska
+lift_empty_he_saw_magda;Mówił, że kogoś widział. Nie uwierzyliśmy mu.;oskarża też siebie;Hol, winda, przez krótkofalówkę albo z bliska
+lift_empty_now_magda;Teraz mi wierzysz?;bez złości;Hol, winda, przez krótkofalówkę albo z bliska
+lift_empty_who_magda;Kto tam jest? Czemu nic nie mówicie?;przez krótkofalówkę, coraz szybciej;Hol, winda, przez krótkofalówkę albo z bliska
+stairs_prints_where_magda-ewa;To gdzie jest Ewa?;"uparcie; nikt nie odpowiada";Baza, przez krótkofalówkę albo z bliska
+stairs_prints_where_magda-zbyszek;To gdzie jest Zbyszek?;"uparcie; nikt nie odpowiada";Baza, przez krótkofalówkę albo z bliska
+stairs_prints_caught_magda;Mam coś na trójce. Drzwi na klatkę. Ktoś szedł na górę.;nagle, prostuje się;Baza, przez krótkofalówkę albo z bliska
+stairs_prints_maybe_magda-tomek;Może to Tomek. Idziemy.;z nadzieją, za szybko;Baza, przez krótkofalówkę albo z bliska
+stairs_prints_maybe_magda-ewa;Może to Ewa. Idziemy.;z nadzieją, za szybko;Baza, przez krótkofalówkę albo z bliska
+stairs_prints_maybe_magda-zbyszek;Może to Zbyszek. Idziemy.;z nadzieją, za szybko;Baza, przez krótkofalówkę albo z bliska
+stairs_prints_tape_magda;Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie.;twardo, już zdecydowane;Baza, przez krótkofalówkę albo z bliska
+to_attic_feet_magda-tomek;To nie Tomek. Małe. I boso.;wolno, z latarką przy schodach;Klatka, przez krótkofalówkę albo z bliska
+to_attic_feet_magda-ewa;To nie Ewa. Małe. I boso.;wolno, z latarką przy schodach;Klatka, przez krótkofalówkę albo z bliska
+to_attic_feet_magda-zbyszek;To nie Zbyszek. Małe. I boso.;wolno, z latarką przy schodach;Klatka, przez krótkofalówkę albo z bliska
+to_attic_up_magda;Na strych.;patrzy w górę;Klatka, przez krótkofalówkę albo z bliska
+attic_camera_have_magda;Mam strych. Tylko belki i kurz.;przez krótkofalówkę, z ulgą;Strych, przez krótkofalówkę albo z bliska
+attic_fall_rail_magda;Stań przy barierce. Zobaczę, czy dwójka łapie schody.;rzeczowo, przez krótkofalówkę;Strych, przez krótkofalówkę albo z bliska
+attic_fall_seen_magda;Stoję. Widać mnie?;spokojnie, plecami do gracza;Strych, przez krótkofalówkę albo z bliska
+attic_fall_stay_magda;Widać. Zostań tak chwilę.;zwyczajnie, bez napięcia;Strych, przez krótkofalówkę albo z bliska
+fall_voice_what_magda;Co to było? Co to był za huk?;nagle, podnosi się z krzesła;Strych, przez krótkofalówkę albo z bliska
+fall_voice_here_magda;…Jestem.;słabo, z daleka, po długiej pauzie;Strych, z daleka, w dużym pomieszczeniu
+fall_voice_leg_magda;Noga. Trzeźwa spadłam ze schodów, wyobrażasz sobie.;przez zęby, próbuje żartować;Strych, przez krótkofalówkę albo z bliska
+fall_voice_doubted_magda;A pytałeś, czy dam radę.;przez zęby, próbuje żartować;Strych, przez krótkofalówkę albo z bliska
+fall_voice_slipped_magda-tomek;Potknął się. Prawda? Powiedz, że się potknął.;szybko, prosi, żeby to była prawda;Strych, przez krótkofalówkę albo z bliska
+fall_voice_near_magda;Stałeś dwa metry dalej.;cicho, to nie jest pytanie;Strych, przez krótkofalówkę albo z bliska
+dragged_talk_magda;Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…;"ciepło, zmęczony głos; urwać w pół słowa, bez krzyku i bez hałasu";Klatka, przez krótkofalówkę albo z bliska
+taken_name_magda-tomek;Tomek! Tomek!;krzyk do krótkofalówki, za drugim razem głos pęka;Klatka, przez krótkofalówkę albo z bliska
+landing_what_magda;Co tam jest? Mów do mnie.;szeptem, bardzo szybko;Klatka, piętro 1, przez krótkofalówkę albo z bliska
+trail_ends_back_magda;Wracaj. Proszę cię.;cicho, błaga;Piwnica, przez krótkofalówkę albo z bliska
+tapes_waited_magda;Nie oglądałam bez ciebie. Cofnij.;nie odrywa oczu od monitora;Baza, monitor, przez krótkofalówkę albo z bliska
+tape_k2_no_magda;Cofnij. …Nie. Nie cofaj.;pierwsze słowo rozkaz, reszta szeptem;Baza, monitor, przez krótkofalówkę albo z bliska
+tape_k3_who_magda-tomek;Kto go ciągnie?;prawie bez głosu;Baza, monitor, przez krótkofalówkę albo z bliska
+tape_k1_down_magda;Do piwnicy. Przełącz na piwnicę!;nagle zrozumienie, coraz głośniej;Baza, monitor, przez krótkofalówkę albo z bliska
+bell_bell;Coś u ciebie dzwoniło. Taki dzwonek jak w recepcji. Powiedz, że to ty.;cicho, niepewnie, pół żartem;Ktoś słyszał dzwonek z recepcji i pyta, czy to gracz., przez krótkofalówkę
+bell_calm;No i super. Bo już miałam się zacząć bać.;z ulgą, jeszcze nie do końca wierzy;Ktoś słyszał dzwonek z recepcji i pyta, czy to gracz., przez krótkofalówkę
+bell_rat;Aha. To pewnie szczur z talentem.;sucho, krzywi się;Ktoś słyszał dzwonek z recepcji i pyta, czy to gracz., przez krótkofalówkę
+idle1_sober;Rok temu nie przesiedziałabym takiej nocy na trzeźwo. Patrz, jaki postęp.;od niechcenia, żeby przerwać ciszę;Magda odzywa się sama z siebie., przez krótkofalówkę
