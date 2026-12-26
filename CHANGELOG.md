@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20] 2026-12-26: Zaległe życzenia
+- Przed drzwiami strychu śpiewają wszystkie krótkofalówki naraz, także ta, która została w windzie. 6 sekund, potem 4 sekundy ciszy. Raz w grze.
+- Ktoś przebiega, dwa razy w ciągu nocy: raz same kroki, raz coś po kolei zasłania cztery okna piętro wyżej.
+- Wrota sali balowej: zwęglone krawędzie, jęzory sadzy, spieczona skóra, złoto, które spłynęło i zastygło. Od środka więcej i wyraźniejszych śladów małych dłoni.
+- Krótkofalówka w dłoni: zużyty model z lat dziewięćdziesiątych z anteną, pokrętłami, taśmą z czyimś pismem i diodą. Taka sama leży w windzie.
+- Monitor kamer jak stary kineskop: wypukłe szkło, linie, wędrujący pas, obraz, który czasem przeskakuje.
+- Każdą z tych rzeczy wyłącza jedna liczba w `src/tuning.js`.
+- Testy: zestaw `omens`, głośność kroków i śpiewu.
+
 ## [v0.19] 2026-12-26: Ludzie
 - Ekipa zbudowana od nowa: proporcje, szyja i ramiona, dłonie z palcami, włosy, fałdy ubrań. Zmęczone twarze w różnym wieku. Stroje te same.
 - Każdy rusza się po swojemu: Tomek przygarbiony, Zbyszek wolny, Magda niespokojna, Ewa skulona z zimna. Oddech, przenoszenie ciężaru, rozglądanie się, latarka w dłoni.

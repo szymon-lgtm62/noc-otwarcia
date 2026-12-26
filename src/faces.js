@@ -3,7 +3,8 @@ import { T } from './tuning.js';
 import { WAIT } from './loader.js';
 import { PEOPLE } from './content/people.js';
 import { makeFigure, figureMap } from './figure.js';
-import { CREW, moodMap, setMouth } from './figuremaker.js';
+import { CREW, cells as skins, moodMap, setMouth } from './figuremaker.js';
+import { RADIO, radioParts } from './radiomaker.js';
 
 // Whoever speaks over the walkie-talkie: a small bad picture of their face in the corner. The pictures are taken once, while the hotel is being built (the same
 // bodies as in the hotel: figuremaker.js); in the game it is only a small canvas drawn a few times a second. After somebody has vanished: nothing but snow.
@@ -35,7 +36,22 @@ export function* createFaces({ renderer }) {
       }
       own?.dispose();
     }
+    if (T.walkie.model) portrait();
     material.dispose(); target.dispose();
+    // the walkie-talkie in your hand is a picture too: taken here, with the same lamp
+    function portrait() {
+      const pic = document.querySelector('#walkie canvas'), p2 = pic.getContext('2d'), [w, h] = [pic.width, pic.height], C = skins(), t2 = new THREE.WebGLRenderTarget(w, h), buf = new Uint8Array(w * h * 4), geo = radioParts({ plastic: C.leather, rubber: C.leather, metal: C.white, tape: C.canvas }), body = new THREE.Mesh(geo, material), eye = new THREE.PerspectiveCamera(16, w / h, 0.05, 5);
+      t2.texture.colorSpace = THREE.SRGBColorSpace; material.map = map; body.rotation.set(0.08, -0.34, 0.03); scene.add(body); eye.position.set(0, 0.14, 0.78); eye.lookAt(0, 0.105, 0); lamp.intensity = 7;
+      lamp.position.set(-0.35, 0.55, 0.75); lamp.target.position.set(0, 0.1, 0); lamp.target.updateMatrixWorld(); back.position.set(0.8, 0.2, 0.3);
+      const was = renderer.getRenderTarget(), clear = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(t2); renderer.clear(); renderer.render(scene, eye); renderer.readRenderTargetPixels(t2, 0, 0, w, h, buf); renderer.setRenderTarget(was); renderer.setClearAlpha(clear);
+      const d = new ImageData(w, h); for (let y = 0; y < h; y++) d.data.set(buf.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); p2.putImageData(d, 0, 0);
+      const spot = (x, y) => { const v = body.localToWorld(new THREE.Vector3(x, y, RADIO.d / 2 + 0.003)).project(eye); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
+      p2.globalCompositeOperation = 'source-atop'; // years in pockets and on concrete: scratches, dust in the corners, what somebody wrote on the tape
+      for (let i = 0; i < 26; i++) { const q = (n) => Math.abs(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1, [x, y] = spot((q(1) - 0.5) * RADIO.w, q(2) * RADIO.h); p2.strokeStyle = q(3) < 0.6 ? 'rgba(190,190,176,0.22)' : 'rgba(0,0,0,0.35)'; p2.beginPath(); p2.moveTo(x * w, y * h); p2.lineTo(x * w + (q(4) - 0.5) * 16, y * h + (q(5) - 0.3) * 11); p2.stroke(); }
+      { const [x, y] = spot(-0.019, 0.05); p2.strokeStyle = '#23263a'; p2.lineWidth = 1.2; p2.beginPath(); for (let i = 0; i <= 26; i++) p2.lineTo(x * w + i * 1.15, y * h - 1.1 * i * 0.05 + Math.sin(i * 1.7) * 3 * (0.5 + 0.5 * Math.sin(i * 0.9))); p2.stroke(); }
+      const [lx, ly] = spot(...RADIO.led), el2 = pic.parentElement; el2.style.setProperty('--lx', lx * 100 + '%'); el2.style.setProperty('--ly', ly * 100 + '%'); el2.classList.add('real');
+      geo.dispose(); t2.dispose(); scene.remove(body);
+    }
   }
 
   const snow = g.createImageData(W, H);

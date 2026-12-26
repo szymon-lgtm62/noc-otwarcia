@@ -1,6 +1,21 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1 i v0.19 „Ludzie” gotowe i scalone** (tagi `v0.18`, `v0.18.1`, `v0.19`). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19 i v0.20 „Zaległe życzenia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20 „Zaległe życzenia” (26.12.2026, tag `v0.20`)
+- **Śpiew z krótkofalówek** przed strychem, **dwa przebiegnięcia**, **spalone wrota**, **nowa krótkofalówka** i **monitor jak stary kineskop**.
+- Każdą rzecz wyłącza jedna liczba w `src/tuning.js` (lista: `DECYZJE.md`, v0.20).
+- **Przegląd kodu:** 6 uwag, wszystkie poprawione. Najważniejsze: kroki mogły zabrzmieć o złej porze (nawet pod salą balową), a śpiew zostawał za plecami, gdy gracz szedł dalej.
+
+### Test na telefonie (5 kroków)
+1. Usiądź przy monitorze. Czy obraz wygląda jak stary telewizor i nadal widać, co jest na każdej kamerze?
+2. Zostań w bazie po pierwszych kamerach i nic nie rób przez pół minuty. Czy słyszysz kroki w holu?
+3. Podejdź do zamkniętych wrót, a po otwarciu obejrzyj ich drugą stronę. Czy widać ogień i małe dłonie?
+4. W drugiej połowie idź galerią do okna z drabiną i patrz przed siebie. Czy coś mignęło w oknach piętro wyżej?
+5. Idź po śladach na strych. Czy śpiew przed drzwiami straszy i czy cisza po nim nie jest za długa?
+
+### Do decyzji Szymona
+- Czy ktoś z ekipy ma później wspomnieć o śpiewie? (★ nie)
 
 ## v0.19 „Ludzie” (26.12.2026, tag `v0.19`)
 - **Ekipa z bliska wygląda jak ludzie:** twarze, dłonie, fałdy, każdy stoi i chodzi inaczej. Im dalej w noc, tym bardziej się kulą.

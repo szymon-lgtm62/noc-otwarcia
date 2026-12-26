@@ -20,7 +20,7 @@ Rekomendacja: B. Mniej tekstu, a wybór nadal ma sens. Dwie nowe postacie: Szymo
 Rekomendacja: A (winda to scena ze scenariusza, a monitor zostawiamy na mocniejsze sceny 27–28).
 
 ### ~~3. Co strasznego dzieje się tuż przed pierwszą próbą ucieczki (scena 9)~~
-**Rozstrzygnięte 23.12.2026** (`AKT-1.md` rozdz. 8): gazeta, kłótnia „czyj to żart” i okno zabite deskami. Śpiew ze wszystkich krótkofalówek zostaje na później.
+**Rozstrzygnięte 23.12.2026** (`AKT-1.md` rozdz. 8): gazeta, kłótnia „czyj to żart” i okno zabite deskami. Śpiew ze wszystkich krótkofalówek jest od v0.20 przed drzwiami strychu.
 - **A.** ★ **Śpiew w krótkofalówkach:** wszystkie radia naraz łapią dziecięcy śpiew z balu, choć nikt nie nadaje. 6 s, urywa się.
 - **B.** **Monitor:** na jedną klatkę wszystkie 4 kamery pokazują salę balową pełną dzieci.
 - **C.** **Dziecko postaci 1 znika na minutę** i wraca z czymś z sali balowej (tylko gdy jest w składzie).

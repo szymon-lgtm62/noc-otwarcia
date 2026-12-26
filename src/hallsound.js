@@ -36,7 +36,7 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
     for (const s of [slow, quick, hiss]) { s.start(t0); s.stop(end + 0.1); }
     hiss.addEventListener('ended', () => { unplug(); [bus, live, high, depth, flutter, spot.panner, spot.gain].forEach((n) => n.disconnect()); spot.parent?.remove(spot); });
     const stop = () => { bus.gain.cancelScheduledValues(now()); bus.gain.setTargetAtTime(0, now(), 0.01); pitch.concat(hiss).forEach((s) => { try { s.stop(now() + 0.08); } catch {} }); };
-    return Object.assign(stop, { lasts: seconds, tune(v2, m) { live.gain.setTargetAtTime(v2 / volume, now(), 0.3); low.frequency.setTargetAtTime(cut(m), now(), 0.3); }, sounding: (at) => notes.some(([a, b]) => at > a + 0.2 && at < b - 0.1) });
+    return Object.assign(stop, { spot, lasts: seconds, tune(v2, m) { live.gain.setTargetAtTime(v2 / volume, now(), 0.3); low.frequency.setTargetAtTime(cut(m), now(), 0.3); }, sounding: (at) => notes.some(([a, b]) => at > a + 0.2 && at < b - 0.1) });
   }
 
   // people beside you: one place for the voice, wherever the one who speaks is

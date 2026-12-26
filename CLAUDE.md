@@ -69,7 +69,8 @@ src/
                    # (ulica: streetmaker.js, tekstury: streetskins.js, hotel z zewnątrz: hotelfront.js, dźwięki: streetsound.js)
   figure.js        # ekipa: jak każdy stoi, chodzi i się boi; ta sama na ulicy i w hotelu
                    # (bryły, twarze, ubrania: figuremaker.js, prawdziwe modele .glb: model.js, opis: docs/MODELE.md)
-  faces.js         # okienko z twarzą, gdy ktoś mówi przez krótkofalówkę
+  faces.js         # okienko z twarzą, gdy ktoś mówi przez krótkofalówkę; zdjęcie krótkofalówki w dłoni (jej bryła: radiomaker.js)
+  omens.js         # kroki, cień w oknach i śpiew wszystkich krótkofalówek (każde raz w nocy)
   computer.js      # komputer w biurze: lista pracowników, teczki, „ZADZWOŃ”, licznik 0/3
   cast.js          # kto jest kim w hotelu: osoba → rola według składu z prologu, kto mówi którą kwestię
   level.js         # rysowanie pięter z map, drzwi na flagi, pokazywanie tylko tego, co widać

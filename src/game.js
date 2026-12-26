@@ -34,6 +34,7 @@ import { createKids } from './kids.js';
 import { createFall } from './fall.js';
 import { createBunker } from './bunker.js';
 import { createFaces } from './faces.js';
+import { createOmens } from './omens.js';
 import { createMonitor } from './monitor.js';
 import { readSlot, keepDamaged, writeSlot, setPlaying, playingSlot, setPrologueSeen } from './save.js';
 import { createDebug } from './debug.js';
@@ -59,7 +60,7 @@ const fx = { bright: false }; // debug panel
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 // everything of the hotel: there once it has been built (hotel() below)
-let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt, faces;
+let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt, faces, omens;
 let redraw = false; // the brightness or the size of the screen has changed in the pause: draw the game behind it once more
 const resized = () => (redraw = true); // after the listeners of render.js, which clear the picture
 addEventListener('resize', resized);
@@ -128,8 +129,10 @@ fall = yield* createFall({ camera, level, player, audio, eyes, hall, cellar, cre
 yield;
 bunker = yield* createBunker({ camera, level, player, audio, cellar, fall, flags: scenes.flags, zoneOf: events.zoneOf, dark: (v) => curtain.set(v) }); // …and behind the wardrobe (bunker.js)
 yield;
-scenes.move({ player, objectives, crew, street, zoneOf: events.zoneOf, hall: { get still() { return hall.still; }, stage: hall.stage, act: (name) => [hall, cellar, fear, ballroom, kids, fall, bunker].find((m) => m.acts[name])?.act(name) } });
-Object.assign(game, { level, player, events, dolls, eyes, haunt, sights, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, street });
+omens = createOmens({ level, player, audio, crew, radio, flags: scenes.flags, zoneOf: events.zoneOf, busy: () => scenes.busy, base: level.rooms.find((r) => r.f === 1 && r.id === '7').name }); // …and three things nobody explains (omens.js)
+yield;
+scenes.move({ player, objectives, crew, street, zoneOf: events.zoneOf, hall: { get still() { return hall.still; }, stage: hall.stage, act: (name) => [hall, cellar, fear, ballroom, kids, fall, bunker, omens].find((m) => m.acts[name])?.act(name) } });
+Object.assign(game, { level, player, events, dolls, eyes, haunt, sights, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, omens, monitor, street });
 // all of it really drawn once, also what is hidden now: shaders, geometry and textures reach the graphics chip here, not at the first look through the open gates (0.1–0.3 s on a phone)
 const mine = camera.children.filter((c) => !hands.has(c) && c !== office.face);
 yield* prepare(scene, mine, camera);
@@ -192,7 +195,7 @@ function furnish(d) {
   for (const id in sights.done) scenes.flags['saw_' + id] = true;
   events.load(d.events ?? hotel.events);
   objectives.load(d.tasks);
-  crew.load(d.crew); faces?.load();
+  crew.load(d.crew); faces?.load(); omens.load();
   hall.load(d.hall);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
@@ -498,6 +501,7 @@ function update(dt, inp) {
   player.update(dt, inp);
   fall.update(dt); // after the player: what may not be seen has to go before this picture is drawn
   bunker.update(dt);
+  omens.update(dt);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
   level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(door.id === 'wardrobe' && door.want !== true) && door.id !== 'boiler' /* its light and its sound go out together (fear.js) */ && audio.doorCreak(door), haunt.gatesWatched);
   const ajar = level.doors.room101, at = player.state;

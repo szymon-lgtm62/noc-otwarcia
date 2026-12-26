@@ -1,3 +1,4 @@
+import { T } from './tuning.js';
 import * as THREE from 'three';
 import { PL } from './content/pl.js';
 
@@ -353,6 +354,22 @@ function doorLeaf(g, w, h, r, color, line = '#000000') {
 }
 const knob = (g, x, y, k = 3.5) => { g.fillStyle = '#3a2806'; g.beginPath(); g.arc(x, y + 1, k + 1, 0, 7); g.fill(); g.fillStyle = '#d8ac48'; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); g.fillStyle = '#ffe9a8'; g.fillRect(x - 2, y - 2, 2, 2); };
 
+// What the fire did to a leaf: the leather has cracked into scales, its edges are charred, soot licks up from the floor and out of the gap in the middle
+function burnt(g, w, h, r, k, inside) {
+  g.save(); g.globalAlpha = k;
+  for (let i = 0; i < 620; i++) { // scales, close together at the bottom, fewer higher up
+    const u = r() ** 1.9, y = h - h * (inside ? 0.95 : 0.66) * u, x = r() * w, s = (3.4 - 2.2 * u) * (0.7 + r() * 0.6); g.fillStyle = pick(r, ['#0b0605', '#160a08', '#24100d', '#070403']); g.beginPath(); for (let a = 0; a < 5; a++) g.lineTo(x + Math.cos(a * 1.26 + i) * s * (0.7 + r() * 0.5), y + Math.sin(a * 1.26 + i) * s * 0.8 * (0.7 + r() * 0.5)); g.closePath(); g.fill();
+    if (u < 0.4 && r() < 0.35) { g.strokeStyle = rgba(pick(r, ['#5a4036', '#6e665c', '#4a1c12']), 0.45); g.stroke(); }
+  }
+  for (let i = 0; i < 11; i++) { // tongues
+    const x = (i + r()) * w / 11, top = h * (inside ? 0.05 + 0.3 * r() : 0.2 + 0.45 * r()), wd = 5 + r() * 8, q = g.createLinearGradient(0, top, 0, h); q.addColorStop(0, rgba('#050302', 0)); q.addColorStop(0.35, rgba('#050302', 0.75)); q.addColorStop(1, rgba('#050302', 0.95));
+    g.fillStyle = q; g.beginPath(); g.moveTo(x - wd, h); g.quadraticCurveTo(x - wd * 0.8, (top + h) / 2, x + wd * 0.5 * (r() - 0.5), top); g.quadraticCurveTo(x + wd, (top + h) / 2, x + wd, h); g.fill();
+  }
+  for (const side of [0, 1]) for (let y = 0; y < h; y += 2) { // charred edges with a thin rim of ash
+    const d = 3 + 6 * Math.abs(Math.sin(y * 0.13 + side * 2) * Math.sin(y * 0.047 + 1)) + r() * 2.5 + 7 * (y / h) ** 2; g.fillStyle = '#040302'; g.fillRect(side ? w - d : 0, y, d, 2); g.fillStyle = rgba(pick(r, ['#8c8478', '#6a5648', '#3a1a10']), 0.7); g.fillRect(side ? w - d - 1 : d, y, 1, 2);
+  }
+  g.restore();
+}
 // One leaf of the ballroom gates (2.5 × 3.5 m): wine leather, sooty from the floor up. The gold on it is geometry (dress.js).
 function gateLeaf(g, w, h, r, inside) {
   g.fillStyle = '#7a1a2a';
@@ -360,13 +377,14 @@ function gateLeaf(g, w, h, r, inside) {
   blotches(g, w, h, r, 10, '#1a0408', 0.4, 26);
   for (const [a, b] of [[0.25, 1.15], [1.4, 3.25]]) { g.fillStyle = rgba('#3a0a14', 0.55); g.fillRect(w * 0.1, h - b * PX, w * 0.78, (b - a) * PX); }
   vgrad(g, w, h * (inside ? 0.05 : 0.4), h, '#040302', 0, inside ? 1 : 0.85);
+  if (T.gates.fire) burnt(g, w, h, r, T.gates.fire, inside);
   if (!inside) return;
   blotches(g, w, h, r, 10, '#050403', 0.8, 30);
-  for (let i = 0; i < 17; i++) { // small hands wiped the soot off, at a child's height, then slid down
+  for (let i = 0; i < 17 + 12 * T.gates.fire; i++) { // small hands wiped the soot off, at a child's height, then slid down
     const x = 12 + r() * (w - 24), y = h - (0.55 + r() * 0.85) * PX, a = (r() - 0.5) * 0.9, s = 0.85 + r() * 0.3;
     g.save();
     g.translate(x, y); g.rotate(a); g.scale(s, s);
-    g.fillStyle = rgba('#a8705c', 0.85);
+    g.fillStyle = T.gates.fire ? rgba('#c98a70', 0.6 + 0.35 * r()) : rgba('#a8705c', 0.85);
     g.beginPath(); g.ellipse(0, 0, 3.4, 3.2, 0, 0, 7); g.fill();
     for (let k = 0; k < 4; k++) g.fillRect(-3.4 + k * 2, -8 + (k === 0 || k === 3 ? 1.5 : 0), 1.3, 6);
     g.fillRect(3, -3, 3, 1.4);

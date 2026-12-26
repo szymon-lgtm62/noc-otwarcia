@@ -1220,6 +1220,10 @@ export const SCENES = [
       { task: 'attic', at: 'attic_in' },
     ],
   },
+  { // all the walkie-talkies at once (omens.js); nobody says a word about it
+    id: 'radios_sing', place: 'Klatka', trigger: { after: 'to_attic', near: 'attic_door', distance: 3.2, flag: { sing_due: true } },
+    steps: [{ act: 'sing' }, { until: { sang: true } }],
+  },
   {
     id: 'attic_camera', place: 'Strych', trigger: { after: 'to_attic', near: 'attic_in', distance: 4.2 },
     steps: [

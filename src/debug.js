@@ -284,7 +284,7 @@ export function createDebug(game) {
     setTask: (id, at, sound) => game.objectives.set(id, at, sound),
     get crew() { return game.crew.list; },
     crewWalk: (role, to, from) => game.crew.walk(role, to, from),
-    get faces() { return game.faces; }, get scare() { return game.crew.scare; }, crewModel: (id, file) => game.crew.wear(id, file), crewLit: (k) => game.crew.lit(k), crewFigure: (role) => { const p = game.crew.people.find((q) => q.role === role); return { model: p.fig.model, visible: p.visible, fig: p.fig }; },
+    get faces() { return game.faces; }, get omens() { return game.omens.state; }, tuning: T, get scare() { return game.crew.scare; }, crewModel: (id, file) => game.crew.wear(id, file), crewLit: (k) => game.crew.lit(k), crewFigure: (role) => { const p = game.crew.people.find((q) => q.role === role); return { model: p.fig.model, visible: p.visible, fig: p.fig }; },
     crewFollow: (role) => game.crew.follow(role),
     crewStay: (role) => game.crew.stay(role),
     crewHide: (role) => game.crew.hide(role),

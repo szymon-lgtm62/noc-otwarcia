@@ -170,6 +170,7 @@ export const T = {
     step: 2,              // seconds a single tap moves it
     back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
     lead: 3,              // rewinding stops this many seconds before a recorded event
+    tube: 1,              // how much of an old picture tube: bulging glass, lines, a rolling bar, a camera that slips for a moment (0 = a flat clean picture)
   },
   // The dolls (dolls.js; who, where and how: content/dolls.js; what they do while nobody looks: haunt.js)
   dolls: {
@@ -202,10 +203,18 @@ export const T = {
     balloonGlow: 0.6,     // how well the balloon can be seen in the dark (0 = not at all)
     soften: 2.2,          // how much the cloth holds back close to the flashlight (0 = burns out to white)
   },
-  // The crew (crew.js): how they walk. What they look like: content/people.js
+  // Things nobody explains, each once in a night (omens.js). run: 0 = nobody runs past; song: seconds of singing from all the walkie-talkies, 0 = never
+  omens: {
+    run: 1, wait: 13, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet in the first half; pace = seconds between two steps; how loud
+    shadow: 0.7, dark: 0.96,                   // the shadow over the gallery: seconds from window to window (all four: twice as long), how dark
+    song: 6, volume: 0.8, after: 4,            // after = seconds of silence before the night goes on
+  },
+  walkie: { model: 1 },     // the walkie-talkie in your hand: 1 = a worn one from the nineties, 0 = the simple drawing from before v0.20
+  gates: { fire: 1 },       // what the fire left on the ballroom gates: 0 = nothing (as before v0.20) … 1 = charred edges, soot, gold that ran down, more small hands inside
   // The face of whoever speaks over the walkie-talkie (faces.js): pictures a second, from how much fear (0–1) they look afraid and scream, seconds of snow after somebody has vanished
   faces: { fps: 9, fear: 0.35, scream: 0.6, snow: 1.6 },
   model: { triangles: 12000, texture: 1024 }, // a real model (.glb, docs/MODELE.md): above this the log warns that it is heavy for a phone
+  // The crew (crew.js): how they walk. What they look like: content/people.js
   crew: {
     // how afraid their bodies are (0–1: hunched, shivering, looking round), from the last of these flags that has happened
     fear: [['window_boarded', 0.25], ['gates', 0.4], ['first_half', 0.65], ['cry', 0.75], ['gone_piwnica', 0.9], ['gone_pietro', 1]],

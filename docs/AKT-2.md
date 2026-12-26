@@ -118,7 +118,9 @@ W bazie zostały dwie osoby. {BAZA}: „To gdzie jest (imię)?” Nikt nie odpow
 - Na schodach mokre ślady małych bosych stóp, **w górę**, aż na strych.
 - {PIĘTRO} przy śladach: „To nie (imię). Małe. I boso.” … „Na strych.”
 - {PIĘTRO} zabiera po drodze K2 spod wrót: „Jak coś tu łazi, chcę to mieć na taśmie.”
-- Zadanie „Idź po śladach na strych”. Ślady kończą się przed drzwiami strychu. {PIĘTRO} ustawia K2 w środku, `k2_attic = true`. {BAZA}: „Mam strych. Tylko belki i kurz.”
+- Zadanie „Idź po śladach na strych”. Ślady kończą się przed drzwiami strychu.
+- **[ustalone, v0.20] Śpiew:** przed samymi drzwiami wszystkie krótkofalówki naraz śpiewają melodię dzieci: Twoja, {PIĘTRO} i ta, która została w windzie, z głębi szybu. **6 s, potem 4 s ciszy.** Nikt tego nie komentuje. Raz w grze (`radios_sing`).
+- {PIĘTRO} ustawia K2 w środku, `k2_attic = true`. {BAZA}: „Mam strych. Tylko belki i kurz.”
 - Chwila ciszy. **(v0.15) Napis „Ciąg dalszy nastąpi…”.** Od v0.16 gra idzie dalej bez napisu.
 
 ### Przebieg etapu A

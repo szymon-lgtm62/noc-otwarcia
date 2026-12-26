@@ -1,3 +1,4 @@
+import { T } from './tuning.js';
 import * as THREE from 'three';
 import { box, cyl, ball, ring, plane, place, skin, merge } from './props.js';
 import { FLOORS, GROUND, WALL_H } from './legend.js';
@@ -33,7 +34,7 @@ export function* buildDress(map, F, put) {
     const crest = new THREE.ExtrudeGeometry(curve, { depth: 0.12, bevelEnabled: false, curveSegments: 10 }), uv = crest.attributes.uv, p = crest.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + w) / (2 * w), Math.min(1, p.getY(i) / 1.9));
     const line = new THREE.CatmullRomCurve3(curve.getPoints(10).filter((q, i, all) => !i || q.distanceTo(all[i - 1]) > 0.01).map((q) => new THREE.Vector3(q.x, q.y, 0.14)));
-    put('farGold', f, G[2].x, z, merge([
+    put('farGold', f, G[2].x, z, scorch(merge([
       ...[-1, 1].flatMap((s) => [
         box(0.28, 3.75, 0.44, F.gold, { x: x + s * (w + 0.13), y: 1.875, z: z + 0.1 }),
         box(0.44, 0.4, 0.52, F.gold, { x: x + s * (w + 0.13), y: 0.2, z: z + 0.12 }, 0.7),
@@ -46,8 +47,8 @@ export function* buildDress(map, F, put) {
       place(skin(new THREE.TubeGeometry(line, 40, 0.055, 5), F.gold), { x, y: 4, z }),
       ring(0.44, 0.07, F.gold, { x, y: 4.62, z: z + 0.16 }),
       ball(0.13, F.gold, { x, y: 5.55, z: z + 0.1 }),
-    ]));
-    put('farGold', f, G[2].x, z, place(skin(crest, F.gold, 0.45), { x, y: 4, z: z + 0.01 }));
+    ]), (px, y) => (y < 3.6 ? 0.95 - 0.7 * clamp01((1.3 - y) / 1.3) : 0.3 + 0.65 * clamp01((y - 3.6) / 1.3 + (Math.abs(px - x) / w) ** 2 * 0.5))));
+    put('farGold', f, G[2].x, z, scorch(place(skin(crest, F.gold, 0.45), { x, y: 4, z: z + 0.01 }), (px, y) => 0.25 + 0.75 * clamp01((y - 4) / 1.1)));
     put('far', f, G[2].x, z, place(skin(new THREE.CircleGeometry(0.42, 20), clockFace), { x, y: 4.62, z: z + 0.17 }));
   });
 
@@ -176,6 +177,18 @@ export function gateTrim(F, dir, len) {
     parts.push(cyl(0.13, 0.15, 0.03, 14, F.gold, { ...at(len - 0.14, 1.25, z), rx: Math.PI / 2 }, 0.7));
     if (s < 0 || dir > 0) parts.push(gateKnob(F, s).translate(dir * (len - 0.14), 1.25, 0)); // the hall side of the right leaf: its own mesh, it turns
   }
-  return merge(parts);
+  if (T.gates.fire) for (const s of [-1, 1]) for (const [y, n] of [[3.25, 5], [1.45, 7], [1.05, 7]]) for (let i = 0; i < n; i++) { // the gilding ran down and froze
+    const q = Math.abs(Math.sin(i * 12.9 + y * 7 + s + dir * 3) * 43758.5) % 1, l = 0.05 + 0.19 * q * q, x = 0.34 + (len - 0.68) * ((i + 0.15 + 0.7 * ((q * 7.3) % 1)) / n);
+    parts.push(cyl(0.011, 0.004 + 0.007 * q, l, 5, F.gold, at(x, y - l / 2, s * 0.05), 0.6));
+  }
+  return scorch(merge(parts), (x, y) => 0.9 - 0.62 * clamp01((1.9 - y) / 1.9) - 0.25 * clamp01((Math.abs(x) - len + 0.5) * 2));
 }
+// gold that has been in a fire: brown, then black. keep(x, y) = how much of it still shines (0–1)
+function scorch(g, keep) {
+  if (!T.gates.fire) return g;
+  const p = g.attributes.position, c = g.attributes.color;
+  for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], spot = 0.68 + 0.32 * Math.sin(x * 9.1 + y * 6.3) * Math.sin(y * 13.7 + z * 5), k = 1 - T.gates.fire * (1 - Math.max(0.12, keep(x, y) * spot)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (0.8 + 0.2 * k), c.getZ(i) * k * (0.55 + 0.45 * k)); }
+  return g;
+}
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 export const gateKnob = (F, s) => merge([ball(0.1, F.gold, { z: s * 0.15 }), cyl(0.035, 0.035, 0.12, 6, F.gold, { z: s * 0.08, rx: Math.PI / 2 }), box(0.15, 0.022, 0.03, F.iron, { z: s * 0.242 })]);

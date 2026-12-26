@@ -2,6 +2,15 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.20: zaległe życzenia)
+- **Śpiew zaczyna się 3 m od drzwi strychu**, po śladach na schodach. Nikt go nie komentuje. *Dlaczego:* słowa zepsułyby ciszę, która po nim następuje.
+- **Pierwszy bieg to same kroki** w spokojnych 34 s przed monitorem, 13 s po ich początku. Na kamerze K1 nikogo nie widać, choć kroki słychać w holu.
+- **Drugi bieg to cień**, który po kolei zasłania cztery okna piętro wyżej, gdy gracz idzie galerią do okna z drabiną. *Dlaczego nie cień na ścianie:* na tapecie był na telefonie niewidoczny. Kto idzie z drugiej strony, widzi go na zachodniej ścianie. Pojawia się tylko, gdy gracz patrzy w tę stronę.
+- **Odciski dłoni** są tylko po wewnętrznej stronie skrzydeł, więc widać je dopiero po otwarciu wrót.
+- **Krótkofalówka to zdjęcie modelu 3D**, robione raz przy starcie. *Dlaczego:* wygląda dokładnie, a nie kosztuje ani jednego wywołania rysowania.
+- **Kroki tylko w tamtej ciszy:** gdy gracz ją przegapi (jest gdzie indziej), pierwszego biegu tej nocy nie będzie. Na starych kasetach zapisanych później też nie. *Dlaczego:* później ta sama rzecz trafiałaby w oddech po szczycie.
+- *Cofnięcie (`src/tuning.js`):* biegi `T.omens.run: 0`, śpiew `T.omens.song: 0`, wrota `T.gates.fire: 0`, krótkofalówka `T.walkie.model: 0`, kineskop `T.monitor.tube: 0`. Całość: tag `v0.19`.
+
 ## 26.12.2026 (v0.19: ludzie)
 - **Postacie dalej powstają w kodzie, ale dokładniej:** ok. 12 000 trójkątów na osobę (wcześniej 2 400). *Dlaczego:* w kadrze są najwyżej cztery osoby, a liczba wywołań rysowania się nie zmieniła. Gra na laptopie dalej ma 60 kl./s, hotel powstaje w tle o ok. 0,7 s dłużej.
 - **Strach idzie za wydarzeniami, nie za zegarem** (`T.crew.fear`): deski w oknie 0,25 → otwarte wrota 0,4 → sala 0,65 → płacz 0,75 → pierwsze zniknięcie 0,9 → upadek 1. Rośnie powoli, w kilka sekund.
