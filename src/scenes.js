@@ -150,7 +150,9 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     current = byId[id] || null; last = null; aired = false;
     if (!current) return logError('scene', new Error('unknown: ' + id)); // from a cassette of another version
     checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
-    steps = [...current.steps];
+    const asked = picked?.scene === id && current.cut && flags[current.cut[0]] ? current.steps.findIndex((s) => s.choose) : 0; // saved on the run while you were answering: only the answer is still to be said
+    aired = asked > 0;
+    steps = current.steps.slice(asked);
     run();
   }
 
@@ -181,7 +183,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       computer?.shut();
       hud.choices(null);
       steps = [];
-      picked = d.picked || null; telling = false;
+      picked = d.picked?.scene === d.current ? d.picked : null; telling = false;
       queue = byId[d.current] ? [d.current] : [];
     },
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it
@@ -189,8 +191,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     update(dt = 0) {
       if (!place()) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
-      if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1], true); // walked away from the question: that was the answer, without a word
+      if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run
         if (!queue.length && !place()) { const s = SCENES.find((s) => s.trigger && !s.trigger.hand && s.trigger.road === undefined && !over(s) && (waited[s.id] || 0) >= (s.trigger.delay || 0) && fires(s.trigger)); if (s) queue.push(s.id); }

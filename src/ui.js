@@ -149,9 +149,12 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   const choices = document.getElementById('choices'), walkie = document.getElementById('walkie'), radioBtn = document.getElementById('btn-radio');
   // a choice counts when the finger is lifted on the same button (not on click: phones send no click
   // while the other thumb holds the joystick); sliding off the button cancels it
+  let last = -1e9; // the second tap of a double one must not hit the button that comes next in the same place
   choices.addEventListener('pointerup', (e) => {
     const b = e.target.closest('button');
-    if (b && document.elementFromPoint(e.clientX, e.clientY)?.closest('button') === b) b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
+    if (e.timeStamp - last < 300 || !b || document.elementFromPoint(e.clientX, e.clientY)?.closest('button') !== b) return;
+    last = e.timeStamp;
+    b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
   });
   return {
     // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting

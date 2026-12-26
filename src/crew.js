@@ -140,7 +140,8 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     lit(k) { material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera
     hide(role) { const p = by[role]; p.visible = false; p.follow = false; p.path = []; draw(p); },
     // Saving: where everyone is and what they do (a walk that waited on arrival starts again with its scene)
-    save: () => Object.fromEntries(people.map((p) => [p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
+    // by the roles of the flags: between the choice who goes to the cellar and "divide" these are already the new ones
+    save: () => Object.fromEntries(people.map((p) => [roles.find((r) => cast(flags())[r] === p.fig.id) || p.role, { x: p.x, y: p.y, z: p.z, f: p.f, yaw: p.yaw, visible: p.visible, follow: p.follow, goal: p.goal }])),
     load(d = {}) {
       dress(flags()); scare = dread(); // loaded before the crew (game.js)
       for (const p of people) {

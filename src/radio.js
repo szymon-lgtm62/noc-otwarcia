@@ -138,11 +138,11 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (ask === 'replies') {
         const r = open.pop().replies[i];
         if (current?.beat === r.beat) current.replies = null; // answered while it was being repeated: do not ask again
-        onReply(r.set || {});
         queue.unshift(...reply(r, r.beat)); // first you say it, then they react
         ask = null;
         flowing = true;
         lowerT = T.radio.lowerAfter;
+        onReply(r.set || {}); // saves the game: with the answer still to be said
       } else if (i === 1) { // answer (before listening: the message is skipped)
         if (ask === 'listen') { const q = answerable(next()); keep(q); queue = queue.filter((m) => m.beat !== q.beat || m.scene); }
         ask = 'replies';
@@ -186,7 +186,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (current) { if ((current.t += dt) >= current.length) end(); }
       else if (next()?.gap > 0) next().gap -= dt;
       else {
-        const m = next(), waitsForAnswer = asking();
+        const m = next(), waitsForAnswer = asking() && !m?.answer; // your own answer in a scene does not wait for one to an older question
         if (m && !air(m)) start(m); // face to face
         else if (m && m.important && !waitsForAnswer) { if (!held) pickUp(); ask = null; start(m); }
         else if (m && held && flowing && !waitsForAnswer) { ask = null; start(m); } // the talk goes on

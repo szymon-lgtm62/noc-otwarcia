@@ -16,10 +16,10 @@ const CREW = [['ewa', 'magda', 'tomek'], ['magda', 'tomek', 'zbyszek'], ['ewa', 
 // A game of scenes and talk only. near = everybody stands next to you (nothing goes over the radio)
 function game(place, near) {
   clear();
-  const g = { t: 0, said: [], saves: 0, buttons: null }, on = (k) => (place === k ? { on: true, spots: {}, stage() {}, act() {}, lookAt() {}, facing: () => true, offer: () => null, ready: () => false } : null);
+  const g = { t: 0, said: [], tape: null, buttons: null }, on = (k) => (place === k ? { on: true, spots: {}, stage() {}, act() {}, lookAt() {}, facing: () => true, offer: () => null, ready: () => false } : null);
   const hud = { choices: (o) => { g.buttons = o; }, hand() {}, walkie() {}, subtitle() {} }, office = on('office');
   g.radio = createRadio({ audio: nothing, hud, flags: () => g.scenes.flags, sceneOn: () => !!g.scenes.current, choiceOpen: () => !!g.scenes.choice, beside: (id) => near && id !== 'nowak', far: () => false, onReply: (set) => Object.assign(g.scenes.flags, set) });
-  g.scenes = createScenes({ hud, audio: nothing, radio: g.radio, office, computer: { shut() {}, open() {} }, checkpoint: () => { g.saves++; } });
+  g.scenes = createScenes({ hud, audio: nothing, radio: g.radio, office, computer: { shut() {}, open() {} }, checkpoint: () => { g.tape = JSON.parse(JSON.stringify(g.scenes.save())); } });
   g.scenes.move({ player: { state: { x: -99, y: 0, z: -99, yaw: 0 }, lookAt() {} }, objectives: nothing, crew: { ...nothing, walk: (a, b, c, done) => done?.(), follow() {}, stay() {}, wave() {} }, hall: { still: true, stage() {}, act() {} }, street: on('street'), zoneOf: () => '' });
   let line = null;
   g.step = () => {
@@ -42,7 +42,10 @@ export function everyAnswer() {
     if (o.who && !team.includes(o.who)) continue;
     const name = `${sc.id}.${o.text || o.who}`, id = `${sc.id}_${o.who ? 'call_' + o.who : o.text}`, wrong = (m) => bad.push(`${name} (${team.join('+')}${near ? '' : ', far'}): ${m}`);
     const flags = Object.fromEntries(team.map((p) => ['with_' + p, true])), begin = (d) => { const g = game(of(sc), near); g.scenes.load(d); g.radio.load({}); return g; };
+    const reaction = (o.then || []).find((x) => x.say && !x.if), kept = (tape) => Object.entries(o.set || {}).every(([k, v]) => tape.flags[k] === v) && (o.next && o.silent || tape.picked?.option === (o.text || o.who));
     const check = (g, t0, from) => { // from = how many lines had been said when you picked it
+      if (!g.scenes.done.has(sc.id)) wrong(`the scene never ends (${g.said.at(-1)?.id})`);
+      if (reaction && !g.said[from + (o.silent ? 0 : 1)]?.id.startsWith(`${sc.id}_${reaction.line}`)) wrong(`nobody reacts: ${g.said[from + (o.silent ? 0 : 1)]?.id}`);
       const more = g.said.slice(from), me = more.filter((l) => same(l, id)), next = more[1];
       if (o.silent) { if (me.length) wrong('something you do is said out loud'); return; }
       if (me.length !== 1 || more[0] !== me[0]) return wrong(`Nowak says it ${me.length} times, first comes ${more[0]?.id}`);
@@ -57,34 +60,38 @@ export function everyAnswer() {
     const g = begin({ flags, done: [], current: sc.id });
     if (!g.till(() => g.scenes.choice)) { wrong(`the question never comes (${g.scenes.current}, ${g.said.at(-1)?.id})`); continue; }
     g.till(() => !g.radio.busy, 5);
-    const i = st.choose.filter((x) => !x.who || team.includes(x.who)).indexOf(o), t0 = g.t, from = g.said.length, saves = g.saves;
+    const i = st.choose.filter((x) => !x.who || team.includes(x.who)).indexOf(o), t0 = g.t, from = g.said.length; g.tape = null;
     if (!g.scenes.choose(i) || g.scenes.choose(i) || g.buttons || g.scenes.choice) wrong('a second tap, or the buttons stay');
-    if (Object.entries(o.set || {}).some(([k, v]) => g.scenes.flags[k] !== v) || g.saves === saves) wrong('what you chose is not on the cassette at once');
+    if (!g.tape || !kept(g.tape)) wrong('what you chose is not on the cassette at once');
     count++; if (o.silent) silent++;
-    g.till(() => (!g.scenes.current || g.said.length > from + 3) && g.t > t0 + 3, 40);
+    g.till(() => g.scenes.done.has(sc.id) && (!g.scenes.current || g.said.length > from + 3) && g.t > t0 + 3, 60);
     check(g, t0, from);
     if (near && team === CREW.find((c) => !o.who || c.includes(o.who))) talks.push(`[${name}]\n${g.said.slice(Math.max(0, from - 2), from).map(write).join('\n')}\n   > ${o.silent ? '(robi to, bez słów)' : 'wybór'}: ${o.who ? PL.crew[o.who].kto : named(PL.scenes[sc.id][o.text], flags)}\n${g.said.slice(from, from + 4).map(write).join('\n')}`);
-    // the page is closed while Nowak speaks (or right after something you do), and opened again
-    const h = begin({ flags, done: [], current: sc.id });
-    h.till(() => h.scenes.choice); h.scenes.choose(i); if (!o.silent) h.till(() => same(h.radio.current, id), 3); h.step();
-    const tape = JSON.parse(JSON.stringify(h.scenes.save()));
-    if (Object.entries(o.set || {}).some(([k, v]) => tape.flags[k] !== v)) wrong('not on the cassette');
+    // the page is closed at once, while Nowak speaks, and in the pause after it; and opened again
     if (o.next && o.silent) continue; // the next scene has begun
-    const k = begin(tape); let asked = false;
-    k.till(() => { asked ||= !!k.scenes.choice; return !k.scenes.current && k.t > 3 || k.said.length > from + 3; }, 90);
-    if (asked) wrong('asks again after loading');
-    const again = k.said.filter((l) => same(l, id)); if (again.length !== (o.silent ? 0 : 1)) wrong(`after loading said ${again.length} times`);
+    for (const s of o.silent ? [0] : [0, A.before + 0.4, (g.said[from].to - t0) + A.after / 2]) {
+      const h = begin({ flags, done: [], current: sc.id });
+      h.till(() => h.scenes.choice); h.till(() => !h.radio.busy, 5); h.scenes.choose(i); h.till(() => false, s);
+      const tape = JSON.parse(JSON.stringify(h.scenes.save())); if (!kept(tape)) wrong(`not on the cassette after ${s} s`);
+      const k = begin(tape); let asked = false;
+      k.till(() => { asked ||= !!k.scenes.choice; return k.scenes.done.has(sc.id); }, 90);
+      if (asked || !k.scenes.done.has(sc.id)) wrong('after loading it asks again or never ends');
+      const again = k.said.filter((l) => same(l, id)); if (again.length !== (o.silent ? 0 : 1)) wrong(`after loading said ${again.length} times`);
+      if (reaction && !k.said[k.said.indexOf(again[0]) + 1]?.id.startsWith(`${sc.id}_${reaction.line}`) && !o.silent) wrong('after loading nobody reacts');
+    }
   }
   { // on the stairs before you have finished: first the answer to its end, then the next scene
     const g = game('hotel', false), sc = SCENES.find((s) => s.cut && s.steps.some((x) => x.choose)); g.scenes.load({ flags: {}, done: [], current: sc.id }); g.till(() => g.scenes.choice);
-    g.scenes.choose(0); g.step(); g.scenes.flags[sc.cut[0]] = true; g.till(() => g.radio.current?.scene && g.scenes.current === sc.cut[1], 10);
+    g.scenes.choose(0); g.till(() => g.radio.current, 2); g.scenes.flags[sc.cut[0]] = true; const tape = JSON.parse(JSON.stringify(g.scenes.save())); g.till(() => g.radio.current?.scene && g.scenes.current === sc.cut[1], 10);
     const me = g.said.find((l) => same(l, `${sc.id}_go`)); if (!me || me.to - me.from < T.scenes.answer.least + 0.5 || g.said.at(-1).from - me.to < 0.4) bad.push(`${sc.id}: the answer is cut off on the stairs`);
+    const k = game('hotel', false); k.scenes.load(tape); k.till(() => k.said.length > 1, 20); if (!same(k.said[0], `${sc.id}_go`) || k.said[0].voice !== 'walkie' || !k.said[1].id.startsWith(sc.cut[1])) bad.push(`${sc.id}: loaded on the stairs: ${k.said.map((l) => l.id)}`);
   }
   // you walked away: that was the answer, and nobody says anything
   for (const sc of SCENES) for (const st of sc.steps.filter((x) => x.drop)) {
     const g = game('hotel', false); g.scenes.load({ flags: {}, done: [], current: sc.id }); g.till(() => g.scenes.choice);
     const from = g.said.length, texts = st.choose.map((o) => `${sc.id}_${o.text}`);
     g.scenes.flags[st.drop[0]] = true; g.till(() => false, 6);
+    if (Object.entries(st.choose[st.drop[1]].set).some(([k, v]) => g.scenes.flags[k] !== v)) bad.push(`${sc.id}: walked away, and that is not the answer`);
     if (g.scenes.choice || g.said.slice(from).some((l) => texts.includes(l.id))) bad.push(`${sc.id}: walked away, and still an answer`);
   }
   // questions over the radio outside the scenes; m = where the cassette is saved: not at all, while you answer, while they react
