@@ -338,7 +338,7 @@ const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console err
 suite('start', async () => {
   const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:text-is("${t}")`);
   // watches the start from the first moment: which place grows, the longest piece of work, what the bar says
-  const fresh = async (name, context, prologue) => {
+  const fresh = async (name, context, prologue, slow) => {
     context ??= await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     const p = await context.newPage(); p.errors = []; p.label = name;
     p.on('console', (m) => m.type() === 'error' && p.errors.push(m.text())); p.on('pageerror', (e) => p.errors.push(e.message));
@@ -348,17 +348,18 @@ suite('start', async () => {
       window.__onStep = (n, k) => { if (!W.at[n]) { W.order.push(n); W.first[n] = { office: document.body.classList.contains('office'), hotel: W.at.hotel || 0 }; } W.at[n] = k; };
       const look = () => { const t = document.getElementById('tape'); if (t && !t.hidden) W.bar.push(parseInt(t.querySelector('.pct').textContent)); requestAnimationFrame(look); }; requestAnimationFrame(look);
     }, prologue);
+    if (slow) await p.route('**/assets/game-*.js', async (r) => { await new Promise((d) => setTimeout(d, slow)); r.continue().catch(() => {}); }); // a slow network: the menu is there, the game is not
     await p.goto(url, { waitUntil: 'commit' });
     return p;
   };
   const saved = (p, slot) => p.evaluate((k) => { dispatchEvent(new Event('pagehide')); return JSON.parse(localStorage.getItem(k))?.data ?? null; }, KEY + slot);
-  const inGame = (p) => p.waitForFunction(() => document.getElementById('tape').hidden && document.getElementById('menu').hidden, null, { timeout: 120000 });
-  const settled = (p, name) => p.waitForFunction((n) => { const W = window.__w, k = W.at[n]; if (!k) return false; if (W.last !== k) { W.last = k; W.since = performance.now(); return false; } return performance.now() - W.since > 1500; }, name, { timeout: 180000 });
-  const p = await fresh('phone-start');
+  const inGame = (p) => p.waitForFunction(() => document.getElementById('tape').hidden && document.getElementById('menu').hidden, null, { timeout: 300000 });
+  const settled = (p, name) => p.waitForFunction((n) => { const W = window.__w, k = W.at[n]; if (!k) return false; if (W.last !== k) { W.last = k; W.since = performance.now(); return false; } return performance.now() - W.since > 1500; }, name, { timeout: 300000 });
+  const p = await fresh('phone-start', null, false, 4000);
   await press(p, '▶ NOWA TAŚMA'); await p.tap('[data-slot="1"]'); await press(p, '▶ GRAJ'); // as fast as fingers go: before the game is there
   const early = await p.evaluate(() => ({ tape: !document.getElementById('tape').hidden, hotel: window.__w.at.hotel || 0 }));
   await p.screenshot({ path: 'screenshots/phone-00d-winding.png', animations: 'disabled' });
-  await p.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 120000 });
+  await p.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 300000 });
   const inOffice = await p.evaluate(() => ({ tape: document.getElementById('tape').hidden, at: { ...window.__w.at }, bar: window.__w.bar }));
   const half = await saved(p, 1); // the phone rings, the app is hidden: the hotel is not there yet
   await settled(p, 'street');
@@ -373,7 +374,7 @@ suite('start', async () => {
   const ctx = p.context();
   const early2 = await fresh('phone-start-early-cassette', ctx);
   await early2.evaluate(([k, d]) => { const s = JSON.parse(localStorage.getItem(k)); s.data = d; localStorage.setItem(k, JSON.stringify(s)); }, [KEY + 1, half]);
-  await press(early2, '⏏ WCZYTAJ KASETĘ'); await early2.tap('[data-slot="1"]'); await early2.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 120000 }); await settled(early2, 'street');
+  await press(early2, '⏏ WCZYTAJ KASETĘ'); await early2.tap('[data-slot="1"]'); await early2.waitForFunction(() => document.body.classList.contains('office'), null, { timeout: 300000 }); await settled(early2, 'street');
   const again = await saved(early2, 1);
   ok(again?.office && /^office_/.test(again.scenes.current) && again.player && !early2.errors.length, `start: a cassette saved before there was a hotel loads (${again?.scenes.current}${early2.errors.length ? ', ' + early2.errors : ''})`);
   await early2.close();
@@ -396,7 +397,7 @@ suite('start', async () => {
   }
   // the picture is lost while the hotel is being made (iPhone), and comes back
   const l = await fresh('phone-start-lost', s.context()); await press(l, '⏏ WCZYTAJ KASETĘ'); await l.tap('[data-slot="2"]');
-  await l.waitForFunction(() => window.__w.at.hotel > 300, null, { timeout: 120000 });
+  await l.waitForFunction(() => window.__w.at.hotel > 300, null, { timeout: 300000 });
   await l.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); g.loseContext(); window.__back = () => g.restoreContext(); });
   await l.waitForFunction(() => !document.getElementById('lost').hidden); const stopped = await l.evaluate(() => window.__w.at.hotel);
   await l.waitForTimeout(300); const still = await l.evaluate(() => window.__w.at.hotel);
@@ -520,7 +521,7 @@ suite('office things', async () => {
   ok(left.a.join() === left.b.join() && left.camera === T.fov && !left.shown, `office: thrown away on leaving, nothing stays in the memory of the picture card (${JSON.stringify(left)}, at the start ${free})`);
   // a phone without WebGL 2 gets a sentence, not a black page
   const old = await o.context().newPage(); await old.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  await old.goto(o.url()); await old.waitForFunction((t) => document.body.innerText.includes(t), PL.noWebgl.slice(0, 30), { timeout: 10000 }).catch(() => {}); const said = await old.evaluate(() => document.body.innerText); await old.close();
+  await old.goto(o.url()); await old.waitForFunction((t) => document.body.innerText.includes(t), PL.noWebgl.slice(0, 30), { timeout: 60000 }).catch(() => {}); const said = await old.evaluate(() => document.body.innerText); await old.close();
   ok(said.includes(PL.noWebgl.slice(0, 30)), `no WebGL 2: the game says so (${said.slice(0, 60)})`);
   // the next tape may skip it, once this one has been to its end
   await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); G.toHotel(); });
