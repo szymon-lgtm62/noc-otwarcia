@@ -34,6 +34,13 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.2, 26.12.2026, uwagi Szymona z gry (ulica)
+- „trzeba pokazać, jak dajemy zapalarę Magdzie”
+- „render hotelu z daleka: bardziej ciemny i usunąć albo zmienić neon”
+- „jak podchodzimy do bramy hotelu, postacie nagle szybko podchodzą”
+
+Do zrobienia w v0.20.3 „Droga do hotelu” (zlecone, niezaczęte).
+
 ## v0.20.1, 26.12.2026, uwagi Szymona z gry (biuro)
 „drugi papieros: ikonka jak przy zapalaniu na początku, niepotrzebna”
 „wygląd monitora, kiedy wybieramy ekipę”

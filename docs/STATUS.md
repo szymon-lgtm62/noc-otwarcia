@@ -8,7 +8,7 @@ Ostatnia aktualizacja: 26.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1 i v0.
 - **Monitor z ekipą:** jeden ruch głowy do tego samego monitora, program kadr, teczki ze zdjęciami i stemplem.
 - Liczby do strojenia: `T.office` w `src/tuning.js`.
 - **Oglądający, który nie zna gry,** z samych zdjęć dobrze odczytał porę dnia, papierosy, rozmowy i monitor.
-@@REVIEW@@
+- **Przegląd kodu:** 12 uwag, żadnej groźnej, 10 poprawionych. Zostały dwie: na ekranach węższych niż 640 px pola w teczce mają ok. 39 px, a dźwięk wybierania numeru gra dalej po przeskoku z panelu testowego (gracz tego nie usłyszy).
 
 ### Test na telefonie (5 kroków)
 1. Nowa taśma. Zaraz po zapaleniu papierosa popatrz w okno: czy to ta sama noc co na ulicy? Czy biurko nie jest za ciemne?

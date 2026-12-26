@@ -715,7 +715,7 @@ suite('computer', async () => {
   // the whole crew: three names, then the end of the office
   const full = await at('office_list', 1.5, { with_ewa: true, with_tomek: true, with_zbyszek: true });
   ok(full.page === 'full' && ['EWA', 'TOMEK', 'ZBYSZEK', '3/3'].every((x) => full.text.includes(x)) && !full.text.includes('MAGDA'), 'computer: the three who are going, 3/3');
-  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.4); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, street: !G.office && !!G.street, note: G.sceneFlags.note, up: document.body.className }; });
+  const end = await c.evaluate(() => { const G = window.__game; G.tick(8); const scene = G.scene; G.tick(5); const choice = G.choice; G.choose(0); G.tick(2.72); const gone = G.office.note, lit = G.office.cig; let dark = 0, t = 0; for (; t < 30 && G.office; t += 0.25) { G.tick(0.25); if (G.office?.fade > 0.98) dark += 0.25; } return { scene, choice, gone, lit, dark, street: !G.office && !!G.street, note: G.sceneFlags.note, up: document.body.className }; });
   ok(end.scene === 'office_note' && end.choice?.length === 2 && end.gone === 'gone' && end.lit === 0 && end.dark >= 10 && end.dark <= 15 && end.street && end.note === 'taken', `office: the cigarette put out, the note taken, ${end.dark} s of darkness, the street (${JSON.stringify(end)})`);
   await noErrors(c);
 });
