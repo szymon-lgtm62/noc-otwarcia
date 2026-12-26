@@ -30,7 +30,7 @@ export class Atlas {
     Object.assign(this, { cw, ch, cols: (SIZE / cw) | 0, rows: (SIZE / ch) | 0, used: [], cells: {}, todo: [] });
     this.r = mulberry32(seed);
     [this.c, this.e] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE }));
-    this.g = this.c.getContext('2d');
+    this.g = this.c.getContext('2d', { willReadFrequently: true }); // grain() reads all of it back: from the graphics chip that takes longer than the painting
     this.ge = this.e.getContext('2d');
     this.ge.fillStyle = '#000';
     this.ge.fillRect(0, 0, SIZE, SIZE);

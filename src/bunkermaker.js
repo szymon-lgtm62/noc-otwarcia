@@ -62,11 +62,13 @@ function sack(F, long, r, seed) {
 }
 // a hanger for a child's coat: thick, painted once, light against the wall
 const small = (F) => merge([ring(0.02, 0.006, F.metal, { y: -0.012 }, 1.6), cyl(0.005, 0.005, 0.05, 5, F.metal, { y: -0.05 }, 1.6), box(0.33, 0.02, 0.022, F.sheet, { y: -0.155 }, '#b79a6c'), ...[-1, 1].map((s) => box(0.185, 0.026, 0.024, F.sheet, { x: s * 0.084, y: -0.112, rz: -s * 0.48 }, '#c4a678'))]);
-function buildRoom(F) {
+function* buildRoom(F) {
   const P = [], put = (g, at) => P.push(place(g, at)), steel = '#6d766e', dark = '#3d443f';
   // the table, two chairs of bent tube with a vinyl seat, a third one on its side
   put(merge([box(1.3, 0.035, 0.75, F.wood, { y: 0.74 }, '#a08a62'), box(1.32, 0.02, 0.77, F.metal, { y: 0.718 }, '#8a8c88'), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => cyl(0.018, 0.018, 0.72, 6, F.metal, { x: a * 0.58, y: 0.36, z: b * 0.31 }, '#8a8c88'))]), { x: TABLE.x, y: Y, z: TABLE.z, ry: PI / 2 });
+  yield;
   const chair = () => merge([box(0.42, 0.05, 0.4, F.leather, { y: 0.45 }, '#5a2a20'), box(0.42, 0.24, 0.04, F.leather, { y: 0.78, z: 0.2, rx: 0.12 }, '#5a2a20'), ...[-1, 1].flatMap((s) => [cyl(0.012, 0.012, 0.9, 6, F.metal, { x: s * 0.2, y: 0.45, z: 0.2, rx: 0.06 }, '#90928e'), cyl(0.012, 0.012, 0.45, 6, F.metal, { x: s * 0.2, y: 0.22, z: -0.18 }, '#90928e'), cyl(0.012, 0.012, 0.4, 6, F.metal, { x: s * 0.2, y: 0.02, z: 0.01, rx: PI / 2 }, '#90928e')])]);
+  yield;
   put(chair(), { x: 35.55, y: Y, z: 10.5, ry: PI / 2 - 0.2 }); put(chair(), { x: 34.7, y: Y, z: 9.3, ry: PI + 0.25 }); put(chair(), { x: 26.6, y: Y + 0.22, z: 8.2, rx: PI / 2, rz: 0.6 });
   // steel cabinets with dials and dead lamps: something was measured here
   for (let i = 0; i < 4; i++) {
@@ -80,18 +82,25 @@ function buildRoom(F) {
   put(merge([box(0.75, 0.04, 1.7, F.metal, { y: 0.76 }, '#767d74'), box(0.7, 0.72, 0.5, F.metal, { y: 0.38, z: -0.55 }, steel), box(0.7, 0.72, 0.5, F.metal, { y: 0.38, z: 0.55 }, steel), ...[-1, 1].flatMap((s) => [0.2, 0.44, 0.64].map((y) => box(0.02, 0.02, 0.16, F.iron, { x: 0.36, y, z: s * 0.55 }, 1.4))), box(0.2, 0.07, 0.17, F.metal, { x: 0.05, y: 0.815, z: -0.45 }, '#23211f'), cyl(0.018, 0.018, 0.2, 7, F.metal, { x: 0.05, y: 0.875, z: -0.45, rx: PI / 2 }, '#1a1917'), box(0.24, 0.02, 0.32, F.sheet, { x: 0.02, y: 0.79, z: 0.25, ry: 0.2 }, '#8a7a52')]), { x: 25.5, y: Y, z: 14.1 });
   // pipes and an air duct under the ceiling, a dead fluorescent lamp, one end of it hanging
   P.push(box(12.9, 0.34, 0.42, F.metal, { x: 31.5, y: Y + 3.28, z: 6.6 }, '#5d625c'), ...[28, 31.5, 35].map((x) => box(0.05, 0.4, 0.48, F.metal, { x, y: Y + 3.28, z: 6.6 }, '#4a4e49')), ...[[12.4, 0.07, '#6e5140'], [12.75, 0.04, '#6a6c68']].map(([z, r, t]) => cyl(r, r, 12.9, 8, F.metal, { x: 31.5, y: Y + 3.2, z, rz: PI / 2 }, t)));
+  yield;
   put(merge([box(1.3, 0.06, 0.16, F.metal, {}, '#8e9089'), ...[-1, 1].map((s) => cyl(0.018, 0.018, 1.2, 7, F.sheet, { y: -0.045, z: s * 0.04, rz: PI / 2 }, '#a9a894'))]), { x: 33.3, y: Y + 2.75, z: 10.6, rz: 0.12, ry: 0.1 });
+  yield;
   P.push(...[-0.6, 0.6].map((d) => cyl(0.004, 0.004, 0.75 - d * 0.12, 4, F.iron, { x: 33.3 + d, y: Y + 3.15 + d * 0.06, z: 10.6 - d * 0.1 }, 0.5)));
   // the clock over the desk: it stopped at midnight
   put(merge([cyl(0.19, 0.19, 0.05, 20, F.metal, { rx: PI / 2 }, '#4c504b'), cyl(0.165, 0.165, 0.052, 20, F.sheet, { rx: PI / 2, z: 0.003 }, '#b9b295'), box(0.012, 0.12, 0.004, F.iron, { x: 0.004, y: 0.055, z: 0.032 }, 0.3), box(0.016, 0.085, 0.004, F.iron, { x: -0.004, y: 0.04, z: 0.034 }, 0.3)]), { x: 25.04, y: Y + 2.15, z: 13.6, ry: PI / 2 });
   // two rails with small hangers
   for (const y of RAIL.ys) P.push(cyl(0.012, 0.012, RAIL.x1 - RAIL.x0 + 0.5, 7, F.metal, { x: (RAIL.x0 + RAIL.x1) / 2, y: Y + y, z: RAIL.z + 0.07, rz: PI / 2 }, 1.5), ...[RAIL.x0 - 0.2, (RAIL.x0 + RAIL.x1) / 2, RAIL.x1 + 0.2].map((x) => box(0.03, 0.03, 0.12, F.metal, { x, y: Y + y, z: RAIL.z - 0.06 + 0.04 }, 1.2)));
+  yield;
   hung.forEach(({ x, y }, i) => P.push(small(F).rotateY(((i * 13) % 7 - 3) * 0.06).translate(x, y, RAIL.z + 0.07)));
   // wax: stumps on the points of the sign, puddles that have run together
   const r = mulberry32(8);
+  yield;
   for (let i = 0; i < 11; i++) { const a = -PI / 2 + (i * 2 * PI) / 11, d = i % 2 ? 1.5 : 1.32, x = SIGN.x + Math.cos(a) * d, z = SIGN.z + Math.sin(a) * d, h = 0.02 + r() * 0.09; P.push(cyl(0.028, 0.034, h, 8, F.sheet, { x, y: Y + h / 2 + 0.006, z }, '#b8aa86'), cyl(0.05 + r() * 0.09, 0.07 + r() * 0.1, 0.012, 9, F.sheet, { x: x + (r() - 0.5) * 0.08, y: Y + 0.006, z: z + (r() - 0.5) * 0.08, ry: r() * 3 }, '#a89a78'), cyl(0.004, 0.004, 0.018, 4, F.iron, { x, y: Y + h + 0.012, z }, 0.3)); }
+  yield;
   P.push(cyl(0.024, 0.027, 0.1, 9, F.sheet, { x: CANDLE.x, y: TABLE.y + 0.05, z: CANDLE.z }, '#d6c8a0'), cyl(0.075, 0.09, 0.012, 10, F.sheet, { x: CANDLE.x, y: TABLE.y + 0.006, z: CANDLE.z }, '#c8ba94'));
+  yield;
   SACKS.forEach(([x, z, l, rad], i) => put(sack(F, l, rad, i + 1), { x, y: Y + TOP, z, ry: i * 1.3 }));
+  yield;
   return merge(P.map((g) => (g.index ? g.toNonIndexed() : g)));
 }
 export const SIGN = { x: 30.6, z: 11, size: 5 };
@@ -115,7 +124,7 @@ function buildCards(bake) {
 
 // ---------- the photograph: the opening of the hotel. A colour film of those years; where his face should be, the flash has burnt a hole ----------
 export const SHOT = { w: 0.36, h: 0.27 };
-function photograph() {
+function* photograph() {
   const W = 512, H = 384, [c, top] = canvas(W, H), [far, soft] = canvas(W / 4, H / 4), [mid, near] = canvas(W / 2, H / 2), r = mulberry32(77), B = 16, F = 44; // a white edge, wider below
   soft.scale(0.25, 0.25); near.scale(0.5, 0.5); let g = soft; // what is far from the lens is drawn small and comes out blurred, the hand is sharp
   const poly = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }, disc = (x, y, a, b, f, t = 0) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, t, 0, 7); g.fill(); };
@@ -124,10 +133,12 @@ function photograph() {
   g.fillStyle = '#5b2a26'; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 34) { g.fillStyle = 'rgba(20,6,6,0.28)'; g.fillRect(x, 0, 4, H); }
   g.fillStyle = '#2b1614'; g.fillRect(150, 70, 212, 300); g.fillStyle = '#b48a3c'; g.fillRect(144, 62, 224, 9); g.fillRect(144, 62, 7, 320); g.fillRect(361, 62, 7, 320);
   g.fillStyle = '#d0a548'; g.font = 'bold 36px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.fillText(PL.bunker.hotel, W / 2, 52);
+  yield;
   // guests on both sides: suits, perms, all of them look at the ribbon
   const guest = (x, y, s, suit, skin2, hair, side) => { g.save(); g.translate(x, y); g.scale(s, s); poly([[-10, 0], [10, 0], [30, 14], [36, 150], [-36, 150], [-30, 14]], suit); poly([[-7, 0], [7, 0], [0, 40]], '#cfc7b0'); disc(0, -20, 17, 20, hair); disc(side * 3, -16, 12.5, 16, skin2); g.fillStyle = 'rgba(50,28,20,0.6)'; for (const k of [-1, 1]) g.fillRect(side * 6 + k * 5 - 1.5, -19, 3, 2); g.fillRect(side * 6 - 3, -7, 6, 1.5); g.restore(); };
   for (const q of [[52, 168, 0.95, '#3c4038', '#b98d70', '#2e2018', 1], [112, 156, 0.9, '#6a5a3e', '#c0967a', '#54361e', 1], [402, 158, 0.92, '#33383e', '#b88c70', '#241a14', -1], [464, 172, 1, '#7a3a34', '#c69c80', '#6a4422', -1]]) guest(...q);
   const night = g.createRadialGradient(256, 190, 60, 256, 190, 300); night.addColorStop(0, 'rgba(14,6,4,0)'); night.addColorStop(1, 'rgba(14,6,4,0.82)'); g.fillStyle = night; g.fillRect(0, 0, W, H); // the flash does not reach the edges
+  yield;
   top.drawImage(far, 0, 0, W, H); g = near;
   for (const [x, y, s, side] of [[52, 168, 0.95, 1], [112, 156, 0.9, 1], [402, 158, 0.92, -1], [464, 172, 1, -1]]) { // they have faces: only he has not
     const X = x + side * 5 * s, e = (a, b, w, h, f) => { g.fillStyle = f; g.fillRect(X + a * s - (w * s) / 2, y + b * s, w * s, h * s); };
@@ -135,10 +146,14 @@ function photograph() {
   }
   // the man in the middle, larger than all of them: the suit, the tie and the handkerchief of an office you have been in today
   poly([[232, 158], [280, 158], [334, 184], [356, 330], [366, 384], [146, 384], [156, 330], [178, 184]], '#57524c'); poly([[178, 184], [156, 330], [146, 384], [176, 384], [190, 230]], 'rgba(0,0,0,0.25)');
+  yield;
   poly([[236, 156], [276, 156], [256, 270]], '#b9b4a2'); poly([[249, 164], [263, 164], [268, 246], [256, 262], [244, 246]], '#6b2420'); poly([[232, 158], [214, 190], [250, 290], [256, 268]], '#3f3a36'); poly([[280, 158], [298, 190], [262, 290], [256, 268]], '#3f3a36'); poly([[292, 214], [318, 211], [318, 217], [293, 220]], '#cfc8b4');
+  yield;
   disc(256, 122, 33, 42, '#30261e'); disc(256, 130, 25, 34, '#b98d72');
   for (const [x0, x1] of [[150, 250], [366, 268]]) { const s = g.createLinearGradient(x0, 0, x1, 0); s.addColorStop(0, 'rgba(8,5,4,0.75)'); s.addColorStop(1, 'rgba(8,5,4,0)'); poly([[x0, 384], [x0 + (x1 - x0) * 0.25, 180], [x1, 158], [x1, 384]], s); } // round shoulders
+  yield;
   top.drawImage(mid, 0, 0, W, H); g = top;
+  yield;
   // the ribbon across, his hand with the scissors in front of everything
   poly([[0, 300], [W, 286], [W, 306], [0, 322]], '#a3201c'); poly([[0, 300], [W, 286], [W, 290], [0, 305]], '#c8443a');
   const skin1 = '#c39a7d', edge = '#8a6048';
@@ -146,18 +161,23 @@ function photograph() {
   // his arm comes down from the shoulder and bends at the elbow
   poly([[318, 186], [340, 190], [372, 262], [380, 316], [356, 336], [304, 322], [304, 284], [336, 280]], '#5d5851'); poly([[372, 262], [380, 316], [356, 336], [304, 322], [306, 310], [350, 316]], 'rgba(10,7,5,0.45)');
   g.strokeStyle = 'rgba(16,11,9,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(318, 196); g.lineTo(336, 280); g.lineTo(304, 284); g.stroke(); poly([[296, 285], [308, 284], [308, 321], [297, 321]], '#c9c4b2');
+  yield;
   g.save(); g.translate(300, 303); g.scale(0.78, 0.78); g.translate(-312, -300); // the hand
+  yield;
   poly([[312, 276], [312, 326], [270, 334], [246, 318], [250, 282], [276, 266]], skin1); poly([[312, 312], [312, 326], [270, 334], [248, 320]], 'rgba(96,54,34,0.4)');
   for (const [x, y, l, t, w] of [[262, 278, 34, -0.2, 10], [252, 292, 37, -0.08, 10.5], [252, 307, 36, 0.06, 10.5], [258, 321, 30, 0.2, 9]]) { disc(x, y, l, w + 1.6, edge, t); disc(x, y - 1, l, w, skin1, t); disc(x + 2, y + w * 0.45, l * 0.8, w * 0.42, 'rgba(96,54,34,0.28)', t); disc(x - l + 6, y - 2, 4.5, 3.4, '#d9b79c', t); }
   g.restore();
   // …and on it the signet: a band of gold, a round face, a dark square standing on its corner (officemaker.js: buildBoss)
   const X = 252, Z = 303; g.strokeStyle = '#7c5614'; g.lineWidth = 9; g.beginPath(); g.ellipse(X, Z + 2, 5, 11, 0.06, 0, 7); g.stroke(); g.strokeStyle = '#e8b84a'; g.lineWidth = 6; g.beginPath(); g.ellipse(X, Z + 2, 5, 11, 0.06, 0, 7); g.stroke();
+  yield;
   disc(X, Z + 1, 17.5, 16.5, '#6e4a10'); disc(X, Z, 15.6, 14.6, '#e8b84a'); disc(X, Z, 12.8, 12, '#dcae4c');
   g.strokeStyle = '#3a2408'; g.lineWidth = 3.4; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(X, Z - 8); g.lineTo(X + 7.6, Z); g.lineTo(X, Z + 8); g.lineTo(X - 7.6, Z); g.closePath(); g.stroke();
+  yield;
   disc(X - 6.5, Z - 6.5, 4, 2.2, '#fff2c4', -0.6);
   // the flash, thrown back by the glass of the door exactly where his face is
   const f = g.createRadialGradient(256, 124, 6, 256, 124, 92); for (const [k, a] of [[0, 1], [0.34, 0.98], [0.52, 0.55], [1, 0]]) f.addColorStop(k, `rgba(255,248,226,${a})`); g.fillStyle = f; g.fillRect(150, 20, 212, 212);
   g.strokeStyle = 'rgba(255,248,226,0.35)'; g.lineWidth = 3; for (const a of [0.35, 1.9, 3.5, 5]) { g.beginPath(); g.moveTo(256, 124); g.lineTo(256 + Math.cos(a) * 120, 124 + Math.sin(a) * 120); g.stroke(); }
+  yield;
   // the colours have gone the way of that film: reddish shadows, a yellow veil
   g.fillStyle = 'rgba(196,140,70,0.13)'; g.fillRect(0, 0, W, H); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '30,12,8' : '255,236,200'},${r() * 0.1})`; g.fillRect(r() * W, r() * H, 2, 2); }
   g.restore();
@@ -169,18 +189,28 @@ function photograph() {
 
 export function* buildBunker(level) {
   const F = level.cells, bake = level.bake, g = level.groups.under, mat = level.floorMat, add = (m) => { g.add(m); return m; };
+  yield;
   const wet = wetFloor(); wet.color.set(0x1d262e); wet.shininess = 5; const trails = TRAILS.map((t) => { const m = new THREE.Mesh(buildPrints(t), wet); m.visible = false; level.groups[0].add(m); return m; });
-  add(new THREE.Mesh(bake.geometry(buildTunnel(F)), mat)); add(new THREE.Mesh(bake.geometry(buildRoom(F)), mat)); add(buildCards(bake));
+  yield;
+  const tunnel = buildTunnel(F); yield;
+  add(new THREE.Mesh(yield* bake.steps(tunnel), mat)); yield;
+  const room = yield* buildRoom(F); yield;
+  add(new THREE.Mesh(yield* bake.steps(room), mat)); yield;
+  add(buildCards(bake));
+  yield;
   const sign = makeSign({ size: SIGN.size, old: true, seed: 9 }).put([SIGN.x, Y + 0.012, SIGN.z], [0, 1, 0], 0.4, bake).draw(1); add(sign.mesh);
+  yield;
   const [sx, sz, long, rad] = SWING, swing = add(new THREE.Mesh(bake.geometry(sack(F, long, rad, 12).translate(sx, Y + TOP, sz)).translate(-sx, -Y - TOP, -sz), mat)); swing.position.set(sx, Y + TOP, sz);
   // the candle: the only light down here that is not yours
   const map = glowMap(), glow = (w, h, color, y) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.scale.set(w, h, 1); m.position.set(CANDLE.x, CANDLE.y + y, CANDLE.z); return add(m); };
+  yield;
   const halo = glow(1.1, 1.1, 0x8a4414, 0.03), flame = glow(0.06, 0.14, 0xffd890, 0.05);
   // the photograph on the table, and in your hands
-  const shot = photograph(), photo = add(new THREE.Mesh(bake.geometry(new THREE.PlaneGeometry(SHOT.w * 0.62, SHOT.h * 0.62).rotateX(-PI / 2).rotateY(-PI / 2 + 0.25).translate(PHOTO.x, PHOTO.y, PHOTO.z)), withBaked(new THREE.MeshLambertMaterial({ map: shot, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+  const shot = yield* photograph(); yield; const photo = add(new THREE.Mesh(bake.geometry(new THREE.PlaneGeometry(SHOT.w * 0.62, SHOT.h * 0.62).rotateX(-PI / 2).rotateY(-PI / 2 + 0.25).translate(PHOTO.x, PHOTO.y, PHOTO.z)), withBaked(new THREE.MeshLambertMaterial({ map: shot, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
   const held = holdUp(F, mat.map, shot, SHOT, 0.25); held.visible = false;
   // dust that trickles from the roof of the tunnel
   const N = 60, dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3).fill(-99), 3).setUsage(THREE.DynamicDrawUsage));
+  yield;
   const dust = add(new THREE.Points(dg, new THREE.PointsMaterial({ size: 0.02, color: 0x8a8070, transparent: true, opacity: 0.55, depthWrite: false }))); dust.frustumCulled = false;
   // the black slit where two boards of the back have come loose
   const slit = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 2.14).translate(WARDROBE.x + 0.02, Y + 1.12, WARDROBE.z0 + 0.014), new THREE.MeshBasicMaterial({ color: 0, fog: false })); slit.visible = false; level.groups[0].add(slit);

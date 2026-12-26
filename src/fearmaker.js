@@ -8,7 +8,7 @@ import { PL } from './content/pl.js';
 
 // Shapes and pictures of docs/AKT-1.md ch. 8–9; what happens with them: fear.js. Metres, in the world.
 const PI = Math.PI, Y = -3.5; // Y = the floor of the cellar
-const canvas = (w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d')]; };
+const canvas = (w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const picture = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 // ---------- the photograph: the children of the ball, the same costumes as the dolls (content/dolls.js), and behind them it is already burning ----------
@@ -18,7 +18,7 @@ const KIDS = [
   ['ladybird', 62, 142, 1.02, 0.6], ['princess', 124, 138, 1.08, 0.9], ['fireman', 198, 139, 1.32, null], ['knight', 270, 142, 1.1, 0.9], ['pirate', 342, 138, 1.06, -0.8], ['cat', 410, 146, 1, -0.5],
 ];
 const COAT = { angel: '#cfcac0', gnome: '#565a48', astronaut: '#a8acb0', witch: '#2c2a2e', cowboy: '#7c7468', fairy: '#a79fb0', devil: '#4c2a26', ladybird: '#2f2c2a', princess: '#c4b2ae', fireman: '#34302c', knight: '#8c9298', pirate: '#8a8680', cat: '#2a2826' };
-function photograph(w, h) {
+function* photograph(w, h) {
   const [c, g] = canvas(w, h), r = mulberry32(1999), poly = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }, disc = (x, y, a, b, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
   // the ballroom: dark, tall curtains, paper chains; the flash lights only the front
   g.fillStyle = '#2a2622'; g.fillRect(0, 0, w, h);
@@ -32,7 +32,7 @@ function photograph(w, h) {
   }
   for (let i = 0; i < 26; i++) disc(w * (0.4 + r() * 0.6), h * r() * 0.16, 20 + r() * 26, 7 + r() * 9, `rgba(12,10,9,${0.2 + r() * 0.3})`); // smoke under the ceiling
   for (const [x0, x1] of [[0, 0.24], [0.22, 0.5]]) for (let k = 0; k <= 16; k++) { const u = k / 16; disc(w * (x0 + (x1 - x0) * u), 8 + Math.sin(u * PI) * 20, 4, 3, k % 2 ? '#d8d2c4' : '#847c70'); } // chains of paper
-  for (const [who, x, y, s, look] of KIDS) kid(who, x, y, s * 1.08, look);
+  for (const [who, x, y, s, look] of KIDS) { yield; kid(who, x, y, s * 1.08, look); }
 
   function kid(who, x, y, s, look) {
     g.save(); g.translate(x, y); g.scale(s, s);
@@ -74,18 +74,19 @@ function photograph(w, h) {
     g.restore();
   }
   // printed: grey, coarse dots of a cheap newspaper press, a little dirty
+  yield;
   const im = g.getImageData(0, 0, w, h), d = im.data, paper = [199, 189, 162], ink = [27, 23, 20];
-  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+  for (let y = 0, i = 0; y < h; y++) { if (y % 32 === 31) yield; for (let x = 0; x < w; x++, i += 4) {
     const v = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, u = (x + y) * 1.05, t = (x - y) * 1.05, dot = Math.sin(u) * Math.sin(t) * 0.17, k = Math.min(1, Math.max(0, ((v - 0.5) * 1.35 + 0.5 + dot + (r() - 0.5) * 0.13)));
     for (let n = 0; n < 3; n++) d[i + n] = ink[n] + (paper[n] - ink[n]) * k;
-  }
+  } }
   g.putImageData(im, 0, 0);
   return c;
 }
 
 // The front page, folded in half: what one holds in front of one's eyes
 export const PAGE = { w: 0.45, h: 0.352 };
-function frontPage() {
+function* frontPage() {
   const W = 512, H = 400, [c, g] = canvas(W, H), r = mulberry32(31), ink = '#1d1915', smear = (x, y, w, h, a) => { g.fillStyle = `rgba(29,25,21,${a})`; g.fillRect(x, y, w, h); };
   g.fillStyle = '#c9bfa3'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,74,44' : '236,228,204'},${r() * 0.12})`; g.fillRect(r() * W, r() * H, 1 + r() * 3, 1); }
@@ -95,7 +96,7 @@ function frontPage() {
   g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
   g.font = 'bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 54);
   g.font = 'bold 46px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.head, W / 2, 101, W - 28);
-  const p = photograph(480, 226); g.drawImage(p, 16, 113); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(16, 113, 480, 226);
+  yield; const p = yield* photograph(480, 226); yield; g.drawImage(p, 16, 113); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(16, 113, 480, 226);
   g.font = 'italic bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.caption, W / 2, 358, W - 36);
   for (let y = 368; y < H - 4; y += 6) for (let k = 0; k < 4; k++) smear(18 + k * 121, y, 104 + r() * 9 - (r() < 0.12 ? 50 : 0), 2, 0.55);
   // folds, damp, the shadow of two hands at the edges
@@ -107,7 +108,7 @@ function frontPage() {
 // Two hands and the paper between them; the origin = the middle of the page, x right, y up, z towards you
 // Hands beside a page that shines by itself: their light is painted on them, too, or the torch right behind them burns one and leaves the other black
 function lit(g) { const n = g.attributes.normal, c = g.attributes.color; for (let i = 0; i < n.count; i++) { const k = 0.1 + 0.52 * Math.max(0, n.getY(i) * 0.45 + n.getZ(i) * 0.75 + 0.2); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * 0.95, c.getZ(i) * k * 0.88); } return g; }
-export const buildPage = (F, map) => holdUp(F, map, frontPage(), PAGE);
+export function* buildPage(F, map) { const front = yield* frontPage(); yield; return holdUp(F, map, front, PAGE); }
 // anything flat that is held up in both hands (also the photograph in the bunker)
 export function holdUp(F, map, front, PAGE, bulge = 1) {
   const group = new THREE.Group(), geo = new THREE.PlaneGeometry(PAGE.w, PAGE.h, 16, 6), P = geo.attributes.position;
@@ -159,14 +160,22 @@ function fan() { // light that falls out from under a door
 
 export function* buildFear(level) {
   const F = level.cells, bake = level.bake, down = level.groups[0], up = level.groups[1];
+  yield;
   const add = (group, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.visible = false; group.add(m); return m; };
+  yield;
   const decal = (map) => withBaked(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  yield;
   const blood = add(up, bake.geometry(new THREE.PlaneGeometry(0.3, 0.3).rotateY(PI).translate(31.38, 1.0, 40.945)), decal(smearOfBlood()));
+  yield;
   const cold = add(down, bake.geometry(new THREE.PlaneGeometry(1.24, 0.96).rotateY(PI).translate(FURNACE.x, Y + 0.74, FURNACE.z - 0.012)), decal(frost()));
+  yield;
   const heap = (x, z, a, h, tint) => skin(new THREE.SphereGeometry(1, 12, 6), F.sheet, tint).scale(a, h, a * 0.8).translate(x, Y + 0.05, z);
+  yield;
   const ash = add(down, bake.geometry(merge([box(0.62, 0.02, 0.46, F.iron, { x: 7.55, y: Y + 0.03, z: 38.72 }, 1.6), ...[-1, 1].map((s) => box(0.02, 0.1, 0.46, F.iron, { x: 7.55 + s * 0.3, y: Y + 0.07, z: 38.72 }, 1.6)), box(0.62, 0.1, 0.02, F.iron, { x: 7.55, y: Y + 0.07, z: 38.5 }, 1.6),
     heap(7.55, 38.74, 0.29, 0.13, '#767b80'), heap(7.4, 38.66, 0.17, 0.12, '#666a6e'), heap(7.72, 38.62, 0.14, 0.1, '#5a5d61'), ...Array.from({ length: 16 }, (_, i) => heap(7.55 + Math.sin(i * 2.4) * (0.06 + i * 0.014), 38.47 - (i % 5) * 0.03 + Math.cos(i * 1.7) * 0.03, 0.022 + (i % 3) * 0.02, 0.012, '#5f6367').translate(0, -0.045, 0)), crown(F)])), level.floorMat);
+  yield;
   const light = (map, geo, color) => add(down, geo, new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  yield;
   const strip = light(null, new THREE.PlaneGeometry(0.96, 0.05).rotateY(PI).translate(DOOR.x, Y + 0.026, DOOR.z - 0.05), 0xff7a22), pool = light(fan(), new THREE.PlaneGeometry(1.7, 1.5).rotateX(-PI / 2).rotateY(PI).translate(DOOR.x, Y + 0.012, DOOR.z - 0.78), 0xff6a1c);
   return { blood, cold, ash, strip, pool };
 }

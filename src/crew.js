@@ -24,7 +24,8 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   beams.frustumCulled = false; scene.add(beams); // they move: no stale bounding sphere
   const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, gait: 0, step: 0, repath: 0, waving: 0, fig: null, ...calm(i) }));
   const dress = (f) => { who = cast(f); for (const p of people) if (p.fig?.id !== who[p.role]) { p.fig?.dispose(); p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); } }; // role → the person who has it tonight
-  dress({});
+  who = cast({});
+  for (const p of people) { p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); yield; } // one at a time
   const by = {}, index = () => { for (const p of people) by[p.role] = p; };
   index();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), out = new Set(); // out = who is drawn

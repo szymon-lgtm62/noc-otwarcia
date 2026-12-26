@@ -183,6 +183,7 @@ export function* makeStreet() {
   const none = Object.fromEntries(Array.from({ length: 35 }, (_, k) => [`${k % 7},${(k / 7) | 0}`, k % 7 === 2 ? 'stairs' : 'dark' + (k * 7 + 3) % 5])); // the only light in this wall is his
   yield;
   ahead.push(...flats(C, { x: ROAD.x, z: WATCHER.z + 5.5, ry: Math.PI, cols: 7, style: 'plain', r, skip: '3,1', lit: none }));
+  yield;
   for (const [x, z, ry, cols, floors] of [[-78, 24, Math.PI / 2, 14, 10], [-52, 92, Math.PI, 12, 8], [-6, -30, 0, 14, 8]]) ahead.push(...flats(C, { x, z, ry, cols, floors, r, far: true, tint: 0.7 })); // more of the same in the fog
   yield;
   left.push(...hedge(C, -35.6, 1, -35.6, 20, r), ...hedge(C, -35.6, 29, -35.6, 50, r)); right.push(...hedge(C, -21.2, 27, -21.2, 41, r));
