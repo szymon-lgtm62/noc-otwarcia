@@ -13,3 +13,5 @@ Sprawdzone źródła CC0:
 - KayKit: https://kaylousberg.itch.io (meble, rekwizyty)
 - Freesound: https://freesound.org (dźwięki, **tylko z filtrem licencji CC0**)
 - Poly Pizza: https://poly.pizza (sprawdzaj licencję każdego modelu, nie wszystkie są CC0)
+
+**Modele ludzi:** na razie zbudowane w kodzie (`src/figuremaker.js`), bez plików z zewnątrz. Każdy `.glb` z `public/assets/people/` wpisz do tabeli (`MODELE.md`).

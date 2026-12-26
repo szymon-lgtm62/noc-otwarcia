@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
+import { WAIT } from './loader.js';
 import { PEOPLE } from './content/people.js';
 import { makeFigure, figureMap } from './figure.js';
 import { CREW, moodMap, setMouth } from './figuremaker.js';
@@ -20,6 +21,7 @@ export function* createFaces({ renderer }) {
       const own = mood === 'calm' ? null : moodMap(LOOK[mood]); material.map = own || map; yield;
       for (const [i, id] of CREW.entries()) {
         const f = makeFigure(id, material, true); scene.add(f.mesh);
+        if (!m && !i) { renderer.setRenderTarget(target); renderer.compile(scene, cam); renderer.setRenderTarget(null); yield; for (let n = 0; n < 300 && renderer.info.programs.some((p) => !p.isReady()); n++) yield WAIT; } // the shader, beside the game
         for (const [k, o] of OPEN.entries()) {
           const open = (LOOK[mood].open || 0) + o * (m === 2 ? 0.4 : 1); setMouth(id, open);
           f.pose({ t: 3 + i + m * 2.2, fear: m / 2, yaw: 0.14, pitch: m ? 0 : -0.05, still: true }); f.mesh.updateMatrixWorld(true);
@@ -60,7 +62,8 @@ export function* createFaces({ renderer }) {
       if (who && (!on || on.who !== who)) tint = 0.22; // the picture comes out of the snow
       on = who && { who, mood }; tint = Math.max(0, tint - dt);
       el.hidden = api.off || !(who || noise > 0);
-      if (el.hidden || (next -= dt) > 0) return;
+      if (el.hidden) { next = 0; return; } // drawn at once when it opens: never the last one who spoke
+      if ((next -= dt) > 0) return;
       next = 1 / F.fps;
       draw(who && !(noise > 0) && tint <= 0 ? cells[who][mood + (Math.sin(t * 13) * 0.55 + Math.sin(t * 7.3) * 0.45 > -0.1 ? 1 : 0)] : null);
     },

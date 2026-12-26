@@ -35,23 +35,23 @@ export function makeFigure(id, material, plain = false) {
   const arm = (q, fwd, out, bend, turn = 0) => { const s = q === 'L' ? 1 : -1; b['arm' + q].rotation.set(fwd, 0, -s * out, 'XZY'); b['fore' + q].rotation.set(bend, 0, s * turn, 'XZY'); };
   const api = {
     id, mesh: root, get bones() { return real?.bones || b; }, height: PEOPLE[id].height, stride: M.stride * k, get model() { return real && { clips: real.clips, faces: real.faces }; },
-    // put a model on: the name of a file in public/assets/
+    // put a model on: the name of a file in public/assets/, or a list: the model and more files with one movement each
     async wear(file) {
       try {
-        const { modelFigure } = await import('./model.js'), m = await modelFigure(id, (import.meta.env?.BASE_URL ?? '/') + 'assets/' + file, material, { height: api.height, stride: api.stride, torch: new THREE.Mesh(torchOnly(), material) });
+        const { modelFigure } = await import('./model.js'), m = await modelFigure(id, [file].flat().map((f) => (import.meta.env?.BASE_URL ?? '/') + 'assets/' + f), material, { height: api.height, stride: api.stride, torch: new THREE.Mesh(torchOnly(), material) });
         if (gone) return m.dispose();
-        real?.dispose(); real = m; mesh.visible = false; root.add(m.mesh); m.pose(last);
+        m.pose(last); real?.dispose(); real = m; mesh.visible = false; root.add(m.mesh);
       } catch (e) { log('model', `${id}: nie ma albo nie działa ${file} (${e?.message || e}); zostaje postać z kodu`); }
     },
     // walked = metres, gait = 0 standing … 1 walking … 1.6 running, yaw / pitch of the head, talk = how open the mouth is (0–1), torch = lit and in the hand,
     // wave / climb / work / give (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms, fear = 0 calm … 1 terrified,
     // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down)
     pose(how = {}) {
-      last = how; if (real) return real.pose(how);
+      last = how; if (real) { mesh.visible = false; return real.pose(how); } // (render.js shows everything for a moment while the hotel is prepared)
       const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, fear = 0, t = 0, still = false } = how;
       const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
       // breathing: slow, in the shoulders and the chest; fear makes it quick and shallow
-      const air = Math.sin(t * Math.PI * 2 * M.breath * (1 + fear * 0.9) + seed), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
+      const breath = (k) => Math.sin(t * Math.PI * 2 * M.breath * k + seed), air = mix(breath(1), breath(1.9), fear), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
       // standing: the weight rests on one leg, then on the other; the hips go there, the back answers, the free knee gives
       const side = clamp(dart(t, M.shift, seed, 0.9) * 2.2, -1, 1) * idle * (1 - fear * 0.4), load = (l) => Math.max(0, -side * l);
       // a step: the foot falls, the body sinks onto it, the hips roll over the leg that carries
@@ -67,7 +67,7 @@ export function makeFigure(id, material, plain = false) {
       // shoulders: up with every breath, pulled up in the cold and in fear
       const up = 0.004 * air * (1 + fear) + 0.012 * M.cold * (1 - fear) + 0.03 * fear; b.armL.position.y = rest.armL.y + up + 0.006 * side; b.armR.position.y = rest.armR.y + up - 0.006 * side; b.armL.position.z = b.armR.position.z = rest.armL.z - 0.018 * (fear + M.cold * 0.5);
       // the head stays level; now and then they look about by themselves: Magda all the time, everybody when afraid
-      const [every, far] = M.look, glance = dart(t, mix(every, 1.1, fear), seed + 3, mix(0.45, 0.18, fear)) * mix(far, 0.5, fear * 0.7) * (talk > 0.05 ? 0.25 : 1) * (1 - push) * (still ? 0 : 1);
+      const [every, far] = M.look, glance = mix(dart(t, every, seed + 3, 0.45) * far, dart(t, 1.1, seed + 3, 0.18) * 0.5, fear) * /* two rhythms, mixed: a rhythm that changes would throw the head about */ (talk > 0.05 ? 0.25 : 1) * (1 - push) * (still ? 0 : 1);
       b.head.rotation.set(clamp(pitch + 0.05 * dart(t, every * 1.7, seed + 5) - 0.03 * go * Math.abs(cos), -0.7, 0.75) + lean * 0.8 + talk * 0.05 + nod, clamp(yaw + glance, -1.25, 1.25) + sin * 0.05 * gait, -roll * 0.2 + 0.04 * dart(t, every * 2.3, seed + 9, 0.7) - shiver, 'YXZ');
       b.head.position.z = rest.head.z - 0.012 * fear;
       b.mouth.scale.set(1 - talk * 0.15, 0.12 + talk * 1.15 + fear * 0.12, 1);

@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.19] 2026-12-26: Ludzie
+- Ekipa zbudowana od nowa: proporcje, szyja i ramiona, dłonie z palcami, włosy, fałdy ubrań. Zmęczone twarze w różnym wieku. Stroje te same.
+- Każdy rusza się po swojemu: Tomek przygarbiony, Zbyszek wolny, Magda niespokojna, Ewa skulona z zimna. Oddech, przenoszenie ciężaru, rozglądanie się, latarka w dłoni.
+- Strach widać po ciele i rośnie z wydarzeniami nocy.
+- Okienko z twarzą, gdy ktoś mówi przez krótkofalówkę: spokój, strach, krzyk. Po zniknięciu osoby sam szum. Wyłącznik w ustawieniach.
+- Latarka z bliska nie wypala już twarzy na biało.
+- Gra przyjmuje prawdziwe modele `.glb` (instrukcja: `docs/MODELE.md`). Bez pliku zostaje postać z kodu.
+- Testy: zestaw `people` z własnym plikiem testowym, który nie trafia na stronę.
+
 ## [v0.18.1] 2026-12-26: Dialogi dla Szymona
 - `npm run dialogi` tworzy `docs/DIALOGI.md`: wszystkie kwestie, wybory i napisy przy ✋ w jednym czytelnym pliku.
 - `npm run dialogi:wczytaj` przenosi zmiany z tego pliku do gry. Przy każdym błędzie podaje numer linii i niczego nie zmienia.

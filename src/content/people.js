@@ -5,7 +5,7 @@
 //   scarf, cap  colours of what else they wear (the cut of the clothes: OUTFIT in figure.js; the same on the street and in the hotel)
 //   hair     colour and cut ('long', 'bun', 'short', 'thin') on the blurred photograph in their file
 //   photo    later: a picture for the file, e.g. 'people/ewa.jpg' in public/assets/ (now drawn in code: computer.js)
-//   model    later: a body, e.g. 'people/ewa.glb' (now built in code: figure.js, makeFigure)
+//   model    later: a body, e.g. 'people/ewa.glb' or ['people/ewa.glb', 'people/ewa-walk.glb', 'people/ewa-idle.glb'] in public/assets/ (docs/MODELE.md); null = the one built in code (figure.js)
 export const PEOPLE = {
   ewa: { role: 'baza', height: 1.66, jacket: 0xd2c4a6, scarf: '#c42420', pitch: 200, hair: ['#4a3226', 'bun'], photo: null, model: null },      // a long light coat, a red scarf
   magda: { role: 'piwnica', height: 1.62, jacket: 0x5a6440, pitch: 222, hair: ['#1c1918', 'short'], photo: null, model: null }, // an army jacket too big for her, a hood

@@ -317,7 +317,7 @@ async function open(name, width, height, mobile, query = '?debug', context) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.setDefaultNavigationTimeout(90000); // four browsers start at once: the start of the game is measured elsewhere
   await page.goto(url + query);
-  if (query) await page.waitForFunction(() => window.__game?.ready, null, { timeout: 90000 });
+  if (query) await page.waitForFunction(() => window.__game?.ready, null, { timeout: 240000 }); // a suite beside it may be winding through half the game
   else await page.waitForTimeout(1500);
   page.errors = errors;
   page.label = name;
@@ -2553,7 +2553,7 @@ suite('dialogues', async () => {
 // ---------- v0.19: people: bodies, fear, the face in the walkie-talkie, real models ----------
 suite('people', async () => {
   const p = await open('phone-people', 844, 390, true);
-  await p.route('**/assets/people/*.glb', (r) => { const u = r.request().url(); return u.includes('missing') ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body: u.includes('broken') ? 'not a model' : testModel({ faces: u.includes('heavy') ? 15000 : 0 }), contentType: 'model/gltf-binary' }); });
+  await p.route('**/assets/people/*.glb', (r) => { const u = r.request().url(); return u.includes('missing') ? r.fulfill({ status: 404, body: '' }) : r.fulfill({ body: u.includes('broken') ? 'not a model' : testModel({ faces: u.includes('heavy') ? 15000 : 0, ...(u.includes('bare') && { clips: [] }), ...(u.includes('-walk') && { clips: ['Armature|Walking'], away: true }), ...(u.includes('-idle') && { clips: ['Idle'], away: true }) }), contentType: 'model/gltf-binary' }); });
   await startGame(p, true);
   await p.evaluate(() => { const G = window.__game; G.toHall('cameras'); G.pause(true); G.debugPanel(false); G.teleport(31.5, 27.5, Math.PI, 0, 1); G.tick(0.2); });
   const R = ['baza', 'piwnica', 'pietro'];
@@ -2575,6 +2575,10 @@ suite('people', async () => {
   { // fear comes with what has happened, slowly; somebody in a cassette is afraid from the start
     const r = await p.evaluate(() => { const G = window.__game, out = [G.scare]; G.setFlag('gates', true); G.tick(0.5); out.push(G.scare); G.tick(6); out.push(G.scare); return out; }), most = T.crew.fear.find(([f]) => f === 'gates')[1];
     ok(r[0] === 0 && r[1] > 0 && r[1] < most && Math.abs(r[2] - most) < 0.01, `people: fear grows with the night (${r.map((v) => v.toFixed(2))})`);
+  }
+  { // …and never throws their heads about while it grows, however long the night has lasted
+    const r = await p.evaluate((R) => R.map((role) => { const { fig } = window.__game.crewFigure(role), b = fig.bones; let was = null, jumps = 0; for (let i = 0; i < 150; i++) { fig.pose({ t: 900 + i / 30, fear: i / 150 }); const now = [b.head.rotation.y, b.torso.rotation.x]; if (was && (Math.abs(now[0] - was[0]) > 0.25 || Math.abs(now[1] - was[1]) > 0.03)) jumps++; was = now; } return jumps; }), R);
+    ok(r.every((n) => n < 8), `people: heads and chests move smoothly while fear grows (${r} jumps in 5 s)`);
   }
   { // the face: only when somebody speaks over the radio; moods; snow; the setting; clear of everything else on the screen, also on a small phone and at the monitor
     const r = await p.evaluate(async () => {
@@ -2610,11 +2614,17 @@ suite('people', async () => {
       out.good = await wear('people/good.glb'); const { fig } = G.crewFigure('piwnica'), y = (v) => v.y - fig.mesh.getWorldPosition(v.clone()).y;
       fig.pose({}); fig.mesh.updateMatrixWorld(true); out.mouth = y(fig.mouthAt()) / fig.height; const a = fig.bones.head.quaternion.clone(); fig.pose({ yaw: 0.8 }); out.turned = a.angleTo(fig.bones.head.quaternion);
       const legs = [0, 0.3].map((walked) => { fig.pose({ walked, gait: 1 }); fig.mesh.updateMatrixWorld(true); return fig.bones.hand.quaternion.clone(); }); out.swing = legs[0].angleTo(legs[1]);
+      const spin = [0, 0, 0, 0, 0].map(() => { fig.pose({ yaw: 0.3, t: 1 }); return a.angleTo(fig.bones.head.quaternion); }); out.spin = Math.max(...spin) - Math.min(...spin);
+      const bodies = () => { let n = 0; fig.mesh.traverseVisible((o) => { if (o.isSkinnedMesh) n++; }); return n; }; fig.mesh.traverse((o) => { o.visible = true; }); fig.pose({}); out.bodies = bodies();
+      const lit = () => { let k = null; fig.mesh.traverseVisible((o) => { if (o.isSkinnedMesh) k = o.material.emissive.r; }); return k; }; G.crewLit(0.5); out.lit = lit(); G.crewLit(0);
+      out.parts = (await wear(['people/bare.glb', 'people/bare-walk.glb', 'people/bare-idle.glb']))?.clips.sort().join(); const at = (walked) => { fig.pose({ walked, gait: 1 }); fig.mesh.updateMatrixWorld(true); const v = fig.mouthAt(), w = fig.mesh.getWorldPosition(v.clone()); return Math.hypot(v.x - w.x, v.z - w.z); }; out.away = Math.max(at(0), at(0.4), at(0.8), at(1.2));
       const mem = []; for (let i = 0; i < 6; i++) { await wear('people/good.glb'); G.tick(0.2); await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); mem.push(G.stats().geometries); }
       out.mem = mem; out.heavy = await wear('people/heavy.glb'); out.log = localStorage.getItem('noc-otwarcia.log') ; return out;
     });
     ok(r.missing === null && r.broken === null && r.still, 'model: a missing or broken file leaves the figure from the code');
     ok(r.good?.clips.sort().join() === 'stand,talk,walk' && r.mouth > 0.8 && r.mouth < 1 && r.turned > 0.5 && r.swing > 0.01, `model: a .glb walks, stands, talks, turns its head and holds the torch (${JSON.stringify({ ...r, log: 0 })})`);
+    ok(r.spin < 0.001 && r.bodies === 1 && r.lit > 0.4, `model: the head does not spin, one body and not two, seen by the infrared cameras (${r.spin}, ${r.bodies}, ${r.lit})`);
+    ok(r.parts === 'stand,walk' && r.away < 0.35, `model: movements from separate files, told apart by the names of the files; a walk that runs away is held in place (${r.parts}, ${r.away.toFixed(2)} m)`);
     ok(r.mem.at(-1) <= r.mem[1], `model: changing it leaves nothing behind (${r.mem})`);
     ok(r.heavy?.faces > T.model.triangles && r.log.includes('trójkątów'), 'model: one too heavy for a phone says so in the log');
   }

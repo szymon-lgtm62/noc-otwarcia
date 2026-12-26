@@ -2,6 +2,15 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 26.12.2026 (v0.19: ludzie)
+- **Postacie dalej powstają w kodzie, ale dokładniej:** ok. 12 000 trójkątów na osobę (wcześniej 2 400). *Dlaczego:* w kadrze są najwyżej cztery osoby, a liczba wywołań rysowania się nie zmieniła. Gra na laptopie dalej ma 60 kl./s, hotel powstaje w tle o ok. 0,7 s dłużej.
+- **Strach idzie za wydarzeniami, nie za zegarem** (`T.crew.fear`): deski w oknie 0,25 → otwarte wrota 0,4 → sala 0,65 → płacz 0,75 → pierwsze zniknięcie 0,9 → upadek 1. Rośnie powoli, w kilka sekund.
+- **Okienko z twarzą** jest w lewym górnym rogu, a przy monitorze pod zadaniem. Krzyk pojawia się tylko przy kwestii z wykrzyknikiem i dużym strachu. Szum widać 1,6 s po zniknięciu osoby i zawsze, gdy wzywasz kogoś, a nie ma już komu odpowiedzieć.
+- **Latarka z metra** wypalała twarz na białą plamę, więc mocne światło na ludziach jest przygaszone (`T.crew.glare`, 0 = jak dawniej).
+- **Model z pliku** zastępuje całą postać razem z ruchem. Nie skuli się i nie oprze barkiem o drzwi: to potrafi tylko postać z kodu.
+- **Modele tylko z planu płatnego** Meshy albo Tripo: darmowe nie spełniają zasady „własne albo CC0” (szczegóły: `MODELE.md`).
+- *Cofnięcie:* okienko `faces: 0` w `src/save.js` (domyślnie wyłączone), strach `fear: []` w `src/tuning.js`, całość: tag `v0.18.1`.
+
 ## 26.12.2026 (v0.18.1: dialogi w jednym pliku)
 - **Źródłem tekstów zostaje `src/content/pl.js`**, a `docs/DIALOGI.md` to jego czytelna kopia. Każda linia kończy się znacznikiem, na przykład `[office_boss.bars]`. *Dlaczego:* po znaczniku komputer bez zgadywania wie, gdzie wstawić tekst.
 - **Wczytanie jest „wszystko albo nic”**: jeden błąd w pliku i gra zostaje bez zmian. Po udanym wczytaniu plik sam się odświeża.
