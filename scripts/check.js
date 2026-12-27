@@ -1245,17 +1245,27 @@ suite('cameras', async () => {
     out.saves = [1, 2, 3, 4].map((n) => { begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags['checked_k' + n]); G.tick(0.3); const was = G.task?.text, d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); G.sit(); G.tick(0.5); const now = G.task?.text; play(1, true); return [was, now, G.task?.id, G.sceneFlags.k4, !!G.sceneFlags.wardrobe].join('|'); });
     // …and one from the moment the wardrobe is ajar: shut again, and the camera goes all the same
     begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags.wardrobe); { const d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); out.mid = [!!G.sceneFlags.wardrobe]; G.sit(); play(0, true); out.mid.push(G.task?.id, G.doors.wardrobe.angle); }
+    // …and from after the failure: while they ask who goes down, and right after the answer
+    for (const answered of [false, true]) { begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags.k4 === 'snow' && G.choice); if (answered) G.choose(1); const d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); G.sit(); play(1, true); out.mid.push(d.scenes.current + ' ' + G.task?.id); }
+    // the door on K3 can still be rewound to, though K4 came on after it
+    begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true); G.enlarge(2); out.door = false; for (let i = 0; i < 3000 && !out.door; i++) { G.wind(-1); G.tick(0.05); G.wind(0); out.door = G.playing('kids_door') !== null; }
+    // whoever runs straight to the security room, before the bag: no battery to connect yet, then everything goes on
+    G.toHall('split', ['ewa', 'magda', 'tomek']); for (let i = 0; i < 900 && !G.sceneFlags.entrance; i++) { G.tick(0.1); if (G.choice) G.choose(0); } out.early = [!!G.sceneFlags.packed];
+    for (let i = 0; i < 1200 && !G.sceneFlags.k1; i++) { if (!G.monitor.sitting) { G.teleport(G.sceneFlags.monitor_on ? 45.3 : 46.4, 38.8, Math.PI, -0.3, 1); if (G.sceneFlags.monitor_on) G.sit(); else if (document.querySelector('#choices [data-hand]')) { out.early.push(!!G.sceneFlags.packed); G.action('hand'); } } G.tick(0.1); } out.early.push(G.sceneFlags.k1);
     // whoever only looks: urged for each camera, and waited for
     begin(['ewa', 'tomek', 'zbyszek'], 'tomek'); const heard = new Set(); let t = 0; for (; t < 60 && !G.sceneFlags.k2; t += 0.1) { G.tick(0.1); if (G.subtitle) heard.add(G.subtitle); } out.idle = [[...heard].some((x) => /Stuknij w obraz/.test(x)), !!G.sceneFlags.k2, G.task?.text];
     // „Zostań jeszcze chwilę”: they have had enough a little later
-    begin(['ewa', 'magda', 'tomek'], 'magda'); play((c) => Math.max(0, c.findIndex((x) => /Zostań/.test(x))), true); let enough = false; for (let i = 0; i < 100; i++) { G.tick(0.1); enough ||= /Wystarczy/.test(G.subtitle); } out.enough = enough;
+    begin(['ewa', 'magda', 'tomek'], 'magda'); play((c) => Math.max(0, c.findIndex((x) => /Zostań/.test(x))), true); let enough = 0; for (let i = 0; i < 200 && !enough; i++) { G.tick(0.1); if (/Wystarczy/.test(G.subtitle)) enough = i / 10; } out.enough = enough;
     return out;
   }, CREWS);
   for (const x of r.runs) ok(x.snow >= 58 && x.snow <= 77 && x.k3 <= 21 && x.ajar && x.snow - x.ajar >= 2 && x.snow - x.ajar <= 3.3 && x.angle > 0.1 && !x.shut && !x.down && x.task === 'cable' && [1, 2, 3].every((n) => x['c' + n].endsWith(n + '/4')) && x.tape.includes('wardrobe_ajar'), `cameras ${x.who}: broken after ${x.snow?.toFixed(0)} s, somebody on K3 for ${x.k3} s, the wardrobe ajar for ${(x.snow - x.ajar).toFixed(1)} s and shut again (${JSON.stringify(x)})`);
   ok(r.saves.every((s, i) => { const [was, now, task, k4, open] = s.split('|'); return (i === 3 || (now === was && now.endsWith(`${i + 1}/4`))) && task === 'cable' && k4 === 'snow' && open === 'false'; }), `cameras: a cassette after each of them: the counter goes on (${r.saves.join(' ; ')})`);
   ok(r.tape.filter((x) => x !== 'false').join() === 'live,snow', `cameras: the tape rewound with K4 still broken: the picture first, then the snow (${r.tape})`);
   ok(!r.mid[0] && r.mid[1] === 'cable' && !r.mid[2], `cameras: a cassette from the moment the wardrobe is ajar: shut, and the camera breaks all the same (${r.mid})`);
-  ok(r.idle[0] && !r.idle[1] && r.idle[2].endsWith('0/4') && r.enough, `cameras: whoever does not tap is asked to (${r.idle}); "stay a while" ends with "enough" (${r.enough})`);
+  ok(r.mid.length === 5 && r.mid.slice(3).every((x) => x === 'k4_snow cable'), `cameras: a cassette from after the failure (the question open, answered): goes on to the cable (${r.mid.slice(3)})`);
+  ok(r.door, 'cameras: the door on K3 can still be rewound to');
+  ok(!r.early[0] && r.early.slice(1, -1).every(Boolean) && r.early.length > 2 && r.early[r.early.length - 1] === 'live', `cameras: whoever is there before the bag waits for it and goes on (${r.early})`);
+  ok(r.idle[0] && !r.idle[1] && r.idle[2].endsWith('0/4') && r.enough > 5, `cameras: whoever does not tap is asked to (${r.idle}); "stay a while" ends with "enough" (${r.enough})`);
   await noErrors(p);
 });
 

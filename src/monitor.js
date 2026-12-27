@@ -317,7 +317,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
           audio.zap(big);
           const was = heard.split(',').slice(2);
           for (const c of tape) if (flags[field(CLIPS[c.id])] === 'live' && was[FIELDS.indexOf(field(CLIPS[c.id]))] === 'snow') c.until ??= time; // the noise on the tape ends where the camera was mended
-          if (FIELDS.some((k, i) => flags[k] && !was[i])) since = time; // a camera switched on for the first time (one that works again keeps its tape)
+          if (FIELDS.some((k, i) => flags[k] && !was[i])) since = Math.min(time, ...tape.map((c) => c.at - M.lead)); // a camera switched on for the first time (one that works again keeps its tape); what is on the tape can still be rewound to
         }
         heard = now;
       }

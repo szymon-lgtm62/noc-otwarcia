@@ -569,9 +569,9 @@ export const SCENES = [
   // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: scene split ----------
   // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → calm → K4 snows
   // → the cellar → the tune in the hall → the newspaper → … → the gates open → rewind K2 → the ballroom.
-  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'battery' }], sets: { setup: true } },
+  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, packed: true, setup: undefined } }, steps: [{ task: 'computer', at: 'battery' }], sets: { setup: true } },
   {
-    id: 'computer_on', place: 'Baza', trigger: { hand: 'battery', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
+    id: 'computer_on', place: 'Baza', trigger: { hand: 'battery', label: 'hand', flag: { entrance: true, packed: true } }, // also before the task: whoever is curious. packed: the battery has been carried in
     steps: [
       { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
       { task: 'program', at: 'computer' },
@@ -588,7 +588,6 @@ export const SCENES = [
       { until: { sitting: true } },
       { done: 'monitor' },
       { task: 'cams', at: 'monitor' }, // the counter: checked_k1 … k4 (monitor.js: a tap on a picture)
-      { until: { packed: true } }, // the bag has reached this room
       // K1: {BAZA}
       { if: { checked_k1: undefined }, walk: 'baza', to: 'gallery', wait: true, pace: 2 },
       { if: { checked_k1: undefined }, set: { k1: 'live' } },
@@ -649,7 +648,7 @@ export const SCENES = [
     id: 'k4_snow', place: 'Baza', trigger: { after: 'first_unease', flag: { calm: true } },
     steps: [
       { set: { wardrobe: undefined } }, // a cassette saved while it was ajar
-      { if: { k4: 'live' }, set: { checked_k1: true, checked_k2: true, checked_k3: true, checked_k4: true } }, // a cassette from the middle, or from before v0.20.6
+      { set: { checked_k1: true, checked_k2: true, checked_k3: true } }, { if: { k4: 'live' }, set: { checked_k4: true } }, // a cassette from the middle, or from before v0.20.6
       { walk: 'pietro', to: 'upstairs' },
       { task: 'cams', at: 'monitor' },
       { if: { checked_k4: undefined }, walk: 'piwnica', to: 'k4_near', from: 'k4_near' },
@@ -660,14 +659,15 @@ export const SCENES = [
       { done: 'cams' },
       { task: 'watch', at: 'monitor' },
       { walk: 'piwnica', to: 'kitchen', pace: 2.6 }, // out of the picture and up: from now on nobody is down there
-      { say: 'baza', line: 'watch', radio: true, important: true },
-      { until: { sees_k4: true } },
-      { wait: 2 },
-      { until: { sees_k4: true } },
-      { clip: 'wardrobe_ajar' },
-      { flicker: 'k4' },
-      { set: { wardrobe: AJAR } },
-      { wait: 3 },
+      // (a cassette from after the failure goes on at „Czwórka padła”)
+      { if: { k4: 'live' }, say: 'baza', line: 'watch', radio: true, important: true },
+      { if: { k4: 'live' }, until: { sees_k4: true }, urge: [8, 'tap4', 'baza'] },
+      { if: { k4: 'live' }, wait: 2 },
+      { if: { k4: 'live' }, until: { sees_k4: true }, urge: [8, 'tap4', 'baza'] },
+      { if: { k4: 'live' }, clip: 'wardrobe_ajar' },
+      { if: { k4: 'live' }, flicker: 'k4' },
+      { if: { k4: 'live' }, set: { wardrobe: AJAR } },
+      { if: { k4: 'live' }, wait: 3 },
       { set: { k4: 'snow' } },
       { wait: 1.2 },
       { set: { wardrobe: undefined } },
@@ -680,8 +680,9 @@ export const SCENES = [
       { done: 'watch' },
       { task: 'cable', at: 'cable' },
     ],
+    sets: { k4_told: true },
   },
-  { id: 'stayed', place: 'Baza', trigger: { after: 'k4_snow', flag: { pushed_pietro: true, k4: 'snow' }, delay: 4 }, steps: [{ say: 'pietro', line: 'enough', radio: true, important: true }] }, // „Zostań jeszcze chwilę”: the moment is over
+  { id: 'stayed', place: 'Baza', trigger: { after: 'k4_snow', flag: { pushed_pietro: true, k4_told: true, k4: 'snow' }, delay: 8 }, steps: [{ say: 'pietro', line: 'enough', radio: true, important: true }] }, // „Zostań jeszcze chwilę”: the moment is over (not at once: it would sound like an answer to who goes down)
   {
     id: 'cable', place: 'Piwnica', trigger: { after: 'k4_snow', hand: 'cable', label: 'hand', flag: { k4: 'snow' } },
     steps: [

@@ -437,6 +437,8 @@ Co się dzieje: Zapala się kamera w piwnicy. Obraz miga, szafa jest uchylona, a
   - ZBYSZEK: Czwórka też stoi. Kręciłem w gorszych piwnicach. [k4_snow.k4.zbyszek]
 - OSOBA W BAZIE (gdy gracz długo nic nie robi): Czwórka doszła. Stuknij, zobacz, jak wygląda. [k4_snow.tap4]
 - OSOBA W BAZIE (z bliska albo przez radio): Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. [k4_snow.watch]
+- OSOBA W BAZIE (gdy gracz długo nic nie robi): (ta sama kwestia co wyżej, „Czwórka doszła. Stuknij, zobacz, jak wygląda.”)
+- OSOBA W BAZIE (gdy gracz długo nic nie robi): (ta sama kwestia co wyżej, „Czwórka doszła. Stuknij, zobacz, jak wygląda.”)
 - OSOBA W BAZIE (z bliska albo przez radio): Czwórka padła. Chujowy sprzęt. [k4_snow.dead]
 - OSOBA W BAZIE (z bliska albo przez radio): Trzeba ruszyć kabel. [k4_snow.cable]
 - GRACZ WYBIERA:
