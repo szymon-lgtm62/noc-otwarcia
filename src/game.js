@@ -113,7 +113,7 @@ yield;
 crew = yield* createCrew({ scene, level, player, audio, flags: () => scenes.flags, talk: () => radio.current });
 hall = yield* createHall({ scene, level, player, audio, crew, flags: () => scenes.flags }); // the beginning of Act I (hall.js)
 yield;
-monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, offTape: (on, cam, at, past) => { cellar?.offTape(on); const dim = dolls.film?.(cam); return fall?.film(on, cam, at, past) || [dim]; } });
+monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, seenBy: (points) => eyes?.byCameras(points) || [], offTape: (on, cam, at, past) => { cellar?.offTape(on); const dim = dolls.film?.(cam); return fall?.film(on, cam, at, past) || [dim]; } });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 yield;
 eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
@@ -248,9 +248,9 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 1) { Object.assign(flags, { bag_down: true, tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
   if (n > 2) { flags.radio_ok = true; done.push('tune_talk', 'radio_test'); }
   if (n > 3) { Object.assign(flags, { cellar: all.includes(cellar) ? cellar : all[1], entrance: true, packed: true }); done.push('split'); }
-  if (n > 4) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
+  if (n > 4) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', checked_k1: true, checked_k2: true, checked_k3: true, cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
   if (n > 5) { Object.assign(flags, { room101: 0.35, calm: true }); done.push('first_unease'); }
-  if (n > 6) { flags.k4 = 'snow'; done.push('k4_snow'); }
+  if (n > 6) { Object.assign(flags, { k4: 'snow', checked_k4: true }); done.push('k4_snow'); }
   if (n > 7) { Object.assign(flags, { k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
   if (n > 8) { Object.assign(flags, { wardrobe: T.cellar.open.angle, told_prints, asked: true }); done.push('wardrobe_open', 'wardrobe_ask', 'scratching'); }
   if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
@@ -297,7 +297,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   clearClock();
   safeRestore({ ...hotel, player: at ? { ...hotel.player, ...at } : hotel.player, hall: { 1: { form: 'desk', eyes: 'bag' }, 2: { form: 'split', eyes: 'around' }, 3: { form: 'split', eyes: 'around' }, 13: { form: 'paper', eyes: 'paper' }, 14: { form: 'boards', eyes: 'window' } }[n] || null, sights: n > 4 ? { base: night.time } : hotel.sights, scenes: { flags, done, current: { snow: 'k4_snow', joke: 'paper_call', balloon: 'balloon', fallen: 'fall_voice' }[id] || null } });
   if (n === 1) objectives.set('bag', 'bag');
-  const task = { k3: ['watch', 'monitor'], cable: ['cable', 'cable'], wardrobe: ['prints', 'wardrobe'], smoke: ['go_up', 'base'], song: ['go_up', 'base'], paper: ['back_base', 'base'], boiler: ['fire', 'boiler_door'], gates: ['back_crew', 'base'], ballroom: ['ballroom', 'G'], exit: ['exit', 'exit'], leave: ['leave', 'outside'], argument: ['regroup', 'base'], kids: ['ladder', 'ladder'], ladder: ['ladder', 'ladder'], signs: ['way_back', 'base'], back: ['way_back', 'base'], k1: ['way_back', 'base'], burnt: ['keys', 'bedroom'], lift: ['go_down', 'lift_up'], empty: ['lift_down', 'lift_hall'], prints: ['to_base', 'base'], attic: ['attic', 'attic_in'], smear: ['wounded', 'landing'], tapes: ['to_base', 'base'], alone: ['k4', 'crate'], doll: ['k4', 'crate'], tunnel: ['tunnel', 'bunker_in'], bunker: ['tunnel', 'bunker_in'], photo: ['photo', 'photo'], blow: ['names', 'hooks'] }[id];
+  const task = { k3: ['cams', 'monitor'], cable: ['cable', 'cable'], wardrobe: ['prints', 'wardrobe'], smoke: ['go_up', 'base'], song: ['go_up', 'base'], paper: ['back_base', 'base'], boiler: ['fire', 'boiler_door'], gates: ['back_crew', 'base'], ballroom: ['ballroom', 'G'], exit: ['exit', 'exit'], leave: ['leave', 'outside'], argument: ['regroup', 'base'], kids: ['ladder', 'ladder'], ladder: ['ladder', 'ladder'], signs: ['way_back', 'base'], back: ['way_back', 'base'], k1: ['way_back', 'base'], burnt: ['keys', 'bedroom'], lift: ['go_down', 'lift_up'], empty: ['lift_down', 'lift_hall'], prints: ['to_base', 'base'], attic: ['attic', 'attic_in'], smear: ['wounded', 'landing'], tapes: ['to_base', 'base'], alone: ['k4', 'crate'], doll: ['k4', 'crate'], tunnel: ['tunnel', 'bunker_in'], bunker: ['tunnel', 'bunker_in'], photo: ['photo', 'photo'], blow: ['names', 'hooks'] }[id];
   if (task) objectives.set(...task);
   if (after('leave')) { // the one in the base, and those who come along
     crew.walk('baza', 'base_in', 'base_in');

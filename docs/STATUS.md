@@ -1,6 +1,28 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4 i v0.20.5 „Plan i wejście” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5 i v0.20.6 „Kamery i strzałka” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.6 „Kamery i strzałka” (27.12.2026, tag `v0.20.6`)
+- **Pokój ochrony:** nasz akumulator na podłodze, stary monitor, haczyki, kubek. Dwa stuknięcia ✋ jak dotąd.
+- **Zadanie „Sprawdź 4 kamery” 0/4.** Stuknięcie obrazu zalicza kamerę. Od pierwszej kamery do awarii K4 mija 68–76 s (było ok. 120 s), osoba stoi na K3 18–19 s (było 60 s).
+- **K4:** zamknięta szafa, mignięcie, szafa uchylona, po 3 s kamera pada. Potem wybór, kto schodzi. Zawsze schodzi gracz.
+- **Ludzie na kamerach** ruszają się ok. 10 razy na sekundę.
+- **Strzałka** prowadzi drogą. Symulowany gracz, który zna tylko strzałkę, przeszedł hotel i ulicę (dwa składy, 3 wejścia) bez ani jednego przeskoku stron.
+- **Oglądający, który nie zna gry,** zauważył uchyloną szafę i wiedział, że ma zejść poprawić kabel. Przycisk zasłaniający godzinę poprawiony.
+- **Przegląd kodu:** 6 uwag. Dwie poważne (gra mogła utknąć po wczytaniu kasety z chwili awarii K4 i po biegu do pokoju ochrony przed torbą) poprawione, z testami.
+- Liczby: `T.monitor`, `T.guide`, `T.omens.wait` w `src/tuning.js`.
+
+### Test na telefonie (5 kroków)
+1. Moment 15: podłącz akumulator, uruchom monitor i stukaj w obrazy. Czy wiesz, co robić, i czy się nie dłuży?
+2. Patrz na ludzi na kamerach. Czy ruszają się płynnie?
+3. Moment 17: patrz na K4. Czy zauważyłeś, co się zmieniło, zanim padła?
+4. Wybierz „Niech ktoś zejdzie.”, potem idź tylko za strzałką do piwnicy.
+5. Wróć do monitora i przewiń taśmę: na K4 widać to samo.
+
+### Znane słabości
+- Po „Zostań jeszcze chwilę” osoby na K3 już nie widać, choć mówi, że stoi (jest poza kadrem).
+- Szafa uchyla się na 3 sekundy. Kto akurat nie patrzy, zobaczy ją tylko na taśmie.
+- FPS na prawdziwym telefonie nie był mierzony.
 
 ## v0.20.5 „Plan i wejście” (27.12.2026, tag `v0.20.5`)
 - **Torba ze sprzętem jest cały czas w czyichś rękach** (Zbyszek, bez niego Magda): od pierwszej sekundy na ulicy, przez płot, aż na ladę w holu.

@@ -15,9 +15,9 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 7:49–8:40 | hol | huk drzwi, wyważanie, okno | 3 |
 | 8:41–9:08 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
 | 9:09–10:14 | hol | torba na ladę, melodia z kasety, która miała być pusta, znak sprayem, „spadamy stąd”, test krótkofalówek (+ok. 40 s od v0.20.5) | 2 |
-| 10:14–12:04 | hol, baza | podział, kamery po kolei, machanie | 1 |
-| 12:06–12:31 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
-| 12:31–13:06 | baza | 34 s spokoju przed monitorem | 1–2 |
+| 10:14–11:24 | hol, baza | podział, akumulator, kamery po kolei (0/4), twarze przy obiektywach, machanie | 1 |
+| 11:24–11:44 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
+| 11:44–12:16 | baza | K4: zamknięta szafa, mignięcie, szafa uchylona, awaria, „Ty tu jesteś szefem.” (od v0.20.6 całość krótsza o ok. 50 s: dalsze godziny w tej tabeli są o tyle zawyżone) | 3 |
 | 13:06–14:11 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
 | 14:11–14:35 | magazyn | kabel, mokre ślady, pusta szafa | 4 |
 | 14:35–14:53 | magazyn | „Cały czas byłeś tam sam.” | 3 |
@@ -55,7 +55,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
 
 ## Co sprawdziłem i zostawiłem
-- **12:31–13:06, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
+- **Pół minuty spokoju przed K4:** usunięte w v0.20.6 (uwaga Szymona: „za długo trwa obserwowanie tych kamer”). Awarię zapowiada teraz uchylona szafa.
 - **14:11–15:27, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:53).
 - **20:55–21:39, droga z kotłowni w ciszy:** oddech przed wrotami.
 
@@ -157,7 +157,7 @@ Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. 
 
 | Nowość | Kiedy | Ile trwa | Co było przed | Co jest po | Napięcie |
 |---|---|---|---|---|---|
-| kroki w holu | 12:32, pierwsza połowa | 1,5 s | 13 s zupełnego spokoju przy kamerach | 21 s spokoju, dopiero potem gaśnie K4 | 1–2 → 2 |
+| kroki w holu | po awarii K4, w drodze do piwnicy (od v0.20.6) | 1,5 s | wybór, kto idzie | samotna droga w dół | 2 → 3 |
 | coś zasłania okna | ok. 1:17, druga połowa | 1,4 s | kłótnia skończona, cicha droga przez hotel | ponad 30 s do kartki „Mamo, wracam w niedzielę” | 2 → 3 |
 | śpiew krótkofalówek | ok. 11:00, przed strychem | 6 s | ponad minuta cichej drogi po śladach | 4 s ciszy, potem 30 s spokoju na strychu przed upadkiem | 3 → 4 |
 

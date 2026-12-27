@@ -324,10 +324,10 @@ export function createDebug(game) {
       }
       return { ...player.state };
     },
-    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], 
+    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], lively: m.lively, states: m.states, 
       // everything a camera borrows for its picture: must be the same before and after
       world: JSON.stringify([[...'intensity distance angle penumbra decay'.split(' ').map((k) => player.light[k])], player.light.position, player.light.target.position, game.ambient.intensity, scene.fog?.density, this.visible(), Object.values(level.doors).map((d) => [d.angle, d.leaves[0].mesh.rotation.y]), level.gatesSeen, game.crew.drawn(), game.dolls.drawn()]) }; },
-    sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip), clips: CLIPS,
+    sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), redraw: () => game.monitor.refresh(), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip), clips: CLIPS,
     // the picture of camera i as it is in the big texture: { w, h, data } (RGBA, the bottom row first)
     monitorPicture(i) { const { width: w, height: h } = T.monitor, data = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(game.monitor.wall, (i % 2) * w, i < 2 ? h : 0, w, h, data); return { w, h, data }; },
     audioSpots: () => game.audio.spots(), sounds: () => game.audio,

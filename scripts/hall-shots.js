@@ -39,10 +39,17 @@ const SHOTS = [
   ['19b-wave-one', 'cameras', [{ ask: 'cams_online' }, { one: 2 }, { pick: 1 }, 1.6]],
   ['20-k1', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 7, { one: 0 }, 1.5]],
   ['21-kept', 'cameras', [{ at: [44, 38.7, Math.PI - 0.1, -0.35] }, 0.5]],
+  ['22-guard-door', 'cameras', [{ at: [38.9, 36.4, -1.45, 0.05] }, 0.5]],
+  ['22a-guard-room', 'cameras', [{ at: [44.2, 37.2, -2.85, -0.12] }, 0.5]],
+  ['22b-battery', 'cameras', [{ at: [46.2, 38.4, Math.PI, -0.6] }, 0.5]],
+  ['22c-hooks', 'cameras', [{ at: [43.9, 38.6, Math.PI, 0] }, 0.5]],
   // ch. 5: K3, then K4 with the storage before anything has happened, and in snow
   ['30-k3', 'k3', [{ sit: 2 }, { until: 'przeciąg' }, 0.6]],
-  ['31-k4', 'k3', [{ sit: 3 }, 1.5]],
-  ['32-snow', 'snow', [{ sit: -1 }, { until: 'Piwnica' }, 0.6]],
+  ['31-k4', 'snow', [{ sit: -1 }, { until: 'Czyli wszystkie' }, 1]],
+  ['31a-ajar', 'snow', [{ sit: -1 }, { on: 'wardrobe', tap: true }, 1.2]],
+  ['31b-ask', 'snow', [{ sit: -1 }, { ask: 'k4_snow' }, 0.4]],
+  ['31c-tape', 'snow', [{ sit: -1 }, { ask: 'k4_snow' }, { pick: 0 }, 4, { play: ['wardrobe_ajar', 1.2] }]],
+  ['32-snow', 'snow', [{ sit: -1 }, { until: 'padła' }, 0.6]],
   // ch. 6: the stairs with the bulb, the storage from three sides, the cable
   ['33-bulb', 'cable', [{ at: [15.8, 26.6, 3.14, -0.45] }, 0.5]],
   ['33a-bulb-low', 'cable', [{ at: [16, 28.2, 3.3, -0.1, 0] }, 0.3]],
@@ -227,7 +234,7 @@ while (todo.length) {
     const follow = () => { const n = near[G.task?.id], p = G.pos(); if (n && !G.task.seen && Math.hypot(p.x - n[0], p.z - n[1]) > 2.5) G.teleport(n[0], n[1], n[2], 0, 1); };
     // in the base: whatever the task asks for
     const desk = () => {
-      if (G.monitor.sitting) return;
+      if (G.monitor.sitting) { const k = ['k1', 'k2', 'k3', 'k4'].findIndex((c) => G.sceneFlags[c] === 'live' && !G.sceneFlags['checked_' + c]); if (k >= 0 && G.monitor.one !== k) G.enlarge(k); return; } // a new picture: tapped
       const t = G.task?.id, on = t === 'computer' || t === 'program';
       G.teleport(on ? 46.6 : 45, 38.9, Math.PI - (on ? 0.1 : 0), -0.3, 1);
       if (document.querySelector('#choices [data-hand]')) G.action('hand');
@@ -238,9 +245,9 @@ while (todo.length) {
       else if (st.at) { const [x, z, yaw, pitch, f = 1] = st.at; G.teleport(x, z, yaw, pitch, f); G.tick(0.05); }
       else if ('sit' in st) { G.sit(); if (st.sit >= 0) G.enlarge(st.sit); for (let k = 0; k < 12; k++) { G.tick(0.3); await new Promise(requestAnimationFrame); } }
       else if (st.scene) need(wait(() => { follow(); return G.scene === st.scene; }), st.scene);
-      else if (st.until) need(wait(() => { follow(); return G.subtitle.includes(st.until); }), st.until);
-      else if (st.ask) need(wait(() => { if (st.ask === 'cams_online') desk(); else follow(); return G.scene === st.ask && G.choice; }, 120), st.ask);
-      else if (st.online) need(wait(() => { desk(); return G.sceneFlags[st.online] === 'live'; }, 120), st.online);
+      else if (st.until) need(wait(() => { follow(); if (G.monitor.sitting) { desk(); if (st.past && G.choice) G.choose(0); } return G.subtitle.includes(st.until); }), st.until);
+      else if (st.ask) need(wait(() => { if (G.monitor.sitting || st.ask === 'cams_online') desk(); else follow(); return G.scene === st.ask && G.choice; }, 120), st.ask);
+      else if (st.online) need(wait(() => { if (G.sceneFlags[st.online] === 'live') return true; desk(); if (G.choice) G.choose(0); return false; }, 160), st.online);
       else if ('pick' in st) need(G.choose(st.pick), 'pick');
       else if (st.hand) need(G.action('hand') !== false, 'hand');
       else if (st.sign) need(wait(() => G.hall.sign >= st.sign, 40), 'sign');
@@ -252,7 +259,7 @@ while (todo.length) {
       }
       else if (st.task) need(wait(() => G.task?.id === st.task, 40), st.task);
       else if (st.flag) G.setFlag(...st.flag);
-      else if (st.on) need(wait(() => G.sceneFlags[st.on], 60), st.on);
+      else if (st.on) need(wait(() => { if (st.tap) desk(); return G.sceneFlags[st.on]; }, 60), st.on);
       else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });
     }
     document.getElementById('hint').hidden = true;

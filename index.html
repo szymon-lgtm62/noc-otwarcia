@@ -83,6 +83,7 @@
     #guide { position: fixed; z-index: 3; width: 28px; height: 28px; margin-top: -14px; color: #e8c070; opacity: .7; font: 22px/28px monospace; filter: drop-shadow(0 0 2px #000); pointer-events: none; }
     /* long, with a notch: an even triangle turned by 30° looks like it points the other way */
     #guide::before { content: ''; display: block; width: 18px; height: 26px; margin: 1px auto; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); }
+    #guide:not([hidden]) { animation: guide-r .25s; } #guide.l:not([hidden]) { animation-name: guide-l; } @keyframes guide-r { from { opacity: 0; } } @keyframes guide-l { from { opacity: 0; } } /* it fades in, also when it changes its side */
     #guide.l { left: max(18px, env(safe-area-inset-left)); } #guide.r { right: max(18px, env(safe-area-inset-right)); }
     /* „w górę” / „w dół” next to the arrow when the way leads over stairs */
     #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: #e8c070; font: 15px/20px monospace; text-shadow: 0 0 5px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
@@ -115,12 +116,13 @@
     .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }
     .sitting #walkie { left: calc(max(10px, env(safe-area-inset-left)) + 53px); }
     .sitting #subs, .sitting #msg { z-index: 3; }
-    .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 34px; }
-    .sitting #choices { width: auto; max-width: none; left: calc(50% - 226px); right: calc(50% - 226px); top: auto; bottom: 28px; flex-direction: row; align-items: stretch; }
+    .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 52px; }
+    .sitting #choices { width: auto; max-width: none; left: max(calc(50% - 226px), calc(max(10px, env(safe-area-inset-left)) + 106px)); right: max(calc(50% - 226px), calc(max(10px, env(safe-area-inset-right)) + 112px)); top: auto; bottom: 46px; flex-direction: row; align-items: stretch; }
     .sitting.four #choices { bottom: calc(50% + 16px); } /* all four: over the upper pictures, so that whoever stands on K3 is not covered */
-    .sitting #choices button[data-i] { flex: 1 1 0; width: auto; background: #000d; }
-    .sitting #choices:not([hidden]) ~ #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 104px; }
-    .sitting.four #choices ~ #subs { bottom: 34px; }
+    .sitting #choices button[data-i] { flex: 1 1 0; width: auto; min-width: 0; background: #000d; }
+    .sitting #choices:not([hidden]) ~ #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 116px; }
+    .sitting.four #choices ~ #subs { bottom: 52px; }
+    @media (max-width: 760px) { .sitting:not(.four) #choices { bottom: 68px; } .sitting:not(.four) #choices:not([hidden]) ~ #subs { bottom: 138px; } } /* a small phone: the picture is lower than the screen */
     /* the computer in the office (computer.js): the page lies on the glass of the monitor that stands on the desk. The height of the glass (--h) = 22 em, the same numbers as in
        officemaker.js: paintScreen. Everything that is tapped is at least 44 px high */
     #computer { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; --h: 340px; --side: max(118px, calc(env(safe-area-inset-left) + 112px), calc(env(safe-area-inset-right) + 64px)); position: fixed; inset: 0; z-index: 2; padding: 0 var(--side); touch-action: none; font: bold 16px/1.2 monospace; color: #e2e8f4; }

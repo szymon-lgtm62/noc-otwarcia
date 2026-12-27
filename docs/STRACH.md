@@ -37,7 +37,7 @@ Wyjście → okno → drzwi ewakuacyjne → zaufanie w ekipie → pierwsza osoba
 - **Nagła cisza po hałasie** (po śpiewie w radiu, po upadku na strychu).
 
 ### 7. Ograniczony widok
-Mgła, latarka z wąskim stożkiem, niska rozdzielczość, ciemne kąty. Złoto błyszczy w latarce, reszta tonie w ciemności. Monitor pokazuje tylko 4 wycinki hotelu, i to szarpane (1 kl./s).
+Mgła, latarka z wąskim stożkiem, niska rozdzielczość, ciemne kąty. Złoto błyszczy w latarce, reszta tonie w ciemności. Monitor pokazuje tylko 4 wycinki hotelu, w szumie starego monitoringu.
 
 ### 8. Rzeczy na krawędzi
 Najlepsze rzeczy dzieją się tam, gdzie gracz nie patrzy: w rogu kadru kamery, w głębi korytarza na K3, na drugim planie, gdy gracz czyta gazetę, za plecami na scenie. Klamka na K2 rusza się, a nikt o tym nie mówi. Gracz ma zauważyć sam i nie być pewnym, czy mu się nie wydawało. Nie podświetlamy, nie podpowiadamy.

@@ -162,15 +162,26 @@ export const T = {
   guide: {
     near: 2.5,            // metres: no arrow this close to the target
     inView: 0.85,         // the target counts as in view inside this share of half the screen width (no arrow)
+    onWay: 0.6,           // the same for a corner on the way: less, or you would walk into the wall beside it
     progress: 2,          // metres closer to the target that count as progress (the "?" clock starts again)
     wayEvery: 0.5,        // seconds between looking up the way to the target (which stairs, how far)
+    shorter: 3,           // metres a new way must be shorter before the arrow leaves the one you are on
+    hold: 28,             // degrees: the arrow stays on its side of the screen until the other side is nearer by more than that
+    smooth: 0.12,         // seconds: how slowly the arrow turns
+    nearEvery: 0.1,       // seconds between two looks at where on that way you are
+    corner: 0.5,          // metres before a corner at which it already points round it
+    stairs: 1.2,          // …and before the end of a flight of stairs
+    late: 0.35,           // seconds the way must be out of view before the arrow comes: on a corner it often is only for a blink
     hintShow: 6,          // seconds the hint stays on screen
     top: 90, bottom: 130, // screen pixels the arrow keeps from the top (task, buttons) and bottom (subtitles, radio)
   },
   // The monitor in the base (monitor.js; the cameras: content/cameras.js)
   monitor: {
     width: 208, height: 156, // pixels of one camera picture
-    every: 1,             // seconds between two pictures of the same camera
+    every: 1,             // seconds between two pictures of the same camera on the screen in the room (you stand)
+    smooth: 0.1,          // …while you sit in front of it: the enlarged camera, and every one with somebody in the picture (0.1 = ten pictures a second)
+    idle: 2,              // …and an empty one
+    flicker: 0.28,        // K4 flickers for so long, and then the wardrobe is ajar (how far: AJAR in content/cameras.js)
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
     sign: 3,              // how brightly the painted sign shows on a camera
     people: 0.09,         // how much people stand out in it
@@ -215,7 +226,7 @@ export const T = {
   },
   // Things nobody explains, each once in a night (omens.js). run: 0 = nobody runs past; song: seconds of singing from all the walkie-talkies, 0 = never
   omens: {
-    run: 1, wait: 13, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet in the first half; pace = seconds between two steps; how loud
+    run: 1, wait: 4, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet on the way to the cellar; pace = seconds between two steps; how loud
     shadow: 0.7, dark: 0.96,                   // the shadow over the gallery: seconds from window to window (all four: twice as long), how dark
     song: 6, volume: 0.8, after: 4,            // after = seconds of silence before the night goes on
   },

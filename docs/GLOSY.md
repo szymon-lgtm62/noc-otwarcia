@@ -186,33 +186,33 @@ Przez krótkofalówkę (trzaski dodaje gra). Kto mówi, zależy od tego, kogo gr
 |---|---|---|---|
 | `cams_online_k1_magda` | Magda | Jedynka stoi. Hol w kadrze, złoto aż kapie. | rzeczowo |
 | `cams_online_k2_ewa` | Ewa | Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju. | rzeczowo |
-| `cams_online_k4_ewa` | Ewa | Czwórka też stoi. Piwnica, kurz i nic więcej. | z piwnicy, lekki pogłos |
+| `k4_snow_k4_ewa` | Ewa | Czwórka też stoi. Piwnica, kurz i nic więcej. | z piwnicy, lekki pogłos |
 | `cams_online_k3` | Tomek | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
 | `cams_online_visible` | Tomek | Sprawdź, czy mnie widać. | ciepło |
 | `cams_online_good` | Tomek | To dobrze. Głupio tu tak stać samemu. | ciepło, z uśmiechem |
 | `cams_online_waving` | Tomek | Macham. Jak na weselu u kuzyna. | żart, uśmiech słychać w głosie |
 | `cams_online_sign_magda` | Magda | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
-| `cams_online_watch_magda` | Magda | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `k4_snow_watch_magda` | Magda | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
 | `cams_online_k1` | Ewa | Jedynka stoi. Powinieneś widzieć hol. | rzeczowo |
 | `cams_online_k2` | Magda | Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis. | rzeczowo |
-| `cams_online_k4` | Magda | Czwórka też stoi. Piwnica jak piwnica. | z piwnicy, lekki pogłos |
+| `k4_snow_k4` | Magda | Czwórka też stoi. Piwnica jak piwnica. | z piwnicy, lekki pogłos |
 | `cams_online_sign` | Ewa | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
-| `cams_online_watch` | Ewa | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `k4_snow_watch` | Ewa | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
 | `cams_online_k2_tomek` | Tomek | Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej. | rzeczowo |
-| `cams_online_k4_tomek` | Tomek | Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów. | z piwnicy, lekki pogłos |
+| `k4_snow_k4_tomek` | Tomek | Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów. | z piwnicy, lekki pogłos |
 | `cams_online_k3_magda` | Magda | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
 | `cams_online_visible_magda` | Magda | Sprawdź, czy mnie widać. | ciepło |
 | `cams_online_good_magda` | Magda | No i dobrze. Drugi raz się nie czeszę. | ciepło, z uśmiechem |
 | `cams_online_waving_magda` | Magda | Macham. Pozdrawiam całą redakcję i pana kierownika. | żart, uśmiech słychać w głosie |
 | `cams_online_k1_zbyszek` | Zbyszek | Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala. | rzeczowo |
 | `cams_online_sign_zbyszek` | Zbyszek | Znak wygląda jak prawdziwy. | z zadowoleniem, trochę za długo patrzy |
-| `cams_online_watch_zbyszek` | Zbyszek | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
+| `k4_snow_watch_zbyszek` | Zbyszek | Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. | spokojnie |
 | `cams_online_k3_zbyszek` | Zbyszek | Trójka wisi. Pierwsze piętro, korytarz z pokojami. | rzeczowo |
 | `cams_online_visible_zbyszek` | Zbyszek | Sprawdź, czy mnie widać. | ciepło |
 | `cams_online_good_zbyszek` | Zbyszek | No. Całe życie za kamerą, a teraz przed. | ciepło, z uśmiechem |
 | `cams_online_waving_zbyszek` | Zbyszek | Macham, macham. Trzydzieści jeden lat pracy i na co mi przyszło. | żart, uśmiech słychać w głosie |
 | `cams_online_k2_zbyszek` | Zbyszek | Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem. | rzeczowo |
-| `cams_online_k4_zbyszek` | Zbyszek | Czwórka też stoi. Kręciłem w gorszych piwnicach. | z piwnicy, lekki pogłos |
+| `k4_snow_k4_zbyszek` | Zbyszek | Czwórka też stoi. Kręciłem w gorszych piwnicach. | z piwnicy, lekki pogłos |
 
 ## Kwestie: niepokój (v0.13 cz. 2)
 Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Nowakiem przez krótkofalówkę, tylko osoba w bazie mówi do gracza wprost, gdy siedzi obok niego. Kto mówi, zależy od składu i od tego, kto rozstawiał kamerę w piwnicy. Nikt tu nie straszy: im zwyczajniej to brzmi, tym lepiej.
@@ -231,19 +231,44 @@ Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Now
 | `first_unease_staying` | Tomek | Dobra. Chwilę. Tylko mów coś do mnie. | nie jest mu ani jej do śmiechu |
 | `first_unease_staying_magda` | Magda | Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek. | nie jest mu ani jej do śmiechu |
 | `first_unease_staying_zbyszek` | Zbyszek | Dobra, postoję. Ale chwilę, szefie. Nie dłużej. | nie jest mu ani jej do śmiechu |
-| `first_unease_enough` | Tomek | Wystarczy. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
-| `first_unease_enough_magda` | Magda | Starczy tych atrakcji. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
-| `first_unease_enough_zbyszek` | Zbyszek | Starczy tego. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `stayed_enough` | Tomek | Wystarczy. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `stayed_enough_magda` | Magda | Starczy tych atrakcji. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
+| `stayed_enough_zbyszek` | Zbyszek | Starczy tego. Idę na galerię, do mikrofonów. | z ulgą, że może odejść |
 | `first_unease_ajar` | Tomek | Nie? Przecież stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
 | `first_unease_ajar_magda` | Magda | Nie? To przetrzyj ekran, stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
 | `first_unease_ajar_zbyszek` | Zbyszek | Nie? To przetrzyj ekran, bo stoją otworem. Idę na galerię, do mikrofonów. | zdziwienie |
-| `k4_snow_snow_magda` | Magda | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
-| `k4_snow_snow` | Ewa | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
-| `k4_snow_snow_zbyszek` | Zbyszek | Piwnica śnieży. Ktoś musi ruszyć kabel. | rzeczowo, trochę znudzone |
-| `k4_snow_turn_ewa` | Ewa | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
-| `k4_snow_turn` | Magda | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
-| `k4_snow_turn_tomek` | Tomek | Ja tam drugi raz nie schodzę. Twoja kolej. | stanowczo, bez wyjaśnień |
-| `k4_snow_turn_zbyszek` | Zbyszek | Ja tam drugi raz nie schodzę. Twoja kolej, szefie. | stanowczo, bez wyjaśnień |
+| `cams_online_nobody` | Tomek | Halo? …Dobra, nieważne. | czeka na odpowiedź, macha ręką |
+| `cams_online_nobody_magda` | Magda | Halo? …Dobra, nieważne. | czeka na odpowiedź, macha ręką |
+| `cams_online_nobody_zbyszek` | Zbyszek | Halo? …Dobra, nieważne. | czeka na odpowiedź, macha ręką |
+| `cams_online_tap` | Ewa | Nowak, jedynka. Stuknij w obraz i sprawdź. | ponaglenie, bez złości |
+| `cams_online_tap_magda` | Magda | Nowak, jedynka. Stuknij w obraz i sprawdź. | ponaglenie, bez złości |
+| `cams_online_tap_zbyszek` | Zbyszek | Nowak, jedynka. Stuknij w obraz i sprawdź. | ponaglenie, bez złości |
+| `cams_online_tap2` | Magda | Szefie, dwójka. Stuknij i powiedz, czy ostro. | ponaglenie, bez złości |
+| `cams_online_tap2_ewa` | Ewa | Szefie, dwójka. Stuknij i powiedz, czy ostro. | ponaglenie, bez złości |
+| `cams_online_tap2_tomek` | Tomek | Szefie, dwójka. Stuknij i powiedz, czy ostro. | ponaglenie, bez złości |
+| `cams_online_tap2_zbyszek` | Zbyszek | Szefie, dwójka. Stuknij i powiedz, czy ostro. | ponaglenie, bez złości |
+| `first_unease_look` | Tomek | Halo, patrzysz na trójkę? | ponaglenie, lekko |
+| `first_unease_look_magda` | Magda | Halo, patrzysz na trójkę? | ponaglenie, lekko |
+| `first_unease_look_zbyszek` | Zbyszek | Halo, patrzysz na trójkę? | ponaglenie, lekko |
+| `first_unease_tap3` | Ewa | Stuknij jeszcze w trójkę. Została niesprawdzona. | zza pleców, przypomina |
+| `first_unease_tap3_magda` | Magda | Stuknij jeszcze w trójkę. Została niesprawdzona. | zza pleców, przypomina |
+| `first_unease_tap3_zbyszek` | Zbyszek | Stuknij jeszcze w trójkę. Została niesprawdzona. | zza pleców, przypomina |
+| `k4_snow_tap4` | Ewa | Czwórka doszła. Stuknij, zobacz, jak wygląda. | zza pleców, przypomina |
+| `k4_snow_tap4_magda` | Magda | Czwórka doszła. Stuknij, zobacz, jak wygląda. | zza pleców, przypomina |
+| `k4_snow_tap4_zbyszek` | Zbyszek | Czwórka doszła. Stuknij, zobacz, jak wygląda. | zza pleców, przypomina |
+| `k4_snow_dead` | Ewa | Czwórka padła. Chujowy sprzęt. | zirytowanie, nie strach |
+| `k4_snow_dead_magda` | Magda | Czwórka padła. Chujowy sprzęt. | zirytowanie, nie strach |
+| `k4_snow_dead_zbyszek` | Zbyszek | Czwórka padła. Chujowy sprzęt. | zirytowanie, nie strach |
+| `k4_snow_cable` | Ewa | Trzeba ruszyć kabel. | rzeczowo |
+| `k4_snow_cable_magda` | Magda | Trzeba ruszyć kabel. | rzeczowo |
+| `k4_snow_cable_zbyszek` | Zbyszek | Trzeba ruszyć kabel. | rzeczowo |
+| `k4_snow_relief` | Magda | I za to cię lubię, szefie. | ulga, której nie umie ukryć |
+| `k4_snow_relief_ewa` | Ewa | Dzięki. Mnie tam drugi raz nie ciągnie. | ulga, której nie umie ukryć |
+| `k4_snow_relief_tomek` | Tomek | Dzięki. Naprawdę, dzięki. | ulga, której nie umie ukryć |
+| `k4_snow_relief_zbyszek` | Zbyszek | I dobrze. Moje kolana mają dość tych schodów. | ulga, której nie umie ukryć |
+| `k4_snow_boss` | Ewa | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
+| `k4_snow_boss_magda` | Magda | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
+| `k4_snow_boss_zbyszek` | Zbyszek | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
 | `cable_picture_magda` | Magda | Jest obraz. | rzeczowo, zadowolenie |
 | `cable_picture` | Ewa | Jest obraz. | rzeczowo, zadowolenie |
 | `cable_picture_zbyszek` | Zbyszek | Jest obraz. | rzeczowo, zadowolenie |
@@ -787,6 +812,8 @@ Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje
 | `first_unease_back` | Nowak | To przeciąg, wracaj do roboty. | chce, żeby tak było |
 | `first_unease_stay` | Nowak | Zostań jeszcze chwilę, nagrywa się. | prosi, ale brzmi jak polecenie |
 | `first_unease_nothing` | Nowak | Nic nie widziałem. | za szybko |
+| `k4_snow_go` | Nowak | Ja pójdę. | spokojnie, jakby to nic nie było |
+| `k4_snow_send` | Nowak | Niech ktoś zejdzie. | od niechcenia, z nadzieją |
 | `wardrobe_ask_prints` | Nowak | Były tu ślady. | niepewnie |
 | `wardrobe_ask_checking` | Nowak | Sprawdzam. | zbywa |
 | `hall_song_insist` | Nowak | To było za tymi drzwiami. | pewnie |

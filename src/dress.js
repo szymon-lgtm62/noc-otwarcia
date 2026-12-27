@@ -149,7 +149,14 @@ export function* buildDress(map, F, put) {
   dress(() => {
     const X = map.find('x').filter((t) => t.f === GROUND && map.styleAt(t.f, t.x, t.z) === 'carpet'), f = GROUND, z = X[0].z, cx = (X[0].x + X[X.length - 1].x + 1) / 2, CREAM = '#c8bfa4';
     const crt = (id, x, s) => { screens[id] = { f, x, y: 0.78 + s * 0.54, z: z + 0.285 - s * 0.175, w: s, h: s * 0.76 }; return merge([box(s * 1.24, s, s * 0.35, F.metal, { x, y: 0.78 + s / 2, z: z + 0.3 }, CREAM), box(s * 0.9, s * 0.8, s * 0.45, F.metal, { x, y: 0.78 + s * 0.46, z: z + 0.3 + s * 0.38 }, CREAM), plane(s, s * 0.76, F.glass, { x, y: 0.78 + s * 0.54, z: z + 0.29 - s * 0.175, ry: Math.PI })]); };
-    put('props', f, X[0].x, z, merge([crt('monitor', cx - 0.3, 0.9), crt('terminal', cx + 1.35, 0.6), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 })]));
+    put('props', f, X[0].x, z, merge([crt('monitor', cx - 0.3, 0.9), crt('terminal', cx + 1.35, 0.6), box(0.5, 0.04, 0.2, F.sheet, { x: cx + 1.3, y: 0.8, z: z + 0.03 }, CREAM), box(0.5, 0.14, 0.42, F.iron, { x: cx - 1.6, y: 0.85, z: z + 0.45 }, 1.8), box(0.06, 0.9, 0.06, F.iron, { x: cx - 2.35, y: 0.45, z: z + 0.2 }),
+      // this was the security room of the hotel: somebody's mug, a board for the keys (all the hooks are empty), the plate beside the door
+      cyl(0.042, 0.038, 0.1, 9, F.metal, { x: cx + 0.62, y: 0.83, z: z + 0.16 }, '#a8432e'), cyl(0.034, 0.034, 0.004, 9, F.iron, { x: cx + 0.62, y: 0.881, z: z + 0.16 }, 0.3), box(0.014, 0.05, 0.035, F.metal, { x: cx + 0.67, y: 0.83, z: z + 0.16 }, '#a8432e'),
+      box(1.1, 0.62, 0.03, F.wood, { x: cx - 1.75, y: 1.75, z: z + 0.98 }, 0.75), box(1.16, 0.05, 0.05, F.wood, { x: cx - 1.75, y: 2.07, z: z + 0.97 }, 0.5),
+      ...Array.from({ length: 10 }, (_, i) => [cx - 2.17 + (i % 5) * 0.21, 1.93 - (i > 4) * 0.28]).flatMap(([x, y]) => [box(0.09, 0.055, 0.008, F.sheet, { x, y, z: z + 0.962 }), box(0.02, 0.02, 0.06, F.metal, { x, y: y - 0.075, z: z + 0.94 }, '#e8c860'), box(0.02, 0.055, 0.02, F.metal, { x, y: y - 0.055, z: z + 0.915 }, '#e8c860')]),
+    ]));
+    const D = map.find('D').find((t) => t.f === f && t.x < X[0].x && t.x > X[0].x - 4 && t.z > 33);
+    put('props', f, D.x - 1, D.z + 1, merge([box(0.02, 0.24, 0.62, F.iron, { x: D.x - 0.012, y: 1.72, z: D.z + 1.45 }, 0.5), plane(0.58, 0.2, F.guard, { x: D.x - 0.026, y: 1.72, z: D.z + 1.45, ry: -Math.PI / 2 })]));
   });
   return screens;
 }

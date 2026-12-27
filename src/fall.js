@@ -4,6 +4,7 @@ import { lamps, DOOR_LAMP } from './light.js';
 import { buildFall, RAIL, LANDING, WAY, TORCH, PHONE, DOLL, CRATE } from './fallmaker.js';
 import { camera4, WARDROBE } from './cellarmaker.js';
 import { FLOORS } from './legend.js';
+import { CAMS } from './content/cameras.js';
 import { cast } from './cast.js';
 import { PEOPLE } from './content/people.js';
 import { body } from './eyes.js';
@@ -16,7 +17,7 @@ import { body } from './eyes.js';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const TOP = FLOORS[4].y, F1 = FLOORS[2].y, CELLAR = FLOORS[0].y;
 const SHE = { f: 0, x: DOLL.x, y: CELLAR, z: DOLL.z, yaw: -Math.PI / 2, look: [0, 0.3, 0] }; // face to face with the lens
-export const FACE = { f: 0, x: 1.35 + 0.785 * T.fall.face, y: -1 - 0.156 * T.fall.face - 0.96, z: 34.55 - 0.6 * T.fall.face, yaw: 2.22, look: [0, 0.1, 0.16], size: 1 }; // …and on the tape, right in front of camera 4 (content/cameras.js: k4)
+export const FACE = { f: 0, x: 1.35 + 0.785 * T.fall.face, y: CAMS.k4.at[1] - 0.156 * T.fall.face - 0.96, z: 34.55 - 0.6 * T.fall.face, yaw: 2.22, look: [0, 0.1, 0.16], size: 1 }; // …and on the tape, right in front of camera 4 (content/cameras.js: k4)
 
 export function* createFall({ camera, level, player, audio, eyes, hall, cellar, crew, dolls, monitor, radio, flags, zoneOf }) {
   const C = T.fall, S = audio.fall, o = yield* buildFall(level, camera4(level.cells)), who = (role) => crew.people.find((p) => p.role === role);

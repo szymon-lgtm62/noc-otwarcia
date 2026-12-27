@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.6: Kamery i strzałka)
+- **Usunięte 34 s spokoju przed awarią K4.** *Dlaczego:* Szymon: „nie wiem, do czego to zmierza”. Napięcie robi teraz uchylona szafa. *Cofnięcie:* sceny `first_unease` i `k4_snow` w `src/content/scenes.js`, tag `v0.20.5`.
+- **Małe kroki w holu słychać po awarii K4,** w drodze do piwnicy, a nie w tamtej ciszy, której już nie ma. *Strojenie:* `T.omens.wait`.
+- **Kto nie odpowiada na K3,** po 9 s słyszy „Halo? …Dobra, nieważne.” i scena idzie dalej.
+- **Akumulator można podłączyć dopiero, gdy ktoś wniesie torbę.** Kto dobiegnie wcześniej, chwilę czeka. *Dlaczego:* inaczej gra mogła utknąć.
+- **„Zostań jeszcze chwilę”:** osoba stoi już poza kadrem K3. *Dlaczego:* inaczej byłaby na obrazie dłużej niż 20 s. „Wystarczy. Idę na galerię.” mówi 8 s po rozmowie o kablu.
+- **Taśma cofa się aż do drzwi na K3,** choć K4 włączyła się później.
+- **Strzałka na schodach** pokazuje się dopiero, gdy patrzysz w złą stronę. Napis „w górę” / „w dół” jest wtedy, gdy po drodze są schody. *Strojenie:* `T.guide` (`hold` = o ile stopni druga strona musi być bliższa).
+- **Stary test „strzałka celuje prosto w cel” zmieniony** na „celuje w widoczne miejsce drogi”, bo tak ma teraz działać.
+
 ## 27.12.2026 (v0.20.5: Plan i wejście)
 - **Torbę niesie Zbyszek, a bez niego Magda.** Tak samo jak magnetofon w holu. *Cofnięcie:* `bagOwner` w `src/bag.js`.
 - **Plan zajął na ulicy miejsce rozmowy o szefie.** Kto idzie bez przystanku, tamtej rozmowy już nie usłyszy. *Dlaczego:* przed człowiekiem w oknie mieści się tylko jedna z nich, a cisza przy oknie zostaje. *Cofnięcie:* metry w `road` w `src/content/scenes.js`.

@@ -156,7 +156,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
   if (process.env.SOAK_DEBUG && (minute === 2 || minute === MINUTES - 1)) console.log('     kinds:', JSON.stringify(await page.evaluate(() => window.__audioKinds())));
   console.log(`     minute ${minute + 1}/${MINUTES}: geometries ${s.geometries}, textures ${s.textures}, clock jobs ${s.jobs}, audio links ${s.audio}, draw calls ${s.calls} (${s.state})`);
 }
-// v0.9: 5 more minutes sitting in front of the monitor: every camera drawn once a second of play, enlarging, the tape back and forth
+// v0.9: 5 more minutes sitting in front of the monitor: an empty camera is drawn every T.monitor.idle seconds (since v0.20.6; the enlarged one ten times a second), enlarging, the tape back and forth
 const memory = () => page.evaluate(async () => { const G = window.__game; await new Promise((d) => setTimeout(d, 300)); const s = G.stats(); return { geometries: s.geometries, textures: s.textures, jobs: s.jobs, audio: window.__audioLinks() }; });
 await page.evaluate(() => { const G = window.__game; G.pause(true); G.drain(); G.setClock(21, 40); G.teleport(45.3, 38.4, Math.PI); G.tick(1); G.sit(); });
 const sat = [];
@@ -196,7 +196,7 @@ const played = await page.evaluate(() => window.__played);
 ok(played >= MINUTES * 60, `${Math.round(played / 60)} min of game time played (at least ${MINUTES})`);
 ok(scenesRun === MINUTES && cellarRuns === MINUTES && fearRuns === MINUTES && ballRuns === MINUTES && ballroomVisits === MINUTES, `every minute: the whole entrance ran (${scenesRun}/${MINUTES}), the cellar with its fright (${cellarRuns}/${MINUTES}), the newspaper to the open gates (${fearRuns}/${MINUTES}), the balloon to the title (${ballRuns}/${MINUTES}) and the ballroom was entered (${ballroomVisits}/${MINUTES})`);
 ok(events === MINUTES, `every minute the balloon, the floorboard and the doll of the hall did their part (${events}/${MINUTES})`);
-ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 200), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
+ok(sat.every((s) => s.geometries <= sat[0].geometries && s.textures <= sat[0].textures && s.jobs <= sat[0].jobs + 10 && s.audio <= sat[0].audio + 10) && satShots.every((n, i) => n - shots[i] >= 60), `5 min in front of the monitor: nothing grows (${JSON.stringify(sat[0])} → ${JSON.stringify(sat[4])}), ${satShots.map((n, i) => n - shots[i])} pictures`);
 ok(shots.every((n) => n >= MINUTES * 2), `the four cameras were drawn every minute (${shots})`);
 ok(!errors.length, `no console errors${errors.length ? ' — ' + [...new Set(errors)].slice(0, 5).join(' | ') : ''}`);
 console.log(`     ${MINUTES} min of play in ${Math.round((Date.now() - t0) / 1000)} s real time`);

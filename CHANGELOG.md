@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.20.6] 2026-12-27: Kamery i strzałka
+- Pokój za recepcją to dawna ochrona hotelu: tabliczka, haczyki na klucze, kubek. Na podłodze stoi nasz akumulator, ✋ „Podłącz akumulator”, potem „Uruchom monitor”.
+- Ludzie na kamerach ruszają się płynnie (ok. 10 obrazów na sekundę zamiast jednego). Puste kamery rysują się rzadziej.
+- Zadanie „Sprawdź 4 kamery” z licznikiem 0/4. Przy każdej kamerze ktoś poprawia obiektyw z twarzą przy szkle. Od pierwszej kamery do awarii K4 mija 68–76 s (było ok. 120 s), osoba stoi na K3 18–19 s (było 60 s).
+- K4: zamknięta szafa, mignięcie, szafa uchylona, po 3 s kamera pada. Przewinięta taśma pokazuje to samo.
+- „Czwórka padła. Chujowy sprzęt.” i wybór: „Ja pójdę.” albo „Niech ktoś zejdzie.” („Ty tu jesteś szefem. Ty idziesz.”).
+- Strzałka prowadzi drogą, a nie przez ściany, trzyma wybraną stronę i obraca się płynnie.
+- Poprawione: wczytanie kasety zaraz po awarii K4 blokowało grę, bieg do pokoju ochrony przed torbą też, taśma nie cofała się do drzwi na K3.
+- Testy: zestaw `cameras` (12 składów i ról, kasety w środku sceny), zestawy `arrow …` (gracz, który zna tylko strzałkę, przechodzi hotel i ulicę).
+
 ## [v0.20.5] 2026-12-27: Plan i wejście
 - Torba ze sprzętem jest od pierwszej sekundy na ulicy w ręku Zbyszka (bez niego Magdy). Przy zapalniczce stoi w śniegu, przez bramę i siatkę jest podawana z rąk do rąk, w holu właściciel stawia ją na pustej ladzie.
 - Rozmowa o planie na ulicy: cztery kamery, akumulator, stare monitory w ochronie, krótkofalówki, spray. Kto biegnie, też ją usłyszy.

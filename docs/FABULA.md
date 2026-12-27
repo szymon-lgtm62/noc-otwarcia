@@ -34,7 +34,7 @@ Dokładny przebieg i dialogi: **`AKT-1.md`** (ma pierwszeństwo przed punktami 1
 
 1. **Wejście.** Po kilku krokach **drzwi główne zatrzaskują się na dobre**: jeden huk, echo, cisza. „Przeciąg.” Nie dają się wyważyć. Obok jest całe okno: „najwyżej wyjdziemy oknem”. Przepych, sadza, taśmy. Nikt nie wierzy w duchy.
 2. **Magnetofon i spray.** Ekipa przyjechała sfałszować nawiedzony hotel, tak kazał szef. Dziecięca melodia z taśmy, czerwony znak na ścianie holu (wybór: malować albo nie). Potem **podział:** gracz wybiera, kto rozstawi kamerę w piwnicy.
-3. **Setup** w pokoju za recepcją (baza): włącz komputer, uruchom program.
+3. **Setup** w pokoju za recepcją (baza, dawna ochrona): podłącz akumulator, uruchom monitor.
 4. **Kamery zapalają się po kolei** („kamera stoi”). Jedna osoba wraca do bazy. Ostatnia prosi: „sprawdź, czy mnie widać”.
 5. **Pierwszy niepokój:** na K3 uchylają się drzwi. Najbardziej lękliwy się boi, ktoś uspokaja: „przeciąg”.
 6. **Piwnica** (otwarta): gracz poprawia kabel kamery K4. Mokre ślady małych, bosych stóp kończą się przy szafie. **Szafa się otwiera i jest pusta.** Drapanie, zapalniczka, która gaśnie.

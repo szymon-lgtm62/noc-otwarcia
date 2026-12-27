@@ -96,7 +96,7 @@ function buildInside(F, bake) {
 export const BULB = V(15.42, -1.02, 29.35), CABLE = V(1.13, Y + 1.12, 34.86);
 // camera 4 itself, its lens towards -z: on the wall, and later somewhere else (fallmaker.js)
 export const camera4 = (F) => merge([box(0.1, 0.11, 0.24, F.metal, {}, '#3c3e40'), box(0.085, 0.03, 0.2, F.metal, { y: 0.07 }, '#2a2b2d'), cyl(0.034, 0.038, 0.09, 10, F.metal, { z: -0.155, rx: PI / 2 }, '#1c1d1f'), box(0.05, 0.04, 0.05, F.leather, { y: 0, z: 0.14 }, 0.25)]);
-const K4 = V(1.2, -0.98, 34.72);
+const K4 = V(1.2, -0.38, 34.72);
 function buildFixtures(F, bake) {
   const k = K4, C = CABLE, wire = (a, b, rad = 0.007, tint = 0.35) => { const m = a.clone().add(b).multiplyScalar(0.5), len = a.distanceTo(b), g = skin(new THREE.CylinderGeometry(rad, rad, len, 5), F.leather, tint); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())); return g.translate(m.x, m.y, m.z); };
   const sag = [V(k.x - 0.06, k.y - 0.05, k.z + 0.1), V(1.06, Y + 1.95, 34.93), V(1.05, Y + 1.5, 34.95), V(1.1, C.y + 0.1, 34.94)], along = [V(1.14, C.y - 0.09, 34.95), V(1.2, Y + 0.6, 34.96), V(1.5, Y + 0.07, 34.95), V(6.9, Y + 0.03, 34.95)];
@@ -152,5 +152,6 @@ export function* buildCellar(level) {
   bulb.position.copy(BULB); halo.position.copy(BULB); halo.scale.setScalar(0.75);
   yield;
   for (const m of [prints, marks, swing]) m.renderOrder = 1;
-  return { cam, prints, marks, inside, back, swing, bulb, halo, glow: map };
+  const gap = add(new THREE.Mesh(new THREE.PlaneGeometry(1.94, 2.1), new THREE.MeshBasicMaterial({ color: 0, fog: false }))); gap.position.set(WARDROBE.x, Y + 1.1, WARDROBE.z1 - 0.1); gap.visible = false; // ajar on camera 4: black, whatever its lamp reaches (cellar.js: offTape)
+  return { cam, gap, prints, marks, inside, back, swing, bulb, halo, glow: map };
 }

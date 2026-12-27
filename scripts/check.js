@@ -41,9 +41,9 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'flicker', 'go', 'unsaid'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
-    const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
+    const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || []), ...(st.unsaid?.[1] || [])]);
     for (const st of all) {
       for (const k in st) STEP.includes(k) || bad.push(`${sc.id}: unknown step ${k}`);
       if (st.sound && !SOUNDS[st.sound]) bad.push(`${sc.id}: no sound ${st.sound}`);
@@ -140,7 +140,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
       for (const p in LIVES) if (p !== l.who && LIVES[p].test(l.text)) bad.push(`${at}: ${l.who} tells the life of ${p} in ${id}`);
       (said[id] ??= new Set()).add(l.text);
     }
-    for (const t of Object.values(PL.tasks)) for (const s of [t.text, t.hint]) if (s && /[{}]|undefined/.test(named(s, f))) bad.push(`${at}: task "${named(s, f)}"`);
+    for (const t of Object.values(PL.tasks)) for (const s of [t.text?.replace('{n}', 0), t.hint]) if (s && /[{}]|undefined/.test(named(s, f))) bad.push(`${at}: task "${named(s, f)}"`);
   }
   for (const f of [{}, { with_ewa: true }, { with_ewa: true, with_zbyszek: true }]) if (Object.values(cast(f)).join() !== CREWS[0].join()) bad.push('without three people it is not Ewa, Magda and Tomek');
   for (const [id, p] of Object.entries(PEOPLE)) if (!PL.crew[id] || !('photo' in p && 'model' in p && p.height && p.jacket)) bad.push(`${id}: incomplete entry`);
@@ -252,6 +252,8 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       }
       return !!path;
     };
+    // a new picture on the monitor is tapped at once ("Sprawdź 4 kamery")
+    window.__tap = () => { const G = window.__game, k = G.task?.id === 'cams' && G.monitor.sitting ? ['k1', 'k2', 'k3', 'k4'].findIndex((c) => G.sceneFlags[c] === 'live' && !G.sceneFlags['checked_' + c]) : -1; if (k >= 0 && G.monitor.one !== k) G.enlarge(k); return false; };
     // play Act I like a player who does what the task says, until there is no task: walk, look, ✋, sit, rewind.
     // each() after every step of a walk or a wait; returns the tasks in order ("id: what went wrong" at the end)
     window.__tasks = (each = () => {}, max = 40, stop = () => false, run = false) => { // stop() = true: that is enough
@@ -261,9 +263,9 @@ async function open(name, width, height, mobile, query = '?debug', context) {
       for (let i = 0; i < max && !stop() && until(() => G.task || stop(), 100) && !stop() && !G.ended; i++) {
         const { id, at } = G.task, next = () => G.task?.id !== id;
         order.push(id);
-        if (['monitor', 'watch', 'rewind', 'rewind_k1'].includes(id) && G.monitor.sitting) {
+        if (['monitor', 'cams', 'watch', 'rewind', 'rewind_k1'].includes(id) && G.monitor.sitting) {
           if (id.startsWith('rewind')) for (let k = 0; k < 3 && !next(); k++) { G.enlarge(id === 'rewind' ? 1 : 0); G.wind(-1); until(() => !G.monitor.wind, 20); G.wind(0); until(() => next() || stop() || !G.monitor.sitting, 40); } // again when a cassette was loaded in the middle of it
-          if (!until(() => next() || stop(), 240)) { order.push(id + ': nothing happens'); break; } // the cameras: the longest wait of all
+          if (!until(() => window.__tap() || next() || stop() || !G.monitor.sitting, 240)) { order.push(id + ': nothing happens'); break; } // the cameras: the longest wait of all
           continue;
         }
         if (id.startsWith('tape_') && G.monitor.sitting) { // this tape: a little forward, else back, until it stops by itself
@@ -286,7 +288,7 @@ async function open(name, width, height, mobile, query = '?debug', context) {
         if (next()) continue;
         if (id.startsWith('look:')) quiet();
         face(at); G.tick(1.3); each();
-        if (['computer', 'program', 'monitor', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire', 'rewind_k1', 'lift_item', 'last_prints', 'behind', 'photo'].includes(id) || id.startsWith('tape_')) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
+        if (['computer', 'program', 'monitor', 'cams', 'watch', 'rewind', 'door', 'cable', 'prints', 'paper', 'fire', 'rewind_k1', 'lift_item', 'last_prints', 'behind', 'photo'].includes(id) || id.startsWith('tape_')) { until(() => !document.getElementById('choices').hidden || next(), 60); if (!next()) { face(at); G.tick(0.1); G.action('hand'); for (let k = 0; k < 4; k++) { G.tick(0.1); each(); } } if (G.monitor.sitting) continue; }
         if (id === 'paper' && G.fear.held) { until(() => G.fear.offer); G.tick(1); each(); G.action('hand'); } // read, and put back
         if (!until(next)) { order.push(id + ': nothing happens'); break; }
         if (id.startsWith('look:')) quiet();
@@ -1049,13 +1051,13 @@ suite('hotel', async () => {
     G.drain(); G.tick(11);
     for (const [from, spot] of [['Hol', 'upstairs'], ['Kuchnia', 'upstairs'], ['Kotłownia', 'bell'], ['Strych', 'bell'], ['Galeria: piętro 2', 'bell'], ['Pokój 103', 'bell'], ['Galeria: piętro 1', 'bell'], ['Bunkier', 'upstairs']]) {
       const r = L.rooms.find((o) => o.name === from);
-      G.setTask('test_' + from, spot); G.teleport(r.x, r.z, 0.3, 0, r.f); G.tick(0.6);
-      const a = G.task.arrow, p = G.pos(), st = L.route(p, G.task.at).find(run), dx = st.x - p.x, dz = st.z - p.z;
-      const want = (Math.atan2(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), -dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw)) * 180) / Math.PI;
-      out.push({ from, way: a?.way, off: a ? Math.round(Math.abs((((a.angle - want) % 360) + 540) % 360 - 180)) : 999 });
+      G.setTask('test_' + from, spot); { const w = L.route(r, G.task.at)[2]; G.teleport(r.x, r.z, Math.atan2(r.x - w.x, r.z - w.z) + 2, 0, r.f); } G.tick(1.2); // the way is behind you, to the side
+      const a = G.task.arrow, p = G.pos(), way = L.route(p, G.task.at), off = way.slice(0, way.findIndex(run) + 1).filter((n) => L.lineOfSight({ ...p, y: p.y + 1.6 }, { ...n, y: n.y + 1.2 })).map((n) => { const dx = n.x - p.x, dz = n.z - p.z, want = (Math.atan2(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), -dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw)) * 180) / Math.PI; return a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999; });
+      out.push({ from, way: a?.way, off: Math.round(Math.min(...off)) }); // off = degrees beside the way to the stairs, the part of it you can see
     }
-    // halfway up a flight, looking at it: still "up"; at the top the label goes away
-    G.setTask('test_up', 'upstairs'); G.teleport(26.5, 26.5, 0, 0, 1); G.tick(0.6); const mid = G.task.arrow?.way;
+    // at the foot of a flight, looking at it: "up"; halfway up nothing, until you turn away; at the top the label goes away
+    G.setTask('test_up', 'upstairs'); const flight = L.route({ x: 31.5, z: 33.5, f: 1 }, G.task.at).find(run); G.teleport(flight.x, flight.z + 1.6, 0, 0, 1); G.tick(0.6); const foot = G.task.arrow?.way;
+    G.teleport(26.5, 26.5, 0, 0, 1); G.tick(0.6); const on = G.task.arrow; G.teleport(26.5, 26.5, 2.2, 0, 1); G.tick(1); const mid = foot && !on && G.task.arrow?.way;
     G.teleport(33.5, 34.5, 0, 0, 2); G.tick(0.6); const there = G.task.arrow?.way;
     G.doneTask('test_up');
     return { out, mid, there };
@@ -1140,7 +1142,7 @@ suite('hotel', async () => {
 });
 
 // ---------- v0.7: Act I with nothing but the tasks: a new night, walk to each target (v0.8: on foot, through doors and rooms), look at it, until the ending ----------
-const STORY = ['computer', 'program', 'monitor', 'watch', 'cable', 'go_up', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
+const STORY = ['computer', 'program', 'monitor', 'cams', 'watch', 'cable', 'go_up', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
 suite('act 1', async () => {
   const a1 = await open('phone-act1-tasks', 844, 390, true);
   await startGame(a1, true);
@@ -1188,7 +1190,7 @@ suite('monitor saves', async () => {
         if (f !== JSON.stringify([G.sceneFlags.k1, G.sceneFlags.k3, G.sceneFlags.computer, G.sceneFlags.monitor_on, G.sceneFlags.room101, G.sceneFlags.gates])) bad.push(s + ': flags');
         if (G.monitor.sitting) bad.push(s + ': still sitting');
         G.tick(0.2);
-        if (sat && G.task && ['monitor', 'watch', 'rewind'].includes(G.task.id)) { G.sit(); } // sits down again, as the task says
+        if (sat && G.task && ['monitor', 'cams', 'watch', 'rewind'].includes(G.task.id)) { G.sit(); } // sits down again, as the task says
       }
       window.__talk(1);
     };
@@ -1217,6 +1219,56 @@ suite('monitor saves', async () => {
   await noErrors(ms);
 });
 
+// ---------- v0.20.6: "Sprawdź 4 kamery": how long it takes, the wardrobe, the counter after a cassette, whoever does not tap ----------
+suite('cameras', async () => {
+  const p = await open('phone-cameras', 844, 390, true);
+  await startGame(p, true);
+  const r = await p.evaluate((crews) => {
+    const G = window.__game, out = { runs: [] }, line = (s) => JSON.parse(JSON.stringify(s)); G.debugPanel(false); G.pause(true);
+    const begin = (team, cellar) => { G.toHall('cameras', team, { cellar }); for (let i = 0; i < 600 && !G.monitor.sitting; i++) { G.teleport(G.sceneFlags.monitor_on ? 45.3 : 46.4, 38.8, Math.PI, -0.3, 1); G.tick(0.1); if (G.sceneFlags.monitor_on) G.sit(); else if (document.querySelector('#choices [data-hand]')) G.action('hand'); } };
+    const play = (answer, tap, each = () => {}, till = () => G.scenesDone.includes('k4_snow')) => { // seconds: from the first camera on
+      let t = 0, first = null, pickAt = 0; const at = {}; for (; t < 400 && !till(); t += 0.1) { G.tick(0.1); const f = G.sceneFlags; if (f.k1) first ??= t; if (tap) window.__tap(); if (G.choice) { if ((pickAt += 0.1) > 1) { pickAt = 0; G.choose(typeof answer === 'number' ? Math.min(answer, G.choice.length - 1) : answer(G.choice)); } } else pickAt = 0; each(at, first === null ? 0 : t - first, f); } return at; };
+    for (const [n, team] of crews.entries()) for (const cellar of team) {
+      begin(team, cellar); const said = []; let last = '', k3 = 0;
+      const at = play((n + team.indexOf(cellar)) % 3, true, (a, t, f) => {
+        if (G.subtitle !== last) { last = G.subtitle; if (last) said.push(last); }
+        if (!f.k4 && f.k3 && G.monitor.lively[2]) k3 += 0.1; // somebody in the picture of K3
+        if (f.wardrobe) { a.ajar ??= t; a.angle = G.doors.wardrobe.angle; } if (f.k4 === 'live' && !f.wardrobe && a.ajar === undefined) a.shut = G.doors.wardrobe.angle;
+        if (f.k4 === 'snow') a.snow ??= t; for (const i of [1, 2, 3, 4]) if (f['checked_k' + i]) a['c' + i] ??= G.task?.text;
+      });
+      out.runs.push({ who: team.join('+') + '/' + cellar, k3: Math.round(k3), ...at, down: G.doors.wardrobe.angle, task: G.task?.id, said: said.length, tape: G.monitor.tape.map((c) => c.id).join() });
+    }
+    // the tape, with the camera still broken: the wardrobe shut, then ajar, then snow
+    out.tape = []; G.enlarge(3); G.wind(-1); for (let i = 0; i < 200 && G.monitor.wind; i++) G.tick(0.1); G.wind(0);
+    for (let i = 0, last = ''; i < 400 && G.playing('wardrobe_ajar') !== null; i++) { G.tick(0.05); const now = `${G.playing('wardrobe_ajar') > 0.35 && G.monitor.states[3]}`; if (now !== last) out.tape.push(last = now); }
+    // a cassette after each camera: the counter goes on from there
+    out.saves = [1, 2, 3, 4].map((n) => { begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags['checked_k' + n]); G.tick(0.3); const was = G.task?.text, d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); G.sit(); G.tick(0.5); const now = G.task?.text; play(1, true); return [was, now, G.task?.id, G.sceneFlags.k4, !!G.sceneFlags.wardrobe].join('|'); });
+    // …and one from the moment the wardrobe is ajar: shut again, and the camera goes all the same
+    begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags.wardrobe); { const d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); out.mid = [!!G.sceneFlags.wardrobe]; G.sit(); play(0, true); out.mid.push(G.task?.id, G.doors.wardrobe.angle); }
+    // …and from after the failure: while they ask who goes down, and right after the answer
+    for (const answered of [false, true]) { begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags.k4 === 'snow' && G.choice); if (answered) G.choose(1); const d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); G.sit(); play(1, true); out.mid.push(d.scenes.current + ' ' + G.task?.id); }
+    // the door on K3 can still be rewound to, though K4 came on after it
+    begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true); G.enlarge(2); out.door = false; for (let i = 0; i < 3000 && !out.door; i++) { G.wind(-1); G.tick(0.05); G.wind(0); out.door = G.playing('kids_door') !== null; }
+    // whoever runs straight to the security room, before the bag: no battery to connect yet, then everything goes on
+    G.toHall('split', ['ewa', 'magda', 'tomek']); for (let i = 0; i < 900 && !G.sceneFlags.entrance; i++) { G.tick(0.1); if (G.choice) G.choose(0); } out.early = [!!G.sceneFlags.packed];
+    for (let i = 0; i < 1200 && !G.sceneFlags.k1; i++) { if (!G.monitor.sitting) { G.teleport(G.sceneFlags.monitor_on ? 45.3 : 46.4, 38.8, Math.PI, -0.3, 1); if (G.sceneFlags.monitor_on) G.sit(); else if (document.querySelector('#choices [data-hand]')) { out.early.push(!!G.sceneFlags.packed); G.action('hand'); } } G.tick(0.1); } out.early.push(G.sceneFlags.k1);
+    // whoever only looks: urged for each camera, and waited for
+    begin(['ewa', 'tomek', 'zbyszek'], 'tomek'); const heard = new Set(); let t = 0; for (; t < 60 && !G.sceneFlags.k2; t += 0.1) { G.tick(0.1); if (G.subtitle) heard.add(G.subtitle); } out.idle = [[...heard].some((x) => /Stuknij w obraz/.test(x)), !!G.sceneFlags.k2, G.task?.text];
+    // „Zostań jeszcze chwilę”: they have had enough a little later
+    begin(['ewa', 'magda', 'tomek'], 'magda'); play((c) => Math.max(0, c.findIndex((x) => /Zostań/.test(x))), true); let enough = 0; for (let i = 0; i < 200 && !enough; i++) { G.tick(0.1); if (/Wystarczy/.test(G.subtitle)) enough = i / 10; } out.enough = enough;
+    return out;
+  }, CREWS);
+  for (const x of r.runs) ok(x.snow >= 58 && x.snow <= 77 && x.k3 <= 21 && x.ajar && x.snow - x.ajar >= 2 && x.snow - x.ajar <= 3.3 && x.angle > 0.1 && !x.shut && !x.down && x.task === 'cable' && [1, 2, 3].every((n) => x['c' + n].endsWith(n + '/4')) && x.tape.includes('wardrobe_ajar'), `cameras ${x.who}: broken after ${x.snow?.toFixed(0)} s, somebody on K3 for ${x.k3} s, the wardrobe ajar for ${(x.snow - x.ajar).toFixed(1)} s and shut again (${JSON.stringify(x)})`);
+  ok(r.saves.every((s, i) => { const [was, now, task, k4, open] = s.split('|'); return (i === 3 || (now === was && now.endsWith(`${i + 1}/4`))) && task === 'cable' && k4 === 'snow' && open === 'false'; }), `cameras: a cassette after each of them: the counter goes on (${r.saves.join(' ; ')})`);
+  ok(r.tape.filter((x) => x !== 'false').join() === 'live,snow', `cameras: the tape rewound with K4 still broken: the picture first, then the snow (${r.tape})`);
+  ok(!r.mid[0] && r.mid[1] === 'cable' && !r.mid[2], `cameras: a cassette from the moment the wardrobe is ajar: shut, and the camera breaks all the same (${r.mid})`);
+  ok(r.mid.length === 5 && r.mid.slice(3).every((x) => x === 'k4_snow cable'), `cameras: a cassette from after the failure (the question open, answered): goes on to the cable (${r.mid.slice(3)})`);
+  ok(r.door, 'cameras: the door on K3 can still be rewound to');
+  ok(!r.early[0] && r.early.slice(1, -1).every(Boolean) && r.early.length > 2 && r.early[r.early.length - 1] === 'live', `cameras: whoever is there before the bag waits for it and goes on (${r.early})`);
+  ok(r.idle[0] && !r.idle[1] && r.idle[2].endsWith('0/4') && r.enough > 5, `cameras: whoever does not tap is asked to (${r.idle}); "stay a while" ends with "enough" (${r.enough})`);
+  await noErrors(p);
+});
+
 // ---------- v0.9: what the independent review found: an ignored radio, a late answer, a cassette loaded after the door has moved ----------
 suite('monitor detours', async () => {
   const md = await open('phone-monitor-detours', 844, 390, true);
@@ -1233,7 +1285,7 @@ suite('monitor detours', async () => {
     // the clock never passes 23:20 while the gates are shut, also inside a scene
     begin({ setup: true, computer: true, monitor_on: true }, ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on'], ALL);
     G.setClock(23, 19); G.teleport(45.3, 38.4, Math.PI); G.tick(0.5); G.sit(); let top = 0;
-    for (let i = 0; i < 200 && !G.choice; i++) { G.tick(0.5); top = Math.max(top, G.clock); } out.clock = [!!G.choice, top <= hold * 3600 + 1].join();
+    for (let i = 0; i < 200 && !G.choice; i++) { G.tick(0.5); window.__tap(); top = Math.max(top, G.clock); } out.clock = [!!G.choice, top <= hold * 3600 + 1].join();
     // loaded after the door has moved, and after the gates have opened: the clip stays where it was on the tape
     out.tape = [];
     for (const [scene, flag, id, done] of [['first_unease', 'room101', 'kids_door', []], ['ballroom_open', 'gates', 'gates_open', ['first_unease', 'hall_song', 'paper_seen', 'newspaper', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'boiler_open', 'cold_furnace']]]) {
@@ -1269,7 +1321,7 @@ suite('monitor', async () => {
     G.crewWalk('pietro', 'k3', 'k3'); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(8);
     window.__w = G.monitorPicture(0).w;
     window.__frame = () => new Promise((done) => { const n = G.rendered, f = () => (G.rendered > n ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-    window.__pics = async () => { for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
+    window.__pics = async () => { G.redraw(); for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
     window.__mean = (d) => [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); });
     // how different two pictures are around the gates (the middle of K2), 0–255
     window.__far = (a, b) => { let s = 0, n = 0; const w = window.__w, k = w / 160; for (let y = 45 * k | 0; y < 80 * k; y++) for (let x = 60 * k | 0; x < 112 * k; x++) { s += Math.abs(a[(y * w + x) * 4 + 1] - b[(y * w + x) * 4 + 1]); n++; } return s / n; };
@@ -1297,11 +1349,19 @@ suite('monitor', async () => {
   });
   maxCalls = Math.max(maxCalls, rate.calls);
   ok(rate.drawn.every((n) => n >= 4 && n <= 6) && !rate.wrong, `each camera's picture changes once a second and not in between (${rate.drawn} times in 5 s)`);
+  // sitting in front of it: whoever is in the picture moves smoothly, the empty ones are seldom drawn, enlarged = only this one
+  const smooth = await m.evaluate(async () => {
+    const G = window.__game, out = {};
+    const play = async (s) => { const a = G.monitor.shots; let most = 0, was = a, t0 = G.clock; G.pause(false); while (G.clock - t0 < s * 10) { await window.__frame(); const n = G.monitor.shots; most = Math.max(most, n.reduce((x, y, i) => x + y - was[i], 0)); was = n; } G.pause(true); return { n: was.map((x, i) => (x - a[i]) / s), most }; };
+    G.sit(); G.tick(0.5); for (let i = 0; i < 6; i++) await window.__frame(); out.lively = G.monitor.lively; out.four = await play(4);
+    G.enlarge(3); for (let i = 0; i < 3; i++) await window.__frame(); out.one = await play(2); G.stand(); return out;
+  });
+  ok(smooth.lively[2] && !smooth.lively[3] && smooth.four.n.every((n, i) => (smooth.lively[i] ? n >= 7.5 && n <= 12 : n <= 0.8)) && smooth.one.n[3] >= 7.5 && smooth.one.n[3] <= 12 && smooth.one.n.every((n, i) => i === 3 || !n) && smooth.four.most === 1, `in front of the monitor: about ten pictures a second where somebody is and in the enlarged one, the empty ones seldom (${JSON.stringify(smooth)})`);
   ok(rate.most === 1 && rate.calls < 100, `never more than one camera in a frame; the base with the monitor: ${rate.calls} draw calls`);
   ok(rate.out.every(Boolean), `outside the base, or with the monitor off, no camera is drawn (hall, kitchen, off: ${rate.out})`);
   // the pictures: colours, and the hotel as it was after each one; the tape shows the gates shut, "now" shows them open
   const tape = await m.evaluate(async () => {
-    const G = window.__game, out = {}, same = async () => { G.tick(0.26); const a = G.monitor.world, n = G.monitor.shots.join(); await window.__frame(); return n !== G.monitor.shots.join() && a === G.monitor.world; };
+    const G = window.__game, out = {}, same = async () => { G.redraw(); G.tick(0.26); const a = G.monitor.world, n = G.monitor.shots.join(); await window.__frame(); return n !== G.monitor.shots.join() && a === G.monitor.world; };
     const shut = await window.__pics();
     out.means = shut.map((d) => window.__mean(d).map(Math.round));
     out.standing = [await same(), await same(), await same(), await same()];
@@ -1613,7 +1673,7 @@ suite('hall saves', async () => {
     window.__hall({ door: 1, paint: 0, each: () => { const f = tape().scenes.flags; for (const x of ['door_done', 'tape_out', 'spray_done', 'cellar']) if (f[x] && !(x in auto)) auto[x] = !!G.sceneFlags[x]; } });
     out.auto = Object.keys(auto).join();
     G.toHall('cameras'); G.tick(0.5); const c = G.snapshot(); Object.assign(c.scenes.flags, { setup: true, computer: true, monitor_on: true }); c.scenes.done.push('setup', 'computer_on', 'program_on'); c.scenes.current = 'cams_online'; c.sights.base = 1; G.restoreSnapshot(c); G.teleport(45.3, 38.4, Math.PI); G.tick(1); G.sit();
-    for (let i = 0; i < 1500 && !G.sceneFlags.cams_done; i++) { G.tick(0.1); if (G.choice) G.choose(1); }
+    for (let i = 0; i < 1500 && !G.sceneFlags.cams_done; i++) { G.tick(0.1); window.__tap(); if (G.choice) G.choose(1); }
     out.cams = [!!G.sceneFlags.cams_done, !!tape().scenes.flags.cams_done];
     return out;
   }, [PL.scenes.door_try, PL.scenes.radio_test.remind]);
@@ -1718,9 +1778,9 @@ CREWS.forEach((team, n) => suite('cellar ' + team.join(' '), async () => {
   const kto = (id) => PL.crew[id].kto, S = PL.scenes;
   for (const r of runs) {
     const line = (t) => r.said.findIndex((s) => s.endsWith(': ' + t)), by = (t) => r.said[line(t)]?.replace('📻 ', '').split(':')[0], H = S.hall_song, owner = kto(team.includes('zbyszek') ? 'zbyszek' : 'magda'), timid = team.includes('ewa') ? 'ewa' : 'tomek', third = by(H.pipes);
-    const want = [S.k4_snow.snow, S.k4_snow.turn[r.who], S.cable.picture, S.wardrobe_ask.why, r.answer ? S.wardrobe_ask.faster : S.wardrobe_ask.what_prints, S.wardrobe_ask.alone, H.stop, H.what, H.recorder, H.counter, H.damn, H.too[timid], H.pipes].map(line);
+    const want = [S.k4_snow.k4[r.who], S.k4_snow.dead, S.k4_snow.cable, S.cable.picture, S.wardrobe_ask.why, r.answer ? S.wardrobe_ask.faster : S.wardrobe_ask.what_prints, S.wardrobe_ask.alone, H.stop, H.what, H.recorder, H.counter, H.damn, H.too[timid], H.pipes].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `cellar ${team}, ${r.who} was down there: every line, in this order (${want})`);
-    ok(by(S.k4_snow.snow) === kto(r.cast.baza) && by(S.k4_snow.turn[r.who]) === kto(r.who) && by(S.wardrobe_ask.why) === kto(r.cast.baza) && by(H.what) === owner && by(H.counter) === owner && by(H.too[timid]) === kto(timid) && third && third !== kto(timid) && r.said.every((s) => [...team.map(kto), PL.names.ty, PL.names.nowak].includes(s.replace('📻 ', '').split(':')[0])), `cellar ${team}, ${r.who}: everybody says what is theirs (the base ${kto(r.cast.baza)}, the recorder ${owner}, "too" ${kto(timid)}, "pipes" ${third})`);
+    ok(by(S.k4_snow.dead) === kto(r.cast.baza) && by(S.k4_snow.k4[r.who]) === kto(r.who) && by(S.wardrobe_ask.why) === kto(r.cast.baza) && by(H.what) === owner && by(H.counter) === owner && by(H.too[timid]) === kto(timid) && third && third !== kto(timid) && r.said.every((s) => [...team.map(kto), PL.names.ty, PL.names.nowak].includes(s.replace('📻 ', '').split(':')[0])), `cellar ${team}, ${r.who}: everybody says what is theirs (the base ${kto(r.cast.baza)}, the recorder ${owner}, "too" ${kto(timid)}, "pipes" ${third})`);
     ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && !r.flags.gates && r.flags.heard === ['insist', 'doubt'][r.answer] && r.flags.told_prints === !r.answer && r.flags.wardrobe === T.cellar.open.angle && r.flags.marks && r.flags.smoked && r.flags.k4 === 'live', `cellar ${team}, ${r.who}: from K3 to the end of the tune with the tasks alone; the prints come unseen, nobody is down there, the tunnel stays shut (${r.order.join(' → ')}) ${r.bad}`);
   }
   await noErrors(p);
@@ -2385,6 +2445,59 @@ suite('bunker moments', async () => { // walking off after the knock, waiting, s
 });
 
 // ---------- v0.13.2: a save in every scene of it, and cassettes from v0.13.1 ----------
+// ---------- v0.20.6: the arrow: the whole game is walked by somebody who knows nothing but the arrow (no arrow = straight on) ----------
+const arrowWalker = (p) => p.evaluate(() => {
+  const G = window.__game, straight = window.__walk, rad = Math.PI / 180, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const A = (window.__arrow = { flips: [], stuck: [], lost: [], walks: 0, metres: 0, way: 0 });
+  let t = 0, stands = 0, seen = null, turned = []; // the last time the arrow was there: { side, t }
+  const watch = (yaw, what) => { t += 0.1; turned.push(yaw); if (turned.length > 15) turned.shift(); const a = G.task?.arrow, p = G.pos();
+    if (a) { let turn = 0, least = 0, most = 0; for (let i = 1; i < turned.length; i++) { turn += wrap(turned[i] - turned[i - 1]); least = Math.min(least, turn); most = Math.max(most, turn); } if (seen && seen.id === G.task.id && seen.side !== a.side && t - seen.t < 0.6 && most - least < 25 * rad && (what === 'walking' || ++stands > 1)) A.flips.push(`${G.task.id} ${what} ${p.x.toFixed(1)},${p.z.toFixed(1)},${p.f} ${seen.angle}→${a.angle}`); seen = { id: G.task.id, side: a.side, t, angle: a.angle }; } return a; };
+  window.__walk = (to, { run = false, each, max = 240, till } = {}) => {
+    const at = G.task?.at, id = G.task?.id, from = G.pos(), path = G.level.route(from, to); if (!at || !path || path.length < 4) return straight(to, { run, each, max, till });
+    let s = 0, still = 0, n = 0, away = 0, last = from; A.walks++; A.way += path.length;
+    for (; s < max; s += 0.1, n++) {
+      if (till?.() || G.task?.id !== id) return true;
+      const q = G.pos(), a = watch(q.yaw, 'walking'), shake = Math.sin(n * 1.7) * 0.03; // nobody holds a phone still
+      if (dist(q, to) < 1.5 || (!a && q.f === (at.f ?? 1) && dist(q, at) < 2.6)) return straight(to, { run, each, max: 30, till });
+      const turn = a ? a.angle * rad : away, step = Math.max(-0.35, Math.min(0.35, turn)) + shake; if (!a) away *= 0.6;
+      G.tick(0.1, { moveY: Math.abs(turn) < 60 * rad ? 1 : 0, run, lookX: step / 6 }); each?.();
+      const now = G.pos(); A.metres += dist(now, last); still = dist(now, last) < 0.05 && Math.abs(turn) < 60 * rad && !G.scene ? still + 0.1 : 0; last = now;
+      if (still > 0.7) { still = 0; away = (A.stuck.length % 2 ? 1 : -1) * 0.7; A.stuck.push(`${id} ${now.x.toFixed(1)},${now.z.toFixed(1)},${now.f}`); } // against a wall: looks a little to the side
+      if (n % 80 === 40 && !G.scene && !G.radio.busy) { // stands still and looks about a little, in all four directions
+        const c = G.pos(); for (const d of [0, 1, 2, 3]) { G.teleport(c.x, c.z, c.yaw + d * Math.PI / 2, 0, c.f); G.tick(0.5); seen = null; turned = []; stands = 0; for (let i = 0; i < 12; i++) { const w = Math.sin(i * 2.3) * 0.09; G.teleport(c.x + w * 0.5, c.z - w * 0.5, c.yaw + d * Math.PI / 2 + w, 0, c.f); G.tick(0.1); watch(G.pos().yaw, 'standing'); if (till?.()) return true; } }
+        if (G.pos().f === c.f) G.teleport(c.x, c.z, c.yaw, 0, c.f); G.tick(0.5); seen = null; turned = [];
+      }
+    }
+    A.lost.push(`${id} from ${from.x.toFixed(1)},${from.z.toFixed(1)},${from.f} at ${last.x.toFixed(1)},${last.z.toFixed(1)},${last.f}`); return straight(to, { run, each, max, till });
+  };
+  // the street: from the office to the front door, by one of the three ways in
+  window.__streetArrow = (entry, run) => {
+    let s = 0, n = 0, last = G.pos(), still = 0, away = 0; seen = null; turned = [];
+    for (; s < 420 && G.street; s += 0.1, n++) {
+      const q = G.pos(), a = watch(q.yaw, 'street ' + entry), turn = a ? a.angle * rad : away; if (!a) away *= 0.6;
+      G.tick(0.1, { moveY: Math.abs(turn) < 60 * rad ? 1 : 0, run, lookX: (Math.max(-0.35, Math.min(0.35, turn)) + Math.sin(n * 1.7) * 0.03) / 6 }); if (G.choice) G.choose(G.scene === 'fence_gate' ? 'ABC'.indexOf(entry) : 0);
+      const now = G.pos(); still = dist(now, last) < 0.05 && !G.scene ? still + 0.1 : 0; last = now; if (still > 2) { still = 0; away = (A.stuck.length % 2 ? 1 : -1) * 0.7; A.stuck.push(`street ${entry} ${now.x.toFixed(1)},${now.z.toFixed(1)}`); }
+    }
+    if (G.street) A.lost.push(`street ${entry} at ${last.x.toFixed(1)},${last.z.toFixed(1)}`); A.street = [...(A.street || []), entry + ' ' + Math.round(s) + ' s'];
+  };
+});
+[CREWS[0], CREWS[3]].forEach((team, n) => suite('arrow ' + team.join(' '), async () => {
+  const p = await open('phone-arrow-' + team.join('-'), 844, 390, true);
+  await startGame(p, true);
+  for (const f of [hallPlayer, cellarPlayer, fearPlayer, ballPlayer, kidsPlayer, fallPlayer, bunkerPlayer]) await f(p);
+  await arrowWalker(p);
+  const r = await p.evaluate(({ team, run }) => {
+    const G = window.__game, A = window.__arrow, parts = []; G.debugPanel(false); G.pause(true);
+    const part = (from, play) => { const n = [A.flips.length, A.lost.length]; G.toHall(from, team); const e = play(); parts.push([from, G.scenesDone.slice(-1)[0], ...(e.order || []).filter((o) => o.includes(': '))].join(' ')); };
+    for (const entry of ['A', 'B', 'C']) { G.toStreet(0, team); window.__streetArrow(entry, run); }
+    part('cameras', () => window.__cellar({ run })); part('song', () => window.__cellar({ run })); part('paper', () => window.__fear({ run })); part('ballroom', () => window.__ball({ run })); part('argument', () => window.__kids({ run })); part('rail', () => window.__fall({ run })); part('doll', () => window.__bunker({ run }));
+    return { ...A, parts, metres: Math.round(A.metres) };
+  }, { team, run: n === 1 });
+  ok(!r.flips.length, `arrow ${team}${n ? ', running' : ''}: ${r.walks} walks, ${r.metres} m: it never jumps to the other side unless you turn (${r.flips.length}: ${r.flips.slice(0, 12).join(' ; ')})`);
+  ok(!r.lost.length && r.stuck.length <= r.walks && !r.parts.some((x) => x.includes(': ')), `arrow ${team}: whoever knows only the arrow gets everywhere (${r.metres} m for a way of ${r.way} m; against a wall ${r.stuck.length} times: ${r.stuck.slice(0, 20).join(' ; ')}; lost: ${r.lost.join(' ; ')}; ${r.street}; ${r.parts.join(' | ')})`);
+  await noErrors(p);
+}));
+
 suite('cellar saves', async () => {
   const p = await open('phone-cellar-saves', 844, 390, true);
   await startGame(p, true);
@@ -2400,8 +2513,8 @@ suite('cellar saves', async () => {
     out.auto = auto;
     out.saves = cuts.filter(([s]) => !/gates|ballroom|balcony/.test(s)).map(([s, k, d]) => {
       G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.cellar, same = c.shown.prints === !!f.prints && c.shown.marks === !!f.marks && Math.abs(G.doors.wardrobe.angle - (f.wardrobe || 0) * 3.05) < 0.02 && !c.holding === (s !== 'smoke' && !(s === 'wardrobe_open' && !f.wardrobe)) && (!f.bulb_out || c.bulb === 0);
-      let jerks = 0, was = !!f.wardrobe; const n = d.scenes.done.length + 2, e = window.__cellar({ till: () => G.scenesDone.includes('hall_song') || G.scenesDone.length >= n, each: () => { if (!was && G.sceneFlags.wardrobe) { jerks++; was = true; } } });
-      return [s + '@' + k, same && (G.scenesDone.includes('hall_song') || G.scenesDone.length >= n) && !e.order.some((o) => o.includes(': ')) && !e.bad.length && jerks === +(!f.wardrobe && !!G.sceneFlags.wardrobe), same, e.bad.join(), e.order.join(' ')]; // two scenes further: from there on the next save goes on
+      let jerks = 0, pulled = (q) => q > 0.5, was = pulled(f.wardrobe); const n = d.scenes.done.length + 2, e = window.__cellar({ till: () => G.scenesDone.includes('hall_song') || G.scenesDone.length >= n, each: () => { if (!was && pulled(G.sceneFlags.wardrobe)) { jerks++; was = true; } } });
+      return [s + '@' + k, same && (G.scenesDone.includes('hall_song') || G.scenesDone.length >= n) && !e.order.some((o) => o.includes(': ')) && !e.bad.length && jerks === +(!pulled(f.wardrobe) && pulled(G.sceneFlags.wardrobe)) /* ajar on K4 is not a pull */, same, e.bad.join(), e.order.join(' ')]; // two scenes further: from there on the next save goes on
     });
     return out;
   });
@@ -2416,7 +2529,7 @@ suite('cellar cassettes', async () => { // from v0.13.1 (save version 7)
   const r = await p.evaluate(() => {
     const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s));
     G.debugPanel(false); G.pause(true);
-    G.toHall('k3'); G.tick(0.3); const s = line(G.snapshot()), old = {};
+    G.toHall('k3'); G.tick(0.3); const s = line(G.snapshot()), old = {}; s.scenes.flags.k4 = 'live'; for (const k of [1, 2, 3]) delete s.scenes.flags['checked_k' + k];
     const put = (name, done, flags, more = {}, current = null) => {
       const d = line(s); delete d.haunt; d.scenes = { flags: { ...d.scenes.flags, ...flags }, done: [...d.scenes.done, ...done], current }; Object.assign(d, more);
       localStorage.setItem('noc-otwarcia.tape.3', JSON.stringify({ version: 7, savedAt: 1, info: {}, data: d })); G.forget(); G.load(3); G.tick(1);
@@ -2445,8 +2558,6 @@ suite('cellar moments', async () => {
     const G = window.__game, out = {}, at = (id, x, z, yaw, f = 0, o) => { G.toHall(id, undefined, o); G.teleport(x, z, yaw, -0.2, f); G.tick(0.2); }, until = (ok, s = 60, inp) => { let t = 0; for (; t < s && !ok(); t += 0.1) G.tick(0.1, inp); return ok() ? +t.toFixed(1) : null; };
     const talk = () => { if (G.choice) G.choose(0); };
     G.debugPanel(false); G.pause(true);
-    // the calm: from the end of the talk to the snow nothing speaks, rings or happens
-    G.toHall('k3'); G.sit(); let t = 0, calm = null, noise = 0; for (; t < 120 && G.sceneFlags.k4 !== 'snow'; t += 0.1) { G.tick(0.1); talk(); if (G.sceneFlags.calm) { calm ??= t; if (t > calm + 1 && (G.subtitle || (G.scene && G.scene !== 'k4_snow'))) noise++; } } out.calm = [+(t - calm).toFixed(1), noise];
     // turning round and round in the hall between the cameras and the gates: no bell, no small talk
     at('cable', 31.5, 30.5, 0, 1); let said = 0; for (let i = 0; i < 1400; i++) { G.tick(0.1, { lookX: 0.05 }); if (G.subtitle) said++; } out.quiet = [said, G.snapshot().events.flags.bell];
     // whoever takes the cable and runs without looking at the floor: the view turns to it at the way out; nobody gets out before
@@ -2483,7 +2594,6 @@ suite('cellar moments', async () => {
     out.recorder = [G.hall.tape, G.hall.playing, document.querySelector('#choices [data-hand]')?.textContent.trim(), G.gatesLook]; G.action('hand'); out.look = until(() => G.radio.current?.id.startsWith('tape_look_off'), 10) !== null; until(() => !G.scene, 20); G.tick(0.3); out.book = document.querySelector('#choices [data-hand]')?.textContent.trim();
     return out;
   });
-  ok(r.calm[0] >= 30 && r.calm[0] <= 40 && !r.calm[1], `cellar: ${r.calm[0]} s of calm before K4 snows, nobody says a word (${r.calm[1]})`);
   ok(!r.quiet[0] && !r.quiet[1], `cellar: until the gates open no bell and no small talk get in the way (${r.quiet})`);
   ok(r.blind.every(Boolean) && r.fled.join() === 'true,,prints,true' && r.back[0] && r.back[1]?.includes(PL.scenes.wardrobe_open.hand), `cellar: whoever runs is shown the prints at the way out, may flee upstairs, and finds it all when they come back (${JSON.stringify([r.blind, r.fled, r.back])})`);
   ok(r.late.length === 8 && r.late.every((s) => s === 'true,true,true'), `cellar: whoever sees the prints for the first time from the way out is shown them once and can walk on, also from a cassette saved there (${r.late.join(' ')})`);
@@ -2798,8 +2908,8 @@ suite('omens', async () => {
   await startGame(p, true);
   const r = await p.evaluate((spots) => {
     const G = window.__game, out = {}, line = (s) => JSON.parse(JSON.stringify(s)); G.debugPanel(false); G.pause(true);
-    const calm = () => { G.toHall('k3'); G.sit(); let snow = 0; for (let t = 0; t < 90; t += 0.1) { if (G.choice) G.choose(0); G.tick(0.1); if (G.omens.ran[0] && !out.ran1) out.ran1 = Math.round(t * 10) / 10; if (G.scene === 'k4_snow') { snow = t; break; } } return Math.round(snow * 10) / 10; };
-    out.snow = calm(); { const s = line(G.snapshot()); out.k1 = G.sceneFlags.ran_1; G.restoreSnapshot(s); out.kept = G.omens.ran[0]; }
+    const down = () => { G.toHall('cable'); out.before = G.omens.ran[0]; window.__walk({ x: 6, z: 31.5, f: 0 }, { till: () => G.pos().f === 0, each: () => { if (G.choice) G.choose(0); if (G.omens.ran[0] && !out.ran1) out.ran1 = G.pos().f + 1; } }); }; // on the way to the cellar, when K4 is gone
+    down(); { const s = line(G.snapshot()); out.k1 = G.sceneFlags.ran_1; G.restoreSnapshot(s); out.kept = G.omens.ran[0]; }
     // not later in the night, whatever a cassette knows about it: on the way to the ballroom nobody runs any more
     G.toHall('ballroom'); G.setFlag('ran_1', false); G.teleport(31.5, 30, 0, 0, 1); for (let i = 0; i < 300; i++) G.tick(0.1); out.late = G.omens.ran[0];
     // the gallery: only while you look along it, and only once
@@ -2814,11 +2924,11 @@ suite('omens', async () => {
     out.sung = sing(); out.done = [!!G.omens.sang, document.getElementById('walkie').classList.contains('sing')]; for (let i = 0; i < 300; i++) { if (G.scene === 'radios_sing') out.again = true; G.tick(0.1); }
     G.restoreSnapshot(out.early); delete out.early; for (let i = 0; i < 20; i++) G.tick(0.1); up(); out.loaded = [sing()[0] > 3.5, !!G.omens.sang];
     // all of it switched off: nothing runs, nothing sings, the way up is open
-    Object.assign(T, { run: 0, song: 0 }); const was = out.ran1; out.ran1 = 0; calm(); out.off = [out.ran1, G.omens.ran[0]]; out.ran1 = was;
+    Object.assign(T, { run: 0, song: 0 }); const was = out.ran1; out.ran1 = 0; down(); out.off = [out.ran1, G.omens.ran[0]]; out.ran1 = was;
     G.toHall('attic'); for (let i = 0; i < 600 && !G.scenesDone.includes('attic_camera'); i++) { if (G.task?.id === 'attic') G.teleport(13, 33, Math.PI / 2, 0, 4); if (G.choice) G.choose(0); G.tick(0.1); } out.off.push(G.scenesDone.includes('attic_camera'), G.omens.sang);
     return out;
   }, SPOTS);
-  ok(r.ran1 > 0 && r.snow - r.ran1 > 12 && r.k1 && r.kept && !r.late, `omens: feet run past once in the calm before the monitor, long before the camera goes (${JSON.stringify([r.ran1, r.snow, r.kept])})`);
+  ok(!r.before && r.ran1 === 2 && r.k1 && r.kept && !r.late, `omens: feet run past once on the way to the cellar, before the stairs down (${JSON.stringify([r.before, r.ran1, r.kept, r.late])})`);
   ok(!r.away && r.shadow[0] > 0.3 && r.shadow[0] < 0.9 && r.shadow[2] < r.shadow[1] - 4 && !r.shadow[3] && r.shadow[4] && !r.twice, `omens: a shadow crosses the far end of the gallery for half a second, once, only while you look there (${JSON.stringify([r.away, r.shadow, r.twice])})`);
   ok(r.up === 'radios_sing' && r.with[0] === 3 && r.with[1] && r.with[2] && Math.abs(r.sung[0] + 2 - 6) < 0.4 && Math.abs(r.sung[1] + 2 - 10.2) < 0.8 && r.done[0] && !r.done[1] && !r.again && /sing/.test(r.look[0]) && r.look[1] === 'block', `omens: all walkie-talkies sing in front of the attic: 6 s, then 4 s of nothing, once (${JSON.stringify(r)})`);
   ok(r.loaded.every(Boolean), `omens: a cassette from the middle of the song sings it from the beginning and goes on (${r.loaded})`);
@@ -3286,7 +3396,7 @@ suite('phone', async () => {
       return out;
     });
     ok(!r.aside && !r.far && !r.glance && !r.twice, `a sight does not count from the side, from afar or after a glance (${JSON.stringify(r)})`);
-    ok(r.look && r.msg.startsWith('✓ Pokój za'), `looking at the desk in the base from up close for a second counts (${r.msg})`);
+    ok(r.look && r.msg === '✓ ' + PL.sights.base.title, `looking at the desk in the base from up close for a second counts (${r.msg})`);
     ok(r.current && !r.notYet && r.wall !== true, `only the current task counts, never through a wall (${r.wallOf ?? 'today no place behind a wall is close enough'})`);
   }
   {
@@ -3412,11 +3522,11 @@ suite('radio, tasks, crew', async () => {
       for (const [x, z, turn] of [[31.5, 30.5, 90], [23.5, 21.5, -100], [47.5, 30.5, 150], [54.5, 35.5, -170], [18.5, 33.5, 120], [45.5, 36.5, -70]]) {
         const toT = Math.atan2(-(t.x - x), -(t.z - z)); // yaw that looks straight at the target
         G.teleport(x, z, toT - (turn * Math.PI) / 180); G.tick(0.05);
-        const p = G.pos(), dx = t.x - p.x, dz = t.z - p.z, f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
-        const want = (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI;
+        const p = G.pos(), f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
+        const angle = (q) => { const dx = q.x - p.x, dz = q.z - p.z; return (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI; };
         const a = G.task.arrow, el = document.getElementById('guide').getBoundingClientRect();
-        const off = a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999;
-        out.push({ at: `${x},${z}`, want: Math.round(want), got: a?.angle, ok: !!a && off <= 15 && (want > 0) === (el.left > innerWidth / 2) });
+        const way = [t, ...G.level.route(p, t).slice(1)], off = (q) => (a ? Math.abs((((a.angle - angle(q)) % 360) + 540) % 360 - 180) : 999), best = way.reduce((m, q) => (off(q) < off(m) ? q : m)); // the place on the way it points at
+        out.push({ at: `${x},${z}`, want: Math.round(angle(best)), got: a?.angle, ok: !!a && off(best) <= 5 && G.level.lineOfSight({ ...p, y: p.y + 1.6 }, { ...best, y: p.y + 1.4 }) && (angle(best) > 0) === (el.left > innerWidth / 2) });
       }
       // the target in the frame: no arrow; right next to it: none either
       G.teleport(31.5, 33.5, Math.atan2(-(t.x - 31.5), -(t.z - 33.5))); G.tick(0.05);
@@ -3426,7 +3536,7 @@ suite('radio, tasks, crew', async () => {
       return { out, inView, near };
     });
     const bad = r.out.filter((o) => !o.ok);
-    ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+    ok(!bad.length, `the arrow points along the way from 6 places of the ground floor, at a bit of it you can see (±5°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
     ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
     await phone.evaluate(() => window.__game.teleport(31.5, 33.5, Math.PI / 2));
     await frames(phone, 4);
@@ -3469,7 +3579,7 @@ suite('radio, tasks, crew', async () => {
       const G = window.__game;
       G.pause(true); G.drain();
       G.setClock(21, 30);
-      G.setTask('test_reception', 'upstairs'); G.teleport(31.5, 33.5, 2.7); G.tick(0.1); // the arrow with „w górę” on the right
+      G.setTask('test_reception', 'upstairs'); G.teleport(36.5, 33, 2.7); G.tick(0.1); // the arrow with „w górę” on the right
       G.tick(after + 1); // "?" up
       G.setClock(21, 40);
       G.say('bell', true); G.tick(0.1); G.reach(); G.action('choose0'); G.tick(0.3); // radio in hand, Magda talks
@@ -3690,7 +3800,7 @@ suite('saves', async () => {
         const look6 = () => ({ scene: G.scene, task: G.task?.id, front: G.doors.front.open, cast: G.crew.map((c) => c.role).sort().join(), bad: Object.keys(G.sceneFlags).filter((k) => /pietro_down|heard|tomek_back/.test(k)).join() });
         put(6, v6('done', { flags: { entrance: true, heard: true, pietro_down: true }, done: ['hear'], current: 'demo_meet' }, { tasks: { task: { id: 'demo_reception', at: 'bell' } }, player: { x: 34.5, z: 30.5, f: 1, yaw: 0, pitch: 0 } })); G.tick(3); six.inside = look6();
         put(6, v6('waiting', { flags: {}, done: [], current: null }, { player: { x: 31.5, z: 39.5, f: 1, yaw: 0, pitch: 0 } })); G.tick(2); six.start = look6();
-        put(6, v6('done', { flags: { entrance: true, setup: true, computer: true, monitor_on: true, saw_base: true, with_magda: true, with_tomek: true, with_zbyszek: true }, done: ['hear', 'hear_yes', 'demo_upstairs', 'setup', 'computer_on', 'program_on'], current: 'cams_online' }, { player: { x: 45.3, z: 38.4, f: 1, yaw: Math.PI, pitch: 0 }, sights: { door: 1, reception: 1, clock: 1, bar: 1, base: 1 } })); G.tick(1); six.cameras = look6(); G.sit(); for (let i = 0; i < 1500 && !G.sceneFlags.cams_done; i++) { G.tick(0.1); if (G.choice) G.choose(1); } six.cameras.end = !!G.sceneFlags.cams_done;
+        put(6, v6('done', { flags: { entrance: true, setup: true, computer: true, monitor_on: true, saw_base: true, with_magda: true, with_tomek: true, with_zbyszek: true }, done: ['hear', 'hear_yes', 'demo_upstairs', 'setup', 'computer_on', 'program_on'], current: 'cams_online' }, { player: { x: 45.3, z: 38.4, f: 1, yaw: Math.PI, pitch: 0 }, sights: { door: 1, reception: 1, clock: 1, bar: 1, base: 1 } })); G.tick(1); six.cameras = look6(); G.sit(); for (let i = 0; i < 1500 && !G.sceneFlags.cams_done; i++) { G.tick(0.1); window.__tap(); if (G.choice) G.choose(1); } six.cameras.end = !!G.sceneFlags.cams_done;
         put(7, { ...s, scenes: { flags: {}, done: [], current: 'no_such_scene' } }); six.unknown = look6();
         // v0.9: a cassette from v0.8 (save version 5): the time of the night was in the camera, and what was filmed counts as seen
         const { clock, sights, ...rest } = s, v08 = (cam) => ({ ...rest, player: { x: 43.5, z: 34.5, f: 1, yaw: 1, pitch: 0 }, cam, shots: { door: 78000, reception: 78100 }, radio: { played: ['afterEntrance', 'firstShot'], waiting: ['firstShot'], open: [] } });

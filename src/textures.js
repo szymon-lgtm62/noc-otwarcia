@@ -415,7 +415,7 @@ function buildWallAtlases() {
     g.lineWidth = 1;
     ageWall(g, w, h, r, false);
   });
-  B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#4a2f1c'); knob(g, w - 6, h - 1.05 * PX); });
+  B.add('wardrobe', (g, w, h, r) => { doorLeaf(g, w, h, r, '#6e4e30'); knob(g, w - 6, h - 1.05 * PX); });
   B.add('boiler', (g, w, h, r) => { // the boiler room: sheet iron, two bars across, rust from the floor up
     doorLeaf(g, w, h, r, '#201d1b'); const y = h - DOOR_PX; g.fillStyle = '#25211e'; g.fillRect(1, y + 2, w - 2, DOOR_PX - 2);
     for (const k of [0.18, 0.5, 0.82]) { g.fillStyle = '#2b2723'; g.fillRect(2, y + DOOR_PX * k + 5, w - 4, 2); g.fillStyle = '#3a342e'; g.fillRect(2, y + DOOR_PX * k, w - 4, 5); for (let x = 6; x < w; x += 12) { g.fillStyle = '#12100e'; g.fillRect(x, y + DOOR_PX * k + 1, 2, 2); } }
@@ -644,6 +644,14 @@ const PROPS = {
     g.fillStyle = '#1c3f8f';
     g.fillRect(0, 0, 7, h);
     g.save(); g.translate(11, h * 0.8); g.scale(1, 4.4); g.font = 'bold 12px sans-serif'; g.fillText(PL.signs.police, 0, 0, w - 13); g.restore();
+  },
+  guard(g, w, h, r) { // the plate beside the door of the security room
+    g.fillStyle = '#b9b19a';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#2a2620'; g.lineWidth = 2; g.strokeRect(3, 3, w - 6, h - 6);
+    g.fillStyle = '#231f1a';
+    g.save(); g.translate(7, h * 0.68); g.scale(1, 2.7); g.font = 'bold 13px sans-serif'; g.fillText(PL.signs.guard, 0, 0, w - 14); g.restore();
+    blotches(g, w, h, r, 3, '#5a4a34', 0.35, 14);
   },
   paper(g, w, h, r) { // the front page of a newspaper
     g.fillStyle = '#c4baa0';
