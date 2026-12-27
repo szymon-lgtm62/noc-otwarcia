@@ -1161,7 +1161,7 @@ suite('act 1', async () => {
     return { log, first, order, count, zone, t0, heard, opened, early, waited, ended: __half(), room: flags.room101, seen: flags.seen_gates_open };
   });
   writeFileSync('screenshots/przebieg.txt', r.log.join('\n')); delete r.log;
-  const want = ['enter', 'door', 'window', 'bag', 'sign', 'gather', 'cellar', 'look:base', ...STORY];
+  const want = ['enter', 'door', 'ram', 'window', 'bag', 'sign', 'gather', 'radio', 'cellar', 'look:base', ...STORY];
   ok(r.heard === true, `Act I: the door, the window, the bag, the sign and the work come before the gates open, for a player who follows the tasks (${r.heard})`);
   ok(r.first === PL.tasks.enter.text && r.count === 1 && r.order.filter((o, i, all) => o !== all[i - 1]).join() === want.join() && r.zone === 'Hol', `Act I can be walked with the tasks alone: ${r.order.join(' → ')} (${JSON.stringify(r)})`);
   ok(r.opened === 'Baza' && !r.early && r.seen && r.room === 0.35, `the gates open only when the player is back at the base after the cellar, the tune and the cold furnace; the rewound picture was watched; room 101 stays ajar (${r.opened})`);
