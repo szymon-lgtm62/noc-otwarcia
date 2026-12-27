@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 5 na `etap-v0.20.8`: kod, dokumenty, ocena zrzutów i przegląd kodu gotowe. Zostało: pełny `check`, FPS i czas startu, `soak` (raz na całą kolejkę), scalenie, tag, wdrożenie, raport.
+**Stan:** zadanie 5 na `etap-v0.20.8`: wszystko gotowe, trwa pełny `check`, potem scalenie, tag, wdrożenie, raport. `soak` dopiero na końcu `docs/KOLEJKA-2.md` (jej zasady obowiązują też tutaj).
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
