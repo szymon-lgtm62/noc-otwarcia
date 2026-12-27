@@ -204,7 +204,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     torches() { if (o.s.torches) return; o.crew.forEach((q, i) => { q.look = null; plan(i * 0.45, () => audio.street.click(q)); }); plan(0.5, () => torches(true)); plan(1.5, () => audio.street.click(null)); },
     // the three ways in: fence.js
     caught() { const K = o.fence.KNEE; o.s.aim = K; for (const c of o.crew) if (c.id !== flags().hurt) c.aim = K; o.fence.acts.caught(); }, // every torch on the ankle
-    over() { o.s.aim = null; for (const c of o.crew) c.aim = null; o.fence.acts.over(); },
+    over() { o.fence.shown(); o.s.aim = null; for (const c of o.crew) c.aim = null; o.fence.acts.over(); },
     climb() { o.fence.acts.climb(byId(flags().hurt) || o.crew[0]); },
     round() { dark(1); for (let i = 0; i < 5; i++) { plan(S.fade * 0.5 + i * 0.36, () => audio.street.step(null)); for (const c of o.crew) plan(S.fade * 0.5 + i * 0.36 + 0.1 + c.i * 0.09, () => audio.street.step({ x: player.state.x + 1.5 - c.i, y: 0.2, z: player.state.z + 1.5 })); } }, // round the corner of the fence, in the dark
     ...Object.fromEntries(['land', 'cut', 'through', 'pick', 'unlock', 'go', 'push'].map((n) => [n, () => o.fence.acts[n]()])),
@@ -212,9 +212,10 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   };
   function aim(who, at) { const c = who.map(byId).find(Boolean); c.aim = c.face = at; o.s.aim = at; }
   function aimed(dt) { // …and its light there: the first lamp of the road is far behind and out of sight, so its place is free (streetmaker.js: LIT)
+    if (o.fence.snag && o.s.gather && !o.s.aim) { o.s.aim = o.fence.snag; for (const c of o.crew) if (c.id !== flags().hurt) c.aim = o.s.aim; } // the leg on the wire
     const s = o.s, L = o.k.uniforms.lampAt.value[0], H = o.k.uniforms.lampHow.value[0]; if (!s.aim && !s.lampK) return; s.lamp0 ??= [L.clone(), H.clone()];
     s.lampK = clamp((s.lampK || 0) + (s.aim ? dt * 3 : -dt * 4), 0, 1); if (s.aim) (s.lampP ??= s.aim.clone()).lerp(s.aim, Math.min(1, dt * 6));
-    if (s.lampK) { L.set(s.lampP.x, s.lampP.y, s.lampP.z + 0.9, S.aim * s.lampK); H.set(1, 0.86, 0.62, 0); } else { L.copy(s.lamp0[0]); H.copy(s.lamp0[1]); }
+    if (s.lampK) { L.set(s.lampP.x, s.lampP.y, s.lampP.z + 0.9, S.aim * s.lampK * (s.lampP.y > 1 ? 1 : 0.35)); H.set(1, 0.86, 0.62, 0); } else { L.copy(s.lamp0[0]); H.copy(s.lamp0[1]); }
   }
   function where(w, entry = o.s.entry) { // to another part of the place; the player and the crew stand where it begins
     const s = o.s, F = o.fence; F.stop(); s.where = w; s.entry = entry;
@@ -344,7 +345,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const sky = o.wide[1], C0 = S.sky.of; sky.material.opacity = S.sky.light * haze; sky.position.set(C0[0] - cam.x, C0[1] - cam.y, C0[2] - cam.z).setLength(S.sky.far).add(cam); for (const m of o.wide) m.visible = m.material.opacity > 0.004;
     if (H.group.visible) H.flames.forEach(([x, y, z], i) => { const f = (0.78 + 0.22 * Math.sin(time * 9 + i * 2.7) * Math.sin(time * 5.3 + i)) * (1 - H.veil.shape.value * 0.6); put(x, y + 0.02, z, 0.34, 1, 0.42, 0.1, 0.55 * f); put(x, y + 0.03, z, 0.09, 1, 0.8, 0.4, f); });
     o.fire.glow(put);
-    if (s.lampK) put(s.lampP.x, s.lampP.y, s.lampP.z + 0.1, s.lampP.y > 1 ? 3 : 1.6, 1, 0.86, 0.6, 0.6 * s.lampK); // where they shine together
+    if (s.lampK) put(s.lampP.x, s.lampP.y, s.lampP.z + 0.1, s.lampP.y > 1 ? 3 : 1.6, 1, 0.86, 0.6, (s.lampP.y > 1 ? 0.45 : 0.22) * s.lampK); // where they shine together
     if (s.torches) for (const q of o.crew) if (q.torch) { q.fig.handAt(tmp); put(tmp.x - Math.sin(q.yaw) * 0.16, tmp.y, tmp.z - Math.cos(q.yaw) * 0.16, 0.42, 1, 0.86, 0.6, 0.4); }
     for (const q of s.puff) { q.t += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y -= dt * (q.fall ?? -0.07); if (q.fall > 0.1) q.fall += dt * 2.5; q.vx *= 1 - dt * 1.2; q.vz *= 1 - dt * 1.2; const k = q.t / q.life; if (k < 1 && n < g.wide.count) put(q.x, q.y, q.z, q.fall ? 0.07 : 0.16 + 0.5 * k, 0.5, 0.56, 0.66, (q.fall ? 0.7 : 0.3) * q.k * Math.min(1, k * 8) * (1 - k) ** 1.6); }
     s.puff = s.puff.filter((q) => q.t < q.life);

@@ -115,10 +115,11 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, 
       if (w >= 1.8) c.y = INN; if (w >= 2.22 && !down) { down = true; c.up = 0; audio.street.land(c); for (let i = 0; i < 4; i++) puff(V(c.x + (i - 1.5) * 0.14, INN + 0.1, c.z), (i - 1.5) * 0.8, i % 2 ? 0.6 : -0.6, 0.6, 0.8); } if (down) c.up = 0;
     };
     if (cut) { // …the wire. The leg stops in the middle of the swing, tears at it, the cloth gives and so does the skin
-      const at0 = SNAG / speed, still = ride(at0), wire = side(0.3, 2.6, 0); let torn = false; yield* lasts(at0, ride(0)); audio.street.rattle(wire); audio.street.spring(wire, 0.8); c.nod = 0.3;
+      const at0 = SNAG / speed, still = ride(at0), wire = side(0.3, 2.6, 0); let torn = false; yield* lasts(at0, ride(0)); audio.street.rattle(wire); audio.street.spring(wire, 0.8); c.nod = 0.3; f.snag = wire;
+      if (f.on && player.carry) { const q = { ...player.carry }; go(lasts(0.8, (t) => { const e = span(0, 0.8, t); if (player.carry) carry(mix(q.x, 30.95, e), q.y, mix(q.z, 58.05, e), mix(q.yaw, 0, e), mix(q.pitch, 0.42, e), true); })); } // you step closer and look up
       yield* lasts(1, (s) => {
         pull = { foot: s < 0.6 ? 0.05 * Math.sin(s * 21) * span(0, 0.12, s) : 0.1 * (1 - span(0.6, 0.95, s)), drop: 0.07 * span(0, 0.1, s) * (1 - span(0.72, 1, s)) }; still(0);
-        if (s > 0.34 && !torn) { torn = true; c.torn = true; c.limp = 1; audio.street.tear(wire); audio.street.rattle(wire); audio.street.gasp(c.fig.mouthAt(V())); bleed(true); f.still = true; }
+        if (s > 0.34 && !torn) { torn = true; c.torn = true; c.limp = 1; audio.street.tear(wire); audio.street.rattle(wire); audio.street.gasp(c.fig.mouthAt(V())); bleed(true); f.still = true; for (let i = 0; i < 9; i++) puff(V(wire.x + (Math.random() - 0.5) * 0.3, wire.y, wire.z + 0.1), 0, 0, 0.8, 0.8, 0.5 + Math.random()); }
       });
       pull = null; c.nod = 0; audio.street.tear(wire); yield* lasts((1.05 - SNAG) / speed, ride(at0));
     } else yield* lasts(1.05 / speed, ride(0));
@@ -174,13 +175,13 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, 
   const ENTRY = hotel.doors[0];
   function* throughDoor(then) {
     const D = T.street.door, p = player.state, a0 = ENTRY.rotation.y, x = DOORS.x - 0.4, z = DOORS.z + 0.82, away2 = Math.hypot(p.x - x, p.z - z); let on = false, last = -1;
-    const knob = () => ENTRY.localToWorld(V(1.2, 1.35, 0.2)), onKnob = () => { const k = knob(), d = k.clone().sub(eye), far = d.length(); if (far > 0.86) k.copy(eye).addScaledVector(d, 0.86 / far).y -= 0.1 * Math.min(1, far - 0.86); return holding(k, V(-0.5, 0.62, -0.6), V(0.42, 0.74, 0.52), true); };
+    const knob = () => ENTRY.localToWorld(V(1.2, 1.35, 0.17)), onKnob = () => { const k = knob(), d = k.clone().sub(eye), far = d.length(); if (far > 0.86) k.copy(eye).addScaledVector(d, 0.86 / far).y -= 0.1 * Math.min(1, far - 0.86); return holding(k, V(-0.5, 0.62, -0.6), V(0.42, 0.74, 0.52), true); };
     carry(p.x, INN, p.z, p.yaw, p.pitch, true); grab('R', onKnob, 0.4); yield* step(x, z, -0.05, -0.12, INN, Math.max(1.5, away2 / 0.9)); yield* till(() => HAND.R.t >= D.grab, 1);
     audio.file('klamka', knob(), { wet: 0.1 }) || audio.street.click(knob()); yield* lasts(0.24);
     yield* lasts(D.stuck + D.open, (t) => {
       const does = (s, fn) => { if (last < s && t >= s) fn(); };
       does(0, () => { audio.file('drzwi-skrzyp', knob(), { wet: 0.35 }) || audio.street.hinge(knob()); audio.street.scrape(knob(), 0.5); }); does(D.stuck * 0.5, () => { for (let i = 0; i < 20; i++) puff(V(DOORS.x + (Math.random() - 0.5) * 2.7, 3.25 + Math.random() * 0.2, DOORS.z + 0.1 + Math.random() * 0.3), 0, 0, 0.9, 1.1, 0.6 + Math.random()); }); does(D.stuck, () => audio.street.scrape(knob(), 0.9));
-      does(D.stuck + D.open * 0.55, () => grab('R', null, 0.35)); does(D.stuck + D.open * 0.6, () => { for (let i = 0; i < 8; i++) puff(V(x + (Math.random() - 0.5) * 1.4, 1 + Math.random(), DOORS.z - 1.4 - Math.random()), 0, 0, 0.25, 2, 0.02); }); does(D.stuck + D.open * 0.5, () => then(false)); last = t; f.t = t;
+      does(D.stuck + D.open * 0.55, () => grab('R', null, 0.35)); does(D.stuck + D.open * 0.6, () => { for (let i = 0; i < 8; i++) puff(V(x + (Math.random() - 0.5) * 1.4, 1 + Math.random(), DOORS.z - 1.4 - Math.random()), 0, 0, 0.25, 2, 0.02); }); does(D.stuck + D.open * 0.62, () => then(false)); last = t; f.t = t;
       const k = t - D.stuck; ENTRY.rotation.y = a0 + (t < D.stuck ? 0.09 * span(0, D.stuck * 0.6, t) : 0.09 + 1.2 * ease(clamp(k / (D.open * 0.8))) ** 1.15);
       carry(x + 0.12 * span(0.3, D.open, k), INN, z - track(k, [[-D.stuck, 0], [0, 0.1], [D.open * 0.35, 0.34], [D.open, 2]]), -0.05 * (1 - span(0, 1, k)), -0.12 + 0.1 * span(0, D.open, k), k > 0.1);
     });
@@ -336,8 +337,8 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, 
   };
 
   return {
-    acts: ACTS, marks, KNEE: V(KNEE.x, 0.4, KNEE.z + 0.3), meshes: [flap, side, drift, lock, blood, wires, ...cutters], flap, side, lock, blood, WATCH,
-    get on() { return !!f?.on; }, get acting() { return !!f; }, get still() { return !f || f.still; }, // on: the scene holds you; the cassette remembers only that you are at the gate
+    shown() { if (f) f.snag = null; }, acts: ACTS, marks, KNEE: V(KNEE.x, 0.4, KNEE.z + 0.3), meshes: [flap, side, drift, lock, blood, wires, ...cutters], flap, side, lock, blood, WATCH,
+    get snag() { return f?.snag; }, get on() { return !!f?.on; }, get acting() { return !!f; }, get still() { return !f || f.still; }, // on: the scene holds you; the cassette remembers only that you are at the gate
     get allIn() { return !o || o.crew.every((c) => !c.zone || (c.act === 'climb' && c.z < Z)); },
     // where they stand beside the fence when a scene there begins: whoever works, whoever holds the light, the third one looks about
     places(way) { return way === 'B' ? [{ x: G + 0.46, z: H1 + 0.24, face: { x: G, z: H1 - 0.05 } }, { x: G + 1.25, z: 28.75, face: { x: G + 0.1, z: H1 } }, { x: G + 3.1, z: 24.9, face: { x: G + 6, z: 20 } }] : [{ x: G + 0.5, z: LOCK.z + 0.44, face: LOCK }, { x: G + 1.3, z: 40.75, face: LOCK }, { x: G + 3.1, z: 37.1, face: { x: G + 6, z: 34 } }]; },

@@ -89,7 +89,7 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
   for (const s of [-1, 1]) front.push(box(0.2, 3.3, 0.4, C.gold, { x: AX + s * 1.48, y: 1.85, z: FRONT + 0.05 }), plane(3, 3.6, C.char, { x: AX + s * 1.4, y: 1.7, z: FRONT - 1.5, ry: (-s * Math.PI) / 2 }, 0.3));
   yield;
   front.push(box(3.2, 0.24, 0.4, C.gold, { x: AX, y: 3.4, z: FRONT + 0.05 }), plane(3, 3.6, C.char, { x: AX, y: 1.7, z: FRONT - 3 }, 0.12), plane(3, 3, C.char, { x: AX, y: 3.3, z: FRONT - 1.5, rx: Math.PI / 2 }, 0.2), plane(3, 3, C.tin, { x: AX, y: 0.2, z: FRONT - 1.5, rx: -Math.PI / 2 }, 0.45));
-  const leaf = (s) => merge([box(1.36, 3.05, 0.09, C.door, { x: -s * 0.68, y: 1.53 }), ball(0.13, C.gold, { x: -s * 1.2, y: 1.35, z: 0.14 }), cyl(0.05, 0.05, 0.12, 6, C.gold, { x: -s * 1.2, y: 1.35, z: 0.06, rx: Math.PI / 2 })]);
+  const leaf = (s) => merge([box(1.36, 3.05, 0.09, C.door, { x: -s * 0.68, y: 1.53 }), ball(0.095, C.gold, { x: -s * 1.2, y: 1.35, z: 0.13 }), cyl(0.05, 0.05, 0.12, 6, C.gold, { x: -s * 1.2, y: 1.35, z: 0.06, rx: Math.PI / 2 })]);
 
   // ---------- behind the front: the hall, the service stairs, the kitchen wing ----------
   for (const [w, h, x, z, ry] of [[12.8, 13.5, 14, 34.4, -Math.PI / 2], [12.8, 13.5, 49, 34.4, Math.PI / 2], [35, 13.5, AX, 28, Math.PI], [9, 8, 21, 23.5, -Math.PI / 2], [9, 4.3, 14, 23.5, -Math.PI / 2], [7, 4.3, 17.5, 19, Math.PI]]) { wall(front, w, h, 'pink', { x, z, ry }, 0.92); cornice(front, w, h - 0.25, { x, z, ry }); }

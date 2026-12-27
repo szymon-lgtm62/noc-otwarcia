@@ -2,6 +2,13 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.9: Dźwięki, brama i drzwi)
+- **Nagrania z Freesound, także nie-CC0** (zgoda Szymona, lista w `KOLEJKA-2.md`). Trzy z licencją NC trzeba wymienić, jeśli gra ma zarabiać. *Jak cofnąć:* usuń plik z `public/assets/sfx`, wróci dźwięk z kodu.
+- **Wejście do hotelu nie czeka na ekipę ani torbę.** Kto jeszcze jest przy płocie, wchodzi po kolei za graczem. Kto nie zdąży w 6 s, jest już w holu.
+- **Litera T na szyldzie zapala się w trakcie rozmowy przy bramie,** a nie w ciszy przed nią. *Dlaczego:* nic ma nie wstrzymywać wyboru.
+- **Kulenie kończy się przy podziale zadań,** rozdarta nogawka zostaje na całą noc.
+- **Złote klamki drzwi głównych od zewnątrz są mniejsze,** żeby mieściły się w dłoni.
+
 ## 28.12.2026 (v0.20.8: Napisy z kamery)
 - **Jasna kreska po lewej znaczy „można stuknąć”.** Zadanie, napisy dialogów i podpowiedź jej nie mają. Małe kwadraty (radio, pauza, ◀◀ ▶▶) mają samą ikonę.
 - **Kafelek jest ciemniejszy niż we wzorze tam, gdzie jest tekst** (od 80% do 67% czerni), a do 27% schodzi dopiero za ostatnią literą. *Dlaczego:* na śniegu i gazecie jasny tekst na 27% czerni był nieczytelny.

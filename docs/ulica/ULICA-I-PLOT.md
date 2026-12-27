@@ -101,12 +101,12 @@ Każdy radzi co innego, a gracz wybiera:
 
 | Wybór | Scenka [propozycja] | Zostaje w świecie | Flagi |
 |---|---|---|---|
-| **A. „Przez płot.”** | Ktoś idzie pierwszy, drut rozcina mu dłoń. „Kurwa… Nic mi nie jest.” Zbyszek: „Podsadźcie dziadka.” | kilka kropel krwi na śniegu i na bramie | `entry = A`, `hurt = <osoba>` |
+| **A. „Przez płot.”** | Ktoś idzie pierwszy, noga zaczepia o drut, rozcięta kostka. „Ała! Kurwa, kostka!” – „Pokaż.” – „Nic mi nie jest.” Zbyszek: „Podsadźcie dziadka.” | krew na drucie i górnej poręczy, ranna osoba kuleje | `entry = A`, `hurt = <osoba>` |
 | **B. „Tniemy siatkę.”** | Zbyszek → Tomek wyciąga nożyce z torby. Kilka cięć, siatka odskakuje, przeciskacie się. | dziura w siatce po wschodniej stronie, na wysokości okien jadalni | `entry = B` |
 | **C. „Od tyłu, przez dostawy.”** | Magda → Tomek otwiera kłódkę drucikiem. Magda: „Nie pytaj, skąd umiem.” Kłódka puszcza od razu. „Ona w ogóle była zamknięta?” | uchylona brama dostaw, kłódka na śniegu | `entry = C` |
 
 **Przebieg [ustalone, v0.20.4]:** każde wejście widać od początku do końca, oczami gracza, z jego własnymi dłońmi (te same co w biurze, rękaw zimowej kurtki). Podczas przejścia nie ma czarnego ekranu, można się lekko rozglądać.
-- **A:** ranna osoba podchodzi krokiem, chwyta pręty, staje na poprzeczce, podciąga się dwa razy. Sięga za drut, syk, cofa dłoń, na pręcie zostaje krew. „Kurwa… Nic mi nie jest.”, noga nad bramą, zeskok w śnieg. Potem gracz: pręty, krew tuż obok dłoni, ciemny front hotelu nad bramą, lądowanie. Reszta wchodzi za nim; Zbyszka ktoś podsadza.
+- **A:** ranna osoba podchodzi krokiem, chwyta pręty, staje na poprzeczce, podciąga się dwa razy. Przekłada nogę, nogawka zaczepia o drut, szarpnięcie, materiał się rwie: „Ała! Kurwa, kostka!”. Zeskok na zdrową nogę, kuca i trzyma kostkę, ktoś świeci. Potem gracz: pręty, krew tuż obok dłoni, ciemny front hotelu nad bramą, lądowanie. Reszta wchodzi za nim; Zbyszka ktoś podsadza.
 - **B:** krótkie ściemnienie na obejście płotu, w nim kroki. Osoba klęka i tnie nożycami od dołu do góry, przy każdym cięciu odskakuje jeden drut. Druga świeci. Odgina siatkę i ją trzyma. Gracz schyla się, odsuwa brzeg dłonią, kurtka zaczepia o drut. Kto trzyma siatkę, wchodzi ostatni.
 - **C:** obejście jak w B. Osoba dłubie w kłódce dwoma drucikami. **Kłódka puszcza ponad sekundę po tym, jak druciki już wyszły**, i spada w śnieg. Nikt tego nie wyjaśnia. Osoba pcha bramę barkiem, brama zgarnia śnieg i staje w połowie. Resztę odpycha gracz.
 

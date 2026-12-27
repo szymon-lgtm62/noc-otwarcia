@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.20.9] 2026-12-28: Dźwięki, brama i drzwi
+- 11 prawdziwych nagrań (drzwi, klamka, monitor, zasłony, pazury, chuchnięcie, tła). Gdy pliku nie ma, gra dawny dźwięk z kodu. Ekran „Autorzy dźwięków” w ustawieniach.
+- Brama: ktoś zaczyna mówić w marszu, trzy pomysły z latarką na danym miejscu i od razu wybór, ok. 7 s zamiast 19 s. Kto odejdzie, tego ekipa woła.
+- Płot: noga zaczepia o drut, „Ała! Kurwa, kostka!”, ranna osoba kuca i trzyma kostkę, potem kuleje aż do podziału zadań. Na śniegu nie ma już krwi.
+- Drzwi hotelu otwiera gracz własną dłonią, od razu po podejściu. Ekipa i torba wchodzą za nim, drzwi zatrzaskują się, gdy wszyscy są w środku.
+- Krótsze przerwy od bramy do zatrzaśnięcia drzwi.
+
 ## [v0.20.8] 2026-12-28: Napisy z kamery
 - Wszystkie przyciski, wybory, napisy i menu wyglądają jak nałożone przez starą kamerę wideo: czcionka VT323, ciemne tło, jasna kreska po lewej, lekkie rozszczepienie kolorów.
 - Ikona na początku kafelka mówi, czy to rozmowa, krótkofalówka czy czynność. Wybrany kafelek zostaje jasny na 0,25 s.
