@@ -89,12 +89,13 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     const K = c.fig.height / 1.75, side = (x, y, z) => V(X + x, y, Z + z), from = { x: c.x, z: c.z, yaw: c.yaw }, grab = cut ? 0.23 : 0.12; let t = 0;
     yield* torch(c, false); own1(c); from.x = c.x; from.z = c.z; from.yaw = c.yaw; c.y = OUT; c.act = 'climb';
     const F0 = { L: [-0.1 * K, OUT, 0.46], R: [0.1 * K, OUT, 0.46] }, hits = [0.35, 0.45, 1.3, 1.5, 2.6], pose = (L, R, fl, fr, kh = 1, kf = 1) => { c.held = { L: L.held && kh === 1, R: R.held && kh === 1, X }; c.hands = { L: [side(...L.p), kh], R: [side(...R.p), kh] }; c.fist = R.held && kh === 1; c.feet = { L: [side(...fl.p), kf, 0.75], R: [side(...fr.p), kf, 0.75] }; };
+    const far = K < 1 ? (1 - K) * 1.9 : 0; // the shorter ones take hold lower
     // up: one foot on the lower rail, a pull; hands higher, the other rail, a second pull that nearly does not come
-    const L1 = [[0, 0.35, -0.24, 1.6, 0], [1.05, 1.3, -0.24, 2.08, 0], [2.4, 2.65, -0.24, TOP, 0]], R1 = [[0.1, 0.45, 0.24, 1.8, 0], [1.25, 1.5, 0.24, 2.26, 0], [2.55, 2.8, grab, TOP, 0]], hand0 = { L: [-0.25, 0.9 * K, 0.4], R: [0.25, 0.9 * K, 0.4] };
+    const L1 = [[0, 0.35, -0.24, 1.6, 0], [1.05, 1.3, -0.24, 2 - far * 0.6, 0], [2.4, 2.65, -0.24, TOP, 0]], R1 = [[0.1, 0.45, 0.24, 1.8, 0], [1.25, 1.5, 0.24, 2.1 - far, 0], [2.55, 2.8, grab, TOP, 0]], hand0 = { L: [-0.25, 0.9 * K, 0.4], R: [0.25, 0.9 * K, 0.4] };
     const FL1 = [[0.8, 1.02, -0.12, RAIL[0], 0.1], [2.05, 2.35, -0.12, RAIL[1], 0.1]], FR1 = [[0.4, 0.65, 0.12, RAIL[0], 0.1], [1.48, 1.8, 0.12, RAIL[1], 0.1]];
     yield* lasts(2.85 / S().climb, (s) => {
       const was = t; t = s * S().climb; for (const h of hits) if (was < h && t >= h) audio.street.rattle(side(0, h > 1 ? 2 : 1.2, 0));
-      const b = span(0, 0.35, t); c.x = mix(from.x, X, b); c.yaw = from.yaw + wrap(0 - from.yaw) * b; c.z = mix(from.z, Z + 0.46, b); if (t > 0.35) c.z = Z + track(t, [[0.35, 0.46], [0.7, 0.42], [1.5, 0.47], [2.45, 0.4]]);
+      const b = span(0, 0.35, t); c.x = mix(from.x, X, b); c.yaw = from.yaw + wrap(0 - from.yaw) * b; c.z = mix(from.z, Z + 0.46, b); if (t > 0.35) c.z = Z + track(t, [[0.35, 0.46], [0.7, 0.42], [1.15, 0.38], [1.7, 0.4], [2.45, 0.4]]);
       c.up = track(t, [[0.65, OUT], [1, 0.24], [1.72, 0.24], [2.02, 0.84], [2.14, 0.79], [2.45, 1.19]]) - c.y; c.bow = track(t, [[0, 0], [0.6, 0.12], [1.7, 0.02], [2.5, 0.26]]);
       pose(hop(t, hand0.L, L1, 0.07), hop(t, hand0.R, R1, 0.07), hop(t, F0.L, FL1, 0.08), hop(t, F0.R, FR1, 0.08), span(0, 0.3, t), span(0, 0.25, t));
       if (t > 0.45) c.held.R = hop(t, hand0.R, R1, 0).held; else c.held.L = c.held.R = false;
@@ -102,7 +103,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     const L2 = [-0.24, TOP, 0]; let R2 = [grab, TOP, 0];
     if (cut) { // …the wire. The hand jerks back; it takes hold again lower down and leaves something on the bar
       yield* lasts(0.12); audio.street.gasp(c.fig.mouthAt(V())); let marked = false;
-      yield* lasts(1.45, (s) => { const jerk = [0.13, 2.2, 0.32], R = hop(s, R2, [[0, 0.13, ...jerk], [0.8, 1.1, 0, 2.27, 0]], 0.02); if (s > 0.13 && s < 0.8) R.p = [jerk[0] + Math.sin(s * 38) * 0.008, jerk[1] + Math.sin(s * 31) * 0.01, jerk[2]]; c.nod = 0.3 * span(0.1, 0.35, s) * (1 - span(0.9, 1.4, s)); c.up = 1.19 - c.y - 0.07 * span(0.02, 0.2, s) * (1 - span(1, 1.4, s)); c.look = s < 0.95 ? side(0.1, 2.2, 0.3) : null; pose({ p: L2, held: true }, R, { p: [-0.12, RAIL[1], 0.1] }, { p: [0.12, RAIL[1], 0.1] }); if (s > 1.12 && !marked) { marked = true; bleed(1); audio.street.rattle(side(0, 2.2, 0)); } });
+      yield* lasts(1.45, (s) => { const jerk = [0.13, 2.2, 0.32], R = hop(s, R2, [[0, 0.13, ...jerk], [0.8, 1.1, 0, 2.27, 0]], 0.02); if (s > 0.13 && s < 0.8) R.held = false, R.p = [jerk[0] + Math.sin(s * 38) * 0.008, jerk[1] + Math.sin(s * 31) * 0.01, jerk[2]]; c.nod = 0.3 * span(0.1, 0.35, s) * (1 - span(0.9, 1.4, s)); c.up = 1.19 - c.y - 0.07 * span(0.02, 0.2, s) * (1 - span(1, 1.4, s)); c.look = s < 0.95 ? side(0.1, 2.2, 0.3) : null; pose({ p: L2, held: true }, R, { p: [-0.12, RAIL[1], 0.1] }, { p: [0.12, RAIL[1], 0.1] }); if (s > 1.12 && !marked) { marked = true; bleed(1); audio.street.rattle(side(0, 2.2, 0)); } });
       R2 = [0, 2.27, 0];
     }
     said?.(); if (wait) yield* till(wait, 20);
@@ -115,7 +116,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
       const R = hop(w, R2, [[0.12, 0.42, -0.08, TOP, 0], [1.35, 1.6, -0.24, 2.3, 0]], w < 1 ? 0.05 : -0.05), L = hop(w, L2, [[1.15, 1.45, 0.12, TOP, 0]], -0.04);
       const fr = track(w, [[0.05, [0.12, RAIL[1], 0.1]], [0.35, [0.34, 2.05, 0.34]], [0.62, [0.38, 2.74, 0.1]], [0.8, [0.2, 2.6, -0.24]], [1, [0.02, SIT + 0.12, -0.25]], [1.2, [0, SIT + 0.12, -0.24]], [1.5, [-0.12, RAIL[1], -0.1]]]), fl = track(w, [[0.3, [-0.12, RAIL[1], 0.1]], [0.7, [-0.05, SIT + 0.1, 0.24]], [1.1, [0.02, SIT + 0.12, 0.26]], [1.28, [0.36, 2.5, 0.28]], [1.42, [0.38, 2.76, 0]], [1.6, [0.22, 2, -0.3]], [1.75, [0.12, RAIL[1], -0.1]]]);
       const off = 1 - span(1.8, 1.98, w); pose(L, R, { p: fl }, { p: fr }, off, off); if (w > 1.78) c.fist = false;
-      c.low = track(w, [[1.75, 0], [2, 0.08], [2.2, 0.1], [2.34, 0.36], [2.46, 0.34], [2.85, 0]]); c.bow = track(w, [[0, 0.26], [0.7, 0.3], [1.1, 0.12], [1.7, 0.1], [2.2, 0.15], [2.36, 0.55], [2.85, 0]]);
+      c.low = track(w, [[1.75, 0], [2, 0.08], [2.2, 0.1], [2.34, 0.36], [2.46, 0.34], [2.85, 0]]); c.bow = track(w, [[0, 0.26], [0.35, 0.5], [0.95, 0.54], [1.2, 0.3], [1.7, 0.1], [2.2, 0.15], [2.36, 0.55], [2.85, 0]]);
       if (w >= 1.8) c.y = INN; if (w >= 2.22 && !down) { down = true; c.up = 0; audio.street.land(c); for (let i = 0; i < 4; i++) puff(V(c.x + (i - 1.5) * 0.14, INN + 0.1, c.z), (i - 1.5) * 0.8, i % 2 ? 0.6 : -0.6, 0.6, 0.8); if (cut) bleed(2); } if (down) c.up = 0;
     });
     c.act = c.held = null; free(c); inside(c); if (!f?.on) c.zone = null; yield* torch(c, true);
@@ -135,16 +136,16 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   const onBar = (x, y) => { const s = x < LANES[0] ? -1 : 1, p = holding(V(x, y, Z), V(-0.12 * s, 0.5, -0.86), V(s, 0.12, 0.16)); return () => p; }, onRail = (x) => { const p = holding(V(x, TOP - 0.01, Z), V(x < LANES[0] ? 0.12 : -0.12, 0.12, -1), V(0, 1, 0.12)); return () => p; };
   const carry = (x, y, z, yaw, pitch, steps) => { player.carry = { x, y, z, yaw, pitch, steps }; };
   // you walk to a place, softly turning towards yaw and pitch
-  function* step(x, z, yaw, pitch, y0, speed = 1.5) { const p = player.state, a = { x: p.x, z: p.z, yaw: p.yaw, pitch: p.pitch }, s = Math.max(0.5, Math.hypot(x - a.x, z - a.z) / speed); yield* lasts(s, (t) => { const q = t / s, e = q < 0.2 ? q * q * 2.8 : q > 0.8 ? 1 - (1 - q) ** 2 * 2.2 : mix(0.112, 0.912, (q - 0.2) / 0.6), r = ease(q); carry(mix(a.x, x, e), y0, mix(a.z, z, e), a.yaw + wrap(yaw - a.yaw) * r, mix(a.pitch, pitch, r), true); }); }
+  function* step(x, z, yaw, pitch, y0, speed = 1.5) { const p = player.state, q0 = player.carry || p, a = { x: p.x, z: p.z, yaw: q0.yaw, pitch: q0.pitch }, s = Math.max(0.5, Math.hypot(x - a.x, z - a.z) / speed); yield* lasts(s, (t) => { const q = t / s, e = q < 0.2 ? q * q * 2.8 : q > 0.8 ? 1 - (1 - q) ** 2 * 2.2 : mix(0.112, 0.912, (q - 0.2) / 0.6), r = ease(q); carry(mix(a.x, x, e), y0, mix(a.z, z, e), a.yaw + wrap(yaw - a.yaw) * r, mix(a.pitch, pitch, r), true); }); }
   function arrived() { player.carry = null; f.on = false; f.still = true; o.s.where = 'grounds'; for (const c of crew()) if (c.zone === 'grounds') { c.zone = null; if (c.waits) { c.goal = c.face = null; c.free = c.waits = false; } } }
 
   function* overYou() {
     const X = LANES[0]; yield* step(X, Z + 0.6, 0, 0.06, 0);
-    const does = [[0, () => grab('R', onBar(X + 0.24, 1.74), 0.4)], [0.12, () => grab('L', onBar(X - 0.24, 1.56), 0.4)], [0.42, 1], [0.85, () => grab('R', onBar(X + 0.24, 2.14), 0.3)], [1.15, () => grab('L', onBar(X - 0.24, 2.02), 0.3)], [1.2, 1], [2.2, () => grab('R', onRail(X + 0.13), 0.32)], [2.35, () => grab('L', onRail(X - 0.24), 0.32)], [2.45, 1], [3.05, 1], [3.6, () => { grab('L', null, 0.3); grab('R', null, 0.34); }]]; let last = -1;
+    const does = [[0, () => grab('R', onBar(X + 0.24, 1.74), 0.4)], [0.12, () => grab('L', onBar(X - 0.24, 1.56), 0.4)], [0.42, 1], [0.85, () => grab('R', onBar(X + 0.24, 2.14), 0.3)], [1.15, () => grab('L', onBar(X - 0.24, 2.02), 0.3)], [1.2, 1], [2.2, () => grab('R', onRail(X + 0.13), 0.32)], [2.35, () => grab('L', onRail(X - 0.24), 0.32)], [2.45, 1], [3.05, 1], [3.8, () => { grab('L', null, 0.3); grab('R', null, 0.34); }]]; let last = -1;
     yield* lasts(4.85, (t) => {
       for (const [s, fn] of does) if (last < s && t >= s) { if (fn !== 1) fn(); audio.street.rattle(null); } if (last < 4.2 && t >= 4.2) { audio.street.land(null); } last = t; f.t = t;
       if (t > 2.9 && !f.top) { f.top = f.still = true; }
-      carry(X, track(t, [[0.4, 0], [0.8, 0.2], [1.45, 0.22], [1.78, 0.7], [1.9, 0.66], [2.3, 1.16], [3.1, 1.18], [3.55, 1.56], [3.72, 1.55], [4.2, INN], [4.36, -0.08], [4.85, INN]]), Z + track(t, [[0.4, 0.6], [2.3, 0.54], [3.1, 0.52], [3.72, -0.08], [4.2, -0.66]]), 0, track(t, [[0, 0.06], [0.7, 0.2], [1.5, 0.3], [2.2, -0.05], [2.5, -0.38], [2.85, -0.38], [3.15, 0.1], [3.6, -0.08], [4.2, -0.24], [4.85, 0]]), false);
+      carry(X, track(t, [[0.4, 0], [0.8, 0.2], [1.45, 0.22], [1.78, 0.7], [1.9, 0.66], [2.3, 1.16], [3.1, 1.18], [3.55, 1.56], [3.72, 1.55], [4.2, INN], [4.36, -0.08], [4.85, INN]]), Z + track(t, [[0.4, 0.6], [2.3, 0.54], [3.1, 0.52], [3.72, -0.08], [4.2, -0.66]]), 0, track(t, [[0, 0.06], [0.7, 0.2], [1.5, 0.3], [2.2, -0.05], [2.5, -0.38], [2.75, -0.38], [3.15, 0.1], [3.6, -0.08], [4.2, -0.24], [4.85, 0]]), false);
     });
     arrived();
   }
@@ -184,7 +185,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   }
   function* lift(b, c) { // “give granddad a leg up”: both hands under him until he is on the upper rail
     yield* torch(b, false); yield* walk(b, [[c.lane, Z + 1.35, c]], 5); yield* till(() => c.act === 'climb', 4); own1(b); b.y = OUT; let k = 0;
-    yield* till((dt) => { k = Math.min(1, k + dt * 5); const up = clamp((c.y + c.up - OUT) / 1.1), z = Z + mix(1.02, 0.92, up); b.z += (z - b.z) * Math.min(1, dt * 9); b.yaw += wrap(0 - b.yaw) * Math.min(1, dt * 9); b.bow = 0.32 * (1 - up) * k; b.low = 0.18 * (1 - up) * k; b.look = c; b.hands = { L: [V(c.x - 0.13, Math.min(1.9, c.y + c.up + 0.84), c.z + 0.13), k], R: [V(c.x + 0.13, Math.min(1.9, c.y + c.up + 0.84), c.z + 0.13), k] }; return c.y + c.up > 1.12; }, 6);
+    yield* till((dt) => { k = Math.min(1, k + dt * 5); const up = clamp((c.y + c.up - OUT) / 1.1), z = Z + mix(1.02, 0.92, up); const go = clamp(z - b.z, -dt * 1.2, dt * 1.2); b.z += go; b.walked += Math.abs(go); b.yaw += wrap(0 - b.yaw) * Math.min(1, dt * 9); b.bow = 0.32 * (1 - up) * k; b.low = 0.18 * (1 - up) * k; b.look = c; b.hands = { L: [V(c.x - 0.13, Math.min(1.9, c.y + c.up + 0.84), c.z + 0.13), k], R: [V(c.x + 0.13, Math.min(1.9, c.y + c.up + 0.84), c.z + 0.13), k] }; return c.y + c.up > 1.12; }, 6);
     const h = b.hands; yield* lasts(0.35, (t) => { const q = 1 - t / 0.35; b.hands = { L: [h.L[0], q], R: [h.R[0], q] }; b.bow *= q; b.low *= q; }); free(b); b.zone = 'road'; b.look = null;
   }
 
@@ -192,7 +193,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   const DIR = V(-0.94, 0, -0.34).normalize(), ACROSS = V(0.34, 0, -0.94).normalize(); // which way the cutters point; to the right hand
   function tool(tip, open) { const pivot = tip.clone().addScaledVector(DIR, -0.055 * BIG), a = 0.03 + 0.2 * open; cutters.forEach((m, i) => { const s = i ? -1 : 1, x = ACROSS.clone().multiplyScalar(s), y = DIR.clone(); m.visible = true; m.position.copy(pivot); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), a)); }); return [-1, 1].map((s) => pivot.clone().addScaledVector(DIR, -0.2 * BIG).addScaledVector(ACROSS, s * BIG * (0.045 + 0.19 * open * 0.42))); }
   function* cutting(c) {
-    own1(c); c.y = INN; c.look = V(G, 0.7, H1); const n = S().cuts, s1 = S().cut, base = { x: c.x, z: c.z }, wire = (i) => V(G + 0.004, 0.3 + (i / (n - 1)) * 1.24, H1 - 0.03), kneel = (l) => { c.low = l; const q = clamp((l - 0.12) / 0.2); c.feet = q ? { L: [at({ ...c, up: 0 }, -0.13, 0, -0.24), q, 0.25], R: [at({ ...c, up: 0 }, 0.12, 0.03, 0.4), q, 0, true] } : null; };
+    own1(c); c.y = INN; c.zone = 'side'; c.look = V(G, 0.7, H1); const n = S().cuts, s1 = S().cut, base = { x: c.x, z: c.z }, wire = (i) => V(G + 0.004, 0.3 + (i / (n - 1)) * 1.24, H1 - 0.03), kneel = (l) => { c.low = l; const q = clamp((l - 0.12) / 0.2); c.feet = q ? { L: [at({ ...c, up: 0 }, -0.13, 0, -0.24), q, 0.25], R: [at({ ...c, up: 0 }, 0.12, 0.03, 0.4), q, 0, true] } : null; };
     let tip = at(c, 0.05, 0.85, -0.4), open = 0;
     // down on one knee, the torch away, the cutters out
     yield* lasts(0.75, (t) => { kneel(0.42 * span(0, 0.7, t)); c.bow = 0.35 * span(0, 0.7, t); const k = span(0, 0.22, t); c.hands = { R: [belt(c), k * (1 - span(0.45, 0.75, t))] }; if (t > 0.24 && c.torch) { c.torch = false; audio.street.click(c); } if (t > 0.3) { c.fist = true; tip = belt(c).lerp(wire(0).add(V(0.12, 0.04, 0.05)), span(0.38, 0.75, t)); const h = tool(tip, 0.2); c.hands = { R: [h[1], 1], L: [h[0], span(0.42, 0.72, t)] }; } });
@@ -218,7 +219,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
 
   // ---------- C ----------
   function* picking(c) {
-    own1(c); c.y = INN; const u = V(c.x - LOCK.x, 0, c.z - LOCK.z).normalize(), r = V(u.z, 0, -u.x), key = LOCK.clone().add(V(0.04, -0.05, 0.02)); let out = 0;
+    own1(c); c.y = INN; c.zone = 'side'; const u = V(c.x - LOCK.x, 0, c.z - LOCK.z).normalize(), r = V(u.z, 0, -u.x), key = LOCK.clone().add(V(0.04, -0.05, 0.02)); let out = 0;
     const spots = (t) => { const j = (a, b, k) => Math.sin(t * a + b) * k + Math.sin(t * a * 1.7 + b * 2) * k * 0.6, R = key.clone().addScaledVector(u, 0.16).addScaledVector(r, 0.035).add(V(0, 0.015 + j(9, 0, 0.007), 0)).addScaledVector(r, j(7, 1, 0.006)), L = key.clone().addScaledVector(u, 0.15).addScaledVector(r, -0.045).add(V(0, -0.035 + j(3, 2, 0.003), 0)); return { R, L }; };
     const hold = (t, k, picks = true) => { const { R, L } = spots(t); const chest = { R: at(c, 0.1, 1.08, -0.26), L: at(c, -0.1, 1.05, -0.26) }; R.lerp(chest.R, 1 - k); L.lerp(chest.L, 1 - k); c.hands = { R: [R, 1], L: [L, 1] }; now.picks = picks ? [R, L].map((h, i) => { const tip = key.clone().lerp(h.clone().addScaledVector(u, -0.15), 1 - k); return [h.clone().addScaledVector(u, 0.02), h.clone().lerp(tip, 0.55).add(V(0, i ? -0.008 : 0.012, 0)), tip]; }) : null; };
     c.act = 'lock'; c.look = LOCK; yield* torch(c, false); yield* lasts(0.5, (t) => { const k = span(0, 0.5, t); c.low = 0.14 * k; c.bow = 0.42 * k; hold(0, k, t > 0.12); }); audio.street.pick(LOCK);
@@ -237,7 +238,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   function* slip(c) { c.zone = 'side'; yield* walk(c, [[G + 0.8, 39.05], [G - 0.15, 39.08], [G - 0.95, 39.6], [G - 1.15, 40.9]], 6); inside(c); }
   // whoever holds the light: at the hands of the one who works, now and then over the shoulder
   function* watcher(c, spot) { while (f?.on) { c.look = f.open ? null : spot; yield* lasts(1.6 + Math.random()); if (f.way === 'C' && !f.open) { c.look = V(c.x + 6, 1.5, c.z + 3 + Math.random() * 3); yield* lasts(0.9); } } c.look = null; }
-  function* after(list, how, gone) { yield* till(() => player.state.x < G - 0.8 && player.carry === null || !f.on, 20); list.forEach((c) => { c.look = null; }); for (const c of list) { go(how(c)); yield* till(() => c.x < G - 0.5 || !c.zone, 8); } yield* till(() => list.every((c) => !c.zone || c.x < G - 0.6), 8); gone?.(); }
+  function* after(list, how, gone) { list.forEach((c) => { c.zone = 'side'; }); yield* till(() => player.state.x < G - 0.8 && player.carry === null || !f.on, 20); list.forEach((c) => { c.look = null; }); for (const c of list) { go(how(c)); yield* till(() => c.x < G - 0.5 || !c.zone, 8); } yield* till(() => list.every((c) => !c.zone || c.x < G - 0.6), 8); gone?.(); }
 
   let time = 0;
   const people = () => { const w = crew().find((c) => c.id === o.s.worker) || crew()[0]; return [w, ...crew().filter((c) => c !== w)]; };
@@ -257,7 +258,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   return {
     acts: ACTS, marks, meshes: [flap, side, drift, lock, blood, wires, ...cutters], flap, side, lock, blood, WATCH,
     get on() { return !!f?.on; }, get acting() { return !!f; }, get still() { return !f || f.still; }, // on: the scene holds you; the cassette remembers only that you are at the gate
-    get allIn() { return !o || o.crew.every((c) => !c.zone); },
+    get allIn() { return !o || o.crew.every((c) => !c.zone || (c.act === 'climb' && c.z < Z)); },
     // where they stand beside the fence when a scene there begins: whoever works, whoever holds the light, the third one looks about
     places(way) { return way === 'B' ? [{ x: G + 0.46, z: H1 + 0.24, face: { x: G, z: H1 - 0.05 } }, { x: G + 1.25, z: 28.75, face: { x: G + 0.1, z: H1 } }, { x: G + 3.1, z: 24.9, face: { x: G + 6, z: 20 } }] : [{ x: G + 0.5, z: LOCK.z + 0.44, face: LOCK }, { x: G + 1.3, z: 40.75, face: LOCK }, { x: G + 3.1, z: 37.1, face: { x: G + 6, z: 34 } }]; },
     enter(place) { this.stop(); o = place; },

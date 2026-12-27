@@ -100,7 +100,7 @@ export function createPlayer(camera, hotel, scene) {
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     p.run += ((input.run ? 1 : 0) - p.run) * (1 - Math.exp(-dt / T.runRamp)); // 0 = walk … 1 = run, blended
-    const speed = T.walkSpeed + (T.runSpeed - T.walkSpeed) * p.run;
+    const walk = T.walkSpeed * (level.pace || 1), speed = walk + (T.runSpeed - walk) * p.run;
     const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     // forward = (-sin, -cos), right = (cos, -sin)
     const tx = (-s * my + c * mx) * speed, tz = (-c * my - s * mx) * speed;

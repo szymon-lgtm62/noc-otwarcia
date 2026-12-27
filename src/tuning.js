@@ -137,7 +137,7 @@ export const T = {
       pace: 1.7, behind: 6, gain: 1.5, brake: 1.1, start: [0.35, 0.6, 0.48], // they run only when you go faster than pace or somebody is so many metres behind; how fast they gather speed and slow down; how far each lets you go before they start
       gate: [[103, 113], [100, 111], [105, 114]] }, // from … to which metre each moves over to their place at the gate
     lighter: { reach: 0.95, far: 0.52, low: 0.24, light: 2.6, drag: [4, 7], out: [44, 54, 97] }, // the lighter: metres between the two of you, from your eyes to where it changes hands (forward, down), how strong the flame, seconds between two drags, on which metre the cigarette goes into the snow
-    fence: { look: [0.6, 0.45], climb: 1.1, cuts: 6, cut: 0.55, dim: 0.42, torch: 1.1 }, // the three ways in: how far you may look round while a scene moves you (radians: sideways, up and down), how fast the crew climbs (1 = 5.6 s), how many wires are cut, seconds for each, how dark your own hands are in your own torch, how strong the torch of whoever holds the light
+    fence: { pace: 1.17, look: [0.6, 0.45], climb: 1.1, cuts: 6, cut: 0.55, dim: 0.42, torch: 1.1 }, // the three ways in: how many times faster than usual you walk inside the fence (1.17 = a normal stroll), how far you may look round while a scene moves you (radians: sideways, up and down), how fast the crew climbs (1 = 5.6 s), how many wires are cut, seconds for each, how dark your own hands are in your own torch, how strong the torch of whoever holds the light
     door: 1.5,            // metres from the front door: you go in
   },
 

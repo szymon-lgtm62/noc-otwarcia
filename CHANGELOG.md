@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.20.4] 2026-12-27: Trzy wejścia
+- Każde wejście przez płot widać w całości, oczami gracza, z jego własnymi dłońmi. Podczas przejścia nie ma czarnego ekranu.
+- Przez płot: osoba wspina się po prętach i poprzeczkach, drut rozcina jej dłoń, krew zostaje na pręcie. Potem wspina się gracz. Reszta przechodzi za nim, Zbyszka ktoś podsadza.
+- Siatka: nożyce tną drut po drucie od dołu, siatka się rozchyla i odgina. Gracz schyla się i odsuwa jej brzeg.
+- Od tyłu: dwa druciki w kłódce, a kłódka puszcza dopiero chwilę po ich cofnięciu. Bramę otwiera bark, ostatni kawałek odpycha gracz.
+- Po wejściu gracz sam idzie do drzwi. Od siatki i od dostaw prowadzi droga wzdłuż boku hotelu. Na terenie hotelu idzie się trochę szybciej (zwykły krok).
+- Drzwi hotelu czekają, aż cała ekipa będzie w środku.
+- Zapis w trakcie przejścia wczytuje się przy bramie.
+- Testy: zestawy `fence A`, `fence B`, `fence C` (4 składy i gracz, który stoi w miejscu); `scripts/street-shots.js` fotografuje każde wejście co pół sekundy.
+
 ## [v0.20.3] 2026-12-27: Droga do hotelu
 - Zapalniczka: po „Trzymaj.” osoba podchodzi, dłoń Nowaka podaje tę samą zapalniczkę co w biurze. Osoba bierze ją, osłania ogień dłonią, płomień oświetla jej twarz i śnieg. Potem ją oddaje. Papierosa pali w marszu i gasi w śniegu przed zakrętem.
 - Hotel z daleka to prawie czarna bryła na odrobinę jaśniejszym niebie. Różowy tynk widać dopiero przy bramie i w świetle latarek.

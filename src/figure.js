@@ -70,7 +70,7 @@ export function makeFigure(id, material, plain = false) {
       const carry = -cos * go * M.sway, kneeR = 0.05 + 0.08 * fear + Math.max(0, Math.sin(w + 1.25)) * 1.45 * a + Math.max(0, Math.sin(w - 0.9)) * 0.28 * a, kneeL = 0.05 + 0.08 * fear + Math.max(0, -Math.sin(w + 1.25)) * 1.45 * a + Math.max(0, -Math.sin(w - 0.9)) * 0.28 * a;
       const bent = 0.16 * load(1), bentL = 0.16 * load(-1);
       b.legR.rotation.set(sin * a + 0.02 + kneeR * 0.32 * go + bent * 0.6 + 0.04 * fear, 0, 0); b.legL.rotation.set(-sin * a + 0.02 + kneeL * 0.32 * go + bentL * 0.6 + 0.04 * fear, 0, 0);
-      b.shinR.rotation.x = -kneeR - bent; b.shinL.rotation.x = -kneeL - bentL;
+      b.shinR.rotation.set(-kneeR - bent, 0, 0); b.shinL.rotation.set(-kneeL - bentL, 0, 0); // all three: a foot that stood somewhere (step) has turned the knee
       if (low) { const h = Math.acos(clamp(1 - low / 0.92, 0, 1)); for (const q of ['L', 'R']) { b['leg' + q].rotation.x += h; b['shin' + q].rotation.x -= 2 * h; } }
       const over = 0.016 * carry + 0.032 * side, roll = 0.035 * carry + 0.05 * side;
       b.hips.position.set(over, rest.hips.y - (1 - Math.cos(a * 0.9)) * 0.42 + Math.abs(cos) * 0.028 * go - 0.006 * Math.abs(side) - 0.02 * fear - low, 0); b.hips.rotation.set(0, sin * 0.09 * gait, roll);

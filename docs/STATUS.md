@@ -1,6 +1,28 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2 i v0.20.3 „Droga do hotelu” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3 i v0.20.4 „Trzy wejścia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.4 „Trzy wejścia” (27.12.2026, tag `v0.20.4`)
+- **Każde wejście przez płot to prawdziwa czynność** z dłońmi gracza, bez czarnego ekranu w trakcie (`src/fence.js`, `src/arms.js`). Opis: `ulica/ULICA-I-PLOT.md` rozdz. 6.
+- **Potem gracz sam idzie do drzwi.** Z bramy ok. 12 s, od siatki 38,5 s, od dostaw 30 s. Ekipa wchodzi za nim po kolei i dogania go krokiem.
+- **Od wyboru do środka:** A 22 s, B 16 s, C 22–26 s. Samo przejście gracza: 3,5–4,8 s.
+- **Wywołania rysowania:** najwyżej 37 (limit 60). FPS na telefonie nie był mierzony.
+- Liczby do strojenia: `T.street.fence` w `src/tuning.js`.
+- **Oglądający, który nie zna gry,** z samych zdjęć poprawnie opisał wszystkie trzy wejścia. Zauważył osobę przechodzącą przez pręty; to był błąd, już poprawiony.
+- **Przegląd kodu:** 4 uwagi, wszystkie poprawione. Najważniejsze: obraz szarpał, gdy gracz rozglądał się podczas wspinania, a ekipa utykała na rogu hotelu.
+
+### Test na telefonie (5 kroków)
+1. Wybierz „Przez płot.”. Czy Twoje dłonie trzymają pręty i czy widzisz krew obok nich? Rozejrzyj się w trakcie.
+2. Zaraz po wylądowaniu odwróć się. Czy widać, jak reszta przechodzi? Najlepiej ze Zbyszkiem w ekipie.
+3. Nowa taśma, „Tniemy siatkę.”. Czy widać cięcie i czy siatka mija Cię blisko, ale nie robi się niedobrze?
+4. Nowa taśma, „Od tyłu, przez dostawy.”. Czy zauważasz, że kłódka puszcza sama?
+5. Z siatki i z dostaw dojdź do drzwi za strzałką. Czy droga się nie dłuży? W trakcie przejścia zamknij kartę i wróć przez „Kontynuuj”: masz stać przy bramie.
+
+### Znane słabości
+- W siatce z daleka słabo widać pojedyncze przecięte druty. Najlepiej widać samo odginanie.
+- Przy zeskoku z bramy gracz nie widzi już swoich dłoni, bo patrzy przed siebie.
+- Kto od bramy idzie prosto do drzwi, czeka przy nich ok. 3 s (biegnąc dłużej), aż ostatnia osoba przejdzie przez bramę.
+- Kto idzie od siatki bez zatrzymywania się, ma ostatnią osobę ok. 15 m za sobą.
 
 ## v0.20.3 „Droga do hotelu” (27.12.2026, tag `v0.20.3`)
 - **Zapalniczka z ręki do ręki:** po „Trzymaj.” widać całe podanie, ogień, pierwszy dym i oddanie. Papieros jest potem palony w marszu i gaszony w śniegu (`src/lighter.js`).

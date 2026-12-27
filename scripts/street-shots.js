@@ -94,7 +94,7 @@ while (todo.length) {
   }, [road, left, wait, o, ALL]);
   if (o.seq) { // walk on by yourself as soon as you stand inside; three seconds later it is over
     const step = +process.env.STEP || 0.5; let after = 0;
-    for (let i = 0; i < 90 && after < 7; i++) {
+    for (let i = 0; i < 160 && after < (+process.env.AFTER || 7); i++) {
       const t = await page.evaluate(async ([v, way, step]) => { const G = window.__game; for (let k = 0; k < step * 30; k++) { const inn = G.street?.where === 'grounds'; if (inn && way === 0) { const p = G.pos(); G.tick(1 / 30, { moveY: 0, lookX: Math.abs(p.yaw) < 2.9 ? -0.06 : 0 }); } else G.tick(1 / 30, { moveY: inn ? 1 : 0 }); }
         if (v === 'side') G.view([{ from: [34.2, 1.7, 57.9], to: [32, 1.55, 56.1], fov: 60 }, { from: [69.3, 1.5, 24.9], to: [67.3, 0.9, 27.3], fov: 60 }, { from: [69.3, 1.6, 37], to: [67.2, 1, 39.1], fov: 60 }][way]);
         document.getElementById('guide')?.style.setProperty('visibility', 'hidden'); await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); return { inside: G.street?.where === 'grounds', calls: G.stats().calls, sub: G.subtitle, dark: G.dark }; }, [o.seq.view, o.seq.way, step]);

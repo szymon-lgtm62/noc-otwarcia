@@ -10,32 +10,32 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 0:00–0:33 | biuro | zapalniczka, papieros, zwykły piątek | 1 |
 | 0:33–2:17 | biuro | szef bez twarzy, radio o pożarze, „DZISIAJ!” | 2 |
 | 2:17–5:06 | biuro | telefon żony, teczki, trzy telefony, kartka | 2 |
-| 5:06–6:38 | ulica | śnieg, żarty, pierwszy widok hotelu | 2 |
-| 6:38–7:35 | płot | trzy sposoby wejścia, ktoś się kaleczy | 2 |
-| 7:37–8:28 | hol | huk drzwi, wyważanie, okno | 3 |
-| 8:29–8:56 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
-| 8:57–10:02 | hol | melodia z magnetofonu, znak sprayem | 2 |
-| 10:02–11:52 | hol, baza | podział, kamery po kolei, machanie | 1 |
-| 11:54–12:19 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
-| 12:19–12:54 | baza | 34 s spokoju przed monitorem | 1–2 |
-| 12:54–13:59 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
-| 13:59–14:23 | magazyn | kabel, mokre ślady, pusta szafa | 4 |
-| 14:23–14:41 | magazyn | „Cały czas byłeś tam sam.” | 3 |
-| 14:41–15:15 | magazyn | drapanie, papieros, dłonie na ścianie, dmuchnięcie | 4 |
-| 15:15–16:22 | hol | melodia zza wrót, nikt nie wierzy | 3 |
-| 16:22–17:05 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
-| 17:05–18:37 | hol | ekipa przychodzi, kłótnia, „w trakcie pożaru?” | 3 |
-| 18:37–19:35 | hol | okno zabite deskami | 3 |
-| 19:35–20:26 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
-| 20:26–20:43 | kotłownia | dłonie na ścianie, światło i dźwięk znikają | 4 |
-| 20:43–21:27 | klatka, hol | cisza, droga na górę | 2 |
-| 21:27–22:18 | baza | „Nikt ich nie otwierał.”, nagranie | 3 |
-| 22:20–22:55 | hol | droga do sali, próg | 3 |
-| 22:55–23:39 | sala | pierwsze lalki, cisza, przejście między nimi | 4 |
-| 23:39–23:48 | scena | zaspawane drzwi | 3 |
-| 23:48–24:14 | scena | cisza, pisk gumy, balon | 5 |
-| 24:14–24:50 | sala | reakcje, coraz szybsze wyjście, księżniczka | 4 |
-| 24:53 | hol | „Ciąg dalszy nastąpi…” | 1 |
+| 5:06–6:32 | ulica | śnieg, żarty, pierwszy widok hotelu | 2 |
+| 6:32–7:47 | płot | trzy sposoby wejścia oczami gracza, ktoś się kaleczy, droga do drzwi (tu: przez bramę; przez siatkę i od dostaw ok. 20 s dłużej) | 2 |
+| 7:49–8:40 | hol | huk drzwi, wyważanie, okno | 3 |
+| 8:41–9:08 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
+| 9:09–10:14 | hol | melodia z magnetofonu, znak sprayem | 2 |
+| 10:14–12:04 | hol, baza | podział, kamery po kolei, machanie | 1 |
+| 12:06–12:31 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
+| 12:31–13:06 | baza | 34 s spokoju przed monitorem | 1–2 |
+| 13:06–14:11 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
+| 14:11–14:35 | magazyn | kabel, mokre ślady, pusta szafa | 4 |
+| 14:35–14:53 | magazyn | „Cały czas byłeś tam sam.” | 3 |
+| 14:53–15:27 | magazyn | drapanie, papieros, dłonie na ścianie, dmuchnięcie | 4 |
+| 15:27–16:34 | hol | melodia zza wrót, nikt nie wierzy | 3 |
+| 16:34–17:17 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
+| 17:17–18:49 | hol | ekipa przychodzi, kłótnia, „w trakcie pożaru?” | 3 |
+| 18:49–19:47 | hol | okno zabite deskami | 3 |
+| 19:47–20:38 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
+| 20:38–20:55 | kotłownia | dłonie na ścianie, światło i dźwięk znikają | 4 |
+| 20:55–21:39 | klatka, hol | cisza, droga na górę | 2 |
+| 21:39–22:30 | baza | „Nikt ich nie otwierał.”, nagranie | 3 |
+| 22:32–23:07 | hol | droga do sali, próg | 3 |
+| 23:07–23:51 | sala | pierwsze lalki, cisza, przejście między nimi | 4 |
+| 23:51–24:00 | scena | zaspawane drzwi | 3 |
+| 24:00–24:26 | scena | cisza, pisk gumy, balon | 5 |
+| 24:26–25:02 | sala | reakcje, coraz szybsze wyjście, księżniczka | 4 |
+| 25:05 | hol | „Ciąg dalszy nastąpi…” | 1 |
 
 ## Czym różnią się składy
 - **Ewa, Magda, Tomek** i **Ewa, Tomek, Zbyszek:** Tomek jest pierwszym, który odpowiada „rury”, więc to on zaczyna Ci wierzyć w kłótni.
@@ -45,19 +45,19 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 ## Co było nie tak i co poprawiłem
 | Miejsce | Problem | Poprawka |
 |---|---|---|
-| 22:20 | „Nikt sam”, a osoba przy kamerach zostaje sama, choć wcześniej nie chciała wracać „w pojedynkę” | „Nie idziesz tam bez nas.” i „Zostaję przy kamerach. Ktoś musi was widzieć.” |
-| 18:04 | „A my ci wmawialiśmy rury” mówiła osoba, która sama słyszała śpiew | mówi to ta, która wtedy powiedziała „rury” |
-| 22:55 | na wolnym telefonie gra stawała na ok. 0,3 s przy pierwszym spojrzeniu do sali | cały hotel trafia do karty graficznej podczas wczytywania |
-| 22:55 | sylwetki lalek ginęły w ciemności | w sali oczy przyzwyczajają się do ciemności przez 3 s |
-| 17:00 | dymek zadania zasłaniał datę gazety | znika, gdy trzymasz gazetę |
-| 20:36 | papierowa korona w popiele wyglądała jak płomyk | blade, przykurzone złoto |
-| 22:55 | „✓” i sygnał zadania przy pierwszym spojrzeniu na lalki | cisza |
+| 22:32 | „Nikt sam”, a osoba przy kamerach zostaje sama, choć wcześniej nie chciała wracać „w pojedynkę” | „Nie idziesz tam bez nas.” i „Zostaję przy kamerach. Ktoś musi was widzieć.” |
+| 18:16 | „A my ci wmawialiśmy rury” mówiła osoba, która sama słyszała śpiew | mówi to ta, która wtedy powiedziała „rury” |
+| 23:07 | na wolnym telefonie gra stawała na ok. 0,3 s przy pierwszym spojrzeniu do sali | cały hotel trafia do karty graficznej podczas wczytywania |
+| 23:07 | sylwetki lalek ginęły w ciemności | w sali oczy przyzwyczajają się do ciemności przez 3 s |
+| 17:12 | dymek zadania zasłaniał datę gazety | znika, gdy trzymasz gazetę |
+| 20:48 | papierowa korona w popiele wyglądała jak płomyk | blade, przykurzone złoto |
+| 23:07 | „✓” i sygnał zadania przy pierwszym spojrzeniu na lalki | cisza |
 | pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
 
 ## Co sprawdziłem i zostawiłem
-- **12:19–12:54, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
-- **13:59–15:15, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:41).
-- **20:43–21:27, droga z kotłowni w ciszy:** oddech przed wrotami.
+- **12:31–13:06, pół minuty spokoju:** celowe. Bez niego śnieżenie K4 niczego nie znaczy. Czas: `delay` sceny `k4_snow` w `src/content/scenes.js`.
+- **14:11–15:27, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:53).
+- **20:55–21:39, droga z kotłowni w ciszy:** oddech przed wrotami.
 
 # Druga połowa, sceny 17–23 (v0.15, 24.12.2026)
 Czasy od nowa z v0.20.1. Zmierzone tak samo: gracz idzie prosto do celu i od razu odpowiada. **Ok. 11,5 minuty**, dla zwykłego gracza 15–18. Skład w tabeli: Ewa, Magda, Tomek, a w piwnicy była Ewa. Dokładny zapis dla wszystkich składów: `screenshots/przebieg-2-<skład>.txt` (robi go `npm run check`). Czas liczony od napisu, który był dawniej końcem.
@@ -120,9 +120,9 @@ Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. 
 
 | Część | Długość | Szczyty (napięcie 5) | Oddech zaraz potem |
 |---|---|---|---|
-| Biuro, ulica, płot | 7:35 | brak, nastrój 1–2 | – |
+| Biuro, ulica, płot | 7:47 | brak, nastrój 1–2 | – |
 | Hol, kamery, piwnica, kotłownia | 13:50 | brak, najwyżej 4: szafa, dłonie na ścianie, piec | po szafie rozmowa, po piecu 44 s ciszy i drogi na górę |
-| Sala balowa | 2:35 | balon (23:48) | reakcje, wyjście, koniec pierwszej połowy |
+| Sala balowa | 2:35 | balon (24:00) | reakcje, wyjście, koniec pierwszej połowy |
 | Dzieci i winda | 11:26 | pokój 102 (3:36), winda (8:05) | po pokoju 44 s schodów bez słowa, po windzie 40 s w bazie |
 | Klatka | 6:40 | upadek (0:52), urwane zdanie (1:34), twarz na K4 (5:10), lalka (6:36) | po śladzie 46 s ciszy, po twarzy puste krzesło i samotna droga |
 | Szafa i bunkier | 1:55 | odpowiedź zza szafy (0:26), cios (1:50) | po pukaniu gra czeka, aż gracz sam pchnie |
@@ -174,3 +174,8 @@ Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. 
 - **Napięcie bez zmian.** Na szczytach (balon, pokój 102, winda, twarz na K4, cios) nie ma żadnej wypowiadanej odpowiedzi.
 - **Urwane zdanie rannego:** Nowak kończy „Idę po niego.”, 0,5 s ciszy i dopiero wtedy odzywa się ranny. Urywa się w tym samym miejscu co wcześniej.
 - **Telefon dziecka:** po „Zaraz będę.” albo „Kto mówi?” nikt nic nie mówi. Cisza przed dwiema nutami ma te same 2,8 s co wcześniej.
+
+# Co zmieniło v0.20.4 „Trzy wejścia” (27.12.2026)
+- Płot trwa ok. 20 s dłużej, bo wejście widać od początku do końca, a do drzwi gracz idzie sam. Od wyboru do środka: przez bramę 22 s, przez siatkę 16 s, od dostaw 22–26 s.
+- Potem droga do drzwi: z bramy ok. 12 s, od siatki 38,5 s, od dostaw 30 s. To spokojny marsz wzdłuż ciemnego boku hotelu, bez rozmów: oddech przed zatrzaśnięciem drzwi.
+- Czasy w tabeli pierwszej połowy są przesunięte o zmierzone 12 s. Napięcie bez zmian.

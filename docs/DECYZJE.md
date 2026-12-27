@@ -2,6 +2,17 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.4: Trzy wejścia)
+- **Kolejność przy bramie (A):** gracz wchodzi zaraz po rannej osobie, reszta za nim. Zbyszka podsadza druga osoba. *Dlaczego:* tak gracz widzi świeżą krew obok swojej dłoni, a po odwróceniu się widzi, jak reszta zeskakuje.
+- **Siatka (B):** gracz cofa się o krok, gdy siatka się odgina. Kto ciął, trzyma ją dla innych i wchodzi ostatni.
+- **Kłódka (C):** druciki są cofnięte 1,3 s przed jej puszczeniem. Otwierający wchodzi pierwszy. Nikt nie komentuje dlaczego.
+- **Na terenie hotelu gracz idzie o 17% szybciej** (1,4 zamiast 1,2 m/s, zwykły krok). *Dlaczego:* droga od siatki do drzwi ma ok. 55 m i trwała 45 s, a miała najwyżej 40 s. Teraz 38,5 s bez ściemnienia i bez przenoszenia. *Cofnięcie:* `T.street.fence.pace: 1`.
+- **Drzwi hotelu czekają na całą ekipę.** Kto jest jeszcze za płotem, czeka na swoją kolej na miejscu.
+- **Przy bocznej ścianie stoją kontener, skrzynki i deski**, bo z bliska była pusta.
+- **Niższe osoby chwytają pręty niżej.** *Dlaczego:* Magda i Ewa sięgały za wysoko i dłoń wisiała obok pręta.
+- **Zapis w trakcie przejścia** wraca do bramy i zaczyna wybrane wejście od początku.
+- *Cofnięcie całości:* tag `v0.20.3`.
+
 ## 27.12.2026 (v0.20.3: Droga do hotelu)
 - **Świecący neon zniknął** (uwaga Szymona, zmienia wcześniejsze ustalenie). Szyld jest martwy, zardzewiały i zaśnieżony. Litera T zapala się raz. *Cofnięcie:* całość w tagu `v0.20.2`; samą literę wyłącza `T.street.sign.wait: 0`.
 - **Hotel z daleka jest czarny dzięki jaśniejszemu niebu za nim**, a nie dzięki jaśniejszej fasadzie. Tynk wychodzi od 102. do 117. metra. *Cofnięcie:* `T.street.night`, `T.street.sky`, `T.street.reveal`.

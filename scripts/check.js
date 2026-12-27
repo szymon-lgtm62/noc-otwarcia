@@ -749,13 +749,13 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])); /
       const s = G.street, q = G.pos(); if (!s) return;
       const on = G.streetParts().map, road = s.where === 'road', busy = /^fence_/.test(G.scene || '');
       if (G.task?.id !== 'street' || !G.task.at) note('no task', s.way);
-      if (on.heightAt(1, Math.floor(q.x), Math.floor(q.z)) === null) note('off the road', [q.x, q.z]);
+      if (on.heightAt(1, Math.floor(q.x), Math.floor(q.z)) === null && !s.fence.on) note('off the road', [q.x, q.z]);
       s.crew.forEach((c, i) => {
         if (![c.x, c.z, c.yaw].every(Number.isFinite)) note('lost', c.id);
-        if (on.heightAt(1, Math.floor(c.x), Math.floor(c.z)) === null && !busy) note('walks off the road', [c.id, c.x, c.z]);
-        if (Math.hypot(c.x - q.x, c.z - q.z) < 0.55 && !busy) note('walks into you', [c.id, s.way]);
+        if (on.heightAt(1, Math.floor(c.x), Math.floor(c.z)) === null && !busy && !c.zone) note('walks off the road', [c.id, c.x, c.z]);
+        if (Math.hypot(c.x - q.x, c.z - q.z) < 0.55 && !busy && !c.zone) note('walks into you', [c.id, s.way]);
         if (Math.hypot(c.x - q.x, c.z - q.z) > 9 && road && !busy) note('far away', [c.id, s.way, Math.hypot(c.x - q.x, c.z - q.z)]);
-        for (const b of s.crew.slice(i + 1)) if (Math.hypot(c.x - b.x, c.z - b.z) < 0.4 && !busy) note('walk into each other', [c.id, b.id, s.way]);
+        for (const b of s.crew.slice(i + 1)) if (Math.hypot(c.x - b.x, c.z - b.z) < 0.4 && !busy && !c.zone && !b.zone) note('walk into each other', [c.id, b.id, s.way]);
       });
       if (s.light > 0 && road && !busy) note('a flashlight on the street', s.way);
       if (s.quiet > 0 && (G.subtitle || G.radio.busy)) note('somebody talks at the window', s.way);
@@ -817,6 +817,48 @@ suite('street gate', async () => {
   await noErrors(p);
 });
 
+// the three ways in, each with the four crews: hands stay on the bars, nobody blacks out, jumps or goes through the wire; everybody ends up inside, by the door
+['A', 'B', 'C'].forEach((way, w) => suite('fence ' + way, async () => {
+  const p = await open('phone-fence-' + way, 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(([way, w]) => {
+    const G = window.__game, dt = 1 / 30, G1 = 67, Z1 = 56, tape = () => JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')); G.debugPanel(false); G.pause(true);
+    const choose = (team) => { G.toStreet(114, team); for (let i = 0; i < 1500 && !G.choice; i++) G.tick(dt); G.choose(w); };
+    const runs = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek'], ['ewa', 'tomek', 'zbyszek', 'you stay']].map((all) => { // the last time you stand where you came in until all of them are there
+      const team = all.slice(0, 3), stay = all.length > 3; let off = null;
+      choose(team); const o = { team: team.map((t) => t[0]).join('') + (stay ? ', you stay' : ''), mine: [], theirs: [], dark: 0, jump: 0, cross: [], my: 0, pass: 0, order: [], said: [], fast: 0, held: 0, calls: 0 }; let t = 0, was = null, me = G.pos(), st = null, line = '', inside = null, land = {};
+      for (; t < 150 && G.street; t += dt) {
+        const q = G.pos(), s0 = G.street, at = G.task.at, d = Math.atan2(q.x - at.x, q.z - at.z) - q.yaw, turn = Math.atan2(Math.sin(d), Math.cos(d));
+        if (inside !== null && (!stay || o.all)) off ??= t; G.tick(dt, inside === null ? { moveY: 1, lookX: G.street.fence.on ? Math.sin(t * 1.3) * 0.01 : 0, lookY: G.street.fence.on ? Math.sin(t) * 0.008 : 0 } : off === null ? {} : { moveY: Math.abs(turn) < 1 ? 1 : 0, lookX: -turn / 10 }); const s = G.street; if (!s) break; const f = s.fence, e = G.pos(); if (f.on && s0.where === s.where) o.turn = Math.max(o.turn || 0, Math.abs(Math.atan2(Math.sin(e.yaw - q.yaw), Math.cos(e.yaw - q.yaw))), Math.abs(e.pitch - q.pitch)); if (inside !== null) { const near = Math.hypot(e.x - 31.5, e.z - 42) < 2.5; if (near && !s.leaving) o.wait = (o.wait || 0) + dt; if (s.leaving && !o.behind) o.behind = s.crew.map((c) => +Math.hypot(c.x - e.x, c.z - e.z).toFixed(1)); }
+        if (f.t > 0 || s.where === 'grounds') { o.dark = Math.max(o.dark, inside === null || !s.leaving ? G.dark : 0); o.my = Math.max(o.my, Math.hypot(e.x - me.x, e.z - me.z)); if (f.on) o.pass += dt; } me = e;
+        o.mine.push(...f.mine); o.theirs.push(...f.theirs); if (f.mine.length || f.theirs.length) o.held++;
+        if (inside !== null) for (const c of G.streetParts().crewOf()) if (!c.busy && !c.zone && !c.hands) for (const q of ['L', 'R']) { const b = c.fig.bones['shin' + q].rotation; o.knee = Math.max(o.knee || 0, Math.abs(b.y), Math.abs(b.z)); }
+        if (was && was.where === s.where || (was && s.where === 'grounds')) s.crew.forEach((c, i) => { const b = was.crew[i], v = Math.hypot(c.x - b.x, c.y - b.y, c.z - b.z); o.jump = Math.max(o.jump, v); if (!c.act) o.fast = Math.max(o.fast, Math.hypot(c.x - b.x, c.z - b.z) / dt);
+          if (b.x > G1 !== c.x > G1) o.cross.push([c.id, 'east', +c.z.toFixed(2), +c.y.toFixed(2)]); if (b.z >= Z1 !== c.z >= Z1 && c.x < G1) o.cross.push([c.id, 'south', +c.x.toFixed(2), +c.y.toFixed(2)]); });
+        if (!st || st.wires !== f.wires) o.order.push('wire' + f.wires); if (st?.picks && !f.picks) land.out = t; if (st && !st.fall && f.fall) land.fell = t; if (st && f.blood !== st.blood) o.order.push('blood' + f.blood); if (st && !st.cutters && f.cutters) o.order.push('cutters'); st = f; was = s;
+        const now = G.subtitle; if (now && now !== line) { o.said.push(now); o.order.push('say'); } line = now; if (inside === null && s.where === 'grounds') { inside = t; o.way0 = s.crew.filter((c) => c.zone).length; o.outside = s.crew.filter((c) => (way === 'A' ? c.z > Z1 : c.x > G1)).length; } if (inside !== null && !o.all && s.crew.every((c) => !c.zone)) o.all = +(t - inside).toFixed(1);
+      }
+      const most = (a) => (a.length ? Math.max(...a) : 0); return { ...o, mine: [o.mine.length, most(o.mine)], theirs: [o.theirs.length, most(o.theirs)], jump: +o.jump.toFixed(3), my: +o.my.toFixed(3), fast: +o.fast.toFixed(2), pass: +o.pass.toFixed(1), inside: +inside?.toFixed(1), walk: +(t - off).toFixed(1), slip: land.fell && +(land.fell - land.out).toFixed(2), trace: st && [st.cut, st.bend, st.ajar, st.fall, st.blood], hotel: !G.street, entry: G.sceneFlags.entry, hurt: G.sceneFlags.hurt || null };
+    });
+    // a cassette from the middle of it: you stand at the gate again and it begins from the beginning, once
+    const saves = [0.2, 0.5, 0.8, 1.004, 1.1].map((part) => { choose(['magda', 'tomek', 'zbyszek']); let t = 0; for (; t < runs[3].inside * part || (part < 1 && t < 0.2); t += dt) G.tick(dt); const early = part < 1 || /^fence_[abc]$/.test(G.scene); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'), s = tape().data.street; G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(dt); const q = G.pos(), f = G.street.fence, ok = !early ? s.where === 'grounds' && G.street.crew.every((c) => !c.zone && (c.z < Z1 && c.x < G1)) : s.where === 'road' && G.street.where === 'road' && f.blood === 0 && !f.cut && !f.fall && !f.ajar && Math.hypot(q.x - 31, q.z - 59) < 6; const said = window.__street({ max: 200 }).said.length; return [part, ok, !G.street, G.sceneFlags.entry, said]; });
+    return { runs, saves };
+  }, [way, w]);
+  if (process.env.VERBOSE) console.log(JSON.stringify(r, null, 1));
+  const LONGEST = { A: 24, B: 20, C: 28 }[way];
+  for (const t of r.runs) {
+    ok(t.hotel && t.entry === way && t.outside > 0 && (t.all ?? 0) < 30 && t.walk < 40 && (t.wait || 0) < 4 && Math.max(...t.behind) < 20, `fence ${way} ${t.team}: inside after ${t.inside} s, the others ${t.all ?? 'just before the door,'} s later, on foot to the door in ${t.walk} s, there you wait ${(t.wait || 0).toFixed(1)} s, they are ${t.behind} m behind`);
+    ok(!t.dark && t.inside < LONGEST && t.pass >= 3 && t.pass <= 6.8 && t.my < 0.16 && t.turn < 0.09, `fence ${way} ${t.team}: your own passage takes ${t.pass} s, without a black screen (${t.dark}), a jump (${t.my} m) or a jerk (${t.turn?.toFixed(3)} rad), also when you look round`);
+    ok(t.jump < 0.24 && t.fast < 1.9 && t.knee < 0.01, `fence ${way} ${t.team}: nobody appears, runs or walks on with twisted knees (${t.jump} m in a frame, ${t.fast} m/s)`);
+    ok(new Set(t.cross.map((c) => c[0])).size === 3 && t.cross.length === 3 && t.cross.every(([, side, at, y]) => (way === 'A' ? side === 'south' && y > 1.3 && at > 30 && at < 32.6 : side === 'east' && (way === 'B' ? at > 26.2 && at < 27.4 : at > 38.2 && at < 39.4))), `fence ${way} ${t.team}: all three go through the way that has been opened ${JSON.stringify(t.cross)}`);
+    if (way === 'A') ok(t.mine[0] > 60 && t.theirs[0] > 400 && t.mine[1] <= 0.05 && t.theirs[1] <= 0.05 && t.order.join() === `wire0,say,blood1,say,blood2${/z/.test(t.team) ? ',say' : ''}` && t.hurt && t.hurt !== 'zbyszek', `fence A ${t.team}: hands on the bars (yours ${t.mine[1]} m, theirs ${t.theirs[1]} m), first the cut, then the words (${t.order})`);
+    if (way === 'B') ok(t.order.join() === 'wire0,say,cutters,wire1,wire2,wire3,wire4,wire5,wire7' && t.trace[0] === 1 && t.trace[1] === 1, `fence B ${t.team}: wire after wire, from the bottom up (${t.order})`);
+    if (way === 'C') ok(t.slip > 0.5 && t.slip < 2 && t.said.length === (/m/.test(t.team) ? 3 : 2) && t.trace[2] === 1 && t.trace[3] === 1, `fence C ${t.team}: the lock gives ${t.slip} s after the wires have left it`);
+  }
+  ok(r.saves.every((s) => s[1] && s[2] && s[3] === way), `fence ${way}: from a cassette it begins again at the gate, once, and leads inside ${JSON.stringify(r.saves)}`);
+  await noErrors(p);
+}));
+
 suite('street edges', async () => {
   const p = await open('phone-street-edges', 844, 390, true);
   await startGame(p, true, false, true);
@@ -852,12 +894,12 @@ suite('street saves', async () => {
     // saved in the middle of any talk or of any scene at the fence: it begins again from there, in the same place, and goes on to the hotel
     for (const { id } of G.scenes.filter((s) => /^(street|fence)_/.test(s.id))) for (const way of id === 'fence_in' ? [0, 1, 2] : [0]) {
       G.toStreet(roads[id] ?? 114, ['ewa', 'magda', 'tomek']);
-      for (let i = 0; i < 400 && G.scene !== id; i++) { G.tick(0.1); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds') break; }
+      for (let i = 0; i < 700 && G.scene !== id; i++) { G.tick(0.1); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds' && !/^fence_[abc]$/.test(G.scene)) break; }
       if (id !== 'fence_in') G.tick(1.3);
       const was = G.scene, q = G.pos(); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); const away = !G.street; localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(0.05);
       const back = G.pos(), same = G.street && (was ? G.scene === was : G.street.where === 'grounds' && G.street.light > 0 && G.street.torches), near = Math.hypot(back.x - q.x, back.z - q.z);
       const w = window.__street({ max: 240 });
-      out.mid.push([id + (way || ''), away && same && (near < 0.3 || /^fence_[bc]/.test(id)) && !G.street && !!G.sceneFlags.entry, G.sceneFlags.entry, Math.round(w.seconds)]);
+      out.mid.push([id + (way || ''), away && same && (near < 0.3 || /^fence_[abc]/.test(id)) && !G.street && !!G.sceneFlags.entry, G.sceneFlags.entry, Math.round(w.seconds)]);
     }
     // autosaves: at the start, behind the corner, on the grounds
     G.toStreet(0); out.auto = [tape(2).data.street?.where, tape(2).info.clock]; { const q = G.pos(); G.teleport(q.x, 57, q.yaw, 0, q.f); } G.tick(0.5); for (let i = 0; i < 60 && !G.street.corner; i++) { G.teleport(-28.5 + i * 0.2, 61, -Math.PI / 2, 0, 1); G.tick(0.2); } out.auto.push(tape(2).data.street.corner);

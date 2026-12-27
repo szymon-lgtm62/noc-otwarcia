@@ -106,7 +106,7 @@ events = createEvents({
 });
 sights = createSights({ level, camera, atWork: () => !!scenes.flags.entrance, audio, hud });
 yield;
-street = createStreet({ camera, renderer, audio, player, prepare, flags: () => scenes.flags, talk: () => radio.current, busy: () => scenes.busy || radio.busy, dark: (v) => { curtain.want = v; }, checkpoint: () => autosave() }); // the second place of the prologue (street.js)
+street = createStreet({ camera, renderer, audio, player, prepare, flags: () => scenes.flags, talk: () => radio.current, busy: () => scenes.busy || radio.busy, scene: () => scenes.current, dark: (v) => { curtain.want = v; }, checkpoint: () => autosave() }); // the second place of the prologue (street.js)
 objectives = createObjectives({ camera, level, player, audio, hud, sights, events, flags: () => scenes.flags, street });
 yield;
 crew = yield* createCrew({ scene, level, player, audio, flags: () => scenes.flags, talk: () => radio.current });

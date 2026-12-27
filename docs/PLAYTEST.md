@@ -34,6 +34,11 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.3, 27.12.2026, uwaga Szymona z gry (płot)
+- „Rozpatrzyć wygląd 3 opcji przedostania się przez płot, wygląda średno”
+
+Zrobione w v0.20.4 „Trzy wejścia” (27.12.2026): każde wejście to prawdziwa czynność z dłońmi gracza, bez czarnego ekranu w trakcie. Czeka na ocenę Szymona.
+
 ## v0.20.2, 26.12.2026, uwagi Szymona z gry (ulica)
 - „trzeba pokazać, jak dajemy zapalarę Magdzie”
 - „render hotelu z daleka: bardziej ciemny i usunąć albo zmienić neon”

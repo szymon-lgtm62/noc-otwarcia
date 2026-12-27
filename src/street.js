@@ -17,9 +17,9 @@ import { run } from './loader.js';
 //   where: 'road' → 'side' (outside the fence, on the east: B and C) → 'grounds' (inside, up to the front door)
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), step = ([a, b], v) => ease(clamp((v - a) / (b - a), 0, 1)), rnd = (a, b) => a + Math.random() * (b - a);
-const PUFFS = 28, HALL = [69, 80], BURNT = { x: 21, y: 8, z: 10 };
+const CORNER = { x: 60.4, z: 47 }, PUFFS = 28, HALL = [69, 80], BURNT = { x: 21, y: 8, z: 10 };
 
-export function createStreet({ camera, renderer, audio, player, prepare, flags, talk, busy, dark, checkpoint = () => {} }) {
+export function createStreet({ camera, renderer, audio, player, prepare, flags, talk, busy, scene, dark, checkpoint = () => {} }) {
   const S = T.street;
   let made = null, o = null, time = 0, jobs = 0; // jobs: a number for each visit, so that nothing planned during one happens in the next
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (o && j === jobs) fn(); }); };
@@ -34,6 +34,7 @@ export function createStreet({ camera, renderer, audio, player, prepare, flags, 
     reach: (from, tx, tz) => (open(tx, tz) ? { f: GROUND, y: floor() } : null),
     near({ x, z }) { let best = null, d0 = Infinity; for (let tz = -1; tz < 67; tz++) for (let tx = -36; tx < 72; tx++) if (open(tx, tz)) { const d = Math.hypot(tx + 0.5 - x, tz + 0.5 - z); if (d < d0) { d0 = d; best = { x: tx + 0.5, y: floor(), z: tz + 0.5, f: GROUND }; } } return best; },
     get hall() { return map.near(at(0.5)); },
+    get pace() { return o?.s.where === 'grounds' ? S.fence.pace : 1; }, // where one must not be, one walks faster
   };
 
   function* build() {
@@ -114,13 +115,13 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const slots = () => { // where each of them wants to be: around you on the road, by the gate, on the way to the front door
     const p = player.state, s = o.s, A = S.crew;
     if (s.where === 'side') { const W = o.fence.places(s.entry), first = byId(s.worker) || o.crew[0], list = [first, ...o.crew.filter((c) => c !== first)]; return o.crew.map((c) => W[list.indexOf(c)]); }
-    if (s.where === 'grounds') return o.crew.map((c, i) => { const n = i - 1, ahead = [2.4, 3.4, 1.6][i], to = heading(), far = DOORS.x !== to.x, dx = to.x - p.x, dz = (far ? to.z : 45) - p.z, d = Math.hypot(dx, dz) || 1, k = far ? ahead : Math.min(ahead, Math.max(0, d - 2)); let t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5 }; if (p.x < 57) t.z = Math.max(46.7, t.z); if (!allowed(t.x, t.z)) t = map.near(t); const e = [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], m = far ? 0 : step([-9, -5], -d); return m ? { x: mix(t.x, e.x, m), z: mix(t.z, e.z, m), face: m === 1 ? { x: DOORS.x, z: 43 } : null } : t; });
+    if (s.where === 'grounds') return o.crew.map((c, i) => { if (c.x > 58.5 && c.z < 46.35 && p.x < 60.5) return CORNER; /* you are round the corner of the hotel: they go round it too, not along its wall */ const n = i - 1, ahead = [2.4, 3.4, 1.6][i], to = heading(), far = DOORS.x !== to.x, dx = to.x - p.x, dz = (far ? to.z : 45) - p.z, d = Math.hypot(dx, dz) || 1, k = far ? ahead : Math.min(ahead, Math.max(0, d - 2)); let t = { x: p.x + (dx / d) * k + (dz / d) * (n || 0.9) * -1.5, z: p.z + (dz / d) * k + (dx / d) * (n || 0.9) * 1.5 }; if (p.x < 57) t.z = Math.max(46.7, t.z); if (!allowed(t.x, t.z)) t = map.near(t); const e = [{ x: 28.9, z: 47.1 }, { x: 34.3, z: 47 }, { x: 35.6, z: 48.3 }][i], m = far ? 0 : step([-9, -5], -d); return m ? { x: mix(t.x, e.x, m), z: mix(t.z, e.z, m), face: m === 1 ? { x: DOORS.x, z: 43 } : null } : t; });
     // gone back a little: they stand and wait; further: they come after you. From the hundredth metre each moves over, at their own time, from the place beside you to a place at the gate
     const q = along(p.x, p.z), way = Math.max(q.s, Math.min(s.best, q.s + A.wait)), first = goer(), left = o.crew.filter((c) => c !== first).pop(); // whoever walks on your left stays on your left: nobody crosses in front of you
     return o.crew.map((c, i) => { let l = q.l + A.side[i]; if (Math.abs(l) > 4.3) l = q.l - A.side[i] * 0.95; const w = at(Math.min(ROAD.gate - 2.6, way + A.ahead[i]), clamp(l, -4.3, 4.3)), g = c === first ? 0 : c === left ? 1 : 2, k = s.gather ? 1 : step(A.gate[g], way), to = GATHER[g]; return k ? { x: mix(w.x, to.x, k), z: mix(w.z, to.z, k), face: k === 1 ? to.face : null } : w; });
   };
   // on the grounds: along the side of the hotel, round its corner, then to the door (from the gate straight to the door)
-  const heading = () => { const p = player.state; return p.x > 58.5 && p.z < 45 ? { x: 60.8, z: 46.2 } : p.x > 36 && p.z < 52 ? { x: 33, z: 46.5 } : { x: DOORS.x, z: DOORS.z }; };
+  const heading = () => { const p = player.state; return p.x > 58.5 && p.z < 46.35 ? CORNER : p.x > 36 && p.z < 52 ? { x: 33, z: 46.5 } : { x: DOORS.x, z: DOORS.z }; };
   const goer = () => ['magda', 'ewa', 'tomek'].map(byId).find(Boolean) || o.crew[0]; // whoever would go over the gate first (flag hurt) stands closest to it
   const allowed = (x, z, zone) => open(Math.floor(x), Math.floor(z), zone || o.s.where);
 
@@ -128,7 +129,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk(), own = Math.hypot(p.vx, p.vz), gate = s.where === 'road' && s.way > Math.min(...A.gate.map((g) => g[0]));
     const speaker = said && o.crew.find((c) => c.id === said.who);
     o.crew.forEach((c, i) => {
-      const w = c.goal || want[i], ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
+      const w = c.goal || (s.where === 'grounds' && c.zone && c.zone !== 'grounds' ? { x: c.x, z: c.z, face: c.face || p } : want[i]), ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);
       // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
       if (d < 0.14) c.going = false; else if (d > (c.goal ? 0.14 : A.start[i])) c.going = true;
       c.run = !gate && !c.free && (own > A.pace || (s.where === 'road' && d > (c.run ? 2 : A.behind)));
@@ -139,7 +140,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       // nobody walks into anybody
       const push = (x, z, room, k) => { let ax = c.x - x, az = c.z - z, a = Math.hypot(ax, az); if (a >= room) return; if (a < 0.01) { ax = 0.01; az = i - 1 || 0.5; a = Math.hypot(ax, az); } const m = (room - a) * k; c.x += (ax / a) * m; c.z += (az / a) * m; };
       if (!c.busy) { if (!c.free) for (const b of o.crew) if (b !== c) push(b.x, b.z, A.apart, Math.min(1, dt * 6)); if (!c.goal) push(p.x, p.z, A.room, Math.min(1, dt * 7)); const gx = c.x - ox, gz = c.z - oz, most = Math.max(c.v, A.walk) * dt, k = Math.min(1, most / (Math.hypot(gx, gz) || 1)); c.x = ox + gx * k; c.z = oz + gz * k; /* making room is no faster than a walk */ push(p.x, p.z, 0.62, 1); }
-      if (!c.busy && !c.free && !allowed(c.x, c.z, c.zone)) { if (allowed(ox, c.z, c.zone)) c.x = ox; else if (allowed(c.x, oz, c.zone)) c.z = oz; else { c.x = ox; c.z = oz; } }
+      if (!c.busy && !c.free && !allowed(c.x, c.z, c.zone) && allowed(ox, oz, c.zone)) { if (allowed(ox, c.z, c.zone)) c.x = ox; else if (allowed(c.x, oz, c.zone)) c.z = oz; else { c.x = ox; c.z = oz; } }
       const mx = c.x - ox, mz = c.z - oz, moved = Math.hypot(mx, mz), speed = dt ? moved / dt : 0;
       const own1 = c.busy === 'own'; // over the fence: fence.js moves and turns them
       if (!own1) { c.gait += (clamp(speed / 1.25, 0, 1.55) - c.gait) * Math.min(1, dt * 9); c.walked += moved; } else if (c.act !== 'mesh' && c.act !== 'gate') c.gait *= 1 - Math.min(1, dt * 9);
@@ -210,7 +211,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     get finished() { return !!o?.s.gone; },
     // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
     get goal() { if (!o) return null; const s = o.s, h = heading(), [x, z] = s.where === 'grounds' ? [h.x, h.z] : s.where === 'side' ? [FENCE.x1, s.entry === 'C' ? 38 : 26.75] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
-    get left() { const p = player.state; return o.s.where === 'road' ? ROAD.gate + 20 - o.s.way : p.x > 58.5 && p.z < 45 ? 46.2 - p.z + 30 : Math.hypot(DOORS.x - p.x, DOORS.z - p.z); }, // metres to the front door, so that every step along the road counts as progress
+    get left() { const p = player.state; return o.s.where === 'road' ? ROAD.gate + 20 - o.s.way : p.x > 58.5 && p.z < 46.35 ? 47 - p.z + 30 : Math.hypot(DOORS.x - p.x, DOORS.z - p.z); }, // metres to the front door, so that every step along the road counts as progress
     // may a talk that waits for this place on the road begin now?
     ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0 && !(o.s.window === 0 && o.s.best >= S.window.hold && o.s.best < ROAD.turn + 2), // close to the window everybody waits with the next talk until its light has gone out
     get state() { return o && { ...o.s, puff: undefined, fire: o.fire.state, sign: o.s.sign, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, act: c.act, zone: c.zone, torch: c.torch, head: c.hy })), fence: o.fence.state, veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.fence.blood.visible, lock: o.fence.lock.position.y }; }, // tests
@@ -248,7 +249,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     },
     act(name) { if (!ACTS[name]) throw new Error('street: no act ' + name); if (o) ACTS[name](); },
     get clock() { return mix(...S.clock, clamp((o?.s.best || 0) / ROAD.gate, 0, 1) * 0.8 + (o?.s.where === 'grounds' ? 0.2 : 0)) * 3600; }, // for the label of the cassette
-    save: () => { if (!o) return null; const s = o.s, p = o.fence.on || s.where === 'side' ? { ...at(ROAD.gate - 3), yaw: 0, pitch: 0 } : player.state, where = s.where === 'side' || o.fence.on ? 'road' : s.where; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3), where, entry: where === 'grounds' ? s.entry : null, window: s.window > 0, corner: s.corner, cig: o.fire.save(), sign: s.sign > 1 || s.sign < 0 ? 1 : undefined }; },
+    save: () => { if (!o) return null; const s = o.s, over = o.fence.on || s.where === 'side' || /^fence_[abc]$/.test(scene()), p = over ? { /* until the scene is over it would begin again from here */ ...at(ROAD.gate - 3), yaw: 0, pitch: 0 } : player.state, where = over ? 'road' : s.where; return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +p.yaw.toFixed(3), pitch: +p.pitch.toFixed(3), where, entry: where === 'grounds' ? s.entry : null, window: s.window > 0, corner: s.corner, cig: o.fire.save(), sign: s.sign > 1 || s.sign < 0 ? 1 : undefined }; },
     load(d) { d ? api.enter({ ...d }) : api.leave(); },
     update,
   };

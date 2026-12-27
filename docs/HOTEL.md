@@ -44,7 +44,7 @@ Zasady, które obowiązują nadal:
 - Baza jest za recepcją [ustalone wstępnie]. Piwnica otwarta od początku [ustalone].
 - Kolory: parter bordo i złoto, piętro 1 butelkowa zieleń, piętro 2 fiolet i ciemne drewno, sala balowa sadza [ustalone].
 
-**Teren [ustalone, `ulica/plan-ulicy.png`]:** ulica i brama na łańcuchu od południa, na osi wejścia (**A**), dziura w siatce po stronie **wschodniej**, na wysokości okien jadalni (**B**, żeby było ją widać w scenie 12), brama dostaw po stronie wschodniej, przy drzwiach dostaw kuchni (**C**). Z zewnątrz: `ulica/hotel-front.png`. Fasada z wieżyczkami jest symetryczna wokół osi wejścia (x 14–49), a jadalnia i kuchnia to niższe skrzydło na wschód od niej [propozycja]. Spalona sala wystaje z tyłu, na lewo od frontu.
+**Teren [ustalone, `ulica/plan-ulicy.png`]:** ulica i brama na łańcuchu od południa, na osi wejścia (**A**), dziura w siatce po stronie **wschodniej**, na wysokości okien jadalni (**B**, żeby było ją widać w scenie 12), brama dostaw po stronie wschodniej, przy drzwiach dostaw kuchni (**C**). Z zewnątrz: `ulica/hotel-front.png`. Fasada z wieżyczkami jest symetryczna wokół osi wejścia (x 14–49), a jadalnia i kuchnia to niższe skrzydło na wschód od niej [propozycja]. Od B i C idzie się do drzwi wzdłuż wschodniego boku: stoją tam kontener, skrzynki i deski [ustalone, v0.20.4]. Spalona sala wystaje z tyłu, na lewo od frontu.
 
 ## 2. Pomieszczenia
 
