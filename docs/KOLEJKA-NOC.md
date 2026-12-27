@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 3 w toku, gałąź `etap-v0.20.6`. Zrobione: część 1 (pokój ochrony, akumulator), część 2 (płynne postacie: 10 obrazów/s, 30 FPS przy ×4). Dalej: część 3 (nowy początek, licznik 0/4, szafa na K4).
+**Stan:** zadanie 3 w toku, gałąź `etap-v0.20.6`. Zrobione w kodzie: części 1–4 (pokój ochrony, płynne postacie, nowy początek 68–76 s, awaria K4 z wyborem). Dalej: poprawić testy do nowych scen, część 5 (strzałka), sprawdzenie przez subagenta, dokumenty.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
