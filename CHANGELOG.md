@@ -1,5 +1,14 @@
 # Changelog
 
+## [v0.20.8] 2026-12-28: Napisy z kamery
+- Wszystkie przyciski, wybory, napisy i menu wyglądają jak nałożone przez starą kamerę wideo: czcionka VT323, ciemne tło, jasna kreska po lewej, lekkie rozszczepienie kolorów.
+- Ikona na początku kafelka mówi, czy to rozmowa, krótkofalówka czy czynność. Wybrany kafelek zostaje jasny na 0,25 s.
+- Własne ikony w pikselach zamiast emoji.
+- Menu, pauza i ustawienia jak stary magnetowid.
+- Napisy dialogów mają ciemne tło: czytelne na śniegu i gazecie. Wielkość napisów dotyczy też wyborów.
+- Przy monitorze odpowiedzi stoją jedna pod drugą.
+- Testy: zestaw `captions` (wszystkie wybory na 4 ekranach i w 3 wielkościach, znaki w czcionce, podwójne stuknięcie), `scripts/ui-shots.js`.
+
 ## [v0.20.7] 2026-12-27: Piwnica, gazeta, okno
 - Po naprawie kabla widok sam odwraca się i idzie po mokrych śladach aż do szafy. Ślady to ciemne odciski małych bosych stóp.
 - Rozmowa przez radio: Nowak podejrzewa osobę z bazy o żart (inaczej, gdy nie powiedział jej o śladach).

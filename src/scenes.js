@@ -152,7 +152,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         choice.drop = st.drop; choice.unsaid = st.unsaid && [...st.unsaid];
         const again = picked?.scene === current.id && choice.find((o) => (o.text || o.who) === picked.option); // a cassette from after the answer
         if (again) return pick(again, picked.silent);
-        hud.choices(api.choice, st.radio);
+        hud.choices(api.choice, st.radio, choice.map((o) => !!o.silent));
         return;
       }
     }

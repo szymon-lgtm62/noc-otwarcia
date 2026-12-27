@@ -1,6 +1,9 @@
 import { PL } from './content/pl.js';
 import { SLOTS, slotInfo, saveSettings, prologueSeen } from './save.js';
 import { later, cancel } from './clock.js';
+import { icon, pix } from './icons.js';
+
+document.addEventListener('touchstart', () => {}, { passive: true }); // iPhone: without it a touched button does not change its colours (:active)
 
 // Fullscreen first (Android needs it before locking orientation); iPhone supports neither, the game works anyway.
 // Only from a tap handler.
@@ -12,7 +15,7 @@ export function goFullscreen() {
 // The cassette that winds while something is being made ready (main.js, game.js): 0 = nothing yet, 1 = all of it. The reels turn by themselves (CSS), also when the game has its hands full
 export function createTape() {
   const el = document.getElementById('tape');
-  el.innerHTML = `<div class="osd"><span>▶▶ ${PL.tape.title}</span><span class="pct"></span></div><div class="shell"><i></i><i></i><b><u></u></b></div><p>${PL.tape.note}</p>`;
+  el.innerHTML = `<div class="osd"><span>${pix('▶▶')} ${PL.tape.title}</span><span class="pct"></span></div><div class="shell"><i></i><i></i><b><u></u></b></div><p>${PL.tape.note}</p>`;
   const pct = el.querySelector('.pct'), band = el.querySelector('u');
   const set = (k) => { const n = Math.floor(Math.min(1, Math.max(0, k)) * 100); pct.textContent = n + '%'; band.style.width = n + '%'; el.style.setProperty('--k', n / 100); };
   return { show(k) { set(k); el.hidden = false; }, set, hide() { el.hidden = true; } };
@@ -25,23 +28,23 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
   const M = PL.menu, S = PL.settings;
   const root = document.getElementById('menu');
   root.innerHTML = `
-    <div class="osd top"><span>▶ PLAY</span><span class="counter">0:00:00</span></div>
+    <div class="osd top"><span>${pix('▶')} PLAY</span><span class="counter">0:00:00</span></div>
     <div class="page" data-page="main">
       <h1>${M.title}</h1>
       <p class="blink">${M.insert}</p>
-      ${resumeSlot ? `<button data-cont="${resumeSlot}">▶ ${M.cont(resumeSlot, slotInfo(resumeSlot).clock)}</button>` : ''}
-      <button data-go="slots-new">▶ ${M.newTape}</button>
-      <button data-go="slots-load">⏏ ${M.load}</button>
-      <button data-go="settings">${M.settings}</button>
+      <div class="vcr">${resumeSlot ? `<button data-cont="${resumeSlot}">${pix(`▶ ${M.cont(resumeSlot, slotInfo(resumeSlot).clock)}`)}</button>` : ''}
+      <button data-go="slots-new">${pix(`▶ ${M.newTape}`)}</button>
+      <button data-go="slots-load">${pix(`⏏ ${M.load}`)}</button>
+      <button data-go="settings">${icon('set')} ${M.settings}</button></div>
     </div>
-    <div class="page" data-page="slots" hidden><p class="title"></p><div class="slots"></div><button data-go="main">${M.back}</button></div>
+    <div class="page" data-page="slots" hidden><p class="title"></p><div class="vcr slots"></div><div class="vcr end"><button data-go="main">${icon('left')} ${M.back}</button></div></div>
     <div class="page" data-page="calib" hidden>
       <p class="note">${M.dark}</p>${symbolSvg}
       <p class="small">${M.calibrate}</p>
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
-      <button data-go="play">▶ ${M.play}</button>${prologueSeen() ? `<button data-go="skip">▶▶ ${M.skip}</button>` : ''}
+      <div class="vcr"><button data-go="play">${pix(`▶ ${M.play}`)}</button>${prologueSeen() ? `<button data-go="skip">${pix(`▶▶ ${M.skip}`)}</button>` : ''}</div>
     </div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<button data-go="main">${S.back}</button></div>`;
+    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<div class="vcr end"><button data-go="main">${icon('left')} ${S.back}</button></div></div>`;
   const pages = root.querySelectorAll('.page');
   const show = (name) => pages.forEach((p) => (p.hidden = p.dataset.page !== name));
   bindSettings(root, settings, onSettings);
@@ -51,7 +54,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : info.clock}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${icon('tape')} ${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : info.clock}</button>`;
     }).join('');
     show('slots');
   }
@@ -118,13 +121,13 @@ function bindSettings(root, settings, onSettings) {
 export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onStay, onChoose, onHand, testing = () => false, onTester }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
-  pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
-    <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
+  pause.innerHTML = `<div class="osd top"><span>${pix(PL.pause.title)}</span><span></span></div>
+    <div class="page vcr" data-page="main"><button data-go="resume">${pix(PL.pause.resume)}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${icon('set')} ${PL.pause.settings}</button><button data-go="quit">${pix(PL.pause.quit)}</button></div>
+    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<div class="vcr end"><button data-go="main">${icon('left')} ${PL.settings.back}</button></div></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
   const show = (name) => { pause.classList.toggle('see', name === 'settings'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
   const quitBtn = pause.querySelector('[data-go="quit"]');
-  const unsure = () => { delete quitBtn.dataset.sure; quitBtn.textContent = PL.pause.quit; };
+  const unsure = () => { delete quitBtn.dataset.sure; quitBtn.innerHTML = pix(PL.pause.quit); };
   // Like the choices: on lifting the finger on the same button, because the pause often opens mid-walk and
   // phones send no click while the other thumb is still on the joystick. click only for the keyboard (detail 0).
   const tapped = (e) => {
@@ -137,7 +140,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     if (!go) return;
     if (go !== 'quit') unsure();
     if (go === 'resume') { pause.hidden = true; onResume(); }
-    else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.textContent = PL.pause.quitSure; } // a stray tap does not end the night
+    else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.innerHTML = pix(PL.pause.quitSure); } // a stray tap does not end the night
     else if (go === 'quit') onQuit();
     else if (go === 'moments' || go === 'note') onTester(go);
     else { show(go); pair(); }
@@ -145,7 +148,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   const pair = () => { pause.querySelector('.pair').hidden = !testing(); }; // only for the tester
   pause.addEventListener('pointerup', onPause);
   pause.addEventListener('click', onPause);
-  ending.innerHTML = `<h1>${PL.ending.title}</h1><button data-stay="1">${PL.ending.stay}</button><button>${PL.ending.menu}</button>`;
+  ending.innerHTML = `<h1>${PL.ending.title}</h1><div class="vcr"><button data-stay="1">${pix(PL.ending.stay)}</button><button>${pix(PL.ending.menu)}</button></div>`;
   const onEnd = (e) => { if (e.type === 'click' && e.detail) return; const b = tapped(e); if (b?.dataset.stay) { ending.hidden = true; onStay(); } else if (b) onEndingMenu(); };
   ending.addEventListener('pointerup', onEnd); ending.addEventListener('click', onEnd);
   let subT = null, msgT = null;
@@ -160,25 +163,34 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     last = e.timeStamp;
     b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
   });
+  const room = () => { if (choices.classList.contains('asks') && choices.offsetWidth) document.documentElement.style.setProperty('--picks', choices.offsetWidth + 'px'); }; // the subtitles keep off the answers, also when their letters grow or you stand up from the monitor
+  new ResizeObserver(room).observe(choices);
+  let ghost = null; // the answers for a moment after the tap: yours stays, the others go out. Only a picture: the game has gone on
   return {
     // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
     subtitle(text, seconds = 3, who) {
-      const name = document.createElement('b');
-      name.textContent = who ? who + ': ' : '';
-      subs.replaceChildren(name, text);
+      subs.innerHTML = text ? `<span>${who ? `<b>${pix(who)}: </b>` : ''}${pix(text)}</span>` : '';
       cancel(subT);
       if (text) subT = later(seconds, () => (subs.textContent = ''));
     },
     message(text, seconds = 3) {
-      msg.textContent = text;
+      msg.innerHTML = text ? `<span>${pix(text)}</span>` : '';
       cancel(msgT);
       msgT = later(seconds, () => (msg.textContent = ''));
     },
-    // Scene choices: big buttons with the number key for the keyboard; null hides them
-    choices(list, radio) {
+    // Scene choices: big buttons with the number key for the keyboard; null hides them. The sign in front: a talk, the walkie-talkie or (deeds: which of them) something you do; an answer may bring its own (▶ Posłuchaj)
+    choices(list, radio, deeds = []) {
+      if (list) { ghost?.remove(); ghost = null; }
       drawn = undefined; // whatever was in this place is gone: hand() draws it again
       choices.hidden = !list; choices.classList.toggle('asks', !!list);
-      choices.innerHTML = (list || []).map((t, i) => `<button data-i="${i}"><b>${radio ? '📻 ' : ''}${i + 1}</b>${t}</button>`).join('');
+      choices.innerHTML = (list || []).map((t, i) => { const [, own, words] = t.match(/^(?:([▶🎙]) )?(.*)$/u); return `<button data-i="${i}"><span>${own ? pix(own) : radio ? pix('📻') : icon(deeds[i] ? 'hand' : 'talk')}<b>${i + 1}</b><em>${pix(words)}</em></span></button>`; }).join('');
+      room();
+    },
+    picked(i) {
+      ghost?.remove(); ghost = null;
+      if (choices.hidden || !choices.children[i]?.dataset.i) return;
+      const g = ghost = choices.cloneNode(true); g.id = ''; g.classList.add('done'); g.children[i].className = 'on';
+      choices.after(g); setTimeout(() => g.remove(), 250);
     },
     // Walkie-talkie: in hand (drawn at the bottom), a message waiting (📻 blinks), someone talking (red light)
     walkie(held, calling, talking) {
@@ -191,8 +203,9 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     hand(label) {
       if (label === drawn) return;
       drawn = label;
+      if (label) { ghost?.remove(); ghost = null; }
       choices.hidden = !label; choices.classList.remove('asks');
-      choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
+      choices.innerHTML = label ? `<button data-hand="1"><span>${pix('✋')}<em>${pix(label)}<kbd> [E]</kbd></em></span></button>` : '';
     },
     hidePause() { pause.hidden = true; },
     showPause() { show('main'); pair(); unsure(); refresh(); pause.hidden = false; },

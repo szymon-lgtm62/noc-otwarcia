@@ -360,7 +360,7 @@ async function shot(page, file, x, z, tx, tz, pitch = 0, f = 1) {
 // Start screen: tap "Nowa taśma", then "Graj" (real taps/clicks, so audio unlock is tested too)
 // A new tape begins in the office of the prologue: every suite but "office" goes straight on to the hotel
 async function startGame(page, mobile, shots, prologue) {
-  const press = (text) => (mobile ? page.tap(`#menu button:text-is("${text}")`) : page.click(`#menu button:text-is("${text}")`));
+  const press = (text) => (mobile ? page.tap(`#menu button:has-text("${text}")`) : page.click(`#menu button:has-text("${text}")`));
   if (shots) await page.screenshot({ path: 'screenshots/phone-00a-menu.png', animations: 'disabled' });
   await press('▶ NOWA TAŚMA');
   if (shots) await page.screenshot({ path: 'screenshots/phone-00c-cassettes.png', animations: 'disabled' });
@@ -381,7 +381,7 @@ const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console err
 
 // ---------- v0.18: the start without ?debug, as a player has it: the menu first, then the office, the hotel and the street behind it ----------
 suite('start', async () => {
-  const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:text-is("${t}")`);
+  const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:has-text("${t}")`);
   // watches the start from the first moment: which place grows, the longest piece of work, what the bar says
   const fresh = async (name, context, prologue, slow) => {
     context ??= await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
@@ -627,7 +627,7 @@ suite('office things', async () => {
   await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); G.toHotel(); });
   const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
   await n.evaluate(() => window.__game.debugPanel(false));
-  await n.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await n.tap('[data-slot="3"]');
+  await n.tap('#menu [data-go=slots-new]'); await n.tap('[data-slot="3"]');
   await n.screenshot({ path: 'screenshots/phone-office-4-skip.png', animations: 'disabled' });
   await n.tap('[data-go="skip"]'); await n.waitForFunction(() => window.__game.state === 'play');
   const sk = await n.evaluate(() => ({ office: window.__game.office, street: window.__game.street, flags: window.__game.sceneFlags, scene: window.__game.scene, slot: !!localStorage.getItem('noc-otwarcia.tape.3') }));
@@ -1734,7 +1734,7 @@ suite('hall moments', async () => {
       await frames(p, 4);
       const lay = await p.evaluate(() => {
         const G = window.__game, b = [...document.querySelectorAll('#choices button')].map((x) => x.getBoundingClientRect()), said = document.getElementById('subs').getBoundingClientRect(), hits = (r, x, y) => x > r.left && x < r.right && y > r.top && y < r.bottom;
-        return { n: b.length, low: b.every((r) => r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 48 && r.left > innerWidth * 0.55), middle: b.some((r) => hits(r, innerWidth / 2, innerHeight / 2)), subs: b.some((r) => said.height && r.left < said.right && r.top < said.bottom && said.top < r.bottom), calls: G.stats().calls };
+        return { n: b.length, low: b.every((r) => r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 48 && r.left > innerWidth * 0.45), middle: b.some((r) => hits(r, innerWidth / 2, innerHeight / 2)), subs: b.some((r) => said.height && r.left < said.right && r.top < said.bottom && said.top < r.bottom), calls: G.stats().calls };
       });
       ok(lay.n >= 2 && lay.low && !lay.middle && !lay.subs && lay.calls < 100, `hall ${name}: the choice in "${scene}" sits in the lower right corner, off the middle and the subtitles (${JSON.stringify(lay)})`);
     }
@@ -2798,7 +2798,7 @@ suite('interruptions', async () => {
   // "new tape" on a cassette with a saved night asks first
   {
     const nt = await open('phone-new-over-saved', 844, 390, true, '?debug', exCtx);
-    await nt.tap('#menu button:text-is("▶ NOWA TAŚMA")');
+    await nt.tap('#menu [data-go=slots-new]');
     await nt.tap('[data-slot="1"]');
     const once = await nt.evaluate(() => ({ text: document.querySelector('[data-slot="1"]').textContent, calib: !document.querySelector('[data-page="calib"]').hidden }));
     await nt.tap('[data-slot="1"]');
@@ -2851,7 +2851,7 @@ suite('desktop', async () => {
   await desk.click('#pause button:text-is("USTAWIENIA")');
   ok(await desk.evaluate(() => window.__game.audioState !== 'running'), 'sound stays paused while tapping around the pause menu');
   await desk.click('#pause button:text-is("WRÓĆ")');
-  await desk.click('#pause button:text-is("▶ WZNÓW")');
+  await desk.click('#pause [data-go=resume]');
   ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the pause menu');
   await shot(desk, 'desktop-01-start', 31.5, 39.5, 31.5, 20);
   await shot(desk, 'desktop-02-hall', 23.5, 34.5, 36, 24, 0.1);
@@ -2900,7 +2900,7 @@ suite('dialogues', async () => {
   for (const place of ['hotel', 'monitor']) {
     const r = await p.evaluate(([place, line, option]) => {
       const G = window.__game, box = (el) => { const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-      document.getElementById('menu').hidden = true; G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '21px'); document.body.classList.toggle('sitting', place === 'monitor');
+      document.getElementById('menu').hidden = true; G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '27px'); document.body.classList.toggle('sitting', place === 'monitor');
       G.showChoices([option, option, option]); G.showSubtitle(`Zbyszek: ${line}`, 60);
       const s = box(document.getElementById('subs')), c = [...document.querySelectorAll('#choices button')].map((b) => { const q = b.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, cut: b.scrollWidth > b.clientWidth + 1 }; });
       const inside = (q) => q.l >= 0 && q.t >= 0 && q.r <= innerWidth && q.b <= innerHeight;
@@ -2909,6 +2909,62 @@ suite('dialogues', async () => {
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
   }
+  await noErrors(p);
+});
+
+// ---------- v0.20.8: what the camcorder writes over the picture: every choice of the game on four phones with three sizes of letters, our own signs, one tap = one answer ----------
+suite('captions', async () => {
+  const p = await open('phone-captions', 844, 390, true); await startGame(p, true);
+  const asked = [...SCENES.flatMap((sc) => { const all = [sc.steps].flat(), out = []; const go = (steps, said) => { for (const st of steps) { if (st.say) said = [PL.scenes[sc.id]?.[st.line]].flatMap((x) => (typeof x === 'object' ? Object.values(x) : [x])).filter(Boolean).sort((a, b) => b.length - a.length)[0] || said; if (st.choose) { out.push({ id: sc.id, said, radio: !!st.radio, list: st.choose.map((o) => (o.who ? PL.crew[o.who].kto : named(PL.scenes[sc.id][o.text], { seer: 'zbyszek', with_ewa: true, with_magda: true, with_zbyszek: true }))).slice(0, 3) }); for (const o of st.choose) go(o.then || [], said); } } }; go(all, ''); return out; }),
+    ...Object.entries(RADIO).filter(([, m]) => m.replies).map(([id, m]) => ({ id, said: '', radio: true, list: m.replies.map((o) => PL.radio[id][o.text]) }))];
+  const hands = SCENES.flatMap((sc) => [sc.trigger, ...sc.steps].filter((x) => x?.hand && x.label).map((x) => PL.scenes[sc.id]?.[x.label] ?? x.label));
+  for (const [w, h] of [[667, 375], [844, 390], [932, 430], [1280, 720]]) {
+    await p.setViewportSize({ width: w, height: h });
+    const bad = await p.evaluate(async ([asked, hands]) => {
+      const G = window.__game, out = [], choices = document.getElementById('choices'), rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+      document.getElementById('hint').hidden = true; G.debugPanel(false); G.pause(true); G.toHall('cable'); G.tick(0.3); await new Promise((d) => setTimeout(d, 200));
+      for (const size of ['18px', '22px', '27px']) for (const place of ['', 'sitting four', 'sitting']) {
+        document.documentElement.style.setProperty('--subs', size); for (const k of ['sitting', 'four']) document.body.classList.toggle(k, place.split(' ').includes(k));
+        for (const q of asked) {
+          if (place && !q.radio) continue;
+          G.hud.choices(q.list, q.radio); G.showSubtitle(q.said, 60, 'Zbyszek');
+          const b = [...choices.children].map(rect), text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const said = q.said ? rect(text) : null, others = [...document.querySelectorAll('#top button, #task')].filter((e) => e.offsetWidth).map(rect);
+          const say = (what) => out.push(`${q.id} ${size} ${place}: ${what}`);
+          if (b.length !== q.list.length || b.some((r) => r.l < 0 || r.t < 0 || r.r > innerWidth || r.b > innerHeight)) say('off the screen');
+          if (b.some((r) => r.b - r.t < 48)) say('too low to tap'); if (b.some((r, i) => i && r.t - b[i - 1].b < 7.5)) say('too close');
+          if ([...choices.querySelectorAll('em')].some((e) => e.offsetHeight > parseFloat(getComputedStyle(e).fontSize) * 2.3)) say('more than two lines');
+          if (said && (b.some((r) => hit(r, said)) || said.l < 0 || said.t < 0)) say('over the subtitles'); if (b.some((r) => others.some((x) => hit(r, x)))) say('over the task or a button');
+        }
+        if (!place) for (const t of hands) { G.hud.hand(null); G.hud.hand(t); const r = rect(choices.children[0]); if (r.l < 0 || r.b > innerHeight || r.b - r.t < 48 || choices.querySelector('em').offsetHeight > parseFloat(size) * 2.4) out.push(`${t} ${size}: does not fit`); }
+      }
+      // the letters grow and you stand up while the answers are there
+      document.body.classList.add('sitting'); document.documentElement.style.setProperty('--subs', '18px'); G.hud.choices(asked.find((q) => q.id === 'first_unease').list, true); G.showSubtitle('Zostań tam, gdzie stoisz, i powiedz mi dokładnie, co widzisz.', 60, 'Zbyszek'); document.body.classList.remove('sitting', 'four'); document.documentElement.style.setProperty('--subs', '27px');
+      await new Promise((d) => setTimeout(d, 250)); const text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const said = rect(text); if ([...choices.children].map(rect).some((r) => hit(r, said)) || said.r - said.l < innerWidth * 0.2) out.push('the subtitles did not move with the answers');
+      document.documentElement.style.setProperty('--subs', '22px'); G.hud.choices(null); G.showSubtitle('', 0); return out;
+    }, [asked, hands]);
+    ok(asked.length > 25 && !bad.length, `captions ${w}×${h}: ${asked.length} choices and ${hands.length} things for the hand, three sizes: on the screen, two lines at most, off the subtitles${bad.length ? ' — ' + bad.slice(0, 6).join('; ') + ` (${bad.length})` : ''}`);
+  }
+  await p.setViewportSize({ width: 844, height: 390 });
+  // the letters: every one of the texts is in our font; the signs it has not are pictures of our own
+  const words = new Set(), collect = (x) => { if (typeof x === 'string') for (const c of x) words.add(c); else if (x && typeof x === 'object') for (const k in x) if (!['debug', 'signs', 'chart', 'letter'].includes(k)) collect(x[k]); }; collect(PL); collect('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”…–0123456789?!');
+  const letters = await p.evaluate(async (all) => {
+    await document.fonts.load('40px VT323', 'aż'); await document.fonts.ready; const g = document.createElement('canvas').getContext('2d'), wide = (c, f) => { g.font = `40px VT323, ${f}`; return g.measureText(c).width; }, one = wide('a', 'serif');
+    const box = document.createElement('div'); box.innerHTML = all.map((c) => window.__game.pix(c)).join(' '); const signs = [...box.querySelectorAll('.ic')].map((i) => i.textContent);
+    return { missing: all.filter((c) => !signs.join('').includes(c) && c !== '\uFE0E' && c !== '\n' && (wide(c, 'serif') !== one || wide(c, 'monospace') !== one)), signs: signs.length, loaded: [...document.fonts].filter((f) => f.status === 'loaded').length };
+  }, [...words]);
+  ok(!letters.missing.length && letters.loaded === 2 && letters.signs >= 9, `captions: all ${words.size} characters of the texts are in the font or drawn by us (${letters.signs} signs)${letters.missing.length ? ' — missing: ' + letters.missing.join(' ') : ''}`);
+  const loose = await p.evaluate(() => { const out = []; for (const e of document.querySelectorAll('button, #msg, #task, #subs, .osd, #rotate')) { const c = e.cloneNode(true); c.querySelectorAll('.ic').forEach((i) => i.remove()); if (/[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(c.textContent) && !e.closest('#debug')) out.push(c.textContent); } return out; });
+  ok(!loose.length, `captions: no signs of the telephone itself on the screen${loose.length ? ' — ' + loose.join(' | ') : ''}`);
+  // two quick taps: one answer; it works at once, however the letters come
+  const two = await p.evaluate(async () => {
+    const G = window.__game, out = {}; G.toHall('split'); for (let i = 0; i < 900 && !(G.scene === 'split' && G.choice); i++) { G.teleport(31.5, 35, 0, 0, 1); G.tick(0.1); }
+    const b = document.querySelector('#choices [data-i="1"]'), r = b.getBoundingClientRect(), x = r.left + 60, y = r.top + 24; out.there = document.elementFromPoint(x, y)?.closest('button') === b;
+    const tap = () => { for (const type of ['pointerdown', 'pointerup']) document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })); };
+    G.pause(false); const want = G.choice[1]; tap(); out.at_once = !G.choice; out.light = !!document.querySelector('.picks.done .on'); const taken = G.sceneFlags.cellar; G.pause(true); out.taken = !!taken;
+    // the next question stands in the same place already: the second tap of a double one is not an answer to it, a later one is
+    G.toHall('split'); G.tick(0.1); const again = []; G.hud.choices(['Ewa', 'Magda', 'Tomek']); const spy = G.hud.picked; G.hud.picked = (i) => { again.push(i); spy(i); }; G.pause(false); tap(); out.quick = again.length; await new Promise((d) => setTimeout(d, 350)); G.hud.choices(['Ewa', 'Magda', 'Tomek']); tap(); out.later = again.length; G.hud.picked = spy; G.pause(true); out.want = want; await new Promise((d) => setTimeout(d, 400)); out.gone = !document.querySelector('.picks.done'); return out;
+  });
+  ok(two.there && two.at_once && two.light && two.taken && two.quick === 0 && two.later === 1 && two.gone, `captions: a tap answers at once, the row stays light for a moment, the second of two quick taps does not answer the next question (${JSON.stringify(two)})`);
   await noErrors(p);
 });
 
@@ -3047,7 +3103,7 @@ suite('people', async () => {
     for (const [w, h, sitting, four] of [[844, 390, false], [844, 390, true], [844, 390, true, true], [667, 375, false], [667, 375, true], [667, 375, true, true], [1280, 720, false]]) {
       await p.setViewportSize({ width: w, height: h });
       const q = await p.evaluate(([sitting, four, line, option]) => {
-        const G = window.__game, box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; document.body.classList.toggle('sitting', sitting); document.body.classList.toggle('four', !!four); document.body.classList.add('held'); document.documentElement.style.setProperty('--subs', '21px');
+        const G = window.__game, box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; document.body.classList.toggle('sitting', sitting); document.body.classList.toggle('four', !!four); document.body.classList.add('held'); document.documentElement.style.setProperty('--subs', '27px');
         G.faces.update(0.3, { who: 'magda', text: 'Halo.' }, 0); G.showChoices([option, option, option]); G.showSubtitle('Zbyszek: ' + line, 60);
         const f = box(document.getElementById('face')), text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const others = { subs: box(text), ...Object.fromEntries([...document.querySelectorAll('#task, #choices button, body > button, #hud button, #radio')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').filter((e) => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden').map((e, i) => [(e.id || e.textContent.trim()).slice(0, 14) + i, box(e)])) };
         return { f, hit: Object.keys(others).filter((k) => { const b = others[k]; return f[0] < b[2] && b[0] < f[2] && f[1] < b[3] && b[1] < f[3]; }), middle: f[2] > innerWidth * 0.3 && f[3] > innerHeight * 0.3 && f[1] < innerHeight * 0.7, inside: f[0] >= 0 && f[1] >= 0 && f[3] <= innerHeight };
@@ -3765,7 +3821,7 @@ suite('saves', async () => {
     ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
     // a brand new page loads cassette 3 from the start menu
     const p2 = await open('phone-reload', 844, 390, true, '?debug', phone.context()); // same browser storage
-    await p2.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+    await p2.tap('#menu [data-go=slots-load]');
     await p2.screenshot({ path: 'screenshots/phone-25-load-cassette.png', animations: 'disabled' });
     await p2.tap('[data-slot="3"]');
     await p2.waitForFunction(() => window.__game.state === 'play');
@@ -3789,7 +3845,7 @@ suite('saves', async () => {
     });
     {
       const p4 = await open('phone-v1-cassette', 844, 390, true, '?debug', phone.context());
-      await p4.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+      await p4.tap('#menu [data-go=slots-load]');
       const list = await p4.evaluate(() => ({ two: document.querySelector('[data-slot="2"]').textContent, oneOff: document.querySelector('[data-slot="1"]').disabled }));
       await p4.tap('[data-slot="2"]');
       await p4.waitForFunction(() => window.__game.state === 'play');
@@ -3815,7 +3871,7 @@ suite('saves', async () => {
     });
     {
       const p5 = await open('phone-v2-cassette', 844, 390, true, '?debug', phone.context());
-      await p5.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+      await p5.tap('#menu [data-go=slots-load]');
       await p5.tap('[data-slot="1"]');
       await p5.waitForFunction(() => window.__game.state === 'play');
       const v = await p5.evaluate(() => {
@@ -4167,7 +4223,7 @@ suite('panel, clock, ending', async () => {
     const after = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(3.5); G.pause(false); return { sub: G.subtitle, state: G.state }; });
     ok(after.state === 'play' && after.sub === '', 'after the pause the subtitle goes away on game time');
     const timers = readdirSync('src').filter((n) => n.endsWith('.js')).flatMap((n) => (readFileSync('src/' + n, 'utf8').match(/set(Timeout|Interval)\(/g) || []).map(() => n));
-    ok(timers.every((n) => ['audio.js', 'ui.js', 'main.js'].includes(n)) && timers.filter((n) => n === 'main.js').length <= 1 && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
+    ok(timers.every((n) => ['audio.js', 'ui.js', 'main.js'].includes(n)) && timers.filter((n) => n === 'main.js').length <= 1 && timers.filter((n) => n === 'ui.js').length === 2, `no setTimeout in gameplay code, only sound clean-up, the menu and the row of answers that fades (${timers.join(', ')})`);
   }
 
   // ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
@@ -4290,7 +4346,7 @@ suite('notes', async () => {
   ok(a.state === 'play' && a.n === 2 && /2\. Szef wchodzi \(Biuro\)\n- Szef za głośno\ndruga linia\n {2}\[office_boss · Biuro · [^\]]*v0\.\d+/.test(a.text) && a.text.indexOf('2. Szef') < a.text.indexOf('13. Torba'), `notes: typing does not steer the game, Enter keeps, Esc throws away, the copy is grouped by moments (${JSON.stringify(a.text).slice(0, 260)})`);
   // after closing the page they are still there; back to the exact place
   await p.reload(); await p.waitForFunction(() => window.__game?.ready);
-  await p.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await p.tap('[data-slot="2"]'); await p.tap('#menu button:text-is("▶ GRAJ")'); await p.waitForFunction(() => window.__game.state === 'play');
+  await p.tap('#menu [data-go=slots-new]'); await p.tap('[data-slot="2"]'); await p.tap('#menu [data-go=play]'); await p.waitForFunction(() => window.__game.state === 'play');
   await p.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); G.tester.open('notes'); }); await p.waitForTimeout(400);
   await p.screenshot({ path: 'screenshots/phone-80-notes.png' });
   await p.tap('#tester .item:last-child button:text-is("Wróć tutaj")');
@@ -4326,7 +4382,7 @@ suite('notes', async () => {
   await noErrors(p);
   // a player sees none of it; the switch in the settings brings it, and the phone remembers
   const q = await open('no-tester', 844, 390, true, ''), tap = (s) => q.tap(s);
-  await tap('#menu button:text-is("▶ NOWA TAŚMA")'); await tap('[data-slot="1"]'); await tap('#menu button:text-is("▶ GRAJ")'); await q.waitForSelector('#top:not([hidden])', { timeout: 120000 });
+  await tap('#menu [data-go=slots-new]'); await tap('[data-slot="1"]'); await tap('#menu [data-go=play]'); await q.waitForSelector('#top:not([hidden])', { timeout: 120000 });
   await q.keyboard.press('m'); await q.keyboard.press('n'); await q.keyboard.press('z'); await q.waitForTimeout(200);
   const hidden = await q.evaluate(() => document.getElementById('tester').hidden && !document.getElementById('msg').textContent);
   await tap('#btn-pause'); const pair = await q.isVisible('#pause .pair');

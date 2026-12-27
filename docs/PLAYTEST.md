@@ -34,6 +34,12 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.4, 27.12.2026, uwagi Szymona (wygląd przycisków)
+- „do poprawy na pewno wygląd tych kafelków, gdy coś wybieramy, żeby uestetycznić pod grę”
+- Z trzech pokazanych stylów wybrał „Napisy z kamery”.
+
+Zrobione w v0.20.8 „Napisy z kamery” (28.12.2026). Czeka na ocenę Szymona.
+
 ## v0.20.4, 27.12.2026, uwagi Szymona (piwnica, gazeta, okno)
 - „po poprawieniu kabla od kamery mówimy najpierw: sprawdź, czy teraz widać obraz. Po tym kamera nam się zbliża na ślady i mówimy coś w stylu: co to jest”
 - „nie rób sobie jaj, wiem, że je zrobiłaś, i ta osoba mówi: obiecuję, że nie, a my: taa, skończ pierdolić, nie pora na żarty”

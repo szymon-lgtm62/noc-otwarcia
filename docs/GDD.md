@@ -36,7 +36,7 @@ Jesteś kierownikiem działu w telewizji TV.pl. W styczniu 2000 roku z trzyosobo
 | Podpowiedź | przycisk „?” (pojawia się po ok. 2 min błądzenia) | H |
 | Pauza | ❚❚ | P / Esc |
 
-Przyciski mają co najmniej 56 px, są półprzezroczyste i stoją z dala od krawędzi (safe area). Nie ma przycisków kamery, REC, noktowizji ani ekwipunku.
+Przyciski mają co najmniej 48 px, odstępy co najmniej 8 px, ciemne tło i stoją z dala od krawędzi (safe area). Nie ma przycisków kamery, REC, noktowizji ani ekwipunku.
 
 ## 5. Główna pętla
 
@@ -112,6 +112,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 - Paleta: bordo i złoto (parter), butelkowa zieleń (piętro 1), fiolet i ciemne drewno (piętro 2), czerń i sadza (sala balowa), zieleń noktowizji (monitor).
 - Dźwięk: cisza, budynek, rury, kapanie, radio z trzaskami, dziecięcy śmiech i muzyczka z karnawału (z daleka, zniekształcone). Grać w słuchawkach.
 - Interfejs minimalny: zadanie, strzałka, przycisk radia, przycisk „ręka”, wybory.
+- **Napisy z kamery** (od v0.20.8) [ustalone, Szymon]: wszystko, co gracz stuka i czyta, wygląda jak nałożone przez kamerę wideo. Czcionka VT323, ciemne tło, żółty numer i imię. **Jasna kreska po lewej = można stuknąć.** Ikona mówi, co to jest: dymek = rozmowa, krótkofalówka = przez radio, dłoń = czynność. Nie dotyczy przedmiotów ze świata gry (komputer w biurze, gazeta, obraz z kamer).
 
 ## 9. Zakres i czego NIE robimy (na razie)
 - Ekwipunek, klucze, baterie, zbieranie przedmiotów: nie [ustalone].

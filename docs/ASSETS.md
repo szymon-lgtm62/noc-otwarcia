@@ -1,9 +1,11 @@
 # Assety: źródła i licencje
 
-Zasada: tylko CC0 (domena publiczna) albo nasze własne. Każdy plik dopisujemy tutaj w momencie dodania.
+Zasada: tylko CC0 (domena publiczna) albo nasze własne. Jedyny wyjątek, za zgodą Szymona: czcionka VT323 (OFL). Każdy plik dopisujemy tutaj w momencie dodania.
 
 | Plik | Źródło (link) | Autor | Licencja | Etap |
 |---|---|---|---|---|
+| `vt323-latin-400-normal.woff2`, `vt323-latin-ext-400-normal.woff2` (z paczki npm `@fontsource/vt323`, 35 KB) | https://fontsource.org/fonts/vt323 | The VT323 Project Authors (Peter Hull) | SIL OFL 1.1, tekst: `public/licenses/VT323-OFL.txt` | v0.20.8 |
+| (brak plików) | Ikony na przyciskach: własne, 12 × 12 pikseli (`src/icons.js`) | własne | — | v0.20.8 |
 | (brak plików) | Grafika: tekstury rysowane w kodzie (`src/textures.js`). Dźwięk: synteza Web Audio (`src/audio.js`). | własne | — | v0.1–v0.2 |
 | (brak plików) | Ulica, hotel z zewnątrz, ekipa i ich dźwięki: wszystko z kodu (`src/streetskins.js`, `src/streetmaker.js`, `src/hotelfront.js`, `src/figure.js`, `src/streetsound.js`). Szkice w `docs/ulica/`: Szymon, tylko do wglądu, nie trafiają do gry. | własne | — | v0.12 |
 

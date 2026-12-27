@@ -71,7 +71,7 @@ const applySettings = (st) => {
   vhs.gamma.value = st.brightness;
   audio.setVolume(st.volume);
   if (faces) faces.off = !st.faces;
-  document.documentElement.style.setProperty('--subs', ['14px', '17px', '21px'][st.subs] || '17px');
+  document.documentElement.style.setProperty('--subs', ['18px', '22px', '27px'][st.subs] || '22px');
 };
 
 const hud = createHud({
@@ -345,7 +345,7 @@ const actions = {
 };
 game.actions = actions;
 // the choice buttons (and keys 1–3) belong to the radio when it shows "Posłuchaj / Odpowiedz", otherwise to the scene
-function choose(i) { return radio.owns ? radio.choose(i) : scenes.choose(i); }
+function choose(i) { hud.picked(i); return radio.owns ? radio.choose(i) : scenes.choose(i); }
 const input = createInput(renderer.domElement, () => (debug ? debug.toggle() : showDebug()), (a) => (game.state === 'play' ? actions[a]?.() : false), settings,
   (code, down, repeat) => game.state === 'play' && !(scenes.choice && /^Digit[123]$/.test(code)) && !(radio.owns && /^Digit[123]$/.test(code)) && (repeat ? monitor?.sitting && code.startsWith('Arrow') : computer.key(code, down) || monitor?.key(code, down)), () => office.on);
 for (const [id, k] of [['btn-radio', 'radio'], ['btn-hint', 'hint'], ['btn-pause', 'pause']]) document.getElementById(id).setAttribute('aria-label', PL.labels[k]);

@@ -2,11 +2,13 @@ import { PL } from './content/pl.js';
 import { createMenu, createTape } from './ui.js';
 import { loadSettings, playingSlot } from './save.js';
 import { log, startLog } from './log.js';
+import { pix } from './icons.js';
 
 // The first thing on the screen: the menu, before anything heavy is even loaded. The game itself (game.js, with three.js) comes right after
 // the first picture and grows behind the menu; whoever is faster sees a cassette winding.
 startLog(playingSlot());
-document.getElementById('rotate').innerHTML = '↻<br>' + PL.rotate;
+document.getElementById('rotate').innerHTML = `<p>${pix('↻')}<br>${PL.rotate}</p>`;
+document.querySelectorAll('#top button').forEach((b) => { b.innerHTML = pix(b.textContent); });
 
 export const settings = loadSettings();
 export const tape = createTape();

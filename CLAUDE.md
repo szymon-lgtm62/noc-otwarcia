@@ -17,7 +17,7 @@ Autor: Szymon. Rozmawiaj z nim po polsku, krótko i konkretnie. Nie jest program
 
 **Scenariusz ma pierwszeństwo.** `docs/SCENARIUSZ-ROBOCZY.md` (Szymon i Daria) nadpisuje inne dokumenty. Zmiany fabuły i mechanik najpierw w dokumentach (`SCENARIUSZ-ROBOCZY.md`, `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem w kodzie. Nie zamieniaj [propozycji] ani [otwartych] spraw w kod jako ustalonych bez zapisu w `docs/DECYZJE.md`.
 
-## Dokumenty do przeczytania przed pracą
+## Dokumenty (otwieraj te, których treść zmieniasz albo potrzebujesz)
 
 1. `docs/SCENARIUSZ-ROBOCZY.md`: źródło prawdy (ma pierwszeństwo przed wszystkim poza PLAYTEST). Dla Aktu I (sceny 1–13) dokładny przebieg i dialogi są w `docs/AKT-1.md`, dla scen 17–30 w `docs/AKT-2.md`; oba mają pierwszeństwo przed `SCENY.md`.
 2. `docs/PLAYTEST.md`: najnowsze uwagi z testów na telefonie. Mają pierwszeństwo przed planem.
@@ -90,7 +90,7 @@ src/
   hall.js          # wejście (AKT-1.md rozdz. 1–4): kto gdzie stoi, drzwi, torba, magnetofon, malowanie, podział
                    # (dźwięki i melodia dzieci: hallsound.js, znak: signs.js, okno holu: hallwindow.js)
   cellar.js        # pierwszy strach (AKT-1.md rozdz. 6–7): żarówka, kabel K4, mokre ślady, szafa, papieros, melodia zza wrót
-                   # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js)
+                   # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js, papieros i zdmuchnięty płomień: smoke.js)
   fear.js          # wszyscy się boją (AKT-1.md rozdz. 8–9): gazeta w dłoniach, deski w oknie, żar w kotłowni, wrota poza wzrokiem
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)
   kids.js          # druga połowa, sceny 17–23 (AKT-2.md): krata w oknie, znaki, których nikt nie malował, płacz i ciemność, winda, ślady na strych
@@ -103,7 +103,8 @@ src/
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
   audio.js
-  ui.js            # HUD, napisy, wybory, menu-magnetowid
+  ui.js            # HUD, napisy, wybory, menu-magnetowid (wygląd: style w index.html, kolory i rozmiary na ich początku; zrzuty: scripts/ui-shots.js)
+  icons.js         # własne ikony 12 × 12 pikseli; teksty w pl.js mają zwykłe znaki (✋ 📻 ▶), pix() kładzie na nie nasz rysunek
   save.js
   content/pl.js
   content/people.js   # jeden wpis na osobę: rola, wzrost, kurtka, głos; miejsce na model .glb i zdjęcie
@@ -155,31 +156,40 @@ Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
 4. W `docs/STATUS.md`: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
 5. Ostateczny test robi Szymon na swoim telefonie po wdrożeniu na GitHub Pages. Jego uwagi trafiają do `docs/PLAYTEST.md`.
 
-## Kiedy uruchamiać testy (zasady Szymona, od 27.12.2026, na stałe)
+## Jak pracować i kiedy testować (zasady Szymona, od 28.12.2026, na stałe)
 
-Mają pierwszeństwo przed innymi zapisami o testach w tym pliku i w kolejkach.
+Mają pierwszeństwo przed innymi zapisami o testach, dokumentach i czytaniu. Czas ma iść w zmiany, które Szymon zobaczy i usłyszy, a nie w sprawdzanie tego samego kilka razy.
 
-1. W trakcie pracy uruchamiaj tylko testy scen i plików, które zmieniłeś.
-2. Pełny `npm run check`: raz na zadanie, tuż przed scaleniem. Po drobnej poprawce powtórz tylko testy, których dotyczy.
-3. `npm run soak`: raz, na końcu całej kolejki. Wcześniej tylko wtedy, gdy zmieniasz zapis gry, wczytywanie albo mechanizm scen.
-4. Jeden przegląd kodu na zadanie. Zrzuty tylko zmienionych miejsc.
-5. Zmiany samych tekstów: testy dialogów i build, bez reszty.
-6. Nie dopisuj testów na drobiazgi wyglądu. Test ma pilnować, żeby gra się nie zacięła, nie zgubiła zapisu i nie pomyliła kolejności scen.
+**Praca**
+1. Na początku zadania przeczytaj plik kolejki, `docs/STATUS.md` i pliki kodu wymienione w zadaniu. Pozostałe dokumenty otwieraj tylko wtedy, gdy zmieniasz ich treść.
+2. Każda część w tej kolejności: napisz całość, uruchom testy tylko zmienionych scen, zrób JEDEN arkusz zrzutów (najwyżej 12 klatek w jednym obrazie, telefon 844×390), otwórz go, popraw. Najwyżej 2 rundy poprawek na część. Resztę wpisz do raportu jako „wyszło słabiej”.
+3. Trzy nieudane próby tej samej rzeczy = prostsza wersja, która działa.
+4. Gdy długi test działa w tle, rób w tym czasie następną część albo dokumenty.
+5. Nie poprawiaj i nie przebudowuj rzeczy, których zadanie nie wymienia.
+
+**Testy**
+6. W trakcie pracy: tylko testy zmienionych scen.
+7. Pełny `npm run check`: raz na zadanie, tuż przed scaleniem, porcjami (`AT_ONCE=2`). Gdy coś nie przejdzie, popraw i powtórz tylko te testy, a nie całość.
+8. `npm run soak`: raz, na końcu całej kolejki.
+9. Nowe testy tylko na to, co może zaciąć grę, zgubić zapis albo pomylić kolejność scen. Najwyżej ok. 5 na zadanie. Żadnych testów na wygląd.
+10. Jeden subagent na zadanie, na końcu: przegląd kodu. Drugi subagent (ktoś, kto nie zna gry) tylko tam, gdzie zadanie o tym mówi.
+11. `check`, `soak` i `build` nigdy naraz. Zamykaj przeglądarki i serwery, które uruchomiłeś.
+12. Zmiany samych tekstów: testy dialogów i build, bez reszty.
 
 ## Tryb autonomiczny (obowiązuje od v0.1)
 
 Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje techniczne podejmujesz sam, a gra po każdym etapie musi działać na telefonie i być wdrożona.
 
-1. Etap robisz na gałęzi `etap-v0.X` (od aktualnego `main`). Przed startem przeczytaj `docs/STATUS.md` (przekazanie z poprzedniej sesji) i `docs/PLAYTEST.md`.
+1. Etap robisz na gałęzi `etap-v0.X` (od aktualnego `main`). Co przeczytać przed startem: „Jak pracować i kiedy testować”.
 2. Na końcu etapu:
-   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu), raz, tuż przed scaleniem (patrz „Kiedy uruchamiać testy”).
-   2. **Otwórz zrzuty ekranu** i oceń wygląd i klimat względem `docs/STRACH.md` i `docs/WIZJA.md`. Jeśli coś odstaje, popraw i powtórz, co najmniej raz.
+   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu), raz, tuż przed scaleniem (patrz „Jak pracować i kiedy testować”).
+   2. **Otwórz zrzuty ekranu** i oceń wygląd i klimat względem `docs/STRACH.md` i `docs/WIZJA.md`. Najwyżej 2 rundy poprawek na część.
    3. Niezależny przegląd kodu przez subagenta: błędy, wydajność na telefonie, zgodność z dokumentacją, iOS Safari. Popraw, co znalazł.
    4. Scal do `main` (`git merge --no-ff`), push, tag `v0.X` (też push). Sprawdź, czy wdrożenie przeszło: `gh run watch`, a bez `gh` publiczne API GitHuba (`curl -s "https://api.github.com/repos/szymon-lgtm62/noc-otwarcia/actions/runs?per_page=1"`) i adres strony.
 3. **Nie pytaj Szymona o nic.** Decyzje zapisuj w `docs/DECYZJE.md` (data, decyzja, dlaczego, jak cofnąć). Sprawy wymagające jego decyzji wpisz do sekcji „Do decyzji Szymona” w `docs/STATUS.md` i wybierz rozsądną opcję domyślną.
 4. Na końcu etapu zaktualizuj `docs/STATUS.md` (co działa, jak przetestować na telefonie, znane problemy, co dalej). To przekazanie dla następnej sesji. Zaktualizuj też `CHANGELOG.md` i `docs/ROADMAP.md`.
 5. Rób też rzeczy niewymienione w prompcie, jeśli są potrzebne do celu etapu (poprawki, refaktor, testy). Nie rób rzeczy z przyszłych etapów.
-6. Każdy etap dopisuje do `scripts/check.js` asercje na to, co może zaciąć grę, zgubić zapis albo pomylić kolejność scen (nie na drobiazgi wyglądu). Każdą odpowiedź gracza sprawdza `scripts/answers.js` (uruchomiony sam wypisuje wszystkie rozmowy z wyborami, do przeczytania na głos). Opcję, która jest czynnością, a nie zdaniem, oznacz `silent: true`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
+6. Nowe asercje w `scripts/check.js`: tylko na to, co może zaciąć grę, zgubić zapis albo pomylić kolejność scen (najwyżej ok. 5 na zadanie). Każdą odpowiedź gracza sprawdza `scripts/answers.js` (uruchomiony sam wypisuje wszystkie rozmowy z wyborami, do przeczytania na głos). Opcję, która jest czynnością, a nie zdaniem, oznacz `silent: true`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
 
 ## Styl współpracy
 

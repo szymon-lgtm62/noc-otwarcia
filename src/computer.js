@@ -1,4 +1,5 @@
 import { PL } from './content/pl.js';
+import { pix } from './icons.js';
 import { PEOPLE } from './content/people.js';
 import { TEAM, team } from './cast.js';
 import { FACE, TOP, paintFace } from './figuremaker.js';
@@ -36,7 +37,7 @@ export function createComputer({ office, audio, flags, onSit }) {
     if (p === 'list') body = `${head(S.staff, S.pick)}<div class="frame"><h2>${S.duty}</h2>${ids.map((id, i) => `<button class="row ${kind(id, i, ids)}" data-id="${id}"><b>${name(id)}</b><i>${F[id].post}</i><u>${status(id)}</u></button>`).join('')}</div>${keys(S.keys2)}`;
     else if (p === 'full') body = `${head(S.staff, '')}<div class="frame full"><h2>${S.duty}</h2><p>${S.full}</p>${team(flags()).map((id) => `<strong>${name(id)}<i>${F[id].post}</i></strong>`).join('')}</div>${keys(S.keys2)}`;
     else body = `${head(`${S.file}: ${name(p)}`, '')}<div class="card ${kind(p, -1, ids)}"><div class="photo"></div><h3>${PL.crew[p].kto}, ${F[p].job}</h3><ul${F[p].facts.length > 6 ? ' class="many"' : ''}>${F[p].facts.map((x) => `<li>${x}</li>`).join('')}</ul></div><div class="scan"></div>
-        <nav><button class="list">${S.list}</button>${status(p) ? `<u>${status(p)}</u>` : `<button class="call">${S.call}</button>`}</nav>`;
+        <nav><button class="list">${pix(S.list)}</button>${status(p) ? `<u>${status(p)}</u>` : `<button class="call">${pix(S.call)}</button>`}</nav>`;
     el.innerHTML = `<div class="glass">${body}</div><button class="up">${S.up}</button>`;
     if (F[p]) { el.querySelector('.photo').append((photos[p] ??= photo(p))); if (F[p].pencil) el.querySelector('.card').append(note(F[p])); }
     minute = hour(); flat = ''; place();

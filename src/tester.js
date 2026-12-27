@@ -1,4 +1,5 @@
 import { PL } from './content/pl.js';
+import { pix } from './icons.js';
 import { SCENES } from './content/scenes.js';
 import { MOMENTS, CHAPTERS, momentOf, search } from './content/moments.js';
 import { team as teamOf } from './cast.js';
@@ -111,8 +112,8 @@ export function createTester(game, { settings, debugged }) {
 
   // ---------- the screen ----------
   const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-  const button = (text, fn, className = '') => make('button', { textContent: text, className, type: 'button', onclick: (e) => { if (e.timeStamp - opened > 350) fn(e.currentTarget); } }); // the tap that opened the screen may not press what has come under the finger
-  const say = (text) => { el.querySelector('.say').textContent = text; };
+  const button = (text, fn, className = '') => make('button', { innerHTML: pix(text), className, type: 'button', onclick: (e) => { if (e.timeStamp - opened > 350) fn(e.currentTarget); } }); // the tap that opened the screen may not press what has come under the finger
+  const say = (text) => { el.querySelector('.say').innerHTML = pix(text); };
   const row = (className, ...kids) => make('div', { className }, ...kids);
   const momentButton = (m, className = '') => button(title(m), () => go(m), className + (m === here() ? ' here' : ''));
 
