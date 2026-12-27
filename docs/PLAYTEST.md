@@ -34,6 +34,15 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.4, 27.12.2026, uwagi Szymona (kamery i strzałka)
+- „widok kamer jest super, ale postacie klatkują”
+- „za długo stoi postać w K3”
+- „za długo trwa obserwowanie tych kamer na początku, nie wiem, do czego to zmierza”
+- „gdy kamera 4 przestaje działać, musi coś być o tym powiedziane, że chujowy sprzęt czy coś takiego, mamy do wyboru, czy wysyłamy kogoś, czy my idziemy; jeśli wybierzemy kogoś, to mówi, że my tu jesteśmy szefem i że my idziemy”
+- „poprawić mechanizm strzałek, gdzie mamy iść, czasami przeskakuje prawo lewo i nie wiemy, gdzie iść, wyglądają dobrze”
+
+Zrobione w v0.20.6 „Kamery i strzałka” (27.12.2026). Czeka na ocenę Szymona.
+
 ## v0.20.4, 27.12.2026, uwagi Szymona (plan i wejście)
 - „Jak ktoś próbuje wyważyć drzwi, najpierw niech powie, że musimy spróbować je wyważyć, i gracz klika jakiś guzik, żeby myślał, że może je wyważyć”
 - „spray mamy ze sobą i będzie to zawarte w rozmowie, kiedy idziemy do hotelu”

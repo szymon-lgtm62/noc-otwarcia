@@ -64,9 +64,9 @@ Lada recepcji jest pusta. Właściciel torby (Zbyszek, a bez niego Magda) niós�
 - Ewa: „Jasne. Samotna matka do piwnicy.” · Magda: „Zawsze chciałam zobaczyć hotel od zaplecza.” · Tomek: „…Dobra. Tylko mówcie do mnie przez radio.” · Zbyszek: „Trzydzieści jeden lat i znowu piwnica.”
 - Flaga `cellar = <osoba>`. Ta osoba dostaje w tej grze rolę {PIWNICA}, dwie pozostałe dzielą się {BAZA} i {PIĘTRO}. Kwestie osobiste nadal idą za osobą, nie za rolą. Na przycisku jest samo imię, a Nowak mówi na głos imię i miejsce: „Ewa, piwnica.” (v0.20.5).
 
-**Sprzęt.** Zadanie: „Rozstaw sprzęt w pokoju za recepcją”. Komputer, program, monitor z czterema polami „BRAK SYGNAŁU” (już działa).
+**Sprzęt (v0.20.6).** Zadanie: „Rozstaw sprzęt w pokoju ochrony”. Pokój za recepcją to dawna ochrona hotelu: stary monitor, tabliczka na drzwiach, haczyki na klucze, kubek. W hotelu nie ma prądu, więc ✋ „Podłącz akumulator”, potem ✋ „Uruchom monitor”: cztery pola „BRAK SYGNAŁU”.
 
-**Kamery po kolei (już działa, do dopasowania).** Zgłoszenia przez krótkofalówkę, obrazy zapalają się jeden po drugim. {PIĘTRO}: „Sprawdź, czy mnie widać.” Wybór *„Widzę cię.”* / *„Pomachaj.”* → macha [ustalone]. Ma być ciepło i trochę śmiesznie: to ostatnia dobra chwila.
+**Kamery po kolei (v0.20.6).** Zadanie „Sprawdź 4 kamery” z licznikiem 0/4: stuknięcie obrazu powiększa kamerę i ją zalicza. Przy każdej ktoś z ekipy poprawia obiektyw z twarzą tuż przy szkle i wychodzi z kadru. {PIĘTRO} na K3: „Sprawdź, czy mnie widać.” Wybór *„Widzę cię.”* / *„Pomachaj.”* → macha [ustalone]. Ma być ciepło i trochę śmiesznie: to ostatnia dobra chwila. Kto nie stuka, słyszy ponaglenie.
 Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 
 ---
@@ -74,11 +74,12 @@ Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 ## 5. Pierwszy niepokój (cz. 2)
 **[ustalone]** Na K3 same uchylają się drzwi pokoju dzieci. Pierwszy raz nikt nie jest pewien, ale praca idzie dalej.
 
-**[propozycja]** (z promptu v0.13 cz. 2)
-- {PIĘTRO}, przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Potem ten sam wybór co dotąd (wracaj / zostań, nagrywa się / nic nie widziałem). {PIĘTRO} idzie po mikrofony na galerię. Spotkania przy recepcji już nie ma, bo hamowało.
-- **Ok. 34 s spokoju.** Gracz pilnuje obrazów, nikt nic nie mówi. Dopiero potem śnieży K4. **[ustalone, v0.20]** W połowie tej ciszy przez hol przebiegają małe kroki. Na K1 nikogo nie ma. Nikt o tym nie mówi.
-- {BAZA}: „Piwnica śnieży. Ktoś musi ruszyć kabel.”
-- {PIWNICA}: „Ja tam drugi raz nie schodzę. Twoja kolej.” Zbyszek mówi: „Ja tam drugi raz nie schodzę. Twoja kolej, szefie.” Dlatego gracz idzie **sam**. {PIWNICA} jest już wtedy na parterze, w kuchni: na dole nie ma nikogo.
+**[ustalone]** (v0.20.6, uwagi Szymona z 27.12.2026)
+- {PIĘTRO}, przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Potem ten sam wybór co dotąd (wracaj / zostań, nagrywa się / nic nie widziałem). Osobę na K3 widać najwyżej ok. 20 s. {PIĘTRO} idzie po mikrofony na galerię.
+- **K4 zapala się ostatnia, 4/4.** Pusta piwnica, w kadrze ZAMKNIĘTA szafa. Gracz patrzy ok. 2 s, obraz miga i szafa jest **uchylona**: czarna szpara. Bez ruchu, bez dźwięku, bez komentarza. Po 3 s K4 pada. Dzieje się to naprawdę (kamery nie kłamią), taśma pokazuje to samo, a zanim gracz zejdzie, szafa jest znowu zamknięta.
+- {BAZA}: „Czwórka padła. Chujowy sprzęt.” „Trzeba ruszyć kabel.” Wybór: *„Ja pójdę.”* → {PIWNICA} z ulgą / *„Niech ktoś zejdzie.”* → {BAZA}: „Ty tu jesteś szefem. Ty idziesz.” Gracz idzie **sam**.
+- Od pierwszej kamery do awarii: 68–76 s, gdy gracz od razu stuka. Dawnych 34 s spokoju już nie ma.
+- Małe kroki w holu (v0.20) słychać teraz po awarii K4, w drodze do piwnicy. Nikt o tym nie mówi.
 - Zadanie: *Popraw kabel kamery w piwnicy*, strzałka przez klatkę służbową. **Autozapis.**
 
 ## 6. Piwnica (cz. 2) [ustalone]

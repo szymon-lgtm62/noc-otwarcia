@@ -132,15 +132,15 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Kamery:** {BAZA} K1 (hol, z galerii piętra 1), {PIWNICA} K2 (wrota sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1).
 - **Dźwięk:** melodia z taśmy: ta sama wróci zza wrót (scena 7). Syk sprayu. Kroki rozchodzącej się ekipy.
 - **Strach:** pierwsze „wysłałem ich”. Nastrój jest dobry.
-- **Dalej:** scena 3. Zadanie: „Rozstaw sprzęt w pokoju za recepcją” + strzałka. **Autozapis.**
+- **Dalej:** scena 3. Zadanie: „Rozstaw sprzęt w pokoju ochrony” + strzałka. **Autozapis.**
 
 ### 3 · Setup w bazie
 `id: setup` · [ustalone]
-- **Miejsce:** baza (pokój za recepcją).
+- **Miejsce:** baza (pokój za recepcją, dawna ochrona hotelu).
 - **Wyzwalacz:** wejście do bazy.
 - **Mówią:** nikt; krótkofalówka cicho trzeszczy.
-- **Wybory:** brak. Proste czynności przyciskiem „ręka”: włącz komputer → uruchom program → (stuknięcie) monitor dzieli się na 4 pola „BRAK SYGNAŁU”.
-- **Dźwięk:** buczenie starego komputera, piski monitora CRT.
+- **Wybory:** brak. Proste czynności przyciskiem „ręka”: podłącz akumulator (w hotelu nie ma prądu) → uruchom monitor → (stuknięcie) ekran dzieli się na 4 pola „BRAK SYGNAŁU”.
+- **Dźwięk:** buczenie starego monitora, piski monitora CRT.
 - **Strach:** żaden. Plecami do drzwi: gracz pierwszy raz stoi tyłem do ciemnego holu.
 - **Dalej:** scena 4.
 
@@ -148,13 +148,14 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 `id: cams_online` · [ustalone]
 - **Miejsce:** baza, monitor.
 - **Wyzwalacz:** koniec sceny 3.
-- **Mówią:** przez krótkofalówkę, kolejno: „K1 stoi” ({BAZA}, potem wraca do bazy i staje w drzwiach), „K2 stoi”, „K4 stoi, piwnica jak piwnica” ({PIWNICA}), na końcu {PIĘTRO}: „Sprawdź, czy mnie widać”.
+- **Zadanie (v0.20.6):** „Sprawdź 4 kamery” 0/4. Stuknięcie obrazu powiększa kamerę i ją zalicza. Kto nie stuka, słyszy ponaglenie.
+- **Mówią:** przez krótkofalówkę, kolejno: K1 ({BAZA}, potem wraca do bazy), K2 ({PIWNICA}), K3 {PIĘTRO}: „Sprawdź, czy mnie widać”. K4 dopiero w scenie 5. Przy każdej kamerze ta osoba poprawia obiektyw z twarzą przy szkle i wychodzi z kadru.
 - **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie). To ostatnia dobra chwila.
 - Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 - **Dźwięk:** trzask + sygnał przy każdym zgłoszeniu.
-- **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 wrota sali z taśmą, K4 spokojny składzik, K3 długi korytarz z {PIĘTRO} na końcu (K2, K3 i K4 w zielonej noktowizji [ustalone]).
+- **Kamery:** pola zapalają się po kolei: K1 hol (kolor), K2 wrota sali z taśmą, K3 długi korytarz z {PIĘTRO} na końcu (K2, K3 i K4 w zielonej noktowizji [ustalone]).
 - **Strach:** ciepło i spokój, które potem stracimy.
-- **Dalej:** scena 5 po ok. 20 s.
+- **Dalej:** scena 5 od razu, na tym samym obrazie.
 
 ### 5 · Pierwszy niepokój
 `id: first_unease`, potem `k4_snow` · [ustalone] · `AKT-1.md` rozdz. 5
@@ -165,7 +166,8 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dźwięk:** w ciszy bazy skrzypnięcie słychać przez radio, nie z monitora.
 - **Kamery:** K3: drzwi się uchylają i stoją uchylone już do końca nocy.
 - **Strach:** pierwszy raz „coś się ruszyło samo”. Gracz nie wie, czy mu się nie wydawało (`STRACH.md` zasada 8).
-- **Potem [propozycja]:** ok. 34 s spokoju, dopiero wtedy K4 zaczyna śnieżyć. {BAZA}: „Piwnica śnieży. Ktoś musi ruszyć kabel.” {PIWNICA}: „Ja tam drugi raz nie schodzę. Twoja kolej.” **Autozapis.**
+- **Potem [ustalone, v0.20.6]:** K4 zapala się ostatnia (4/4): pusta piwnica i zamknięta szafa. Po ok. 2 s patrzenia obraz miga, szafa jest uchylona, po 3 s kamera pada. Nikt tego nie komentuje. {BAZA}: „Czwórka padła. Chujowy sprzęt.” „Trzeba ruszyć kabel.”
+- **Wybór:** *„Ja pójdę.”* ({PIWNICA} z ulgą) / *„Niech ktoś zejdzie.”* ({BAZA}: „Ty tu jesteś szefem. Ty idziesz.”). Oba prowadzą do tego samego zadania. **Autozapis.**
 - **Dalej:** scena 6.
 
 ### 6 · Piwnica: popraw kabel
