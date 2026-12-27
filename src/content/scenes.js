@@ -335,8 +335,11 @@ export const SCENES = [
       ] },
     ],
   },
-  { id: 'street_boss', place: 'Ulica', trigger: { road: 22, until: 56 }, steps: [{ say: ['tomek', 'ewa'], line: 'q' }, { say: ['magda', 'zbyszek'], line: 'a' }] }, // the second lamp
-  { id: 'street_self', place: 'Ulica', trigger: { road: 34 }, steps: [{ say: ['ewa', 'tomek', 'magda'], line: 'q' }, { if: { tomek: 'forced' }, say: 'same', line: 'forced' }] }, // the third lamp: one of them says something of their own
+  // the plan: what is in the bag and what for. No until: whoever runs hears it further on, before the front door at the latest
+  { id: 'street_plan', place: 'Ulica', trigger: { road: 11 }, steps: [{ say: 'nowak', line: 'cams' }, { say: ['zbyszek', 'magda'], line: 'four' }, { say: ['tomek', 'ewa'], line: 'why' }, { say: 'nowak', line: 'power' }] },
+  { id: 'street_plan2', place: 'Ulica', trigger: { road: 24 }, steps: [{ say: 'nowak', line: 'radios' }, { say: ['zbyszek', 'magda'], line: 'ghosts' }] },
+  { id: 'street_boss', place: 'Ulica', trigger: { road: 32, until: 56 }, steps: [{ say: ['tomek', 'ewa'], line: 'q' }, { say: ['magda', 'zbyszek'], line: 'a' }] }, // the second lamp
+  { id: 'street_self', place: 'Ulica', trigger: { road: 38 }, steps: [{ say: ['ewa', 'tomek', 'magda'], line: 'q' }, { if: { tomek: 'forced' }, say: 'same', line: 'forced' }] }, // the third lamp: one of them says something of their own
   // …here somebody stands in a window (T.street.window): nobody says a word
   { id: 'street_corner', place: 'Ulica', trigger: { road: 59, until: 100 }, steps: [{ wait: 1.6 }, { say: ['magda', 'tomek', 'ewa'], line: 'q' }, { say: ['zbyszek', 'tomek'], line: 'a' }] },
   { id: 'street_hotel', place: 'Ulica', trigger: { road: 85 }, steps: [{ wait: 2.2 }, { say: 'nowak', line: 'here' }, { wait: 0.6 }, { say: ['tomek', 'zbyszek', 'magda'], line: 'sure' }] },
@@ -423,9 +426,18 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'door', eyes: 'door' }, task: 'door', at: 'door' },
       { hand: 'door', label: 'hand' },
-      { done: 'door', act: 'tug', wait: 1.5 },
-      { act: 'ram', wait: 5 }, // two shoulders, two blows
-      { say: ['tomek', 'zbyszek'], line: 'stuck' },
+      { done: 'door', act: 'grip', wait: 1.5 },
+      { say: ['tomek', 'zbyszek'], line: 'jammed' },
+      { task: 'ram', at: 'door', act: 'ready', wait: 2 }, // side by side, a step back
+      { say: 'same', line: 'three' },
+      { hand: 'door', label: 'push', held: true, urge: [4, 'hurry'], auto: 8 }, // every tap = one blow, yours and theirs. Nobody taps: they urge you, then do it themselves
+      { act: 'ram1', wait: 1.7 },
+      { hand: 'door', label: 'push', held: true, urge: [2.5, 'again'], auto: 3.5 },
+      { act: 'ram2', wait: 1.9 },
+      { hand: 'door', label: 'push', held: true, urge: [2.5, 'once'], auto: 3.5 },
+      { act: 'ram3', wait: 4.6 }, // it cracks. For a moment it seems to have given way
+      { done: 'ram', act: 'ram_end' },
+      { say: 'same', line: 'stuck', again: true },
       { stage: { crew: 'window', eyes: 'window' }, task: 'window', at: 'window' },
     ],
   },
@@ -464,12 +476,15 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'desk', eyes: 'bag' }, done: 'bag', wait: 1 },
       { gathered: 7 },
+      { act: 'put_bag', wait: 2.4 }, // the counter was empty until now
       { act: 'take_tape', wait: 1.7 },
       { look: 'recorder', seconds: 1.3, act: 'play', wait: 4.4 }, // no warning. The tune: hallsound.js, song()
       { say: ['ewa', 'tomek'], line: 'what' },
       { act: 'stop' },
-      { say: ['zbyszek', 'magda'], line: 'calm' },
-      { act: 'take_can', wait: 1.2 },
+      { say: ['zbyszek', 'magda'], line: 'not_mine' },
+      { wait: 0.9 },
+      { say: 'same', line: 'calm' },
+      { act: 'take_can', wait: 1.2 }, // out of the pocket
       { say: 'same', line: 'spray' },
       { say: ['tomek', 'ewa'], line: 'no' },
       { choose: [{ text: 'paint', set: { fake_signs: true }, next: 'spray_paint' }, { text: 'leave', set: { fake_signs: false }, next: 'spray_no' }] },
@@ -486,10 +501,39 @@ export const SCENES = [
   },
   { id: 'spray_no', place: 'Recepcja', sets: { spray_done: true }, steps: [{ stage: { crew: 'desk', eyes: 'bag' }, act: 'put_back', wait: 1.3 }, { stage: { crew: 'split', eyes: 'around' }, task: 'gather', at: 'gather' }] },
   {
-    id: 'split', place: 'Hol', trigger: { flag: { spray_done: true, entrance: undefined }, near: 'gather', distance: 5 },
+    id: 'tune_talk', place: 'Hol', trigger: { flag: { spray_done: true, entrance: undefined }, near: 'gather', distance: 5 },
+    steps: [
+      { stage: { crew: 'split', eyes: 'around' }, done: 'gather', wait: 0.5 },
+      { gathered: 4 },
+      { say: ['ewa', 'tomek'], line: 'where' },
+      { say: ['zbyszek', 'magda'], line: 'foil' },
+      { say: ['tomek', 'magda', 'ewa'], line: 'odd' },
+      { wait: 0.6 },
+      { say: 'nowak', line: 'quick' },
+    ],
+  },
+  {
+    id: 'radio_test', place: 'Hol', trigger: { after: 'tune_talk', flag: { entrance: undefined } }, // one thing to learn: 📻 blinks = tap it
+    steps: [
+      { stage: { crew: 'split', eyes: 'around' }, wait: 0.4 },
+      { first: { tester: ['magda', 'tomek', 'zbyszek'] }, act: 'step_away', wait: 1 },
+      { gathered: 5 },
+      { say: 'tester', line: 'test', radio: true, important: true, belt: true }, // from the belt: you have not taken it in your hand yet
+      { task: 'radio', at: 'gather' },
+      { answer: 'radio_ok', urge: [15, 'remind', ['ewa', 'zbyszek', 'tomek', 'magda']], auto: 30 },
+      { if: { radio_ok: true }, done: 'radio' },
+      { if: { radio_ok: undefined }, done: 'radio', quiet: true },
+      { if: { radio_ok: true }, say: 'nowak', line: 'yes', radio: true, important: true },
+      { if: { radio_ok: true }, wait: 0.5 },
+      { if: { radio_ok: true }, say: 'tester', line: 'joke', radio: true, important: true, again: true },
+      { wait: 0.5, lower: true }, // back on the belt before the next question
+    ],
+  },
+  {
+    id: 'split', place: 'Hol', trigger: { after: 'radio_test', flag: { spray_done: true, entrance: undefined } },
     steps: [
       { stage: { crew: 'split', eyes: 'around' }, task: 'cellar', at: 'gather', wait: 0.6 },
-      { gathered: 4 },
+      { gathered: 7 },
       { choose: ['ewa', 'magda', 'tomek', 'zbyszek'].map((who) => ({ who, set: { cellar: who }, then: [{ act: 'divide' }, { say: who, line: who }] })) }, // from here on the roles follow from it (cast.js)
       { done: 'cellar' },
       { walk: 'piwnica', to: 'k2_place' }, // the camera in front of the gates first, then the cellar

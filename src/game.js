@@ -79,7 +79,7 @@ const hud = createHud({
   onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), testing: () => tester.on, onTester: (page) => tester.open(page), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), called: () => scenes.calling, onCall: () => scenes.answer(), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
 const inHotel = () => !!crew && !office.on && !street.on;
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
 const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };
@@ -239,31 +239,32 @@ function toHotel() {
   showHint();
 }
 // Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down
-const MOMENTS = ['entrance', 'bag', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave', 'argument', 'kids', 'ladder', 'signs', 'cry', 'back', 'k1', 'burnt', 'lift', 'empty', 'prints', 'attic', 'rail', 'fallen', 'smear', 'tapes', 'alone', 'doll', 'knock', 'tunnel', 'bunker', 'photo', 'blow'];
+const MOMENTS = ['entrance', 'bag', 'radio', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave', 'argument', 'kids', 'ladder', 'signs', 'cry', 'back', 'k1', 'burnt', 'lift', 'empty', 'prints', 'attic', 'rail', 'fallen', 'smear', 'tapes', 'alone', 'doll', 'knock', 'tunnel', 'bunker', 'photo', 'blow'];
 function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A', paper = 'boss', turn_back = 'promise', believed_2 = false, cry = 'help', wife_call, known } = {}) {
   const flags = { ...skipped().scenes.flags, wife_call }, n = MOMENTS.indexOf(id), after = (k) => n > MOMENTS.indexOf(k), done = [], all = team || ['ewa', 'magda', 'tomek'];
   for (const p in PEOPLE) flags[`with_${p}`] = all.includes(p) || undefined;
   Object.assign(flags, { entry, hurt: entry === 'A' ? ['magda', 'ewa', 'tomek'].find((p) => all.includes(p)) : undefined });
   if (n > 0) { Object.assign(flags, { front: false, door_try, door_done: true }); done.push('arrive', 'enter_hall', door_try ? 'door_try' : 'door_leave', 'window_plan', 'hall_talk'); }
-  if (n > 1) { Object.assign(flags, { tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
-  if (n > 2) { Object.assign(flags, { cellar: all.includes(cellar) ? cellar : all[1], entrance: true, packed: true }); done.push('split'); }
-  if (n > 3) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
-  if (n > 4) { Object.assign(flags, { room101: 0.35, calm: true }); done.push('first_unease'); }
-  if (n > 5) { flags.k4 = 'snow'; done.push('k4_snow'); }
-  if (n > 6) { Object.assign(flags, { k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
-  if (n > 7) { Object.assign(flags, { wardrobe: T.cellar.open.angle, told_prints, asked: true }); done.push('wardrobe_open', 'wardrobe_ask', 'scratching'); }
-  if (n > 8) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
-  if (n > 5) flags.boiler = false;
-  if (n > 9) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
-  if (n > 10) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true }); done.push('paper_seen', 'newspaper'); }
-  if (n > 11) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
-  if (n > 12) { flags.out = 'none'; done.push('window_out', 'boarded_window'); }
-  if (n > 13) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
-  if (n > 14) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
-  if (n > 15) { delete flags.gates_due; Object.assign(flags, { gates: true, gates_look: 'shut', seen_gates_open: true, to_ballroom: true, balcony: n > 16 || undefined }); done.push('ballroom_open', 'gates_rewind', 'gates_seen', 'ballroom_walk'); }
-  if (n > 16) { flags.dolls_seen = true; done.push('balcony_open', 'ballroom_dolls'); }
-  if (n > 17) { flags.exit_try = 'shoulder'; done.push('fire_exit'); }
-  if (n > 18) { Object.assign(flags, { balloon: true, balloon_seen: true, head_due: true }); done.push('balloon'); }
+  if (n > 1) { Object.assign(flags, { bag_down: true, tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
+  if (n > 2) { flags.radio_ok = true; done.push('tune_talk', 'radio_test'); }
+  if (n > 3) { Object.assign(flags, { cellar: all.includes(cellar) ? cellar : all[1], entrance: true, packed: true }); done.push('split'); }
+  if (n > 4) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
+  if (n > 5) { Object.assign(flags, { room101: 0.35, calm: true }); done.push('first_unease'); }
+  if (n > 6) { flags.k4 = 'snow'; done.push('k4_snow'); }
+  if (n > 7) { Object.assign(flags, { k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
+  if (n > 8) { Object.assign(flags, { wardrobe: T.cellar.open.angle, told_prints, asked: true }); done.push('wardrobe_open', 'wardrobe_ask', 'scratching'); }
+  if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
+  if (n > 6) flags.boiler = false;
+  if (n > 10) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
+  if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true }); done.push('paper_seen', 'newspaper'); }
+  if (n > 12) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
+  if (n > 13) { flags.out = 'none'; done.push('window_out', 'boarded_window'); }
+  if (n > 14) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
+  if (n > 15) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
+  if (n > 16) { delete flags.gates_due; Object.assign(flags, { gates: true, gates_look: 'shut', seen_gates_open: true, to_ballroom: true, balcony: n > 17 || undefined }); done.push('ballroom_open', 'gates_rewind', 'gates_seen', 'ballroom_walk'); }
+  if (n > 17) { flags.dolls_seen = true; done.push('balcony_open', 'ballroom_dolls'); }
+  if (n > 18) { flags.exit_try = 'shoulder'; done.push('fire_exit'); }
+  if (n > 19) { Object.assign(flags, { balloon: true, balloon_seen: true, head_due: true }); done.push('balloon'); }
   if (after('leave')) { delete flags.head_due; Object.assign(flags, { doll_turned: true, first_half: true, second: true, turn_back }); done.push('doll_turned', 'half_end', 'regroup'); }
   if (after('argument')) { flags.base_stays = 'refused'; done.push('argument'); }
   if (after('kids')) { Object.assign(flags, { seer: ['magda', 'tomek'].find((p) => all.includes(p) && p !== cast(flags).baza), looked_down: true, believed_2 }); done.push('kids_corridor', 'kids_room', 'child_seen'); }
@@ -289,22 +290,22 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (after('photo')) { Object.assign(flags, { photo_seen: true, song_over: true }); done.push('photo'); }
   if (known) answered(flags, [...SCENES.filter((s) => /^(office|street)_/.test(s.id)).map((s) => s.id), ...done], known);
   if (flags.lift_taken) flags.blame = flags.believed_2 === false ? (flags.seer === flags.lost ? 'lost' : 'mate') : null; // as in kids.js
-  const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, { x: 31.5, z: 35, yaw: 0 }, { x: 37, z: 31.5, yaw: -2.4 }, ...[0, 1].map(() => ({ x: 45, z: 38.9, yaw: Math.PI, pitch: -0.3 })), { x: 15.5, z: 26.4, yaw: Math.PI }, { x: 7.2, z: 28, yaw: 0, f: 0 }, { x: 9.5, z: 31.6, yaw: -1.9, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 36.5, z: 32.6, yaw: -2.2 }, { x: 31.9, z: 22, yaw: 0 }, { x: 31.9, z: 22.4, yaw: 0 }, { x: 26, z: 33.4, yaw: Math.PI - 0.25 }, { x: 11.6, z: 32.8, yaw: 1, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 31.5, z: 24.5, yaw: 0 }, { x: 34.5, z: 5, yaw: 1 }, { x: 31.5, z: 2, yaw: 0 }, { x: 31.5, z: 2, yaw: Math.PI },
+  const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, ...[0, 1].map(() => ({ x: 31.5, z: 35, yaw: 0 })), { x: 37, z: 31.5, yaw: -2.4 }, ...[0, 1].map(() => ({ x: 45, z: 38.9, yaw: Math.PI, pitch: -0.3 })), { x: 15.5, z: 26.4, yaw: Math.PI }, { x: 7.2, z: 28, yaw: 0, f: 0 }, { x: 9.5, z: 31.6, yaw: -1.9, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 36.5, z: 32.6, yaw: -2.2 }, { x: 31.9, z: 22, yaw: 0 }, { x: 31.9, z: 22.4, yaw: 0 }, { x: 26, z: 33.4, yaw: Math.PI - 0.25 }, { x: 11.6, z: 32.8, yaw: 1, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 31.5, z: 24.5, yaw: 0 }, { x: 34.5, z: 5, yaw: 1 }, { x: 31.5, z: 2, yaw: 0 }, { x: 31.5, z: 2, yaw: Math.PI },
     { x: 40, z: 34.6, yaw: -2.4 }, { x: 12, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 5.6, z: 32.8, yaw: Math.PI / 2, f: 2 }, { x: 2.2, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 7.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 18.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 39.4, z: 34, yaw: -2.4 }, { x: 46, z: 37.2, yaw: -Math.PI / 2, f: 3 }, { x: 39.4, z: 30, yaw: 0, f: 3 }, { x: 36.5, z: 30.6, yaw: 0 }, { x: 39.4, z: 34.4, yaw: -2.4 }, { x: 18, z: 33, yaw: Math.PI / 2, f: 4 },
     { x: 11, z: 33, yaw: -Math.PI / 2, f: 4 }, { x: 16.4, z: 32.8, yaw: -Math.PI / 2, f: 4 }, { x: 16, z: 31.7, yaw: -2.2, f: 2 }, { x: 39.4, z: 34.4, yaw: -2.4 }, { x: 44, z: 37.6, yaw: 1, f: 1 }, { x: 15.7, z: 33, yaw: Math.PI / 2, f: 0 },
     { x: 8.4, z: 28, yaw: 0, f: 0 }, { x: 8.5, z: 25, yaw: 0, f: 0 }, { x: 23.4, z: 10.5, yaw: -Math.PI / 2, f: 0 }, { x: 32.9, z: 10.5, yaw: -Math.PI / 2, pitch: -0.35, f: 0 }, { x: 31, z: 8.2, yaw: 0, f: 0 }][n];
   clearClock();
-  safeRestore({ ...hotel, player: at ? { ...hotel.player, ...at } : hotel.player, hall: { 1: { form: 'desk', eyes: 'bag' }, 2: { form: 'split', eyes: 'around' }, 12: { form: 'paper', eyes: 'paper' }, 13: { form: 'boards', eyes: 'window' } }[n] || null, sights: n > 3 ? { base: night.time } : hotel.sights, scenes: { flags, done, current: { snow: 'k4_snow', joke: 'paper_call', balloon: 'balloon', fallen: 'fall_voice' }[id] || null } });
+  safeRestore({ ...hotel, player: at ? { ...hotel.player, ...at } : hotel.player, hall: { 1: { form: 'desk', eyes: 'bag' }, 2: { form: 'split', eyes: 'around' }, 3: { form: 'split', eyes: 'around' }, 13: { form: 'paper', eyes: 'paper' }, 14: { form: 'boards', eyes: 'window' } }[n] || null, sights: n > 4 ? { base: night.time } : hotel.sights, scenes: { flags, done, current: { snow: 'k4_snow', joke: 'paper_call', balloon: 'balloon', fallen: 'fall_voice' }[id] || null } });
   if (n === 1) objectives.set('bag', 'bag');
   const task = { k3: ['watch', 'monitor'], cable: ['cable', 'cable'], wardrobe: ['prints', 'wardrobe'], smoke: ['go_up', 'base'], song: ['go_up', 'base'], paper: ['back_base', 'base'], boiler: ['fire', 'boiler_door'], gates: ['back_crew', 'base'], ballroom: ['ballroom', 'G'], exit: ['exit', 'exit'], leave: ['leave', 'outside'], argument: ['regroup', 'base'], kids: ['ladder', 'ladder'], ladder: ['ladder', 'ladder'], signs: ['way_back', 'base'], back: ['way_back', 'base'], k1: ['way_back', 'base'], burnt: ['keys', 'bedroom'], lift: ['go_down', 'lift_up'], empty: ['lift_down', 'lift_hall'], prints: ['to_base', 'base'], attic: ['attic', 'attic_in'], smear: ['wounded', 'landing'], tapes: ['to_base', 'base'], alone: ['k4', 'crate'], doll: ['k4', 'crate'], tunnel: ['tunnel', 'bunker_in'], bunker: ['tunnel', 'bunker_in'], photo: ['photo', 'photo'], blow: ['names', 'hooks'] }[id];
   if (task) objectives.set(...task);
   if (after('leave')) { // the one in the base, and those who come along
     crew.walk('baza', 'base_in', 'base_in');
     for (const [role, k] of [['pietro', 1], ['piwnica', 2]]) { const by = level.near({ x: at.x + Math.sin(at.yaw) * k * 1.1, z: at.z + Math.cos(at.yaw) * k * 1.1, f: at.f ?? 1 }); crew.walk(role, by, by); crew.follow(role); }
-  } else if (n > 2 && n !== 12 && n !== 13) for (const [role, spot] of n > 13 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 16 ? { x: 33.4, z: 2.4 } : n > 14 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 3 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 4 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
-  if (n > 13) crew.follow('pietro');
-  if (n > 15 && !after('leave')) { if (n > 16) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
-  if (n > 18) dolls.freeBalloon(true);
+  } else if (n > 3 && n !== 13 && n !== 14) for (const [role, spot] of n > 14 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 17 ? { x: 33.4, z: 2.4 } : n > 15 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 4 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 5 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
+  if (n > 14) crew.follow('pietro');
+  if (n > 16 && !after('leave')) { if (n > 17) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
+  if (n > 19) dolls.freeBalloon(true);
   if (id === 'leave') ballroom.act('leave');
   autosave();
   showHint();
@@ -529,6 +530,7 @@ function update(dt, inp) {
   sights.update(dt);
   objectives.update(dt);
   crew.update(dt);
+  hall.place();
   faces.update(dt, radio.current?.voice === 'walkie' ? radio.current : null, crew.scare, ROLES.filter((r) => scenes.flags['gone_' + r]).length, radio.held && !!scenes.flags.alone);
   monitor.update(dt);
   audio.update(dt);

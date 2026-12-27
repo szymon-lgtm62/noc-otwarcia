@@ -59,7 +59,11 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
   - **Przebieg [ustalone, v0.20.3]:** oboje stają, osoba podchodzi na wyciągnięcie ręki. Dłoń Nowaka podaje **tę samą zapalniczkę co w biurze**. Osoba bierze ją, osłania ogień drugą dłonią, płomień oświetla jej twarz i padający śnieg, papieros się żarzy. Oddaje zapalniczkę, dłoń ją chowa. Gracz stoi, ale może się rozglądać. Papierosa osoba pali w marszu i gasi w śniegu przed zakrętem.
   - *„Rzuciłem.”* → „Taa. Cały pokój ci się dymi.” → `lighter = lied`
 
-**3. Szef (druga latarnia).**
+**2a. Plan [robocze, v0.20.5].** Dwie porcje: zaraz po zapalniczce i za drugą latarnią. Kto biegnie, usłyszy je dalej, ale zawsze przed drzwiami hotelu. Torbę niesie Zbyszek, a bez niego Magda.
+- Nowak: „Kamery masz?” Zbyszek: „Cztery, magnetofon i akumulator. Plecy mi wysiadają.” / Magda: „Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie.” Tomek → Ewa: „Po co akumulator?” Nowak: „Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się.”
+- Nowak: „Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray?” Zbyszek → Magda: „W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.”
+
+**3. Szef (za drugą latarnią).** Od v0.20.5 słyszy to tylko ktoś, kto po drodze przystaje: na zwykły marsz nie starcza miejsca przed oknem.
 - Tomek → Ewa: „Szef pewnie już w domu. Pod kocem.”
 - Magda: „On nawet nie wie, jaki dziś dzień.” / Zbyszek: „Mój szósty szef. Każdy siedzi pod kocem.”
 

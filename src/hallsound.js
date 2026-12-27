@@ -62,11 +62,18 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
       for (const [t, k] of [[0.03, 0.7], [0.075, 0.4], [0.14, 0.22]]) { puff(pos, t, 'bandpass', rnd(1500, 2100), 6, 0.001, k * v, 0.045, 0.4); puff(pos, t + 0.008, 'lowpass', 700, 1, 0.002, k * 0.6 * v, 0.06, 0.4); }
       puff(pos, 0.12, 'bandpass', 4200, 1, 0.12, 0.07 * v, 0.7, 0.1); // dust and plaster come down
     },
+    // the second blow: wood gives, splinters
+    splinter(at) { const pos = spotAt(at), v = A.crack; this.blow(at); for (const [t, k, f] of [[0.012, 1, 1500], [0.05, 0.7, 2300], [0.13, 0.45, 1150], [0.21, 0.25, 1900]]) { puff(pos, t, 'bandpass', f, 2.2, 0.001, 1.5 * k * v, 0.04, 0.5); puff(pos, t, 'highpass', 3200, 0.8, 0.001, 0.4 * k * v, 0.018, 0.3); } puff(pos, 0.3, 'bandpass', 420, 9, 0.12, 0.5 * v, 0.6, 0.4); },
+    // the third: one loud crack, as if everything had come off. After it: nothing
+    burst(at) { const pos = spotAt(at), v = A.crack; this.blow(at); puff(pos, 0.006, 'highpass', 900, 0.7, 0.0006, 2.4 * v, 0.035, 1.1); puff(pos, 0.008, 'bandpass', 1300, 1.4, 0.001, 2.6 * v, 0.09, 1); boom(pos, 0.006, 210, 90, 0.9 * v, 0.16, 0.8); for (let i = 0; i < 6; i++) puff(pos, 0.09 + i * i * 0.028, 'bandpass', rnd(900, 2600), 4, 0.001, (0.6 - i * 0.08) * v, 0.03, 0.5); },
+    // …and the leaves fall back into the lock
+    settle(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 310, 9, 0.2, 0.5, 0.5, 0.5); puff(pos, 0.62, 'lowpass', 600, 0.9, 0.003, 0.9, 0.12, 0.6); puff(pos, 0.63, 'bandpass', 1900, 6, 0.001, 0.35, 0.05, 0.5); },
     // you pull at the handle: twice, metal on metal, the bolt holds
     tug(at) {
       const pos = spotAt(at), v = A.tug;
       for (const t of [0, 0.42, 0.6]) { puff(pos, t, 'bandpass', rnd(1900, 2400), 7, 0.001, 0.8 * v, 0.05, 0.4); puff(pos, t + 0.05, 'lowpass', 640, 1, 0.003, 1.1 * v, 0.09, 0.5); boom(pos, t + 0.05, 130, 84, 0.5 * v, 0.12, 0.5); }
     },
+    bag(at) { const pos = spotAt(at); puff(pos, 0, 'lowpass', 330, 0.8, 0.004, 1.3, 0.16, 0.5); boom(pos, 0, 105, 62, 0.8, 0.2, 0.4); puff(pos, 0.03, 'bandpass', 2400, 3, 0.002, 0.14, 0.07, 0.3); }, // the bag onto the counter: dull and heavy, something metal inside
     thump(at) { const pos = spotAt(at); puff(pos, 0, 'lowpass', 700, 0.8, 0.003, 0.5, 0.07, 0.2); }, // a small thing is put on the counter
     key(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 1900, 3, 0.001, 0.9, 0.03, 0.1); puff(pos, 0.035, 'lowpass', 900, 1, 0.001, 0.6, 0.04, 0.1); }, // a key of the tape recorder
     shake(at) { const pos = spotAt(at); for (let i = 0; i < 6; i++) puff(pos, i * 0.095 + rnd(0, 0.02), 'bandpass', rnd(3000, 3800), 9, 0.001, 1.5 * A.spray, 0.03, 0.2); }, // the little ball in the can

@@ -65,6 +65,15 @@ Na dworze, twarzą w twarz: **bez radia i bez telefonu**, nagrywaj czysto i blis
 | `street_lighter_thanks_magda` | Magda | Ratujesz życie. | papieros w ustach, luźno |
 | `street_lighter_smell_zbyszek` | Zbyszek | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
 | `street_lighter_smell_magda` | Magda | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
+| `street_plan_cams` | Nowak | Kamery masz? | rzeczowo, w marszu |
+| `street_plan_four_zbyszek` | Zbyszek | Cztery, magnetofon i akumulator. Plecy mi wysiadają. | stęka pod ciężarem torby |
+| `street_plan_four_magda` | Magda | Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie. | stęka pod ciężarem torby |
+| `street_plan_why_ewa` | Ewa | Po co akumulator? | zdziwienie |
+| `street_plan_why_tomek` | Tomek | Po co akumulator? | zdziwienie |
+| `street_plan_power` | Nowak | Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się. | jak przy każdej robocie |
+| `street_plan2_radios` | Nowak | Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray? | odhacza listę |
+| `street_plan2_ghosts_zbyszek` | Zbyszek | W kieszeni. Szef chce znaków na ścianach, będzie miał znaki. | z przekąsem |
+| `street_plan2_ghosts_magda` | Magda | W kieszeni. Szef chce znaków na ścianach, będzie miał znaki. | z przekąsem |
 | `street_boss_q_tomek` | Tomek | Szef pewnie już w domu. Pod kocem. | złośliwie, bez złości |
 | `street_boss_q_ewa` | Ewa | Szef pewnie już w domu. Pod kocem. | złośliwie, bez złości |
 | `street_boss_a_magda` | Magda | On nawet nie wie, jaki dziś dzień. | złośliwie, bez złości |
@@ -112,8 +121,18 @@ W holu, twarzą w twarz: **bez radia**, nagrywaj czysto i blisko; pogłos dużeg
 | `enter_hall_wind_ewa` | Ewa | Jaki przeciąg? Przecież nie wieje. | spięcie, szeptem i szybko |
 | `enter_hall_draught_zbyszek` | Zbyszek | Przeciąg. | wzrusza ramionami |
 | `enter_hall_wind_tomek` | Tomek | Jaki przeciąg? Przecież nie wieje. | spięcie, szeptem i szybko |
-| `door_try_stuck_tomek` | Tomek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po dwóch uderzeniach barkiem |
-| `door_try_stuck_zbyszek` | Zbyszek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po dwóch uderzeniach barkiem |
+| `door_try_stuck_tomek` | Tomek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po trzech uderzeniach barkiem |
+| `door_try_stuck_zbyszek` | Zbyszek | Stary mechanizm. Zaklinowało się na amen. | zdyszany głos, po trzech uderzeniach barkiem |
+| `door_try_jammed_tomek` | Tomek | Zacięło się. Musimy spróbować je wyważyć. | zdyszany głos |
+| `door_try_jammed_zbyszek` | Zbyszek | Zacięło się. Musimy spróbować je wyważyć. | zdyszany głos |
+| `door_try_three_tomek` | Tomek | Na trzy. | mobilizuje |
+| `door_try_three_zbyszek` | Zbyszek | Na trzy. | mobilizuje |
+| `door_try_hurry_tomek` | Tomek | No dalej. Razem ze mną. | ponagla |
+| `door_try_hurry_zbyszek` | Zbyszek | No dalej. Razem ze mną. | ponagla |
+| `door_try_again_tomek` | Tomek | Jeszcze raz! | z wysiłkiem |
+| `door_try_again_zbyszek` | Zbyszek | Jeszcze raz! | z wysiłkiem |
+| `door_try_once_tomek` | Tomek | Puszcza! Jeszcze raz! | nadzieja |
+| `door_try_once_zbyszek` | Zbyszek | Puszcza! Jeszcze raz! | nadzieja |
 | `window_plan_window_magda` | Magda | Jest okno. Najwyżej wyjdziemy oknem. | lekko, bez strachu |
 | `window_plan_work_ewa` | Ewa | Jebać to. Rozstawiamy kamery, a wyjście się znajdzie. | machnięcie ręką, koniec tematu |
 | `window_plan_work_zbyszek` | Zbyszek | Jebać to. Rozstawiamy kamery, a wyjście się znajdzie. | machnięcie ręką, koniec tematu |
@@ -127,13 +146,34 @@ W holu, twarzą w twarz: **bez radia**, nagrywaj czysto i blisko; pogłos dużeg
 | `hall_talk_home_tomek` | Tomek | Dobra. Robimy swoje i do domu. | żeby przerwać ciszę |
 | `hall_talk_children_tomek` | Tomek | Tu zginęły dzieci. Dwa tygodnie temu. | cicho, poważnie; nikt się nie śmieje |
 | `tape_what_ewa` | Ewa | Kurwa! Co to jest?! | nagły strach, potem złość |
-| `tape_calm_magda` | Magda | Spokojnie. Podłożymy pod nagranie. Szef chciał duchów. | z uśmiechem, wyłącza taśmę |
+| `tape_calm_magda` | Magda | Dobra. Podłożymy pod nagranie. Szef chciał duchów. | otrząsa się, już po robocie |
 | `tape_spray_magda` | Magda | A tym machniemy jakiś znak na ścianie. Pentagram albo coś. | jak o drobiazgu |
 | `tape_no_tomek` | Tomek | Ja tego nie maluję. I wy też nie powinniście. | spokojnie, ale twardo |
-| `tape_calm_zbyszek` | Zbyszek | Spokojnie. Podłożymy pod nagranie. Szef chciał duchów. | z uśmiechem, wyłącza taśmę |
+| `tape_calm_zbyszek` | Zbyszek | Dobra. Podłożymy pod nagranie. Szef chciał duchów. | otrząsa się, już po robocie |
+| `tape_not_mine_zbyszek` | Zbyszek | To nie moje. Ta kaseta miała być pusta. | szczere zaskoczenie, cicho |
+| `tape_not_mine_magda` | Magda | To nie moje. Ta kaseta miała być pusta. | szczere zaskoczenie, cicho |
 | `tape_spray_zbyszek` | Zbyszek | A tym machniemy jakiś znak na ścianie. Pentagram albo coś. | jak o drobiazgu |
 | `tape_no_ewa` | Ewa | Tu zginęły dzieci. Serio chcecie po tym mazać? | spokojnie, ale twardo |
 | `tape_what_tomek` | Tomek | Kurwa! Co to jest?! | nagły strach, potem złość |
+| `tune_talk_where_ewa` | Ewa | Skąd się wzięła melodia na pustej kasecie? | nie daje spokoju |
+| `tune_talk_where_tomek` | Tomek | Skąd się wzięła melodia na pustej kasecie? | nie daje spokoju |
+| `tune_talk_foil_zbyszek` | Zbyszek | Nie wiem. Sam ją dziś odpakowałem z folii. | sam głos nie wierzy |
+| `tune_talk_foil_magda` | Magda | Nie wiem. Sama ją dziś odpakowałam z folii. | sam głos nie wierzy |
+| `tune_talk_odd_tomek` | Tomek | Dziwne to jest. | cicho |
+| `tune_talk_odd_ewa` | Ewa | To jest bardzo dziwne. | cicho |
+| `tune_talk_odd_magda` | Magda | Dziwne to jest. | cicho |
+| `tune_talk_quick` | Nowak | Rozstawiamy kamery i spadamy stąd. | ucina temat |
+| `radio_test_test_magda` | Magda | Raz, dwa. Słychać mnie? | przez krótkofalówkę |
+| `radio_test_test_tomek` | Tomek | Raz, dwa. Słychać mnie? | przez krótkofalówkę |
+| `radio_test_test_zbyszek` | Zbyszek | Raz, dwa. Słychać mnie? | przez krótkofalówkę |
+| `radio_test_yes` | Nowak | Słychać. | przez krótkofalówkę, sucho |
+| `radio_test_joke_magda` | Magda | Ciebie też. Nawet bez radia. | przez krótkofalówkę, lekko |
+| `radio_test_joke_tomek` | Tomek | Ciebie też. W stereo. | przez krótkofalówkę, lekko |
+| `radio_test_joke_zbyszek` | Zbyszek | No. Droższe niż mój pierwszy samochód, a działa. | przez krótkofalówkę, lekko |
+| `radio_test_remind_ewa` | Ewa | Nowak, radio ci miga. | z boku, półgłosem |
+| `radio_test_remind_zbyszek` | Zbyszek | Nowak, radio ci miga. | z boku, półgłosem |
+| `radio_test_remind_tomek` | Tomek | Nowak, radio ci miga. | z boku, półgłosem |
+| `radio_test_remind_magda` | Magda | Nowak, radio ci miga. | z boku, półgłosem |
 | `split_ewa` | Ewa | Jasne. Samotna matka do piwnicy. | gorzki żart |
 | `split_magda` | Magda | Zawsze chciałam zobaczyć hotel od zaplecza. | ironia |
 | `split_tomek` | Tomek | …Dobra. Tylko mówcie do mnie przez radio. | boi się i nie ukrywa |
@@ -258,10 +298,10 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_not_mine` | Zbyszek | Torba moja. Gazeta nie. Z dzieci nie robię żartów. | twardo, obrażony ton |
 | `whose_joke_yours_magda_ewa` | Ewa | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
 | `whose_joke_yours_magda_tomek` | Tomek | Magda, twój magnetofon. Twoja torba. Twoja gazeta? | oskarżenie, po kolei |
-| `whose_joke_you_sign_ewa` | Ewa | To ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
-| `whose_joke_you_sign_magda` | Magda | To ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
-| `whose_joke_you_plain_ewa` | Ewa | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
-| `whose_joke_you_plain_magda` | Magda | To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_sign_ewa` | Ewa | Nowak, to ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_sign_magda` | Magda | Nowak, to ty, prawda? Znak na ścianie to też był twój pomysł. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_plain_ewa` | Ewa | Nowak, to ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
+| `whose_joke_you_plain_magda` | Magda | Nowak, to ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego. | cicho, patrzy prosto na gracza |
 | `whose_joke_not_me` | Nowak | Nie ja. | od razu |
 | `whose_joke_insist_tomek` | Tomek | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
 | `whose_joke_insist_magda` | Magda | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
@@ -476,7 +516,7 @@ Sceny 17–23 (`AKT-2.md`). Im dalej, tym ciszej i krócej. Wszystkie teksty są
 | `child_seen_calm_tomek_zbyszek` | Zbyszek | Cień od latarki. Widziałem takich setki. | uspokaja, siebie też |
 | `child_seen_thanks_magda` | Magda | …Dzięki. Serio. | zaskoczenie, ulga |
 | `child_seen_thanks_tomek` | Tomek | …Dziękuję. | zaskoczenie, ulga |
-| `child_seen_fine_magda` | Magda | Jasne. Rok trzeźwa i dalej nikt mi nie wierzy. | urażony głos, zimno |
+| `child_seen_fine_magda` | Magda | Jasne. Mnie nikt nigdy nie wierzy. | urażony głos, zimno |
 | `child_seen_fine_tomek` | Tomek | Jestem spokojny. Wiem, co widziałem. | urażony głos, zimno |
 | `child_seen_only_you` | Ewa | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
 | `child_seen_only_you_magda` | Magda | Widzę was na trójce. Tylko was. | przez krótkofalówkę, zwyczajnie; to przeraża |
@@ -717,7 +757,7 @@ Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje
 | `office_boss_loyal` | Nowak | Dam ci coś na poniedziałek. | uspokajająco, z papierosem |
 | `office_boss_cold` | Nowak | Ludzie robią, co mogą. | zmęczony, bez usprawiedliwiania |
 | `office_bomb_children` | Nowak | Tam zginęły dzieci. | cicho, nie wierzy, że musi to mówić |
-| `office_bomb_when` | Nowak | Kiedy? | krótko, sucho |
+| `office_bomb_when` | Nowak | Jeszcze dziś? | krótko, sucho |
 | `office_call_ewa_bring` | Nowak | Weź go ze sobą. | szybko, bez zastanowienia |
 | `office_call_ewa_find` | Nowak | Znajdź kogoś, masz godzinę. | rzeczowo, trochę za twardo |
 | `office_call_magda_manage` | Nowak | Dasz radę? | ostrożnie |
@@ -738,10 +778,10 @@ Każde zdanie, które gracz wybiera, Nowak mówi na głos, zanim ktoś zareaguje
 | `enter_hall_leave` | Nowak | Zostaw. Do roboty. | niecierpliwie |
 | `tape_paint` | Nowak | Malujemy. Taka robota. | bez dumy |
 | `tape_leave` | Nowak | Nie. Bez tego. | stanowczo, cicho |
-| `split_call_ewa` | Nowak | Ewa. | samo imię, jak przy rozdawaniu roboty |
-| `split_call_magda` | Nowak | Magda. | jak wyżej |
-| `split_call_tomek` | Nowak | Tomek. | jak wyżej |
-| `split_call_zbyszek` | Nowak | Zbyszek. | jak wyżej |
+| `split_call_ewa` | Nowak | Ewa, piwnica. | imię i miejsce, jak przy rozdawaniu roboty |
+| `split_call_magda` | Nowak | Magda, piwnica. | jak wyżej |
+| `split_call_tomek` | Nowak | Tomek, piwnica. | jak wyżej |
+| `split_call_zbyszek` | Nowak | Zbyszek, piwnica. | jak wyżej |
 | `cams_online_see` | Nowak | Widzę cię. | spokojnie |
 | `cams_online_wave` | Nowak | Pomachaj. | pół żartem |
 | `first_unease_back` | Nowak | To przeciąg, wracaj do roboty. | chce, żeby tak było |

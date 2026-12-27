@@ -1,6 +1,31 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3 i v0.20.4 „Trzy wejścia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4 i v0.20.5 „Plan i wejście” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.5 „Plan i wejście” (27.12.2026, tag `v0.20.5`)
+- **Torba ze sprzętem jest cały czas w czyichś rękach** (Zbyszek, bez niego Magda): od pierwszej sekundy na ulicy, przez płot, aż na ladę w holu.
+- **Plan pada na ulicy:** cztery kamery, magnetofon, akumulator, stare monitory w ochronie, krótkofalówki, spray w kieszeni. Także w biegu.
+- **Drzwi wyważa gracz:** trzy stuknięcia ✋, trzy różne uderzenia, po trzecim drzwi na chwilę się uchylają.
+- **Kaseta miała być pusta,** a po znaku ekipa wraca do tej melodii i chce szybko skończyć.
+- **Test krótkofalówek** uczy: gdy 📻 miga, stuknij.
+- Kod: `src/bag.js`, liczby: `T.bag`, `T.hall` w `src/tuning.js`. Nowe momenty: 5a i 13a.
+- **Czytelnik, który nie zna gry,** z samych rozmów wiedział, co niosą, skąd monitory i prąd, po co spray i co jest nie tak z nagraniem.
+- **Przegląd kodu:** 6 uwag, wszystkie poprawione. Najważniejsze: w biurze zamiast „Szef” pojawiało się obce słowo, a puszka sprayu zostawała w dłoni po malowaniu. Testy znalazły jeszcze jeden błąd: przy wyjściu ewakuacyjnym gra przenosiła gracza pod drzwi wejściowe. Też poprawiony.
+
+### Test na telefonie (5 kroków)
+1. Moment 5a: idź za ekipą. Czy widać, kto niesie torbę, i czy rozumiesz plan?
+2. Moment 5a jeszcze raz, biegiem do bramy. Czy plan i tak pada przed wejściem?
+3. Wejdź do hotelu i szarpnij drzwi. Czy przy trzecim uderzeniu uwierzyłeś, że puściły?
+4. Podejdź do recepcji. Czy widać, jak torba ląduje na ladzie, a spray wychodzi z kieszeni?
+5. Moment 13a: czy bez instrukcji wiesz, że trzeba stuknąć 📻?
+
+### Znane słabości
+- Rozmowę o szefie na ulicy słyszy teraz tylko ktoś, kto po drodze przystaje.
+- Kto stoi twarzą do znaku, słyszy rozmowę o melodii, ale nie widzi mówiących.
+- FPS na telefonie nie był mierzony.
+
+### Do decyzji Szymona
+- Czytelnik uznał za sztywne: „Musimy spróbować je wyważyć.”, „To nie moje.” (kaseta czy melodia?) i „Rozstawiamy kamery i spadamy stąd.”, skoro drzwi są zacięte. To kwestie z Twojej listy, więc zostały.
 
 ## v0.20.4-momenty „Momenty i notatki” (27.12.2026, tag `v0.20.4-momenty`)
 - **Narzędzie do testowania** dla Szymona: skok do jednego z 45 momentów, zapisane miejsca, notatki. Instrukcja i lista: `MOMENTY.md`.
@@ -101,16 +126,12 @@ Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.2
 
 ### Do decyzji Szymona: miejsca, które budzą wątpliwości (nie ruszałem)
 Wskazał je czytelnik, który nie zna projektu.
-1. `split`: Nowak mówi samo imię, a nikt na głos nie wspomina o piwnicy. Może „Ewa, piwnica.”?
-2. `whose_joke`: „To ty, prawda?” brzmi jak do Magdy, a odpowiada Nowak („Nie ja.”). Może „Nowak, to ty, prawda?”.
-3. `office_bomb`: „Kiedy?” pada zaraz po „Do rana ma być bomba.”. Może „Jeszcze dziś?”.
-4. `wardrobe_ask`: po „Sprawdzam.” kwestia „Cały czas byłeś tam sam.” wisi w powietrzu, bo o śladach nikt nie mówił.
-5. `child_seen` → `lift_ride`: Magda mówi „Rok trzeźwa…”, a kilka minut później wyznaje to w windzie jak tajemnicę.
-6. `rewind_seen`: najpierw „I tak musicie. Innej drogi nie ma.”, dopiero potem, że chodzi o klucze w 203.
-7. `lift_plan`: „Nie idę drugi raz obok tamtej.” brzmi, jakby chodziło o windę, a chodzi o lalkę.
-8. `embers`: dwie osoby mówią „idę z tobą” i „idę za tobą”, ale do kogo innego: jedna wraca do kamer, druga schodzi z Nowakiem.
-9. `argument`: „Sam mówiłeś, że rury” mówi czasem ta sama osoba, która pierwsza powiedziała o rurach.
-10. `phone`: „Tato?” pada jako drugie zdanie dziecka, choć brzmi jak pierwsze.
+1. `wardrobe_ask`: po „Sprawdzam.” kwestia „Cały czas byłeś tam sam.” wisi w powietrzu, bo o śladach nikt nie mówił.
+2. `rewind_seen`: najpierw „I tak musicie. Innej drogi nie ma.”, dopiero potem, że chodzi o klucze w 203.
+3. `lift_plan`: „Nie idę drugi raz obok tamtej.” brzmi, jakby chodziło o windę, a chodzi o lalkę.
+4. `embers`: dwie osoby mówią „idę z tobą” i „idę za tobą”, ale do kogo innego: jedna wraca do kamer, druga schodzi z Nowakiem.
+5. `argument`: „Sam mówiłeś, że rury” mówi czasem ta sama osoba, która pierwsza powiedziała o rurach.
+6. `phone`: „Tato?” pada jako drugie zdanie dziecka, choć brzmi jak pierwsze.
 
 ## v0.20 „Zaległe życzenia” (26.12.2026, tag `v0.20`)
 - **Śpiew z krótkofalówek** przed strychem, **dwa przebiegnięcia**, **spalone wrota**, **nowa krótkofalówka** i **monitor jak stary kineskop**.

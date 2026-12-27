@@ -48,13 +48,13 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   // along: true = only those who have come with you, not whoever sits at the monitors
   let last = null, before = null; // before = who had spoken last when this step began
   const here = (along) => present(flags).filter((p) => !along || p !== cast(flags).baza);
-  function say(st) {
+  function say(st, then) { // then: said while a step waits (urge)
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
-    const who = any ? st.say.find((p) => here(st.along).includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : st.say;
+    const who = any ? st.say.find((p) => here(st.along).includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : PL.names[st.say] ? st.say : flags[st.say] || st.say; // …or whoever a flag names (first: { tester: … }); a person is never a flag (boss, tomek: answers in the office)
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
-    if (!l) return run(); // nobody here would say it
-    last = l.who;
-    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important }, (over) => { if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
+    if (!l) return then || run(); // nobody here would say it
+    if (!then) last = l.who;
+    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important, belt: st.belt }, (over) => { if (then) return; if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
   }
 
   const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on
@@ -119,6 +119,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (st.stage) (place() || hall)?.stage(st.stage);
       if (st.act) (place() || hall)?.act(st.act);
       if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
+      if (st.lower) radio.lower();
+      if (st.answer) { hand = { ...st, held: true }; return; } // waits for 📻 (radio.js: called)
       if (st.hand) {
         hand = { ...st };
         const mine = hand;
@@ -177,6 +179,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     get waitsFor() { return until; }, // flags an "until" step waits for
     get offer() { return offer?.label ?? null; }, // what ✋ would do
     get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : named(PL.scenes[current.id]?.[o.text], flags) ?? o.text); },
+    get calling() { return !!hand?.answer; },
+    answer() { if (!hand?.answer) return; flags[hand.answer] = true; hand = null; run(); },
     get hurrying() { return !!hurry; },
     done,
     flags,
@@ -222,7 +226,12 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       }
       if (street?.on) { offer = null; if (!choice) hud.hand(null); return; } // nothing to take in the hand there
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
-      if (current) offer = hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
+      if (hand && !radio.talking) { // waiting: urge = [seconds, line, who] somebody says something; auto = after so many it goes on by itself
+        const w = hand; w.t = (w.t || 0) + dt;
+        if (w.urge && w.t > w.urge[0]) { const [, line, who] = w.urge; w.urge = null; say({ say: who || 'same', line, again: !who, important: true, belt: true }, true); } // from far away: over the radio, at once
+        else if (w.t > w.auto) { hand = null; run(); }
+      }
+      if (current) offer = hand?.hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
         // two things side by side (the telephone and the guest book): the one you are looking at
         const off = (s) => { const q = SPOTS[s.trigger.hand], p = player.state; return Math.cos(Math.atan2(p.x - q.x, p.z - q.z) - p.yaw); };

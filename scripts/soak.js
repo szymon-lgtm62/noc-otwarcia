@@ -70,11 +70,12 @@ for (let minute = 0; minute < MINUTES; minute++) {
     G.drain(); // messages from the walk (ballroom, idle talk) wait on the belt until someone picks up
     const near = { enter: [31.5, 35.5, 0], door: [31.5, 39.3, Math.PI], window: [27.5, 34, 2.6], bag: [35.3, 35, -1.9], sign: [27, 34, 2], gather: [31.5, 35, 0] };
     G.toHall('entrance');
-    for (let i = 0; i < 2000 && !G.sceneFlags.packed; i++) {
+    for (let i = 0; i < 3000 && !G.sceneFlags.packed; i++) { // since v0.20.5 (the door, the walkie-talkies) it takes up to 230 s
       const n = near[G.task?.id], p = G.pos();
       if (n && Math.hypot(p.x - n[0], p.z - n[1]) > (G.task.id === 'door' ? 0.5 : 2.5)) G.teleport(n[0], n[1], n[2], 0, 1);
       G.tick(0.1);
       if (G.scene === 'door_try' && document.querySelector('#choices [data-hand]')) G.action('hand');
+      if (G.scene === 'radio_test' && G.task?.id === 'radio' && G.radio.state !== 'talking') G.action('radio');
       if (G.choice) G.choose(minute % G.choice.length);
     }
     const ran = !!G.sceneFlags.packed;

@@ -28,9 +28,10 @@ export function locate(source) {
 }
 
 // ---------- the file ----------
-const NAME = { ty: 'TY (NOWAK)', nowak: 'TY (NOWAK)', boss: 'SZEF', wife: 'ŻONA', radio: 'RADIO', child: 'DZIECKO', ewa: 'EWA', magda: 'MAGDA', tomek: 'TOMEK', zbyszek: 'ZBYSZEK', pawel: 'PAWEŁ', baza: 'OSOBA W BAZIE', piwnica: 'OSOBA OD PIWNICY', pietro: 'OSOBA OD PIĘTRA', same: 'TA SAMA OSOBA' };
+const NAME = { ty: 'TY (NOWAK)', nowak: 'TY (NOWAK)', boss: 'SZEF', wife: 'ŻONA', radio: 'RADIO', child: 'DZIECKO', ewa: 'EWA', magda: 'MAGDA', tomek: 'TOMEK', zbyszek: 'ZBYSZEK', pawel: 'PAWEŁ', baza: 'OSOBA W BAZIE', piwnica: 'OSOBA OD PIWNICY', pietro: 'OSOBA OD PIĘTRA', same: 'TA SAMA OSOBA', tester: 'MAGDA albo TOMEK albo ZBYSZEK' };
 const PERSON = { ewa: ['Ewa', 'Ewy'], magda: ['Magda', 'Magdy'], tomek: ['Tomek', 'Tomka'], zbyszek: ['Zbyszek', 'Zbyszka'] };
 const WHEN = {
+  'radio_ok=true': 'gdy gracz odpowiedział przez krótkofalówkę', 'radio_ok=undefined': null,
   'tomek=forced': 'gdy Tomek usłyszał o etatach', 'fake_signs=true': 'gdy ekipa namalowała znak', 'fake_signs=false': 'gdy ekipa nie malowała', 'heard=insist': 'gdy gracz upierał się przy melodii', 'heard=doubt': 'gdy gracz przyznał rację rurom',
   'entry=A': 'gdy weszli przez bramę', 'entry=B': 'gdy weszli przez siatkę', 'entry=C': 'gdy weszli od dostaw', 'told_prints=false': 'gdy gracz nie powiedział o śladach', 'mate_in=true': 'gdy ktoś jest obok', 'mate_in=undefined': 'gdy gracz jest sam',
   'paper=boss': 'gdy gracz obwinił szefa o gazetę', 'paper=nobody': 'gdy gracz powiedział, że to nikt z nich', 'turn_back=promise': 'gdy obiecał „godzina i nas nie ma”', 'turn_back=honest': 'gdy przyznał, że boi się o pracę', 'turn_back=human': 'gdy powiedział, że też wolałby do domu',
@@ -82,6 +83,7 @@ export function render(at) {
       const c = s.say || s.hand || s.choose ? when(s.if) : '';
       if (s.say) said(depth, s.say, [c, s.radio ? 'z bliska albo przez radio' : s.line === 'hangs' ? 'tylko napis' : s.voice === 'phone' ? 'w słuchawce' : s.voice === 'hall' ? 'z dołu, z daleka' : s.voice === 'wall' ? 'zza ściany' : ''].filter(Boolean).join(', '), `${id}.${s.line}`);
       if (s.hand && at[`${id}.${s.label}`]) line(depth, 'PRZYCISK ✋' + (c ? ` (${c})` : ''), `${id}.${s.label}`, 'hand');
+      if (s.urge) said(depth, s.urge[2] || 'same', 'gdy gracz długo nic nie robi', `${id}.${s.urge[1]}`);
       if (s.choose) {
         const mine = s.choose.filter((o) => o.text); if (!mine.length) { out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA OSOBĘ, Nowak mówi jej imię, a ona odpowiada:`); for (const o of s.choose) { said(depth + 1, 'nowak', '', `${id}.call_${o.who}`); steps(id, o.then, depth + 2); } continue; }
         out.push(`${'  '.repeat(depth)}- GRACZ WYBIERA:`);

@@ -246,7 +246,7 @@ export function* loadLevel(texts, scene) {
       if (want !== d.want) { d.set(want); moved?.(d); }
       d.update(dt);
     }
-    night.visible = doors.front.angle > 0;
+    night.visible = doors.front.angle > 0 || !!doors.front.ajar;
   };
   map.load = (flags, look) => { pane.update(0, flags.window_boarded, flags.entry === 'B'); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
   Object.defineProperty(map, 'boarded', { get: () => pane.boarded });
@@ -364,7 +364,7 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
   });
   const d = { id, f, tiles, leaves, x: x0 + n / 2, y: Y + 1.5, z: z + 0.5, start: open, want: false, open: false, angle: 0 };
   // how it looks at an angle, and nothing else (also used by the recordings of the monitor)
-  d.turn = (angle) => { for (const l of leaves) l.mesh.rotation.y = l.side * angle * into; };
+  d.turn = (angle, one) => { d.ajar = one && angle; for (const l of leaves) l.mesh.rotation.y = one && l.side !== one ? 0 : l.side * angle * into; }; // one: only this leaf (side 1 or -1)
   d.swing = swing;
   const apply = () => {
     d.turn(d.angle);

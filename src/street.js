@@ -10,6 +10,8 @@ import { createFire } from './lighter.js';
 import { createArms } from './arms.js';
 import { createFence, LANDED } from './fence.js';
 import { run } from './loader.js';
+import { createBag, bagShape, bagOwner, till } from './bag.js';
+import { cells } from './figuremaker.js';
 
 // The prologue: the street and the fence (docs/ulica/ULICA-I-PLOT.md, docs/ETAP-ULICA.md). A small place of its own like the office: its own scene, built by
 // enter() and thrown away by leave(); the hotel inside is not drawn meanwhile. The player walks (player.travel), the three of the crew walk along.
@@ -98,9 +100,11 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const [mine, mine2] = [people, cloth2].map((m) => { const x = mat(m.clone()); x.onBeforeCompile = people.onBeforeCompile; x.customProgramCacheKey = people.customProgramCacheKey; return x; }); // your own arms: so close to your own torch that they would be white
     const arms = yield* createArms({ scene, material: mine, cloth: mine2, own });
     const fire = yield* createFire({ scene, cloth: cloth2, uniforms: k.uniforms, own, player, audio, allowed, puff, arms }); yield;
-    const fence = yield* createFence({ scene, k, cloth: cloth2, own, arms, player, audio, puff }); fence.marks(null);
+    const bagMesh = new THREE.Mesh(bagShape(cells().canvas, cells().white), cloth2); bagMesh.frustumCulled = false; bagMesh.visible = false; own.push(bagMesh.geometry); scene.add(bagMesh);
+    const bag = createBag(bagMesh, { sound: (what, p) => audio.street.bag(p) });
+    const fence = yield* createFence({ scene, k, cloth: cloth2, own, arms, player, audio, puff, bag }); fence.marks(null);
     own.push(beams, shade); beams.frustumCulled = shade.frustumCulled = false; beams.visible = false; shade.renderOrder = 1; scene.add(beams, shade);
-    return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, people, beams, shade, fire, fence, arms, dim: [mine, mine2], crew: [], own, WW,
+    return { k, scene, sky, moon, snow, glows, wide, back, person, curtain, tapes, TAPES, SEG, people, beams, shade, fire, fence, arms, bag, giving: false, dim: [mine, mine2], crew: [], own, WW,
       s: { where: 'road', window: 0, quiet: 0, torches: false, gather: false, entry: null, gone: false, way: 0, best: 0, sign: 0, corner: false, puff: [], slow: 1 } };
   }
 
@@ -133,7 +137,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
       if (d < 0.14) c.going = false; else if (d > (c.goal ? 0.14 : A.start[i])) c.going = true;
       c.run = !gate && !c.free && (own > A.pace || (s.where === 'road' && d > (c.run ? 2 : A.behind)));
-      const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06) * (1 - 0.45 * o.fence.ducks(c));
+      const top = c.run ? Math.max(Math.min(A.run * (d > A.behind ? 1.3 : 1), own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06) * (1 - 0.45 * o.fence.ducks(c));
       const tx = d > 0.01 ? (dx / d) * aim - c.vx : -c.vx, tz = d > 0.01 ? (dz / d) * aim - c.vz : -c.vz, need = Math.hypot(tx, tz), give = Math.min(1, ((aim < c.v ? A.brake * 1.6 : A.gain) * dt) / (need || 1)); // also a turn takes its time
       c.vx += tx * give; c.vz += tz * give; c.v = Math.hypot(c.vx, c.vz);
       if (!c.busy) { c.x += c.vx * dt; c.z += c.vz * dt; }
@@ -168,12 +172,19 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const tmp = V(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = V(1, 1, 1), NONE = V(1, 1, 1).setScalar(0.001), UP = V(0, 1, 0);
   function put(c) {
     c.fig.mesh.position.set(c.x, c.y + (c.up || 0), c.z); c.fig.mesh.rotation.y = c.yaw;
-    c.fig.pose({ walked: c.walked, gait: c.gait, yaw: c.hy, pitch: c.hp, talk: c.talk, torch: o.s.torches && c.torch, hands: c.hands, feet: c.feet, low: c.low, bow: c.bow, push: c.push, fist: c.fist, t: time + c.i * 2 });
+    c.fig.pose({ walked: c.walked, gait: c.gait, yaw: c.hy, pitch: c.hp, talk: c.talk, torch: o.s.torches && c.torch, hands: c.hands, feet: c.feet, low: c.low, bow: c.bow, push: c.push, fist: c.fist, load: c.load, t: time + c.i * 2 });
     o.shade.setMatrixAt(c.i, m4.makeTranslation(c.x, c.y + 0.05, c.z));
     if (o.s.torches) { c.fig.mesh.updateMatrixWorld(); c.fig.handAt(tmp); o.beams.setMatrixAt(c.i, m4.compose(tmp, q4.setFromAxisAngle(UP, c.yaw), c.torch ? one : NONE)); o.beams.instanceMatrix.needsUpdate = true; }
   }
   function puff(p, sx, cz, k = 1, life = 1.7) { const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k, life }); }
-  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (o.s.where !== 'side' && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.y = o.s.where === 'road' ? 0 : 0.2; c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, vx: 0, vz: 0, gait: 0, busy: null, up: 0, look: null, face: null, goal: null, hands: null, feet: null, fist: false, low: 0, bow: 0, push: 0, nod: 0, going: false, run: false, zone: null, free: false, torch: true }); }); };
+  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (o.s.where !== 'side' && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.y = o.s.where === 'road' ? 0 : 0.2; c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, vx: 0, vz: 0, gait: 0, busy: null, up: 0, look: null, face: null, goal: null, hands: null, feet: null, fist: false, low: 0, bow: 0, push: 0, nod: 0, going: false, run: false, zone: null, free: false, torch: true, load: null }); }); bagHome(); };
+  // The bag: its owner carries it; the cigarette is in the left hand, so on the road it is the right one, later the torch is there. At the gate it stands in the snow
+  const owner = () => byId(bagOwner(crewIds())), beside = (c) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return { x: c.x + k * 0.34 - s * 0.2, y: c.y, z: c.z - s * 0.34 - k * 0.2, yaw: c.yaw + 0.25 }; };
+  function bagHome() { const s = o.s, c = owner(); o.giving = false; o.bag.set(s.where === 'side' && (s.entry === 'B' || s.worker === c.id) ? { ...o.fence.spot(s.entry), y: 0.2 } : { c, side: s.where !== 'road' || s.torches ? 'L' : 'R' }); }
+  function* fetch(c, side) { // back to where they have put it
+    const b = o.bag.at; if (!b || b.c) return; const d = Math.hypot(c.x - b.x, c.z - b.z) || 1; if (d > 0.75) { c.goal = { x: b.x + ((c.x - b.x) / d) * 0.42, z: b.z + ((c.z - b.z) / d) * 0.42, face: b };
+    yield* till(() => Math.hypot(c.x - c.goal.x, c.z - c.goal.z) < 0.2 && c.v < 0.2, 6); } yield* till(() => Math.abs(wrap(Math.atan2(c.x - b.x, c.z - b.z) - c.yaw)) < 0.4, 1); c.goal = null; yield* o.bag.take(c, side, Math.hypot(c.x - player.state.x, c.z - player.state.z) > 3.5 ? 0.6 : 1); // you are off already: quicker
+  }
 
   function torches(on, sound = false) { const s = o.s; s.torches = on; o.beams.visible = on; player.light.intensity = on ? T.flashlight.intensity : 0; for (const m of o.dim) m.color.setScalar(on ? S.fence.dim : 1); if (sound) audio.street.click(null); }
 
@@ -182,7 +193,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const byId = (id) => o.crew.find((c) => c.id === id);
   const ACTS = {
     // the lighter goes from hand to hand
-    give() { const c = asks(); if (!c) return; o.fire.give(c); o.crew.forEach((q) => { if (q !== c) q.face = c; }); }, // lighter.js
+    give() { const c = asks(); if (!c) return; o.giving = true; o.bag.go((function* () { c.face = player.state; if (o.bag.holder === c) yield* o.bag.put(c, beside(c)); o.giving = false; o.fire.give(c); })()); /* both hands free: the bag into the snow first */ o.crew.forEach((q) => { if (q !== c) q.face = c; }); }, // lighter.js
     letter() { const s = o.s; if (s.sign) return; s.sign = 1; s.signT = s.seen = 0; audio.street.buzz(true); const c = goer(); plan(1.1, () => { if (s.sign > 0) c.look = LETTER; }); }, // sign(); one of them looks up, without a word
     // at the gate: they see the candles and the toys
     candles() { const c = { x: 27, y: 0.4, z: 56.6 }; o.crew.forEach((q, i) => plan(i * 0.7, () => { q.look = c; q.face = i ? null : c; })); },
@@ -206,15 +217,15 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     get on() { return !!o; }, get scene() { return o?.scene; }, acts: ACTS, map,
     spots: { gate: V(31.8, 2.2, 56), door: V(DOORS.x, 1.5, DOORS.z) },
     get way() { return o ? o.s.way : 0; },
-    get holding() { return !!o && (o.fire.holding || o.fence.on); }, // you stand and may only look round
-    get still() { return !o || (o.fence.acting ? o.fence.still : o.fire.still && o.s.sign <= 0 && (!o.s.gather || o.crew.every((c) => c.busy || c.gait < 0.1))); }, // { gathered } in a scene waits for this: nobody walks (also when you stand on their place and they cannot get there)
+    get holding() { return !!o && (o.fire.holding || o.giving || o.fence.on); }, // you stand and may only look round
+    get still() { return !o || (o.fence.acting ? o.fence.still : o.fire.still && !o.giving && o.s.sign <= 0 && (!o.s.gather || !o.bag.busy) && (!o.s.gather || o.crew.every((c) => c.busy || c.gait < 0.1))); }, // { gathered } in a scene waits for this: nobody walks (also when you stand on their place and they cannot get there)
     get finished() { return !!o?.s.gone; },
     // what the arrow points at (objectives.js): the corner, along the road, the gate, the front door
     get goal() { if (!o) return null; const s = o.s, h = heading(), [x, z] = s.where === 'grounds' ? [h.x, h.z] : s.where === 'side' ? [FENCE.x1, s.entry === 'C' ? 38 : 26.75] : s.way < ROAD.turn - 4 ? [ROAD.x, ROAD.z + 1] : s.way < ROAD.gate - 16 ? [player.state.x + 12, ROAD.z] : [FENCE.gate[0] + 1.7, FENCE.z1]; return { x, y: 1.4, z, f: GROUND }; },
     get left() { const p = player.state; return o.s.where === 'road' ? ROAD.gate + 20 - o.s.way : p.x > 58.5 && p.z < 46.35 ? 47 - p.z + 30 : Math.hypot(DOORS.x - p.x, DOORS.z - p.z); }, // metres to the front door, so that every step along the road counts as progress
     // may a talk that waits for this place on the road begin now?
     ready: (road, until = Infinity) => !!o && o.s.where === 'road' && o.s.best >= road && o.s.best < until && o.s.quiet <= 0 && !(o.s.window === 0 && o.s.best >= S.window.hold && o.s.best < ROAD.turn + 2), // close to the window everybody waits with the next talk until its light has gone out
-    get state() { return o && { ...o.s, puff: undefined, fire: o.fire.state, sign: o.s.sign, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, act: c.act, zone: c.zone, torch: c.torch, head: c.hy })), fence: o.fence.state, veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.fence.blood.visible, lock: o.fence.lock.position.y }; }, // tests
+    get state() { return o && { ...o.s, puff: undefined, fire: o.fire.state, sign: o.s.sign, light: player.light.intensity, crew: o.crew.map((c) => ({ id: c.id, x: c.x, y: c.y + (c.up || 0), z: c.z, yaw: c.yaw, gait: c.gait, talk: c.talk, act: c.act, zone: c.zone, torch: c.torch, head: c.hy })), fence: o.fence.state, bag: o.bag.state, veil: Object.fromEntries(Object.entries(o.k.hotel.veil).map(([k, v]) => [k, v.value])), curtain: o.curtain.scale.x, lit: o.back.material.color.r, person: o.person.visible, blood: o.fence.blood.visible, lock: o.fence.lock.position.y }; }, // tests
     crewOf: () => o?.crew,
     enter(d = {}) {
       api.leave(); jobs++; // always from the beginning: nothing stays from the last time
@@ -230,7 +241,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     },
     // built beforehand, while the player sits in the office (loader.js); somebody stands there meanwhile, for the shader of the people
     // the shaders are made for as many lights as there will be: the player brings a torch
-    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); const torch = new THREE.SpotLight(); place.scene.add(fig.mesh, torch); [...place.fire.meshes, ...place.arms.meshes, ...place.fence.meshes].forEach((m) => { m.visible = true; }); yield* prepare(place.scene); place.fire.reset(); place.fence.stop(); place.fence.marks(null); place.scene.remove(fig.mesh, torch); fig.dispose(); made = place; },
+    *prepare() { const place = yield* build(), fig = makeFigure('ewa', place.people); const torch = new THREE.SpotLight(); place.scene.add(fig.mesh, torch); [...place.fire.meshes, ...place.arms.meshes, ...place.fence.meshes, place.bag.mesh].forEach((m) => { m.visible = true; }); yield* prepare(place.scene); place.fire.reset(); place.fence.stop(); place.fence.marks(null); place.bag.set(null); place.scene.remove(fig.mesh, torch); fig.dispose(); made = place; },
     forget() { if (made) scrap(made); made = null; },
     leave() {
       if (!o) return;
@@ -267,11 +278,13 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     const s = o.s, p = player.state; time += dt;
     if (s.where === 'road') { s.way = along(p.x, p.z).s; s.best = Math.max(s.best, s.way); }
     s.quiet = Math.max(0, s.quiet - dt);
-    const held = o.fire.holding; o.fire.update(dt); if (held && !o.fire.holding) { s.litAt = s.best; o.crew.forEach((c) => { c.face = null; }); }
-    else if (!busy()) o.fire.sure();
+    o.bag.update(dt); if (s.gather && s.where === 'road' && !o.bag.busy && !o.fence.on) { const c = o.bag.holder; if (c && !c.busy && !c.going && c.v < 0.05) o.bag.go(o.bag.put(c, beside(c))); }
+    if (dt && s.where === 'grounds' && o.fence.allIn && o.bag.holder !== owner() && (s.bagless = (s.bagless || 0) + dt) > T.bag.late) { s.bagless = 0; for (const c of o.crew) c.hands = null; bagHome(); } // never left behind, whatever has happened
+    const held = o.fire.holding; o.fire.update(dt); if (held && !o.fire.holding) { o.bag.go(fetch(asks(), 'R')); s.litAt = s.best; o.crew.forEach((c) => { c.face = null; }); }
+    else if (scene() !== 'street_lighter') o.fire.sure(); // the scene is over (the next one may have begun at once)
     if (s.litAt != null && (s.gather || s.where !== 'road' || s.best >= (S.lighter.out.find((m) => m > s.litAt + 5) ?? Infinity)) && o.fire.out()) s.litAt = null; // smoked: into the snow before the corner (or before the gate, for somebody who ran)
     o.fence.update(dt); if (dt) walk(dt); else o.crew.forEach(put);
-    o.fire.place(dt); o.fence.hands(dt);
+    o.fire.place(dt); o.bag.place(); o.fence.hands(dt);
     if (!s.corner && s.best > ROAD.turn + 3) { s.corner = true; checkpoint(); }
 
     // ---------- the window: he draws the curtain, then the light goes out. No sound, no word, nobody turns your head ----------
@@ -296,7 +309,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     o.snow.material.uniforms.time.value = time % 3000; o.snow.material.uniforms.eye.value.copy(camera.position); o.snow.material.uniforms.size.value = S.snow.size * px; o.glows.material.uniforms.size.value = px;
     if (dt && (s.own = (s.own ?? 1.5) - dt) <= 0) { s.own = rnd(3, 4.2); puff(tmp.set(p.x - Math.sin(p.yaw) * 0.35, p.y + 1.42, p.z - Math.cos(p.yaw) * 0.35), Math.sin(p.yaw), Math.cos(p.yaw), 0.6); } // your own breath
     audio.street.update(dt, { way, quiet: s.slow, gate: s.where !== 'road' || s.gather, mouth: o.crew.find((c) => c.id === talk()?.who)?.fig.mouthAt(tmp) });
-    if (dt && s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving && o.fence.allIn) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
+    if (dt && s.where === 'grounds' && Math.hypot(p.x - DOORS.x, p.z - DOORS.z) < S.door + 1 && !s.leaving && o.fence.allIn && o.bag.holder === owner() && !o.bag.busy) { s.leaving = true; dark(1); plan(S.fade + 0.1, () => { s.gone = true; }); }
   }
   // ---------- the T on the dead sign: once in the whole game, in the first silence at the gate. A buzz from above; it waits a few seconds for your eyes, then lights up weakly and goes out with a crack ----------
   function sign(dt) {

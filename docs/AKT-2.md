@@ -61,7 +61,7 @@ Po wyjściu z sali nie ma napisu: zadanie „Wróć z ekipą do bazy”. Wszyscy
    - Magda: „Ktoś tam stoi. Na końcu korytarza.” / Tomek: „Tam jest dziecko. Na końcu korytarza. W przebraniu.”
    - Gracz wychodzi: korytarz pusty.
    - Druga osoba nie słucha. Do Magdy: Zbyszek „Magda. Piłaś coś?”, Tomek „Magda… tam nikogo nie ma.”, Ewa „Nikogo tam nie ma. Oddychaj.” Do Tomka: Ewa „Nikogo tam nie ma. Oddychaj.”, Zbyszek „Cień od latarki. Widziałem takich setki.”, Magda (nie występuje: gdy jest Magda, widzi ona).
-   - **Wybór:** „Magda/Tomek, wierzę ci.” (`believed_2 = true`) → Magda „…Dzięki. Serio.” / Tomek „…Dziękuję.” · „Magda/Tomek, uspokój się.” (`false`) → Magda „Jasne. Rok trzeźwa i dalej nikt mi nie wierzy.” / Tomek „Jestem spokojny. Wiem, co widziałem.”
+   - **Wybór:** „Magda/Tomek, wierzę ci.” (`believed_2 = true`) → Magda „…Dzięki. Serio.” / Tomek „…Dziękuję.” · „Magda/Tomek, uspokój się.” (`false`) → Magda „Jasne. Mnie nikt nigdy nie wierzy.” / Tomek „Jestem spokojny. Wiem, co widziałem.”
    - {BAZA}, radio: „Widzę was na trójce. Tylko was.”
 3. **Okno z drabiną.** Za szybą drabina i śnieg, przed szybą krata. {PIĘTRO}: „Wieszałem/-łam tu kamerę. Tej kraty nie było.” Próba szarpnięcia. Druga osoba: „Przyspawana.”
 4. **Znaki, których nikt nie malował [ustalone].** Gdy wszyscy patrzą w kratę, na ścianach korytarza, którym przed chwilą przeszli, pojawia się świeża czerwona farba. Ten sam wzór (`signs.js`). K3 na chwilę śnieży.

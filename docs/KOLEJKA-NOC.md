@@ -2,13 +2,18 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 1 scalone (tag `v0.20.4-momenty`), sprawdzić wdrożenie. Dalej: zadanie 2 od początku, gałąź `etap-v0.20.5` od `main`.
+**Stan:** PRZERWA na prośbę Szymona (27.12, ok. 13:00): nie zaczynać nowej pracy, dopóki nie napisze. Zadanie 2 skończone i scalone z main (tag `v0.20.5`); sprawdzić, czy strona ma nową wersję. Dalej: zadanie 3 od nowej gałęzi `etap-v0.20.6`.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
-- [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
+- [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
 - [ ] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
 - [ ] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
 - [ ] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
+
+### Notatki do zadania 3 (z przygotowań, kod jeszcze nietknięty)
+- Pomiar „przed” (skład Ewa, Magda, Zbyszek, gracz od razu klika): 120 s od pierwszej kamery do awarii K4, osoba stoi na K3 60 s. Najwięcej czasu zabierają opóźnienia `first_unease` (12 s) i `k4_snow` (34 s) w `src/content/scenes.js`.
+- Strzałka, pomysł: trzymać wybraną stronę, dopóki cel nie minie tyłu o ok. 27°; celować w najdalszy punkt trasy, który widać i do którego da się dojść prosto (także do schodów); zostać przy starej trasie, dopóki nowa nie jest krótsza o ok. 3 pola; obrót płynny.
+- Laptop: testy puszczać porcjami po 8 zestawów z `AT_ONCE=2` (`node scripts/check.js "nazwa" …`), bo pełny `npm run check` w tle został raz zatrzymany z braku pamięci.
 
 ---
 
@@ -286,6 +291,7 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 | Zadanie | Wersja na stronie | Co zobaczę | Co wyszło słabiej |
 |---|---|---|---|
 | 1. Momenty i notatki | v0.20.4-momenty | Ustawienia → „Tryb testera”. Potem pauza → MOMENTY (klawisz M) i NOTATKA (klawisz N), Z zapisuje miejsce. 45 miejsc w grze, lista w `docs/MOMENTY.md` | Zdanie przerwane zapisem zaczyna się od nowa. Pierwszy skok na ulicę tuż po starcie chwilę czeka. Pisania klawiaturą ekranową nie sprawdziłem na prawdziwym iPhonie |
+| 2. Plan i wejście | v0.20.5 | Ktoś niesie torbę od początku ulicy do lady w holu. Po drodze pada cały plan. Drzwi wyważasz sam, trzy razy. Po znaku rozmowa o dziwnej kasecie, potem test krótkofalówek | Rozmowę o szefie na ulicy słyszy tylko ktoś, kto przystaje. Przy bramie czekasz pod drzwiami do ok. 3 s, aż ekipa poda torbę. Płynności na telefonie nie mierzyłem |
 
 **Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
 
@@ -294,4 +300,10 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 2. Pauza → NOTATKA, napisz zdanie, ZAPISZ. Skocz do 12, potem NOTATKI → „Wróć tutaj”: ma być to samo miejsce.
 3. Menu główne → KONTYNUUJ: Twoja kaseta jest tam, gdzie była przed skokami.
 
+*Zadanie 2*
+1. Moment 5a: idź za ekipą, a potem jeszcze raz biegiem. Czy wiesz, co niosą, skąd monitory i prąd, i po co spray?
+2. Wejdź do hotelu, szarpnij drzwi i naciskaj „Naprzyj barkiem”. Czy przy trzecim razie uwierzyłeś, że puszczą?
+3. Moment 13a: czy sam wiesz, że trzeba stuknąć migające 📻?
+
 **Do decyzji Szymona:** tylko sprawy, których nie dało się rozstrzygnąć bez niego.
+- Zadanie 2: trzy kwestie z Twojej listy ktoś, kto nie zna gry, uznał za sztywne albo niejasne: „Musimy spróbować je wyważyć.”, „To nie moje.” i „Rozstawiamy kamery i spadamy stąd.”. Zostały bez zmian.

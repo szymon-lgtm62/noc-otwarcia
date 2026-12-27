@@ -4,6 +4,7 @@ import { box, cyl, merge, skin, place } from './props.js';
 import { bake, FENCE } from './streetmaker.js';
 import { cells } from './figuremaker.js';
 import { holding, between } from './arms.js';
+import { bagOwner, lasts, till } from './bag.js';
 
 // The three ways through the fence (docs/ulica/ULICA-I-PLOT.md ch. 6): A over the gate, B through the mesh, C through the gate of the deliveries. Somebody opens the way,
 // you go through with your own hands, the others come after you. Everything that happens is a small story (function*): each yield waits for the next step of the
@@ -22,7 +23,7 @@ const LOCK = V(G + 0.09, 1.15, S1 - 0.13), LAST = 7; // how many cut wires stick
 export const LANDED = { A: { x: LANES[0], z: Z - 0.66, yaw: 0 }, B: { x: G - 1.7, z: 26.9, yaw: 2.2 }, C: { x: G - 1.9, z: 39.95, yaw: 2.3 } }; // where you stand afterwards
 const WATCH = { B: { x: 68.5, z: 26.15, yaw: 2.36, pitch: -0.42 }, C: { x: 68.5, z: 38.25, yaw: 2.36, pitch: -0.34 } };
 
-export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }) {
+export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, bag }) {
   const geo = (g) => (own.push(g), g), hotel = k.hotel, C = k.C, P = cells(), add = (m, still) => { m.matrixAutoUpdate = !still; m.updateMatrix(); scene.add(m); return m; };
   // ---------- the mesh that is cut and bent back, the gate of the deliveries with the snow it pushes along, the lock, the blood ----------
   const NX = 6, NY = 7, fg = new THREE.PlaneGeometry(WIDE, 1.6, NX, NY).toNonIndexed(), fu = fg.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * WIDE * 1.7, fu.getY(i) * 1.6 * 1.7);
@@ -46,8 +47,6 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   let o = null, tasks = [], f = null; // f = what goes on: { way, on: from the choice until you stand inside, still, me: what your hands do }
   const now = { cut: 0, bend: 0, ajar: 0, fall: 0, ring: 0, rung: 9, wires: Array(LAST).fill(9), picks: null };
   const go = (g) => tasks.push(g), crew = () => o.crew;
-  function* lasts(s, fn) { for (let t = 0; t < s;) { t += yield; fn?.(Math.min(t, s)); } }
-  function* till(ok, max = 15) { for (let t = 0, dt = 0; !ok(dt) && t < max;) t += dt = yield; }
 
   // ---------- how the fence looks ----------
   const tmp = V(), Rx = (h) => 0.75 - h * 0.3;
@@ -85,7 +84,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
 
   // over the gate, by the bars between which x lies: hands, feet and body from hold to hold. cut = this one takes hold of the wire
   const S = () => T.street.fence;
-  function* climb(c, X, { cut = false, wait = null, said = null } = {}) {
+  function* climb(c, X, { cut = false, wait = null, said = null, astride = null } = {}) {
     const K = c.fig.height / 1.75, side = (x, y, z) => V(X + x, y, Z + z), from = { x: c.x, z: c.z, yaw: c.yaw }, grab = cut ? 0.23 : 0.12; let t = 0;
     yield* torch(c, false); own1(c); from.x = c.x; from.z = c.z; from.yaw = c.yaw; c.y = OUT; c.act = 'climb';
     const F0 = { L: [-0.1 * K, OUT, 0.46], R: [0.1 * K, OUT, 0.46] }, hits = [0.35, 0.45, 1.3, 1.5, 2.6], pose = (L, R, fl, fr, kh = 1, kf = 1) => { c.held = { L: L.held && kh === 1, R: R.held && kh === 1, X }; c.hands = { L: [side(...L.p), kh], R: [side(...R.p), kh] }; c.fist = R.held && kh === 1; c.feet = { L: [side(...fl.p), kf, 0.75], R: [side(...fr.p), kf, 0.75] }; };
@@ -109,8 +108,8 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     said?.(); if (wait) yield* till(wait, 20);
     // over: one leg, astride for a moment, the other leg; the face towards the gate again, down the other side
     const SIT = 2.64 - 0.92 * K, W = 2.85, speed = S().climb * 0.92; let w = 0, down = false;
-    yield* lasts(W / speed, (s) => {
-      const was = w; w = s * speed; for (const h of [0.5, 0.95, 1.5, 1.8]) if (was < h && w >= h) audio.street.rattle(side(0, 2.3, 0));
+    const ride = (s0) => (s) => {
+      const was = w; w = (s0 + s) * speed; for (const h of [0.5, 0.95, 1.5, 1.8]) if (was < h && w >= h) audio.street.rattle(side(0, 2.3, 0));
       c.up = -c.y + track(w, [[0, 1.19], [0.2, 1.14], [0.7, SIT + 0.05], [0.95, SIT], [1.15, SIT], [1.65, 1.17], [1.8, 1.1]]); if (w > 1.8) c.up = -c.y + mix(1.1, INN, clamp((w - 1.8) / 0.42) ** 2);
       c.z = Z + track(w, [[0, 0.4], [0.45, 0.3], [0.9, 0], [1.15, 0], [1.65, -0.42], [1.8, -0.46], [2.22, -0.66]]); c.yaw = track(w, [[0.1, 0], [0.95, Math.PI / 2], [1.15, Math.PI / 2], [1.65, Math.PI]]);
       const R = hop(w, R2, [[0.12, 0.42, -0.08, TOP, 0], [1.35, 1.6, -0.24, 2.3, 0]], w < 1 ? 0.05 : -0.05), L = hop(w, L2, [[1.15, 1.45, 0.12, TOP, 0]], -0.04);
@@ -118,11 +117,10 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
       const off = 1 - span(1.8, 1.98, w); pose(L, R, { p: fl }, { p: fr }, off, off); if (w > 1.78) c.fist = false;
       c.low = track(w, [[1.75, 0], [2, 0.08], [2.2, 0.1], [2.34, 0.36], [2.46, 0.34], [2.85, 0]]); c.bow = track(w, [[0, 0.26], [0.35, 0.5], [0.95, 0.54], [1.2, 0.3], [1.7, 0.1], [2.2, 0.15], [2.36, 0.55], [2.85, 0]]);
       if (w >= 1.8) c.y = INN; if (w >= 2.22 && !down) { down = true; c.up = 0; audio.street.land(c); for (let i = 0; i < 4; i++) puff(V(c.x + (i - 1.5) * 0.14, INN + 0.1, c.z), (i - 1.5) * 0.8, i % 2 ? 0.6 : -0.6, 0.6, 0.8); if (cut) bleed(2); } if (down) c.up = 0;
-    });
+    };
+    yield* lasts(1.05 / speed, ride(0)); if (astride) yield* astride(); yield* lasts((W - 1.05) / speed, ride(1.05 / speed)); // astride: the bag is handed over up there
     c.act = c.held = null; free(c); inside(c); if (!f?.on) c.zone = null; yield* torch(c, true);
   }
-  // is there room to come down behind the gate at x?
-  const lane = () => LANES.slice().reverse().find((x) => !crew().some((c) => c.lane === x) && near(x, Z - 0.66) > 1.05);
 
   // ---------- you ----------
   // your hands: a pose for each, or null = out of the picture; a new one is reached in `s` seconds
@@ -137,7 +135,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   const carry = (x, y, z, yaw, pitch, steps) => { player.carry = { x, y, z, yaw, pitch, steps }; };
   // you walk to a place, softly turning towards yaw and pitch
   function* step(x, z, yaw, pitch, y0, speed = 1.5) { const p = player.state, q0 = player.carry || p, a = { x: p.x, z: p.z, yaw: q0.yaw, pitch: q0.pitch }, s = Math.max(0.5, Math.hypot(x - a.x, z - a.z) / speed); yield* lasts(s, (t) => { const q = t / s, e = q < 0.2 ? q * q * 2.8 : q > 0.8 ? 1 - (1 - q) ** 2 * 2.2 : mix(0.112, 0.912, (q - 0.2) / 0.6), r = ease(q); carry(mix(a.x, x, e), y0, mix(a.z, z, e), a.yaw + wrap(yaw - a.yaw) * r, mix(a.pitch, pitch, r), true); }); }
-  function arrived() { player.carry = null; f.on = false; f.still = true; o.s.where = 'grounds'; for (const c of crew()) if (c.zone === 'grounds') { c.zone = null; if (c.waits) { c.goal = c.face = null; c.free = c.waits = false; } } }
+  function arrived() { player.carry = null; f.on = false; f.still = true; o.s.where = 'grounds'; for (const c of crew()) if (c.zone === 'grounds' && !c.stay) { c.zone = null; if (c.waits) { c.goal = c.face = null; c.free = c.waits = false; } } }
 
   function* overYou() {
     const X = LANES[0]; yield* step(X, Z + 0.6, 0, 0.06, 0);
@@ -168,19 +166,62 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     arrived();
   }
 
+  // ---------- the bag comes along ----------
+  const owner = () => crew().find((c) => c.id === bagOwner(crew().map((q) => q.id)));
+  function* hands2(c, s, from, to2) { yield* lasts(s, (t) => { const k = span(0, s, t); c.hands = { L: [from.L.clone().lerp(to2.L, k), 1], R: [from.R.clone().lerp(to2.R, k), 1] }; }); } // both hands from one place to another
+  const pair = (x, y, z) => ({ L: V(x - 0.17, y, z), R: V(x + 0.17, y, z) }), mirror = (p) => ({ L: p.R, R: p.L }); // under the bag, for somebody who faces the gate from the street; from inside: the other way round
+  // over the gate: b lifts it from the street, c sits astride and swings it over, h takes it from below
+  function* underIt(b, c, X) {
+    const x = X - 0.32; if (bag.holder && bag.holder !== b) yield* till(() => !bag.holder, 4);
+    if (!bag.holder) { const g = bag.at; yield* walk(b, [[g.x - 0.05, g.z + 0.42, g]], 5); yield* bag.take(b, 'L', 0.7); }
+    yield* walk(b, [[x, Z + 0.62, { x, z: Z - 3 }]], 6); yield* torch(b, false); yield* till(() => f.seat || !c.act, 14); own1(b); b.y = OUT; b.yaw = 0;
+    const reachUp = Math.min(2.02, 2 * b.fig.height / 1.75), p0 = { L: b.fig.palmAt('L', V()), R: b.fig.palmAt('R', V()) }, chest = pair(x, 1.05, Z + 0.28), up = pair(x, reachUp, Z + 0.3);
+    yield* lasts(0.4, (t) => { const k = span(0, 0.4, t); b.hands = { L: [p0.L.clone().lerp(chest.L, k), k], R: [p0.R.clone().lerp(chest.R, k), k] }; b.load = { side: 'L', k: 1 - k }; }); b.load = null; bag.to({ c: b, over: true });
+    yield* hands2(b, 0.85, chest, up); f.lifted = true; yield* till(() => bag.holder !== b, 6); yield* lasts(0.4, (t) => { const q = 1 - span(0, 0.4, t); for (const s of ['L', 'R']) b.hands[s] = [b.hands[s][0], q]; }); free(b); b.zone = 'road';
+  }
+  function* swing(c, X) { // astride on the gate, the face to the west: the left hand is the one outside
+    const x = X - 0.32, rail = V(X - 0.1, TOP, 0.02 + Z), on = (L, R) => { c.hands = { L: [L, 1], R: [R, 1] }; }; f.seat = c; yield* till(() => f.lifted, 14); if (!f.lifted) return;
+    const h0 = { L: c.hands.L[0].clone(), R: c.hands.R[0].clone() }, bow0 = c.bow, B = () => bag.mesh.position.clone().add(V(0, 0.31, 0)), move = function* (s, a, b, arc = 0) { yield* lasts(s, (t) => { const k = span(0, s, t), p = a.clone().lerp(b, k); p.y += Math.sin(k * Math.PI) * arc; on(p, h0.R); }); };
+    if (c.held) c.held.L = false; yield* lasts(0.45, (t) => { const k = span(0, 0.45, t); c.bow = mix(bow0, 0.85, k); on(h0.L.clone().lerp(B(), k), h0.R); });
+    bag.to({ c, side: 'L' }); const g = B(), top = V(x, 2.96, Z), low = V(x, 2.36, Z - 0.3); c.bow = 0.85; yield* move(0.55, g, top); audio.street.rattle(top); yield* move(0.6, top, low); f.lowered = true; yield* till(() => bag.holder !== c, 6);
+    yield* lasts(0.4, (t) => { const k = span(0, 0.4, t); c.bow = mix(0.85, bow0, k); on(low.clone().lerp(h0.L, k), h0.R); }); if (c.held) c.held.L = true; yield* till(() => f.clear, 3);
+  }
+  function* below(h, X) { // inside, under them
+    const x = X - 0.32; yield* till(() => f.seat, 25); if (!f.seat) return; h.waits = false; h.zone = 'grounds'; yield* walk(h, [[x, Z - 0.62, { x, z: Z + 3 }]], 6); yield* torch(h, false); own1(h); h.y = INN; h.yaw = Math.PI;
+    const up = mirror(pair(x, Math.min(2.1, 1.92 * h.fig.height / 1.75 + 0.1), Z - 0.32)), chest = mirror(pair(x, 1.1, Z - 0.34)), rest = { L: h.fig.palmAt('L', V()), R: h.fig.palmAt('R', V()) }; yield* till(() => f.lifted, 12);
+    yield* lasts(0.6, (t) => { const k = span(0, 0.6, t); h.hands = { L: [rest.L.clone().lerp(up.L, k), k], R: [rest.R.clone().lerp(up.R, k), k] }; }); yield* till(() => f.lowered, 6); bag.to({ c: h, over: true });
+    yield* hands2(h, 0.7, up, chest); bag.to({ c: h, side: 'L' }); yield* lasts(0.4, (t) => { const q = 1 - span(0, 0.4, t); for (const s of ['L', 'R']) h.hands[s] = [h.hands[s][0], q]; h.load = { side: 'L', k: 1 - q }; }); free(h); h.zone = 'grounds'; h.load = { side: 'L', k: 1 };
+    f.clear = true; yield* walk(h, [[x - 0.95, Z - 1.5, { x: X, z: Z }]], 4); go(torch(h, true)); yield* give();
+  }
+  function* give() { // whoever has brought it in gives it back to its owner
+    const a = bag.holder, b = owner(); if (!a || a === b) { if (a) { a.goal = null; a.free = false; a.zone = null; } return; } a.free = b.free = true; const face = () => { a.goal = { x: a.x, z: a.z, face: b }; }; face();
+    yield* till(() => !b.act && b.busy !== 'own' && b.y === INN && (!b.zone || b.zone === 'grounds') && (f.way !== 'B' || b.x < G - 0.6), 20); b.free = true; b.zone = 'grounds';
+    yield* till(() => { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; face(); b.goal = { x: a.x + (dx / d) * 0.72, z: a.z + (dz / d) * 0.72, face: a }; return d < 0.95 && b.v < 0.35; }, 7);
+    if (Math.hypot(a.x - b.x, a.z - b.z) < 1.3) yield* bag.pass(a, b); for (const c of [a, b]) { c.goal = null; c.free = false; c.zone = null; }
+  }
+
   // ---------- A ----------
   function* first(c) { // the one who goes first (flag hurt)
-    c.zone = 'road'; yield* walk(c, [[LANES[0], Z + 0.5, { x: LANES[0], z: Z - 3 }]], 5);
+    c.zone = 'road'; if (bag.holder) { const h = bag.holder; yield* bag.put(h, { x: h.x + 0.35, y: h.y, z: h.z + 0.1, yaw: 0.3 }); h.busy = null; } // from a cassette: it is still in the hand
+    yield* walk(c, [[LANES[0], Z + 0.5, { x: LANES[0], z: Z - 3 }]], 5);
     yield* climb(c, LANES[0], { cut: true, said: () => { f.still = true; }, wait: () => f.over });
+    c.stay = bag.holder !== c; if (c.stay) go((function* () { yield* below(c, LANES[1]); c.stay = false; if (!bag.holder || bag.holder !== c) { free(c); c.goal = c.face = null; c.free = c.waits = false; if (!f?.on) c.zone = null; } })()); // stays near the gate until the bag is over
     c.waits = f?.on; if (c.waits) { yield* walk(c, [[30.5, 53.9, { x: LANES[0], z: Z }]], 5); if (f.on) c.goal = { x: 30.5, z: 53.9, face: { x: LANES[0], z: Z } }; else free(c); }
   }
+  const pairOf = (hurt) => { const others = crew().filter((c) => c !== hurt), old = others.find((c) => c.id === 'zbyszek'); return { boost: !!old, order: old ? [old, others.find((c) => c !== old)] : others }; };
+  function* closer(hurt) { // while everybody looks up at the first one: the other two come nearer, and the bag with them
+    yield* till(() => hurt.act === 'climb', 9); const list = pairOf(hurt).order, face = { x: LANES[0], z: Z }, g = bag.at; list.forEach((c) => { c.zone = 'road'; }); if (!g || g.c) return;
+    const far = (c) => Math.hypot(c.x - g.x, c.z - g.z), b = far(list[0]) < far(list[1]) ? list[0] : list[1], a = list.find((c) => c !== b), spot = (c) => (c === list[0] ? [29.35, 58.55, face] : [28.75, 57.6, face]);
+    go(walk(a, [spot(a)])); yield* walk(b, [[g.x + ((b.x - g.x) / (far(b) || 1)) * 0.42, g.z + ((b.z - g.z) / (far(b) || 1)) * 0.42, g]], 6); yield* bag.take(b, 'L'); yield* walk(b, [[29.5, 57.45, { x: 29.7, z: Z }]], 8); yield* bag.put(b, { x: 30, y: OUT, z: 57.02, yaw: 0.25 }); yield* walk(b, [spot(b)], 4);
+  }
+  const lane = () => LANES.slice().reverse().find((x) => !crew().some((c) => c.lane === x) && near(x, Z - 0.66) > 1.05); // is there room to come down behind the gate?
   function* rest(hurt) {
-    const others = crew().filter((c) => c !== hurt), old = others.find((c) => c.id === 'zbyszek'), order = old ? [old, others.find((c) => c !== old)] : others; others.forEach((c) => { c.zone = 'road'; });
-    yield* till(() => f.t > 2.3); let boost = !!old;
+    let { order, boost } = pairOf(hurt); order.forEach((c) => { c.zone = 'road'; });
+    yield* till(() => f.t > 0.2); yield* till(() => !bag.holder, 6);
     for (const c of order) {
-      let X; yield* till(() => (X = lane()), 12); X ??= LANES[1]; c.lane = X;
-      go((function* () { c.look = null; yield* walk(c, [[X, Z + 0.55, { x: X, z: Z - 3 }]], 6); yield* climb(c, X, { wait: () => near(X, Z - 0.66) > 0.8 }); c.lane = null; })());
-      if (boost) { boost = false; const b = order[1]; yield* lift(b, c); } else yield* lasts(1.6);
+      const one = c === order[0]; let X; if (!one) yield* till(() => bag.holder !== c, 20); yield* till(() => (X = lane()), 25); X ??= LANES[1]; c.lane = X; // the last one where you have climbed, if you have gone on: the other lane is still taken
+      go((function* () { c.look = null; yield* walk(c, [[X, Z + 0.55, { x: X, z: Z - 3 }]], 6); yield* climb(c, X, { wait: () => near(X, Z - 0.66) > 0.8, astride: one ? () => swing(c, X) : null }); c.lane = null; })());
+      if (one) { if (boost) { boost = false; yield* lift(order[1], c); } yield* underIt(order[1], c, X); }
     }
   }
   function* lift(b, c) { // “give granddad a leg up”: both hands under him until he is on the upper rail
@@ -215,7 +256,17 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     yield* till(() => { hold(1); return f.passed; }, 60); // holds it for all of you
     c.act = c.held = null; now.ring = 0.12; now.rung = 0; audio.street.spring(flap.position); yield* lasts(0.3, (t) => { const q = 1 - t / 0.3; for (const s of ['L', 'R']) c.hands[s] = [c.hands[s][0], q]; }); free(c); c.zone = 'side'; go(torch(c, true)); yield* duck(c);
   }
-  function* duck(c) { c.zone = 'side'; yield* walk(c, [[G + 1.7, 26.75], [G + 0.7, 26.72], [G - 0.85, 27.15], [G - 1.45, 27.95]], 6); inside(c); }
+  function* duck(c) { c.zone = 'side'; yield* walk(c, [...(c.x > G + 1.4 ? [[G + 1.7, 26.75]] : []), [G + 0.7, 26.72], [G - 0.85, 27.15], [G - 1.45, 27.95]], 6); inside(c); }
+
+  // the bag through the hole: the first of them stands inside already, the second hands it in and comes after it
+  function* holeAfter(list) {
+    const [a, b] = list; list.forEach((c) => { c.zone = 'side'; });
+    go((function* () { yield* lasts(0.6); const g = bag.at; if (!g || g.c) return; yield* walk(b, [[G + 3.1, 27.3], [g.x + 0.42, g.z + 0.05, g]], 5); yield* bag.take(b, 'L'); yield* walk(b, [[G + 1.35, 27.85, { x: G - 2, z: 26.72 }]], 4); yield* till(() => a.x < G + 0.35, 20); yield* walk(b, [[G + 0.72, 26.72, { x: G - 2, z: 26.72 }]], 6); b.ready = true; })()); // behind you already: the bag in the hand
+    go((function* () { yield* till(() => f.t > 1.7, 12); if (f.on) yield* walk(a, [[G + 1.8, 27.05, { x: G - 2, z: 26.72 }]], 4); })()); // …and the next one stands ready behind you
+    yield* till(() => player.state.x < G - 0.8 && player.carry === null || !f.on, 20); list.forEach((c) => { c.look = null; });
+    a.free = true; yield* walk(a, [[G + 1.7, 26.75], [G + 0.7, 26.72], [G - 0.7, 26.85, { x: G + 2, z: 26.75 }]], 7); a.y = INN; yield* till(() => b.ready, 14); b.ready = false;
+    if (bag.holder === b) yield* bag.pass(b, a, 'L', V(G + 0.02, 0.74, 26.78)); go((function* () { yield* walk(a, [[G - 2, 28.3, { x: G, z: 27 }]], 5); a.zone = null; yield* give(); })()); yield* lasts(0.7); yield* duck(b); f.passed = true;
+  }
 
   // ---------- C ----------
   function* picking(c) {
@@ -235,7 +286,8 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     c.act = null; free(c); c.zone = 'side'; go(torch(c, true)); f.still = true; f.open = true;
     yield* walk(c, [[G - 0.35, 39.15], [G - 1.6, 39.75], [G - 3.2, 41.4, { x: G - 1, z: 39.4 }]], 6); if (f?.on) { c.zone = 'grounds'; c.waits = true; } else inside(c);
   }
-  function* slip(c) { c.zone = 'side'; yield* walk(c, [[G + 0.8, 39.05], [G - 0.15, 39.08], [G - 0.95, 39.6], [G - 1.15, 40.9]], 6); inside(c); }
+  function* bringIt(c) { yield* till(() => bag.holder === c, 25); yield* till(() => !c.zone, 12); yield* give(); } // whoever opened the gate had no hand for it
+  function* slip(c) { c.zone = 'side'; const g = bag.at; if (g && !g.c) { yield* walk(c, [[g.x + 0.05, g.z - 0.42, g]], 5); yield* bag.take(c, 'L'); } yield* walk(c, [[G + 0.8, 39.05], [G - 0.15, 39.08], [G - 0.95, 39.6], [G - 1.15, 40.9]], 6); inside(c); }
   // whoever holds the light: at the hands of the one who works, now and then over the shoulder
   function* watcher(c, spot) { while (f?.on) { c.look = f.open ? null : spot; yield* lasts(1.6 + Math.random()); if (f.way === 'C' && !f.open) { c.look = V(c.x + 6, 1.5, c.z + 3 + Math.random() * 3); yield* lasts(0.9); } } c.look = null; }
   function* after(list, how, gone) { list.forEach((c) => { c.zone = 'side'; }); yield* till(() => player.state.x < G - 0.8 && player.carry === null || !f.on, 20); list.forEach((c) => { c.look = null; }); for (const c of list) { go(how(c)); yield* till(() => c.x < G - 0.5 || !c.zone, 8); } yield* till(() => list.every((c) => !c.zone || c.x < G - 0.6), 8); gone?.(); }
@@ -244,11 +296,11 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
   const people = () => { const w = crew().find((c) => c.id === o.s.worker) || crew()[0]; return [w, ...crew().filter((c) => c !== w)]; };
   const start = (way) => { f = { way, on: true, still: false, t: 0 }; o.s.entry = way; };
   const ACTS = {
-    climb(hurt) { start('A'); bleed(0); const c = hurt; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: LANES[0], z: Z }; }); go(first(c)); go(step(30.75, 59.1, -0.32, 0.12, 0, 1.2)); },
+    climb(hurt) { start('A'); bleed(0); const c = hurt; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: LANES[0], z: Z }; }); go(first(c)); go(closer(c)); go(step(30.75, 59.1, -0.32, 0.12, 0, 1.2)); },
     over() { f.still = false; f.over = true; for (const q of crew()) q.look = null; go((function* () { yield* lasts(0.8); yield* overYou(); })()); go(rest(crew().find((c) => c.zone === 'road' && c.act === 'climb') || crew()[0])); },
     land() { f.still = !f.on; },
     cut() { start('B'); const [c, h] = people(); go(cutting(c)); go(watcher(h, V(G + 0.1, 0.9, H1))); },
-    through() { f.still = false; const [c, ...others] = people(); if (f.way === 'B') { go(throughYou()); go(after(others, duck, () => { f.passed = true; })); } else { go(pushYou()); go(after(others, slip)); } void c; },
+    through() { f.still = false; const [c, ...others] = people(); if (f.way === 'B') { go(throughYou()); go(holeAfter(others)); } else { go(pushYou()); go(after(others, slip)); if (!bag.holder) go(bringIt(others[0])); } void c; },
     pick() { start('C'); const [c, h] = people(); go(picking(c)); go(watcher(h, LOCK)); },
     unlock() { f.unlock = true; },
     go() { f.push = false; }, // to the gate, while somebody is still talking
@@ -261,8 +313,9 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff }
     get allIn() { return !o || o.crew.every((c) => !c.zone || (c.act === 'climb' && c.z < Z)); },
     // where they stand beside the fence when a scene there begins: whoever works, whoever holds the light, the third one looks about
     places(way) { return way === 'B' ? [{ x: G + 0.46, z: H1 + 0.24, face: { x: G, z: H1 - 0.05 } }, { x: G + 1.25, z: 28.75, face: { x: G + 0.1, z: H1 } }, { x: G + 3.1, z: 24.9, face: { x: G + 6, z: 20 } }] : [{ x: G + 0.5, z: LOCK.z + 0.44, face: LOCK }, { x: G + 1.3, z: 40.75, face: LOCK }, { x: G + 3.1, z: 37.1, face: { x: G + 6, z: 34 } }]; },
+    spot: (way) => (way === 'B' ? { x: G + 0.8, z: 29.4, yaw: 0.3 } : { x: G + 0.75, z: 41.6, yaw: 0.4 }), // where the bag stands meanwhile, if nobody has a hand for it
     enter(place) { this.stop(); o = place; },
-    stop() { tasks = []; f = null; now.picks = null; cutters.forEach((m) => { m.visible = false; }); lamp.copy(candles[0]); how.copy(candles[1]); if (o) { for (const c of o.crew) { free(c); c.zone = c.lane = c.act = c.held = null; c.waits = false; c.torch = true; } if (player.carry) { player.carry = null; player.jolt.roll = 0; } arms.hide(); } for (const q in HAND) HAND[q].to = HAND[q].cur = null; },
+    stop() { tasks = []; f = null; now.picks = null; cutters.forEach((m) => { m.visible = false; }); lamp.copy(candles[0]); how.copy(candles[1]); if (o) { for (const c of o.crew) { free(c); c.zone = c.lane = c.act = c.held = null; c.waits = c.stay = false; c.torch = true; } if (player.carry) { player.carry = null; player.jolt.roll = 0; } arms.hide(); } for (const q in HAND) HAND[q].to = HAND[q].cur = null; },
     leave() { this.stop(); o = null; },
     update(dt) {
       if (!o || !dt) return; time += dt; const old = tasks; tasks = []; for (const g of old) { if (!o || !f) return; if (!g.next(dt).done) tasks.push(g); }

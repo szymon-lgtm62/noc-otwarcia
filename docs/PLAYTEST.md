@@ -34,6 +34,16 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.4, 27.12.2026, uwagi Szymona (plan i wejście)
+- „Jak ktoś próbuje wyważyć drzwi, najpierw niech powie, że musimy spróbować je wyważyć, i gracz klika jakiś guzik, żeby myślał, że może je wyważyć”
+- „spray mamy ze sobą i będzie to zawarte w rozmowie, kiedy idziemy do hotelu”
+- „musi być rozmowa po pentagramie, że to audio jest dziwne, i wtedy chcemy jak najszybciej to załatwić”
+- „musi być powiedziane o krótkofalówkach w drodze i musimy coś o nich powiedzieć w hotelu, np. sprawdzić, czy działają, żeby zaznajomić z tym gracza”
+- „ktoś musi mieć tę torbę w ręce, kiedy idziemy”
+- „musi być powiedziane o tym planie przed wejściem do hotelu”
+
+Zrobione w v0.20.5 „Plan i wejście” (27.12.2026). Czeka na ocenę Szymona.
+
 ## v0.20.4, 27.12.2026, uwagi Szymona (testowanie)
 - „trzeba dać mi opcje cofania się podczas gry do danego momentu i je sobie podzielić i stworzyć łatwy mechanizm, że jak zapiszę wróć do tego momentu, to cofnie szybko”
 

@@ -23,7 +23,7 @@ Obecna kwestia `office_bomb_plan` („Policja milczy…”) dostaje ciąg dalszy
 > **SZEF:** Policja milczy, nikt nie ma zdjęć ze środka. Wchodzicie, rozstawiacie kamery.
 > **SZEF:** Duchów nie ma. Ale ludzie chcą duchów, więc im je dacie. Szmery, cienie, znaki na ścianach. Do rana ma być bomba.
 
-Reszta sceny bez zmian (wybór „Tam zginęły dzieci.” / „Kiedy?”). Wiadomość w radiu nadal mówi tylko o zwykłej tragedii.
+Reszta sceny bez zmian (wybór „Tam zginęły dzieci.” / „Jeszcze dziś?”). Wiadomość w radiu nadal mówi tylko o zwykłej tragedii.
 
 ## 1. Wejście [ustalone]
 Latarki wchodzą w ciemny hol: złoto, żyrandol, bordowe zasłony, a na wprost wielkie wrota z taśmą i sadzą.
@@ -36,7 +36,7 @@ Latarki wchodzą w ciemny hol: złoto, żyrandol, bordowe zasłony, a na wprost 
 1. Po kilku krokach, **zanim zacznie się rozmowa z rozdz. 1**, drzwi za plecami zatrzaskują się. Jeden mocny huk, echo, cisza. To drugi mały znak po postaci w oknie.
 2. Zbyszek → Magda: „Przeciąg.” Osoba lękliwa (Ewa → Tomek): „Jaki przeciąg? Przecież nie wieje.”
 3. **WYBÓR:**
-   - *„Sprawdźmy je.”* → `door_try = true`. Gracz podchodzi i szarpie: ani drgną. Tomek → Zbyszek próbuje razem z nim barkiem, dwa uderzenia, nic. „Stary mechanizm. Zaklinowało się na amen.”
+   - *„Sprawdźmy je.”* → `door_try = true`. Gracz podchodzi i szarpie: ani drgną. Tomek → Zbyszek: „Zacięło się. Musimy spróbować je wyważyć.” „Na trzy.” Gracz stuka ✋ i uderza **razem z tą osobą, trzy razy** (v0.20.5): głuchy huk; trzask drewna i kurz; głośne pęknięcie, skrzydło uchyla się i na chwilę zapada cisza. Potem drzwi same wracają. „Stary mechanizm. Zaklinowało się na amen.” Kto nie stuka, słyszy ponaglenia („No dalej. Razem ze mną.”, „Jeszcze raz!”, „Puszcza! Jeszcze raz!”), a po ok. 20 s ekipa kończy sama.
    - *„Zostaw. Do roboty.”* → `door_try = false`. Kto potem sam podejdzie do drzwi, może szarpnąć: to samo, krócej.
 4. **Okno jako złudna droga ucieczki [ustalone].** Ktoś świeci na okno obok wiatrołapu. Magda → Tomek: „Jest okno. Najwyżej wyjdziemy oknem.” Gracz musi to okno zobaczyć i zapamiętać: całe, zwykłe, widać przez nie śnieg i płot. **W części 3 będzie zabite deskami.**
 5. Ktoś kończy: „Jebać to. Rozstawiamy kamery, a wyjście się znajdzie.”
@@ -44,21 +44,25 @@ Latarki wchodzą w ciemny hol: złoto, żyrandol, bordowe zasłony, a na wprost 
 Drzwi są od tej chwili zamknięte do końca gry. Nie da się wyjść i gracz wie dlaczego.
 
 ## 3. Magnetofon i spray [ustalone]
-Przy recepcji, na ladzie stoi torba ze sprzętem.
+Lada recepcji jest pusta. Właściciel torby (Zbyszek, a bez niego Magda) niósł ją w ręku od ulicy i teraz stawia ją na ladzie na oczach gracza: głuchy stuk (v0.20.5).
 1. Zbyszek → Magda wyjmuje mały magnetofon i bez uprzedzenia włącza: kilka sekund dziecięcej piosenki, stara taśma, lekko rozstrojona. **Własna melodia, napisana w kodzie, bez słów.** To ta sama melodia, która później gra naprawdę.
 2. Osoba, która nie wiedziała (Ewa → Tomek): „Kurwa! Co to jest?!”
-   - „Spokojnie. Podłożymy pod nagranie. Szef chciał duchów.”
-3. Obok kładzie czerwony spray. „A tym machniemy jakiś znak na ścianie. Pentagram albo coś.”
+   - Właściciel sam jest zaskoczony: „To nie moje. Ta kaseta miała być pusta.” Po chwili: „Dobra. Podłożymy pod nagranie. Szef chciał duchów.”
+3. Z kieszeni kurtki wyjmuje czerwony spray. „A tym machniemy jakiś znak na ścianie. Pentagram albo coś.”
 4. Sprzeciw. Tomek (wierzący): „Ja tego nie maluję. I wy też nie powinniście.” / bez Tomka Ewa: „Tu zginęły dzieci. Serio chcecie po tym mazać?”
 5. **WYBÓR [ustalone]:**
    - *„Malujemy. Taka robota.”* → `fake_signs = true`. Syk sprayu, na zachodniej ścianie holu, w polu kamery K1, zostaje **jeden** nierówny znak ze świeżą farbą. Kto maluje, robi to „z głowy”, bez zastanowienia.
-   - *„Nie. Bez tego.”* → `fake_signs = false`. Spray wraca do torby.
+   - *„Nie. Bez tego.”* → `fake_signs = false`. Spray wraca do kieszeni.
 6. Znak: **jeden stały wzór na całą grę** (pentagram z jednym własnym, łatwym do zapamiętania szczegółem [propozycja: jedno ramię przedłużone i zagięte]). Ten sam wróci na piętrze dzieci i w bunkrze.
 
+7. **Rozmowa po znaku i po odmowie [robocza, v0.20.5].** Ewa → Tomek: „Skąd się wzięła melodia na pustej kasecie?” Zbyszek: „Nie wiem. Sam ją dziś odpakowałem z folii.” / Magda: „Nie wiem. Sama ją dziś odpakowałam z folii.” Ktoś: „Dziwne to jest.” Nowak: „Rozstawiamy kamery i spadamy stąd.”
+
 ## 4. Podział zadań i kamery
+**Test krótkofalówek [robocze, v0.20.5].** Tuż przed podziałem Magda → Tomek → Zbyszek odchodzi kilka kroków i mówi przez radio: „Raz, dwa. Słychać mnie?” Miga 📻, zadanie „Odpowiedz przez krótkofalówkę”. Po stuknięciu Nowak: „Słychać.”, a tamta osoba lekko żartuje. Po 15 s ktoś przypomina: „Nowak, radio ci miga.”, po 30 s scena idzie dalej bez odpowiedzi.
+
 **Podział [ustalone].** Gracz wybiera **tylko, kto rozstawi kamerę w piwnicy**. Reszta dzieli się sama. Wybór z trzech imion, każda osoba reaguje po swojemu:
 - Ewa: „Jasne. Samotna matka do piwnicy.” · Magda: „Zawsze chciałam zobaczyć hotel od zaplecza.” · Tomek: „…Dobra. Tylko mówcie do mnie przez radio.” · Zbyszek: „Trzydzieści jeden lat i znowu piwnica.”
-- Flaga `cellar = <osoba>`. Ta osoba dostaje w tej grze rolę {PIWNICA}, dwie pozostałe dzielą się {BAZA} i {PIĘTRO}. Kwestie osobiste nadal idą za osobą, nie za rolą.
+- Flaga `cellar = <osoba>`. Ta osoba dostaje w tej grze rolę {PIWNICA}, dwie pozostałe dzielą się {BAZA} i {PIĘTRO}. Kwestie osobiste nadal idą za osobą, nie za rolą. Na przycisku jest samo imię, a Nowak mówi na głos imię i miejsce: „Ewa, piwnica.” (v0.20.5).
 
 **Sprzęt.** Zadanie: „Rozstaw sprzęt w pokoju za recepcją”. Komputer, program, monitor z czterema polami „BRAK SYGNAŁU” (już działa).
 
@@ -126,7 +130,7 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Nowak: „Wszyscy do holu. Natychmiast.” Osoba z piętra: „Idę. Co się stało?” Przychodzą naprawdę, z latarkami, i stają przy gazecie.
 - Ewa / Tomek czyta: „«Najgorętsza noc karnawału». Pierwszy stycznia.” Tomek / Magda: „Czyj to głupi żart?”
 - Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z martwych dzieci nawet ja nie żartuję.”
-- Potem **gracz**, Ewa / Magda: `fake_signs = true` „To ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „To ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
+- Potem **gracz**, Ewa / Magda: `fake_signs = true` „Nowak, to ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „Nowak, to ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
 - Śpiew: `heard = insist` (mówi ta osoba, która w holu powiedziała „rury”: Tomek albo Magda) ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` (Tomek / Zbyszek) „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
 - **Zwrot**, Ewa / Magda / Tomek: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
 - Wybór: „To szef nas wkręca.” → `paper = boss` → Zbyszek / Magda: „Szef faksu nie umie obsłużyć.” · „Nikt z nas tego nie zrobił.” → `paper = nobody` → Tomek / Ewa: „To kto?”

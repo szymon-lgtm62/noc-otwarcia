@@ -34,6 +34,7 @@ Dla Szymona. Pozwala w kilka sekund wrócić do dowolnego miejsca gry i zapisać
 | Nr | Moment | Słowa, po których też go znajdziesz |
 |---|---|---|
 | 5 | Początek ulicy | śnieg zapalniczka latarnia |
+| 5a | Plan | kamery akumulator krótkofalówki torba |
 | 6 | Człowiek w oknie | blok firanka światło |
 | 7 | Hotel z daleka | zakręt wracamy szyld |
 
@@ -52,6 +53,7 @@ Dla Szymona. Pozwala w kilka sekund wrócić do dowolnego miejsca gry i zapisać
 |---|---|---|
 | 12 | Drzwi się zatrzaskują | wejście przeciąg klamka |
 | 13 | Torba na ladzie | magnetofon spray znak pentagram |
+| 13a | Test krótkofalówek | radio melodia pusta kaseta |
 | 14 | Kto idzie do piwnicy | podział zadania ekipa |
 
 ## Kamery

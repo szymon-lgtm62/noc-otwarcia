@@ -10,11 +10,11 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 0:00–0:33 | biuro | zapalniczka, papieros, zwykły piątek | 1 |
 | 0:33–2:17 | biuro | szef bez twarzy, radio o pożarze, „DZISIAJ!” | 2 |
 | 2:17–5:06 | biuro | telefon żony, teczki, trzy telefony, kartka | 2 |
-| 5:06–6:32 | ulica | śnieg, żarty, pierwszy widok hotelu | 2 |
+| 5:06–6:32 | ulica | śnieg, plan (kamery, akumulator, monitory, krótkofalówki, spray), żarty, pierwszy widok hotelu | 2 |
 | 6:32–7:47 | płot | trzy sposoby wejścia oczami gracza, ktoś się kaleczy, droga do drzwi (tu: przez bramę; przez siatkę i od dostaw ok. 20 s dłużej) | 2 |
 | 7:49–8:40 | hol | huk drzwi, wyważanie, okno | 3 |
 | 8:41–9:08 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
-| 9:09–10:14 | hol | melodia z magnetofonu, znak sprayem | 2 |
+| 9:09–10:14 | hol | torba na ladę, melodia z kasety, która miała być pusta, znak sprayem, „spadamy stąd”, test krótkofalówek (+ok. 40 s od v0.20.5) | 2 |
 | 10:14–12:04 | hol, baza | podział, kamery po kolei, machanie | 1 |
 | 12:06–12:31 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
 | 12:31–13:06 | baza | 34 s spokoju przed monitorem | 1–2 |

@@ -14,7 +14,7 @@ import { lineFor, lost } from './cast.js';
 // player asked for on the radio (listen again, the reply to an answer).
 // A question heard but not answered stays open: reaching for the radio offers "Odpowiedz" again.
 // Voice: if public/assets/voice/<id>.mp3 is listed in index.json it plays; otherwise crackle + a muffled bed.
-export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, handsFull = () => false, onReply = () => {}, beside = () => false, far = () => false }) {
+export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOpen = () => false, handsFull = () => false, onReply = () => {}, beside = () => false, far = () => false, called = () => false, onCall = () => {} }) {
   const base = import.meta.env?.BASE_URL ?? '/';
   let voices = new Set(), queue = [], current = null, last = null, later = [];
   let held = false, flowing = false, ask = null, open = [], signalT = 0, lowerT = 0, signals = 0, shown = null, look = '', near = false; // near = somebody beside you spoke last: nobody holds a walkie-talkie to their ear then
@@ -84,7 +84,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     const o = choiceOpen() ? null : options(), key = o ? ask + o.join('|') : null;
     if (choiceOpen()) shown = null; // a scene's choice owns the buttons: leave them alone
     else if (key !== shown) { if (key || shown) hud.choices(o, ask === 'replies'); shown = key; }
-    const calling = !held && air(next()), up = held && !near && !handsFull(), now = `${up}${calling}${!!current?.radio}`;
+    const calling = !held && (air(next()) || called()), up = held && !near && !handsFull(), now = `${up}${calling}${!!current?.radio}`;
     if (now !== look) { look = now; hud.walkie(up, calling, !!current?.radio); }
   }
 
@@ -94,6 +94,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     // a talk that a new scene must not cut into: someone speaks, the player is answering, or more lines follow at once
     get engaged() { return !!current || (held && (asking() || (flowing && queue.length > 0))) || queue.some((m) => m.important && !m.scene); },
     get held() { return held; },
+    lower,
     get owns() { return !!shown; }, // the choice buttons belong to the radio
     get state() { return current ? 'talking' : held ? 'held' : air(next()) ? 'signal' : 'quiet'; },
     get ask() { return ask; },
@@ -125,6 +126,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     reach() {
       if (held) { lower(); render(); return true; }
       pickUp();
+      if (called()) { render(); onCall(); return true; } // somebody waits for a word from you (a step { answer } of a scene)
       ask = air(next()) ? 'listen' : question() ? 'after' : last ? 'replay' : null;
       if (flags().alone) { ask = null; audio.radioCrackle(T.radio.nobody); } // you may call: nobody is left to answer
       if (!ask) lowerT = T.radio.lowerAfter;
@@ -183,12 +185,13 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (queue.length) queue = queue.filter((m) => m.scene || !lost(f, m.who));
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);
+      if (held && !current && called()) onCall(); // taken in the hand while they were still asking: that is the answer
       if (current) { if ((current.t += dt) >= current.length) end(); }
       else if (next()?.gap > 0) next().gap -= dt;
       else {
         const m = next(), waitsForAnswer = asking() && !m?.answer; // your own answer in a scene does not wait for one to an older question
         if (m && !air(m)) start(m); // face to face
-        else if (m && m.important && !waitsForAnswer) { if (!held) pickUp(); ask = null; start(m); }
+        else if (m && m.important && !waitsForAnswer) { if (!held && !m.belt) pickUp(); ask = null; start(m); }
         else if (m && held && flowing && !waitsForAnswer) { ask = null; start(m); } // the talk goes on
         else if (m && held) { if (!waitsForAnswer) ask = 'listen'; }
         else if (m) { // a message waits on the belt
