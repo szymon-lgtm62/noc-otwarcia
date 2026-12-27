@@ -2513,8 +2513,8 @@ suite('cellar saves', async () => {
     out.auto = auto;
     out.saves = cuts.filter(([s]) => !/gates|ballroom|balcony/.test(s)).map(([s, k, d]) => {
       G.restoreSnapshot(line(d)); G.tick(0.1); const f = d.scenes.flags, c = G.cellar, same = c.shown.prints === !!f.prints && c.shown.marks === !!f.marks && Math.abs(G.doors.wardrobe.angle - (f.wardrobe || 0) * 3.05) < 0.02 && !c.holding === (s !== 'smoke' && !(s === 'wardrobe_open' && !f.wardrobe)) && (!f.bulb_out || c.bulb === 0);
-      let jerks = 0, was = !!f.wardrobe; const n = d.scenes.done.length + 2, e = window.__cellar({ till: () => G.scenesDone.includes('hall_song') || G.scenesDone.length >= n, each: () => { if (!was && G.sceneFlags.wardrobe) { jerks++; was = true; } } });
-      return [s + '@' + k, same && (G.scenesDone.includes('hall_song') || G.scenesDone.length >= n) && !e.order.some((o) => o.includes(': ')) && !e.bad.length && jerks === +(!f.wardrobe && !!G.sceneFlags.wardrobe), same, e.bad.join(), e.order.join(' ')]; // two scenes further: from there on the next save goes on
+      let jerks = 0, pulled = (q) => q > 0.5, was = pulled(f.wardrobe); const n = d.scenes.done.length + 2, e = window.__cellar({ till: () => G.scenesDone.includes('hall_song') || G.scenesDone.length >= n, each: () => { if (!was && pulled(G.sceneFlags.wardrobe)) { jerks++; was = true; } } });
+      return [s + '@' + k, same && (G.scenesDone.includes('hall_song') || G.scenesDone.length >= n) && !e.order.some((o) => o.includes(': ')) && !e.bad.length && jerks === +(!pulled(f.wardrobe) && pulled(G.sceneFlags.wardrobe)) /* ajar on K4 is not a pull */, same, e.bad.join(), e.order.join(' ')]; // two scenes further: from there on the next save goes on
     });
     return out;
   });
@@ -3396,7 +3396,7 @@ suite('phone', async () => {
       return out;
     });
     ok(!r.aside && !r.far && !r.glance && !r.twice, `a sight does not count from the side, from afar or after a glance (${JSON.stringify(r)})`);
-    ok(r.look && r.msg === '✓ ' + PL.sights.base.task, `looking at the desk in the base from up close for a second counts (${r.msg})`);
+    ok(r.look && r.msg === '✓ ' + PL.sights.base.title, `looking at the desk in the base from up close for a second counts (${r.msg})`);
     ok(r.current && !r.notYet && r.wall !== true, `only the current task counts, never through a wall (${r.wallOf ?? 'today no place behind a wall is close enough'})`);
   }
   {
