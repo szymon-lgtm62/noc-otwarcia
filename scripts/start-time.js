@@ -20,9 +20,9 @@ async function measure(rate, tap, wait = 0) {
   await page.goto(url, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__t?.menu);
   if (wait) await page.waitForTimeout(wait);
-  await page.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await page.tap('[data-slot="1"]');
+  await page.tap('#menu [data-go=slots-new]'); await page.tap('[data-slot="1"]');
   const t0 = await page.evaluate(() => performance.now());
-  await page.tap('#menu button:text-is("▶ GRAJ")');
+  await page.tap('#menu [data-go=play]');
   await page.waitForFunction(() => window.__t.office);
   const at = await page.evaluate(() => window.__t.office);
   await page.waitForFunction(() => window.__t.ends.street && performance.now() - window.__t.ends.street > 1500);

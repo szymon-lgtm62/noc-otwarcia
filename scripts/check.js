@@ -627,7 +627,7 @@ suite('office things', async () => {
   await o.evaluate(() => { const G = window.__game; G.pause(true); G.toOffice('office_end'); G.tick(17); G.toHotel(); });
   const n = await open('phone-office-skip', 844, 390, true, '?debug', o.context());
   await n.evaluate(() => window.__game.debugPanel(false));
-  await n.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await n.tap('[data-slot="3"]');
+  await n.tap('#menu [data-go=slots-new]'); await n.tap('[data-slot="3"]');
   await n.screenshot({ path: 'screenshots/phone-office-4-skip.png', animations: 'disabled' });
   await n.tap('[data-go="skip"]'); await n.waitForFunction(() => window.__game.state === 'play');
   const sk = await n.evaluate(() => ({ office: window.__game.office, street: window.__game.street, flags: window.__game.sceneFlags, scene: window.__game.scene, slot: !!localStorage.getItem('noc-otwarcia.tape.3') }));
@@ -2798,7 +2798,7 @@ suite('interruptions', async () => {
   // "new tape" on a cassette with a saved night asks first
   {
     const nt = await open('phone-new-over-saved', 844, 390, true, '?debug', exCtx);
-    await nt.tap('#menu button:text-is("▶ NOWA TAŚMA")');
+    await nt.tap('#menu [data-go=slots-new]');
     await nt.tap('[data-slot="1"]');
     const once = await nt.evaluate(() => ({ text: document.querySelector('[data-slot="1"]').textContent, calib: !document.querySelector('[data-page="calib"]').hidden }));
     await nt.tap('[data-slot="1"]');
@@ -2851,7 +2851,7 @@ suite('desktop', async () => {
   await desk.click('#pause button:text-is("USTAWIENIA")');
   ok(await desk.evaluate(() => window.__game.audioState !== 'running'), 'sound stays paused while tapping around the pause menu');
   await desk.click('#pause button:text-is("WRÓĆ")');
-  await desk.click('#pause button:text-is("▶ WZNÓW")');
+  await desk.click('#pause [data-go=resume]');
   ok(await desk.evaluate(() => window.__game.state === 'play'), 'resume from the pause menu');
   await shot(desk, 'desktop-01-start', 31.5, 39.5, 31.5, 20);
   await shot(desk, 'desktop-02-hall', 23.5, 34.5, 36, 24, 0.1);
@@ -3765,7 +3765,7 @@ suite('saves', async () => {
     ok(!r.ok.length && r.flags, `save → change things → load: state restored${r.ok.length ? ' — differs: ' + r.ok : ''}`);
     // a brand new page loads cassette 3 from the start menu
     const p2 = await open('phone-reload', 844, 390, true, '?debug', phone.context()); // same browser storage
-    await p2.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+    await p2.tap('#menu [data-go=slots-load]');
     await p2.screenshot({ path: 'screenshots/phone-25-load-cassette.png', animations: 'disabled' });
     await p2.tap('[data-slot="3"]');
     await p2.waitForFunction(() => window.__game.state === 'play');
@@ -3789,7 +3789,7 @@ suite('saves', async () => {
     });
     {
       const p4 = await open('phone-v1-cassette', 844, 390, true, '?debug', phone.context());
-      await p4.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+      await p4.tap('#menu [data-go=slots-load]');
       const list = await p4.evaluate(() => ({ two: document.querySelector('[data-slot="2"]').textContent, oneOff: document.querySelector('[data-slot="1"]').disabled }));
       await p4.tap('[data-slot="2"]');
       await p4.waitForFunction(() => window.__game.state === 'play');
@@ -3815,7 +3815,7 @@ suite('saves', async () => {
     });
     {
       const p5 = await open('phone-v2-cassette', 844, 390, true, '?debug', phone.context());
-      await p5.tap('#menu button:text-is("⏏ WCZYTAJ KASETĘ")');
+      await p5.tap('#menu [data-go=slots-load]');
       await p5.tap('[data-slot="1"]');
       await p5.waitForFunction(() => window.__game.state === 'play');
       const v = await p5.evaluate(() => {
@@ -4290,7 +4290,7 @@ suite('notes', async () => {
   ok(a.state === 'play' && a.n === 2 && /2\. Szef wchodzi \(Biuro\)\n- Szef za głośno\ndruga linia\n {2}\[office_boss · Biuro · [^\]]*v0\.\d+/.test(a.text) && a.text.indexOf('2. Szef') < a.text.indexOf('13. Torba'), `notes: typing does not steer the game, Enter keeps, Esc throws away, the copy is grouped by moments (${JSON.stringify(a.text).slice(0, 260)})`);
   // after closing the page they are still there; back to the exact place
   await p.reload(); await p.waitForFunction(() => window.__game?.ready);
-  await p.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await p.tap('[data-slot="2"]'); await p.tap('#menu button:text-is("▶ GRAJ")'); await p.waitForFunction(() => window.__game.state === 'play');
+  await p.tap('#menu [data-go=slots-new]'); await p.tap('[data-slot="2"]'); await p.tap('#menu [data-go=play]'); await p.waitForFunction(() => window.__game.state === 'play');
   await p.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); G.tester.open('notes'); }); await p.waitForTimeout(400);
   await p.screenshot({ path: 'screenshots/phone-80-notes.png' });
   await p.tap('#tester .item:last-child button:text-is("Wróć tutaj")');
@@ -4326,7 +4326,7 @@ suite('notes', async () => {
   await noErrors(p);
   // a player sees none of it; the switch in the settings brings it, and the phone remembers
   const q = await open('no-tester', 844, 390, true, ''), tap = (s) => q.tap(s);
-  await tap('#menu button:text-is("▶ NOWA TAŚMA")'); await tap('[data-slot="1"]'); await tap('#menu button:text-is("▶ GRAJ")'); await q.waitForSelector('#top:not([hidden])', { timeout: 120000 });
+  await tap('#menu [data-go=slots-new]'); await tap('[data-slot="1"]'); await tap('#menu [data-go=play]'); await q.waitForSelector('#top:not([hidden])', { timeout: 120000 });
   await q.keyboard.press('m'); await q.keyboard.press('n'); await q.keyboard.press('z'); await q.waitForTimeout(200);
   const hidden = await q.evaluate(() => document.getElementById('tester').hidden && !document.getElementById('msg').textContent);
   await tap('#btn-pause'); const pair = await q.isVisible('#pause .pair');

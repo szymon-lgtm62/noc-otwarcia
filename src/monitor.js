@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { WAIT } from './loader.js';
 import { PL } from './content/pl.js';
+import { pix } from './icons.js';
 import { shine } from './signs.js';
 import { CAMS, CLIPS, LENS } from './content/cameras.js';
 import { FLOORS, GROUND } from './legend.js';
@@ -91,7 +92,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   // ---------- on the phone: the frame, captions, buttons (index.html: #monitor) ----------
   const L = PL.monitor, el = document.getElementById('monitor');
   el.innerHTML = `<div class="glass">${FIELDS.map((_, i) => `<div class="f f${i}"><b></b><i></i><u></u></div>`).join('')}<em></em></div><button class="up">${L.up}</button>
-    <button class="w back" aria-label="${L.rewind}">◀◀</button><button class="w ahead" aria-label="${L.ahead}">▶▶</button><button class="now">${L.now}</button>`;
+    <button class="w back" aria-label="${L.rewind}">${pix('◀◀')}</button><button class="w ahead" aria-label="${L.ahead}">${pix('▶▶')}</button><button class="now">${L.now}</button>`;
   const glass = el.querySelector('.glass'), fields = [...el.querySelectorAll('.f')], tag = el.querySelector('em'), toNow = el.querySelector('.now');
   let sitting = false, one = -1, heard = '', words = ''; // one = the enlarged field, -1 = all four
   el.addEventListener('pointerup', (e) => {
@@ -119,7 +120,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const mode = wind ? (wind < 0 ? 'back' : 'forward') : back ? 'play' : 'live', key = [clock, one, mode, flags.k2_attic, ...FIELDS.map((k) => flags[k])].join();
     if (key === words) return;
     words = key;
-    tag.textContent = L[mode];
+    tag.innerHTML = pix(L[mode]);
     tag.className = mode;
     toNow.hidden = !back;
     fields.forEach((f, i) => {

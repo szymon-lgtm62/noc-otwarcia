@@ -1,5 +1,6 @@
 import { T } from './tuning.js';
 import { PL } from './content/pl.js';
+import { icon, pix } from './icons.js';
 import { SPOTS } from './content/scenes.js';
 import { RUNS } from './legend.js';
 import { named } from './cast.js';
@@ -92,7 +93,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
       const t = current(), id = t ? t.id + t.text : null; // a counter in the text moved = progress too
       if (id !== key) { // a new task (or none): the hint clock starts again
         key = id; since = 0; best = Infinity; way = null;
-        el.textContent = t ? t.text : '';
+        el.innerHTML = t ? icon('go') + pix(t.text) : '';
         el.hidden = !t;
         help.hidden = true;
       }

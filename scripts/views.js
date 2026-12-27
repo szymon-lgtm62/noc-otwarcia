@@ -18,9 +18,9 @@ page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log
 page.on('pageerror', (e) => { console.log('  error:', e.message); process.exit(1); }); // a broken game never gets ready: do not wait for it
 await page.goto(server.resolvedUrls.local[0] + '?debug');
 await page.waitForFunction(() => window.__game?.ready);
-await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
+await page.click('#menu [data-go=slots-new]');
 await page.click('[data-slot="1"]');
-await page.click('#menu button:text-is("▶ GRAJ")');
+await page.click('#menu [data-go=play]');
 await page.waitForFunction(() => window.__game.state === 'play');
 await page.evaluate(() => window.__game.toHall('cameras')); // past the prologue and the entrance: the crew is at work, not in the picture
 const url = (file) => existsSync(file) ? `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${readFileSync(file).toString('base64')}` : null;

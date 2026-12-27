@@ -33,9 +33,9 @@ page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log
 page.on('pageerror', (e) => { console.log('  error:', e.message, e.stack); process.exit(1); });
 await page.goto(server.resolvedUrls.local[0] + '?debug');
 await page.waitForFunction(() => window.__game?.ready);
-await page.click('#menu button:text-is("▶ NOWA TAŚMA")');
+await page.click('#menu [data-go=slots-new]');
 await page.click('[data-slot="1"]');
-await page.click('#menu button:text-is("▶ GRAJ")');
+await page.click('#menu [data-go=play]');
 await page.waitForFunction(() => window.__game.state === 'play');
 return page;
 };
