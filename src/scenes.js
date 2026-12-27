@@ -54,7 +54,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return then || run(); // nobody here would say it
     if (!then) last = l.who;
-    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important, belt: st.belt }, (over) => { if (then) return; if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
+    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important, belt: st.belt, pitch: st.whisper ? 0 : undefined }, (over) => { if (then) return; if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
   }
 
   const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on

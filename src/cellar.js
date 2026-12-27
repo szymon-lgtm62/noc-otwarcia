@@ -88,6 +88,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
   function footprints(dt) {
     if (!flags.cable_fixed || flags.prints_seen) return;
     if (!flags.prints) { unseen = eyes.byPlayer(all) ? 0 : unseen + dt; if (unseen > C.unseen) flags.prints = true; return; }
+    if (holding) return; // the view goes to them by itself (found)
     looked = pts.some((q) => before(q, 9)) ? looked + dt : 0;
     if (looked > 0.35 || (shown && !player.looking)) flags.prints_seen = true; // shown once is enough: nobody may be held at the way out for ever
     else if (!player.looking && dist(EXIT) < C.turnBack && player.state.x < EXIT.x) { shown = true; player.lookAt(pts[1], 1.3); } // about to leave without having seen them
@@ -125,7 +126,8 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
   const api = {
     acts: ACTS, parts: o, points: all, hands, // tests
     act(name) { ACTS[name]?.(); },
-    get holding() { return !!holding; }, get busy() { return finding || view.visible || cigarette.on; }, // busy: the walkie-talkie hangs at the belt meanwhile
+    get holding() { return !!holding; }, place() { if (cigarette.on) cigarette.place(time); }, // after the camera has moved
+    get busy() { return finding || view.visible || cigarette.on; }, // busy: the walkie-talkie hangs at the belt meanwhile
     get state() { return { holding: !!holding, fire: cigarette.fire, lean: cigarette.lean, smoke: cigarette.state, panic, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || cigarette.state.left, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: Math.abs(o.back.rotation.y) < 0.01 } }; }, // tests; inside: its back is an ordinary back
     // while a moment holds you: no walking, and the view only goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
@@ -138,7 +140,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
     update(dt) {
       time += dt;
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
-      if (cigarette.on) { cigarette.t += dt; cigarette.place(time); }
+      if (cigarette.on) cigarette.t += dt;
       footprints(dt); song(dt); sounds(dt); light(dt); looks();
       if (swing > 0.01) { swing *= Math.exp(-dt * 0.33); creak += dt * 5.1; const was = o.swing.rotation.x; o.swing.rotation.x = 0.62 * swing * Math.cos(creak); if (was > 0 !== o.swing.rotation.x > 0) S.hanger(o.swing.position, swing); }
     },

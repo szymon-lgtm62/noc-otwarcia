@@ -513,6 +513,7 @@ function update(dt, inp) {
   ballroom.update(dt);
   kids.update(dt);
   player.update(dt, inp);
+  cellar.place();
   fall.update(dt); // after the player: what may not be seen has to go before this picture is drawn
   bunker.update(dt);
   omens.update(dt);

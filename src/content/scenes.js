@@ -49,6 +49,7 @@ import { AJAR } from './cameras.js';
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
 //   { act: 'ring' }                         something happens (ACTS in office.js: lighter, exhale, approach, cough, enter, turn_up, leave, note_falls…)
 //   { hand: 'phone', label: 'key', within: 30, late: 'scene id' }   …and when nobody takes it in 30 s, another scene comes
+//   { say: …, whisper: true }               breath instead of a voice
 //   { say: 'wife', line: 'q', voice: 'phone' }   where it is heard from: 'set' (the radio on the desk), 'phone', 'wall' (left out: in the room)
 //   { computer: true }                    the list of the staff on the computer (computer.js); see office_list
 // The office ends (and the street begins) when no scene comes after the last one.
@@ -835,6 +836,7 @@ export const SCENES = [
   {
     id: 'boarded_window', place: 'Hol', trigger: { after: 'window_out', near: 'window', distance: 7, flag: { window_boarded: true } },
     steps: [
+      { if: { curtains: 'open' }, task: 'window2', at: 'window' }, // a cassette from the middle of it: not yet the door
       { stage: { crew: 'boards', eyes: 'window' } },
       { gathered: 20 },
       { if: { curtains: 'shut' }, wait: 0.8 },
@@ -843,10 +845,10 @@ export const SCENES = [
       { if: { curtains: 'shut' }, wait: 1.6 }, // who is going to touch them?
       { if: { curtains: 'shut' }, look: 'window', seconds: 1 },
       { act: 'unveil' },
-      { wait: 3.6 },
+      { until: { unveiled: true } }, // at once, when they are open already (an older cassette)
       { act: 'shock' }, // nobody says a word
       { wait: 3.4 },
-      { say: ['magda', 'ewa'], line: 'were_not' }, // whispered
+      { say: ['magda', 'ewa'], line: 'were_not', whisper: true },
       { say: ['zbyszek', 'tomek', 'ewa'], line: 'inside' },
       { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'delivery' },
       { if: { entry: 'C' }, act: 'delivery' },

@@ -1,6 +1,31 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5 i v0.20.6 „Kamery i strzałka” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6 i v0.20.7 „Piwnica, gazeta, okno” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.7 „Piwnica, gazeta, okno” (27.12.2026, tag `v0.20.7`)
+- **Kabel i ślady:** po „Jest obraz.” widok sam odwraca się, zbliża do pierwszego śladu i idzie po kolejnych aż do szafy. Ślady to ciemne, mokre odciski małych bosych stóp.
+- **Podejrzenie:** Nowak myśli, że to żart osoby z bazy. Inaczej brzmi, gdy gracz nie powiedział jej o śladach.
+- **Ogień:** papieros w ustach, zapalniczka w dłoni z biura, na ścianie małe dłonie. Płomień kładzie się w bok i gaśnie, potem same iskry, drżąca ręka, szybki oddech i serce. „Nic. Nic się nie stało.”
+- **Gazeta:** zwykła pamiątka z balu i duża data. Rozmowa o tym, że w Nowy Rok gazety nie wychodzą.
+- **Okno:** zasłony zaciągnięte, choć nikogo nie było. Ktoś je rozrywa, za nimi deski, ok. 3 s nikt nic nie mówi. Zostają odsłonięte.
+- **Krew (wejście „Przez płot”):** odcisk dłoni na drzwiach i smuga na klamkę. Zadanie „Podejdź do drzwi”, z bliska widok się zbliża.
+- **Zadania nazywają piętro:** „Wróć na parter”, „Zejdź na parter”.
+- **Ktoś, kto nie zna gry,** z samych obrazków rozpoznał bose stopy, zdmuchnięty płomień, datę, deski i krew. Pomylił się przy trzech rzeczach (dłonie za chude, papieros jak rurka, czerwony pas w szparze): poprawione.
+- Kod: `src/smoke.js`, `cellar.js`, `fear.js`, `hallwindow.js`. Liczby: `T.cellar`, `T.fear`.
+
+### Test na telefonie (5 kroków)
+1. Moment 18: popraw kabel i nic nie rób. Czy wiadomo, co jest na podłodze?
+2. Moment 20: patrz na ścianę, gdy płonie zapalniczka. Czy widać, czyje to dłonie, i że ktoś zdmuchnął płomień?
+3. Moment 22: podnieś gazetę. Czy data jest czytelna?
+4. Moment 24: stój z ekipą przy oknie. Czy szok jest wystarczająco mocny?
+5. Zaraz potem podejdź do drzwi (wejście „Przez płot”): czy krew widać już z daleka?
+
+### Do decyzji Szymona
+Drugi czytelnik dostał same rozmowy. Napięcie rośnie do okna, a potem spada. Tych kwestii nie było na Twojej liście, więc zostały:
+- **Po oknie** „Wracam do kamer. Ale nie w pojedynkę.” brzmi za spokojnie: właśnie odkryli, że są zamknięci.
+- **W kotłowni** „…Mówiłeś, że nic tu nie ma.”: Nowak w grze tego nie mówi.
+- **Przy gazecie** „Szef faksu nie umie obsłużyć.” to żart zaraz po najmocniejszym odkryciu.
+- **„Drzwi dostaw!”:** nikt tak nie krzyknie.
 
 ## v0.20.6 „Kamery i strzałka” (27.12.2026, tag `v0.20.6`)
 - **Pokój ochrony:** nasz akumulator na podłodze, stary monitor, haczyki, kubek. Dwa stuknięcia ✋ jak dotąd.

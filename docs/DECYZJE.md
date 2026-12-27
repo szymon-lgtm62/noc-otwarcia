@@ -2,6 +2,19 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.7: Piwnica, gazeta, okno)
+- **Od naprawy kabla do końca ruchu widoku gracz stoi przy kablu** (ok. 17 s, może się lekko rozglądać). *Dlaczego:* tylko tak na pewno zobaczy pierwszy ślad z bliska. *Strojenie:* `T.cellar.found`.
+- **Kaseta sprzed tej wersji** z naprawionym kablem działa po staremu: ślady pokazują się przy wyjściu z magazynu.
+- **Papieros i zapalniczka to te same dłonie, co w biurze** (`src/smoke.js` bierze je z `office.js`). Zapalanie trwa 10 s zamiast 8. *Strojenie:* `T.cellar.smoke`, oddech i serce: `T.cellar.panic`.
+- **Zasłony przy tym oknie to dwie ruchome tkaniny,** stan trzyma flaga `curtains` (`shut` / `open`). Stara kaseta z deskami, ale bez tej flagi, ma zasłony odsłonięte.
+- **Rozrywa je osoba, która chciała wyjść oknem.** Przy szoku ona się cofa, druga łapie się za głowę, trzecia zasłania usta. *Strojenie:* `T.fear.shock`.
+- **Do krwi trzeba podejść na 2 m.** Kto nie podejdzie, po 25 s i tak usłyszy „Na klamce jest krew.” *Dlaczego:* gra nie może utknąć. *Strojenie:* `T.fear.blood`.
+- **Dłoń jest na skrzydle drzwi, a smuga schodzi z niej na klamkę.** *Dlaczego:* sama klamka z 4 metrów ma na telefonie kilka pikseli.
+- **Pionowa deska między szybami.** *Dlaczego:* w szparze świecił czerwony pas tapety i wyglądał jak ogień.
+- **Łańcuch na drzwiach dostaw narysowany od nowa** (uchwyty, dwa rzędy, kłódka): stary wisiał do góry nogami.
+- **„Mokre ślady małych butów” w `AKT-1.md` zmienione na bose stopy,** tak jak jest w grze i w kolejce.
+- *Cofnięcie całości:* tag `v0.20.6`.
+
 ## 27.12.2026 (v0.20.6: Kamery i strzałka)
 - **Usunięte 34 s spokoju przed awarią K4.** *Dlaczego:* Szymon: „nie wiem, do czego to zmierza”. Napięcie robi teraz uchylona szafa. *Cofnięcie:* sceny `first_unease` i `k4_snow` w `src/content/scenes.js`, tag `v0.20.5`.
 - **Małe kroki w holu słychać po awarii K4,** w drodze do piwnicy, a nie w tamtej ciszy, której już nie ma. *Strojenie:* `T.omens.wait`.

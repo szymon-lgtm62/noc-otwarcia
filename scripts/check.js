@@ -41,7 +41,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'flicker', 'go', 'unsaid'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['whisper', 'gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'flicker', 'go', 'unsaid'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || []), ...(st.unsaid?.[1] || [])]);
     for (const st of all) {
@@ -1929,7 +1929,8 @@ suite('fear window', async () => {
       const s = copy(G.snapshot()), stands = G.crew.some((q) => q.who === 'tomek' && Math.hypot(q.x - 32.5, q.z - 39.75) < 0.6);
       until(() => said !== null && !G.fear.holding, 40, () => { if (!G.fear.holding && said === null) G.tick(DT, { moveY: 0.7 }); const e = G.eye().position; least = Math.min(least, e.distanceTo(H)); if (last) jump = Math.max(jump, e.distanceTo(last)); last = e; if (said === null && G.subtitle.includes(L.blood)) said = eye(); });
       const q = G.pos(), e = G.eye().position; const res = { early, stands, least: +least.toFixed(2), jump: +jump.toFixed(3), said: said && +said.toFixed(2), home: +Math.hypot(e.x - q.x, e.z - q.z).toFixed(3) }; res.done = until(() => G.scenesDone.includes('boarded_window'), 40) !== null && G.task?.id !== 'handle';
-      G.restoreSnapshot(s); G.tick(0.2); res.again = [G.fear.drawn.join(), G.scene, G.fear.blood].join(); return res;
+      G.restoreSnapshot(s); G.tick(0.2); res.again = [G.fear.drawn.join(), G.scene, G.fear.blood].join();
+      G.teleport(31.2, 39.4, Math.PI, 0, 1); let soon = false; until(() => G.subtitle.includes(L.burnt), 90, () => { soon ||= G.fear.holding || G.task?.id === 'handle' && !!G.subtitle; }); until(() => G.subtitle.includes(L.blood), 40); res.how = [soon, G.subtitle, +G.eye().position.distanceTo(H).toFixed(2), G.scene, G.task?.id]; res.replay = !soon && G.eye().position.distanceTo(H) < 1.45; return res; // loaded while they wait at the door: it all comes again, and only at its own time
     };
     out.near = near(false); out.away = near(true);
     // a cassette from before: boarded up, and nobody had drawn anything
@@ -1939,7 +1940,7 @@ suite('fear window', async () => {
   ok(r.runs.every((o) => o.shut === '0,0' && o.boards && o.asked && o.first && o.jump > 0 && o.jump < 0.12 && !o.pops && o.flag === 'open' && o.open === '1,1' && o.kept === '1,1' && o.done !== null), `window: the curtains are drawn, somebody asks who did it, then one is pulled aside and after it the other, and so they stay, also on a cassette (${JSON.stringify(r.runs)})`);
   ok(r.runs.every((o) => o.silent >= 2 && o.silent <= 5 && o.back > 0.5), `window: nobody says a word for ${r.runs.map((o) => o.silent)} s when they see the boards, and somebody staggers back (${r.runs.map((o) => o.back)} m)`);
   ok(r.runs.every((o) => o.blood === (o.entry === 'A')), 'window: blood on the handle only for those who came over the fence');
-  ok(r.near.early === null && r.near.stands && r.near.least < 1.35 && r.near.said < 1.45 && r.near.jump < 0.12 && r.near.home < 0.05 && r.near.done && r.near.again === '1,1,boarded_window,true' && r.away >= 15 && r.away <= 32, `window: the blood is named only when you have it in front of your eyes, or after ${r.away} s if you do not come (${JSON.stringify(r.near)})`);
+  ok(r.near.early === null && r.near.stands && r.near.least < 1.35 && r.near.said < 1.45 && r.near.jump < 0.12 && r.near.home < 0.05 && r.near.done && r.near.again === '1,1,boarded_window,true' && r.near.replay && r.away >= 15 && r.away <= 32, `window: the blood is named only when you have it in front of your eyes, or after ${r.away} s if you do not come (${JSON.stringify(r.near)})`);
   ok(r.old[0] === '1,1' && r.old[1] && !r.old[2], `window: an old cassette with the boards but without the curtains goes on as it was (${r.old})`);
   await noErrors(p);
 });
@@ -2645,7 +2646,7 @@ suite('cellar moments', async () => {
     return out;
   });
   ok(!r.quiet[0] && !r.quiet[1], `cellar: until the gates open no bell and no small talk get in the way (${r.quiet})`);
-  ok(r.found.most < 0.6 && r.found.near < 1.2 && r.found.turn >= 2 && r.found.turn <= 4 && r.found.jump < 0.09 && r.found.said && r.found.ends && r.found.back < 0.05, `cellar: after the cable the view turns to the first print, goes close to it and along the others to the wardrobe, slowly, and back (${JSON.stringify(r.found)})`);
+  ok(r.found.most < 0.6 && r.found.near < 1.2 && r.found.turn >= 3 && r.found.turn <= 4.5 && r.found.jump < 0.09 && r.found.said && r.found.ends && r.found.back < 0.05, `cellar: after the cable the view turns to the first print, goes close to it and along the others to the wardrobe, slowly, and back (${JSON.stringify(r.found)})`);
   ok(r.blind.every(Boolean) && r.fled.join() === 'true,,prints,true' && r.back[0] && r.back[1]?.includes(PL.scenes.wardrobe_open.hand), `cellar: whoever runs is shown the prints at the way out, may flee upstairs, and finds it all when they come back (${JSON.stringify([r.blind, r.fled, r.back])})`);
   ok(r.late.length === 8 && r.late.every((s) => s === 'true,true,true'), `cellar: whoever sees the prints for the first time from the way out is shown them once and can walk on, also from a cassette saved there (${r.late.join(' ')})`);
   ok(r.side === 'true,true,true,true', `cellar: the wardrobe opens in the middle of the picture, wherever you stood (${r.side})`);

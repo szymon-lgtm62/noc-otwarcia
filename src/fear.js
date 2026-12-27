@@ -41,7 +41,7 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
     put_down() { S.paper(); tween(0.8, (k) => carry(1 - ease(k)), () => { page.visible = held = level.paperUp = false; holding = null; document.body.classList.remove('reading'); }); audio.silence(3); },
     // Whoever wanted out first takes the curtains and tears them aside, one after the other; the rings shriek on the rod
     unveil() {
-      if (flags.curtains !== 'shut') return;
+      if (flags.curtains !== 'shut') { flags.unveiled = true; return; } // an older cassette, or one from the middle of it
       const p = hall.first('boards'), W = level.pane, at = { x: 25, y: 2.4, z: 36.85 }, x0 = p.x, z0 = p.z, y0 = p.yaw, V3 = (x, y) => new THREE.Vector3(x, y, 36.79), step = (x) => { p.gait = Math.min(0.6, Math.abs(x - p.x) * 30); p.walked += Math.abs(x - p.x); p.x = x; };
       p.busy = true; p.path = []; p.goal = null; const grab = { L: [V3(25, 1.5), 0], R: [V3(25, 1.35), 0] }; p.hands = grab;
       const hold = (i, k) => { const e = W.edges[i] + (i ? 0.05 : -0.05); grab.L[0].x = grab.R[0].x = e; grab.L[1] = grab.R[1] = k; };
@@ -50,14 +50,14 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
         plan(t + 0.85, () => { const a = p.x, to = x + (i ? 0.55 : -0.5); S.rings(at, 0.62); flags.curtains = 'open'; tween(0.62, (k) => { const e = k < 0.45 ? ease(k / 0.45) * 0.5 : 0.5 + 0.5 * ease((k - 0.45) / 0.55); W.drapes(i, e, (i ? 1 : -1) * 0.07 * Math.sin(k * Math.PI)); hold(i, 1); p.bow = 0.16 * Math.sin(k * Math.PI); step(mix(a, to, e)); }, () => { let s = 0; tween(1.6, (k) => { s = 0.035 * Math.exp(-k * 3.5) * Math.sin(k * 19) * (i ? -1 : 1); W.drapes(i, 1, k < 1 ? s : 0); }); tween(0.25, (k) => hold(i, 1 - k)); }); });
       };
       tween(0.45, (k) => { p.x = mix(x0, 24.9, ease(k)); p.z = mix(z0, 36.32, ease(k)); p.gait = 0.6 * (1 - k); p.walked += 0.02; p.yaw = y0 + wrap(Math.PI - y0) * ease(k); });
-      tear(0, 0.45, 24.85); tear(1, 2.0, 25.15); plan(3.75, () => { p.hands = null; p.gait = p.bow = 0; });
+      tear(0, 0.45, 24.85); tear(1, 2.0, 25.15); plan(3.75, () => { flags.unveiled = true; p.hands = null; p.gait = p.bow = 0; });
     },
     // Behind them there are boards. Nobody says a word: one staggers back, one takes hold of their head, one covers their mouth, the torches tremble, one hears them breathe
     shock() {
       const [p, q, r] = [0, 1, 2].map((i) => hall.first('boards', i)), z0 = p.z, hand = new THREE.Vector3(), mouth = new THREE.Vector3(), N = C.shock; crew.scare = 1; hall.shake(-0.05, 0.012); p.busy = true; p.hands = null;
       for (const c of [p, q, r]) S.gasps(() => c.fig.mouthAt(), N, plan);
       tween(0.75, (k) => { const e = 1 - (1 - k) ** 2, z = mix(z0, 35.05, e); p.gait = 0.7 * (1 - k); p.walked -= Math.abs(z - p.z); p.z = z; p.bow = -0.1 * Math.sin(k * Math.PI); }, () => { p.gait = 0; });
-      tween(N, (k) => { const s = N * k, a = Math.min(1, s / 0.45) * Math.min(1, (N - s) / 0.6); for (const c of [p, q, r]) c.shake = 0.035 * Math.min(1, s * 4) * (1 - 0.6 * k); hand.set(q.x - Math.cos(q.yaw) * 0.1 - Math.sin(q.yaw) * 0.08, q.y + q.fig.height * 0.955 - 0.02 * k, q.z + Math.sin(q.yaw) * 0.1 - Math.cos(q.yaw) * 0.08); q.hands = { L: [hand, a] }; q.bow = 0.1 * a; const m = Math.min(1, Math.max(0, s - 0.6) / 0.5) * Math.min(1, (N - s) / 0.6); r.hands = { L: [r.fig.mouthAt(mouth), m] }; r.bow = 0.12 * m; }, () => { r.hands = null; r.bow = 0; q.hands = null; q.bow = 0; p.busy = false; for (const c of [p, q, r]) c.shake = 0.012; });
+      tween(N, (k) => { const s = N * k, a = Math.min(1, s / 0.45) * Math.min(1, (N - s) / 0.6); for (const c of [p, q, r]) c.shake = 0.035 * Math.min(1, s * 4) * (1 - 0.6 * k); hand.set(q.x - Math.cos(q.yaw) * 0.1 - Math.sin(q.yaw) * 0.08, q.y + q.fig.height * 0.955 - 0.02 * k, q.z + Math.sin(q.yaw) * 0.1 - Math.cos(q.yaw) * 0.08); q.hands = { L: [hand, a] }; q.bow = 0.1 * a; const m = Math.min(1, Math.max(0, s - 0.6) / 0.5) * Math.min(1, (N - s) / 0.6); r.hands = { L: [r.fig.mouthAt(mouth), m] }; r.bow = 0.12 * m; }, () => { r.hands = null; r.bow = 0; q.hands = null; q.bow = 0; p.busy = false; for (const c of [p, q, r]) c.shake = 0; });
     },
     // Whoever wanted out first hangs on one of the boards with both hands, again and again; somebody joins in
     pull() {
@@ -127,7 +127,7 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
     get state() { return { held, offer: offer(), holding: !!holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: o.blood.visible, boarded: level.boarded, drawn: level.pane.drawn, cold: o.cold.visible }; }, // tests
     // with the paper in your hands: no walking; the view goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null || player.looking) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - C.turn[0], y + C.turn[0]), lookY: clamp(inp.lookY, p.pitch - h.pitch - C.turn[1], p.pitch - h.pitch + C.turn[1]) }; },
-    load() { jobs++; tweens = []; closing = waited = 0; level.pane.pull(0); for (const c of crew.people) c.shake = 0; holding = null; held = level.paperUp = page.visible = false; document.body.classList.remove('reading'); known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
+    load() { jobs++; tweens = []; closing = waited = 0; if (flags.out === undefined) { delete flags.blood_due; delete flags.blood_seen; } /* the scene at the window begins again, and so does the way to the door */ level.pane.pull(0); for (const c of crew.people) c.shake = 0; holding = null; held = level.paperUp = page.visible = false; document.body.classList.remove('reading'); known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
     update(dt) {
       time += dt;
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
