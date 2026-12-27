@@ -339,7 +339,20 @@ export const PL = {
   },
   labels: { radio: 'Krótkofalówka', hint: 'Podpowiedź', pause: 'Pauza' },
   pause: { title: '❚❚ PAUZA', resume: '▶ WZNÓW', settings: 'USTAWIENIA', quit: '⏏ MENU GŁÓWNE (zapisuje)', quitSure: '⏏ NA PEWNO? STUKNIJ JESZCZE RAZ' },
-  settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], faces: 'Twarz w krótkofalówce', facesOn: ['nie', 'tak'], back: 'WRÓĆ' },
+  // Szymon's own tool (tester.js; the moments themselves: content/moments.js). Keys: M moments, Z save this place, N note
+  tester: {
+    moments: 'MOMENTY', note: 'NOTATKA', notes: 'NOTATKI', choices: 'SKŁAD I WYBORY', close: '✕ GRA', back: '◀\uFE0E MOMENTY',
+    find: 'Wpisz np. 12, okno albo wróć', again: 'Od początku tej sceny', before: 'Poprzedni moment', save: 'Zapisz to miejsce',
+    tape: (n) => `Wróć do kasety ${n}`, places: 'Zapisane miejsca', none: 'Nic takiego nie ma. Wpisz numer albo słowo z nazwy.', noPlace: 'Nie ma jeszcze zapisanego miejsca. Zapisujesz klawiszem Z albo przyciskiem.',
+    saved: (name) => `✓ Zapisane miejsce: ${name}`, jumped: (name) => `▶ ${name}`, noted: '✓ Notatka zapisana', full: 'Pamięć przeglądarki jest pełna. Zniknie po zamknięciu karty.', older: 'Zapis jest ze starszej wersji: początek momentu.',
+    write: 'Co jest nie tak? Enter zapisuje, Esc zamyka.', keep: 'ZAPISZ', cancel: 'ANULUJ', list: (n) => `NOTATKI (${n})`, empty: 'Nie ma jeszcze notatek.',
+    there: 'Wróć tutaj', drop: 'Usuń', sure: 'Na pewno?', copy: 'Kopiuj wszystkie', copied: '✓ Skopiowano', copyFail: 'Zaznaczone. Przytrzymaj i wybierz „Kopiuj”.',
+    next: 'Zmiany działają od następnego skoku.', crew: 'Skład', unknown: 'jak zwykle', office: 'Biuro', street: 'Ulica', noScene: 'między scenami',
+    // what can be chosen for the jumps: flag → its name here; the answers themselves come from the scenes
+    picks: { wife_call: 'Telefon od żony', entry: 'Wejście', tomek: 'Tomek przez telefon', ewa_child: 'Dziecko Ewy', trust_magda: 'Magda przez telefon', asked_zbyszek: 'Zbyszek przez telefon', turn_back: '„Wracamy”', door_try: 'Drzwi główne', fake_signs: 'Znak na ścianie', cellar: 'Kto do piwnicy', told_prints: 'Ślady w piwnicy', heard: 'Melodia', paper: 'Gazeta', believed_2: 'Dziecko w korytarzu', cry: 'Płacz' },
+    wife: { answered: 'Odebrany', ignored: 'Nieodebrany' },
+  },
+  settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], faces: 'Twarz w krótkofalówce', facesOn: ['nie', 'tak'], tester: 'Tryb testera', back: 'WRÓĆ' },
   newspaper: { head: 'Najgorętsza noc karnawału', date: '1 stycznia 2000', caption: 'Dzieci bawiły się do samego końca.' }, // the front page (fearmaker.js)
   kids: { letter: ['MAMO', 'WRACAM', 'W NIEDZIELĘ'] }, // a card on the wall of room 101 (drawn: kidsmaker.js)
   ending: { title: 'Ciąg dalszy nastąpi…', stay: '▶ ZOSTAŃ W HOTELU', menu: '⏏ MENU' },

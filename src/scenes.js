@@ -61,16 +61,18 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   // The answer you pick is said out loud first, and only then does anybody react to it: over the walkie-talkie if that is how you were asked, otherwise simply said.
   // silent (in the data: something you do, not words; here: you walked away from the question) = nothing is said.
   // picked = kept on the cassette: loaded in the middle of it, the scene starts again and the same answer gives itself
+  let count = 0, picks = [], hurry = null; // how many steps of this scene have been taken, and which answers given; hurry = the same of a place saved while testing (tester.js): so far the scene runs without a word
   let picked = null, aired = false, telling = false; // telling = from the tap until the pause after it is over: nothing cuts this off
   function pick(o, silent) {
+    picks.push([choice.indexOf(o), silent]);
     choice = null;
     hud.choices(null);
-    Object.assign(flags, o.set);
+    if (!hurry) Object.assign(flags, o.set);
     picked = { scene: current.id, option: o.text || o.who, silent };
     const A = T.scenes.answer;
     telling = !silent && !o.silent;
     steps = [...(telling ? [{ wait: A.before }, { tell: o }, { wait: A.after }, { told: true }] : []), ...(o.next ? [{ goto: o.next }] : o.then || []), ...steps];
-    checkpoint();
+    if (!hurry) checkpoint();
     run();
   }
   function tell(o) {
@@ -87,6 +89,18 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     while (current) {
       const st = steps.shift();
       if (!st) return finish(current.next);
+      if (++count >= hurry?.count) hurry = null; // this is the step that was going on: from here on as always
+      if (hurry) {
+        if (st.if && !matches(st.if)) continue;
+        // the flags, the task, the crew and the tape are already as they were; only what has to be seen happens again
+        if (st.stage) (place() || hall)?.stage(st.stage);
+        if (st.act) (place() || hall)?.act(st.act);
+        if (st.choose) { choice = st.choose.filter((o) => !o.who || here().includes(o.who)); const [i, silent] = hurry.picks[picks.length] || [0]; return pick(choice[i] || choice[0], silent); }
+        if (st.gathered > 0 && !(street?.on ? street : hall).still) { count--; steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); }
+        if (st.told) telling = false;
+        if (st.wait && !st.walk) return pause(st.wait);
+        continue;
+      }
       if (st.if && !matches(st.if)) continue;
       if (st.set) Object.assign(flags, st.set);
       if (st.first) for (const k in st.first) flags[k] = st.first[k].find((p) => here(st.along).includes(p)) || null; // a flag = the first of these people who is here
@@ -116,13 +130,13 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         computer.open((id) => {
           if (current !== sc) return;
           if (id) return finish(`office_call_${id}`);
-          if (team(flags).length < TEAM) steps.unshift({ hand: 'monitor', label: PL.office.touch.screen }, st);
+          if (team(flags).length < TEAM) count--, steps.unshift({ hand: 'monitor', label: PL.office.touch.screen }, st);
           run();
         });
         return;
       }
       if (st.until && !matches(st.until)) { until = st.until; return; }
-      if (st.gathered > 0 && !(street?.on ? street : hall).still) { steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
+      if (st.gathered > 0 && !(street?.on ? street : hall).still) { count--; steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
       if (st.goto) return finish(st.goto);
       if (st.tell) return tell(st.tell);
       if (st.told) telling = false;
@@ -141,13 +155,13 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   function finish(next) {
     Object.assign(flags, current.sets);
     done.add(current.id);
-    current = choice = hand = until = picked = null; telling = false;
+    current = choice = hand = until = picked = hurry = null; telling = false;
     if (!radio.owns) hud.choices(null); // the radio may be showing its own buttons
     if (next) start(next); else checkpoint(); // …and at the end of the last one of a row
   }
   function start(id) {
     if (current) { if (!queue.includes(id)) queue.push(id); return; }
-    current = byId[id] || null; last = null; aired = false;
+    current = byId[id] || null; last = null; aired = false; count = 0; picks = [];
     if (!current) return logError('scene', new Error('unknown: ' + id)); // from a cassette of another version
     checkpoint(); // autosave at the start of every scene: a loaded cassette replays the scene from here
     const asked = picked?.scene === id && current.cut && flags[current.cut[0]] ? current.steps.findIndex((s) => s.choose) : 0; // saved on the run while you were answering: only the answer is still to be said
@@ -163,6 +177,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     get waitsFor() { return until; }, // flags an "until" step waits for
     get offer() { return offer?.label ?? null; }, // what ✋ would do
     get choice() { return choice && choice.map((o) => o.who ? PL.crew[o.who].kto : named(PL.scenes[current.id]?.[o.text], flags) ?? o.text); },
+    get hurrying() { return !!hurry; },
     done,
     flags,
     start,
@@ -173,6 +188,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     },
     // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
     save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null, picked }),
+    get mark() { return current ? { count, picks: [...picks] } : null; }, // …for the tester: at this very step (load it as d.mark)
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);
@@ -183,7 +199,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       computer?.shut();
       hud.choices(null);
       steps = [];
-      picked = d.picked?.scene === d.current ? d.picked : null; telling = false;
+      picked = d.picked?.scene === d.current ? d.picked : null; telling = false; hurry = d.mark && byId[d.current] ? d.mark : null;
       queue = byId[d.current] ? [d.current] : [];
     },
     // the ✋ button (or E): goes on with a waiting "hand" step, or starts a scene that waits for it

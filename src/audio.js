@@ -31,7 +31,16 @@ export function createAudio(camera, scene) {
   // ---------- building blocks ----------
   const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   noiseBuf.getChannelData(0).forEach((_, i, d) => (d[i] = Math.random() * 2 - 1));
-  const noise = (loop = true) => Object.assign(ctx.createBufferSource(), { buffer: noiseBuf, loop });
+  // Sounds that will end by themselves: cut() ends them at once (a jump to another place, tester.js)
+  const ending = new Set();
+  const ends = (s) => {
+    const { start, stop } = s;
+    s.start = (t, from, length) => { if (length !== undefined) ending.add(s); start.apply(s, [t, from, length].filter((x) => x !== undefined)); };
+    s.stop = (t) => { ending.add(s); stop.call(s, t); };
+    s.addEventListener('ended', () => ending.delete(s));
+    return s;
+  };
+  const noise = (loop = true) => ends(Object.assign(ctx.createBufferSource(), { buffer: noiseBuf, loop }));
   const filter = (type, freq, q = 1) => {
     const f = ctx.createBiquadFilter();
     f.type = type;
@@ -41,7 +50,7 @@ export function createAudio(camera, scene) {
   };
   const gain = (v = 1) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const makeBus = (v) => Object.assign(gain(v), { shared: true }); // many sounds feed it: never unhooked when one of them ends
-  const osc = (type, freq) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq; return o; };
+  const osc = (type, freq) => { const o = ends(ctx.createOscillator()); o.type = type; o.frequency.value = freq; return o; };
   // Connect nodes in a row. A one-shot sound (the row starts with a source that ends) unhooks itself when it ends,
   // so phones can free it (iPhone keeps finished nodes in the audio graph otherwise). The last node may be
   // a bus (shared) and stays; otherwise play() unhooks it too, as the sound's own output.
@@ -382,6 +391,14 @@ export function createAudio(camera, scene) {
       setAmb(0, 0.15);
       later(seconds, () => setAmb(ambNow(), 8)); // game clock: the silence waits in the pause
     },
+    // nothing of the scene before goes on: what was still sounding, its echo, a silence that was to last longer
+    cut() {
+      radioStop();
+      for (const s of [...ending]) { ending.delete(s); try { s.stop(now()); } catch {} }
+      try { reverb.buffer = null; reverb.buffer = ir; } catch {}
+      silentUntil = 0; if (started) setAmb(ambNow(), 1);
+    },
+    get sounding() { return ending.size; }, // tests
     get silent() { return now() < silentUntil; },
     get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)

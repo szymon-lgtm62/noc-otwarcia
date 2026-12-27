@@ -81,7 +81,7 @@ export function createInput(canvas, onSecretTap, onAction = () => {}, settings =
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
-    if (e.target.closest?.('input, select')) return; // typing in the debug panel
+    if (e.target.closest?.('input, select, textarea')) return; // typing: the debug panel, the notes
     if (grab(e.code, true, e.repeat)) return; // sitting in front of the monitor: some keys belong to it
     keys.add(e.code);
     used = true;

@@ -36,7 +36,8 @@ import { createBunker } from './bunker.js';
 import { createFaces } from './faces.js';
 import { createOmens } from './omens.js';
 import { createMonitor } from './monitor.js';
-import { readSlot, keepDamaged, writeSlot, setPlaying, playingSlot, setPrologueSeen } from './save.js';
+import { readSlot, keepDamaged, writeSlot, setPlaying, playingSlot, setPrologueSeen, TEST } from './save.js';
+import { createTester } from './tester.js';
 import { createDebug } from './debug.js';
 import { night, later, tick as clockTick, clear as clearClock, createLimiter } from './clock.js';
 import { log, logError, noteFrame, perf } from './log.js';
@@ -75,7 +76,7 @@ const applySettings = (st) => {
 
 const hud = createHud({
   settings, onSettings: applySettings,
-  onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
+  onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), testing: () => tester.on, onTester: (page) => tester.open(page), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
 const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
@@ -148,7 +149,7 @@ if (office.on) { // the player is in the office: what the cassette knows about t
 laid = {};
 }
 const loader = createLoader({ office: { make: () => office.prepare(), ...T.start.jobs.office }, hotel: { make: buildHotel, ...T.start.jobs.hotel }, street: { make: () => street.prepare(), ...T.start.jobs.street } });
-const game = { state: 'menu', slot: 1, camera, audio, radio, hud, scenes, office, curtain, computer, loader, toOffice, toStreet, toHotel, toHall, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
+const game = { state: 'menu', slot: 1, camera, audio, radio, hud, scenes, office, curtain, computer, loader, when, toOffice, toStreet, toHotel, toHall, resume, pauseGame: () => pauseGame(), loadSlot: (n) => loadSlot(n), safeRestore, placesOf: (d) => placesOf(d), STILL: { moveX: 0, moveY: 0, run: false, lookX: 0, lookY: 0 }, renderer, vhs, scene, ambient, fx, update, later, clearClock, rewind: () => rewind(), snapshot, restore, autosave: () => autosave() };
 // These places have to be there first: finished on the spot, with a cassette winding on the screen; then go on
 let bar = null;
 function when(names, then) {
@@ -203,14 +204,24 @@ function furnish(d) {
 }
 // Into the office at one of its scenes (debug panel), and out of it to the hotel: at the end of the prologue, or a jump. What the scenes
 // of the office have set (flags) goes along; the night starts at its beginning
-function toOffice(id, past = { office_fire: 0, office_phone: 0.45 }[id] ?? 0.5) { clearClock(); safeRestore({ ...fresh(), office: { past }, scenes: { ...hotel.scenes, current: id } }); showHint(); }
+// known = what the player has answered so far (tester.js): whatever had been asked before this moment is answered like that
+const OFFICE = SCENES.filter((s) => s.id.startsWith('office_')).map((s) => s.id);
+function answered(flags, done, known) {
+  for (const s of SCENES) if (done.includes(s.id)) for (const o of s.steps.flatMap((st) => st.choose || [])) for (const k in o.set) if (known[k] !== undefined && !['cellar', 'entry'].includes(k)) flags[k] = known[k];
+  return flags;
+}
+function toOffice(id, past = { office_fire: 0, office_boss: 0.2, office_phone: 0.45 }[id] ?? 0.5, known) {
+  const done = known ? OFFICE.slice(0, OFFICE.indexOf(id)).filter((x) => x !== 'office_silence') : [], base = known ? { flags: answered({ ...empty.scenes.flags, ...(done.includes('office_phone') && { wife_call: known.wife_call }) }, done, known), done } : hotel.scenes;
+  clearClock(); safeRestore({ ...fresh(), office: { past }, scenes: { ...empty.scenes, ...base, current: id } }); showHint();
+}
 // Out of the office onto the street: out of the dark (the same dark the office ends in). where = metres on the road, 0 = the start; what was said before that place counts as said
-function toStreet(where = 0, team) {
-  const s = office.on || street.on ? scenes.save() : JSON.parse(JSON.stringify(hotel.scenes));
+function toStreet(where = 0, team, known, scene = null) { // scene = one of the three ways in: at the gate, and it begins
+  const s = known ? { ...JSON.parse(JSON.stringify(empty.scenes)), done: OFFICE.filter((id) => id !== 'office_silence') } : office.on || street.on ? scenes.save() : JSON.parse(JSON.stringify(hotel.scenes));
   if (team) for (const id in PEOPLE) { s.flags[`with_${id}`] = team.includes(id) || undefined; s.flags[`no_${id}`] = undefined; }
   clearClock();
-  const q = onRoad(Math.max(0.6, where)), skipped = SCENES.filter((x) => x.trigger?.road !== undefined && x.trigger.road < where - 0.5).map((x) => x.id), prolog = new Set(SCENES.filter((x) => /^(street|fence)_/.test(x.id)).map((x) => x.id));
-  safeRestore({ ...hotel, street: { x: q.x, z: q.z, yaw: where < ROAD.turn ? Math.PI : -Math.PI / 2, pitch: 0.02, where: 'road', window: where > 50, corner: where > 63 }, scenes: { ...s, done: [...s.done.filter((id) => !prolog.has(id)), ...skipped], current: null } });
+  const q = onRoad(Math.max(0.6, where)), skipped = SCENES.filter((x) => x.trigger?.road !== undefined && x.trigger.road < where - 0.5).map((x) => x.id).concat(scene ? 'fence_gate' : []), prolog = new Set(SCENES.filter((x) => /^(street|fence)_/.test(x.id)).map((x) => x.id));
+  if (known) { Object.assign(s.flags, { wife_call: known.wife_call, ...(scene && { entry: known.entry }) }); answered(s.flags, [...s.done, ...skipped], known); }
+  safeRestore({ ...hotel, street: { x: q.x, z: q.z, yaw: where < ROAD.turn ? Math.PI : -Math.PI / 2, pitch: 0.02, where: 'road', window: where > 50, corner: where > 63 }, scenes: { ...s, done: [...s.done.filter((id) => !prolog.has(id)), ...skipped], current: scene } });
   curtain.set(1, T.street.wake); curtain.want = 0; vhs.disturbance.value = 0;
   log('street', `ulica, ${Math.round(where)} m`);
   autosave();
@@ -229,13 +240,13 @@ function toHotel() {
 }
 // Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down
 const MOMENTS = ['entrance', 'bag', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave', 'argument', 'kids', 'ladder', 'signs', 'cry', 'back', 'k1', 'burnt', 'lift', 'empty', 'prints', 'attic', 'rail', 'fallen', 'smear', 'tapes', 'alone', 'doll', 'knock', 'tunnel', 'bunker', 'photo', 'blow'];
-function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A', paper = 'boss', turn_back = 'promise', believed_2 = false, cry = 'help', wife_call } = {}) {
+function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A', paper = 'boss', turn_back = 'promise', believed_2 = false, cry = 'help', wife_call, known } = {}) {
   const flags = { ...skipped().scenes.flags, wife_call }, n = MOMENTS.indexOf(id), after = (k) => n > MOMENTS.indexOf(k), done = [], all = team || ['ewa', 'magda', 'tomek'];
   for (const p in PEOPLE) flags[`with_${p}`] = all.includes(p) || undefined;
   Object.assign(flags, { entry, hurt: entry === 'A' ? ['magda', 'ewa', 'tomek'].find((p) => all.includes(p)) : undefined });
   if (n > 0) { Object.assign(flags, { front: false, door_try, door_done: true }); done.push('arrive', 'enter_hall', door_try ? 'door_try' : 'door_leave', 'window_plan', 'hall_talk'); }
   if (n > 1) { Object.assign(flags, { tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
-  if (n > 2) { Object.assign(flags, { cellar: cellar || all[1], entrance: true, packed: true }); done.push('split'); }
+  if (n > 2) { Object.assign(flags, { cellar: all.includes(cellar) ? cellar : all[1], entrance: true, packed: true }); done.push('split'); }
   if (n > 3) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
   if (n > 4) { Object.assign(flags, { room101: 0.35, calm: true }); done.push('first_unease'); }
   if (n > 5) { flags.k4 = 'snow'; done.push('k4_snow'); }
@@ -276,6 +287,8 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (after('tunnel')) done.push('under_hall');
   if (after('bunker')) { flags.in_bunker = true; done.push('bunker'); }
   if (after('photo')) { Object.assign(flags, { photo_seen: true, song_over: true }); done.push('photo'); }
+  if (known) answered(flags, [...SCENES.filter((s) => /^(office|street)_/.test(s.id)).map((s) => s.id), ...done], known);
+  if (flags.lift_taken) flags.blame = flags.believed_2 === false ? (flags.seer === flags.lost ? 'lost' : 'mate') : null; // as in kids.js
   const at = [null, { x: 33.5, z: 31.5, yaw: -2 }, { x: 31.5, z: 35, yaw: 0 }, { x: 37, z: 31.5, yaw: -2.4 }, ...[0, 1].map(() => ({ x: 45, z: 38.9, yaw: Math.PI, pitch: -0.3 })), { x: 15.5, z: 26.4, yaw: Math.PI }, { x: 7.2, z: 28, yaw: 0, f: 0 }, { x: 9.5, z: 31.6, yaw: -1.9, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 36.5, z: 32.6, yaw: -2.2 }, { x: 31.9, z: 22, yaw: 0 }, { x: 31.9, z: 22.4, yaw: 0 }, { x: 26, z: 33.4, yaw: Math.PI - 0.25 }, { x: 11.6, z: 32.8, yaw: 1, f: 0 }, { x: 20.2, z: 32.6, yaw: -Math.PI / 2 }, { x: 31.5, z: 24.5, yaw: 0 }, { x: 34.5, z: 5, yaw: 1 }, { x: 31.5, z: 2, yaw: 0 }, { x: 31.5, z: 2, yaw: Math.PI },
     { x: 40, z: 34.6, yaw: -2.4 }, { x: 12, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 5.6, z: 32.8, yaw: Math.PI / 2, f: 2 }, { x: 2.2, z: 33, yaw: Math.PI / 2, f: 2 }, { x: 7.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 18.6, z: 33, yaw: -Math.PI / 2, f: 2 }, { x: 39.4, z: 34, yaw: -2.4 }, { x: 46, z: 37.2, yaw: -Math.PI / 2, f: 3 }, { x: 39.4, z: 30, yaw: 0, f: 3 }, { x: 36.5, z: 30.6, yaw: 0 }, { x: 39.4, z: 34.4, yaw: -2.4 }, { x: 18, z: 33, yaw: Math.PI / 2, f: 4 },
     { x: 11, z: 33, yaw: -Math.PI / 2, f: 4 }, { x: 16.4, z: 32.8, yaw: -Math.PI / 2, f: 4 }, { x: 16, z: 31.7, yaw: -2.2, f: 2 }, { x: 39.4, z: 34.4, yaw: -2.4 }, { x: 44, z: 37.6, yaw: 1, f: 1 }, { x: 15.7, z: 33, yaw: Math.PI / 2, f: 0 },
@@ -304,7 +317,7 @@ function autosave() {
   sinceSave = 0;
   try {
     const d = snapshot(), clock = office.on ? office.clock : street?.on ? street.clock : d.clock % 86400;
-    setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
+    if (game.slot !== TEST) setPlaying(game.slot); // the last saved cassette is the one "▶ KONTYNUUJ" brings back
     writeSlot(game.slot, d, { clock: `${two(clock / 3600)}:${two((clock / 60) % 60)}` });
     log('save', `kaseta ${game.slot}`);
     return true;
@@ -355,7 +368,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 
 const hint = document.getElementById('hint');
 function begin() {
-  setPlaying(game.slot);
+  if (game.slot !== TEST) setPlaying(game.slot);
   audio.musicBox(false);
   audio.startAmbience();
   game.state = 'play';
@@ -370,7 +383,7 @@ function showHint() { // how to move here, for a few seconds or until the first 
 }
 const placesOf = (d) => (!d || d.office ? ['office'] : d.street ? ['hotel', 'street'] : ['hotel']); // what has to be there for this cassette
 function loadSlot(slot) {
-  game.slot = slot;
+  game.slot = slot; tester.forget();
   trapBack(); // runs inside the tap that starts the game (Chrome wants a tap for history entries)
   const d = readSlot(slot);
   when(placesOf(d), () => {
@@ -384,7 +397,7 @@ function loadSlot(slot) {
 export const menu = {
   applySettings,
   firstTap() { audio.unlock(); audio.musicBox(true); },
-  onNew(slot, skip) { game.slot = slot; trapBack(); when(skip ? ['hotel'] : ['office'], () => { begin(); safeRestore(skip ? skipped() : fresh()); showHint(); autosave(); }); }, // skip = without the prologue: the crew is then Ewa, Magda, Tomek (PL.crew)
+  onNew(slot, skip) { game.slot = slot; tester.forget(); trapBack(); when(skip ? ['hotel'] : ['office'], () => { begin(); safeRestore(skip ? skipped() : fresh()); showHint(); autosave(); }); }, // skip = without the prologue: the crew is then Ewa, Magda, Tomek (PL.crew)
   onLoad: loadSlot,
 };
 
@@ -438,11 +451,11 @@ function resume() { // runs inside the tap on "Wznów": a phone that left fullsc
   if (touchScreen && !document.fullscreenElement) goFullscreen();
 }
 // a deliberate exit: no "Kontynuuj" (state 'menu' first: the reload's own hide/pagehide must not save and bring it back)
-function quit() { autosave(); game.state = 'menu'; setPlaying(null); log('reload', 'menu główne'); location.reload(); }
+function quit() { autosave(); game.state = 'menu'; if (game.slot !== TEST) setPlaying(null); log('reload', 'menu główne'); location.reload(); }
 // The end of the last part that is ready (PART in content/scenes.js): the cassette loads as finished. Then the menu, or on through the hotel
 function ending() {
   autosave();
-  setPlaying(null);
+  if (game.slot !== TEST) setPlaying(null);
   input.reset();
   audio.pause(true);
   hud.subtitle('');
@@ -453,7 +466,7 @@ function ending() {
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause, #tester')) e.preventDefault(); }, { passive: false });
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;
@@ -552,6 +565,7 @@ game.rendered = 0;
 const limiter = createLimiter(T.maxFrameTime);
 // The work behind the scenes: in the menu a good part of every frame, in the game only what a frame has to spare, with the cassette on the screen nearly all of it
 const debugged = new URLSearchParams(location.search).has('debug');
+const tester = game.tester = createTester(game, { settings, debugged });
 const resumed = playingSlot() && readSlot(playingSlot());
 loader.want(...(debugged ? ['hotel'] : resumed ? placesOf(resumed) : ['office', 'hotel']));
 let broken = false;
