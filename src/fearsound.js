@@ -1,7 +1,7 @@
 import { T } from './tuning.js';
 
 // Sounds of docs/AKT-1.md ch. 8–9, made in code. kit = the building blocks of audio.js, with puff and boom of hallsound.js
-export function createFearSound({ now, rnd, noise, filter, gain, chain, play: route, spotAt, place, makeSpot, puff, boom }) {
+export function createFearSound({ file, now, rnd, noise, filter, gain, chain, play: route, spotAt, place, makeSpot, puff, boom }) {
   const A = T.audio.fear;
   let fire = null, pop = 0;
   return {
@@ -11,7 +11,7 @@ export function createFearSound({ now, rnd, noise, filter, gain, chain, play: ro
     pull(at, k = 1, squeal = true) { const pos = spotAt(at), v = A.boards * k; puff(pos, 0, 'lowpass', 520, 0.8, 0.004, 0.9 * v, 0.12, 0.4); for (let i = 0; i < 9; i++) puff(pos, 0.08 + i * rnd(0.045, 0.065), 'bandpass', 420 + i * 46, 9, 0.004, (0.5 + i * 0.09) * v, 0.06, 0.4); if (squeal) puff(pos, 0.34, 'bandpass', rnd(2300, 2700), 16, 0.12, 0.8 * v, 0.16, 0.5); boom(pos, 0.62, 118, 74, 0.8 * v, 0.2, 0.5); },
     // a heavy curtain: the cloth in two fists; then the rings, all the way along the rod
     cloth(at) { const pos = spotAt(at); for (const [t, k] of [[0, 1], [0.16, 0.6]]) puff(pos, t, 'lowpass', rnd(900, 1300), 0.7, 0.04, 0.5 * A.curtain * k, 0.14, 0.2); },
-    rings(at, len) { const pos = spotAt(at), v = A.curtain; puff(pos, 0, 'lowpass', 1500, 0.7, len * 0.3, 0.8 * v, len * 0.6, 0.3); for (let i = 0; i < 26; i++) { const t = (i / 26) ** 0.8 * len + rnd(0, 0.012); puff(pos, t, 'bandpass', rnd(2600, 3300), 11, 0.002, rnd(0.35, 0.9) * v, rnd(0.03, 0.07), 0.5); } puff(pos, len, 'bandpass', 1900, 5, 0.001, v, 0.07, 0.5); },
+    rings(at, len) { if (file('zaslony', at, { rate: 0.8, wet: 0.6 })) return; const pos = spotAt(at), v = A.curtain; puff(pos, 0, 'lowpass', 1500, 0.7, len * 0.3, 0.8 * v, len * 0.6, 0.3); for (let i = 0; i < 26; i++) { const t = (i / 26) ** 0.8 * len + rnd(0, 0.012); puff(pos, t, 'bandpass', rnd(2600, 3300), 11, 0.002, rnd(0.35, 0.9) * v, rnd(0.03, 0.07), 0.5); } puff(pos, len, 'bandpass', 1900, 5, 0.001, v, 0.07, 0.5); },
     // people who do not speak: one sharp breath in, then short ones that shake
     gasps(where, seconds, plan) { const v = A.gasp; plan(rnd(0, 0.12), () => puff(spotAt(where()), 0, 'bandpass', rnd(1600, 2000), 1.1, 0.2, 1.3 * v, 0.1, 0.2)); for (let t = 0.7 + rnd(0, 0.3); t < seconds; t += rnd(0.62, 0.95)) plan(t, () => { const pos = spotAt(where()); puff(pos, 0, 'bandpass', rnd(650, 850), 0.9, 0.05, 0.8 * v, 0.24, 0.2); puff(pos, 0.34, 'bandpass', rnd(1350, 1650), 1, 0.14, 0.5 * v, 0.07, 0.2); }); },
     // glowing coal: a low breath and dry cracks. v = how loud, open 0 (through floors) … 1 (at the door); at = from where (left out: from somewhere below)

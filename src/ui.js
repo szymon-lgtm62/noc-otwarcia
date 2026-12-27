@@ -44,7 +44,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
       <div class="vcr"><button data-go="play">${pix(`▶ ${M.play}`)}</button>${prologueSeen() ? `<button data-go="skip">${pix(`▶▶ ${M.skip}`)}</button>` : ''}</div>
     </div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<div class="vcr end"><button data-go="main">${icon('left')} ${S.back}</button></div></div>`;
+    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<div class="vcr end"><button data-go="main">${icon('left')} ${S.back}</button><button data-go="credits">${PL.credits.title}</button></div></div>${creditsHtml()}`;
   const pages = root.querySelectorAll('.page');
   const show = (name) => pages.forEach((p) => (p.hidden = p.dataset.page !== name));
   bindSettings(root, settings, onSettings);
@@ -86,6 +86,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
   }, 1000);
 }
 
+const creditsHtml = () => `<div class="page" data-page="credits" hidden><p class="title">${PL.credits.title}</p><div class="credits">${PL.credits.list.map(([id, name, by, how]) => `<p>${name}, ${by}<br>freesound.org/s/${id}/ · ${how}</p>`).join('')}<p>${PL.credits.note}</p></div><div class="vcr end"><button data-go="settings">${icon('left')} ${PL.settings.back}</button></div></div>`;
 function settingsHtml(S, symbol = '') { // symbol: where no game shows behind it
   return `<p class="title">${S.title}</p>
     <label>${S.sensitivity}<input type="range" min="0.4" max="2.2" step="0.1" data-set="sensitivity"></label>
@@ -123,9 +124,9 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${pix(PL.pause.title)}</span><span></span></div>
     <div class="page vcr" data-page="main"><button data-go="resume">${pix(PL.pause.resume)}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${icon('set')} ${PL.pause.settings}</button><button data-go="quit">${pix(PL.pause.quit)}</button></div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<div class="vcr end"><button data-go="main">${icon('left')} ${PL.settings.back}</button></div></div>`;
+    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<div class="vcr end"><button data-go="main">${icon('left')} ${PL.settings.back}</button><button data-go="credits">${PL.credits.title}</button></div></div>${creditsHtml()}`;
   const refresh = bindSettings(pause, settings, onSettings);
-  const show = (name) => { pause.classList.toggle('see', name === 'settings'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
+  const show = (name) => { pause.classList.toggle('see', name === 'settings' || name === 'credits'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
   const quitBtn = pause.querySelector('[data-go="quit"]');
   const unsure = () => { delete quitBtn.dataset.sure; quitBtn.innerHTML = pix(PL.pause.quit); };
   // Like the choices: on lifting the finger on the same button, because the pause often opens mid-walk and

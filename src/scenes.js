@@ -54,7 +54,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return then || run(); // nobody here would say it
     if (!then) last = l.who;
-    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important, belt: st.belt, pitch: st.whisper ? 0 : undefined }, (over) => { if (then) return; if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
+    radio.speak({ ...l, text: named(l.text, flags), voice: st.voice || (street?.on && l.who !== 'nowak' ? 'street' : undefined), radio: !!st.radio, important: !!st.important, belt: st.belt, quick: st.quick, pitch: st.whisper ? 0 : undefined }, (over) => { if (then) return; if (l.who !== 'nowak') aired = over; if (current === sc) run(); });
   }
 
   const pause = (seconds) => { const sc = current; later(seconds, () => current === sc && run()); }; // cut short meanwhile: nothing goes on
@@ -149,7 +149,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (st.wait && !st.walk) return pause(st.wait);
       if (st.choose) {
         choice = st.choose.filter((o) => !o.who || here().includes(o.who));
-        choice.drop = st.drop; choice.unsaid = st.unsaid && [...st.unsaid];
+        choice.drop = st.drop; choice.unsaid = st.unsaid && [...st.unsaid]; choice.call = st.call && { t: 0, line: st.call };
         const again = picked?.scene === current.id && choice.find((o) => (o.text || o.who) === picked.option); // a cassette from after the answer
         if (again) return pick(again, picked.silent);
         hud.choices(api.choice, st.radio, choice.map((o) => !!o.silent));
@@ -217,6 +217,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       else if (until && urge && !radio.engaged && (urge[0] -= dt) <= 0) { const [, line, who] = urge; urge = null; say({ say: who, line, radio: true, important: true }, true); }
       if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1], true); // walked away from the question: that was the answer, without a word
       if (choice?.unsaid && (choice.unsaid[0] -= dt) <= 0) { steps = [...choice.unsaid[1], ...steps]; choice = null; hud.choices(null); run(); } // no answer is an answer too
+      if (choice?.call && street?.on && (choice.call.t -= dt) <= 0 && street.strayed && !radio.engaged) { choice.call.t = 9; say({ say: here(), again: true, line: choice.call.line }, true); } // too far away to choose: somebody calls after you
       if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run

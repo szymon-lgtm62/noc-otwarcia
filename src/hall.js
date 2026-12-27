@@ -109,8 +109,8 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   }
   const ACTS = {
     // The door slams (flag front: false does the closing: level.js): one bang, the light of the night goes out, everybody jumps
-    slam() { plan(0.1, () => { audio.hall.bang(at('door')); offDoor(0.7); shake(0.02, 0.02, 0.006); for (const p of crew.people) { p.face = at('door'); p.aimAt = at('door'); p.around = null; } }); },
-    tug() { audio.hall.tug(at('door')); for (const [t, k] of [[0.05, 1], [0.47, 0.8], [0.65, 1]]) plan(t, () => { shake(-0.09 * k, 0.012 * k); tween(0.16, (q) => leaves(0.006 * Math.sin(q * Math.PI)), () => leaves(0)); }); },
+    slam() { plan(0.1, () => { audio.hall.bang(at('door')); offDoor(0.4); shake(0.01, 0.008); plan(0.3, () => { offDoor(0.7); shake(0.03, 0.026, 0.008); }); for (const p of crew.people) { p.face = at('door'); p.aimAt = at('door'); p.around = null; } }); },
+    tug() { audio.hall.tug(at('door')); for (const [i, t] of audio.hall.pulls.entries()) plan(t, () => { const k = i % 3 ? 0.55 : 1;  shake(-0.09 * k, 0.012 * k); tween(0.16, (q) => leaves(0.006 * Math.sin(q * Math.PI)), () => leaves(0)); }); },
     grip() { ACTS.tug(); plan(0.9, () => { holding = true; }); }, // the first time: you stay at the door until ram_end
     // Together: you step aside, side by side; then a blow for every tap (ram1–ram3)
     ready() {

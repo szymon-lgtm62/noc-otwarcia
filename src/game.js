@@ -467,7 +467,7 @@ function ending() {
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause, #tester')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #menu .credits, #pause, #tester')) e.preventDefault(); }, { passive: false });
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;

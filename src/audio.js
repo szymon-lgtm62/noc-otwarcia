@@ -11,7 +11,8 @@ import { createKidsSound } from './kidssound.js';
 import { createFallSound } from './fallsound.js';
 import { createBunkerSound } from './bunkersound.js';
 
-// All sound is synthesised with Web Audio (no files, no licences).
+// Most of the sound is synthesised with Web Audio. A few recordings (docs/DZWIEKI.md) come in quietly after the first tap: file(), bed().
+// Until they are there, or when one is missing, the sound made in code plays instead.
 // Positional sounds go through THREE.PositionalAudio panners; one shared reverb gives the hotel its size.
 export function createAudio(camera, scene) {
   const listener = new THREE.AudioListener();
@@ -133,7 +134,30 @@ export function createAudio(camera, scene) {
 
   let paused = false, unlocked = false, started = false, ambLevel = 1, silentUntil = 0, nextCreak = 8;
   const ambNow = () => (street ? T.audio.street.wind * streetSound.level : indoors ? T.audio.office.outside : hushed || lulled ? T.audio.hush : 1) * ambLevel * T.audio.ambience;
-  const setAmb = (v, seconds) => { amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3); };
+  const setAmb = (v, seconds) => {
+    amb.gain.cancelScheduledValues(now()); amb.gain.setTargetAtTime(v, now(), seconds / 3);
+    bed('cisza-hotelu', v && !street && !indoors ? (hushed || lulled ? T.audio.hush : 1) : 0, seconds); bed('wiatr', v && street ? streetSound.level : 0, seconds); // the recorded backgrounds fall silent with everything else
+  };
+
+  // ---------- recordings: public/assets/sfx/<name>.mp3, how loud each is: T.audio.files ----------
+  const files = {}, beds = {}, LOUD = T.audio.files; let fetched = false;
+  async function fetchFiles() { // one after another: decoding all at once would take the phone's breath away
+    if (fetched) return; fetched = true;
+    for (const n in LOUD) try { files[n] = await ctx.decodeAudioData(await (await fetch((import.meta.env?.BASE_URL ?? '/') + `assets/sfx/${n}.mp3`)).arrayBuffer()); } catch {}
+    if (started && now() >= silentUntil) setAmb(ambNow(), 6);
+  }
+  // Plays one from a place (null = at your ears). Returns its length in seconds, or 0: not here, play your own. rate < 1 = slower and lower; radio = it comes out of the walkie-talkie
+  function file(name, pos, { volume = 1, wet = 0.4, rate = 1, at = 0, radio = false, spot } = {}) {
+    const buf = files[name]; if (!buf) return 0;
+    const t = now() + at, s = ends(Object.assign(ctx.createBufferSource(), { buffer: buf })), g = gain(LOUD[name] * volume); s.playbackRate.value = rate;
+    if (radio) chain(s, filter('highpass', 400), filter('lowpass', 3000), g, radioBus); else play(chain(s, g), pos, wet, spot);
+    s.start(t); s.stop(t + buf.duration / rate); return buf.duration / rate;
+  }
+  // A background without a seam: it repeats after 30 s inside the file (an mp3 has silence at both ends)
+  function bed(name, v, seconds) {
+    if (!beds[name]) { if (!v || !files[name]) return; const s = Object.assign(ctx.createBufferSource(), { buffer: files[name], loop: true, loopStart: 0.5, loopEnd: 30.5 }); beds[name] = gain(0); chain(s, beds[name], out); s.start(now(), 0.5); }
+    const g = beds[name].gain; g.cancelScheduledValues(now()); g.setTargetAtTime(v * LOUD[name], now(), seconds / 3);
+  }
 
   // ---------- one-shot sounds ----------
   function creak(pos) {
@@ -350,7 +374,7 @@ export function createAudio(camera, scene) {
     }
   }
 
-  const kit = { ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
+  const kit = { file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
   const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit), cellar = createCellarSound({ ...kit, puff: hall.puff, boom: hall.boom }), fear = createFearSound({ ...kit, puff: hall.puff, boom: hall.boom }), ballhall = createBallSound({ ...kit, puff: hall.puff, boom: hall.boom }), kids = createKidsSound({ ...kit, puff: hall.puff, boom: hall.boom }), fall = createFallSound({ ...kit, puff: hall.puff, boom: hall.boom, voice: kids.voice }), bunker = createBunkerSound({ ...kit, puff: hall.puff, boom: hall.boom });
   const BAND = { street: [90, 9000], hall: [80, 9000], walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
 
@@ -376,6 +400,7 @@ export function createAudio(camera, scene) {
         s.connect(out);
         s.start();
       } catch {}
+      fetchFiles();
     },
     startAmbience() {
       if (started) return;
@@ -402,6 +427,7 @@ export function createAudio(camera, scene) {
     get silent() { return now() < silentUntil; },
     get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
+    file, get files() { return Object.keys(files); }, // …which are here: tests
     step, board, ballroom, musicBox, beep, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },

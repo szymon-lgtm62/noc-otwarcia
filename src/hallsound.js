@@ -1,7 +1,7 @@
 import { T } from './tuning.js';
 
 // Sounds of the entrance hall (docs/AKT-1.md ch. 1–4), made in code like all the others. kit = the building blocks of audio.js.
-export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus }) {
+export function createHallSound({ file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus }) {
   const A = T.audio.hall;
   const play = (node, pos, wet) => route(node, pos, wet, pos?.getOutput ? pos : undefined);
   const puff = (pos, at, type, freq, q, attack, peak, decay, wet = 0.4) => { const t = now() + at, n = noise(false), g = gain(0); env(g, t, attack, peak, decay); play(chain(n, filter(type, freq, q), g), pos, wet); n.start(t, rnd(0, 0.4), attack + decay + 0.05); };
@@ -48,6 +48,7 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
     // The front door slams: one blow. Two heavy leaves into the frame, the lock falls to, the empty hall answers; then nothing
     bang(at) {
       const pos = spotAt(at), v = A.bang;
+      if (file('drzwi-huk', at, { wet: 1.1, spot: pos })) { boom(pos, 0.3, 90, 36, 1.3 * v, 0.6, 1); puff(null, 0.46, 'lowpass', 240, 0.6, 0.06, 0.22 * v, 2.6, 0.8); return; } // the recording: a rattle, then the blow after 0.3 s; under it our weight and the building that hums on
       puff(pos, 0, 'lowpass', 3200, 0.7, 0.001, 1.5 * v, 0.07, 0.9); // wood meets wood
       puff(pos, 0, 'lowpass', 420, 0.8, 0.002, 2.2 * v, 0.34, 1.3); boom(pos, 0, 96, 38, 1.5 * v, 0.6, 1); boom(pos, 0.004, 171, 120, 0.5 * v, 0.22, 0.8);
       puff(pos, 0.012, 'bandpass', 2700, 5, 0.001, 0.8 * v, 0.05, 0.6); puff(pos, 0.055, 'bandpass', 1700, 6, 0.001, 0.45 * v, 0.06, 0.6); // the bolt
@@ -68,10 +69,12 @@ export function createHallSound({ ctx, now, rnd, noise, filter, gain, osc, chain
     burst(at) { const pos = spotAt(at), v = A.crack; this.blow(at); puff(pos, 0.006, 'highpass', 900, 0.7, 0.0006, 2.4 * v, 0.035, 1.1); puff(pos, 0.008, 'bandpass', 1300, 1.4, 0.001, 2.6 * v, 0.09, 1); boom(pos, 0.006, 210, 90, 0.9 * v, 0.16, 0.8); for (let i = 0; i < 6; i++) puff(pos, 0.09 + i * i * 0.028, 'bandpass', rnd(900, 2600), 4, 0.001, (0.6 - i * 0.08) * v, 0.03, 0.5); },
     // …and the leaves fall back into the lock
     settle(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 310, 9, 0.2, 0.5, 0.5, 0.5); puff(pos, 0.62, 'lowpass', 600, 0.9, 0.003, 0.9, 0.12, 0.6); puff(pos, 0.63, 'bandpass', 1900, 6, 0.001, 0.35, 0.05, 0.5); },
-    // you pull at the handle: twice, metal on metal, the bolt holds
+    // you pull at the handle: twice, metal on metal, the bolt holds. pulls = when each pull comes, as in the recording
+    pulls: [0.04, 0.27, 0.46, 0.64, 1.38, 1.56, 1.68],
     tug(at) {
+      if (file('zamkniete-drzwi', at, { wet: 0.5 })) return;
       const pos = spotAt(at), v = A.tug;
-      for (const t of [0, 0.42, 0.6]) { puff(pos, t, 'bandpass', rnd(1900, 2400), 7, 0.001, 0.8 * v, 0.05, 0.4); puff(pos, t + 0.05, 'lowpass', 640, 1, 0.003, 1.1 * v, 0.09, 0.5); boom(pos, t + 0.05, 130, 84, 0.5 * v, 0.12, 0.5); }
+      for (const t of [0, 0.42, 0.6, 1.34, 1.64]) { puff(pos, t, 'bandpass', rnd(1900, 2400), 7, 0.001, 0.8 * v, 0.05, 0.4); puff(pos, t + 0.05, 'lowpass', 640, 1, 0.003, 1.1 * v, 0.09, 0.5); boom(pos, t + 0.05, 130, 84, 0.5 * v, 0.12, 0.5); }
     },
     bag(at) { const pos = spotAt(at); puff(pos, 0, 'lowpass', 330, 0.8, 0.004, 1.3, 0.16, 0.5); boom(pos, 0, 105, 62, 0.8, 0.2, 0.4); puff(pos, 0.03, 'bandpass', 2400, 3, 0.002, 0.14, 0.07, 0.3); }, // the bag onto the counter: dull and heavy, something metal inside
     thump(at) { const pos = spotAt(at); puff(pos, 0, 'lowpass', 700, 0.8, 0.003, 0.5, 0.07, 0.2); }, // a small thing is put on the counter

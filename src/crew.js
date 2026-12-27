@@ -37,6 +37,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   const dread = () => C.fear.reduce((k, [flag, v]) => (flags()[flag] ? v : k), 0);
   let time = 0, told = 0, saying = null; // told = seconds of the line being said
 
+  const hurt = (p) => flags().entry === 'A' && flags().hurt === p.fig.id; // the ankle, torn open on the wire (fence.js)
   const isDoor = (p) => 'DGBNW'.includes(level.at(p.f, Math.floor(p.x), Math.floor(p.z)));
   const put = (p, t) => Object.assign(p, { x: t.x, y: t.y, z: t.z, f: t.f });
 
@@ -47,7 +48,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     const torch = p.visible && !p.lie && !dark && !p.plain && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
       mesh.position.set(p.x, p.y + (p.lie ? 0.13 : 0), p.z); mesh.rotation.set(p.lie ? Math.PI / 2 : -(p.tilt || 0), p.yaw, 0, 'YXZ'); // lie: on their back, feet to where they look (fall.js); tilt: falling forward, on a recording
-      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, load: p.load, hands: p.hands, low: p.low, bow: p.bow, fear: scare, t: time + p.i });
+      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, load: p.load, hands: p.hands, low: p.low, bow: p.bow, limp: hurt(p) && !flags().cellar ? 1 : 0, torn: hurt(p), fear: scare, t: time + p.i });
       mesh.updateMatrixWorld();
       p.fig.handAt(pos);
     }

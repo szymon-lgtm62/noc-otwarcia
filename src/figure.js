@@ -58,26 +58,28 @@ export function makeFigure(id, material, plain = false) {
     // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down),
     // hands = { L: [point, k], R: … }: a hand at a point of the world (k 0–1), whatever else the arm does; fist = the right one is closed round something;
     // load = { side, k }: something heavy hangs from that hand (0–1): the arm straight down, the body leans away from it
+    // limp = the right ankle hurts (0–1): a short, quick step on it, the body falls over that side; standing, the weight stays on the left. torn = that trouser leg is torn
     // low = the hips so many metres lower, the knees bent; bow = bent forward (radians); feet = { L: [point, k, out, down], R: … }: a foot stands there (step() above)
     pose(how = {}) {
       last = how; if (real) { mesh.visible = false; return real.pose(how); } // (render.js shows everything for a moment while the hotel is prepared)
-      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, low = 0, bow = 0, feet = null, push = 0, reach = null, load: heavy = null, fear = 0, t = 0, still = false, hands = null, fist = false } = how;
-      const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
+      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, low = 0, bow = 0, feet = null, push = 0, reach = null, load: heavy = null, fear = 0, t = 0, still = false, hands = null, fist = false, limp = 0, torn = false } = how;
+      const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w0 = (walked / (M.stride * k)) * Math.PI, w = w0 - 0.5 * limp * Math.sin(w0), sore = limp * go * Math.max(0, -Math.cos(w)), a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
       // breathing: slow, in the shoulders and the chest; fear makes it quick and shallow
       const breath = (k) => Math.sin(t * Math.PI * 2 * M.breath * k + seed), air = mix(breath(1), breath(1.9), fear), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
       // standing: the weight rests on one leg, then on the other; the hips go there, the back answers, the free knee gives
-      const side = clamp(dart(t, M.shift, seed, 0.9) * 2.2, -1, 1) * idle * (1 - fear * 0.4), load = (l) => Math.max(0, -side * l);
+      const side = mix(clamp(dart(t, M.shift, seed, 0.9) * 2.2, -1, 1) * (1 - fear * 0.4), -1, limp) * idle, load = (l) => Math.max(0, -side * l);
       // a step: the foot falls, the body sinks onto it, the hips roll over the leg that carries
       const carry = -cos * go * M.sway, kneeR = 0.05 + 0.08 * fear + Math.max(0, Math.sin(w + 1.25)) * 1.45 * a + Math.max(0, Math.sin(w - 0.9)) * 0.28 * a, kneeL = 0.05 + 0.08 * fear + Math.max(0, -Math.sin(w + 1.25)) * 1.45 * a + Math.max(0, -Math.sin(w - 0.9)) * 0.28 * a;
       const bent = 0.16 * load(1), bentL = 0.16 * load(-1);
       b.legR.rotation.set(sin * a + 0.02 + kneeR * 0.32 * go + bent * 0.6 + 0.04 * fear, 0, 0); b.legL.rotation.set(-sin * a + 0.02 + kneeL * 0.32 * go + bentL * 0.6 + 0.04 * fear, 0, 0);
       b.shinR.rotation.set(-kneeR - bent, 0, 0); b.shinL.rotation.set(-kneeL - bentL, 0, 0); // all three: a foot that stood somewhere (step) has turned the knee
+      if (limp) { b.legR.rotation.x *= 1 - 0.35 * limp; b.shinR.rotation.x -= 0.22 * limp * idle; b.legR.rotation.x += 0.16 * limp * idle; }
       if (low) { const h = Math.acos(clamp(1 - low / 0.92, 0, 1)); for (const q of ['L', 'R']) { b['leg' + q].rotation.x += h; b['shin' + q].rotation.x -= 2 * h; } }
       const over = 0.016 * carry + 0.032 * side, roll = 0.035 * carry + 0.05 * side;
-      b.hips.position.set(over, rest.hips.y - (1 - Math.cos(a * 0.9)) * 0.42 + Math.abs(cos) * 0.028 * go - 0.006 * Math.abs(side) - 0.02 * fear - low, 0); b.hips.rotation.set(0, sin * 0.09 * gait, roll);
+      b.hips.position.set(over, rest.hips.y - (1 - Math.cos(a * 0.9)) * 0.42 + Math.abs(cos) * 0.028 * go - 0.006 * Math.abs(side) - 0.02 * fear - low - 0.045 * sore, 0); b.hips.rotation.set(0, sin * 0.09 * gait, roll);
       b.legL.rotation.z = -over / 0.9 - roll - 0.03 * idle; b.legR.rotation.z = -over / 0.9 - roll + 0.03 * idle; // the feet stay where they stand
       const lean = M.stoop + 0.04 * gait + 0.17 * fear + bow, nod = M.nerves * 0.03 * dart(t, 0.9, seed + 7) * idle;
-      b.torso.rotation.set(-lean + air * (0.008 + 0.006 * fear), -sin * 0.14 * gait + 0.05 * side + shiver * 0.6, -roll * 1.35 + shiver);
+      b.torso.rotation.set(-lean - 0.1 * sore + air * (0.008 + 0.006 * fear), -sin * 0.14 * gait + 0.05 * side + shiver * 0.6, -roll * 1.35 - 0.17 * sore + shiver);
       // shoulders: up with every breath, pulled up in the cold and in fear
       const up = 0.004 * air * (1 + fear) + 0.012 * M.cold * (1 - fear) + 0.03 * fear; b.armL.position.y = rest.armL.y + up + 0.006 * side; b.armR.position.y = rest.armR.y + up - 0.006 * side; b.armL.position.z = b.armR.position.z = rest.armL.z - 0.018 * (fear + M.cold * 0.5);
       // the head stays level; now and then they look about by themselves: Magda all the time, everybody when afraid
@@ -104,7 +106,7 @@ export function makeFigure(id, material, plain = false) {
       if (feet) for (const q in feet) step(q, ...feet[q]);
       // the torch lies in the fist and shines where it is aimed, whatever the arm does
       b.torch.rotation.set(Math.PI / 2 + aim - (b.armR.rotation.x + b.foreR.rotation.x + b.torso.rotation.x) + shiver * 3 * (fear + 0.2), 0, 0);
-      b.torch.scale.setScalar(torch ? 1 : 0.0001); const shut = torch || fist; b.fist.scale.setScalar(shut ? 1 : 0.0001); b.palm.scale.setScalar(shut ? 0.0001 : 1);
+      b.torch.scale.setScalar(torch ? 1 : 0.0001); const shut = torch || fist; b.torn.scale.setScalar(torn ? 1 : 0.0001); b.fist.scale.setScalar(shut ? 1 : 0.0001); b.palm.scale.setScalar(shut ? 0.0001 : 1);
     },
     mouthAt(out = V()) { return real ? real.mouthAt(out) : b.mouth.getWorldPosition(out); },
     fingersAt(out = V()) { return b.foreL.localToWorld(out.set(0.022, -0.355, -0.045)); }, // of the left hand

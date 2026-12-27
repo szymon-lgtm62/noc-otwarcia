@@ -91,8 +91,8 @@ export const PL = {
       hour: 'Godzina i nas nie ma.', hour_a: 'Trzymam cię za słowo.',
       home: 'Też bym wolał do domu.', home_a: 'No to wchodźmy, zanim zamarzniemy.',
     },
-    fence_gate: { over: 'Przez płot.', cut: 'Tniemy siatkę.', back: 'Od tyłu, przez dostawy.' },
-    fence_a: { cut: 'Kurwa… Nic mi nie jest.', lift: 'Podsadźcie dziadka.' },
+    fence_gate: { shut: 'Zamknięte. Musimy tu jakoś wejść.', top: 'Górą się da.', mesh: 'Siatka ledwo się trzyma.', rear: 'Z tyłu są dostawy.', here: 'Gdzie idziesz? Tędy!', over: 'Przez płot.', cut: 'Tniemy siatkę.', back: 'Od tyłu, przez dostawy.' },
+    fence_a: { cut: 'Ała! Kurwa, kostka!', show: 'Pokaż.', fine: 'Nic mi nie jest.', lift: 'Podsadźcie dziadka.' },
     fence_c: { ask: 'Nie pytaj, skąd umiem.', locked: 'Ona w ogóle była zamknięta?' },
     // Act I, the beginning (docs/AKT-1.md ch. 1–4): the exact words of Szymon. Working texts; how to change them: docs/STATUS.md
     enter_hall: { draught: 'Przeciąg.', wind: 'Jaki przeciąg? Przecież nie wieje.', check: 'Sprawdźmy je.', leave: 'Zostaw. Do roboty.' },
@@ -286,7 +286,7 @@ export const PL = {
       who_shut: 'Kto zasłonił okno?', nobody: 'Nikt. Nikogo tu nie było.',
       were_not: '…Tu nie było desek.', inside: 'Przybite. Od środka.', stuck: 'Ani drgną. Ani drgną!', burnt: 'Osmalone. Jak… jak z pożaru.',
       blood: 'Na klamce jest krew.',
-      mine: { magda: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', ewa: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', tomek: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałem.' },
+      mine: 'Ja mam rozciętą kostkę, nie rękę. To nie moja krew.',
       wired: 'Przez szparę widać siatkę. Dziura jest zadrutowana.', our_hole: 'Przecież tamtędy weszliśmy.',
       delivery: 'Drzwi dostaw!', chain: 'Łańcuch. Od środka.',
     },
@@ -386,6 +386,16 @@ export const PL = {
     picks: { wife_call: 'Telefon od żony', entry: 'Wejście', tomek: 'Tomek przez telefon', ewa_child: 'Dziecko Ewy', trust_magda: 'Magda przez telefon', asked_zbyszek: 'Zbyszek przez telefon', turn_back: '„Wracamy”', door_try: 'Drzwi główne', fake_signs: 'Znak na ścianie', cellar: 'Kto do piwnicy', told_prints: 'Ślady w piwnicy', heard: 'Melodia', paper: 'Gazeta', believed_2: 'Dziecko w korytarzu', cry: 'Płacz' },
     wife: { answered: 'Odebrany', ignored: 'Nieodebrany' },
   },
+  // the recordings we did not make (docs/ASSETS.md, docs/DZWIEKI.md)
+  credits: {
+    title: 'AUTORZY DŹWIĘKÓW', note: 'Nagrania zostały przycięte i zgłośnione. Reszta dźwięków jest nasza. Czcionka: VT323, Peter Hull, SIL OFL 1.1.',
+    list: [
+      [547945, 'Slam_Heavy_Metal_Door', '81120889', 'CC BY-NC 4.0'], [408212, 'Nails on a Chalkboard', 'Idalize', 'CC BY-NC 4.0'],
+      [490526, 'Dark Post Apocalyptic Background 2', 'SolarPhasing', 'CC BY 4.0'], [23534, 'Opening Curtains', 'Percy Duke', 'CC BY 3.0'],
+      [829092, 'locked door', '-+Fugu+-', 'CC0'], [710510, 'Door Opening Creaking', 'dleverett', 'CC0'], [881761, 'CRT TV Turn On', 'Qvantor', 'CC0'],
+      [465250, 'breathing on your right side', 'P_Chester', 'CC0'], [568023, 'abyss_ ambience1', 'krotlitn', 'CC0'],
+    ],
+  },
   settings: { title: 'USTAWIENIA', sensitivity: 'Czułość rozglądania', brightness: 'Jasność', volume: 'Głośność', subs: 'Napisy', subsSizes: ['małe', 'średnie', 'duże'], faces: 'Twarz w krótkofalówce', facesOn: ['nie', 'tak'], tester: 'Tryb testera', back: 'WRÓĆ' },
   newspaper: { head: 'Najgorętsza noc karnawału', date: '1 stycznia 2000', caption: 'Dzieci bawiły się do samego końca.' }, // the front page (fearmaker.js)
   kids: { letter: ['MAMO', 'WRACAM', 'W NIEDZIELĘ'] }, // a card on the wall of room 101 (drawn: kidsmaker.js)
@@ -399,6 +409,7 @@ export const PL = {
   },
   tasks: {
     street: { text: 'Idź z ekipą do hotelu', hint: 'Idź drogą przed siebie. Za blokami skręca w lewo, w stronę hotelu.' }, // the prologue
+    way_in: { text: 'Wybierz, którędy wejść', hint: 'Stań z ekipą przy bramie i stuknij jedną z trzech dróg.' },
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
     enter: { text: 'Wejdź do holu', hint: 'Idź przed siebie, przez wiatrołap do holu. Ekipa jest już w środku.' },
     door: { text: 'Sprawdź drzwi wejściowe', hint: 'Wróć do wiatrołapu, stań przed drzwiami i stuknij ✋.' },

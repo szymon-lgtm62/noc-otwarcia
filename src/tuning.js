@@ -77,6 +77,7 @@ export const T = {
   // Sound (0..1)
   audio: {
     master: 0.9,
+    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 0.7, 'mokre-kroki': 0.6, 'cisza-hotelu': 0.09, wiatr: 0.07 }, // the recordings (docs/DZWIEKI.md): how loud each one is
     mine: 0.2,            // your own voice (Nowak) while there is no recording
     ambience: 0.5,        // wind and sea
     steps: 0.35,
@@ -126,19 +127,21 @@ export const T = {
     wake: 2.4, fade: 0.9, // seconds: the picture comes out of the dark; goes into it at the fence and at the front door
     far: 170,             // metres: how far the camera sees at all
     light: { color: 0xff9a45, lamp: 1.5, candles: 0.5, cone: 0.05, sky: 1.6, moon: 1.05 }, // the sodium lamps (colour, strength on the ground, how well the cone in the air is seen), candles, the light of the night
-    sign: { color: '#ffb054', light: 13, haze: 0.16, buzz: 0.9, wait: 6, lit: 1.05 }, // the one letter that lights up once: colour, its light on the roof, the glow in the air; seconds: the buzz before it, how long it waits for your eyes, how long it is lit
+    sign: { color: '#ffb054', light: 13, haze: 0.16, buzz: 0.9, wait: 9, lit: 1.05 }, // the one letter that lights up once: colour, its light on the roof, the glow in the air; seconds: the buzz before it, how long it waits for your eyes, how long it is lit
     sky: { color: '#8d9ab8', light: 0.5, of: [31.5, 13, 34], far: 120, size: [210, 105] }, // the pale light of the night behind the hotel: colour, strength, what it stays behind (x, y, z), how far away, how wide and high (m)
     night: [0.05, 0.42],  // how much of the night's light lies on the hotel: from far away (a black shape) … at the gate
     fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
     reveal: { sky: [62, 72], hall: [64, 74], shape: [68, 80], front: [102, 117] }, // out of the fog, from … to which metre of the road: a paler sky, the black burnt hall, the black shape of the hotel, the plaster of its front
     snow: { flakes: 1100, box: 24, fall: 0.75, wind: 0.35, size: 0.035, dark: 0.3 }, // falling snow: how many flakes, how wide the space around you (m), speeds (m/s), size (m), how well one is seen away from the lamps
+    aim: 3.2, stray: 98,  // at the gate: how strong the torches light the place they talk about; who goes back behind this metre is called
     window: { hold: 41, at: 48, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on nobody begins a new talk, from which he moves; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
     crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, brisk: 1.6, jog: 2.1, run: 3.3, turn: 6, wait: 5, glance: [4, 9], // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast (walking, catching up, running), how far you may go back before they come after you, seconds between two looks around
       pace: 1.7, behind: 6, gain: 1.5, brake: 1.1, start: [0.35, 0.6, 0.48], // they run only when you go faster than pace or somebody is so many metres behind; how fast they gather speed and slow down; how far each lets you go before they start
       gate: [[103, 113], [100, 111], [105, 114]] }, // from … to which metre each moves over to their place at the gate
     lighter: { reach: 0.95, far: 0.52, low: 0.24, light: 2.6, drag: [4, 7], out: [44, 54, 97] }, // the lighter: metres between the two of you, from your eyes to where it changes hands (forward, down), how strong the flame, seconds between two drags, on which metre the cigarette goes into the snow
     fence: { pace: 1.17, look: [0.6, 0.45], climb: 1.1, cuts: 6, cut: 0.55, dim: 0.42, torch: 1.1 }, // the three ways in: how many times faster than usual you walk inside the fence (1.17 = a normal stroll), how far you may look round while a scene moves you (radians: sideways, up and down), how fast the crew climbs (1 = 5.6 s), how many wires are cut, seconds for each, how dark your own hands are in your own torch, how strong the torch of whoever holds the light
-    door: 1.5,            // metres from the front door: you go in
+    // the front door: how close it begins (m); seconds: until the hand is on the knob, how long the leaf resists, until the swing is done, all of it; how fast you go (m/s) and how loud its groan is
+    door: { near: 2.6, grab: 0.45, stuck: 0.45, open: 1.7, all: 3.1 },
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
@@ -263,6 +266,7 @@ export const T = {
   radio: {
     minLength: 2.5,       // seconds every message stays on screen at least…
     perChar: 0.065,       // …plus this per character (when there is no voice recording)
+    quick: [0.75, 0.042],  // the same for a short word thrown in on the go (scenes: quick)
     signalEvery: 6,       // a message waits on the belt: crackle + beep again every this many seconds
     patience: 20,         // s: a message of a scene that nobody picks up speaks by itself (a scene must not hold the game up)
     lowerAfter: 3,        // seconds after the last line before the radio goes back on the belt
