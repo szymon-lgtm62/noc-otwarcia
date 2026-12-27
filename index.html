@@ -169,14 +169,14 @@
     #pause .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 16px; display: flex; justify-content: space-between; color: #cfd; }
     #pause button, #ending button { display: block; margin: 8px auto; min-width: 240px; min-height: 46px; background: none; border: 2px solid #e6e6e6aa; color: #e6e6e6; font: inherit; letter-spacing: 1px; }
     #pause .page[hidden], #pause [hidden] { display: none; }
-    #pause .pair { display: flex; gap: 8px; justify-content: center; } #pause .pair button { min-width: 116px; margin: 0; }
+    #pause .pair:not([hidden]) { display: flex; gap: 8px; justify-content: center; } #pause .pair button { min-width: 116px; margin: 0; }
     /* the tester's screens (tester.js): moments, notes, choices */
     #tester { position: fixed; inset: 0; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; background: #000e; color: #e6e6e6; font: bold 15px/1.25 monospace; touch-action: pan-x pan-y;
       padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    #tester[hidden], #tester [hidden] { display: none; }
+    #tester[hidden], #tester [hidden] { display: none !important; }
     #tester button { min-height: 48px; padding: 4px 14px; background: #1118; border: 2px solid #e6e6e677; color: inherit; font: inherit; text-align: left; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
     #tester button:active, #tester .first { background: #e6e6e6; color: #000; } #tester .here { border-color: #e8c070; color: #e8c070; } #tester .first.here { color: #000; } #tester .on { background: #e6e6e633; } #tester button:disabled { opacity: .4; }
-    #tester .bar, #tester .acts { display: flex; gap: 8px; flex: none; flex-wrap: nowrap; overflow-x: auto; } #tester .acts button, #tester .spots button, #tester .bar button { flex: none; white-space: nowrap; }
+    #tester .bar, #tester .acts { display: flex; gap: 8px; flex: none; flex-wrap: nowrap; overflow-x: auto; } #tester .acts button, #tester .spots button, #tester .bar button { flex: none; white-space: nowrap; } #tester .acts button, #tester .spots button { padding: 4px 10px; font-size: 14px; }
     #tester .bar button:last-child { margin-left: auto; }
     #tester input, #tester textarea { flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 8px 12px; background: #111; color: #fff; border: 2px solid #e6e6e6aa; border-radius: 0; font: bold 17px/1.35 monospace; user-select: text; -webkit-user-select: text; } #tester textarea { flex: none; width: 100%; resize: none; }
     #tester .spots { display: flex; gap: 8px; align-items: center; flex: none; overflow-x: auto; } #tester .spots span { flex: none; color: #cfd; font-size: 13px; }

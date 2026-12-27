@@ -2,6 +2,20 @@
 
 Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3 i v0.20.4 „Trzy wejścia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
 
+## v0.20.4-momenty „Momenty i notatki” (27.12.2026, tag `v0.20.4-momenty`)
+- **Narzędzie do testowania** dla Szymona: skok do jednego z 45 momentów, zapisane miejsca, notatki. Instrukcja i lista: `MOMENTY.md`.
+- Skok w hotelu trwa poniżej 0,1 s, na ulicę ok. 0,5 s (komputer; na telefonie nie mierzone).
+- Kod: `src/tester.js`, `src/content/moments.js`; skoki to dalej `toOffice`, `toStreet`, `toHall` w `game.js`. Dokładny krok sceny: `mark` i `hurry` w `scenes.js`.
+
+### Test na telefonie (3 kroki)
+1. Ustawienia → „Tryb testera” na „tak”. Zagraj chwilę, pauza → MOMENTY → wpisz „okno” → Enter.
+2. Pauza → NOTATKA, napisz zdanie, ZAPISZ. Skocz gdzie indziej, potem NOTATKI → „Wróć tutaj”: ma być to samo miejsce.
+3. Menu główne → KONTYNUUJ: Twoja kaseta ma być tam, gdzie była przed skokami.
+
+### Znane słabości
+- Zdanie, które ktoś mówił w chwili zapisu, zaczyna się od nowa.
+- Pierwszy skok na ulicę zaraz po włączeniu gry czeka, aż ulica się zbuduje (kaseta się przewija).
+
 ## v0.20.4 „Trzy wejścia” (27.12.2026, tag `v0.20.4`)
 - **Każde wejście przez płot to prawdziwa czynność** z dłońmi gracza, bez czarnego ekranu w trakcie (`src/fence.js`, `src/arms.js`). Opis: `ulica/ULICA-I-PLOT.md` rozdz. 6.
 - **Potem gracz sam idzie do drzwi.** Z bramy ok. 12 s, od siatki 38,5 s, od dostaw 30 s. Ekipa wchodzi za nim po kolei i dogania go krokiem.

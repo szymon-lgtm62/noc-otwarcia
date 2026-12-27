@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 1 (gałąź `etap-momenty`): części 1–5 napisane (`src/content/moments.js`, `src/tester.js`), 45 skoków działa. Dalej: zrzuty i poprawki wyglądu, testy w `scripts/check.js` (suite „moments”), dokumenty, przegląd kodu.
+**Stan:** zadanie 1 (gałąź `etap-momenty`): kod, testy i dokumenty gotowe. Dalej: przegląd kodu, pełny `check` i `soak`, scalenie, tag `v0.20.4-momenty`, wdrożenie.
 
 - [ ] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)

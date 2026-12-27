@@ -94,7 +94,7 @@ export function createTester(game, { settings, debugged }) {
   // A place in the middle of a scene: the scene runs up to it at once, without its words (scenes.js: hurry)
   function forward(d) {
     if (!d.scenes.mark) return;
-    for (let i = 0; i < 900 && scenes.hurrying && (scenes.current || i < 30); i++) { if (audio.sounding) audio.cut(); game.update(0.1, game.STILL); }
+    for (let i = 0; i < 900 && scenes.hurrying && (scenes.current || i < 30); i++) { audio.cut(false); game.update(0.1, game.STILL); }
     if (game.office.on || game.street?.on || ['hall', 'cellar', 'fear', 'fall', 'ballroom', 'bunker'].some((k) => game[k].holding) || !d.player) return;
     const p = d.player; game.player.teleport(p.x, p.z, p.yaw, p.pitch, p.f);
   }
@@ -143,7 +143,7 @@ export function createTester(game, { settings, debugged }) {
       const text = make('textarea', { placeholder: X.write, rows: 3, enterKeyHint: 'done' });
       const keep = () => { if (!text.value.trim()) return close(); notes = [...notes, { ...draft, text: text.value.trim() }]; const ok = store(); close(); game.hud.message(ok ? X.noted : X.full, 3); };
       text.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); keep(); } };
-      el.replaceChildren(row('bar', button(X.keep, keep), button(X.cancel, close)), text, make('p', { textContent: about(draft) }), row('say'));
+      el.replaceChildren(row('bar', button(X.keep, keep), button(X.cancel, close)), text, make('p', { textContent: `${title(byNumber(draft.n))}\n${about(draft)}` }), row('say'));
       text.focus();
     },
     notes() {
@@ -190,12 +190,13 @@ export function createTester(game, { settings, debugged }) {
   function shut() { el.hidden = true; el.replaceChildren(); page = null; draft = null; }
   function close() { shut(); game.resume(); }
 
+  for (const type of ['keydown', 'keyup']) el.addEventListener(type, (e) => e.stopPropagation());
   addEventListener('keydown', (e) => {
     if (!api.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = !!e.target.closest?.('input, select, textarea');
     if (page) {
       if (e.key === 'Escape' || (e.code === 'KeyM' && !typing)) { e.preventDefault(); page === 'notes' || page === 'choices' ? show('moments') : close(); }
-      if (e.code !== 'Tab') e.stopImmediatePropagation(); // nothing typed here steers the game
+      if (!el.contains(e.target)) e.stopImmediatePropagation(); // nothing typed here steers the game
       return;
     }
     if (typing || e.repeat || !['play', 'paused'].includes(game.state)) return;

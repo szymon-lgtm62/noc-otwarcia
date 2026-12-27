@@ -205,7 +205,7 @@ export function createDebug(game) {
     get clock() { return night.time; },
     get flags() { return { ...game.events.flags }; },
     get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, leaf: d.leaves[0].mesh.rotation.y, passable: !level.isSolid(d.f, d.tiles.at(-1).x, d.tiles.at(-1).z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
-    tester: game.tester, get slot() { return game.slot; },
+    tester: game.tester, marks: () => game.scenes.mark, get slot() { return game.slot; },
     get audioState() { return game.audio.ctx.state; },
     get scene() { return game.scenes.current; },
     scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },

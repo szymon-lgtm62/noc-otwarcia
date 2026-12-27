@@ -392,10 +392,10 @@ export function createAudio(camera, scene) {
       later(seconds, () => setAmb(ambNow(), 8)); // game clock: the silence waits in the pause
     },
     // nothing of the scene before goes on: what was still sounding, its echo, a silence that was to last longer
-    cut() {
+    cut(echo = true) {
       radioStop();
       for (const s of [...ending]) { ending.delete(s); try { s.stop(now()); } catch {} }
-      try { reverb.buffer = null; reverb.buffer = ir; } catch {}
+      if (echo) try { reverb.buffer = null; reverb.buffer = ir; } catch {} // slow (0.03 s)
       silentUntil = 0; if (started) setAmb(ambNow(), 1);
     },
     get sounding() { return ending.size; }, // tests

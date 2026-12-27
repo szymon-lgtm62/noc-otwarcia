@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.20.4-momenty] 2026-12-27: Momenty i notatki
+- Narzędzie do testowania, włączane w ustawieniach („Tryb testera”) albo adresem z `?debug`. Zwykły gracz go nie widzi.
+- MOMENTY (klawisz M albo pauza): 45 ponumerowanych miejsc w 13 rozdziałach, pole „wróć 12” / „okno” / „wróć”, „Od początku tej sceny”, „Poprzedni moment”, skład ekipy i wcześniejsze wybory. Lista: `docs/MOMENTY.md`.
+- Zapisane miejsca (klawisz Z): ostatnie 10, z dokładnością do kroku sceny.
+- NOTATKA (klawisz N): tekst z dopisanym momentem, sceną, miejscem, składem i wersją. „Wróć tutaj”, „Usuń”, „Kopiuj wszystkie”.
+- Skoki toczą się na osobnej taśmie testowej, kasety gracza zostają nietknięte.
+- Testy: zestawy `moments …` (4 składy), `moments places`, `notes`.
+
 ## [v0.20.4] 2026-12-27: Trzy wejścia
 - Każde wejście przez płot widać w całości, oczami gracza, z jego własnymi dłońmi. Podczas przejścia nie ma czarnego ekranu.
 - Przez płot: osoba wspina się po prętach i poprzeczkach, drut rozcina jej dłoń, krew zostaje na pręcie. Potem wspina się gracz. Reszta przechodzi za nim, Zbyszka ktoś podsadza.

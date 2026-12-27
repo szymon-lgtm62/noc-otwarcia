@@ -19,6 +19,7 @@ import { ROLES, TEAM, cast, lineFor, named } from '../src/cast.js';
 import { LIMIT, apply, locate, read, render } from './dialogi.js';
 import { testModel } from './test-model.js';
 import { everyAnswer } from './answers.js';
+import { MOMENTS, CHAPTERS, search } from '../src/content/moments.js';
 
 const PROLOGUE = /^(office|street|fence)_/; // scenes that are not in the hotel
 // the four crews that can come out of the prologue
@@ -145,7 +146,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
 
 // ---------- v0.11: words for the player only in pl.js (no browser): no Polish letters in a string anywhere else; the diary and the tools of the debug panel may ----------
 {
-  const bad = [], files = readdirSync('src', { recursive: true }).map(String).filter((f) => f.endsWith('.js') && !/(^|[\\/])(pl|debug|log)\.js$/.test(f));
+  const bad = [], files = readdirSync('src', { recursive: true }).map(String).filter((f) => f.endsWith('.js') && !/(^|[\\/])(pl|debug|log|moments)\.js$/.test(f)); // moments: only the tester sees them
   for (const f of files) readFileSync('src/' + f, 'utf8').split('\n').forEach((l, i) => {
     const code = l.replace(/^\s*\/\/.*|\s\/\/ .*$/, '').replace(/(place|enter): '[^']*'/g, '') /* a label for us */.replace(/\blog(Error)?\([^;]*/g, '');
     if (/(['"`])[^'"`]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'"`]*\1/.test(code) && !f.includes('handwriting')) bad.push(`${f}:${i + 1}`);
@@ -3982,6 +3983,154 @@ suite('panel, clock, ending', async () => {
     ok(on.state === 'play' && on.moved && !on.again && on.clock && on.half && !on.scene, `after the title you can stay in the hotel, and it does not end twice (${JSON.stringify(on)})`);
   }
   await noErrors(phone);
+});
+
+// ---------- moments and notes (tester.js): every place of the list, there and back, for the four crews ----------
+{
+  const bad = [], ids = new Set(SCENES.map((s) => s.id)), doc = readFileSync('docs/MOMENTY.md', 'utf8'), numbers = MOMENTS.map((m) => m.n);
+  if (new Set(numbers).size !== numbers.length) bad.push('a number twice');
+  if (MOMENTS.some((m, i) => i && parseInt(m.n) < parseInt(numbers[i - 1]))) bad.push('not in order');
+  for (const m of MOMENTS) {
+    for (const id of [...(m.on || []), ...(m.after || [])]) ids.has(id) || bad.push(`${m.n}: no scene ${id}`);
+    CHAPTERS.includes(m.chapter) || bad.push(`${m.n}: no chapter ${m.chapter}`);
+    if (!doc.includes(`| ${m.n} | ${m.name} | ${m.words} |`)) bad.push(`${m.n}: docs/MOMENTY.md has another line`);
+  }
+  const first = (t) => search(t).found[0]?.n;
+  if (first('wróć 12') !== '12' || first('12') !== '12' || first('OKNO') !== '24' || first('wroc okno') !== '24' || first('Wróć do szafa') !== '19' || !search(' Wróć ').last || search('żyrafa').found.length || first('zdjecie') !== '44' || first('ZDJĘCIE') !== '44') bad.push('the search');
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} moments: ${MOMENTS.length} places, each with its scene, chapter and line in MOMENTY.md; the search does without capitals and Polish signs${bad.length ? ' — ' + bad.join('; ') : ''}`);
+  if (bad.length) process.exitCode = 1;
+}
+CREWS.forEach((team, c) => suite('moments ' + team.join(' '), async () => {
+  const p = await open('moments ' + team[2] + c, 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(({ list, team, c }) => {
+    const G = window.__game, M = G.tester, bad = []; let slow = 0, n = 0;
+    G.debugPanel(false); G.pause(true);
+    const state = () => `${G.office ? 'Biuro' : G.street ? 'Ulica' : G.zone()}`;
+    const check = (m, when) => {
+      const t0 = performance.now(); M.go(m.n); const ms = performance.now() - t0; n++;
+      if (!m.go[0].startsWith('off') && !m.go[0].startsWith('str') && !m.go[0].startsWith('fen')) slow = Math.max(slow, ms); // the hotel stands already
+      const say = (t) => bad.push(`${m.n} ${when}: ${t}`);
+      if (G.radio.current && G.radio.queue.length > 3) say('old talk goes on');
+      if (G.subtitle) say('old subtitle ' + G.subtitle);
+      if (G.choice) say('old choice'); if (G.radio.held) say('radio in hand'); if (G.monitor.sitting) say('still sitting'); if (G.computer) say('computer');
+      if (document.body.classList.contains('reading') || (G.hall && (G.hall.holding || G.fear.held))) say('something in the hands');
+      G.tick(0.2);
+      if (M.here().n !== m.n) say(`is ${M.here().n}`);
+      const place = G.office ? 'office' : G.street ? 'street' : 'hall';
+      if (place !== (m.go[0] === 'fence' ? 'street' : m.go[0])) say('is in ' + place);
+      const f = G.sceneFlags, crew = team.every((id) => f['with_' + id]);
+      if (place !== 'office' && !crew) say('another crew');
+      if (place === 'hall') {
+        const gone = ['baza', 'pietro', 'piwnica'].filter((q) => f['gone_' + q]).length, seen = G.crew.filter((q) => q.visible);
+        if (seen.length !== 3 - gone && f.entrance) say(`${seen.length} people, ${gone} gone`);
+        for (const q of seen) if (!Number.isFinite(q.x) || G.level.isSolid(q.f, Math.floor(q.x), Math.floor(q.z))) say(`${q.who} stands in a wall`);
+        if (G.dark > 0.01) say('dark');
+      }
+      if (place === 'street' && G.dark > 0.99) G.tick(1);
+    };
+    const play = (seconds) => { for (let t = 0; t < seconds; t += 0.25) { G.tick(0.25); if (G.choice) G.choose((n + c) % G.choice.length); if (G.radio.state === 'signal') G.pickUp(); if (G.ended) G.stay(); } if (G.state !== 'play') bad.push('state ' + G.state); };
+    M.go('12'); M.close?.();
+    // his crew: as if picked on the screen
+    M.open('choices'); for (let i = 0; i < 4 && (M.known.team || []).join() !== team.join(); i++) document.querySelector('#tester .rows button').onclick({ timeStamp: 1e9, currentTarget: null });
+    if ((M.known.team || []).join() !== team.join()) bad.push('the crew cannot be picked');
+    document.querySelector('#tester .bar button').onclick({ timeStamp: 1e9 }); M.close();
+    for (const m of list) { check(m, 'forward'); play(20); }
+    for (const m of [...list].reverse().filter((_, i) => i % 3 === c % 3)) { check(m, 'back'); check(m, 'twice'); play(3); }
+    return { bad, slow: Math.round(slow), n };
+  }, { list: MOMENTS, team, c });
+  ok(!r.bad.length, `${team.join(', ')}: ${r.n} jumps forward, back and twice: the right place, task and crew, nothing left of the scene before, 20 s of play after each${r.bad.length ? ' — ' + r.bad.slice(0, 10).join('; ') : ''}`);
+  ok(r.slow < 2000, `a jump in the hotel takes at most ${r.slow} ms`);
+  await noErrors(p);
+}));
+suite('moments places', async () => { // saved in the middle of a scene: back at the same step; the cassette of the player stays as it is
+  const p = await open('moments-places', 844, 390, true);
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(() => {
+    const G = window.__game, M = G.tester, bad = []; let n = 0, slow = 0;
+    G.debugPanel(false); G.pause(true); G.toHotel(); G.tick(3); G.save(1);
+    const tapes = () => JSON.stringify([1, 2, 3].map((k) => localStorage.getItem('noc-otwarcia.tape.' + k)).concat(localStorage.getItem('noc-otwarcia.playing'))), before = tapes();
+    const look = () => { const s = G.snapshot().scenes, f = { ...s.flags }; for (const k in f) if (f[k] == null || k.startsWith('sees_') || k === 'sitting' || k === 'balloon_due') delete f[k]; return { scene: s.current, step: G.marks()?.count, picks: JSON.stringify(G.marks()?.picks), task: G.task?.id, choice: G.choice?.join(), flags: JSON.stringify(Object.entries(f).sort()) }; };
+    for (const m of ['1', '3', '5', '8', '9', '10', '11', '13', '14', '17', '23', '24', '25', '29', '30', '34', '40', '44', '45']) for (const wait of [2, 7, 12]) {
+      M.go(m); for (let t = 0; t < wait; t += 0.25) { G.tick(0.25); if (G.choice && t % 2 < 0.3) G.choose(n % 2); }
+      if (!G.scene) continue;
+      const a = look(); M.save(); M.go(n % 2 ? '45' : '3'); G.tick(0.6);
+      const t0 = performance.now(); M.back(0); slow = Math.max(slow, performance.now() - t0);
+      const b = look(), diff = Object.keys(a).filter((k) => a[k] !== b[k] && !(k === 'step' && Math.abs(a[k] - b[k]) < 3)); n++;
+      if (diff.length) bad.push(`${m} +${wait} ${a.scene}#${a.step}: ${diff.map((k) => `${k} ${a[k]} → ${b[k]}`.slice(0, 160)).join(', ')}`);
+      G.tick(5); if (G.state !== 'play') bad.push(`${m}: ${G.state}`);
+    }
+    // jumps in the middle of a telephone call, at the monitor, with the newspaper in the hands, in front of a choice
+    M.go('3'); for (let i = 0; i < 60 && !G.choice; i++) { G.tick(0.25); if (document.querySelector('#choices [data-hand]')) G.action('hand'); } M.go('16'); G.tick(1); if (G.office || G.subtitle.includes('kurtce')) bad.push('the call goes on');
+    G.sit(); G.tick(1); M.go('22'); G.tick(0.5); if (G.monitor.sitting || document.body.classList.contains('sitting')) bad.push('sits at the monitor');
+    const kept = tapes() === before, slot = G.slot, places = M.places.length;
+    M.open('moments'); const home = [...document.querySelectorAll('#tester button')].find((b) => /kasety 1/.test(b.textContent)); home?.onclick({ timeStamp: 1e9 });
+    return { bad, n, slow: Math.round(slow), kept, slot, places, home: G.slot, hall: G.zone() };
+  });
+  ok(!r.bad.length && r.n > 35, `${r.n} places saved in the middle of a scene: back at the same step, with the same flags and the same task${r.bad.length ? ' — ' + r.bad.slice(0, 8).join('; ') : ''}`);
+  ok(r.slow < 2000, `the way back takes at most ${r.slow} ms`);
+  ok(r.kept && r.slot === 'test' && r.places === 10, `the cassettes of the player and "Kontynuuj" are as before the jumps, the last ten places are kept (${JSON.stringify([r.kept, r.slot, r.places])})`);
+  ok(r.home === 1 && r.hall, `…and one button leads back to the player's own cassette (${r.home}, ${r.hall})`);
+  await noErrors(p);
+});
+suite('notes', async () => {
+  const p = await open('notes', 844, 390, true);
+  await startGame(p, true, false, true);
+  await p.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); G.tester.go('13'); G.tick(9); });
+  const at = await p.evaluate(() => ({ scene: window.__game.scene, x: window.__game.pos().x }));
+  await p.keyboard.press('n'); await p.keyboard.type('Magda mówi za cicho, wróć do „mzn” 1'); await p.keyboard.press('Enter');
+  await p.evaluate(() => { const G = window.__game; G.tester.go('2'); G.tick(1); G.tester.open('note'); }); await p.keyboard.type('szef'); await p.keyboard.press('Escape'); // thrown away
+  await p.keyboard.press('n'); await p.keyboard.type('Szef za głośno'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('druga linia'); await p.keyboard.press('Enter');
+  const a = await p.evaluate(() => { const G = window.__game; return { state: G.state, n: G.tester.notes.length, text: G.tester.text(), moved: G.scene }; });
+  ok(a.state === 'play' && a.n === 2 && /2\. Szef wchodzi \(Biuro\)\n- Szef za głośno\ndruga linia\n {2}\[office_boss · Biuro · [^\]]*v0\.\d+/.test(a.text) && a.text.indexOf('2. Szef') < a.text.indexOf('13. Torba'), `notes: typing does not steer the game, Enter keeps, Esc throws away, the copy is grouped by moments (${JSON.stringify(a.text).slice(0, 260)})`);
+  // after closing the page they are still there; back to the exact place
+  await p.reload(); await p.waitForFunction(() => window.__game?.ready);
+  await p.tap('#menu button:text-is("▶ NOWA TAŚMA")'); await p.tap('[data-slot="2"]'); await p.tap('#menu button:text-is("▶ GRAJ")'); await p.waitForFunction(() => window.__game.state === 'play');
+  await p.evaluate(() => { const G = window.__game; G.debugPanel(false); G.pause(true); G.tester.open('notes'); }); await p.waitForTimeout(400);
+  await p.screenshot({ path: 'screenshots/phone-80-notes.png' });
+  await p.tap('#tester .item:last-child button:text-is("Wróć tutaj")');
+  const b = await p.evaluate(() => ({ scene: window.__game.scene, x: window.__game.pos().x, here: window.__game.tester.here().n, state: window.__game.state }));
+  ok(b.scene === at.scene && Math.abs(b.x - at.x) < 0.1 && b.here === '13' && b.state === 'play', `notes live longer than the page, and "Wróć tutaj" leads to the exact place (${JSON.stringify([at, b])})`);
+  // a note from another version of the game: like a cassette; with a state that means nothing any more: the moment with its number
+  const c = await p.evaluate(() => {
+    const G = window.__game, k = 'noc-otwarcia.notes', l = JSON.parse(localStorage.getItem(k)), M = G.tester, res = [];
+    M.notes[0].v = 'v0.1'; M.open('notes'); [...document.querySelectorAll('#tester .item:last-child button')].find((x) => x.textContent === 'Wróć tutaj').onclick({ timeStamp: 1e9 }); G.tick(0.5); res.push(M.here().n, G.scene);
+    M.notes[0].tape = { version: 99, data: { nonsense: true } }; M.open('notes'); [...document.querySelectorAll('#tester .item:last-child button')].find((x) => x.textContent === 'Wróć tutaj').onclick({ timeStamp: 1e9 }); G.tick(0.5); res.push(M.here().n, G.zone(), G.state);
+    return [l.length, ...res];
+  });
+  ok(c[1] === '13' && c[2] === at.scene && c[3] === '13' && c[4] === 'Hol' && c[5] === 'play', `a note from another version leads to the same scene, a broken one to its moment (${JSON.stringify(c)})`);
+  // the storage of the browser is full: the text of the notes is what stays
+  const d = await p.evaluate(() => {
+    const G = window.__game, M = G.tester; let fill = 'x'.repeat(200000), k = 0;
+    try { for (;;) localStorage.setItem('fill' + k++, fill); } catch {} fill = 'x'.repeat(500); try { for (;;) localStorage.setItem('fill' + k++, fill); } catch {}
+    for (let i = 0; i < 3; i++) { M.go('15'); G.tick(1); M.open('note'); document.querySelector('#tester textarea').value = 'pełna ' + i; document.querySelector('#tester .bar button').onclick({ timeStamp: 1e9 }); }
+    const kept = JSON.parse(localStorage.getItem('noc-otwarcia.notes')).map((x) => x.text), said = document.getElementById('msg').textContent, inMemory = M.notes.length;
+    M.go('17'); G.tick(3); const state = G.state;
+    for (let i = 0; i < k; i++) localStorage.removeItem('fill' + i);
+    return { kept, said, inMemory, state };
+  });
+  ok(d.inMemory === 5 && d.state === 'play' && (d.kept.includes('pełna 2') || /pełna/.test(d.said)), `full storage: the game goes on, the notes are kept or he is told (${JSON.stringify(d)})`);
+  await p.evaluate(() => { const G = window.__game; G.tester.open('notes'); const b = document.querySelector('#tester .item .acts button:last-child'); b.onclick({ timeStamp: 1e9, currentTarget: b }); b.onclick({ timeStamp: 1e9, currentTarget: b }); });
+  ok(await p.evaluate(() => window.__game.tester.notes.length) === 4, 'a note goes away after a second tap on "Usuń"');
+  // the screens: every button big enough, nothing over the edge
+  for (const [w, h] of [[667, 375], [844, 390], [932, 430]]) {
+    await p.setViewportSize({ width: w, height: h });
+    const small = await p.evaluate((pages) => pages.flatMap((page) => { const G = window.__game; G.tester.close(); G.tester.open(page); const box = document.getElementById('tester'); return [...(box.scrollWidth > innerWidth ? [page + ' is too wide'] : []), ...[...box.querySelectorAll('button, input, textarea')].filter((b) => b.getBoundingClientRect().height < 47.5).map((b) => `${page}: ${b.textContent}`)]; }), ['moments', 'note', 'notes', 'choices']);
+    ok(!small.length, `${w}×${h}: the buttons of the tester are at least 48 px high${small.length ? ' — ' + small.slice(0, 5).join('; ') : ''}`);
+  }
+  await noErrors(p);
+  // a player sees none of it; the switch in the settings brings it, and the phone remembers
+  const q = await open('no-tester', 844, 390, true, ''), tap = (s) => q.tap(s);
+  await tap('#menu button:text-is("▶ NOWA TAŚMA")'); await tap('[data-slot="1"]'); await tap('#menu button:text-is("▶ GRAJ")'); await q.waitForSelector('#top:not([hidden])', { timeout: 120000 });
+  await q.keyboard.press('m'); await q.keyboard.press('n'); await q.keyboard.press('z'); await q.waitForTimeout(200);
+  const hidden = await q.evaluate(() => document.getElementById('tester').hidden && !document.getElementById('msg').textContent);
+  await tap('#btn-pause'); const pair = await q.isVisible('#pause .pair');
+  await tap('#pause [data-go="settings"]'); await q.evaluate(() => { const i = document.querySelector('#pause [data-set="tester"]'); i.value = 1; i.dispatchEvent(new Event('input', { bubbles: true })); }); await tap('#pause [data-page="settings"] [data-go="main"]');
+  const now = await q.isVisible('#pause .pair'); await tap('#pause [data-go="moments"]'); await q.waitForTimeout(400); const open1 = await q.isVisible('#tester input');
+  await q.fill('#tester input', 'wroc 7'); await q.keyboard.press('Enter'); await q.waitForFunction(() => document.body.classList.contains('street'), null, { timeout: 120000 }); // the hotel and the street are still being built: a cassette winds first
+  const kept = await q.evaluate(() => JSON.parse(localStorage.getItem('noc-otwarcia.settings')).tester);
+  ok(hidden && !pair && now && open1 && kept === 1, `without "Tryb testera" there are no moments and no notes, M, N and Z do nothing; with it they are in the pause (${JSON.stringify([hidden, pair, now, open1, kept])})`);
+  await noErrors(q);
 });
 
 // ---------- Global ----------

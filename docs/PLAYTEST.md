@@ -34,6 +34,11 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.4, 27.12.2026, uwagi Szymona (testowanie)
+- „trzeba dać mi opcje cofania się podczas gry do danego momentu i je sobie podzielić i stworzyć łatwy mechanizm, że jak zapiszę wróć do tego momentu, to cofnie szybko”
+
+Zrobione w `v0.20.4-momenty` (27.12.2026): opis w `MOMENTY.md`.
+
 ## v0.20.3, 27.12.2026, uwaga Szymona z gry (płot)
 - „Rozpatrzyć wygląd 3 opcji przedostania się przez płot, wygląda średno”
 
