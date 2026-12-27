@@ -59,20 +59,23 @@ function paintMarks() {
     const F = [[-10.5, 19, -0.34], [-3.6, 23, -0.1], [3.6, 22, 0.12], [10, 16.5, 0.36]].map(([v, len, a], i) => ({ v, len: len * (0.92 + r() * 0.16), a: a * fan + (r() - 0.5) * 0.16, print: lens[i], end: long * (0.45 + r() * 0.55), wave: r() * 6 })); // short and thick: a child's
     // what the fingers left while they slid: broad and black at first, then thinner…
     for (const f of F) {
-      const [sx, sy] = at(8, f.v), path = (d) => sy + drop * (d / long) ** 1.4 + Math.sin(d * 0.04 + f.wave) * 3 + Math.sin(d * 0.013 + f.wave * 2) * 3.5 + f.v * 0.25 * (d / long);
+      const [sx, sy] = at(-2, f.v), path = (d) => sy + drop * (d / long) ** 1.4 + Math.sin(d * 0.04 + f.wave) * 3 + Math.sin(d * 0.013 + f.wave * 2) * 3.5 + f.v * 0.25 * (d / long);
       for (let d = 0; d < f.end; d++) { const p = d / f.end, w = 4.6 * (1 - p) + 1, y0 = path(d); g.fillStyle = '#080605'; for (let j = 0; j < w * 1.6; j++) spot(sx - d, y0 + (r() - 0.5) * w, 0.55 * (1 - p * 0.75)); }
       // …and where they bent and the nails went into the plaster: pale, sharp, down to where they broke off
-      if (nails) { const from = f.end * (0.16 + r() * 0.12), to = f.end * (1 + r() * 0.12); for (let d = from; d < to; d++) { const y0 = path(d) + Math.sin(d * 0.6) * 0.4; g.fillStyle = '#efe6d0'; spot(sx - d, y0, 0.95 * nails); g.fillStyle = '#050403'; spot(sx - d, y0 + 1, 0.7 * nails); if (r() < 0.09) { g.fillStyle = '#e4dac2'; spot(sx - d, y0 + (r() < 0.5 ? -1 : 2), 0.8, 2, 1); } } }
+      if (nails) { const from = f.end * (0.22 + r() * 0.12), to = f.end * (1 + r() * 0.12); for (let d = from; d < to; d++) { const y0 = path(d) + Math.sin(d * 0.6) * 0.4; g.fillStyle = '#d8cdb2'; spot(sx - d, y0, 0.7 * nails); g.fillStyle = '#050403'; spot(sx - d, y0 + 1, 0.7 * nails); if (r() < 0.09) { g.fillStyle = '#e4dac2'; spot(sx - d, y0 + (r() < 0.5 ? -1 : 2), 0.8, 2, 1); } } }
     }
-    // the hand itself, pressed on hard: palm, fingers in three pads, thumb
-    for (const [u, v, w] of [[0, -5, 13], [0, 5, 13], [-6, 0, 15], [6, 0, 13], [4, -8, 8], [4, 8, 8]]) { const [px, py] = at(u, v); line(px, py, px + 0.5, py, w * k, 0.8); }
-    for (const f of F) for (const [p0, p1] of [[0.3, 0.5], [0.58, 0.76], [0.85, 1]]) { if (p0 > f.print) continue; const c = Math.cos(f.a), s = Math.sin(f.a), [ax, ay] = at(6 + f.len * p0 * c, f.v + f.len * p0 * s), [bx, by] = at(6 + f.len * p1 * c, f.v + f.len * p1 * s); line(ax, ay, bx, by, (p0 > 0.8 ? 8 : 6.8) * k, 0.6 + r() * 0.3); }
-    const [ax, ay] = at(-4, 11), [bx, by] = at(6, 20); line(ax, ay, bx, by, 7.4 * k, 0.8);
+    // the hand itself, pressed on hard: a round palm, four short fingers, a thumb; whole, so that one sees at once whose it is
+    g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#070504'; g.globalAlpha = 0.86;
+    { const [px, py] = at(0, 0); g.beginPath(); g.ellipse(px, py, 11.5 * k, 13 * k, turn, 0, 7); g.fill(); }
+    const bar = (u0, v0, u1, v1, w) => { g.lineWidth = w * k; g.beginPath(); g.moveTo(...at(u0, v0)); g.lineTo(...at(u1, v1)); g.stroke(); };
+    for (const f of F) { const c = Math.cos(f.a), s = Math.sin(f.a), far = 7 + f.len * (0.35 + 0.65 * f.print); bar(9.5, f.v * 1.12, 6 + (far - 6) * c, f.v * 1.12 + (far - 6) * s, 6.2); }
+    bar(-3, 10, 7, 23, 6.8);
+    for (let i = 0; i < 90 * k; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 25, [x0, y0] = at(6 + Math.cos(q) * d, Math.sin(q) * d); g.clearRect(x0 | 0, y0 | 0, 1, 1); } // the plaster was not quite even
   }
-  grab(424, 48, 190, 16, { turn: -0.3, fan: 1.25 });
-  grab(438, 126, 262, 6, { turn: 0.22, lens: [1, 1, 1, 0.6], fan: 0.8 });
-  grab(232, 62, 150, 40, { turn: 0.42, k: 0.94, lens: [0.5, 1, 1, 1] });
-  grab(150, 132, 128, 12, { turn: -0.1, k: 0.96, lens: [1, 1, 0.55, 0.2], fan: 1.5 }); // the last one, and then nothing
+  grab(418, 46, 190, 16, { turn: -0.25, k: 1.3, fan: 1.25 });
+  grab(428, 128, 262, 6, { turn: 0.18, k: 1.3, lens: [1, 1, 1, 0.8], fan: 1 });
+  grab(262, 60, 160, 34, { turn: 0.32, k: 1.25, lens: [0.8, 1, 1, 1] });
+  grab(150, 128, 128, 12, { turn: -0.1, k: 1.25, lens: [1, 1, 0.7, 0.5], fan: 1.4 }); // the last one, and then nothing
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
 }
@@ -109,17 +112,13 @@ function buildFixtures(F, bake) {
   ]));
 }
 
-// ---------- in front of your eyes: a hand that reaches for the doors; the same hand with a lighter; the cigarette in your mouth ----------
+// ---------- in front of your eyes: a hand that reaches for the doors ----------
 export const SKIN = '#c79f86', NAIL = '#d9b6a2', WOOL = '#4d5145';
-export const LIGHTER = V(-0.03, 0.15, -0.045); // the top of the lighter in the fist: there the flame stands
 export function sleeve(F) { return merge([cyl(0.041, 0.036, 0.05, 12, F.cloth, { y: -0.075 }, WOOL), cyl(0.05, 0.062, 0.36, 12, F.cloth, { y: -0.27 }, WOOL)]); }
 export const dark = (g) => { g.setAttribute('baked', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); return g; }; // no light painted on it
 export function buildHands(F) {
   const open = merge([...hand(F.sheet, { curl: [[0.02, 0.12, 0.08], [-0.04, 0.08, 0.08], [0.02, 0.12, 0.08], [0.1, 0.18, 0.12]], spread: [0.1, 0.01, -0.05, -0.14], thumb: { at: [0.036, 0.03, -0.012], dir: [0.6, 0.72, -0.35], bend: [0.15, 0.3] }, tint: SKIN, nails: NAIL }), sleeve(F)]);
-  const fist = merge([...hand(F.sheet, { curl: [[0.95, 1.25, 0.7], [1.1, 1.3, 0.75], [1.2, 1.3, 0.8], [1.25, 1.3, 0.8]], spread: [0.04, 0, -0.02, -0.05], thumb: { at: [0.036, 0.042, -0.02], dir: [0.12, 0.82, -0.55], bend: [0.1, 0.35] }, tint: SKIN, nails: NAIL }), sleeve(F),
-    box(0.022, 0.1, 0.036, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.07, z: LIGHTER.z }, '#a9aab0'), box(0.0225, 0.003, 0.0365, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.032, z: LIGHTER.z }, '#4a4b50'), box(0.018, 0.022, 0.028, F.metal, { x: LIGHTER.x, y: LIGHTER.y - 0.012, z: LIGHTER.z - 0.002 }, '#6b6d72'), cyl(0.008, 0.008, 0.014, 8, F.iron, { x: LIGHTER.x, y: LIGHTER.y - 0.003, z: LIGHTER.z + 0.014, rz: PI / 2 }, 2.4)]);
-  const cig = merge([cyl(0.0042, 0.0042, 0.06, 8, F.sheet, { y: 0.043 }, '#efe8d6'), cyl(0.0043, 0.0043, 0.026, 8, F.sheet, {}, '#b0733a')]);
-  return { open: dark(open), fist: dark(fist), cig: dark(cig) };
+  return { open: dark(open) };
 }
 // A soft round spot of light, for the flame and the bulb
 export function glowMap() {

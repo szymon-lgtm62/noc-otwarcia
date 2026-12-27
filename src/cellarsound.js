@@ -17,6 +17,8 @@ export function createCellarSound({ now, rnd, noise, filter, gain, osc, chain, p
     pats(places) { places.forEach((at, i) => { const pos = spotAt(at), t = 0.35 + i * 0.27 + rnd(0, 0.04); puff(pos, t, 'lowpass', 780, 0.8, 0.002, A.pats, 0.06, 0.6); puff(pos, t + 0.004, 'bandpass', 2100, 1.4, 0.004, A.pats * 0.35, 0.05, 0.4); }); },
     // ---------- your own breath ----------
     breath(k = 1) { const v = A.breath * k; puff(null, 0, 'bandpass', 1350, 1.1, 0.75, 0.5 * v, 0.35, 0.05); puff(null, 1.25, 'bandpass', 620, 0.9, 0.3, 0.9 * v, 1, 0.05); }, // in, out: 2.7 s
+    pant(k, len) { const v = A.breath * k * 1.5; puff(null, 0, 'bandpass', 1500, 1.1, len * 0.28, 0.6 * v, len * 0.12, 0.05); puff(null, len * 0.46, 'bandpass', 720, 0.9, len * 0.1, v, len * 0.36, 0.05); }, // frightened: in, out, within len seconds
+    heart(k) { const v = A.heart * k; boom(null, 0, 66, 44, v, 0.11, 0); boom(null, 0.17, 58, 40, 0.7 * v, 0.13, 0); },
     gasp() { puff(null, 0, 'bandpass', 1700, 1.2, 0.22, 0.9 * A.breath, 0.16, 0.05); },
     // ---------- the wardrobe ----------
     touch(at) { const pos = spotAt(at); puff(pos, 0, 'bandpass', 1500, 4, 0.002, 0.25, 0.05, 0.3); puff(pos, 0.02, 'lowpass', 500, 1, 0.004, 0.4, 0.07, 0.3); }, // your fingers on the knob
@@ -43,7 +45,7 @@ export function createCellarSound({ now, rnd, noise, filter, gain, osc, chain, p
     },
     // ---------- the cigarette ----------
     rustle() { for (const [t, k] of [[0, 1], [0.22, 0.6], [0.5, 0.8]]) puff(null, t, 'bandpass', rnd(900, 1500), 0.7, 0.05, 0.16 * k, 0.16, 0.05); }, // a hand in the pocket of a coat
-    flick(lit) { puff(null, 0, 'bandpass', 4300, 1.4, 0.004, 0.5 * A.lighter, 0.08, 0.1); puff(null, 0, 'highpass', 6500, 0.7, 0.002, 0.25 * A.lighter, 0.03, 0.1); if (lit) puff(null, 0.07, 'lowpass', 900, 0.8, 0.06, 0.3 * A.lighter, 2.3, 0.05); }, // the wheel; and the flame
+    flick(lit, burns = 2.3) { puff(null, 0, 'bandpass', 4300, 1.4, 0.004, 0.5 * A.lighter, 0.08, 0.1); puff(null, 0, 'highpass', 6500, 0.7, 0.002, 0.25 * A.lighter, 0.03, 0.1); if (lit) puff(null, 0.07, 'lowpass', 900, 0.8, 0.06, 0.3 * A.lighter, burns, 0.05); }, // the wheel; and the flame
     blow(at) { const pos = spotAt(at), v = A.blow; puff(pos, 0, 'bandpass', 980, 0.8, 0.05, 1.1 * v, 0.34, 0.03); puff(pos, 0.02, 'highpass', 3000, 0.6, 0.04, 0.3 * v, 0.2, 0.02); }, // somebody blows, right at your ear
   };
 }

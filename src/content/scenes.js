@@ -721,12 +721,16 @@ export const SCENES = [
       ], radio: true },
       { wait: 0.8 },
       { say: 'baza', line: 'alone', radio: true, important: true },
+      { if: { told_prints: true }, say: 'nowak', line: 'you_made', radio: true, important: true },
+      { if: { told_prints: false }, say: 'nowak', line: 'somebody', radio: true, important: true }, // whoever is at the monitor knows nothing about the prints
+      { say: 'baza', line: 'swear', radio: true, important: true },
+      { say: 'nowak', line: 'enough', radio: true, important: true },
       { task: 'go_up', at: 'base' },
     ],
     sets: { asked: true },
   },
   { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.4 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4.6 }] },
-  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'smoke' }, { until: { smoked: true } }] }, // nobody leaves before it (cellar.js)
+  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { if: { smoked: undefined }, act: 'smoke' }, { until: { smoked: true } }, { wait: 1.4 }, { say: 'baza', line: 'panting', radio: true, important: true }, { say: 'nowak', line: 'fine', radio: true, important: true }] }, // nobody leaves before it (cellar.js)
   {
     id: 'hall_song', place: 'Hol', trigger: { after: 'wardrobe_ask', enter: 'Hol' },
     steps: [
