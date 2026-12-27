@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { FLOORS } from './legend.js';
-import { box, merge } from './props.js';
+import { box, ring, skin, merge } from './props.js';
 
 // The window of the hall beside the front door (docs/AKT-1.md ch. 2 and 8). An ordinary window: whole, with snow, the fence and the pale cold
-// light of the night behind the glass. The night outside is not a picture on the wall: the glass shows what lies at its own distance, so it moves as you
+// light of the night behind the glass. Two heavy curtains that can be drawn (flag curtains: 'shut'; anything else = open). The night outside is not a picture on the wall: the glass shows what lies at its own distance, so it moves as you
 // walk past, as behind a real window. One draw call. Flag window_boarded (fear.js): scorched boards across it.
 const GLASS = { x: [11 / 64, 53 / 64], y: [1, 2.7] }; // where the pane is on a wall tile (windowShape in textures.js), metres
 export function hallWindow(map, F, material, bake, group) {
   const tiles = map.find('O').filter((t) => map.styleAt(t.f, t.x, t.z - 1) === 'hall'), panes = [];
-  if (!tiles.length) return { update() {} };
+  if (!tiles.length) return { update() {}, drapes() {}, pull() {}, edges: [0, 0] };
   const Y = FLOORS[tiles[0].f].y, z = tiles[0].z - 0.012, HOLE = tiles[0].x + 9; // the hole in the fence is where one can see it through the gaps between the boards, towards the front door
   for (const t of tiles) { const w = GLASS.x[1] - GLASS.x[0], h = GLASS.y[1] - GLASS.y[0]; panes.push(new THREE.PlaneGeometry(w, h).rotateY(Math.PI).translate(t.x + 0.5, Y + GLASS.y[0] + h / 2, z)); }
   const glass = new THREE.Mesh(merge(panes), new THREE.ShaderMaterial({
@@ -56,10 +56,21 @@ void main() {
   const x0 = tiles[0].x, w = tiles.length, wood = [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].map(([y, a], i) => box(w - 0.06 - (i % 2) * 0.14, 0.27, 0.035, F.darkWood, { x: x0 + w / 2 + (i % 2 ? 0.05 : -0.04), y: Y + y, z: z - 0.05 - (i % 2) * 0.02, rz: a }, ['#a08a72', '#76675a', '#8f7d6a', '#6a5d52', '#97836e'][i]));
   for (const [i, [y, a]] of [[1.12, 0.05], [1.45, -0.04], [1.8, 0.07], [2.12, -0.02], [2.46, 0.05]].entries()) for (const s of [-1, 1]) for (const d of [-0.06, 0.05]) { const x = s * (w / 2 - 0.12); wood.push(box(0.03, 0.03, 0.02, F.metal, { x: x0 + w / 2 + x, y: Y + y + d + x * a, z: z - 0.075 - (i % 2) * 0.02 }, 1.6)); } // the heads of the nails
   const boards = new THREE.Mesh(bake.geometry(merge(wood)), material); boards.visible = false;
-  group.add(glass, boards);
+  // two curtains on rings, drawn together in the middle or gathered at the sides: one cloth, squeezed along the rod; the folds stay as deep
+  const CLOTH = { shut: w / 2 + 0.51, open: 0.7 }, ends = [x0 - 0.45, x0 + w + 0.45], n = 60, zc = tiles[0].z - 0.165;
+  const curtains = [1, -1].map((side, i) => {
+    const g = new THREE.PlaneGeometry(CLOTH.shut, 2.95, n, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const u = p.getX(k) / CLOTH.shut; p.setZ(k, 0.045 * Math.sin(u * 44) * (0.75 + 0.25 * Math.cos(u * (13 + i * 5)))); } g.computeVertexNormals();
+    const parts = [g, g.clone().rotateY(Math.PI)].map((q) => skin(q, F.curtain)); for (let k = 0; k < 8; k++) parts.push(ring(0.05, 0.009, F.gold, { x: ((k + 0.5) / 8 - 0.5) * CLOTH.shut, y: 1.5, ry: Math.PI / 2 }));
+    const at = [ends[i], Y + 1.625, zc], m = new THREE.Mesh(bake.geometry(merge(parts).translate(at[0] + (side * CLOTH.shut) / 2, at[1], at[2])).translate(...at.map((v) => -v)), material); m.position.set(...at); return m;
+  }), drawn = [1, 1];
+  const width = (k) => CLOTH.shut + (CLOTH.open - CLOTH.shut) * k;
+  group.add(glass, boards, ...curtains);
   let t = 0;
   return {
-    get boarded() { return boards.visible; },
+    get boarded() { return boards.visible; }, get drawn() { return [...drawn]; },
+    drapes(i, k, sway = 0) { drawn[i] = k; curtains[i].scale.x = width(k) / CLOTH.shut; curtains[i].rotation.z = sway; }, // k: 0 shut … 1 open
+    get edges() { return ends.map((x, i) => x + [1, -1][i] * width(drawn[i])); }, // where the hand takes hold of them
+    pull(z) { boards.position.z = -z; }, // somebody hangs on them
     update(dt, boarded, wired) {
       boards.visible = !!boarded; glass.material.uniforms.wired.value = boarded && wired ? 1 : 0; t += dt;
       glass.material.uniforms.time.value = t;

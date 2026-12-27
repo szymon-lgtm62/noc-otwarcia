@@ -256,9 +256,9 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
   if (n > 6) flags.boiler = false;
   if (n > 10) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
-  if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true }); done.push('paper_seen', 'newspaper'); }
+  if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true, curtains: 'shut' }); done.push('paper_seen', 'newspaper'); }
   if (n > 12) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
-  if (n > 13) { flags.out = 'none'; done.push('window_out', 'boarded_window'); }
+  if (n > 13) { Object.assign(flags, { out: 'none', curtains: 'open' }); done.push('window_out', 'boarded_window'); }
   if (n > 14) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
   if (n > 15) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
   if (n > 16) { delete flags.gates_due; Object.assign(flags, { gates: true, gates_look: 'shut', seen_gates_open: true, to_ballroom: true, balcony: n > 17 || undefined }); done.push('ballroom_open', 'gates_rewind', 'gates_seen', 'ballroom_walk'); }

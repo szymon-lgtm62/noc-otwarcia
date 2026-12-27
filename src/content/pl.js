@@ -283,7 +283,8 @@ export const PL = {
     },
     window_out: { out: 'Wychodzę. Oknem.' },
     boarded_window: {
-      were_not: 'Tu nie było desek.', inside: 'Przybite. Od środka.', stuck: 'Ani drgną.', burnt: 'Osmalone. Jak z pożaru.',
+      who_shut: 'Kto zasłonił okno?', nobody: 'Nikt. Nikogo tu nie było.',
+      were_not: '…Tu nie było desek.', inside: 'Przybite. Od środka.', stuck: 'Ani drgną. Ani drgną!', burnt: 'Osmalone. Jak… jak z pożaru.',
       blood: 'Na klamce jest krew.',
       mine: { magda: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', ewa: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.', tomek: 'Moja. Z płotu. Tylko że ja tej klamki nie dotykałem.' },
       wired: 'Przez szparę widać siatkę. Dziura jest zadrutowana.', our_hole: 'Przecież tamtędy weszliśmy.',
@@ -420,6 +421,7 @@ export const PL = {
     back_base: { text: 'Wróć do monitora', hint: 'Monitor jest w pokoju ochrony, za ladą recepcji.' },
     paper: { text: 'Zobacz, co leży pod wrotami', hint: 'Wyjdź z pokoju ochrony do holu i podejdź do wielkich wrót. Stań nad gazetą i stuknij ✋.' },
     crew: { text: 'Poczekaj na ekipę', hint: 'Ekipa idzie do holu, pod wielkie wrota.' },
+    handle: { text: 'Podejdź do drzwi', hint: 'Drzwi wejściowe są na końcu czerwonego dywanu, naprzeciwko bramy sali balowej.' },
     window2: { text: 'Idź z ekipą do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa już tam idzie.' },
     fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
     furnace: { text: 'Zajrzyj do kotłowni', hint: 'Drzwi są otwarte. Podejdź do pieca.' },

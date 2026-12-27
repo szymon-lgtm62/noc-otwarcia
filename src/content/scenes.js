@@ -837,23 +837,35 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'boards', eyes: 'window' } },
       { gathered: 20 },
-      { wait: 2.5 }, // the torches on the boards
-      { say: ['magda', 'ewa'], line: 'were_not' },
+      { if: { curtains: 'shut' }, wait: 0.8 },
+      { if: { curtains: 'shut' }, say: ['magda', 'ewa'], line: 'who_shut' },
+      { if: { curtains: 'shut' }, say: ['zbyszek', 'tomek', 'ewa'], line: 'nobody' },
+      { if: { curtains: 'shut' }, wait: 1.6 }, // who is going to touch them?
+      { if: { curtains: 'shut' }, look: 'window', seconds: 1 },
+      { act: 'unveil' },
+      { wait: 3.6 },
+      { act: 'shock' }, // nobody says a word
+      { wait: 3.4 },
+      { say: ['magda', 'ewa'], line: 'were_not' }, // whispered
       { say: ['zbyszek', 'tomek', 'ewa'], line: 'inside' },
       { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'delivery' },
       { if: { entry: 'C' }, act: 'delivery' },
       { act: 'pull' },
-      { wait: 3.4 },
+      { wait: 4.4 },
       { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
       { say: ['ewa', 'magda'], line: 'burnt' },
       { done: 'window2' },
       { if: { entry: 'A' }, wait: 1.2 }, // what came of the way in
       { if: { entry: 'A' }, stage: { eyes: 'door' } },
       { if: { entry: 'A' }, look: 'door', seconds: 1 },
+      { if: { entry: 'A' }, act: 'to_blood' }, // whoever has noticed something walks to the door and holds the light on it; you go and look
+      { if: { entry: 'A' }, task: 'handle', at: 'door' },
+      { if: { entry: 'A' }, until: { blood_seen: true } },
       { if: { entry: 'A' }, say: ['zbyszek', 'tomek', 'magda'], line: 'blood' },
       { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
       { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
       { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
+      { if: { entry: 'A' }, done: 'handle' },
       { if: { entry: 'B' }, wait: 1.2 },
       { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
       { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },

@@ -87,7 +87,7 @@ export const T = {
     board: 0.5,           // the floorboard behind your back
     hall: { bang: 0.72, blow: 0.9, crack: 0.62, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, heart: 0.5, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
-    fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
+    fear: { paper: 0.6, boards: 0.6, embers: 0.5, curtain: 0.5, gasp: 0.3 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
     fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 0.9, face: 0.48, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
     bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.62, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
@@ -301,6 +301,8 @@ export const T = {
     notice: 7,
     page: [-0.004, -0.345, 0.02], // the newspaper in front of your eyes: how high, how far (minus = away), how it leans
     turn: [0.5, 0.28],    // how far you can look past it, to the sides and up or down (radians)
+    shock: 3.2,           // so long nobody can say a word when they see what is behind the curtains
+    blood: { walk: 1.7, near: 2, wait: 25, turn: 1.3, close: 1.2, stay: 2.6 }, // the handle: from so close (m) the view leans to it, up to `close` metres; seconds: how long, how long it stays, how long the others wait for you
     quiet: 40,            // no sound at all while you read it (at most so long)
     run: 3,               // m/s: somebody runs to the delivery door and back
     glow: 2.4,            // the light under the door of the boiler room

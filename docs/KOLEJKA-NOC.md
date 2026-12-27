@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 4 w toku, gałąź `etap-v0.20.7`. W kodzie są części 1 (kabel i ślady), 2 (podejrzenie) i 3 (ogień). Dalej: część 4 (gazeta), 5 (zasłony), 6 (krew), potem testy i dokumenty (zrzuty „przed”: `screenshots/v207-przed`).
+**Stan:** zadanie 4 w toku, gałąź `etap-v0.20.7`. W kodzie jest wszystkie 6 części (kabel, podejrzenie, ogień, gazeta, zasłony, krew). Dalej: testy w `scripts/check.js` do nowych scen, dokumenty, ocena zrzutów przez subagentów, przegląd kodu, scalenie (zrzuty „przed”: `screenshots/v207-przed`).
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
