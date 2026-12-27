@@ -113,7 +113,7 @@ yield;
 crew = yield* createCrew({ scene, level, player, audio, flags: () => scenes.flags, talk: () => radio.current });
 hall = yield* createHall({ scene, level, player, audio, crew, flags: () => scenes.flags }); // the beginning of Act I (hall.js)
 yield;
-monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, offTape: (on, cam, at, past) => { cellar?.offTape(on); const dim = dolls.film?.(cam); return fall?.film(on, cam, at, past) || [dim]; } });
+monitor = createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags: scenes.flags, zoneOf: events.zoneOf, onSit: freeHands, seenBy: (points) => eyes?.byCameras(points) || [], offTape: (on, cam, at, past) => { cellar?.offTape(on); const dim = dolls.film?.(cam); return fall?.film(on, cam, at, past) || [dim]; } });
 sights.onSeen = (s) => { scenes.flags['saw_' + s.id] = true; autosave(); };
 yield;
 eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });

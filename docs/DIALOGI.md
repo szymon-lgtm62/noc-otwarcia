@@ -360,15 +360,15 @@ Co się dzieje: Księga gości. Można do niej zajrzeć, kiedy się chce.
 
 ## 35. Baza (`computer_on`)
 
-Co się dzieje: Gracz włącza komputer.
+Co się dzieje: Gracz podłącza akumulator pod stołem.
 
-- PRZYCISK ✋: Włącz komputer [computer_on.hand]
+- PRZYCISK ✋: Podłącz akumulator [computer_on.hand]
 
 ## 36. Baza (`program_on`)
 
-Co się dzieje: Gracz uruchamia program do kamer.
+Co się dzieje: Gracz uruchamia monitor z czterema kamerami.
 
-- PRZYCISK ✋: Uruchom program [program_on.hand]
+- PRZYCISK ✋: Uruchom monitor [program_on.hand]
 
 ## 37. Baza, monitor (`cams_online`)
 

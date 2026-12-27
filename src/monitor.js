@@ -14,7 +14,8 @@ import { pressed } from './input.js';
 //   monitor_on: true   the program runs (scene 3)
 //   k2_attic: true     camera 2 stands in the attic (scene 23)
 //   k1 … k4            'live', 'snow' (hardly visible), 'dead' (went dark); nothing = no signal
-// Each camera is drawn once a second, one at a time, and only while the player is in the base and has the monitor in view.
+// One camera at a time is drawn, and only while the player is in the base and has the monitor in view: often (T.monitor.smooth) the enlarged one
+// and those with somebody in the picture, seldom (T.monitor.idle) the empty ones.
 // The four pictures are on the screen in the room; sitting down in front of it (✋) shows them on the whole phone: tap a field to
 // enlarge it, tap again for all four. The hotel is not drawn meanwhile, but the night goes on: radio, scenes and pause work.
 // ◀◀ held rewinds the whole monitor, let go it plays from there. Nothing is filmed: what was different then is in the clips that
@@ -67,11 +68,12 @@ void main() {
 }`;
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
-export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => [] }) {
+export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => [], seenBy = () => [] }) {
   const M = T.monitor, BASE = level.rooms.find((r) => r.f === GROUND && r.id === '7')?.name;
   const wall = new THREE.WebGLRenderTarget(M.width * 2, M.height * 2, { depthBuffer: false }); // the four pictures
   const eye = new THREE.PerspectiveCamera(60, M.width / M.height, 0.05, 40), shots = [0, 0, 0, 0];
-  let turn = 0, wait = 0, fresh = 0, looked = false; // fresh = pictures to draw at once, one a frame (you have just sat down); looked = the screen in the room was drawn in the last frame
+  let clock = 0, looked = false, peek = 0; // looked = the screen in the room was drawn in the last frame; peek = seconds to the next look at who is in the pictures
+  const last = [0, 0, 0, 0], lively = [false, false, false, false], refresh = () => last.fill(-Infinity); // last = when each was drawn; refresh: all of them at once, one a frame (you have just sat down); lively = something moves there
 
   // ---------- the screens in the room, and the big one in front of the player (one more scene with nothing else in it) ----------
   const shared = { map: { value: wall.texture }, state: { value: new THREE.Vector4() }, time: { value: 0 }, tape: { value: 0 } };
@@ -93,7 +95,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   el.addEventListener('pointerup', (e) => {
     if (e.pointerId === finger) return release(e);
     if (pressed(e, '.up')) return api.stand();
-    if (pressed(e, '.now')) { back = 0; fresh = 4; return press(0); }
+    if (pressed(e, '.now')) { back = 0; refresh(); return press(0); }
     const f = pressed(e, '.f');
     if (f) api.enlarge(fields.indexOf(f));
   });
@@ -137,7 +139,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   const noise = {}; // cameras with noise for a moment: { k1: seconds left }; not saved
   let time = 0, since = 0, tape = [], back = 0, wind = 0, held = 0, from = 0; // wind: -1 back, 1 forward; held = seconds the button is down, from = where that began
   const furthest = () => Math.min(time - since, Math.max(M.back, ...tape.map((c) => time - c.at + M.lead)));
-  function press(dir) { if (dir === wind) return; wind = dir; held = 0; from = back; audio.tape(!!dir); if (dir) step(-dir * M.step); else fresh = 4; }
+  function press(dir) { if (dir === wind) return; wind = dir; held = 0; from = back; audio.tape(!!dir); if (dir) step(-dir * M.step); else refresh(); }
   function step(d) {
     const was = back;
     back = Math.max(0, Math.min(furthest(), back + d));
@@ -178,6 +180,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   // The clip of this camera that is on right now (from a little before it): it may ask for a closer look
   const zoomed = (cam) => { const at = time - back; return back ? tape.map((c) => ({ c, k: CLIPS[c.id] })).find(({ c, k }) => k.cam === cam && k.zoom && at > c.at - M.lead - 1 && at < c.at + k.seconds)?.k.zoom : null; };
 
+  // In which pictures is somebody (on the tape: does something happen), so that they have to be drawn smoothly?
+  function look() {
+    const at = time - back, on = back ? tape.filter((c) => at > c.at - 1 && at < c.at + CLIPS[c.id].seconds).map((c) => field(CLIPS[c.id]))
+      : crew.people.flatMap((p) => (p.visible ? seenBy([{ x: p.x, y: p.y + 0.9, z: p.z }, { x: p.x, y: p.y + 1.5, z: p.z }]) : []));
+    FIELDS.forEach((k, i) => (lively[i] = on.includes(k)));
+  }
+
   // One picture. The player's flashlight becomes the lamp of the camera (light without shadows goes through walls),
   // the floors it sees are switched on; then everything is as it was, whatever happens.
   function shoot(i, t) {
@@ -205,7 +214,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   }
 
   const api = {
-    shots, wall, room, view,
+    shots, wall, room, view, refresh,
+    get lively() { return [...lively]; },
     get sitting() { return sitting; },
     get one() { return one; },
     get back() { return back; },
@@ -222,7 +232,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     wind: press,
     letGo,
     sit() {
-      sitting = true; one = -1; fresh = 4; words = '';
+      sitting = true; one = -1; refresh(); words = '';
       el.hidden = false;
       document.body.classList.add('sitting');
       vhs.vignette.value = 0.3; // the picture has its own dark corners
@@ -235,7 +245,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       document.body.classList.remove('sitting');
       vhs.vignette.value = 1.2;
     },
-    enlarge(i) { one = one === i || i < 0 ? -1 : i; audio.beep(1, 900); captions(); },
+    enlarge(i) { one = one === i || i < 0 ? -1 : i; refresh(); audio.beep(1, 900); captions(); },
     // keys while sitting: 1–4 fields, Esc or E gets up; true = used up (nobody walks, Esc does not pause)
     key(code, down) {
       if (!sitting) return false;
@@ -254,8 +264,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       api.stand(); heard = null; api.update(0);
     },
     update(dt) {
-      wait += dt;
+      clock += dt;
       time += dt;
+      if (sitting && (peek -= dt) <= 0) { peek = 0.2; look(); }
       for (const id in noise) if ((noise[id] -= dt) <= 0) delete noise[id];
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
       if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
@@ -304,10 +315,14 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       const watched = sitting || looked;
       looked = false;
       if (!flags.monitor_on || !watched || !inBase()) return;
-      if (fresh) fresh--; else if (wait < M.every / 4) return;
-      wait %= M.every / 4;
-      const i = (wind || back) && one >= 0 ? one : turn++ % 4; // on the tape: only the enlarged one, four times as often
-      if (['live', 'snow'].includes(flags[FIELDS[i]])) shoot(i, t);
+      let i = -1, late = 1; // the one that has waited longest for its turn
+      for (const k of FIELDS.keys()) {
+        if (!['live', 'snow'].includes(flags[FIELDS[k]]) || (sitting && one >= 0 && one !== k)) continue;
+        const q = (clock - last[k]) / (!sitting ? M.every : one === k || lively[k] ? M.smooth : M.idle) + 1e-6;
+        if (q >= late && (q > late || i < 0)) { late = q; i = k; }
+      }
+      if (i < 0) return;
+      last[i] = clock; shoot(i, t);
     },
   };
   api.load();

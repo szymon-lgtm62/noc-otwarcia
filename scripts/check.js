@@ -1269,7 +1269,7 @@ suite('monitor', async () => {
     G.crewWalk('pietro', 'k3', 'k3'); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(8);
     window.__w = G.monitorPicture(0).w;
     window.__frame = () => new Promise((done) => { const n = G.rendered, f = () => (G.rendered > n ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); });
-    window.__pics = async () => { for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
+    window.__pics = async () => { G.redraw(); for (let i = 0; i < 8; i++) { G.tick(0.26); await window.__frame(); } return [0, 1, 2, 3].map((i) => Array.from(G.monitorPicture(i).data)); }; // all four drawn anew
     window.__mean = (d) => [0, 1, 2].map((c) => { let s = 0; for (let i = c; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); });
     // how different two pictures are around the gates (the middle of K2), 0–255
     window.__far = (a, b) => { let s = 0, n = 0; const w = window.__w, k = w / 160; for (let y = 45 * k | 0; y < 80 * k; y++) for (let x = 60 * k | 0; x < 112 * k; x++) { s += Math.abs(a[(y * w + x) * 4 + 1] - b[(y * w + x) * 4 + 1]); n++; } return s / n; };
@@ -1297,11 +1297,19 @@ suite('monitor', async () => {
   });
   maxCalls = Math.max(maxCalls, rate.calls);
   ok(rate.drawn.every((n) => n >= 4 && n <= 6) && !rate.wrong, `each camera's picture changes once a second and not in between (${rate.drawn} times in 5 s)`);
+  // sitting in front of it: whoever is in the picture moves smoothly, the empty ones are seldom drawn, enlarged = only this one
+  const smooth = await m.evaluate(async () => {
+    const G = window.__game, out = {};
+    const play = async (s) => { const a = G.monitor.shots; let most = 0, was = a, t0 = G.clock; G.pause(false); while (G.clock - t0 < s * 10) { await window.__frame(); const n = G.monitor.shots; most = Math.max(most, n.reduce((x, y, i) => x + y - was[i], 0)); was = n; } G.pause(true); return { n: was.map((x, i) => (x - a[i]) / s), most }; };
+    G.sit(); G.tick(0.5); for (let i = 0; i < 6; i++) await window.__frame(); out.lively = G.monitor.lively; out.four = await play(4);
+    G.enlarge(3); for (let i = 0; i < 3; i++) await window.__frame(); out.one = await play(2); G.stand(); return out;
+  });
+  ok(smooth.lively[2] && !smooth.lively[3] && smooth.four.n.every((n, i) => (smooth.lively[i] ? n >= 7.5 && n <= 12 : n <= 0.8)) && smooth.one.n[3] >= 7.5 && smooth.one.n[3] <= 12 && smooth.one.n.every((n, i) => i === 3 || !n) && smooth.four.most === 1, `in front of the monitor: about ten pictures a second where somebody is and in the enlarged one, the empty ones seldom (${JSON.stringify(smooth)})`);
   ok(rate.most === 1 && rate.calls < 100, `never more than one camera in a frame; the base with the monitor: ${rate.calls} draw calls`);
   ok(rate.out.every(Boolean), `outside the base, or with the monitor off, no camera is drawn (hall, kitchen, off: ${rate.out})`);
   // the pictures: colours, and the hotel as it was after each one; the tape shows the gates shut, "now" shows them open
   const tape = await m.evaluate(async () => {
-    const G = window.__game, out = {}, same = async () => { G.tick(0.26); const a = G.monitor.world, n = G.monitor.shots.join(); await window.__frame(); return n !== G.monitor.shots.join() && a === G.monitor.world; };
+    const G = window.__game, out = {}, same = async () => { G.redraw(); G.tick(0.26); const a = G.monitor.world, n = G.monitor.shots.join(); await window.__frame(); return n !== G.monitor.shots.join() && a === G.monitor.world; };
     const shut = await window.__pics();
     out.means = shut.map((d) => window.__mean(d).map(Math.round));
     out.standing = [await same(), await same(), await same(), await same()];

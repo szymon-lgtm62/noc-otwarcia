@@ -170,7 +170,9 @@ export const T = {
   // The monitor in the base (monitor.js; the cameras: content/cameras.js)
   monitor: {
     width: 208, height: 156, // pixels of one camera picture
-    every: 1,             // seconds between two pictures of the same camera
+    every: 1,             // seconds between two pictures of the same camera on the screen in the room (you stand)
+    smooth: 0.1,          // …while you sit in front of it: the enlarged camera, and every one with somebody in the picture (0.1 = ten pictures a second)
+    idle: 2,              // …and an empty one
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
     sign: 3,              // how brightly the painted sign shows on a camera
     people: 0.09,         // how much people stand out in it
