@@ -2,13 +2,18 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): przegląd kodu zrobiony i poprawiony, przejście torby przez płot przyspieszone (czekanie przy drzwiach do 3,3 s). Trwa pełny check w porcjach. Dalej: soak, build, scalenie `--no-ff`, tag `v0.20.5`, wdrożenie, raport. Do zadania 3 zmierzone „przed”: 120 s od pierwszej kamery do awarii K4, osoba na K3 stoi 60 s.
+**Stan:** PRZERWA na prośbę Szymona (27.12, ok. 13:00), czekać na jego wiadomość. Zadanie 2 (gałąź `etap-v0.20.5`): gotowe, NIE scalone. Kod, dokumenty, zdjęcia i przegląd kodu zrobione; 44 z 69 ostatnich zestawów testów przeszły bez błędów, reszta w trakcie. Dalej: dokończyć testy, `npm run soak`, `npm run build`, scalenie `--no-ff`, tag `v0.20.5`, wdrożenie, raport.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
 - [ ] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
 - [ ] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
 - [ ] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
+
+### Notatki do zadania 3 (z przygotowań, kod jeszcze nietknięty)
+- Pomiar „przed” (skład Ewa, Magda, Zbyszek, gracz od razu klika): 120 s od pierwszej kamery do awarii K4, osoba stoi na K3 60 s. Najwięcej czasu zabierają opóźnienia `first_unease` (12 s) i `k4_snow` (34 s) w `src/content/scenes.js`.
+- Strzałka, pomysł: trzymać wybraną stronę, dopóki cel nie minie tyłu o ok. 27°; celować w najdalszy punkt trasy, który widać i do którego da się dojść prosto (także do schodów); zostać przy starej trasie, dopóki nowa nie jest krótsza o ok. 3 pola; obrót płynny.
+- Laptop: testy puszczać porcjami po 8 zestawów z `AT_ONCE=2` (`node scripts/check.js "nazwa" …`), bo pełny `npm run check` w tle został raz zatrzymany z braku pamięci.
 
 ---
 
