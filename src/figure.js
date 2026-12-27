@@ -57,10 +57,11 @@ export function makeFigure(id, material, plain = false) {
     // wave (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms, fear = 0 calm … 1 terrified,
     // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down),
     // hands = { L: [point, k], R: … }: a hand at a point of the world (k 0–1), whatever else the arm does; fist = the right one is closed round something;
+    // load = { side, k }: something heavy hangs from that hand (0–1): the arm straight down, the body leans away from it
     // low = the hips so many metres lower, the knees bent; bow = bent forward (radians); feet = { L: [point, k, out, down], R: … }: a foot stands there (step() above)
     pose(how = {}) {
       last = how; if (real) { mesh.visible = false; return real.pose(how); } // (render.js shows everything for a moment while the hotel is prepared)
-      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, low = 0, bow = 0, feet = null, push = 0, reach = null, fear = 0, t = 0, still = false, hands = null, fist = false } = how;
+      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, low = 0, bow = 0, feet = null, push = 0, reach = null, load: heavy = null, fear = 0, t = 0, still = false, hands = null, fist = false } = how;
       const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
       // breathing: slow, in the shoulders and the chest; fear makes it quick and shallow
       const breath = (k) => Math.sin(t * Math.PI * 2 * M.breath * k + seed), air = mix(breath(1), breath(1.9), fear), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
@@ -98,6 +99,7 @@ export function makeFigure(id, material, plain = false) {
       if (push) { b.torso.rotation.x -= 0.12 * push; b.torso.rotation.z = -0.52 * push; b.head.rotation.z = 0.36 * push; b.hips.position.y -= 0.1 * push; arm('R', 0.25 * push, -0.12, 2.2 * push + 0.2, 0.7); arm('L', 0.4 * push, -0.1, 1.75 * push + 0.2, 0.9); } // both arms held tight to the chest
       if (wave > 0) arm('L', 0, 2.6 + 0.45 * Math.sin(wave * 4.6), 0.1);
       if (wave > 0 && both) { arm('R', 0, 2.6 - 0.45 * Math.sin(wave * 4.6), 0.1); b.hips.rotation.z = Math.sin(wave * 4.6) * 0.09; b.head.rotation.z = -Math.sin(wave * 4.6) * 0.16; } // like at a wedding
+      if (heavy?.k > 0) { const { side: q, k: l } = heavy, s = q === 'L' ? 1 : -1, A = b['arm' + q], E = b['fore' + q], a0 = A.quaternion.clone(), e0 = E.quaternion.clone(); b.torso.rotation.z -= s * 0.075 * l; arm(q, lean + (q === 'L' ? 1 : -1) * sin * 0.07 * gait, 0.2, 0.05); A.quaternion.slerpQuaternions(a0, A.quaternion.clone(), l); E.quaternion.slerpQuaternions(e0, E.quaternion.clone(), l); A.position.y -= 0.012 * l; }
       if (hands) for (const q in hands) stretch(q, ...hands[q]);
       if (feet) for (const q in feet) step(q, ...feet[q]);
       // the torch lies in the fist and shines where it is aimed, whatever the arm does

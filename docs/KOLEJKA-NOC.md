@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 1 scalone (tag `v0.20.4-momenty`), sprawdzić wdrożenie. Dalej: zadanie 2 od początku, gałąź `etap-v0.20.5` od `main`.
+**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): torba na ulicy i przez płot działa (`src/bag.js`), ogląd zdjęć. Dalej: hol, plan, drzwi, test radia.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)

@@ -354,6 +354,7 @@ export const T = {
     turns: 'princess',    // whose head has turned to the gates when you leave
   },
   // The hall at the beginning of Act I (hall.js; docs/AKT-1.md ch. 1–4)
+  bag: { swing: 0.07, take: 0.5, pass: 0.5, late: 14 }, // the bag with the cameras: how far it swings with the steps (radians); seconds to bend down for it, to hand it over; after how many seconds inside the fence its owner has it in any case
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)

@@ -57,6 +57,7 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
       for (let i = 0; i < 4; i++) puff(pos, 0.015 + i * 0.027 + rnd(0, 0.012), 'bandpass', rnd(2600, 4600), 5, 0.003, v * rnd(0.25, 0.6), 0.025); // crystals
       if (pos) return; tone(null, 0.03, 'sine', rnd(660, 760) * f, 0.02, v * 0.018, 0.07);
     },
+    bag(from) { const pos = from && spotAt(from); puff(pos, 0, 'lowpass', 260, 0.8, 0.005, 0.9, 0.16); puff(pos, 0.03, 'bandpass', 900, 1, 0.01, 0.35, 0.12); }, // the bag into the snow, or out of it: cloth, something heavy inside
     click(pos) { puff(pos, 0, 'bandpass', 2100, 3, 0.001, 0.7, 0.025); puff(pos, 0.03, 'bandpass', 1200, 2, 0.001, 0.4, 0.03); },
     rattle(from) { const pos = from && spotAt(from); for (let i = 0; i < 9; i++) { const at = i * 0.055 + rnd(0, 0.03); puff(pos, at, 'bandpass', rnd(1700, 3600), 7, 0.001, A.chain * rnd(1, 2.6) * (1 - i / 11), 0.07, 0.08); tone(pos, at, 'triangle', rnd(1300, 2600), 0.001, A.chain * 0.12, 0.14, 0.08); } puff(pos, 0, 'lowpass', 300, 1, 0.004, A.chain * 2, 0.16); },
     snip(from) { const pos = from && spotAt(from); puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.7, 0.03); puff(pos, 0.05, 'bandpass', 3400, 7, 0.001, 0.8, 0.05); tone(pos, 0.05, 'triangle', 2350, 0.001, 0.09, 0.2); },
