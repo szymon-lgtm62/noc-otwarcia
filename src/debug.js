@@ -241,8 +241,8 @@ export function createDebug(game) {
     get gatesSeen() { return { ...level.gatesSeen, inside: game.dolls.drawnInside() }; }, // what is really drawn
     get programs() { return renderer.info.programs.length; },
     get subtitle() { return document.getElementById('subs').textContent; },
-    showSubtitle: (text, seconds) => game.hud.subtitle(text, seconds),
-    showChoices: (list) => game.hud.choices(list),
+    showSubtitle: (text, seconds, who) => game.hud.subtitle(text, seconds, who),
+    showChoices: (list) => game.hud.choices(list), hud: game.hud,
     get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
     silence: (seconds) => game.audio.silence(seconds),
     zone: (p = player.state) => game.events.zoneOf(p),

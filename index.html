@@ -21,16 +21,16 @@
     :root {
       --osd: VT323, monospace; --ink: #f4f4ea; --bar: #f2f2e8; --dark: #0b0b0a; --name: #ffd84a;
       --subs: 22px; --pick: calc(var(--subs) + 1px); --task: 20px; --small: 18px;
-      --back: linear-gradient(90deg, #000c, #000a calc(100% - 30px), #0004); --plate: #000a;
+      --back: linear-gradient(90deg, #000c, #000a calc(100% - 22px), #0004); --plate: #000a;
       --split: 1.5px 0 #ff303080, -1.5px 0 #30d8ff80, 0 0 7px #f4f4ea59; --fine: 1px 1px 0 #000, 0 0 3px #000; /* split = the colours that come apart on a tape; fine = for small letters */
       --left: max(12px, env(safe-area-inset-left)); --right: max(12px, env(safe-area-inset-right)); --top: max(10px, env(safe-area-inset-top)); --bottom: max(14px, env(safe-area-inset-bottom));
     }
     button { font: var(--pick)/1 var(--osd); color: var(--ink); border: 0; border-radius: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    .ic { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.12em; overflow: hidden; text-indent: 2em; white-space: nowrap; font-style: normal; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; } /* drawn in icons.js; the character it stands for is pushed out of it */
+    .ic { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.2em; overflow: hidden; text-indent: 2em; white-space: nowrap; font-style: normal; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; } /* drawn in icons.js; the character it stands for is pushed out of it */
     .osd { position: absolute; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); top: 14px; display: flex; justify-content: space-between; font-size: 24px; }
     @keyframes blink { 50% { opacity: 0; } }
     /* a list as on an old video recorder: one row is the chosen one, light with dark letters */
-    .vcr { width: 330px; max-width: 80vw; margin: 0 auto; }
+    .vcr { width: 360px; max-width: 80vw; margin: 0 auto; }
     .vcr button { display: block; width: 100%; min-height: 48px; margin: 0 0 8px; padding: 4px 14px; text-align: left; font-size: 24px; background: #fff1; box-shadow: inset 3px 0 var(--bar); text-shadow: var(--split); }
     .vcr button:last-child { margin: 0; }
     .vcr button .ic { margin-right: 6px; }
@@ -59,7 +59,7 @@
     #menu .end { margin-top: 8px; }
     #menu .note, #menu .small { margin: 6px 0; } #menu .small { font-size: var(--small); color: #c4c4ba; text-shadow: none; }
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
-    #menu input[data-set=brightness] { width: 330px; max-width: 70vw; }
+    #menu [data-page=calib] input { width: 360px; max-width: 70vw; }
     /* sliders: a row of marks and a light block on it */
     input[type=range] { -webkit-appearance: none; appearance: none; display: block; height: 48px; margin: 0 auto; background: repeating-linear-gradient(90deg, #f2f2e8b0 0 3px, #0000 3px 9px) center / 100% 10px no-repeat; }
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; background: var(--bar); border: 0; border-radius: 0; box-shadow: 0 0 0 3px #000; }
@@ -70,13 +70,14 @@
     .picks[hidden] { display: none; }
     .picks button { pointer-events: auto; padding: 0; background: none; user-select: none; -webkit-user-select: none; }
     /* the button is there at once, only its picture comes like letters from a camcorder: the bar, then the words, and the tape jerks once */
-    .picks span { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 50px; padding: 5px 26px 6px 12px; text-align: left; background: var(--back); border-left: 3px solid var(--bar); text-shadow: var(--split), 0 0 2px #000; animation: osd .15s linear; }
+    .picks span { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 48px; padding: 5px 18px 6px 9px; text-align: left; background: var(--back); border-left: 3px solid var(--bar); text-shadow: var(--split), 0 0 2px #000; animation: osd .15s linear; }
     @keyframes osd { 0% { clip-path: inset(0 100% 0 0); } 30%, 45% { clip-path: inset(0 calc(100% - 3px) 0 0); } 46% { clip-path: inset(0); transform: translateX(4px); } 75% { transform: translateX(-2px); } }
     .picks em { font-style: normal; max-width: 25ch; }
-    .picks b { font-weight: normal; color: var(--name); margin: 0 9px 0 7px; }
+    .picks b { font-weight: normal; color: var(--name); margin: 0 8px 0 5px; }
     .picks .ic + em { margin-left: 9px; }
     .picks button:active span, .picks .on span { background: var(--bar); color: var(--dark); text-shadow: none; } .picks button:active b, .picks .on b { color: inherit; }
     .picks.done button { pointer-events: none; } .picks.done span { animation: none; } .picks.done button:not(.on) { animation: out .2s forwards; } @keyframes out { to { opacity: 0; } }
+    .picks.asks:not([hidden]) ~ #hint, body.held #hint { visibility: hidden; }
     .picks kbd { display: none; font: inherit; color: var(--name); }
     @media (pointer: fine) { .picks kbd { display: inline; } }
     #subs { position: fixed; left: 20%; right: 10%; bottom: calc(var(--bottom) + 58px); text-align: center; color: var(--ink); font: var(--subs)/1.12 var(--osd); text-shadow: var(--fine); pointer-events: none; }
@@ -137,7 +138,8 @@
     #monitor .f u { position: absolute; right: 11px; bottom: 9px; text-decoration: none; }
     #monitor .one .f u { right: 16px; bottom: 12px; }
     #monitor button, #computer .up { position: absolute; width: 106px; height: 52px; padding: 0 0 0 3px; background: var(--plate); box-shadow: inset 3px 0 var(--bar); font: 22px/1 var(--osd); color: var(--ink); text-shadow: var(--fine); touch-action: none; }
-    #monitor button:active, #computer .up:active { background: var(--bar); color: var(--dark); text-shadow: none; }
+    #monitor button, .sitting #top button { background: #1b1b19; }
+    #monitor button:active, .sitting #top button:active, #computer .up:active { background: var(--bar); color: var(--dark); text-shadow: none; }
     #monitor .up { left: var(--l); top: max(10px, env(safe-area-inset-top)); }
     #monitor .w { right: calc(var(--r) + 56px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; padding: 0; box-shadow: none; font-size: 28px; }
     #monitor .ahead { right: var(--r); }
@@ -150,7 +152,7 @@
     .sitting #task { left: max(10px, env(safe-area-inset-left)); top: 74px; transform: none; width: 106px; padding: 4px 6px 5px; max-width: none; font-size: 17px; line-height: 1; text-align: left; }
     .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }
     .sitting #walkie { left: calc(max(10px, env(safe-area-inset-left)) + 53px); }
-    .sitting #subs, .sitting #msg { z-index: 3; }
+    .sitting #subs, .sitting #msg { z-index: 3; } .sitting #msg { left: calc(50% - 226px); right: calc(50% - 226px); top: 40px; }
     .sitting #subs { left: calc(50% - 215px); right: calc(50% - 215px); bottom: 46px; }
     .sitting .picks { width: auto; left: max(calc(50% - 226px), calc(max(10px, env(safe-area-inset-left)) + 114px)); right: max(calc(50% - 226px), calc(max(10px, env(safe-area-inset-right)) + 118px)); bottom: 20px; }
     .sitting .picks em { max-width: none; }
@@ -205,7 +207,7 @@
     #pause .page[hidden], #pause [hidden] { display: none; }
     #pause .pair:not([hidden]) { display: flex; gap: 8px; margin: 0 0 8px; } #pause .pair button { margin: 0; }
     /* the tester's screens (tester.js): moments, notes, choices */
-    #tester { position: fixed; inset: 0; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; background: #000e; color: var(--ink); font: 20px/1.1 var(--osd); touch-action: pan-x pan-y;
+    #tester { position: fixed; inset: 0; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; background: #000; color: var(--ink); font: 20px/1.1 var(--osd); touch-action: pan-x pan-y;
       padding: max(8px, env(safe-area-inset-top)) var(--right) max(8px, env(safe-area-inset-bottom)) var(--left); }
     #tester[hidden], #tester [hidden] { display: none !important; }
     #tester button { min-height: 48px; padding: 4px 12px 4px 13px; background: #fff2; box-shadow: inset 3px 0 var(--bar); font-size: 20px; text-align: left; touch-action: pan-x pan-y; }
@@ -222,7 +224,7 @@
     #pause label, #menu label { display: block; margin: 4px auto; } #pause input, #menu label input { width: 240px; max-width: 40vw; }
     [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
     [data-page=settings] label input { max-width: 27vw !important; }
-    [data-page=settings] > .title, [data-page=settings] > button { grid-column: 1 / -1; }
+    [data-page=settings] > .title, [data-page=settings] > .end { grid-column: 1 / -1; }
     #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: 40px/1 var(--osd); margin: 0 0 22px; }
     .office #btn-radio, .office #task, .office #guide, .office #guide-way { display: none; } /* the prologue: no walkie-talkie, no tasks */

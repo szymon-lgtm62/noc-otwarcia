@@ -1,4 +1,4 @@
-// node scripts/ui-shots.js [name …]: everything on the screen that is tapped or read (menu, choices, task, subtitles, monitor, tester), in screenshots/ui/ (OUT=name: another folder there; W, H: size of the screen; SUBS=0, 1, 2: size of the letters). Run `vite build` first.
+// node scripts/ui-shots.js [name …]: everything on the screen that is tapped or read (menu, choices, task, subtitles, monitor, tester), in screenshots/ui/ (OUT=name: another folder there; W, H: size of the screen; DPR: pixels of the screen for each of them, a phone has 3; SUBS=0, 1, 2: size of the letters). Run `vite build` first.
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { mkdirSync } from 'node:fs';
@@ -8,7 +8,7 @@ const want = (name) => !only.length || only.some((x) => name.startsWith(x));
 mkdirSync(out, { recursive: true });
 const server = await preview({ preview: { port: 4181 } });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : { channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
-const context = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 1000, isMobile: W < 1000 }), page = await context.newPage();
+const context = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 1000, isMobile: W < 1000, deviceScaleFactor: +process.env.DPR || 1 }), page = await context.newPage();
 page.on('pageerror', (e) => console.log('  error:', e.message));
 await page.addInitScript((subs) => { try { const s = JSON.parse(localStorage.getItem('noc-otwarcia.settings') || '{}'); localStorage.setItem('noc-otwarcia.settings', JSON.stringify({ ...s, subs })); } catch {} }, subs);
 await page.goto(server.resolvedUrls.local[0] + '?debug', { timeout: 90000 });
@@ -33,7 +33,7 @@ const G = [
   ['11-office-talk', 'office:office_boss', '() => G.choice'],
   ['12-office-hand', 'office:office_phone', '() => document.querySelector("#choices [data-hand]")'],
   ['20-street-hint', 'street:0', '() => true', '() => {}'],
-  ['21-street-talk', 'street:45', '() => G.choice'],
+  ['21-street-talk', 'street:64', '() => G.choice'],
   ['22-gate', 'street:114.2', '() => G.choice'],
   ['30-talk', 'entrance', '() => { follow(); return G.scene === "enter_hall" && G.choice; }'],
   ['31-hand', 'entrance', '() => { follow(); if (G.choice) G.choose(0); if (G.task?.id === "door") G.teleport(31.5, 39.3, Math.PI, 0, 1); return document.querySelector("#choices [data-hand]"); }'],
@@ -42,7 +42,7 @@ const G = [
   ['34-radio-held', 'cable', '() => true', '() => { G.drain(); G.say("idle2", true); G.tick(0.5); G.action("radio"); G.tick(0.3); }'],
   ['35-done', 'cable', '() => true', '() => { G.doneTask(G.task.id); }'],
   ['36-help', 'cable', '() => true', '() => { G.action("hint"); }'],
-  ['37-act', 'exit', '() => { G.teleport(36.5, 4.2, 0, 0, 1); return G.scene === "fire_exit" && G.choice; }'],
+  ['37-act', 'exit', '() => { G.teleport(31.5, 2.7, 0, 0, 1); return G.scene === "fire_exit" && G.choice; }'],
   ['40-monitor', 'k3', '() => true', '() => { G.sit(); G.tick(1); }'],
   ['41-monitor-radio', 'k3', '() => { if (!G.monitor.sitting) G.sit(); return G.scene === "first_unease" && G.choice; }'],
   ['42-monitor-one', 'k3', '() => { if (!G.monitor.sitting) G.sit(); return G.scene === "first_unease" && G.choice; }', '() => { G.enlarge(2); G.tick(1); }'],
@@ -55,7 +55,7 @@ await page.evaluate(() => {
 for (const [name, place, until, then] of G) {
   if (!want(name)) continue;
   const state = await page.evaluate(async ([place, until, then]) => {
-    const G = window.__game, [kind, at] = place.split(':'); G.debugPanel(false); G.pause(true); if (G.monitor.sitting) G.stand();
+    const G = window.__game, [kind, at] = place.split(':'); G.debugPanel(false); G.pause(true); if (G.monitor.sitting) G.stand(); document.getElementById('msg').textContent = '';
     kind === 'office' ? G.toOffice(at) : kind === 'street' ? G.toStreet(+at) : G.toHall(kind);
     const ok = new Function('G', `return ${until}`)(G); G.tick(0.5); let i = 0; for (; i < 1200 && !ok(); i++) { G.tick(0.1); if (i % 40 === 0) await new Promise(requestAnimationFrame); }
     if (then) new Function('G', `return ${then}`)(G)();
@@ -64,6 +64,8 @@ for (const [name, place, until, then] of G) {
   }, [place, until, then]);
   await page.screenshot({ path: `${out}/${name}.png` }); console.log(name, state);
 }
+// the moment after a tap: yours stays, light, the others go out
+if (want('38')) { await page.evaluate(() => { const G = window.__game; G.showChoices(['Sprawdźmy je.', 'Zostaw. Do roboty.', 'Wracamy.']); G.hud.picked(1); G.showChoices(null); }); await page.waitForTimeout(60); await page.screenshot({ path: `${out}/38-picked.png` }); console.log('38-picked'); }
 // the brightest and the darkest place, and the three longest answers
 if (want('5')) {
   const long = ['Zostań jeszcze chwilę, nagrywa się.', 'To przeciąg, wracaj do roboty.', 'Od tyłu, przez dostawy.'];
@@ -71,7 +73,8 @@ if (want('5')) {
     await page.evaluate(async ([place, long]) => {
       const G = window.__game, [kind, at] = place.split(':'); G.pause(true); if (G.monitor.sitting) G.stand();
       if (kind === 'street') { G.toStreet(+at); G.tick(1); G.lookAt?.(); } else { G.toHall(kind); G.tick(0.5); }
-      if (kind === 'paper') { for (let i = 0; i < 400 && !document.querySelector('#choices [data-hand]'); i++) { G.teleport(31.5, 30.6, 0, -0.9, 1); G.tick(0.1); } G.action('hand'); G.tick(3); }
+      document.getElementById('msg').textContent = '';
+      if (kind === 'paper') { G.teleport(45, 38.9, Math.PI, -0.3, 1); G.tick(3); if (G.monitor.sitting) G.stand(); G.teleport(31.7, 22, 0, -0.5, 1); for (let i = 0; i < 400 && !document.querySelector('#choices [data-hand]'); i++) G.tick(0.1); G.action('hand'); G.tick(3.5); }
       G.showChoices(long); G.showSubtitle('W Nowy Rok gazety nie wychodzą. Więc kto to wydrukował i kiedy?', 60, 'Magda');
       await new Promise((d) => setTimeout(d, 300));
     }, [place, long]);
