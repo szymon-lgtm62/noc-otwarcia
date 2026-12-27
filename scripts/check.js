@@ -32,13 +32,16 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
   const txt = (id, k) => PL.scenes[id]?.[k] !== undefined || bad.push(`${id}: no text ${k}`);
   const spot = (id, at) => at === 'player' || PROLOGUE.test(id) || SPOTS[at] || bad.push(`${id}: no spot ${at}`);
   if (new Set(ids).size !== ids.length) bad.push('duplicate id');
+  const acts = {}; // { act } looks through these files in turn (game.js): the same name twice, and a scene would do what belongs to another one
+  for (const f of ['hall', 'cellar', 'fear', 'ballroom', 'kids', 'fall', 'bunker', 'omens']) for (const m of readFileSync(`src/${f}.js`, 'utf8').match(/const ACTS = \{([\s\S]*?)\n  \};/)?.[1].matchAll(/^    \*?([a-z_]\w*)\(|\}, ([a-z_]\w*)\(\) \{/gm) || []) { const n = m[1] || m[2]; if (acts[n]) bad.push(`act ${n} in ${acts[n]} and ${f}`); acts[n] = f; }
+  if (Object.keys(acts).length < 60) bad.push('acts not found: ' + Object.keys(acts).length);
   for (const sc of SCENES) {
     const t = sc.trigger || {};
     for (const n of [sc.next, t.after, ...sc.steps.map((st) => st.late)].filter(Boolean)) ids.includes(n) || bad.push(`${sc.id}: no scene ${n}`);
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || [])]);
     for (const st of all) {
@@ -805,6 +808,7 @@ suite('street gate', async () => {
     const gate = () => { G.toStreet(114); for (let i = 0; i < 300 && G.scene !== 'fence_gate'; i++) G.tick(dt); };
     // you stand exactly where somebody would like to stand: the scene goes on all the same
     G.toStreet(114); { const q = G.pos(); G.teleport(30.2, 59.9, q.yaw, 0, q.f); } let wait = 0; for (; wait < 25 && G.street.sign === 0; wait += dt) G.tick(dt); out.blocked = +wait.toFixed(1);
+    G.toStreet(24, ['ewa', 'magda', 'tomek']); out.chat = []; for (let i = 0; i < 3600 && G.street.way < 60; i++) { G.tick(dt, G.street.way < 38 || G.scenesDone.includes('street_boss') ? { moveY: 1 } : {}); if (G.scene === 'street_boss' && G.subtitle && !out.chat.includes(G.subtitle)) out.chat.push(G.subtitle); } // whoever stops on the way hears them talk about the boss
     gate(); out.seen = letter(true); G.save(2); G.forget(); G.load(2); G.tick(0.1); out.again = [G.scene, letter(true)]; gate(); out.missed = letter(false);
     // the lighter: from your hand into theirs and back, a flame between; you stand meanwhile and may look round; the cigarette is smoked and lies in the snow before the corner
     out.fire = ['ewa magda tomek', 'ewa tomek zbyszek'].map((t) => {
@@ -819,6 +823,7 @@ suite('street gate', async () => {
   if (process.env.VERBOSE) console.log(JSON.stringify(r, null, 1));
   for (const t of r.teams) { ok(t.top <= 1.42 && t.jump < 6, `gate ${t.team}: they walk up, nobody runs (${t.top} m/s, ${t.jump} m/s²)`); ok(t.far.every((d) => d >= 1.9 && d <= 5.3) && t.apart > 0.8 && !t.hides.length && new Set(t.stops).size === 3, `gate ${t.team}: a loose group ${t.far} m from you, not before the gate or the candles ${t.hides}, each stops at their own moment (${t.stops} s)`); }
   ok(r.ways.every(([n, top, jump, g]) => g <= (/runs up/.test(n) ? 1.65 : 1.42) && jump < 9 && (/run/.test(n) || top <= 1.75)), `street: whatever you do, only your run makes them run, never at the gate ${JSON.stringify(r.ways)}`);
+  ok(r.chat.length >= 2, `street: whoever stops on the way hears the talk about the boss (${r.chat})`);
   ok(r.blocked < 8, `gate: standing in somebody's place does not hold the scene (${r.blocked} s)`);
   ok(r.seen.times === 1 && r.seen.lit > 0.9 && r.seen.lit < 1.3 && !r.seen.said && r.again[0] === 'fence_gate' && r.again[1].times === 0 && r.missed.times === 0 && r.missed.sign === -1, `the letter lights up once, for whoever looks (${JSON.stringify([r.seen, r.again, r.missed])})`);
   for (const f of r.fire) { ok(f.nothing, `lighter ${f.t}: "I quit": no hand, no lighter, no cigarette`); ok(f.seq === 'me>them>me' && f.flame > 0.9 && f.moved < 0.05 && f.turned > 0.1 && f.secs < 9 && !f.gone && !f.after[0] && !f.after[1], `lighter ${f.t}: from hand to hand and back in ${f.secs} s, you stand and look round (${JSON.stringify(f)})`); ok(f.after[2] === 'hand' && !f.early && f.kept === 'hand' && f.shown && !f.bad && f.fell > 25 && f.fell < 57, `lighter ${f.t}: smoked on the way, also from a cassette, into the snow at ${f.fell} m`); }
@@ -959,6 +964,8 @@ suite('street saves', async () => {
   writeFileSync(`screenshots/przebieg-${team.join('-')}.txt`, r.log.join('\n'));
   const named = Object.entries(flags).filter(([k, v]) => r.flags[k] !== v || r.kept[k] !== v).map(([k]) => k + '=' + r.flags[k]);
   ok(!named.length && r.loaded && JSON.stringify(r.crew) === JSON.stringify(who) && Math.abs(r.clock - T.night.start * 3600) < 60, `crew ${team}: from a new tape to the hotel in ${Math.round(r.seconds)} s of play; the flags of the prologue are in the hotel, also after loading (${JSON.stringify(r.crew)}) ${named}`);
+  const nobody = r.office.filter((n) => !Object.values(PL.names).some((x) => x.replace(/ /g, '') === n));
+  ok(r.office.length > 3 && !nobody.length, `crew ${team}: in the office and on the way only people speak (${r.office}) ${nobody}`);
   const others = r.said.filter((n) => ![...team.map((id) => PL.crew[id].kto), PL.names.ty, PL.names.nowak, PL.names.child].includes(n));
   ok(!others.length && team.every((id) => r.said.includes(PL.crew[id].kto)), `crew ${team}: in the hotel only they speak (${r.said})`);
   ok(r.ended && !r.order.some((o) => /: /.test(o)) && r.order.includes('cable') && r.order.includes('song') && r.order.includes('leave'), `crew ${team}: all of Act I can be played to its end (${r.order.length} tasks, ${r.order.slice(-1)})`);
@@ -1593,6 +1600,14 @@ suite('hall saves', async () => {
     G.toHall('bag'); const o2 = line(G.snapshot()); G.restoreSnapshot(o2); G.tick(0.1); out.old.push(G.hall.carried.who, !!window.__hall({ cellar: 1 }) && !!G.sceneFlags.packed);
     // nobody taps at all: they urge you, finish it themselves and go on after the walkie-talkies
     G.toHall('entrance'); let push = 0, wait = 0; const idle = window.__hall({ door: 0, paint: 1, hands: false, max: 400, each: () => { if (G.task?.id === 'ram') push += 0.1; if (G.task?.id === 'radio') wait += 0.1; } }); out.idle = { packed: !!G.sceneFlags.packed, push: Math.round(push), wait: Math.round(wait), said: ['hurry', 'again', 'once'].filter((k) => idle.said.some((x) => x.includes(PL_DOOR[k]))).length, remind: idle.said.some((x) => x.includes(PL_REMIND)), ok: G.sceneFlags.radio_ok ?? null };
+    // you pull at the door and run: you stay with them, nobody drags you through a wall
+    G.toHall('entrance'); let far = 0, was = null; window.__hall({ door: 0, till: () => G.task?.id === 'door' }); G.teleport(31.5, 39.3, Math.PI, 0, 1); G.tick(0.1); G.action('hand');
+    for (let i = 0; i < 80; i++) { const a = G.pos(); G.tick(0.1, { moveY: -1, run: true }); const b = G.pos(); far = Math.max(far, Math.hypot(b.x - 31.5, b.z - 40)); if (G.hall.holding) was = Math.max(was || 0, Math.hypot(b.x - a.x, b.z - a.z)); } out.run = [+far.toFixed(1), was && +was.toFixed(2)];
+    // the can goes back into the pocket after the painting too
+    G.toHall('bag'); let held = false; window.__hall({ paint: 0, each: () => { held ||= G.hall.can; }, till: () => G.sceneFlags.sign_hall }); G.tick(0.3); out.can = [held, G.hall.can];
+    // the walkie-talkie: a tap while they are still asking is the answer; a reminder from far away does not stand in its way
+    const test = (far, tap) => { G.toHall('radio'); const said = []; let t = 0, last = '', taps = 0; for (; t < 60 && !G.scenesDone.includes('radio_test'); t += 0.1) { if (far && G.scene === 'radio_test') G.teleport(31.5, 14, 0, 0, 1); G.tick(0.1); if (G.subtitle !== last) { last = G.subtitle; if (last) said.push(last); } if (!taps && tap(said, last)) { taps++; G.action('radio'); } } G.tick(0.3); return [!!G.sceneFlags.radio_ok, taps, Math.round(t), G.radio.held, said.filter((x) => /📻 Nowak/.test(x)).length]; };
+    out.early = test(false, (said, now) => /Słychać mnie/.test(now)); out.far = test(true, (said, now) => said.some((x) => x.includes(PL_REMIND)) && !now);
     // saves by itself: after the door, after the recorder, after the cameras
     G.toHall('entrance'); const auto = {};
     window.__hall({ door: 1, paint: 0, each: () => { const f = tape().scenes.flags; for (const x of ['door_done', 'tape_out', 'spray_done', 'cellar']) if (f[x] && !(x in auto)) auto[x] = !!G.sceneFlags[x]; } });
@@ -1605,6 +1620,9 @@ suite('hall saves', async () => {
   ok(r.saves.length >= 14 && r.saves.every((s) => s[1]) && r.bag, `hall: saved in the middle of any scene, it goes on to the end (${r.saves.map((s) => s[0] + (s[1] ? '' : ' FAIL') + ' ' + s[2] + 's').join(', ')}; the bag ${r.bag})`);
   ok(r.old.join() === 'down,true,magda,true', `hall: older cassettes: the bag is on the counter, or in the hand before that (${r.old})`);
   ok(r.idle.packed && r.idle.push > 15 && r.idle.push < 42 && r.idle.wait >= 29 && r.idle.wait < 40 && r.idle.said === 3 && r.idle.remind && r.idle.ok === null, `hall: whoever does not tap is urged, and it goes on without them (${JSON.stringify(r.idle)})`);
+  ok(r.run[0] < 5 && r.run[1] !== null && r.run[1] < 0.6, `hall: whoever runs from the door after the pull stays with them (${r.run} m)`);
+  ok(r.can.join() === 'true,false', `hall: the can comes out and goes back into the pocket (${r.can})`);
+  ok([r.early, r.far].every((x) => x[0] && x[1] === 1 && !x[3] && x[4] === 1) && r.far[2] < r.early[2] + 25, `hall: one tap answers, also a hasty one, also from far away after the reminder; the radio is back on the belt (${JSON.stringify([r.early, r.far])})`);
   ok(r.sign.join() === 'spray_paint,1,split,true', `hall: saved right after the sign is finished, it is not painted again and everybody comes to the split (${r.sign})`);
   ok(['door_done', 'tape_out', 'cellar'].every((f) => r.auto.includes(f)) && r.cams.every(Boolean), `hall: saves by itself after the door, the recorder and the cameras (${r.auto}; ${r.cams})`);
   await noErrors(p);

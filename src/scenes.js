@@ -50,7 +50,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   const here = (along) => present(flags).filter((p) => !along || p !== cast(flags).baza);
   function say(st, then) { // then: said while a step waits (urge)
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
-    const who = any ? st.say.find((p) => here(st.along).includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : flags[st.say] || st.say; // …or whoever a flag names (first: { tester: … })
+    const who = any ? st.say.find((p) => here(st.along).includes(p) && (st.again || p !== last) && (typeof words !== 'object' || words[p])) : st.say === 'same' ? last : PL.names[st.say] ? st.say : flags[st.say] || st.say; // …or whoever a flag names (first: { tester: … }); a person is never a flag (boss, tomek: answers in the office)
     const id = `${sc.id}_${st.line}${any || st.say === 'same' ? `_${who}` : ''}`, l = office?.on || who === 'nowak' ? { who, text: words, id } : who && lineFor(flags, who, words, id); // in the office nobody has a role yet
     if (!l) return then || run(); // nobody here would say it
     if (!then) last = l.who;
@@ -119,6 +119,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (st.stage) (place() || hall)?.stage(st.stage);
       if (st.act) (place() || hall)?.act(st.act);
       if (st.look) (office?.on ? office : player).lookAt(spot(st.look), st.seconds || T.scenes.lookMax);
+      if (st.lower) radio.lower();
       if (st.answer) { hand = { ...st, held: true }; return; } // waits for 📻 (radio.js: called)
       if (st.hand) {
         hand = { ...st };
@@ -227,7 +228,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (hand && !radio.talking) { // waiting: urge = [seconds, line, who] somebody says something; auto = after so many it goes on by itself
         const w = hand; w.t = (w.t || 0) + dt;
-        if (w.urge && w.t > w.urge[0]) { const [, line, who] = w.urge; w.urge = null; say({ say: who || 'same', line, again: !who }, true); }
+        if (w.urge && w.t > w.urge[0]) { const [, line, who] = w.urge; w.urge = null; say({ say: who || 'same', line, again: !who, important: true, belt: true }, true); } // from far away: over the radio, at once
         else if (w.t > w.auto) { hand = null; run(); }
       }
       if (current) offer = hand?.hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;

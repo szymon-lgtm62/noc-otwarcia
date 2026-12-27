@@ -10,6 +10,7 @@ Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.2
 - **Test krótkofalówek** uczy: gdy 📻 miga, stuknij.
 - Kod: `src/bag.js`, liczby: `T.bag`, `T.hall` w `src/tuning.js`. Nowe momenty: 5a i 13a.
 - **Czytelnik, który nie zna gry,** z samych rozmów wiedział, co niosą, skąd monitory i prąd, po co spray i co jest nie tak z nagraniem.
+- **Przegląd kodu:** 6 uwag, wszystkie poprawione. Najważniejsze: w biurze zamiast „Szef” pojawiało się obce słowo, a puszka sprayu zostawała w dłoni po malowaniu. Testy znalazły jeszcze jeden błąd: przy wyjściu ewakuacyjnym gra przenosiła gracza pod drzwi wejściowe. Też poprawiony.
 
 ### Test na telefonie (5 kroków)
 1. Moment 5a: idź za ekipą. Czy widać, kto niesie torbę, i czy rozumiesz plan?

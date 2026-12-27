@@ -426,7 +426,7 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'door', eyes: 'door' }, task: 'door', at: 'door' },
       { hand: 'door', label: 'hand' },
-      { done: 'door', act: 'tug', wait: 1.5 },
+      { done: 'door', act: 'grip', wait: 1.5 },
       { say: ['tomek', 'zbyszek'], line: 'jammed' },
       { task: 'ram', at: 'door', act: 'ready', wait: 2 }, // side by side, a step back
       { say: 'same', line: 'three' },
@@ -526,7 +526,7 @@ export const SCENES = [
       { if: { radio_ok: true }, say: 'nowak', line: 'yes', radio: true, important: true },
       { if: { radio_ok: true }, wait: 0.5 },
       { if: { radio_ok: true }, say: 'tester', line: 'joke', radio: true, important: true, again: true },
-      { wait: 0.5 },
+      { wait: 0.5, lower: true }, // back on the belt before the next question
     ],
   },
   {

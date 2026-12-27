@@ -94,6 +94,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
     // a talk that a new scene must not cut into: someone speaks, the player is answering, or more lines follow at once
     get engaged() { return !!current || (held && (asking() || (flowing && queue.length > 0))) || queue.some((m) => m.important && !m.scene); },
     get held() { return held; },
+    lower,
     get owns() { return !!shown; }, // the choice buttons belong to the radio
     get state() { return current ? 'talking' : held ? 'held' : air(next()) ? 'signal' : 'quiet'; },
     get ask() { return ask; },
@@ -184,6 +185,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
       if (queue.length) queue = queue.filter((m) => m.scene || !lost(f, m.who));
       for (const l of later) if ((l.t -= dt) <= 0) api.say(l.beat);
       later = later.filter((l) => l.t > 0);
+      if (held && !current && called()) onCall(); // taken in the hand while they were still asking: that is the answer
       if (current) { if ((current.t += dt) >= current.length) end(); }
       else if (next()?.gap > 0) next().gap -= dt;
       else {

@@ -103,12 +103,13 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
     // The door slams (flag front: false does the closing: level.js): one bang, the light of the night goes out, everybody jumps
     slam() { plan(0.1, () => { audio.hall.bang(at('door')); offDoor(0.7); shake(0.02, 0.02, 0.006); for (const p of crew.people) { p.face = at('door'); p.aimAt = at('door'); p.around = null; } }); },
     tug() { audio.hall.tug(at('door')); for (const [t, k] of [[0.05, 1], [0.47, 0.8], [0.65, 1]]) plan(t, () => { shake(-0.09 * k, 0.012 * k); tween(0.16, (q) => leaves(0.006 * Math.sin(q * Math.PI)), () => leaves(0)); }); },
+    grip() { ACTS.tug(); plan(0.9, () => { holding = true; }); }, // the first time: you stay at the door until ram_end
     // Together: you step aside, side by side; then a blow for every tap (ram1–ram3)
     ready() {
-      const p = personOf(order('door')[0]); if (carried.holder !== p) return ACTS.line_up();
-      p.busy = true; carried.go((function* () { yield* carried.put(p, { x: 29.75, y: p.y, z: 39.3, yaw: 0.2 }); ACTS.line_up(); })()); // both hands free: the bag on the floor first
+      const p = personOf(order('door')[0]); if (carried.holder !== p) return ACTS.side_by_side();
+      p.busy = true; carried.go((function* () { yield* carried.put(p, { x: 29.75, y: p.y, z: 39.3, yaw: 0.2 }); ACTS.side_by_side(); })()); // both hands free: the bag on the floor first
     },
-    line_up() {
+    side_by_side() {
       const p = personOf(order('door')[0]), pl = player.state, from = { x: pl.x, z: pl.z }, go = { x: 30.7, z: 38.9 }, hit = { x: 31.05, z: 40.62 }, you = { x: 32.4, z: 38.95 }, look = { yaw: pl.yaw, pitch: pl.pitch }, side = Math.PI - 0.62; // half to the door, half to the other one
       holding = true; p.busy = true; p.path = []; p.goal = null; const p0 = { x: p.x, z: p.z, yaw: p.yaw };
       const place = (x, z) => { p.x = x; p.z = z; }; let blows = 0;
@@ -151,7 +152,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
         p.yaw = Math.PI / 2; const h = p.fig.height * 0.8, dx = p.x - tip.x, dz = tip.z - (p.z - 0.19), up = Math.atan2(tip.y - h, dx); p.reach = [Math.PI / 2 + up, clamp(-dz / dx, -0.7, 0.7)]; p.hp = up * 0.7;
         if (Math.random() < 0.7) puff(1, () => ({ x: tip.x + 0.04, y: tip.y + rnd(-0.04, 0.04), z: tip.z + rnd(-0.04, 0.04), vx: rnd(0.05, 0.3), vy: rnd(-0.05, 0.12), vz: rnd(-0.12, 0.12), life: rnd(0.4, 1), fall: 0.02, c: [0.34, 0.03, 0.03] }));
         carry();
-      }, () => { p.reach = null; p.busy = false; s.paint = null; can.visible = false; flags().sign_hall = true; });
+      }, () => { p.reach = null; p.busy = false; s.paint = null; s.can = can.visible = false; flags().sign_hall = true; });
     },
     put_back() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(1.25, -0.1, ease(k)), mix(-0.2, 0.12, k)]; }, () => { p.reach = null; s.can = can.visible = false; }); },
     // the walkie-talkies: one of them goes far enough away to be heard over the radio only

@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): kod, testy, zdjęcia i dokumenty gotowe. Trwa przegląd kodu. Dalej: poprawki z przeglądu, pełny check, soak, build, scalenie, tag, wdrożenie, raport.
+**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): przegląd kodu zrobiony i poprawiony. Trwa pełny check. Dalej: soak, build, scalenie `--no-ff`, tag `v0.20.5`, wdrożenie, raport. Do zadania 3 zmierzone „przed”: 120 s od pierwszej kamery do awarii K4, osoba na K3 stoi 60 s.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
