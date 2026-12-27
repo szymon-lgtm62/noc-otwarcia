@@ -900,6 +900,26 @@ const gap = () => Math.hypot(G.task.at.x - G.pos().x, G.task.at.z - G.pos().z), 
   await noErrors(p);
 });
 
+// v0.20.9: through the front door on your own feet; saved with a hand on the knob, or while the others are still coming in: everybody gets inside before the slam. Without the recordings the game goes on
+suite('front door', async () => {
+  const p = await open('phone-front-door', 844, 390, true); await p.route('**/sfx/*.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'broken' }));
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(() => {
+    const G = window.__game, dt = 1 / 30, out = []; G.debugPanel(false); G.pause(true);
+    for (const at of [null, 'knob', 'dark', 0.5, 1.5, 2.5]) {
+      G.toStreet(104, ['ewa', 'magda', 'zbyszek']); window.__street({ answers: { fence_gate: 1 }, till: () => G.street?.leaving });
+      const again = () => { G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); };
+      let t = 0; if (at === 'knob') { G.tick(1); again(); } if (at === 'dark') { G.tick(2.4); again(); }
+      for (; t < 20 && G.street; t += dt) G.tick(dt); const walked = t; if (typeof at === 'number') { G.tick(at); again(); }
+      let slam = 0; for (; slam < 30 && G.sceneFlags.front !== false; slam += dt) { const q = G.pos(); G.tick(dt, { moveY: q.z > 34 ? 1 : 0, lookX: q.yaw / 10 }); }
+      out.push([at, +walked.toFixed(1), !G.street, +slam.toFixed(1), G.sceneFlags.front === false && G.crew.every((c) => c.visible && c.z < 39.5), !!G.hall.carried.seen]);
+    }
+    return out;
+  });
+  ok(r.every(([, w, hotel, slam, all, bag]) => w < 5 && hotel && slam < 12 && all && bag), `front door: a few seconds, everybody is inside before it slams, also from a cassette ${JSON.stringify(r)}`);
+  await noErrors(p);
+});
+
 suite('street saves', async () => {
   const p = await open('phone-street-saves', 844, 390, true);
   await startGame(p, true, false, true);
