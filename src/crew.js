@@ -18,7 +18,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   const C = T.crew;
   let who; // role → person
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
-  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, i });
+  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, load: null, hands: null, low: 0, bow: 0, i });
   const material = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
   { // a torch held a metre from somebody's face would burn it out to a white patch: on people strong light is held back
     const lit = material.onBeforeCompile; material.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `	outgoingLight /= 1.0 + ${C.glare.toFixed(2)} * dot(outgoingLight, vec3(0.3, 0.59, 0.11));\n#include <opaque_fragment>`); };
@@ -47,7 +47,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     const torch = p.visible && !p.lie && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
       mesh.position.set(p.x, p.y + (p.lie ? 0.13 : 0), p.z); mesh.rotation.set(p.lie ? Math.PI / 2 : -(p.tilt || 0), p.yaw, 0, 'YXZ'); // lie: on their back, feet to where they look (fall.js); tilt: falling forward, on a recording
-      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, fear: scare, t: time + p.i });
+      p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, load: p.load, hands: p.hands, low: p.low, bow: p.bow, fear: scare, t: time + p.i });
       mesh.updateMatrixWorld();
       p.fig.handAt(pos);
     }

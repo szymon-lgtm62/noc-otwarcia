@@ -85,7 +85,7 @@ export const T = {
     crystals: 0.03,       // …and how loud the whisper of the chandelier is
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
-    hall: { bang: 0.72, blow: 0.9, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
+    hall: { bang: 0.72, blow: 0.9, crack: 0.62, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
     cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
     fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
     fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 0.9, face: 0.48, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
@@ -360,6 +360,7 @@ export const T = {
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)
     hit: 0.02,            // how far the leaves of the door give way under a shoulder (radians)
+    crack: [0.03, 2.4],   // the third blow: how far the leaves stand open for a moment (radians), and for how many seconds everybody holds their breath
     dust: 70,             // specks of dust shaken off the door by one blow
     paint: 7.5,           // seconds the sign takes to spray
     sign: { x: 22.03, y: 1.82, z: 34.95, size: 2.3 }, // where on the west wall (its middle, metres on the map) and how big

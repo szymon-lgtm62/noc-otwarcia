@@ -31,7 +31,7 @@ export function createBag(mesh, { sound = () => {} } = {}) {
   // to another holder: from this moment on it belongs there; the last centimetres it glides
   function to(o) { was.p.copy(mesh.position); was.q.copy(mesh.quaternion); if (at?.c && at.c !== o.c) at.c.load = null; at = o; k = 0; }
   const stoop = (y) => clamp((0.72 - y) / 0.5); // how far one has to bend for a handle at this height over one's feet
-  const bend = (c, b) => { c.bow = 0.62 * b; c.low = 0.34 * b; };
+  const bend = (c, b, lean = 0) => { c.bow = 0.62 * b + lean; c.low = 0.34 * b; }; // lean = over a counter: only the back
   const load = (c, side, v) => { c.load = v > 0 ? { side, k: v } : null; };
   const other = (c) => (c.hands ? { ...c.hands } : {}), reach = (c, side, point, v) => { c.hands = { ...other(c), [side]: [point, v] }; }, let_go = (c, side) => { const o = other(c); delete o[side]; c.hands = Object.keys(o).length ? o : null; };
   const stand = (c) => { c.busy = c.busy || 'bag'; c.v = c.vx = c.vz = 0; }, free = (c) => { if (c.busy === 'bag') c.busy = null; };
@@ -45,17 +45,18 @@ export function createBag(mesh, { sound = () => {} } = {}) {
     // somebody who stands beside it picks it up
     *take(c, side) {
       stand(c); const o = at, b = stoop(o.y + HIGH - c.y), s = T.bag.take, grip = handle(o);
-      yield* lasts(s, (t) => { bend(c, b * span(0, s, t)); reach(c, side, grip, span(s * 0.15, s * 0.9, t)); });
+      const lean = o.lean || 0;
+      yield* lasts(s, (t) => { bend(c, b * span(0, s, t), lean * span(0, s, t)); reach(c, side, grip, span(s * 0.15, s * 0.9, t)); });
       sound('lift', grip); to({ c, side });
-      yield* lasts(s, (t) => { bend(c, b * (1 - span(0, s, t))); reach(c, side, grip.clone().lerp(c.fig.palmAt(side, V()), 0.5), 1 - span(0, s * 0.7, t)); load(c, side, span(0, s * 0.8, t)); });
+      yield* lasts(s, (t) => { bend(c, b * (1 - span(0, s, t)), lean * (1 - span(0, s, t))); reach(c, side, grip.clone().lerp(c.fig.palmAt(side, V()), 0.5), 1 - span(0, s * 0.7, t)); load(c, side, span(0, s * 0.8, t)); });
       let_go(c, side); load(c, side, 1); bend(c, 0); free(c);
     },
-    // …puts it down there: o = { x, y, z, yaw }
+    // …puts it down there: o = { x, y, z, yaw, lean }
     *put(c, o) {
       stand(c); const side = at.side, b = stoop(o.y + HIGH - c.y), s = T.bag.take, grip = handle(o), from = c.fig.palmAt(side, V()), high = Math.max(0, o.y + HIGH + 0.1 - from.y);
-      yield* lasts(s * 1.1, (t) => { const e = span(0, s * 1.1, t), way = from.clone().lerp(grip, e); way.y += Math.sin(e * Math.PI) * high * 0.35; bend(c, b * e); reach(c, side, way, span(0, s * 0.3, t)); load(c, side, 1 - e); });
+      yield* lasts(s * 1.1, (t) => { const e = span(0, s * 1.1, t), way = from.clone().lerp(grip, e); way.y += Math.sin(e * Math.PI) * high * 0.35; bend(c, b * e, (o.lean || 0) * e); reach(c, side, way, span(0, s * 0.3, t)); load(c, side, 1 - e); });
       to(o); sound('down', grip);
-      yield* lasts(s * 0.8, (t) => { const e = 1 - span(0, s * 0.8, t); bend(c, b * e); reach(c, side, grip, e); });
+      yield* lasts(s * 0.8, (t) => { const e = 1 - span(0, s * 0.8, t); bend(c, b * e, (o.lean || 0) * e); reach(c, side, grip, e); });
       let_go(c, side); load(c, side, 0); bend(c, 0); free(c);
     },
     // from hand to hand, between two who stand close to each other
@@ -69,7 +70,7 @@ export function createBag(mesh, { sound = () => {} } = {}) {
     // before the people are posed
     update(dt) { if (!dt) return; time += dt; const old = tasks; tasks = []; for (const g of old) if (!g.next(dt).done) tasks.push(g); k = Math.min(1, k + dt / 0.22); },
     // …and after it
-    place() { mesh.visible = !!at; if (!at) return; where(); if (k < 1) { const e = ease(k); p.lerpVectors(was.p, p, e); q.slerpQuaternions(was.q, q.clone(), e); } mesh.position.copy(p); mesh.quaternion.copy(q); },
+    place() { mesh.visible = !!at && at.c?.visible !== false; if (!mesh.visible) return; where(); if (k < 1) { const e = ease(k); p.lerpVectors(was.p, p, e); q.slerpQuaternions(was.q, q.clone(), e); } mesh.position.copy(p); mesh.quaternion.copy(q); },
     // tests: which place it is in, and how far from the hand that should hold it
     get state() { return { who: at?.c?.fig.id || (at ? 'down' : null), over: !!at?.over, side: at?.side, x: mesh.position.x, y: mesh.position.y, z: mesh.position.z, seen: mesh.visible, busy: tasks.length }; },
   };
