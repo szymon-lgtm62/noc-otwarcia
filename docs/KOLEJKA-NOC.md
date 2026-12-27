@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** PRZERWA na prośbę Szymona (27.12, ok. 13:00): nie zaczynać nowej pracy, dopóki nie napisze. Zadanie 2 skończone i scalone z main (tag `v0.20.5`); sprawdzić, czy strona ma nową wersję. Dalej: zadanie 3 od nowej gałęzi `etap-v0.20.6`.
+**Stan:** PRZERWA na prośbę Szymona (27.12, 13:16): nie zaczynać nowej pracy, dopóki nie napisze. Zadanie 2 skończone: scalone z main, tag `v0.20.5`, wdrożone (strona sprawdzona). Dalej: zadanie 3 od nowej gałęzi `etap-v0.20.6` z aktualnego main; notatki do niego są niżej.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
