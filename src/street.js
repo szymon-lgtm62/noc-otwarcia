@@ -200,7 +200,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     give() { const c = asks(); if (!c) return; o.giving = true; o.bag.go((function* () { c.face = player.state; if (o.bag.holder === c) yield* o.bag.put(c, beside(c)); o.giving = false; o.fire.give(c); })()); /* both hands free: the bag into the snow first */ o.crew.forEach((q) => { if (q !== c) q.face = c; }); }, // lighter.js
     letter() { const s = o.s; if (s.sign) return; s.sign = 1; s.signT = s.seen = 0; audio.street.buzz(true); const c = goer(); plan(1.1, () => { if (s.sign > 0) c.look = LETTER; }); }, // sign(); one of them looks up, without a word
     // the three ideas at the gate: whoever has it shines a torch at the place, and it stays there until you have chosen
-    aim_top() { aim(['ewa', 'tomek'], V(31.5, 2.5, 56)); }, aim_mesh() { aim(['zbyszek', 'tomek'], V(39.5, 1.3, 56)); }, aim_rear() { aim(['magda', 'tomek'], V(58, 1.2, 56)); },
+    aim_top() { aim(['ewa', 'tomek'], V(31.5, 2.5, 56)); }, aim_mesh() { aim(['zbyszek', 'tomek'], V(24.2, 1.3, 56)); }, aim_rear() { aim(['magda', 'tomek'], V(43, 1.4, 56)); },
     torches() { if (o.s.torches) return; o.crew.forEach((q, i) => { q.look = null; plan(i * 0.45, () => audio.street.click(q)); }); plan(0.5, () => torches(true)); plan(1.5, () => audio.street.click(null)); },
     // the three ways in: fence.js
     caught() { const K = o.fence.KNEE; o.s.aim = K; for (const c of o.crew) if (c.id !== flags().hurt) c.aim = K; o.fence.acts.caught(); }, // every torch on the ankle

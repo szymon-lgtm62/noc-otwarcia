@@ -34,7 +34,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, 
   const lock = add(new THREE.Mesh(geo(bake(hotel.lock(1.3), [])), k.solid));
   const red = [], KNEE = { x: 30.75, z: Z - 1.5 }; // where the hurt one gets down on a knee, behind the gate
   // where the leg was caught: on the snow of the upper rail, on the rail, a rag on the wire; a short trickle down the bar beside your right hand
-  for (const [x, y, w, tall, d, c] of [[0.31, 2.575, 0.055, 0.03, 0.047, '#1c0202'], [0.265, 2.57, 0.03, 0.05, 0.048, '#260303'], [0.29, 2.505, 0.035, 0.08, 0.032, '#1c0202'], [0.335, 2.5, 0.014, 0.1, 0.032, '#260303'], [0.244, 2.38, 0.022, 0.2, 0.0225, '#2c0302'], [0.235, 2.22, 0.01, 0.26, 0.0228, '#3a0403'], [0.25, 2.08, 0.007, 0.16, 0.0228, '#2c0302'], [0.35, 2.6, 0.05, 0.09, 0.075, '#141a24'], [0.33, 2.57, 0.03, 0.06, 0.08, '#2c0302']]) for (const e of [-1, 1]) red.push(place(skin(new THREE.PlaneGeometry(w, tall), C.white, c), { x: LANES[0] + x, y, z: Z + e * d, ry: e < 0 ? Math.PI : 0, rz: w > 0.045 ? 0.15 : 0 }));
+  for (const [x, y, w, tall, d, c] of [[0.31, 2.575, 0.055, 0.03, 0.047, '#1c0202'], [0.265, 2.57, 0.03, 0.05, 0.048, '#260303'], [0.29, 2.505, 0.035, 0.08, 0.032, '#1c0202'], [0.335, 2.5, 0.014, 0.1, 0.032, '#260303'], [0.244, 2.38, 0.022, 0.2, 0.0225, '#2c0302'], [0.235, 2.22, 0.01, 0.26, 0.0228, '#3a0403'], [0.25, 2.08, 0.007, 0.16, 0.0228, '#2c0302'], [0.35, 2.59, 0.028, 0.05, 0.075, '#28303e'], [0.33, 2.565, 0.012, 0.05, 0.08, '#2c0302']]) for (const e of [-1, 1]) red.push(place(skin(new THREE.PlaneGeometry(w, tall), C.white, c), { x: LANES[0] + x, y, z: Z + e * d, ry: e < 0 ? Math.PI : 0, rz: w > 0.045 ? 0.15 : 0 }));
   const blood = add(new THREE.Mesh(geo(bake(merge(red), [])), k.solid), true); yield;
 
   // ---------- tools: bolt cutters (two halves on one bolt), and everything as thin as a wire: the cut ends that stick out, the two picks ----------
@@ -323,7 +323,7 @@ export function* createFence({ scene, k, cloth, own, arms, player, audio, puff, 
   const start = (way) => { f = { way, on: true, still: false, t: 0 }; o.s.entry = way; };
   const ACTS = {
     climb(hurt) { start('A'); bleed(false); const c = f.hurt = hurt; o.crew.forEach((q) => { q.look = q === c ? null : c; q.face = q === c ? null : { x: LANES[0], z: Z }; }); go(first(c)); go(closer(c)); { const p = player.state; go(step(30.75, 59.1, -0.32, 0.12, 0, Math.max(1.2, Math.hypot(p.x - 30.75, p.z - 59.1) / 4))); } /* four seconds at most, from wherever you are */ },
-    caught() { f.still = !!f.down; const q = player.carry; go(lasts(1.2, (t) => { if (player.carry) { const e = span(0, 1.2, t); carry(mix(q.x, 30.95, e), q.y, mix(q.z, 57.15, e), mix(q.yaw, 0.08, e), mix(q.pitch, -0.52, e), true); } })); }, // up to the bars, your eyes go down with them
+    caught() { f.still = !!f.down; const q = player.carry; go(lasts(1.2, (t) => { if (player.carry) { const e = span(0, 1.2, t); carry(mix(q.x, 30.15, e), q.y, mix(q.z, 58.1, e), mix(q.yaw, -0.16, e), mix(q.pitch, -0.25, e), true); } })); }, // up to the bars, your eyes go down with them
     door(then) { f = Object.assign(f || { way: o.s.entry, still: true, t: 0, open: true }, { on: true }); go(throughDoor(then)); },
     over() { f.still = false; f.over = true; for (const q of crew()) q.look = null; go((function* () { yield* lasts(0.2); yield* overYou(); })()); go(rest(f.hurt)); },
     land() { f.still = !f.on; },
