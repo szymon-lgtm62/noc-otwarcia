@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { T } from './tuning.js';
 import { cyl, merge } from './props.js';
-import { makeArm, buildArm, buildSleeve, buildLighter, grip, ELBOW, LIGHTER } from './officemaker.js';
+import { buildLighter, grip, LIGHTER } from './officemaker.js';
 import { G, turn } from './office.js';
 import { cells } from './figuremaker.js';
+import { FACES } from './arms.js';
 
 // The lighter on the street (docs/ulica/ULICA-I-PLOT.md ch. 5): it goes from your hand into theirs, lights a cigarette and comes back; the cigarette is smoked on the way.
 // One clock, everything is a function of it: 'come' (they walk up to you, a cigarette out of the pocket) → 'do' (AT below) → the cigarette alone.
@@ -11,16 +12,15 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), Z = V(0, 0, 1
 const span = (a, b, t) => ease(clamp((t - a) / (b - a)));
 const HELD = { p: V(-0.018, 0.074, -0.031), q: turn(Y, Z, V(-1, 0.12, 0), V(0, 0.2, -1)) }; // the lighter in your fist: standing up beside the forefinger
 const SHUT = grip([[0.95, 1.3, 0.75], [1.25, 1.5, 1.0], [1.4, 1.55, 1.05], [1.5, 1.55, 1.05]], [0.03, 0, -0.02, -0.04], [0.52, 0.72, -0.62], [0.1, 0.62]); // the three lower fingers folded into the palm
-const SHOULDER = V(0.2, -0.3, 0.05), LONG = 0.066; // from the eyes; how long the cigarette is
+const LONG = 0.066; // how long the cigarette is
 // seconds from the moment they stand in front of you
 const AT = { take: 0.5, taken: 0.68, mouth: [0.72, 1.32], spark: [1.35, 1.69], flame: [1.77, 3.1], ember: [2.15, 2.7], back: [3.0, 3.55], give: 3.62, given: 3.8, down: [3.9, 4.5], end: 4.55, say: 3.45 };
 
-export function* createFire({ scene, people, cloth, uniforms, own, player, audio, allowed, puff }) {
-  const C = cells(), F = { skin: C.skin, knit: C.wool, plain: C.white, plastic: C.white, tint: '#e4cfc4', nails: '#ffe6d6', wool: '#4d5145' }; // the sleeve of his coat: as in the hotel
+export function* createFire({ scene, cloth, uniforms, own, player, audio, allowed, puff, arms }) {
+  const C = cells(), F = FACES();
   yield;
-  const geo = (g) => (own.push(g), g), arm = makeArm(geo(buildArm(F, 1)), people, 1); own.push(arm.mesh.skeleton); yield;
-  const mesh = (g) => { const m = new THREE.Mesh(geo(g), cloth); m.frustumCulled = false; return m; }, sleeve = mesh(buildSleeve(F)), lighter = mesh(buildLighter(F));
-  const cig = mesh(merge([cyl(0.0046, 0.0046, LONG * 0.68, 7, C.white, { y: LONG * 0.16 }, '#f2ecdc'), cyl(0.0048, 0.0048, LONG * 0.32, 7, C.white, { y: -LONG * 0.34 }, '#b0733a')])), all = [arm.mesh, sleeve, lighter, cig];
+  const mesh = (g) => { own.push(g); const m = new THREE.Mesh(g, cloth); m.frustumCulled = false; return m; }, lighter = mesh(buildLighter(F));
+  const cig = mesh(merge([cyl(0.0046, 0.0046, LONG * 0.68, 7, C.white, { y: LONG * 0.16 }, '#f2ecdc'), cyl(0.0048, 0.0048, LONG * 0.32, 7, C.white, { y: -LONG * 0.34 }, '#b0733a')])), all = [lighter, cig], arm = arms.meshes[0]; // the right one
   all.forEach((m) => { m.visible = false; m.castShadow = m.receiveShadow = false; scene.add(m); });
   const last = uniforms.lampAt.value.length - 1, lamp = uniforms.lampAt.value[last], how = uniforms.lampHow.value[last], candles = [lamp.clone(), how.clone()]; // the flame borrows the light of the candles: they are out of sight round the corner. ponytail: one flame at a time, no light of its own
 
@@ -33,17 +33,16 @@ export function* createFire({ scene, people, cloth, uniforms, own, player, audio
 
   // your arm: up = 0 out of sight … 1 held out to them; grip = 0 closed round the lighter … 1 open
   function mine(up, open) {
-    const on = up > 0.001; arm.mesh.visible = sleeve.visible = on; if (!on) return;
+    if (up <= 0.001) return arms.hide('R');
     const { fwd, right, eye, meet } = f, q = turn(Y, Z, fwd.clone().multiplyScalar(0.86).add(V(0, 0.3, 0)).addScaledVector(right, -0.36), right.clone().multiplyScalar(0.9).add(V(0, 0.32, 0)).addScaledVector(fwd, 0.2));
     const at = meet.clone().sub(HELD.p.clone().applyQuaternion(q)), low = eye.clone().addScaledVector(fwd, 0.26).addScaledVector(right, 0.3).add(V(0, -0.72, 0)); at.lerpVectors(low, at, up); at.y += Math.sin(up * Math.PI) * 0.03;
-    arm.mesh.position.copy(at); arm.mesh.quaternion.copy(q); arm.set(SHUT.map((v, i) => mix(v, G.reach[i], open)));
-    const a = sleeve.position.copy(ELBOW).applyQuaternion(q).add(at), end = SHOULDER.clone().applyQuaternion(f.turn).add(eye).sub(a); sleeve.scale.set(1, Math.max(0.05, end.length()), 1); sleeve.quaternion.setFromUnitVectors(V(0, -1, 0), end.normalize());
+    arms.show('R', { at, q, g: SHUT.map((v, i) => mix(v, G.reach[i], open)) }, eye, f.turn);
   }
   const free = () => { lamp.copy(candles[0]); how.copy(candles[1]); };
 
   return {
     meshes: all, get holding() { return !!f; }, get still() { return !f || f.t >= AT.say; }, get who() { return f?.c || null; }, get smoker() { return smoke?.c || null; },
-    get state() { return { on: !!f, t: f?.t ?? -1, holder: !f ? 'pocket' : f.with, hand: arm.mesh.visible, lighter: lighter.visible, flame: f?.flame || 0, cig: smoke ? smoke.at : null, shown: cig.visible, heat: smoke?.heat || 0 }; }, // tests
+    get state() { return { on: !!f, t: f?.t ?? -1, holder: !f ? 'pocket' : f.with, hand: arm.visible, lighter: lighter.visible, flame: f?.flame || 0, cig: smoke ? smoke.at : null, shown: cig.visible, heat: smoke?.heat || 0 }; }, // tests
     // c: whoever has asked. They come to you wherever you look, as long as one can stand there
     give(c) {
       smoke = null; const p = player.state, to = Math.atan2(p.x - c.x, p.z - c.z), off = Math.atan2(Math.sin(to - p.yaw), Math.cos(to - p.yaw)); let yaw = p.yaw + Math.max(-0.5, Math.min(0.5, off));
@@ -103,8 +102,8 @@ export function* createFire({ scene, people, cloth, uniforms, own, player, audio
     place(dt) {
       lighter.visible = !!f?.set && f.up + (f.pass || 0) > 0.001; mine(f?.set ? f.up : 0, f?.open || 0);
       if (lighter.visible) {
-        const k = f.pass || 0; q1.copy(arm.mesh.quaternion).multiply(HELD.q); p1.copy(HELD.p).applyQuaternion(arm.mesh.quaternion).add(arm.mesh.position);
-        if (k > 0) { q2.setFromAxisAngle(Y, f.c.yaw + 0.5).multiply(new THREE.Quaternion().setFromAxisAngle(Z, 0.16)); f.c.fig.handAt(p2).add(V(0, -0.028, 0)); if (k === 1 || !arm.mesh.visible) { p1.copy(p2); q1.copy(q2); } else { p1.lerp(p2, k); q1.slerp(q2, k); } }
+        const k = f.pass || 0; q1.copy(arm.quaternion).multiply(HELD.q); p1.copy(HELD.p).applyQuaternion(arm.quaternion).add(arm.position);
+        if (k > 0) { q2.setFromAxisAngle(Y, f.c.yaw + 0.5).multiply(new THREE.Quaternion().setFromAxisAngle(Z, 0.16)); f.c.fig.handAt(p2).add(V(0, -0.028, 0)); if (k === 1 || !arm.visible) { p1.copy(p2); q1.copy(q2); } else { p1.lerp(p2, k); q1.slerp(q2, k); } }
         lighter.position.copy(p1); lighter.quaternion.copy(q1);
       }
       cig.visible = !!smoke; if (!smoke) return;
@@ -126,6 +125,6 @@ export function* createFire({ scene, people, cloth, uniforms, own, player, audio
       this.reset(); if (d === 'hand' && c) smoke = { c, at: 'hand', k: 0, heat: 1, next: T.street.lighter.drag[0], drag: 0, sure: true };
       if (Array.isArray(d) && d.length === 3 && d.every(Number.isFinite)) { smoke = { c, at: 'snow', heat: 0, sure: true, to: V(...d), t: 9, hiss: true, from: V(...d), q: new THREE.Quaternion() }; }
     },
-    reset() { f = smoke = null; free(); all.forEach((m) => { m.visible = false; }); },
+    reset() { f = smoke = null; free(); arms.hide(); all.forEach((m) => { m.visible = false; }); },
   };
 }

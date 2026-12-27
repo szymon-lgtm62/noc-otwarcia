@@ -40,6 +40,9 @@ const SHOTS = [
   ['23-after-b', 114.2, 0, 26, { choose: [1, 19] }],
   ['24-pick', 114.2, 0, 26, { choose: [2, 6.6], crew: ['magda', 'tomek', 'zbyszek'] }],
   ['25-after-c', 114.2, 0, 26, { choose: [2, 21], crew: ['magda', 'tomek', 'zbyszek'] }],
+  // the three ways in, every half a second from the answer to the first steps inside: through your eyes (me) and from the side; a sheet of all pictures of each row beside them
+  ...['A', 'B', 'C'].flatMap((way, i) => ['EMT', 'EMZ', 'ETZ', 'MTZ'].flatMap((team) => ['me', 'side'].map((v) => [`70-${way}-${v}-${team}`, 114.2, 0, 26, { seq: { way: i, view: v }, crew: [...team].map((c) => ({ E: 'ewa', M: 'magda', T: 'tomek', Z: 'zbyszek' })[c]) }]))),
+  ['71-side-1', 114.2, 0, 1, { inside: [64.6, 27.5, 0.6], look: [0, 0] }], ['71-side-2', 114.2, 0, 1, { inside: [63.5, 30, Math.PI], look: [0, 0] }], ['71-side-3', 114.2, 0, 1, { inside: [62.5, 38, Math.PI + 0.5], look: [0, 0] }], ['71-side-4', 114.2, 0, 1, { inside: [61.5, 45, 1.9], look: [0, 0] }], ['71-side-5', 114.2, 0, 1, { inside: [57, 47.5, 1.5], look: [0, 0] }], ['71-side-6', 114.2, 0, 1, { inside: [63.5, 26, -0.1], look: [0, 0] }],
   ['26-front-full', 120, 0, 1, { quiet: true, from: [31.5, 1.7, 65], to: [31.5, 9, 42], hide: true }],
   ['27-hall-side', 120, 0, 1, { quiet: true, from: [-12, 1.7, 61], to: [22, 7, 14], hide: true }],
   ...['ewa', 'magda', 'tomek', 'zbyszek'].flatMap((id) => [[`3${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-near`, 9, 0, 1.5, { quiet: true, near: [id, 1.5] }], [`4${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-5m`, 9, 0, 1.5, { quiet: true, near: [id, 5] }]]),
@@ -59,7 +62,7 @@ await page.click('[data-slot="1"]');
 await page.click('#menu button:text-is("▶ GRAJ")');
 await page.waitForFunction(() => window.__game.state === 'play');
 while (todo.length) {
-  const [name, road, left, wait, o] = todo.shift();
+  const [name, road, left, wait, o] = todo.shift(); const files = [];
   const s = await page.evaluate(async ([road, left, wait, o, ALL]) => {
     const G = window.__game, Q = G.streetParts();
     G.debugPanel(false); G.pause(true);
@@ -74,6 +77,8 @@ while (todo.length) {
     if (o.fire !== undefined) { for (let i = 0; i < 300 && !(G.choice && G.scene === 'street_lighter'); i++) G.tick(0.1, { moveY: i < 12 ? 1 : 0 }); G.choose(0); for (let i = 0; i < 900 && !(G.street.fire.on && (o.fire < 0 ? G.street.fire.hand && G.street.fire.shown : G.street.fire.t >= Math.min(o.fire, 4.5))); i++) G.tick(1 / 30); if (o.fire < 0) G.tick(0.5); if (o.fire > 5) for (let i = 0; i < (o.fire - 4.5) * 30; i++) G.tick(1 / 30, { moveY: 1 }); }
     if (o.walk) { G.teleport(G.pos().x, G.pos().z, -Math.PI / 2, 0, p.f); G.tick(1.5); for (let i = 0; i < o.walk * 30; i++) G.tick(1 / 30, { moveY: G.street.way < 114 ? 1 : 0 }); G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); G.tick(0.01); }
     if (o.sign !== undefined) { const up = () => G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); for (let i = 0; i < 900 && G.street.sign < (o.sign < 0 ? 1 : 2); i++) { G.tick(1 / 30); if (o.sign > 0) up(); } if (o.sign > 0) G.tick(o.sign); up(); G.tick(0.01); }
+    if (o.inside) { for (let i = 0; i < 1200 && !G.choice; i++) G.tick(1 / 30); G.choose(1); for (let i = 0; i < 900 && G.street.where !== 'grounds'; i++) G.tick(1 / 30); G.tick(8); G.teleport(...o.inside, 0, p.f); G.tick(0.1); }
+    if (o.seq) { for (let i = 0; i < 1200 && !G.choice; i++) G.tick(1 / 30); G.choose(o.seq.way); }
     if (o.choose) { G.choose(o.choose[0]); G.tick(o.choose[1]); }
     if (o.near) {
       const c = Q.crewOf().find((c) => c.id === o.near[0]), d = o.near[1];
@@ -87,6 +92,17 @@ while (todo.length) {
     const r = G.stats();
     return { ...r, way: G.street?.way, scene: G.scene, choice: G.choice };
   }, [road, left, wait, o, ALL]);
+  if (o.seq) { // walk on by yourself as soon as you stand inside; three seconds later it is over
+    const step = +process.env.STEP || 0.5; let after = 0;
+    for (let i = 0; i < 90 && after < 7; i++) {
+      const t = await page.evaluate(async ([v, way, step]) => { const G = window.__game; for (let k = 0; k < step * 30; k++) { const inn = G.street?.where === 'grounds'; if (inn && way === 0) { const p = G.pos(); G.tick(1 / 30, { moveY: 0, lookX: Math.abs(p.yaw) < 2.9 ? -0.06 : 0 }); } else G.tick(1 / 30, { moveY: inn ? 1 : 0 }); }
+        if (v === 'side') G.view([{ from: [34.2, 1.7, 57.9], to: [32, 1.55, 56.1], fov: 60 }, { from: [69.3, 1.5, 24.9], to: [67.3, 0.9, 27.3], fov: 60 }, { from: [69.3, 1.6, 37], to: [67.2, 1, 39.1], fov: 60 }][way]);
+        document.getElementById('guide')?.style.setProperty('visibility', 'hidden'); await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); return { inside: G.street?.where === 'grounds', calls: G.stats().calls, sub: G.subtitle, dark: G.dark }; }, [o.seq.view, o.seq.way, step]);
+      if (t.inside) after++; s.calls = Math.max(s.calls, t.calls); files.push([(await page.screenshot({ animations: 'disabled', type: 'jpeg', quality: 80 })).toString('base64'), `${((i + 1) * step).toFixed(1)} s${t.inside ? ' · w środku' : ''}${t.sub ? ' · ' + t.sub : ''}`]);
+    }
+    if (process.env.FROM) files.splice(0, files.length, ...files.filter((_, i) => (i + 1) * step >= +process.env.FROM && (i + 1) * step <= +process.env.TO)); const sheet = await browser.newPage({ viewport: { width: 1688, height: 400 } }), PER = 24; for (let n = 0; n * PER < files.length; n++) { const COLS = +process.env.COLS || 4; await sheet.setContent(`<body style="margin:0;background:#111;color:#fff;font:15px sans-serif;display:grid;grid-template-columns:repeat(${COLS},1fr);gap:3px">${files.slice(n * PER, (n + 1) * PER).map(([d, t]) => `<div><img style="width:100%;display:block" src="data:image/jpeg;base64,${d}">${t}</div>`).join('')}`); await sheet.waitForTimeout(150); await sheet.screenshot({ path: `${out}/${name}-${n + 1}.jpg`, fullPage: true, type: 'jpeg', quality: 82 }); } await sheet.close();
+    console.log(`${name}: ${files.length} pictures, up to ${s.calls} draw calls`); continue;
+  }
   await page.screenshot({ path: `${out}/${name}.png`, animations: 'disabled' });
   console.log(`${name}: ${s.calls} draw calls, ${(s.triangles / 1000).toFixed(1)}k triangles, ${s.way?.toFixed(1)} m ${s.scene || ''} ${s.choice || ''}`);
 }

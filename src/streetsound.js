@@ -62,6 +62,12 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     snip(from) { const pos = from && spotAt(from); puff(pos, 0, 'bandpass', 1500, 2, 0.001, 0.7, 0.03); puff(pos, 0.05, 'bandpass', 3400, 7, 0.001, 0.8, 0.05); tone(pos, 0.05, 'triangle', 2350, 0.001, 0.09, 0.2); },
     pick(from) { const pos = from && spotAt(from); for (let i = 0; i < 7; i++) puff(pos, i * 0.26 + rnd(0, 0.12), 'bandpass', rnd(2600, 4200), 6, 0.001, rnd(0.2, 0.45), 0.02); },
     hinge(pos) { const t = now(), o = osc('sawtooth', 40), bp = filter('bandpass', 1350, 9), g = gain(0); o.frequency.setValueAtTime(40, t); o.frequency.linearRampToValueAtTime(74, t + 0.7); o.frequency.linearRampToValueAtTime(48, t + 1.5); env(g, t, 0.2, 0.3, 1.4); play(chain(o, bp, g), pos, 0.05); o.start(t); o.stop(t + 1.8); },
+    // the mesh is bent back and springs; snow pushed along by the gate; cloth caught on a wire; air through the teeth; somebody comes down from above
+    spring(from, k = 1) { const pos = from && spotAt(from); for (let i = 0; i < 7; i++) { const at = i * 0.07 + rnd(0, 0.03), f = rnd(500, 1500); tone(pos, at, 'triangle', f, 0.002, 0.09 * k * (1 - i / 9), 0.35, 0.08); puff(pos, at, 'bandpass', f * 2.4, 9, 0.001, 0.3 * k * (1 - i / 9), 0.09, 0.05); } },
+    scrape(from, seconds = 0.6) { const pos = from && spotAt(from); puff(pos, 0, 'lowpass', 620, 0.8, seconds * 0.4, 0.5, seconds * 0.6); puff(pos, 0.05, 'bandpass', 2400, 1, seconds * 0.5, 0.2, seconds * 0.5); },
+    tear(from) { const pos = from && spotAt(from); for (let i = 0; i < 6; i++) puff(pos, i * 0.035, 'bandpass', rnd(1500, 2600), 2.5, 0.003, 0.35, 0.03); },
+    gasp(from) { const pos = from && spotAt(from); puff(pos, 0, 'highpass', 3600, 0.8, 0.14, 0.4, 0.12); puff(pos, 0.02, 'bandpass', 1900, 2, 0.12, 0.22, 0.1); },
+    land(from) { const pos = from && spotAt(from), v = pos ? 1 : 0.7; puff(pos, 0, 'lowpass', 190, 0.9, 0.004, v * 1.5, 0.18); puff(pos, 0.01, 'lowpass', 700, 0.8, 0.01, v * 0.9, 0.16); for (let i = 0; i < 6; i++) puff(pos, 0.02 + i * 0.03, 'bandpass', rnd(2400, 4400), 4, 0.003, v * rnd(0.2, 0.5), 0.03); },
     hiss(from) { puff(from && spotAt(from), 0, 'highpass', 4200, 0.8, 0.01, 0.25, 0.4); }, // a cigarette in the snow
     // the letter on the roof: on = it buzzes, from above; off with a crack, or it only dies away
     buzz(on, crack) {
