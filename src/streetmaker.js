@@ -34,8 +34,8 @@ function lightsOf() {
 export const LIT = `uniform vec4 lampAt[6]; uniform vec4 lampHow[6];
 vec3 lampLight(vec3 p, vec3 n, float side) { vec3 s = vec3(0.0); for (int i = 0; i < 6; i++) { vec3 d = lampAt[i].xyz - p; float q = dot(d, d), up = d.y / sqrt(q); s += lampHow[i].rgb * lampAt[i].w / (q + 1.0) * mix(1.0, clamp(up * 1.6, 0.0, 1.0), lampHow[i].a) * max(0.0, dot(n, d) / sqrt(q) * (1.0 - side) + side); } return s; }`;
 const litUniforms = (lights) => ({ lampAt: { value: lights.map((l) => new THREE.Vector4(...l.at, l.w)) }, lampHow: { value: lights.map((l) => new THREE.Vector4(...l.c, l.down)) } });
-export const bake = (g, lights, glow) => run(bakeSteps(g, lights, glow));
-export function* bakeSteps(g, lights, glow) {
+export const bake = (g, lights) => run(bakeSteps(g, lights));
+export function* bakeSteps(g, lights) {
   const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     if (i % 1024 === 1023) yield;
@@ -46,7 +46,6 @@ export function* bakeSteps(g, lights, glow) {
       const d = Math.sqrt(q), k = (l.w / (q + 1)) * (l.down ? Math.min(1, Math.max(0, (dy / d) * 1.6)) : 1) * Math.max(0, ((nx * dx + ny * dy + nz * dz) / d) * 0.8 + 0.2) * (1 - q / 900);
       for (let c = 0; c < 3; c++) out[i * 3 + c] += l.c[c] * k;
     }
-    if (glow) glow(x, y, z, nx, ny, nz, out, i * 3);
   }
   g.setAttribute('baked', new THREE.BufferAttribute(out, 3));
   return g;
@@ -59,11 +58,15 @@ function outdoors(mat) {
   mat.customProgramCacheKey = () => 'outdoors';
   return mat;
 }
-// The hotel comes out of the fog by the way walked, not by the distance: veil 1 = all fog, 0 = as any other thing
-export function veiled(mat, veil) {
+// The hotel comes out of the fog by the way walked, not by the distance: veil 1 = all fog, 0 = as any other thing. night = how much of the light of the night
+// lies on it (almost none from far away: a black shape against the sky); a torch lights it as it is. letter = the one letter of the sign that lights up once: where, how strong
+export function veiled(mat, veil, { night, letter }) {
   outdoors(mat);
   const f = mat.onBeforeCompile;
-  mat.onBeforeCompile = (s) => { f(s); s.uniforms.veil = veil; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float veil;\nvoid main() {').replace('#include <fog_fragment>', '#include <fog_fragment>\n\tgl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, veil);'); };
+  mat.onBeforeCompile = (s) => { f(s); s.uniforms.veil = veil; s.uniforms.night = night; s.uniforms.letter = letter;
+    s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec4 letter; varying float vLetter;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec3 toLetter = letter.xyz - (modelMatrix * vec4(transformed, 1.0)).xyz; float far2 = dot(toLetter, toLetter); vLetter = letter.w * (0.35 + 0.65 * max(0.0, dot(normalize(mat3(modelMatrix) * objectNormal), toLetter) / sqrt(far2 + 0.01))) / (far2 + 1.5);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float veil, night; varying float vLetter;\nvoid main() {')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n\treflectedLight.directDiffuse -= (1.0 - night) * saturate(dot(normal, directionalLights[0].direction)) * directionalLights[0].color * BRDF_Lambert(diffuseColor.rgb);\n\treflectedLight.indirectDiffuse *= night; totalEmissiveRadiance = totalEmissiveRadiance * min(1.0, night * 2.0) + diffuseColor.rgb * vec3(1.0, 0.66, 0.3) * vLetter;').replace('#include <fog_fragment>', '#include <fog_fragment>\n\tgl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, veil);'); };
   mat.customProgramCacheKey = () => 'veiled';
   return mat;
 }

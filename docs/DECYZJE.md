@@ -2,6 +2,20 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.3: Droga do hotelu)
+- **Świecący neon zniknął** (uwaga Szymona, zmienia wcześniejsze ustalenie). Szyld jest martwy, zardzewiały i zaśnieżony. Litera T zapala się raz. *Cofnięcie:* całość w tagu `v0.20.2`; samą literę wyłącza `T.street.sign.wait: 0`.
+- **Hotel z daleka jest czarny dzięki jaśniejszemu niebu za nim**, a nie dzięki jaśniejszej fasadzie. Tynk wychodzi od 102. do 117. metra. *Cofnięcie:* `T.street.night`, `T.street.sky`, `T.street.reveal`.
+- **Litera czeka na wzrok gracza 6 s.** Jedna osoba z ekipy bez słowa podnosi głowę w stronę dźwięku. *Dlaczego:* szyld jest wysoko, a bez tego gracz nie wiedziałby, gdzie spojrzeć. Nikt nic nie mówi.
+- **„Raz w całej grze” znaczy raz na kasetę.** Nowa taśma to nowa gra, więc litera zapali się znowu. Kto wczyta kasetę z chwili samego bzyczenia, usłyszy je jeszcze raz, bo litery jeszcze nie widział.
+- **Zapalniczka zmienia właściciela w powietrzu między dłońmi**, a osoba podchodzi na niecały metr. Całość trwa 7–8 s zamiast 5–6 s. *Dlaczego:* szybsze podejście wyglądało na nerwowe. *Cofnięcie:* `T.street.lighter`.
+- **Światło płomienia pożycza lampę zniczy**, które są wtedy 100 m dalej, za zakrętem. *Dlaczego:* dodatkowe światło spowalnia telefon.
+- **Papieros leci w śnieg na 44. metrze**, przed oknem z postacią. Kto poda zapalniczkę później, zobaczy to na 54. albo 97. metrze. Niedopałek zostaje.
+- **Kaseta zapisana podczas podawania** zaczyna scenę od pytania o ogień, jak każda inna rozmowa.
+- **Przy bramie nikt nie biegnie, nawet gdy biegnie gracz.** Ekipa idzie wtedy najwyżej szybkim krokiem (1,6 m/s). Osoba, która może wejść na płot, staje najbliżej bramy, żeby potem nie musiała do niej biec.
+- **Gdy gracz zawraca:** do 5 m ekipa stoi i czeka, dalej idzie za nim krokiem. Wcześniej zostawała na miejscu na zawsze.
+- **Wspinaczka na płot zaczyna się ok. 1 s później**, bo ta osoba podchodzi teraz krokiem. Poza tym trzy wejścia są bez zmian.
+- **Okno w holu** ma blade światło nocy (`T.hall.window.night`). Reszta światła w holu bez zmian.
+
 ## 26.12.2026 (v0.20.2: Biuro nocą)
 - **Noc od pierwszej sekundy, bez zmierzchu** (uwaga Szymona, zmienia wcześniejsze ustalenie). Godziny w biurze 18:10–18:50, ulica dalej o 20:45. *Dlaczego:* biuro i ulica mają być jednym miastem jednego wieczoru. *Cofnięcie:* `T.office.clock`; widok z okna rysuje `outside()` w `officemaker.js`.
 - **Dłonie to teraz dwie siatki z kośćmi w palcach**, a nie jedna sztywna bryła. *Dlaczego:* tylko tak ta sama dłoń może trzymać papierosa, zapalniczkę, słuchawkę i kręcić tarczą bez podmiany na oczach.

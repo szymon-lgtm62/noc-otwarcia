@@ -31,7 +31,7 @@ Pełny opis: `PROLOG-BIURO.md` (23.12.2026).
 
 - **Post-PRL-owski przerost formy nad treścią:** nowobogacki kicz lat 90., który miał udawać luksus.
 - Dużo złota i drobiazgów: **złote, okrągłe klamki**, kryształowe żyrandole, **ciężkie, grube, ciemnoczerwone zasłony** (zamsz, welur).
-- [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, pozłacany zegar, neon z nazwą hotelu nad wejściem (połowa liter nie świeci), recepcja z mosiężnym dzwonkiem.
+- [propozycja] Dalsze elementy: lustra w złotych ramach, imitacja marmuru, kolumny z gipsu malowane na złoto, sztuczne kwiaty w wazonach, lakierowana boazeria, bordowe dywany ze złotym wzorem, kanapy obite pluszem, pozłacany zegar, martwy, zardzewiały szyld z nazwą hotelu na dachu (od v0.20.3, zamiast neonu), recepcja z mosiężnym dzwonkiem.
 - [propozycja] **Kontrast:** przepych zestawiony z sadzą, wodą z akcji gaszenia, porzuconymi rzeczami po ewakuacji i taśmami policyjnymi. Złoto w świetle latarki błyszczy, a reszta tonie w ciemności.
 - **Kolory pięter [ustalone]**, żeby gracz zawsze wiedział, gdzie jest: **parter** czerwień (bordo) i złoto, **piętro 1** zieleń (butelkowa), **piętro 2** fiolet i ciemne drewno. Spalona sala balowa: czerń i sadza. (Wcześniejsza propozycja „piętro 2 granat” została zastąpiona ustaleniem.)
 - Układ: `HOTEL.md`.

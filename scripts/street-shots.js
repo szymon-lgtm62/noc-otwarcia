@@ -5,13 +5,18 @@ import { mkdirSync } from 'node:fs';
 
 const only = process.argv.slice(2), out = `screenshots/${process.env.OUT || 'street'}`;
 // metres on the road, how far to the left of its middle, seconds to let go by, what to do then:
-//   look: [yaw, pitch]; crew: the three people; hud: with buttons and subtitles; choose: [number of the answer, seconds after it]; near: a person from this many metres; from/to: a picture from anywhere; quiet: no talks
+//   look: [yaw, pitch]; crew: the three people; hud: with buttons and subtitles; choose: [number of the answer, seconds after it]; near: a person from this many metres; from/to: a picture from anywhere; quiet: no talks;
+//   fire: [the crew's M or Z, second of the hand-over (negative: before they have come up)]; sign: seconds after the letter has lit up; every: a row of pictures every so many seconds (n of them) while walking on
 const E = Math.PI / 2, ALL = ['ewa', 'magda', 'tomek'];
 const SHOTS = [
   ['01-start', 0, 0, 2.6, {}],
   ['02-start-talk', 0, 0, 5, { hud: true }],
   ['03-lamp1', 9, 1, 2, { quiet: true }],
   ['04-choice', 9.2, 0, 4.5, { hud: true, crew: ['magda', 'tomek', 'zbyszek'] }],
+  ...['M', 'Z'].flatMap((who) => [['a-comes', -0.1], ['b-takes', 0.55], ['c-spark', 1.38], ['d-flame', 2.5], ['e-smoke', 3.45], ['f-gives-back', 3.68], ['g-pocket', 4.15], ['h-walks-on', 8.6]].map(([n, t]) => [`50-${who}-${n}`, 8.6, 0, 0, { fire: t, crew: who === 'M' ? ALL : ['ewa', 'tomek', 'zbyszek'] }])),
+  ...[65, 75, 85, 95, 105, 115].map((m) => [`60-hotel-${String(m).padStart(3, '0')}`, m, 0, 1, { quiet: true, look: [-Math.atan2(31.5 - (m - 88.5), 31), 0.1 + (m - 65) * 0.005] }]),
+  ...[['a-buzz', -1], ['b-lit', 0.5], ['c-out', 1.6]].map(([n, t]) => [`61-letter-${n}`, 114, 0, 0, { sign: t, look: [-0.24, 0.52] }]),
+  ...Array.from({ length: 24 }, (_, i) => [`62-gate-${String(i).padStart(2, '0')}`, 103, 0, 0, { quiet: true, walk: 1 + i * 0.5, look: [-0.95, 0] }]),
   ['05-lamp2', 23, -1, 2, { quiet: true }],
   ['06-lamp3', 36, 1, 2, { quiet: true }],
   ['07-block', 30, 0, 1, { quiet: true, look: [Math.PI + 0.9, 0.2] }],
@@ -28,13 +33,13 @@ const SHOTS = [
   ['16-front-near', 100, 0, 1, { quiet: true, look: [-E + 0.75, 0.16] }],
   ['17-gate', 116, 0, 1, { quiet: true, look: [-0.35, 0.18] }],
   ['18-candles', 113, 1.2, 1, { quiet: true, look: [-0.9, -0.2] }],
-  ['19-gate-choice', 114.2, 0, 14, { hud: true, look: [-0.1, 0.05] }],
-  ['20-climb', 114.2, 0, 14, { look: [0, 0.05], choose: [0, 2.8] }],
-  ['21-after-a', 114.2, 0, 14, { hud: true, choose: [0, 14] }],
-  ['22-cut', 114.2, 0, 14, { choose: [1, 5] }],
-  ['23-after-b', 114.2, 0, 14, { choose: [1, 14] }],
-  ['24-pick', 114.2, 0, 14, { choose: [2, 4.2], crew: ['magda', 'tomek', 'zbyszek'] }],
-  ['25-after-c', 114.2, 0, 14, { choose: [2, 14], crew: ['magda', 'tomek', 'zbyszek'] }],
+  ['19-gate-choice', 114.2, 0, 26, { hud: true, look: [-0.1, 0.05] }],
+  ['20-climb', 114.2, 0, 26, { look: [0, 0.05], choose: [0, 6.6] }],
+  ['21-after-a', 114.2, 0, 26, { hud: true, choose: [0, 19] }],
+  ['22-cut', 114.2, 0, 26, { choose: [1, 8.6] }],
+  ['23-after-b', 114.2, 0, 26, { choose: [1, 19] }],
+  ['24-pick', 114.2, 0, 26, { choose: [2, 6.6], crew: ['magda', 'tomek', 'zbyszek'] }],
+  ['25-after-c', 114.2, 0, 26, { choose: [2, 21], crew: ['magda', 'tomek', 'zbyszek'] }],
   ['26-front-full', 120, 0, 1, { quiet: true, from: [31.5, 1.7, 65], to: [31.5, 9, 42], hide: true }],
   ['27-hall-side', 120, 0, 1, { quiet: true, from: [-12, 1.7, 61], to: [22, 7, 14], hide: true }],
   ...['ewa', 'magda', 'tomek', 'zbyszek'].flatMap((id) => [[`3${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-near`, 9, 0, 1.5, { quiet: true, near: [id, 1.5] }], [`4${'ewa magda tomek zbyszek'.split(' ').indexOf(id)}-${id}-5m`, 9, 0, 1.5, { quiet: true, near: [id, 5] }]]),
@@ -66,6 +71,9 @@ while (todo.length) {
     window.__ready ??= Q.ready; Q.ready = o.quiet ? () => false : window.__ready;
     G.tick(2.4 + wait);
     if (o.look) { G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); G.tick(0.05); }
+    if (o.fire !== undefined) { for (let i = 0; i < 300 && !(G.choice && G.scene === 'street_lighter'); i++) G.tick(0.1, { moveY: i < 12 ? 1 : 0 }); G.choose(0); for (let i = 0; i < 900 && !(G.street.fire.on && (o.fire < 0 ? G.street.fire.hand && G.street.fire.shown : G.street.fire.t >= Math.min(o.fire, 4.5))); i++) G.tick(1 / 30); if (o.fire < 0) G.tick(0.5); if (o.fire > 5) for (let i = 0; i < (o.fire - 4.5) * 30; i++) G.tick(1 / 30, { moveY: 1 }); }
+    if (o.walk) { G.teleport(G.pos().x, G.pos().z, -Math.PI / 2, 0, p.f); G.tick(1.5); for (let i = 0; i < o.walk * 30; i++) G.tick(1 / 30, { moveY: G.street.way < 114 ? 1 : 0 }); G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); G.tick(0.01); }
+    if (o.sign !== undefined) { const up = () => G.teleport(G.pos().x, G.pos().z, o.look[0], o.look[1], p.f); for (let i = 0; i < 900 && G.street.sign < (o.sign < 0 ? 1 : 2); i++) { G.tick(1 / 30); if (o.sign > 0) up(); } if (o.sign > 0) G.tick(o.sign); up(); G.tick(0.01); }
     if (o.choose) { G.choose(o.choose[0]); G.tick(o.choose[1]); }
     if (o.near) {
       const c = Q.crewOf().find((c) => c.id === o.near[0]), d = o.near[1];

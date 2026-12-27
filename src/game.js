@@ -474,7 +474,7 @@ function update(dt, inp) {
   }
   curtain.step(dt);
   if (street.on) { // …and its second half: only the street, the crew and the player
-    player.update(dt, inp);
+    player.update(dt, street.holding ? { ...inp, moveX: 0, moveY: 0 } : inp);
     radio.update(dt);
     scenes.update(dt);
     street.update(dt);

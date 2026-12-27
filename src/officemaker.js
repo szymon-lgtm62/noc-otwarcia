@@ -357,8 +357,8 @@ export const SMOKE = { at: V(-0.0215, 0.122, -0.002), dir: V(-0.3, 0.62, 0.8).no
 // An arm of the player, from the elbow (−y) to the fingers: one skin with a bone in every joint, made with straight fingers; office.js bends them
 const THUMB = { at: V(0.033, 0.03, -0.014), dir: V(0.42, 0.8, -0.5).normalize(), base: 0.016, segs: [0.03, 0.026] };
 const BONES = [null, ...FINGERS.flatMap((_, i) => [0, 1, 2].map((j) => [i, j])), [4, 0], [4, 1]]; // 0 = the wrist, then finger by finger, the thumb last
-function buildArm(F, side) {
-  const X = -side, zero = [0, 0, 0], parts = hand(F.skin, { side, curl: [zero, zero, zero, zero], spread: zero.concat(0), thumb: { at: THUMB.at.toArray(), dir: [0.42, 0.8, -0.5], bend: [0, 0] }, crease: 0.8 });
+export function buildArm(F, side) { // F: the pictures (cells); F.tint, F.nails, F.wool: other colours than in the office
+  const X = -side, zero = [0, 0, 0], parts = hand(F.skin, { side, curl: [zero, zero, zero, zero], spread: zero.concat(0), thumb: { at: THUMB.at.toArray(), dir: [0.42, 0.8, -0.5], bend: [0, 0] }, tint: F.tint, nails: F.nails, crease: 0.8 });
   // every point belongs to the bone it lies along, at a joint half to each of the two; first: the bone of the first joint, till: how far from a joint both have a say
   const p = V(), bones = (g, from, dir, joints, first, till = 0.005) => {
     const a = g.attributes.position, n = a.count, I = new Uint8Array(n * 4), B = new Float32Array(n * 4);
@@ -369,7 +369,7 @@ function buildArm(F, side) {
   bones(parts[0], null, null, null, 0);
   FINGERS.forEach(([x, y, segs], i) => { bones(parts[1 + i * 2], V(X * x, y, 0.001), up, [0, segs[0], segs[0] + segs[1]], 1 + i * 3); bones(parts[2 + i * 2], null, null, null, 3 + i * 3); });
   bones(parts[9], base, d, [0], 13, 0.014); bones(parts[10], base, d, [0, THUMB.segs[0]], 13); bones(parts[11], null, null, null, 14);
-  const wool = '#5b5f52', cuff = tube([[V(0, -0.075, 0), 0.036, 0.03], [V(0, -0.04, 0), 0.037, 0.031], [V(0, -0.022, 0), 0.035, 0.029], [V(0, -0.02, 0), 0.03, 0.024]], F.knit, wool, { n: 12, lump: 0.02, caps: [0, 0], shade: [0.9, 1, 1, 0.35] });
+  const wool = F.wool || '#5b5f52', cuff = tube([[V(0, -0.075, 0), 0.036, 0.03], [V(0, -0.04, 0), 0.037, 0.031], [V(0, -0.022, 0), 0.035, 0.029], [V(0, -0.02, 0), 0.03, 0.024]], F.knit, wool, { n: 12, lump: 0.02, caps: [0, 0], shade: [0.9, 1, 1, 0.35] });
   const sleeve = tube([[V(0, -0.4, -0.02), 0.054, 0.052], [V(0.003, -0.31, -0.016), 0.052, 0.048], [V(-0.003, -0.23, -0.01), 0.049, 0.043], [V(0.002, -0.16, -0.004), 0.044, 0.038], [V(-0.002, -0.115, 0), 0.044, 0.038], [V(0, -0.08, 0), 0.039, 0.033], [V(0, -0.066, 0), 0.035, 0.029]], F.knit, wool, { n: 14, lump: 0.045, shade: [0.8, 0.9, 0.82, 1, 0.82, 1, 0.7], turns: 2 });
   return merge([...parts, ...[cuff, sleeve].map((g) => bones(soft(g), null, null, null, 0))]);
 }
@@ -394,7 +394,7 @@ export function makeArm(geometry, material, side) {
 export function fingertip(side, g) { const [x, y, segs] = FINGERS[0], p = V(-side * x, y, 0.001); let a = 0; segs.forEach((len, j) => { a += g[j]; p.y += Math.cos(a) * len; p.z -= Math.sin(a) * len; }); return p; }
 // An ordinary gas lighter from a kiosk, worn: its bottom at 0, y up, the wheel at the back (−z), the flame comes out at LIGHTER
 export const LIGHTER = V(0, 0.078, 0.004);
-const buildLighter = (F) => { const c = '#2f6f63'; return merge([rounded(0.025, 0.06, 0.0125, 0.004, F.plastic, { y: 0.03 }, c), box(0.0256, 0.0015, 0.013, F.plain, { y: 0.052 }, '#8f8d84'), rounded(0.022, 0.017, 0.0115, 0.002, F.plain, { y: 0.0685, z: 0.0005 }, '#9b9a94'), box(0.012, 0.0008, 0.006, F.plain, { y: 0.0774, z: 0.003 }, '#141210'), place(skin(new THREE.CylinderGeometry(0.0042, 0.0042, 0.008, 10), F.plain, '#4a4844'), { y: 0.0755, z: -0.0045, rz: PI / 2 }), box(0.012, 0.003, 0.007, F.plain, { y: 0.066, z: -0.0085, rx: 0.3 }, '#a3301f'),
+export const buildLighter = (F) => { const c = '#2f6f63'; return merge([rounded(0.025, 0.06, 0.0125, 0.004, F.plastic, { y: 0.03 }, c), box(0.0256, 0.0015, 0.013, F.plain, { y: 0.052 }, '#8f8d84'), rounded(0.022, 0.017, 0.0115, 0.002, F.plain, { y: 0.0685, z: 0.0005 }, '#9b9a94'), box(0.012, 0.0008, 0.006, F.plain, { y: 0.0774, z: 0.003 }, '#141210'), place(skin(new THREE.CylinderGeometry(0.0042, 0.0042, 0.008, 10), F.plain, '#4a4844'), { y: 0.0755, z: -0.0045, rz: PI / 2 }), box(0.012, 0.003, 0.007, F.plain, { y: 0.066, z: -0.0085, rx: 0.3 }, '#a3301f'),
   plane(0.012, 0.022, F.plain, { x: 0.001, y: 0.026, z: 0.00635 }, '#c9c3ae'), plane(0.009, 0.003, F.plain, { x: 0.001, y: 0.03, z: 0.0065 }, '#8e2a20'), ...[[-0.006, 0.043, 0.7], [0.007, 0.01, -0.4], [-0.008, 0.014, 1.1]].map(([x, y, rz]) => plane(0.007, 0.0006, F.plain, { x, y, z: 0.0064, rz }, '#a9c0b4'))].map(soft)); }; // the rest of a label, scratches
 // The disc that turns: ten holes, a cap in the middle; made lying in the x-y plane
 function buildDisc(F) {
@@ -419,7 +419,7 @@ export function layCord(g, points) {
 layCord.line = new Float32Array((CORD.n + 1) * 3);
 // The rest of his arm, one metre long: office.js puts it between the elbow and the shoulder, so that the sleeve never ends in the air
 export const ELBOW = V(0, -0.4, -0.02);
-const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [0.85, 0.85] : [0.8, 0.82, 0.85] })))); // in four pieces, so that the knit keeps its size
+export const buildSleeve = (F) => merge([0, 1, 2, 3].map((i) => soft(tube([[V(0, -i / 4, 0), 0.054 + i * 0.006, 0.052 + i * 0.006], [V(0, -(i + 1) / 4, 0), 0.06 + i * 0.006, 0.058 + i * 0.006]], F.knit, F.wool || '#5b5f52', { n: 14, lump: 0, turns: 2, caps: [i ? 0 : 1, 0], shade: i ? [0.85, 0.85] : [0.8, 0.82, 0.85] })))); // in four pieces, so that the knit keeps its size
 
 // ---------- the boss: a jacket, a tie, no face ----------
 export const BOSS = { shoulder: V(0.178, 1.355, -0.012), upper: 0.29, fore: 0.27, neck: 1.5 };

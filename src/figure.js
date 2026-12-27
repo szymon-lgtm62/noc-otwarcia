@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PEOPLE } from './content/people.js';
 import { BONES, NAMES, V, body, clamp, mix, figureMap, torchOnly } from './figuremaker.js';
+import { bend } from './dollmaker.js';
 import { log } from './log.js';
 
 // The people of the crew, the same on the street (street.js) and in the hotel (crew.js): how they stand, walk and are afraid. What they are made of: figuremaker.js.
@@ -33,6 +34,12 @@ export function makeFigure(id, material, plain = false) {
   const rest = Object.fromEntries(NAMES.map((n) => [n, b[n].position.clone()]));
   // fwd = the upper arm forward, out = away from the body, bend = the elbow, turn = the forearm in front of the body
   const arm = (q, fwd, out, bend, turn = 0) => { const s = q === 'L' ? 1 : -1; b['arm' + q].rotation.set(fwd, 0, -s * out, 'XZY'); b['fore' + q].rotation.set(bend, 0, s * turn, 'XZY'); };
+  // a hand goes to a point of the world, as far as the arm is long; k = how much of the way from what the arm does by itself
+  const REST = { L: [V(-0.025, -0.28, 0.01).normalize(), V(0.001, -0.32, -0.014).normalize()], R: [V(0.025, -0.28, 0.01).normalize(), V(-0.001, -0.32, -0.014).normalize()] }, qa = new THREE.Quaternion(), qf = new THREE.Quaternion();
+  const stretch = (q, p, k) => {
+    if (!(k > 0)) return; b.torso.updateWorldMatrix(true, false); const [a, e, h] = bend(b['arm' + q].position, b.torso.worldToLocal(p.clone()), 0.281, 0.32, [q === 'L' ? -0.7 : 0.7, -1, 0.35]);
+    qa.setFromUnitVectors(REST[q][0], e.clone().sub(a).normalize()); qf.setFromUnitVectors(REST[q][1], h.sub(e).normalize()); b['fore' + q].quaternion.slerp(qf.premultiply(qa.clone().invert()), k); b['arm' + q].quaternion.slerp(qa, k);
+  };
   const api = {
     id, mesh: root, get bones() { return real?.bones || b; }, height: PEOPLE[id].height, stride: M.stride * k, get model() { return real && { clips: real.clips, faces: real.faces }; },
     // put a model on: the name of a file in public/assets/, or a list: the model and more files with one movement each
@@ -44,11 +51,12 @@ export function makeFigure(id, material, plain = false) {
       } catch (e) { log('model', `${id}: nie ma albo nie działa ${file} (${e?.message || e}); zostaje postać z kodu`); }
     },
     // walked = metres, gait = 0 standing … 1 walking … 1.6 running, yaw / pitch of the head, talk = how open the mouth is (0–1), torch = lit and in the hand,
-    // wave / climb / work / give (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms, fear = 0 calm … 1 terrified,
-    // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down)
+    // wave / climb / work (0–1), t = time (breathing), aim = how high the torch points (radians), both = waves with both arms, fear = 0 calm … 1 terrified,
+    // push = the right shoulder against something (0–1), reach = [forward, out]: the right arm stretched there (radians from hanging down),
+    // hands = { L: [point, k], R: … }: a hand at a point of the world (k 0–1), whatever else the arm does; fist = the right one is closed round something
     pose(how = {}) {
       last = how; if (real) { mesh.visible = false; return real.pose(how); } // (render.js shows everything for a moment while the hotel is prepared)
-      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, give = 0, push = 0, reach = null, fear = 0, t = 0, still = false } = how;
+      const { walked = 0, gait = 0, yaw = 0, pitch = 0, talk = 0, torch = false, aim = -0.5, wave = 0, both = false, climb = 0, work = 0, push = 0, reach = null, fear = 0, t = 0, still = false, hands = null, fist = false } = how;
       const go = Math.min(1, gait), idle = (1 - go) * (1 - push), w = (walked / (M.stride * k)) * Math.PI, a = M.swing * Math.min(1.5, gait) * (1 - fear * 0.15), sin = Math.sin(w), cos = Math.cos(w);
       // breathing: slow, in the shoulders and the chest; fear makes it quick and shallow
       const breath = (k) => Math.sin(t * Math.PI * 2 * M.breath * k + seed), air = mix(breath(1), breath(1.9), fear), shiver = (M.cold * 0.35 * (1 - fear) + fear) * (Math.sin(t * 47 + seed) + Math.sin(t * 61)) * 0.0045;
@@ -83,16 +91,17 @@ export function makeFigure(id, material, plain = false) {
       if (torch) arm('R', 0.02 - sw * 0.16 + clamp(aim * 0.4 + 0.2, -0.2, 0.8), 0.08 + tight, 0.72 + clamp(aim * 0.5 + 0.25, -0.2, 0.7) + 0.25 * fear, 0.16);
       if (reach) arm('R', reach[0] + M.stoop + 0.17 * fear, reach[1], 0.12);
       if (push) { b.torso.rotation.x -= 0.12 * push; b.torso.rotation.z = -0.52 * push; b.head.rotation.z = 0.36 * push; b.hips.position.y -= 0.1 * push; arm('R', 0.25 * push, -0.12, 2.2 * push + 0.2, 0.7); arm('L', 0.4 * push, -0.1, 1.75 * push + 0.2, 0.9); } // both arms held tight to the chest
-      if (give) arm('L', mix(0, 1.1, give), 0.05, mix(0.2, 0.5, give));
       if (work) { const j = Math.sin(t * 5) * 0.08; arm('L', 0.75 + j, -0.12, 0.9, 0.2); arm('R', 0.75 - j, -0.12, 0.9, 0.2); }
       if (climb) { arm('L', 2.3 + Math.sin(t * 3) * 0.3, 0.1, 0.7); arm('R', 2.3 - Math.sin(t * 3) * 0.3, 0.1, 0.7); b.legR.rotation.x = 0.7 + Math.sin(t * 3) * 0.5; b.legL.rotation.x = 0.7 - Math.sin(t * 3) * 0.5; b.shinL.rotation.x = b.shinR.rotation.x = -1; }
       if (wave > 0) arm('L', 0, 2.6 + 0.45 * Math.sin(wave * 4.6), 0.1);
       if (wave > 0 && both) { arm('R', 0, 2.6 - 0.45 * Math.sin(wave * 4.6), 0.1); b.hips.rotation.z = Math.sin(wave * 4.6) * 0.09; b.head.rotation.z = -Math.sin(wave * 4.6) * 0.16; } // like at a wedding
+      if (hands) for (const q in hands) stretch(q, ...hands[q]);
       // the torch lies in the fist and shines where it is aimed, whatever the arm does
       b.torch.rotation.set(Math.PI / 2 + aim - (b.armR.rotation.x + b.foreR.rotation.x + b.torso.rotation.x) + shiver * 3 * (fear + 0.2), 0, 0);
-      b.torch.scale.setScalar(torch ? 1 : 0.0001); b.fist.scale.setScalar(torch ? 1 : 0.0001); b.palm.scale.setScalar(torch ? 0.0001 : 1);
+      b.torch.scale.setScalar(torch ? 1 : 0.0001); const shut = torch || fist; b.fist.scale.setScalar(shut ? 1 : 0.0001); b.palm.scale.setScalar(shut ? 0.0001 : 1);
     },
     mouthAt(out = V()) { return real ? real.mouthAt(out) : b.mouth.getWorldPosition(out); },
+    fingersAt(out = V()) { return b.foreL.localToWorld(out.set(0.022, -0.355, -0.045)); }, // of the left hand
     handAt(out = V()) { return real ? real.handAt(out) : b.torch.getWorldPosition(out); },
     dispose() { gone = true; real?.dispose(); mesh.skeleton.dispose(); root.removeFromParent(); }, // the body itself is kept
   };

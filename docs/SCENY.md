@@ -92,14 +92,16 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Mówią:** wybrana trójka obok gracza. Śnieg → **zapalniczka (wybór)** → szef → coś o sobie → okno (cisza) → za zakrętem → widać hotel → **„zawracamy?” (wybór)**.
 - **Wybory:** `lighter = shared | lied`, `turn_back = honest | promise | human`. Każda odpowiedź prowadzi dalej.
 - **Okno [ustalone]:** na pierwszym piętrze ktoś patrzy w stronę hotelu, zasłania zasłonę, gaśnie światło. Nikt tego nie komentuje, kamera się nie obraca.
-- **Dźwięk:** śnieg pod butami, buczenie latarni, telewizor za ścianą, pies (milknie w pół szczeknięcia za zakrętem), daleki pociąg, brzęczenie neonu.
+- **Dźwięk:** śnieg pod butami, buczenie latarni, telewizor za ścianą, pies (milknie w pół szczeknięcia za zakrętem), daleki pociąg, dalej sam wiatr.
+- **Zapalniczka:** po „Trzymaj.” widać całe podanie z ręki do ręki (`ulica/ULICA-I-PLOT.md` rozdz. 5).
+- **Hotel z daleka:** czarna sylwetka na odrobinę jaśniejszym niebie, martwy szyld [ustalone, v0.20.3].
 - **Strach:** normalność, która powoli cichnie. Nic nadprzyrodzonego.
 - **Dalej:** P6 przy bramie.
 
 ### P6 · Płot: jak wchodzimy
 `id: fence_*` · [ustalone], skutki [propozycja] · **pełny opis: `ulica/ULICA-I-PLOT.md` rozdz. 6**
 - **Miejsce:** wysoka siatka, brama na łańcuchu, taśmy na wietrze, 20 zapalonych zniczy w śniegu, pluszaki (wejścia A, B, C: `HOTEL.md` rozdz. 1).
-- **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, potem wszyscy włączają latarki.
+- **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, w której raz na sekundę zapala się litera T na martwym szyldzie, potem wszyscy włączają latarki.
 - **Wybory:** **A** „Przez płot.” (ktoś rozcina dłoń, krew na bramie i śniegu, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
 - **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = dziurę ktoś zastawił; C = drzwi dostaw są zamknięte na łańcuch od środka [otwarte: gdzie to widać, odkąd nie ma sceny szukania wyjścia].
 - **Dalej:** z każdej strony kilkanaście metrów po terenie do uchylonych drzwi, potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
@@ -116,7 +118,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Obraz:** **na wprost wejścia, między dwoma biegami schodów, wielkie wrota sali balowej** [ustalone]: zamknięte, taśma na krzyż, sadza od dołu [propozycja]. Kompozycja: `hotel-projekt-C/widoki/01-hol-wrota-zamkniete.jpg`.
 - **Wyzwalacz:** kilka kroków w głąb. **Drzwi główne zatrzaskują się: jeden huk, echo, cisza. Są zamknięte do końca gry** [ustalone].
 - **Wybory:** *„Sprawdźmy je.”* (`door_try = true`, szarpanie i dwa uderzenia barkiem) / *„Zostaw. Do roboty.”* (`door_try = false`; do drzwi można wrócić i szarpnąć).
-- **Okno** obok wiatrołapu jest całe, widać śnieg, płot i światło neonu: „Najwyżej wyjdziemy oknem.” Zapamiętać na scenę 11.
+- **Okno** obok wiatrołapu jest całe, widać śnieg, płot i blade światło nocy: „Najwyżej wyjdziemy oknem.” Zapamiętać na scenę 11.
 - **Mówią:** ekipa komentuje przepych i tragedię. **Nikt nie wierzy** w duchy.
 - **Strach:** mały drugi znak (po postaci w oknie na ulicy). Ma zwykłe wytłumaczenie: przeciąg, stary mechanizm.
 - **Dalej:** scena 2. **Autozapis.**

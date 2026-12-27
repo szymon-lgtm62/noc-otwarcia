@@ -19,9 +19,9 @@ const basis = (dir, back) => { const y = dir.clone().normalize(), z = back.clone
 // ---------- the two hands of the player ----------
 // A turn that takes the direction a to A exactly and b as near to B as it can
 const frame = (a, b) => { const x = a.clone().normalize(), y = b.clone().addScaledVector(x, -b.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)); };
-const turn = (a, b, A, B) => new THREE.Quaternion().setFromRotationMatrix(frame(A, B).multiply(frame(a, b).transpose()));
+export const turn = (a, b, A, B) => new THREE.Quaternion().setFromRotationMatrix(frame(A, B).multiply(frame(a, b).transpose()));
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
-const G = { // how the fingers hold: [three joints of every finger], spread, the thumb, its joints
+export const G = { // how the fingers hold: [three joints of every finger], spread, the thumb, its joints
   smoke: grip([[0.32, 0.42, 0.22], [0.42, 0.5, 0.3], [0.95, 1.0, 0.55], [1.05, 1.05, 0.6]], [0.13, -0.02, -0.03, -0.08], [0.42, 0.8, -0.5], [0.2, 0.45]),
   open: grip([[0.1, 0.2, 0.12], [0.2, 0.28, 0.16], [0.42, 0.5, 0.3], [0.5, 0.55, 0.32]], [0.2, 0.02, -0.07, -0.16], [0.62, 0.72, -0.4], [0.1, 0.25]),
   reach: grip([[0.3, 0.45, 0.25], [0.32, 0.5, 0.28], [0.38, 0.55, 0.3], [0.45, 0.55, 0.32]], [0.1, 0.01, -0.05, -0.12], [0.6, 0.6, -0.62], [0.15, 0.3]),
