@@ -360,7 +360,7 @@ async function shot(page, file, x, z, tx, tz, pitch = 0, f = 1) {
 // Start screen: tap "Nowa taśma", then "Graj" (real taps/clicks, so audio unlock is tested too)
 // A new tape begins in the office of the prologue: every suite but "office" goes straight on to the hotel
 async function startGame(page, mobile, shots, prologue) {
-  const press = (text) => (mobile ? page.tap(`#menu button:text-is("${text}")`) : page.click(`#menu button:text-is("${text}")`));
+  const press = (text) => (mobile ? page.tap(`#menu button:has-text("${text}")`) : page.click(`#menu button:has-text("${text}")`));
   if (shots) await page.screenshot({ path: 'screenshots/phone-00a-menu.png', animations: 'disabled' });
   await press('▶ NOWA TAŚMA');
   if (shots) await page.screenshot({ path: 'screenshots/phone-00c-cassettes.png', animations: 'disabled' });
@@ -381,7 +381,7 @@ const noErrors = async (p) => { ok(!p.errors.length, `${p.label}: no console err
 
 // ---------- v0.18: the start without ?debug, as a player has it: the menu first, then the office, the hotel and the street behind it ----------
 suite('start', async () => {
-  const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:text-is("${t}")`);
+  const KEY = 'noc-otwarcia.tape.', press = (p, t) => p.tap(`#menu button:has-text("${t}")`);
   // watches the start from the first moment: which place grows, the longest piece of work, what the bar says
   const fresh = async (name, context, prologue, slow) => {
     context ??= await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
@@ -2900,7 +2900,7 @@ suite('dialogues', async () => {
   for (const place of ['hotel', 'monitor']) {
     const r = await p.evaluate(([place, line, option]) => {
       const G = window.__game, box = (el) => { const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
-      document.getElementById('menu').hidden = true; G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '21px'); document.body.classList.toggle('sitting', place === 'monitor');
+      document.getElementById('menu').hidden = true; G.drain?.(); G.pause(true); document.documentElement.style.setProperty('--subs', '27px'); document.body.classList.toggle('sitting', place === 'monitor');
       G.showChoices([option, option, option]); G.showSubtitle(`Zbyszek: ${line}`, 60);
       const s = box(document.getElementById('subs')), c = [...document.querySelectorAll('#choices button')].map((b) => { const q = b.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, cut: b.scrollWidth > b.clientWidth + 1 }; });
       const inside = (q) => q.l >= 0 && q.t >= 0 && q.r <= innerWidth && q.b <= innerHeight;
@@ -2909,6 +2909,57 @@ suite('dialogues', async () => {
     await p.screenshot({ path: `screenshots/phone-dialogues-${place}.png`, animations: 'disabled' });
     ok(r.inside && !r.hit && r.high < 390 / 2.5, `dialogues, ${place}: ${LIMIT.say} letters and three choices of ${LIMIT.choice} fit with the largest subtitles (${JSON.stringify(r)})`);
   }
+  await noErrors(p);
+});
+
+// ---------- v0.20.8: what the camcorder writes over the picture: every choice of the game on four phones with three sizes of letters, our own signs, one tap = one answer ----------
+suite('captions', async () => {
+  const p = await open('phone-captions', 844, 390, true); await startGame(p, true);
+  const asked = [...SCENES.flatMap((sc) => { const all = [sc.steps].flat(), out = []; const go = (steps, said) => { for (const st of steps) { if (st.say) said = [PL.scenes[sc.id]?.[st.line]].flatMap((x) => (typeof x === 'object' ? Object.values(x) : [x])).filter(Boolean).sort((a, b) => b.length - a.length)[0] || said; if (st.choose) { out.push({ id: sc.id, said, radio: !!st.radio, list: st.choose.map((o) => (o.who ? PL.crew[o.who].kto : named(PL.scenes[sc.id][o.text], { seer: 'zbyszek', with_ewa: true, with_magda: true, with_zbyszek: true }))).slice(0, 3) }); for (const o of st.choose) go(o.then || [], said); } } }; go(all, ''); return out; }),
+    ...Object.entries(RADIO).filter(([, m]) => m.replies).map(([id, m]) => ({ id, said: '', radio: true, list: m.replies.map((o) => PL.radio[id][o.text]) }))];
+  const hands = SCENES.flatMap((sc) => [sc.trigger, ...sc.steps].filter((x) => x?.hand && x.label).map((x) => PL.scenes[sc.id]?.[x.label] ?? x.label));
+  for (const [w, h] of [[667, 375], [844, 390], [932, 430], [1280, 720]]) {
+    await p.setViewportSize({ width: w, height: h });
+    const bad = await p.evaluate(async ([asked, hands]) => {
+      const G = window.__game, out = [], choices = document.getElementById('choices'), rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }, hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+      document.getElementById('hint').hidden = true; G.debugPanel(false); G.pause(true); G.toHall('cable'); G.tick(0.3); await new Promise((d) => setTimeout(d, 200));
+      for (const size of ['18px', '22px', '27px']) for (const place of ['', 'sitting four', 'sitting']) {
+        document.documentElement.style.setProperty('--subs', size); for (const k of ['sitting', 'four']) document.body.classList.toggle(k, place.split(' ').includes(k));
+        for (const q of asked) {
+          if (place && !q.radio) continue;
+          G.hud.choices(q.list, q.radio); G.showSubtitle(q.said, 60, 'Zbyszek');
+          const b = [...choices.children].map(rect), text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const said = q.said ? rect(text) : null, others = [...document.querySelectorAll('#top button, #task')].filter((e) => e.offsetWidth).map(rect);
+          const say = (what) => out.push(`${q.id} ${size} ${place}: ${what}`);
+          if (b.length !== q.list.length || b.some((r) => r.l < 0 || r.t < 0 || r.r > innerWidth || r.b > innerHeight)) say('off the screen');
+          if (b.some((r) => r.b - r.t < 48)) say('too low to tap'); if (b.some((r, i) => i && r.t - b[i - 1].b < 7.5)) say('too close');
+          if ([...choices.querySelectorAll('em')].some((e) => e.offsetHeight > parseFloat(getComputedStyle(e).fontSize) * 2.3)) say('more than two lines');
+          if (said && (b.some((r) => hit(r, said)) || said.l < 0 || said.t < 0)) say('over the subtitles'); if (b.some((r) => others.some((x) => hit(r, x)))) say('over the task or a button');
+        }
+        if (!place) for (const t of hands) { G.hud.hand(null); G.hud.hand(t); const r = rect(choices.children[0]); if (r.l < 0 || r.b > innerHeight || r.b - r.t < 48 || choices.querySelector('em').offsetHeight > parseFloat(size) * 2.4) out.push(`${t} ${size}: does not fit`); }
+      }
+      document.body.classList.remove('sitting', 'four'); document.documentElement.style.setProperty('--subs', '22px'); G.hud.choices(null); G.showSubtitle('', 0); return out;
+    }, [asked, hands]);
+    ok(asked.length > 25 && !bad.length, `captions ${w}×${h}: ${asked.length} choices and ${hands.length} things for the hand, three sizes: on the screen, two lines at most, off the subtitles${bad.length ? ' — ' + bad.slice(0, 6).join('; ') + ` (${bad.length})` : ''}`);
+  }
+  await p.setViewportSize({ width: 844, height: 390 });
+  // the letters: every one of the texts is in our font; the signs it has not are pictures of our own
+  const words = new Set(), collect = (x) => { if (typeof x === 'string') for (const c of x) words.add(c); else if (x && typeof x === 'object') for (const k in x) if (!['debug', 'office', 'signs', 'bunker', 'kids'].includes(k)) collect(x[k]); }; collect(PL); collect('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”…–0123456789?!');
+  const letters = await p.evaluate(async (all) => {
+    await document.fonts.load('40px VT323', 'aż'); await document.fonts.ready; const g = document.createElement('canvas').getContext('2d'), wide = (c, f) => { g.font = `40px VT323, ${f}`; return g.measureText(c).width; }, one = wide('a', 'serif');
+    const box = document.createElement('div'); box.innerHTML = all.map((c) => window.__game.pix(c)).join(' '); const signs = [...box.querySelectorAll('.ic')].map((i) => i.textContent);
+    return { missing: all.filter((c) => !signs.join('').includes(c) && c !== '\uFE0E' && c !== '\n' && (wide(c, 'serif') !== one || wide(c, 'monospace') !== one)), signs: signs.length, loaded: [...document.fonts].filter((f) => f.status === 'loaded').length };
+  }, [...words]);
+  ok(!letters.missing.length && letters.loaded === 2 && letters.signs >= 9, `captions: all ${words.size} characters of the texts are in the font or drawn by us (${letters.signs} signs)${letters.missing.length ? ' — missing: ' + letters.missing.join(' ') : ''}`);
+  const loose = await p.evaluate(() => { const out = []; for (const e of document.querySelectorAll('button, #msg, #task, #subs, .osd, #rotate')) { const c = e.cloneNode(true); c.querySelectorAll('.ic').forEach((i) => i.remove()); if (/[\u2190-\u2BFF\u{1F000}-\u{1FAFF}]/u.test(c.textContent) && !e.closest('#debug')) out.push(c.textContent); } return out; });
+  ok(!loose.length, `captions: no signs of the telephone itself on the screen${loose.length ? ' — ' + loose.join(' | ') : ''}`);
+  // two quick taps: one answer; it works at once, however the letters come
+  const two = await p.evaluate(async () => {
+    const G = window.__game, out = {}; G.toHall('split'); for (let i = 0; i < 900 && !(G.scene === 'split' && G.choice); i++) { G.teleport(31.5, 35, 0, 0, 1); G.tick(0.1); }
+    const b = document.querySelector('#choices [data-i="1"]'), r = b.getBoundingClientRect(), x = r.left + 60, y = r.top + 24; out.there = document.elementFromPoint(x, y)?.closest('button') === b;
+    const tap = () => { for (const type of ['pointerdown', 'pointerup']) document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })); };
+    G.pause(false); const want = G.choice[1]; tap(); out.at_once = !G.choice; out.light = !!document.querySelector('.picks.done .on'); const taken = G.sceneFlags.cellar; tap(); out.same = G.sceneFlags.cellar === taken && !!taken; out.want = want; G.pause(true); await new Promise((d) => setTimeout(d, 400)); out.gone = !document.querySelector('.picks.done'); return out;
+  });
+  ok(two.there && two.at_once && two.light && two.same && two.gone, `captions: a tap answers at once, the row stays light for a moment, a second tap does nothing (${JSON.stringify(two)})`);
   await noErrors(p);
 });
 
@@ -3047,7 +3098,7 @@ suite('people', async () => {
     for (const [w, h, sitting, four] of [[844, 390, false], [844, 390, true], [844, 390, true, true], [667, 375, false], [667, 375, true], [667, 375, true, true], [1280, 720, false]]) {
       await p.setViewportSize({ width: w, height: h });
       const q = await p.evaluate(([sitting, four, line, option]) => {
-        const G = window.__game, box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; document.body.classList.toggle('sitting', sitting); document.body.classList.toggle('four', !!four); document.body.classList.add('held'); document.documentElement.style.setProperty('--subs', '21px');
+        const G = window.__game, box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; document.body.classList.toggle('sitting', sitting); document.body.classList.toggle('four', !!four); document.body.classList.add('held'); document.documentElement.style.setProperty('--subs', '27px');
         G.faces.update(0.3, { who: 'magda', text: 'Halo.' }, 0); G.showChoices([option, option, option]); G.showSubtitle('Zbyszek: ' + line, 60);
         const f = box(document.getElementById('face')), text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const others = { subs: box(text), ...Object.fromEntries([...document.querySelectorAll('#task, #choices button, body > button, #hud button, #radio')].filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').filter((e) => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden').map((e, i) => [(e.id || e.textContent.trim()).slice(0, 14) + i, box(e)])) };
         return { f, hit: Object.keys(others).filter((k) => { const b = others[k]; return f[0] < b[2] && b[0] < f[2] && f[1] < b[3] && b[1] < f[3]; }), middle: f[2] > innerWidth * 0.3 && f[3] > innerHeight * 0.3 && f[1] < innerHeight * 0.7, inside: f[0] >= 0 && f[1] >= 0 && f[3] <= innerHeight };

@@ -33,7 +33,6 @@ const G = [
   ['11-office-talk', 'office:office_boss', '() => G.choice'],
   ['12-office-hand', 'office:office_phone', '() => document.querySelector("#choices [data-hand]")'],
   ['20-street-hint', 'street:0', '() => true', '() => {}'],
-  ['21-street-talk', 'street:64', '() => G.choice'],
   ['22-gate', 'street:114.2', '() => G.choice'],
   ['30-talk', 'entrance', '() => { follow(); return G.scene === "enter_hall" && G.choice; }'],
   ['31-hand', 'entrance', '() => { follow(); if (G.choice) G.choose(0); if (G.task?.id === "door") G.teleport(31.5, 39.3, Math.PI, 0, 1); return document.querySelector("#choices [data-hand]"); }'],
@@ -74,7 +73,7 @@ if (want('5')) {
       const G = window.__game, [kind, at] = place.split(':'); G.pause(true); if (G.monitor.sitting) G.stand();
       if (kind === 'street') { G.toStreet(+at); G.tick(1); G.lookAt?.(); } else { G.toHall(kind); G.tick(0.5); }
       document.getElementById('msg').textContent = '';
-      if (kind === 'paper') { G.teleport(45, 38.9, Math.PI, -0.3, 1); G.tick(3); if (G.monitor.sitting) G.stand(); G.teleport(31.7, 22, 0, -0.5, 1); for (let i = 0; i < 400 && !document.querySelector('#choices [data-hand]'); i++) G.tick(0.1); G.action('hand'); G.tick(3.5); }
+      if (kind === 'paper') { G.teleport(45, 38.9, Math.PI, -0.3, 1); G.tick(3); if (G.monitor.sitting) G.stand(); G.teleport(31.7, 22, 0, -0.5, 1); G.tick(9); for (let i = 0; i < 400 && !document.querySelector('#choices [data-hand]'); i++) G.tick(0.1); G.action('hand'); G.tick(3.5); }
       G.showChoices(long); G.showSubtitle('W Nowy Rok gazety nie wychodzą. Więc kto to wydrukował i kiedy?', 60, 'Magda');
       await new Promise((d) => setTimeout(d, 300));
     }, [place, long]);

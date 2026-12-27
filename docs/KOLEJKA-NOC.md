@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 4 gotowe i scalone (v0.20.7). Następne: zadanie 5, gałąź `etap-v0.20.8` od `main`. Na końcu całej kolejki `npm run soak`.
+**Stan:** zadanie 5 w toku na `etap-v0.20.8`: części 1–3 są w kodzie, test `captions` przechodzi. Zostało: ocena zrzutów (`scripts/ui-shots.js`), subagent bez wiedzy o projekcie, przegląd kodu, dokumenty, pełny `check`, `soak`, scalenie.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)

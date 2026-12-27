@@ -182,6 +182,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       drawn = undefined; // whatever was in this place is gone: hand() draws it again
       choices.hidden = !list; choices.classList.toggle('asks', !!list);
       choices.innerHTML = (list || []).map((t, i) => { const [, own, words] = t.match(/^(?:([▶🎙]) )?(.*)$/u); return `<button data-i="${i}"><span>${own ? pix(own) : radio ? pix('📻') : icon(deeds[i] ? 'hand' : 'talk')}<b>${i + 1}</b><em>${pix(words)}</em></span></button>`; }).join('');
+      if (list) document.documentElement.style.setProperty('--picks', choices.offsetWidth + 'px'); // the subtitles keep off them
     },
     picked(i) {
       ghost?.remove(); ghost = null;

@@ -1,4 +1,5 @@
 import { PL } from './content/pl.js';
+import { pix } from './icons.js';
 import { body } from './eyes.js';
 import { T } from './tuning.js';
 import { WALLS, WINDOWS, VOID, RUNS, FLOORS } from './legend.js';
@@ -242,7 +243,7 @@ export function createDebug(game) {
     get programs() { return renderer.info.programs.length; },
     get subtitle() { return document.getElementById('subs').textContent; },
     showSubtitle: (text, seconds, who) => game.hud.subtitle(text, seconds, who),
-    showChoices: (list) => game.hud.choices(list), hud: game.hud,
+    showChoices: (list) => game.hud.choices(list), hud: game.hud, pix,
     get silent() { return game.audio.silent; }, get lulled() { return game.audio.lulled; },
     silence: (seconds) => game.audio.silence(seconds),
     zone: (p = player.state) => game.events.zoneOf(p),
