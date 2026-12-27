@@ -5,7 +5,7 @@ import { FLOORS } from './legend.js';
 import { LIFT } from './kidsmaker.js';
 
 // Three things nobody explains and nobody talks about, each once in a night (docs/PRZEBIEG.md, "v0.20"; switched off one by one in T.omens):
-//   ran_1   in the calm before the monitor somebody small runs past, on the other side of a wall or a floor up: only feet
+//   ran_1   on the way to the cellar, when camera 4 is gone, somebody small runs past, on the other side of a wall or a floor up: only feet
 //   ran_2   on the gallery, on the way to the window: up above something passes in front of the lit windows, one after the other, and feet
 //   sang    in front of the attic all walkie-talkies sing at once, also the one that was left in the lift; then silence (scene radios_sing)
 // They are flags, so a cassette knows them. Nobody is ever seen: a sound, or a dark patch without a shape.
@@ -59,7 +59,7 @@ export function createOmens({ level, player, audio, crew, flags, radio, busy, zo
       left = Math.max(0, left - dt);
       if (left) for (const s of songs) if (s.who) s.spot.position.set(s.who.x, s.who.y + 1.1, s.who.z); // the radios go where their people go
       if (O.song && flags.prints_up_seen && !flags.sang && !flags.k2_attic) flags.sing_due = true; else delete flags.sing_due;
-      if (O.run && !flags.ran_1 && flags.calm && !flags.cable_fixed && flags.k4 === 'live' && p.f === 1 && quiet > O.wait) { flags.ran_1 = true; run1(p); }
+      if (O.run && !flags.ran_1 && flags.calm && !flags.cable_fixed && flags.k4 === 'snow' && p.f === 1 && quiet > O.wait) { flags.ran_1 = true; run1(p); }
       if (O.run && !flags.ran_2 && flags.second && !flags.signs_due && !flags.signs_known && p.f === 2 && calm) { const wall = WALLS.find((w) => w.seen(p)); if (wall) { flags.ran_2 = true; run2(wall); } }
       if (pass) { // half a second, and it is past the corner
         pass.t += dt / (O.shadow * pass.time); const k = clamp(pass.t, 0, 1);

@@ -24,7 +24,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   const place = () => (office?.on ? office : street?.on ? street : null);
   const over = (s) => done.has(s.id) && !s.repeat; // repeat: true = may be started again and again
   const byId = Object.fromEntries(SCENES.map((s) => [s.id, s]));
-  let current = null, steps = [], queue = [], choice = null, until = null, hand = null, offer = null;
+  let current = null, steps = [], queue = [], choice = null, until = null, hand = null, offer = null, urge = null; // urge = [seconds, line, who] of an "until" step
   const done = new Set(), flags = {}, waited = {};
   const matches = (want) => Object.entries(want).every(([k, v]) => flags[k] === v);
   const spot = (at) => (place() && at !== 'player' ? place().spots[at] : at === 'player' ? { ...player.state, y: player.state.y + 1.2 } : SPOTS[at]);
@@ -115,6 +115,8 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       }
       if (st.wave) crew.wave(st.wave, st.at, st.seconds, st.both);
       if (st.clip) desk()?.record(st.clip);
+      if (st.lens) desk()?.lens(st.lens);
+      if (st.flicker) desk()?.disturb(st.flicker, T.monitor.flicker, true);
       if (st.sound) SOUNDS[st.sound](audio);
       if (st.stage) (place() || hall)?.stage(st.stage);
       if (st.act) (place() || hall)?.act(st.act);
@@ -137,16 +139,17 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         });
         return;
       }
-      if (st.until && !matches(st.until)) { until = st.until; return; }
+      if (st.until && !matches(st.until)) { until = st.until; urge = st.urge ? [...st.urge] : null; return; }
       if (st.gathered > 0 && !(street?.on ? street : hall).still) { count--; steps.unshift({ gathered: st.gathered - 0.2 }); return pause(0.2); } // until the crew stands where it should, at most so many seconds
       if (st.goto) return finish(st.goto);
       if (st.tell) return tell(st.tell);
       if (st.told) telling = false;
+      if (st.say && st.go) { say(st, true); continue; } // go: true = the scene does not wait until it is said
       if (st.say) return say(st);
       if (st.wait && !st.walk) return pause(st.wait);
       if (st.choose) {
         choice = st.choose.filter((o) => !o.who || here().includes(o.who));
-        choice.drop = st.drop;
+        choice.drop = st.drop; choice.late = st.late && [...st.late];
         const again = picked?.scene === current.id && choice.find((o) => (o.text || o.who) === picked.option); // a cassette from after the answer
         if (again) return pick(again, picked.silent);
         hud.choices(api.choice, st.radio);
@@ -211,7 +214,9 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     update(dt = 0) {
       if (!place()) for (const s of SCENES) if (s.trigger?.delay && !done.has(s.id) && matches(s.trigger.flag || {})) waited[s.id] = (waited[s.id] || 0) + dt;
       if (until && matches(until)) { until = null; run(); }
+      else if (until && urge && !radio.engaged && (urge[0] -= dt) <= 0) { const [, line, who] = urge; urge = null; say({ say: who, line, radio: true, important: true }, true); }
       if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1], true); // walked away from the question: that was the answer, without a word
+      if (choice?.late && (choice.late[0] -= dt) <= 0) { steps = [...choice.late[1], ...steps]; choice = null; hud.choices(null); run(); } // no answer is an answer too
       if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run

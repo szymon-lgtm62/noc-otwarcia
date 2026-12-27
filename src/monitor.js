@@ -3,7 +3,7 @@ import { T } from './tuning.js';
 import { WAIT } from './loader.js';
 import { PL } from './content/pl.js';
 import { shine } from './signs.js';
-import { CAMS, CLIPS } from './content/cameras.js';
+import { CAMS, CLIPS, LENS } from './content/cameras.js';
 import { FLOORS, GROUND } from './legend.js';
 import { night } from './clock.js';
 import { ROLES } from './cast.js';
@@ -66,6 +66,8 @@ void main() {
   }
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
 }`;
+const LET_GO = 2.4; // K3: by then they have let go of the camera (it shakes) and step back for real
+const LENS_ROLE = { k1: 'baza', k2: 'piwnica', k3: 'pietro', k4: 'piwnica' }; // who puts up which camera
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
 export function createMonitor({ scene, level, player, ambient, audio, crew, dolls, film, vhs, flags, zoneOf, onSit, offTape = () => [], seenBy = () => [] }) {
@@ -177,6 +179,17 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     for (const d of Object.values(level.doors)) { const p = past(cam, d.id); if (p) level.pose(d.id, p.v[0] * d.swing); }
   }
 
+  // Somebody right in front of the lens (LENS): only in this picture; where they really stand, or what they do next, is in the scene
+  let bit = null; // { id: which camera, t }
+  function lens({ id, t }) {
+    const c = CAMS[id], p = crew.people.find((q) => q.role === LENS_ROLE[id]), L = LENS[id === 'k4' ? 'cellar' : p.fig.id], f = c.on ?? c.f, K = L.keys;
+    let i = 0; while (K[i + 1]?.[0] <= t) i++;
+    const a = K[i], b = K[i + 1] || a, s = b === a ? 0 : (t - a[0]) / (b[0] - a[0]), e = s * s * (3 - 2 * s), [d, r, h, turn, tilt] = a.slice(1).map((v, k) => v + (b[k + 1] - v) * e);
+    const n = Math.hypot(c.to[0] - c.at[0], c.to[2] - c.at[2]), fx = (c.to[0] - c.at[0]) / n, fz = (c.to[2] - c.at[2]) / n, drop = (c.to[1] - c.at[1]) / n, at = (d, r, h) => new THREE.Vector3(c.at[0] + fx * d - fz * r, c.at[1] + drop * d + h, c.at[2] + fz * d + fx * r);
+    const o = at(d, r, h), W = L.wipe, on = Math.max(0, Math.min(1, (t - W[0]) / 0.25, (W[1] - t) / 0.25)), q = Math.sin(((t - W[0]) / W[2]) * Math.PI), B = L.breathe;
+    return { [p.role]: { x: o.x, z: o.z, f, up: o.y - p.fig.height * 0.93, yaw: Math.atan2(fx, fz) + turn, tilt: 0, bow: tilt, hy: 0, hp: 0, plain: true, talk: B && t > B[0] && t < B[1] ? 0.7 : p.talk, hands: on ? { R: [at(0.1 / Math.tan((c.fov * Math.PI) / 360), q * 0.13, 0.03 + 0.05 * Math.cos(((t - W[0]) / W[2]) * Math.PI)), on] } : null } };
+  }
+
   // The clip of this camera that is on right now (from a little before it): it may ask for a closer look
   const zoomed = (cam) => { const at = time - back; return back ? tape.map((c) => ({ c, k: CLIPS[c.id] })).find(({ c, k }) => k.cam === cam && k.zoom && at > c.at - M.lead - 1 && at < c.at + k.seconds)?.k.zoom : null; };
 
@@ -184,7 +197,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   function look() {
     const at = time - back, on = back ? tape.filter((c) => at > c.at - 1 && at < c.at + CLIPS[c.id].seconds).map((c) => field(CLIPS[c.id]))
       : crew.people.flatMap((p) => (p.visible ? seenBy([{ x: p.x, y: p.y + 0.9, z: p.z }, { x: p.x, y: p.y + 1.5, z: p.z }]) : []));
-    FIELDS.forEach((k, i) => (lively[i] = on.includes(k)));
+    FIELDS.forEach((k, i) => (lively[i] = on.includes(k) || !!noise[k] || (!back && bit?.id === k)));
   }
 
   // One picture. The player's flashlight becomes the lamp of the camera (light without shadows goes through walls),
@@ -194,7 +207,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     const { intensity, distance, angle, penumbra, decay } = L, light = ambient.intensity;
     const angles = Object.values(level.doors).map((d) => [d, d.angle]);
     try {
-      if (back) rewound(cam);
+      const near = !back && bit?.id === cam; if (back) rewound(cam); else if (near) crew.pose({ baza: true, piwnica: true, pietro: true, ...lens(bit) });
       crew.lit(c.color ? 0 : M.people); shine(M.sign); const [dim = 1, lamp = 1] = offTape(true, cam, back ? time - back : null, past), { to, fov } = zoomed(cam) || c;
       eye.position.set(...c.at); eye.lookAt(...to); eye.fov = fov; eye.updateProjectionMatrix();
       Object.assign(L, M.lamp, { intensity: c.lamp * lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...to); // brightness only: switching the light off would rebuild every shader
@@ -204,7 +217,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       film(scene, eye, wall, [(i % 2) * M.width, i < 2 ? M.height : 0], t, { nv: c.color ? 0 : 1, gamma: c.gain * (0.4 + 0.6 * dim) });
       shots[i]++;
     } finally {
-      if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); crew.pose(); dolls.pose(); }
+      if (back) { angles.forEach(([d, a]) => d.angle !== a && level.pose(d.id, a)); dolls.pose(); }
+      if (back || bit) crew.pose();
       crew.lit(0); shine(); offTape(false);
       Object.assign(L, { intensity, distance, angle, penumbra, decay }); L.position.copy(P); L.target.position.copy(aim);
       ambient.intensity = light;
@@ -227,7 +241,10 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     // seconds since the beginning of this clip in the picture you are watching (less than 0: just before it), or null
     playing(id) { const c = tape.find((q) => q.id === id), i = c && FIELDS.indexOf(field(CLIPS[id])), at = c && time - back - c.at; return c && sitting && back && !wind && (one < 0 || one === i) && at > -M.lead - 1 && at < CLIPS[id].seconds ? at : null; },
     // only noise in the picture of a camera for a few seconds (a doll comes or goes there, haunt.js)
-    disturb(id, seconds) { if (!noise[id]) audio.zap(big); noise[id] = seconds; },
+    disturb(id, seconds, quiet) { if (!noise[id] && !quiet) audio.zap(big); noise[id] = seconds; peek = 0; },
+    // somebody puts this camera up: all four pictures come back, and they are right in front of the lens (LENS) until you have looked at it
+    lens(id) { bit = { id, t: 0 }; one = -1; peek = 0; refresh(); },
+    get lens_on() { return bit && { ...bit }; },
     disturbed: (id) => !!noise[id],
     wind: press,
     letGo,
@@ -245,7 +262,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       document.body.classList.remove('sitting');
       vhs.vignette.value = 1.2;
     },
-    enlarge(i) { one = one === i || i < 0 ? -1 : i; refresh(); audio.beep(1, 900); captions(); },
+    enlarge(i) { one = one === i || i < 0 ? -1 : i; if (one >= 0 && flags[FIELDS[i]] === 'live') flags['checked_' + FIELDS[i]] = true; refresh(); audio.beep(1, 900); captions(); },
     // keys while sitting: 1–4 fields, Esc or E gets up; true = used up (nobody walks, Esc does not pause)
     key(code, down) {
       if (!sitting) return false;
@@ -259,7 +276,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     save: () => ({ time, since, tape: api.tape }),
     load(d) {
       ({ time, since, tape } = { time: 0, since: 0, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
-      tape = tape.filter((c) => CLIPS[c.id]);
+      tape = tape.filter((c) => CLIPS[c.id]); bit = null;
       for (const id in noise) delete noise[id];
       api.stand(); heard = null; api.update(0);
     },
@@ -267,7 +284,13 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       clock += dt;
       time += dt;
       if (sitting && (peek -= dt) <= 0) { peek = 0.2; look(); }
-      for (const id in noise) if ((noise[id] -= dt) <= 0) delete noise[id];
+      for (const id in noise) if ((noise[id] -= dt) <= 0) { delete noise[id]; refresh(); }
+      if (bit) { // they stay at the lens until you have looked at the picture and they have begun to say their line; on K3 they let go by themselves
+        const p = crew.people.find((q) => q.role === LENS_ROLE[bit.id]), L = LENS[bit.id === 'k4' ? 'cellar' : p.fig.id], k3 = bit.id === 'k3', end = k3 ? LET_GO : L.keys[L.keys.length - 1][0];
+        if (p.talk > 0.05) bit.spoke = true;
+        bit.t = Math.min(bit.t + dt, k3 || bit.t > L.hold || (bit.spoke && flags['checked_' + bit.id]) ? Infinity : L.hold);
+        if (bit.t >= end) { if (k3) api.disturb('k3', 0.12, true); bit = null; }
+      }
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
       if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
         const k = CLIPS[c.id], at = time - back - c.at, i = FIELDS.indexOf(field(k));
@@ -276,7 +299,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       }
       shared.tape.value = wind ? wind * 2 : back ? 1 : 0;
       FIELDS.forEach((k, i) => {
-        const at = time - back, torn = back ? tape.some((c) => field(CLIPS[c.id]) === k && CLIPS[c.id].snow?.some(([a, b]) => at > c.at + a && at < c.at + b)) : noise[k];
+        const at = time - back, torn = back ? tape.some((c) => field(CLIPS[c.id]) === k && CLIPS[c.id].snow?.some(([a, b]) => at > c.at + a && at < Math.min(c.at + b, c.until ?? Infinity))) : noise[k];
         shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k] === 'live' && torn ? 'snow' : flags[k])));
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
@@ -290,6 +313,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         if (heard !== null) {
           audio.zap(big);
           const was = heard.split(',').slice(2);
+          for (const c of tape) if (flags[field(CLIPS[c.id])] === 'live' && was[FIELDS.indexOf(field(CLIPS[c.id]))] === 'snow') c.until ??= time; // the noise on the tape ends where the camera was mended
           if (FIELDS.some((k, i) => flags[k] && !was[i])) since = time; // a camera switched on for the first time (one that works again keeps its tape)
         }
         heard = now;

@@ -20,7 +20,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
 
   function current() {
     if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal, left: street.left };
-    if (scene) { const t = PL.tasks[scene.id] || {}; return { id: scene.id, text: named(t.text, flags()) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at] }; }
+    if (scene) { const t = PL.tasks[scene.id] || {}; const f = flags(); return { id: scene.id, text: named(t.text?.replace('{n}', ['k1', 'k2', 'k3', 'k4'].filter((k) => f['checked_' + k]).length), f) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at] }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;
   }
@@ -69,7 +69,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     save: () => ({ task: scene }),
     load(d) { scene = d?.task || null; key = undefined; way = null; },
     update(dt) {
-      const t = current(), id = t?.id ?? null;
+      const t = current(), id = t ? t.id + t.text : null; // a counter in the text moved = progress too
       if (id !== key) { // a new task (or none): the hint clock starts again
         key = id; since = 0; best = Infinity; way = null;
         el.textContent = t ? t.text : '';

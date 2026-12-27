@@ -1,4 +1,5 @@
 import { FLOORS, GROUND } from '../legend.js';
+import { AJAR } from './cameras.js';
 
 // Scenes as data (full format: docs/ETAP-SCENY.md). Texts live in pl.js under PL.scenes.<scene id>.<key>.
 //
@@ -7,14 +8,16 @@ import { FLOORS, GROUND } from '../legend.js';
 //                                           would say it: when he is not there the line is left out), ty; in the office: nowak, boss, wife, radio, ewa…
 //                                           and the text key in pl.js; add radio: true for 📻 (over the radio:
 //                                           the walkie-talkie signals, the player picks it up and listens; whoever stands beside you says it without one);
-//                                           important: true = the radio speaks by itself, no picking up
+//                                           important: true = the radio speaks by itself, no picking up;
+//                                           go: true = the scene goes on at once, it does not wait until this has been said
 //   { wait: 2 }                             a pause in seconds
 //   { sound: 'creak' }                      a sound (SOUNDS in scenes.js)
 //   { look: 'bell', seconds: 1.2 }          the view turns to a spot for a moment (max 1.5 s)
 //   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on.
-//                                           Nowak says the answer out loud first; silent: true = something you do, not words
+//                                           Nowak says the answer out loud first; silent: true = something you do, not words;
+//                                           late: [9, [steps]] = nobody answered in 9 seconds: these steps instead
 //   { task: 'id', at: 'spot' }              a task at the top of the screen with the arrow to a spot (text in
 //                                           PL.tasks.id)
 //   { done: 'id' }                          the task is done (usually the first step of the scene at the target); quiet: true = no tick, no beep
@@ -23,8 +26,11 @@ import { FLOORS, GROUND } from '../legend.js';
 //   { follow: 'pietro' } / { stay: 'pietro' }   walks after the player (2–3 m behind) / stays where they are
 //   { wave: 'pietro', at: 'k3_cam', seconds: 12 }   turns to a spot and waves
 //   { clip: 'kids_door' }                   puts a recording on the tape of the monitor, from this moment (CLIPS in cameras.js)
+//   { lens: 'k1' }                         whoever puts this camera up is right in front of its lens, until the player has tapped the picture (LENS in cameras.js)
+//   { flicker: 'k4' }                       noise in this picture for a moment, without a sound
 //   { gathered: 5 }                         waits until the crew stands where the last stage sent it, at most 5 seconds (the entrance hall, the gate; on the street also until the lighter has done its work)
-//   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!)
+//   { until: { flag: value } }              waits until the flags are so, e.g. { until: { sitting: true } } (give a task first!);
+//                                           urge: [8, 'line', 'baza'] = after so many seconds this role says something
 //   { set: { flag: value } }                set a flag
 //   { say: ['magda', 'tomek'], line: 'q' }  the first of these people who is here and is not the one who spoke before; 'same' = that one again
 //   { choose: [ { who: 'ewa', set: … }, … ] }   an answer that is a person: her name, only when she is here (Nowak says the text call_ewa)
@@ -111,6 +117,8 @@ export const SPOTS = {
   computer: { x: 46.85, z: 40.1, y: 1.1 }, // …and the small one, the computer
   battery: { x: 46.45, z: 40.2, y: 0.3 }, // under the desk: our own battery, there is no electricity in the hotel
   k3: { x: 7.5, z: 33.5, f: 2 },         // floor 1, the corridor in front of camera 3…
+  k3_near: { x: 2.6, z: 33, f: 2 },      // …right in front of it…
+  k4_near: { x: 2.4, z: 33.6, f: 0 },    // the cellar, right in front of camera 4
   k3_cam: { x: 1.35, z: 33, f: 2 },      // …and the camera itself
   upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: the microphones
   kitchen: { x: 57.3, z: 36 },           // where the one from the cellar goes afterwards: nobody is down there any more
@@ -568,81 +576,112 @@ export const SCENES = [
       { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
       { task: 'program', at: 'computer' },
       { walk: 'pietro', to: 'k3', pace: 1.4 },
-      { walk: 'piwnica', to: 'boiler' }, // out of the picture of K4
-      { wait: 2 },
+      { walk: 'baza', to: 'gallery', pace: 1.7 },
+      { wait: 1 },
     ],
   },
   { id: 'program_on', place: 'Baza', trigger: { after: 'computer_on', hand: 'computer', label: 'hand' }, steps: [{ set: { monitor_on: true } }, { task: 'monitor', at: 'monitor' }] },
   {
-    id: 'cams_online', place: 'Baza', trigger: { after: 'program_on', flag: { sitting: true } },
+    id: 'cams_online', place: 'Baza', next: 'first_unease', trigger: { after: 'program_on', flag: { sitting: true } },
     steps: [
       { task: 'monitor', at: 'monitor' }, // again after loading a cassette
       { until: { sitting: true } },
       { done: 'monitor' },
-      { task: 'watch', at: 'monitor' },
+      { task: 'cams', at: 'monitor' }, // the counter: checked_k1 … k4 (monitor.js: a tap on a picture)
       { until: { packed: true } }, // the bag has reached this room
-      { walk: 'baza', to: 'gallery', wait: true, pace: 2 },
-      { say: 'baza', line: 'k1', radio: true, important: true },
+      // K1: {BAZA}
+      { if: { checked_k1: undefined }, walk: 'baza', to: 'gallery', wait: true, pace: 2 },
+      { if: { checked_k1: undefined }, set: { k1: 'live' } },
+      { if: { checked_k1: undefined }, lens: 'k1' },
+      { if: { checked_k1: undefined }, say: 'baza', line: 'k1', radio: true, important: true },
+      { until: { checked_k1: true }, urge: [6, 'tap', 'baza'] },
       { walk: 'baza', to: 'base_in', pace: 1.7 }, // comes back and stands behind you
-      { set: { k1: 'live' } },
-      { wait: 1.4 },
-      { say: 'piwnica', line: 'k2', radio: true, important: true },
-      { set: { k2: 'live' } },
-      { wait: 1.4 },
-      { say: 'piwnica', line: 'k4', radio: true, important: true },
-      { set: { k4: 'live' } },
-      { walk: 'pietro', to: 'k3', wait: true },
-      { wait: 1.5 },
+      { if: { fake_signs: true, k2: undefined }, say: 'baza', line: 'sign', radio: true, important: true, go: true }, // it is in this picture
+      // K2: {PIWNICA}
+      { if: { checked_k2: undefined }, walk: 'piwnica', to: 'k2_place', from: 'k2_place' },
+      { if: { checked_k2: undefined }, set: { k2: 'live' } },
+      { if: { checked_k2: undefined }, lens: 'k2' },
+      { if: { checked_k2: undefined }, say: 'piwnica', line: 'k2', radio: true, important: true },
+      { until: { checked_k2: true }, urge: [6, 'tap2', 'piwnica'] },
+      { walk: 'piwnica', to: 'k4_near', pace: 2 },
+      // K3: {PIĘTRO}. In the picture for 20 seconds at most, with the door that opens (first_unease)
       { say: 'pietro', line: 'k3', radio: true, important: true },
-      { wave: 'pietro', at: 'k3_cam', seconds: 9 },
-      { set: { k3: 'live' } },
+      { if: { checked_k3: undefined }, set: { k3: 'live' } },
+      { lens: 'k3' },
+      { walk: 'pietro', to: 'k3', from: 'k3_near', pace: 1.1 }, // steps back while still talking
       { say: 'pietro', line: 'visible', radio: true, important: true },
+      { wave: 'pietro', at: 'k3_cam', seconds: 9 },
       { choose: [
-        { text: 'see', then: [{ say: 'pietro', line: 'good', radio: true, important: true }] },
-        { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 13, both: true }, { say: 'pietro', line: 'waving', radio: true, important: true }] },
-      ], radio: true },
-      { if: { fake_signs: true }, say: 'baza', line: 'sign', radio: true, important: true }, // looks at K1
-      { say: 'baza', line: 'watch', radio: true, important: true },
-      { walk: 'piwnica', to: 'kitchen' }, // up from the cellar: from now on nobody is down there
+        { text: 'see', then: [{ say: 'pietro', line: 'good', radio: true, important: true, go: true }] },
+        { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 8, both: true }, { say: 'pietro', line: 'waving', radio: true, important: true, go: true }] },
+      ], radio: true, late: [9, [{ say: 'pietro', line: 'nobody', radio: true, important: true }]] },
     ],
     sets: { cams_done: true },
   },
   {
-    id: 'first_unease', place: 'Baza', trigger: { after: 'cams_online', flag: { cams_done: true, sees_k3: true }, delay: 12 },
+    id: 'first_unease', place: 'Baza', next: 'k4_snow', trigger: { after: 'cams_online', flag: { cams_done: true } },
     steps: [
-      { task: 'watch', at: 'monitor' },
-      { until: { sees_k3: true } },
+      { if: { k4: 'live' }, set: { checked_k1: true, checked_k2: true, checked_k3: true, checked_k4: true } }, // a cassette from before v0.20.6: all four were on
+      { task: 'cams', at: 'monitor' },
+      { if: { room101: undefined }, until: { sees_k3: true }, urge: [6, 'look', 'pietro'] },
       { if: { room101: undefined }, clip: 'kids_door' }, // not again after loading a cassette: the tape would lie
-      { wait: 1 },
+      { wait: 0.7 },
       { sound: 'creak', at: 'player' }, // from the radio, not from the monitor
       { set: { room101: 0.35 } },       // it stays like this for the rest of the night
-      { wait: 7 },
+      { wait: 4 }, // they are still talking about something else
+      { walk: 'pietro', to: 'upstairs', pace: 2.6 }, // past the door and out of the picture
       { say: 'pietro', line: 'again', radio: true, important: true },
-      { wait: 1.2 }, // for the first time the answer does not come at once
+      { wait: 0.8 }, // for the first time the answer does not come at once
       { say: 'baza', line: 'draught', radio: true, important: true },
       { choose: [
-        { text: 'back', then: [{ say: 'pietro', line: 'coming', radio: true, important: true }] },
-        { text: 'stay', set: { pushed_pietro: true }, then: [{ say: 'pietro', line: 'staying', radio: true, important: true }, { wait: 5 }, { say: 'pietro', line: 'enough', radio: true, important: true }] },
-        { text: 'nothing', set: { lied: true }, then: [{ say: 'pietro', line: 'ajar', radio: true, important: true }] },
+        { text: 'back', then: [{ say: 'pietro', line: 'coming', radio: true, important: true, go: true }] },
+        { text: 'stay', set: { pushed_pietro: true }, then: [{ say: 'pietro', line: 'staying', radio: true, important: true, go: true }] },
+        { text: 'nothing', set: { lied: true }, then: [{ say: 'pietro', line: 'ajar', radio: true, important: true, go: true }] },
       ], radio: true },
-      { walk: 'pietro', to: 'upstairs' }, // the microphones; the task stays "watch the cameras"
+      { until: { checked_k3: true }, urge: [5, 'tap3', 'baza'] },
     ],
-    sets: { calm: true }, // from here on nothing happens for as long as the delay below says
+    sets: { calm: true },
   },
   // ---------- the first fright (AKT-1.md ch. 5–7): the cellar, alone; what happens there by itself: cellar.js ----------
+  // K4 comes last: an empty cellar and a shut wardrobe. A flicker, and it is ajar; three seconds later the camera is dead. It is really so in the
+  // cellar for as long as the picture is there (cameras do not lie), and shut again before anybody can get down.
   {
-    id: 'k4_snow', place: 'Baza', trigger: { after: 'first_unease', flag: { calm: true }, delay: 34 },
+    id: 'k4_snow', place: 'Baza', trigger: { after: 'first_unease', flag: { calm: true } },
     steps: [
-      { walk: 'pietro', to: 'upstairs' }, { walk: 'piwnica', to: 'kitchen' }, // again: a cassette from before v0.13.2
+      { set: { wardrobe: undefined } }, // a cassette saved while it was ajar
+      { if: { k4: 'live' }, set: { checked_k1: true, checked_k2: true, checked_k3: true, checked_k4: true } }, // a cassette from the middle, or from before v0.20.6
+      { walk: 'pietro', to: 'upstairs' },
+      { task: 'cams', at: 'monitor' },
+      { if: { checked_k4: undefined }, walk: 'piwnica', to: 'k4_near', from: 'k4_near' },
+      { if: { checked_k4: undefined }, set: { k4: 'live' } },
+      { if: { checked_k4: undefined }, lens: 'k4' },
+      { if: { checked_k4: undefined }, say: 'piwnica', line: 'k4', radio: true, important: true },
+      { until: { checked_k4: true }, urge: [6, 'tap4', 'baza'] },
+      { done: 'cams' },
       { task: 'watch', at: 'monitor' },
+      { walk: 'piwnica', to: 'kitchen', pace: 2.6 }, // out of the picture and up: from now on nobody is down there
+      { say: 'baza', line: 'watch', radio: true, important: true },
+      { until: { sees_k4: true } },
+      { wait: 2 },
+      { until: { sees_k4: true } },
+      { clip: 'wardrobe_ajar' },
+      { flicker: 'k4' },
+      { set: { wardrobe: AJAR } },
+      { wait: 3 },
       { set: { k4: 'snow' } },
-      { wait: 3.5 },
-      { say: 'baza', line: 'snow', radio: true, important: true },
-      { say: 'piwnica', line: 'turn', radio: true, important: true },
+      { wait: 1.2 },
+      { set: { wardrobe: undefined } },
+      { say: 'baza', line: 'dead', radio: true, important: true },
+      { say: 'baza', line: 'cable', radio: true, important: true },
+      { choose: [
+        { text: 'go', then: [{ say: 'piwnica', line: 'relief', radio: true, important: true }] },
+        { text: 'send', then: [{ say: 'baza', line: 'boss', radio: true, important: true }] },
+      ], radio: true },
       { done: 'watch' },
       { task: 'cable', at: 'cable' },
     ],
   },
+  { id: 'stayed', place: 'Baza', trigger: { after: 'k4_snow', flag: { pushed_pietro: true, k4: 'snow' }, delay: 4 }, steps: [{ say: 'pietro', line: 'enough', radio: true, important: true }] }, // „Zostań jeszcze chwilę”: the moment is over
   {
     id: 'cable', place: 'Piwnica', trigger: { after: 'k4_snow', hand: 'cable', label: 'hand', flag: { k4: 'snow' } },
     steps: [

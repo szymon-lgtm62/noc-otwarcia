@@ -173,6 +173,7 @@ export const T = {
     every: 1,             // seconds between two pictures of the same camera on the screen in the room (you stand)
     smooth: 0.1,          // …while you sit in front of it: the enlarged camera, and every one with somebody in the picture (0.1 = ten pictures a second)
     idle: 2,              // …and an empty one
+    flicker: 0.28,        // K4 flickers for so long, and then the wardrobe is ajar (how far: AJAR in content/cameras.js)
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
     sign: 3,              // how brightly the painted sign shows on a camera
     people: 0.09,         // how much people stand out in it

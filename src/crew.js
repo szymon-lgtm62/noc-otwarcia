@@ -44,7 +44,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     const { mesh } = p.fig;
     mesh.visible = p.visible;
     pos.set(0, 0, 0);
-    const torch = p.visible && !p.lie && !dark && !p.reach && !p.push && !(p.waving > 0 && p.both);
+    const torch = p.visible && !p.lie && !dark && !p.plain && !p.reach && !p.push && !(p.waving > 0 && p.both);
     if (p.visible) {
       mesh.position.set(p.x, p.y + (p.lie ? 0.13 : 0), p.z); mesh.rotation.set(p.lie ? Math.PI / 2 : -(p.tilt || 0), p.yaw, 0, 'YXZ'); // lie: on their back, feet to where they look (fall.js); tilt: falling forward, on a recording
       p.fig.pose({ walked: p.walked, gait: p.gait, yaw: p.hy, pitch: p.hp, talk: p.talk, torch, aim: p.ap, wave: Math.max(0, p.waving), both: p.both, push: p.push, reach: p.reach, load: p.load, hands: p.hands, low: p.low, bow: p.bow, fear: scare, t: time + p.i });
@@ -133,8 +133,8 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
     // stand facing a spot and wave
     wave(role, at, seconds = 20, both = false) { if (gone(role)) return; const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },
-    // for a moment, on a recording of the monitor: role → { x, z, f, yaw }, nobody else; without an argument as they really are
-    pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on ? { ...p, ...q, visible: !!q, waving: q === p ? p.waving : 0, gait: 0, y: q ? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
+    // for a moment, on a recording of the monitor: role → { x, z, f, yaw } (up = the height of the feet, when not on the floor; true = as they really are), nobody else; without an argument as they really are
+    pose(on) { for (const p of people) { const q = on?.[p.role]; draw(on && q !== true ? { ...p, ...q, visible: !!q, waving: q === p ? p.waving : 0, gait: 0, y: q ? q.up ?? level.heightAt(q.f, Math.floor(q.x), Math.floor(q.z), q.z) ?? p.y : 0 } : p); } },
     drawn: () => [...people.flatMap((p) => [p.fig.id, p.fig.mesh.visible, ...(p.visible ? [...p.fig.mesh.matrixWorld.elements, ...Object.values(p.fig.bones).flatMap((b) => b.quaternion.toArray())] : [])]), ...beams.instanceMatrix.array, beams.visible, material.emissive.r], // tests: what is really drawn
     wear: (id, file) => Promise.all(people.filter((p) => p.fig.id === id).map((p) => p.fig.wear(file))), // a real model (figure.js)
     lit(k) { material.emissive.setScalar(k); }, // people stand out in the infrared light of a camera

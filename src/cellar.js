@@ -121,7 +121,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
     get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: Math.abs(o.back.rotation.y) < 0.01 } }; }, // tests; inside: its back is an ordinary back
     // while a moment holds you: no walking, and the view only goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
-    offTape(on) { tape = !on; looks(); }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
+    offTape(on) { tape = !on; looks(); o.gap.visible = on && flags.wardrobe !== true && flags.wardrobe !== C.open.angle; }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
     load() {
       jobs++; tweens = []; fire = lean = 0; swing = 0; near = shown = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
       bulb = flags.bulb_out ? 0 : 1; o.swing.rotation.x = 0; for (const m of [...Object.values(hands), cig, flame]) show(m, false);
