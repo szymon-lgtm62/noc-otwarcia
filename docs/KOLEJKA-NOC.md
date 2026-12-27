@@ -45,7 +45,13 @@ Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka,
 **Każde zadanie kończy się tak samo**
 
 15. Zrzuty „przed" i „po" na telefonie 844×390 i komputerze. OTWÓRZ je i oceń: czy coś wisi w powietrzu, przenika, znika albo jest nieczytelne. Popraw co najmniej dwa razy.
-16. `npm run check` z nowymi testami, `npm run soak`, `npm run build`: bez błędów. 4 składy ekipy, 3 wejścia przez płot, stare kasety, zapis i wczytanie w środku nowych scen.
+16. Testy (zasady Szymona z 27.12.2026, na stałe; zastępują dawny punkt 16):
+    1. W trakcie pracy uruchamiaj tylko testy scen i plików, które zmieniłeś.
+    2. Pełny `npm run check`: raz na zadanie, tuż przed scaleniem. Po drobnej poprawce powtórz tylko testy, których dotyczy.
+    3. `npm run soak`: raz, na końcu całej kolejki. Wcześniej tylko wtedy, gdy zmieniasz zapis gry, wczytywanie albo mechanizm scen.
+    4. Jeden przegląd kodu na zadanie. Zrzuty tylko zmienionych miejsc.
+    5. Zmiany samych tekstów: testy dialogów i build, bez reszty.
+    6. Nie dopisuj testów na drobiazgi wyglądu. Test ma pilnować, żeby gra się nie zacięła, nie zgubiła zapisu i nie pomyliła kolejności scen.
 17. Mniej niż 100 wywołań rysowania (biuro i ulica mniej niż 60), 30 FPS przy spowolnieniu ×4. Liczby do strojenia w `src/tuning.js`. Bez nowych bibliotek.
 18. Niezależny przegląd kodu przez osobnego subagenta. Popraw potwierdzone uwagi.
 19. Moje uwagi z gry (sekcja „Uwagi Szymona") wpisz dosłownie do `docs/PLAYTEST.md`.
