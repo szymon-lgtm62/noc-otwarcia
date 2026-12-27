@@ -281,7 +281,7 @@ export const T = {
     silence: 4,         // nothing at all after it has flown open
     scratch: 3,           // the long scratch
     // the prints: seconds to turn round, to look at the first one, along all of them; how close the picture comes to it and how low (m)
-    found: { turn: 2.4, rest: 0.9, along: 3.6, close: 0.85, low: 0.7 },
+    found: { turn: 3, rest: 0.9, along: 3.6, close: 0.85, low: 0.7 },
     turnBack: 4,          // whoever comes this close to the way out (m) without having seen the prints is turned round to them once
     eyes: 0.6,            // how much more you see in the dark down there than elsewhere (0 = the same)
     dark: 0.72,           // how much of the last bit of light goes when you lower the flashlight

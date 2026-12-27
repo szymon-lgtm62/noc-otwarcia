@@ -68,7 +68,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
       hold(0.42, 0.26); stand(at[0], at[1], 0.8); player.lookAt({ x: p.x + MARKS.x - at[0], y: MARKS.y + K.up, z: p.z + MARKS.z + K.side - at[1] }, 0.95); plan(0.96, () => { if (holding) Object.assign(holding, wall()); });
       S.rustle(); cigarette.start();
       tween(0.75, (k) => { player.lowered = ease(k); });
-      plan(K.light, () => { S.flick(true, K.blow - K.light); flags.marks = true; }); plan(K.blow, () => S.blow(ear(1)));
+      plan(K.light, () => S.flick(true, K.blow - K.light)); plan(K.light + 0.07, () => { flags.marks = true; }); plan(K.blow, () => S.blow(ear(1)));
       for (const t of [K.spark, K.nothing]) plan(t, () => S.flick(false));
       plan(K.blow + K.lying + 0.5, ACTS.panic); plan(K.end - 1.1, () => S.rustle());
       plan(K.end - 0.75, () => tween(0.75, (k) => { player.lowered = 1 - ease(k); }, () => { cigarette.stop(); free(); flags.smoked = true; audio.lull(false); }));
