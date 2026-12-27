@@ -90,7 +90,7 @@ src/
   hall.js          # wejście (AKT-1.md rozdz. 1–4): kto gdzie stoi, drzwi, torba, magnetofon, malowanie, podział
                    # (dźwięki i melodia dzieci: hallsound.js, znak: signs.js, okno holu: hallwindow.js)
   cellar.js        # pierwszy strach (AKT-1.md rozdz. 6–7): żarówka, kabel K4, mokre ślady, szafa, papieros, melodia zza wrót
-                   # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js)
+                   # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js, papieros i zdmuchnięty płomień: smoke.js)
   fear.js          # wszyscy się boją (AKT-1.md rozdz. 8–9): gazeta w dłoniach, deski w oknie, żar w kotłowni, wrota poza wzrokiem
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)
   kids.js          # druga połowa, sceny 17–23 (AKT-2.md): krata w oknie, znaki, których nikt nie malował, płacz i ciemność, winda, ślady na strych
@@ -103,7 +103,8 @@ src/
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych
   audio.js
-  ui.js            # HUD, napisy, wybory, menu-magnetowid
+  ui.js            # HUD, napisy, wybory, menu-magnetowid (wygląd: style w index.html, kolory i rozmiary na ich początku; zrzuty: scripts/ui-shots.js)
+  icons.js         # własne ikony 12 × 12 pikseli; teksty w pl.js mają zwykłe znaki (✋ 📻 ▶), pix() kładzie na nie nasz rysunek
   save.js
   content/pl.js
   content/people.js   # jeden wpis na osobę: rola, wzrost, kurtka, głos; miejsce na model .glb i zdjęcie

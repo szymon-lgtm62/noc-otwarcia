@@ -2,6 +2,17 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.8: Napisy z kamery)
+- **Jasna kreska po lewej znaczy „można stuknąć”.** Zadanie, napisy dialogów i podpowiedź jej nie mają. Małe kwadraty (radio, pauza, ◀◀ ▶▶) mają samą ikonę.
+- **Kafelek jest ciemniejszy niż we wzorze tam, gdzie jest tekst** (od 80% do 67% czerni), a do 27% schodzi dopiero za ostatnią literą. *Dlaczego:* na śniegu i gazecie jasny tekst na 27% czerni był nieczytelny.
+- **Napisy dialogów dostały ciemne tło pod każdą linią.** *Dlaczego:* to samo, czytelność na jasnym.
+- **Rozszczepienie kolorów mają tylko większe napisy** (wybory, menu). Drobne mają zwykły cień.
+- **Teksty w `pl.js` zostały ze zwykłymi znakami** (✋ 📻 ▶). Gra kładzie na nie własne ikony (`src/icons.js`), więc na każdym telefonie wyglądają tak samo.
+- **Przy monitorze odpowiedzi stoją jedna pod drugą,** a nie obok siebie. *Dlaczego:* w trzech wąskich kolumnach łamały się na 4 linie. Litery mają tam najwyżej 23 px, także przy dużych napisach.
+- **Podpisy na obrazie kamer (K1 HOL, data) bez zmian,** bo należą do obrazu z kamery.
+- **Pierwszy wiersz menu jest podświetlony od razu** jak w magnetowidzie. „WŁÓŻ KASETĘ” mruga 5 razy i zostaje.
+- *Cofnięcie całości:* tag `v0.20.7`.
+
 ## 27.12.2026 (v0.20.7: Piwnica, gazeta, okno)
 - **Od naprawy kabla do końca ruchu widoku gracz stoi przy kablu** (ok. 17 s, może się lekko rozglądać). *Dlaczego:* tylko tak na pewno zobaczy pierwszy ślad z bliska. *Strojenie:* `T.cellar.found`.
 - **Kaseta sprzed tej wersji** z naprawionym kablem działa po staremu: ślady pokazują się przy wyjściu z magazynu.

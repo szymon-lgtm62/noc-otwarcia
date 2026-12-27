@@ -1,6 +1,21 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6 i v0.20.7 „Piwnica, gazeta, okno” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7 i v0.20.8 „Napisy z kamery” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.8 „Napisy z kamery” (28.12.2026, tag `v0.20.8`)
+- **Wybory:** ciemny kafelek z jasną kreską po lewej, żółty numer, ikona mówi, co to jest: dymek (rozmowa), krótkofalówka, dłoń (czynność). Pojawiają się w 0,15 s z jednym drgnięciem taśmy, stuknąć można od razu. Wybrany robi się jasny i zostaje na 0,25 s, reszta gaśnie.
+- **Reszta ekranu w tym samym stylu:** zadanie, komunikat ✓, podpowiedź, napisy, przyciski u góry i przy monitorze, menu, ustawienia, kasety, pauza, koniec, „Obróć telefon”, wczytywanie, MOMENTY i NOTATKA.
+- **Menu jak magnetowid:** lista, wybrany wiersz odwrócony kolorami, licznik taśmy.
+- **Własne ikony** w grubych pikselach zamiast emoji (`src/icons.js`). Czcionka VT323 (35 KB) z naszej strony.
+- **Bez zmian:** komputer w biurze (poza ikonami), gazeta, odręczne notatki, obraz z kamer, strzałka.
+- Wygląd zmienia się w jednym miejscu: początek stylów w `index.html` (`:root`). Zrzuty wszystkich ekranów: `node scripts/ui-shots.js`.
+
+### Test na telefonie (5 kroków)
+1. Menu główne: czy od razu wiadomo, co stuknąć? Wejdź w ustawienia i wróć.
+2. Moment 8: trzy odpowiedzi na śniegu. Czy łatwo je przeczytać i trafić kciukiem?
+3. Moment 16: odpowiedz przez krótkofalówkę przy monitorze. Czy kafelki nie zasłaniają tego, na co patrzysz?
+4. Moment 28: tu odpowiedzi to czynności. Czy dłoń zamiast dymka to mówi?
+5. Ustawienia → Napisy: duże. Powtórz moment 16 i sprawdź, czy wszystko się mieści.
 
 ## v0.20.7 „Piwnica, gazeta, okno” (27.12.2026, tag `v0.20.7`)
 - **Kabel i ślady:** po „Jest obraz.” widok sam odwraca się, zbliża do pierwszego śladu i idzie po kolejnych aż do szafy. Ślady to ciemne, mokre odciski małych bosych stóp.

@@ -35,16 +35,16 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
       <div class="vcr">${resumeSlot ? `<button data-cont="${resumeSlot}">${pix(`▶ ${M.cont(resumeSlot, slotInfo(resumeSlot).clock)}`)}</button>` : ''}
       <button data-go="slots-new">${pix(`▶ ${M.newTape}`)}</button>
       <button data-go="slots-load">${pix(`⏏ ${M.load}`)}</button>
-      <button data-go="settings">${M.settings}</button></div>
+      <button data-go="settings">${icon('set')} ${M.settings}</button></div>
     </div>
-    <div class="page" data-page="slots" hidden><p class="title"></p><div class="vcr slots"></div><div class="vcr end"><button data-go="main">${M.back}</button></div></div>
+    <div class="page" data-page="slots" hidden><p class="title"></p><div class="vcr slots"></div><div class="vcr end"><button data-go="main">${icon('left')} ${M.back}</button></div></div>
     <div class="page" data-page="calib" hidden>
       <p class="note">${M.dark}</p>${symbolSvg}
       <p class="small">${M.calibrate}</p>
       <input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness" aria-label="${M.brightness}">
       <div class="vcr"><button data-go="play">${pix(`▶ ${M.play}`)}</button>${prologueSeen() ? `<button data-go="skip">${pix(`▶▶ ${M.skip}`)}</button>` : ''}</div>
     </div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<div class="vcr end"><button data-go="main">${S.back}</button></div></div>`;
+    <div class="page" data-page="settings" hidden>${settingsHtml(S, symbolSvg)}<div class="vcr end"><button data-go="main">${icon('left')} ${S.back}</button></div></div>`;
   const pages = root.querySelectorAll('.page');
   const show = (name) => pages.forEach((p) => (p.hidden = p.dataset.page !== name));
   bindSettings(root, settings, onSettings);
@@ -54,7 +54,7 @@ export function createMenu({ settings, onFirstTap, onSettings, onNew, onLoad, re
     root.querySelector('[data-page="slots"] .title').textContent = mode === 'new' ? M.chooseNew : M.chooseLoad;
     root.querySelector('.slots').innerHTML = SLOTS.map((n) => {
       const info = slotInfo(n);
-      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : info.clock}</button>`;
+      return `<button data-slot="${n}" ${mode === 'load' && !info ? 'disabled' : ''}>${icon('tape')} ${M.slot(n)}: ${!info ? M.empty : info.ended ? M.ended : info.clock}</button>`;
     }).join('');
     show('slots');
   }
@@ -122,8 +122,8 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
   const subs = document.getElementById('subs'), msg = document.getElementById('msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${pix(PL.pause.title)}</span><span></span></div>
-    <div class="page vcr" data-page="main"><button data-go="resume">${pix(PL.pause.resume)}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${pix(PL.pause.quit)}</button></div>
-    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<div class="vcr end"><button data-go="main">${PL.settings.back}</button></div></div>`;
+    <div class="page vcr" data-page="main"><button data-go="resume">${pix(PL.pause.resume)}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${icon('set')} ${PL.pause.settings}</button><button data-go="quit">${pix(PL.pause.quit)}</button></div>
+    <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<div class="vcr end"><button data-go="main">${icon('left')} ${PL.settings.back}</button></div></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
   const show = (name) => { pause.classList.toggle('see', name === 'settings'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
   const quitBtn = pause.querySelector('[data-go="quit"]');

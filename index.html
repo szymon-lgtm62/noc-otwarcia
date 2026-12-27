@@ -17,7 +17,7 @@
     /* VT323 (docs/ASSETS.md): the letters a camcorder puts on its picture. latin-ext first: the browser takes the last one that has the character */
     @font-face { font-family: VT323; font-display: swap; src: url(/node_modules/@fontsource/vt323/files/vt323-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+100-17E, U+218-21B; }
     @font-face { font-family: VT323; font-display: swap; src: url(/node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2) format('woff2'); unicode-range: U+0-FF, U+131, U+152-153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2212; }
-    /* everything the camcorder writes over the picture (docs/GDD.md 9): colours, sizes and effects of all of it. A light bar on the left = it can be tapped */
+    /* everything the camcorder writes over the picture (docs/GDD.md): colours, sizes and effects of all of it. A light bar on the left = it can be tapped */
     :root {
       --osd: VT323, monospace; --ink: #f4f4ea; --bar: #f2f2e8; --dark: #0b0b0a; --name: #ffd84a;
       --subs: 22px; --pick: calc(var(--subs) + 1px); --task: 20px; --small: 18px;
@@ -73,14 +73,14 @@
     .picks span { display: flex; align-items: center; box-sizing: border-box; width: 100%; min-height: 48px; padding: 5px 18px 6px 9px; text-align: left; background: var(--back); border-left: 3px solid var(--bar); text-shadow: var(--split), 0 0 2px #000; animation: osd .15s linear; }
     @keyframes osd { 0% { clip-path: inset(0 100% 0 0); } 30%, 45% { clip-path: inset(0 calc(100% - 3px) 0 0); } 46% { clip-path: inset(0); transform: translateX(4px); } 75% { transform: translateX(-2px); } }
     .picks em { font-style: normal; max-width: 25ch; }
-    .picks b { font-weight: normal; color: var(--name); margin: 0 8px 0 5px; }
+    .picks b { font-weight: normal; color: var(--name); margin: 0 8px 0 7px; } @media (pointer: coarse) { .picks button:only-child b { display: none; } .picks button:only-child b + em { margin-left: 9px; } } /* one thing to tap: no number */
     .picks .ic + em { margin-left: 9px; }
     .picks button:active span, .picks .on span { background: var(--bar); color: var(--dark); text-shadow: none; } .picks button:active b, .picks .on b { color: inherit; }
     .picks.done button { pointer-events: none; } .picks.done span { animation: none; } .picks.done button:not(.on) { animation: out .2s forwards; } @keyframes out { to { opacity: 0; } }
     .picks.asks:not([hidden]) ~ #hint, body.held #hint { visibility: hidden; }
     .picks kbd { display: none; font: inherit; color: var(--name); }
     @media (pointer: fine) { .picks kbd { display: inline; } }
-    #subs { position: fixed; left: 20%; right: 10%; bottom: calc(var(--bottom) + 58px); text-align: center; color: var(--ink); font: var(--subs)/1.12 var(--osd); text-shadow: var(--fine); pointer-events: none; }
+    #subs, #msg { text-wrap: balance; } #subs { position: fixed; left: 20%; right: 10%; bottom: calc(var(--bottom) + 58px); text-align: center; color: var(--ink); font: var(--subs)/1.12 var(--osd); text-shadow: var(--fine); pointer-events: none; }
     #subs b { font-weight: normal; color: var(--name); }
     #pause[hidden], #ending[hidden], #top[hidden] { display: none; }
     /* top-right: radio, hint (after 2 min without progress), pause */
@@ -115,7 +115,7 @@
     /* task: one sentence at the top, between the corner and the top buttons; the guide arrow at the left/right edge */
     #task { position: fixed; top: var(--top); left: 50%; transform: translateX(-50%); max-width: calc(100% - 352px); width: max-content; z-index: 3;
       padding: 4px 12px 5px; box-sizing: border-box; background: var(--plate); color: var(--ink); font: var(--task)/1.1 var(--osd); text-align: center; text-shadow: var(--fine); pointer-events: none; }
-    #task .ic { color: var(--name); margin-right: 4px; }
+    #task .ic { color: var(--name); margin-right: 4px; vertical-align: -.27em; }
     #guide { position: fixed; z-index: 3; width: 28px; height: 28px; margin-top: -14px; color: #e8c070; opacity: .7; font: 22px/28px monospace; filter: drop-shadow(0 0 2px #000); pointer-events: none; }
     /* long, with a notch: an even triangle turned by 30° looks like it points the other way */
     #guide::before { content: ''; display: block; width: 18px; height: 26px; margin: 1px auto; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); }
@@ -144,10 +144,10 @@
     #monitor .w { right: calc(var(--r) + 56px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; padding: 0; box-shadow: none; font-size: 28px; }
     #monitor .ahead { right: var(--r); }
     #monitor .now { right: var(--r); bottom: max(12px, env(safe-area-inset-bottom)); width: 108px; }
-    #monitor em { position: absolute; right: 12px; top: 9px; font-style: normal; text-shadow: 1px 1px 0 #000, 0 0 3px #000; pointer-events: none; }
-    #monitor .glass:not(.one) em { right: 50%; top: 50%; transform: translate(50%, -50%); padding: 3px 7px; background: #000c; border-radius: 3px; } /* all four: in the middle, it belongs to none of them */
-    #monitor .one em { right: 16px; top: 12px; font-size: 15px; }
-    #monitor em.back, #monitor em.forward, #monitor em.play { color: #ffd27a; }
+    #monitor em { position: absolute; right: 12px; top: 9px; font: 18px/1 var(--osd); text-shadow: var(--fine); pointer-events: none; }
+    #monitor .glass:not(.one) em { right: 50%; top: 50%; transform: translate(50%, -50%); padding: 2px 7px 3px; background: #000c; } /* all four: in the middle, it belongs to none of them */
+    #monitor .one em { right: 16px; top: 10px; font-size: 22px; }
+    #monitor em.back, #monitor em.forward, #monitor em.play { color: var(--name); }
     .sitting #guide, .sitting #guide-way, .sitting #hint { display: none; }
     .sitting #task { left: max(10px, env(safe-area-inset-left)); top: 74px; transform: none; width: 106px; padding: 4px 6px 5px; max-width: none; font-size: 17px; line-height: 1; text-align: left; }
     .sitting #top { width: 106px; flex-wrap: wrap; justify-content: flex-end; right: max(10px, env(safe-area-inset-right)); }
@@ -224,6 +224,7 @@
     #pause label, #menu label { display: block; margin: 4px auto; } #pause input, #menu label input { width: 240px; max-width: 40vw; }
     [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
     [data-page=settings] label input { max-width: 27vw !important; }
+    [data-page=settings] label input[step='1'][max='1'] { width: 90px !important; } /* yes or no: a short one */
     [data-page=settings] > .title, [data-page=settings] > .end { grid-column: 1 / -1; }
     #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: 40px/1 var(--osd); margin: 0 0 22px; }
