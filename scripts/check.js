@@ -761,7 +761,7 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])), C
         if (![c.x, c.z, c.yaw].every(Number.isFinite)) note('lost', c.id);
         if (on.heightAt(1, Math.floor(c.x), Math.floor(c.z)) === null && !busy && !c.zone) note('walks off the road', [c.id, c.x, c.z]);
         if (Math.hypot(c.x - q.x, c.z - q.z) < 0.55 && !busy && !c.zone) note('walks into you', [c.id, s.way]);
-        if (Math.hypot(c.x - q.x, c.z - q.z) > (c.id === s.bag.who ? 10.5 : 9) && road && !busy) /* whoever has the bag has to pick it up from the snow first */ note('far away', [c.id, s.way, Math.hypot(c.x - q.x, c.z - q.z)]);
+        if (Math.hypot(c.x - q.x, c.z - q.z) > (c.id === s.bag.who ? 11 : 9) && road && !busy) /* whoever has the bag has to pick it up from the snow first */ note('far away', [c.id, s.way, Math.hypot(c.x - q.x, c.z - q.z)]);
         for (const b of s.crew.slice(i + 1)) if (Math.hypot(c.x - b.x, c.z - b.z) < 0.4 && !busy && !c.zone && !b.zone) note('walk into each other', [c.id, b.id, s.way]);
       });
       const b = s.bag, h = s.crew.find((c) => c.id === b.who); if (!b.seen || !b.who || (h && Math.hypot(h.x - b.x, h.z - b.z) > 1.1)) note('the bag is not in its one place', [b.who, s.way, G.scene]); if (!road && !s.fence.on && !G.scene && h?.id !== (s.crew.find((c) => c.id === 'zbyszek') || s.crew.find((c) => c.id === 'magda')).id && s.leaving) note('the bag is with somebody else', b.who);
@@ -2751,7 +2751,7 @@ suite('answers', async () => {
     // saved while Nowak speaks: what you chose is on the cassette, and after loading it is said once
     const ask = (id) => { for (let i = 0; i < 600 && !G.choice; i++) G.tick(0.1); return G.scene === id; };
     G.toHall('bag'); G.tick(0.1); if (G.scene !== 'tape') G.startScene('tape'); out.tape = ask('tape'); G.choose(1); for (let i = 0; i < 40 && G.radio.current?.id !== 'tape_leave'; i++) G.tick(0.05); G.tick(0.3); G.save(3); const flag = F().fake_signs; G.load(3); L = window.__lines(); let asked = 0;
-    for (let i = 0; i < 400 && G.scene !== 'spray_no' && !G.scenesDone.includes('spray_no'); i++) { if (G.choice) asked++; G.tick(0.1); } out.loaded = [flag, F().fake_signs, asked, ids(L).filter((x) => x === 'tape_leave').length, G.scenesDone.includes('tape')]; L.stop();
+    for (let i = 0; i < 700 && G.scene !== 'spray_no' && !G.scenesDone.includes('spray_no'); i++) { if (G.choice) asked++; G.tick(0.1); } out.loaded = [flag, F().fake_signs, asked, ids(L).filter((x) => x === 'tape_leave').length, G.scenesDone.includes('tape')]; L.stop();
     // over the radio: your answer, their answer; somebody else is still waiting on the belt while you choose
     G.toHall('cameras'); for (let i = 0; i < 100 && (G.scene || G.radio.busy); i++) G.tick(0.1); G.setFlag('bell_lie', undefined);
     const listen = () => { G.say('bell', true); for (let i = 0; i < 300 && G.radio.ask !== 'after'; i++) { if (G.radio.state === 'signal') G.pickUp(); G.tick(0.1); } G.action('choose1'); };

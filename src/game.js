@@ -302,7 +302,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (after('leave')) { // the one in the base, and those who come along
     crew.walk('baza', 'base_in', 'base_in');
     for (const [role, k] of [['pietro', 1], ['piwnica', 2]]) { const by = level.near({ x: at.x + Math.sin(at.yaw) * k * 1.1, z: at.z + Math.cos(at.yaw) * k * 1.1, f: at.f ?? 1 }); crew.walk(role, by, by); crew.follow(role); }
-  } else if (n > 3 && n !== 12 && n !== 13) for (const [role, spot] of n > 14 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 17 ? { x: 33.4, z: 2.4 } : n > 15 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 4 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 5 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
+  } else if (n > 3 && n !== 13 && n !== 14) for (const [role, spot] of n > 14 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 17 ? { x: 33.4, z: 2.4 } : n > 15 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 4 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 5 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
   if (n > 14) crew.follow('pietro');
   if (n > 16 && !after('leave')) { if (n > 17) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
   if (n > 19) dolls.freeBalloon(true);
