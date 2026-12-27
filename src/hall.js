@@ -36,7 +36,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   const H = T.hall, door = level.doors.front, F = level.cells, start = { form: null, eyes: null };
   let hit1 = null, gap = 0; // the next blow against the door; how far it stands open after the last one
   let up = null; // who holds the playing recorder up, for everybody to hear
-  let s = { ...start }, tweens = [], jobs = 0, holding = false, kick = null, stopSong = null, time = 0;
+  let stepping = false, s = { ...start }, tweens = [], jobs = 0, holding = false, kick = null, stopSong = null, time = 0;
   const tween = (seconds, fn, done) => { tweens.push({ t: 0, seconds, fn, done }); };
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
   const at = (id) => SPOTS[id];
@@ -88,12 +88,20 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
     const near = form === 'desk' && Math.hypot(player.state.x - at('bag').x, player.state.z - at('bag').z) < 5.5 ? beside(PLACES.desk[0]) : null;
     order(form).forEach((id, i) => {
       const p = personOf(id), [x, z, face] = near && i ? [...near[i - 1], 'bag'] : form === 'desk' && !i && !down() ? [...PUT, 'bag'] : PLACES[form][i], to = { x, z, f: GROUND };
-      const from = !p.visible && { in: { x: 30.5 + i, z: 37.5, f: GROUND } }[form]; // they come in ahead of you
-      if (snap || (!p.visible && !from)) { crew.walk(p.role, to, to); p.path = []; p.goal = null; const q = at(face) || player.state; p.yaw = Math.atan2(p.x - q.x, p.z - q.z); }
-      else if (Math.hypot(p.x - x, p.z - z) > 0.8 || p.f !== GROUND) crew.walk(p.role, to, from || undefined, null, H.pace + (FASTER[form] || 0) + i * 0.07);
+      const from = !p.visible && form === 'in'; // they come in after you
+      if (from && !snap) { enter(p, i, to); return; }
+      if (snap || !p.visible) { crew.walk(p.role, to, to); p.path = []; p.goal = null; const q = at(face) || player.state; p.yaw = Math.atan2(p.x - q.x, p.z - q.z); }
+      else if (Math.hypot(p.x - x, p.z - z) > 0.8 || p.f !== GROUND) crew.walk(p.role, to, undefined, null, H.pace + (FASTER[form] || 0) + i * 0.07);
       p.face = face === 'you' ? 'you' : at(face); p.push = 0; p.reach = null; p.busy = false;
     });
     aim();
+  }
+  // through the front door, one after another, out of the snow (the night is a picture just behind the sill)
+  function enter(p, i, to) {
+    plan(H.enter[0] + i * H.enter[1], () => {
+      if (p.visible || s.form !== 'in') return; Object.assign(p, { x: [30.7, 32.4, 31.5][i], y: 0, z: 42.7, f: GROUND, yaw: 0, visible: true, busy: true, path: [], goal: null, face: null });
+      tween(2.4 / H.pace, (k) => { p.z = 42.7 - 2.4 * k; p.gait = 1; p.walked += 0.03; }, () => { p.busy = false; crew.walk(p.role, to, undefined, null, H.pace); });
+    });
   }
   // what their torches rest on; 'around' = each somewhere else, now and then on something new: gold, the chandelier, the curtains
   const AROUND = ['lamp', 'gold', 'G', 'stairs', 'carpet', 'window', 'high'];
@@ -110,6 +118,9 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   const ACTS = {
     // The door slams (flag front: false does the closing: level.js): one bang, the light of the night goes out, everybody jumps
     slam() { plan(0.1, () => { audio.hall.bang(at('door')); offDoor(0.4); shake(0.01, 0.008); plan(0.3, () => { offDoor(0.7); shake(0.03, 0.026, 0.008); }); for (const p of crew.people) { p.face = at('door'); p.aimAt = at('door'); p.around = null; } }); },
+    // you come in: the last two steps over the threshold, out of the dark; dust hangs in the light of your torch
+    step_in() { stepping = true; const y = player.state.y; api.dustAt({ x: 31.3, y: 1.3, z: 37.4 }, 26); tween(1.1, (k) => { const e = 1 - (1 - k) ** 2; player.carry = { x: mix(31.1, 31.4, e), y, z: mix(40.5, 38.7, e), yaw: 0, pitch: mix(-0.08, 0.02, e), steps: k < 0.85 }; }, () => { stepping = false; player.carry = null; }); },
+    all_in() { for (const [i, id] of order('in').entries()) { const p = personOf(id), [x, z] = PLACES.in[i]; if (!p.visible || p.busy || p.z > 38.9) { p.busy = false; p.visible = false; crew.walk(p.role, { x, z, f: GROUND }); } } }, // nobody is left outside when it slams
     tug() { audio.hall.tug(at('door')); for (const [i, t] of audio.hall.pulls.entries()) plan(t, () => { const k = i % 3 ? 0.55 : 1;  shake(-0.09 * k, 0.012 * k); tween(0.16, (q) => leaves(0.006 * Math.sin(q * Math.PI)), () => leaves(0)); }); },
     grip() { ACTS.tug(); plan(0.9, () => { holding = true; }); }, // the first time: you stay at the door until ram_end
     // Together: you step aside, side by side; then a blow for every tap (ram1–ram3)
@@ -196,7 +207,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
 
   const api = {
     acts: ACTS, sign, bag, tape, can,
-    get still() { return crew.people.every((p) => !p.visible || !p.path.length); }, // everybody has come to their place
+    get still() { return s.form === 'in' ? crew.people.every((p) => p.visible && !p.busy && p.z < 38.9) : crew.people.every((p) => !p.visible || !p.path.length); }, // everybody has come to their place (or is inside at all)
     shake, // cellar.js, fear.js too
     first: (form, i = 0) => personOf(order(form)[i]), // whoever does it
     dustAt: (at, n, way = -1) => puff(n, () => ({ x: at.x + rnd(-0.5, 0.5), y: at.y + rnd(-0.3, 0.9), z: at.z + way * 0.06, vx: rnd(-0.1, 0.1), vy: rnd(-0.2, 0.05), vz: way * rnd(0.03, 0.3), life: rnd(1, 2.4) })),
@@ -211,7 +222,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
     place() { carried.place(); }, // after the crew has moved: the bag in the hand
     save: () => ({ form: s.form, eyes: s.eyes }),
     load(d) {
-      jobs++; tweens = []; up = null; holding = false; kick = null; stopSong?.(); stopSong = null; hit1 = null; gap = 0; carried.set(null); for (const p of crew.people) { p.load = p.hands = null; p.low = p.bow = 0; } speck.forEach((q) => (q.t = q.life = 1)); Object.assign(player.jolt, { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 });
+      jobs++; tweens = []; if (stepping) { stepping = false; player.carry = null; } up = null; holding = false; kick = null; stopSong?.(); stopSong = null; hit1 = null; gap = 0; carried.set(null); for (const p of crew.people) { p.load = p.hands = null; p.low = p.bow = 0; } speck.forEach((q) => (q.t = q.life = 1)); Object.assign(player.jolt, { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 });
       s = { ...start, form: PLACES[d?.form] ? d.form : null, eyes: d?.eyes || null };
       if (s.form) gather(s.form, false);
       if (flags().entrance && !flags().packed) { unpack(); if (flags().cellar) crew.walk('baza', 'gallery'); } // saved while the bag was on its way

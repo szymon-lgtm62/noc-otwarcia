@@ -423,7 +423,7 @@ export const SCENES = [
   {
     id: 'enter_hall', place: 'Hol', trigger: { after: 'arrive', enter: 'Hol' },
     steps: [
-      { stage: { crew: 'in', eyes: 'around' }, done: 'enter', wait: 0.7 },
+      { stage: { crew: 'in', eyes: 'around' }, done: 'enter' }, { gathered: 6 }, { act: 'all_in', wait: 0.5 }, // everybody is inside
       { set: { front: false }, act: 'slam', wait: 1.1 }, // one bang, an echo, then silence
       { look: 'door', seconds: 1.4, wait: 0.7 },
       { stage: { crew: 'slam', eyes: 'door' }, wait: 0.5 },

@@ -233,9 +233,10 @@ function toHotel() {
   clearClock();
   hud.message(''); // the timer that would have cleared it is gone
   safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
-  if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
+  if (walked) { curtain.set(1, 0.9); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
   log('street', 'koniec prologu: hotel');
   autosave();
+  if (walked) hall.act('step_in');
   showHint();
 }
 // Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down

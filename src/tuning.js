@@ -133,15 +133,15 @@ export const T = {
     fog: { from: [0x241f24, 0.017], to: [0x252d3a, 0.0125], between: [50, 80] }, // colour and density among the flats and behind the corner; on which metres one goes over into the other
     reveal: { sky: [62, 72], hall: [64, 74], shape: [68, 80], front: [102, 117] }, // out of the fog, from … to which metre of the road: a paler sky, the black burnt hall, the black shape of the hotel, the plaster of its front
     snow: { flakes: 1100, box: 24, fall: 0.75, wind: 0.35, size: 0.035, dark: 0.3 }, // falling snow: how many flakes, how wide the space around you (m), speeds (m/s), size (m), how well one is seen away from the lamps
-    aim: 3.2, stray: 98,  // at the gate: how strong the torches light the place they talk about; who goes back behind this metre is called
+    aim: 5, stray: 98,  // at the gate: how strong the torches light the place they talk about; who goes back behind this metre is called
     window: { hold: 41, at: 48, curtain: 1.5, draw: 1.4, out: 1.6, quiet: 6.5 }, // the watcher: from which metre on nobody begins a new talk, from which he moves; seconds until the curtain moves, how long it is drawn, when the light goes out, how long nobody says anything
     crew: { ahead: [2.6, 3.7, 1.5], side: [-1.55, 1.45, 2.6], apart: 0.85, room: 1.15, walk: 1.35, brisk: 1.6, jog: 2.1, run: 3.3, turn: 6, wait: 5, glance: [4, 9], // where each of the three walks (metres ahead of you, to your left), how far from each other and from you, how fast (walking, catching up, running), how far you may go back before they come after you, seconds between two looks around
       pace: 1.7, behind: 6, gain: 1.5, brake: 1.1, start: [0.35, 0.6, 0.48], // they run only when you go faster than pace or somebody is so many metres behind; how fast they gather speed and slow down; how far each lets you go before they start
       gate: [[103, 113], [100, 111], [105, 114]] }, // from … to which metre each moves over to their place at the gate
     lighter: { reach: 0.95, far: 0.52, low: 0.24, light: 2.6, drag: [4, 7], out: [44, 54, 97] }, // the lighter: metres between the two of you, from your eyes to where it changes hands (forward, down), how strong the flame, seconds between two drags, on which metre the cigarette goes into the snow
     fence: { pace: 1.17, look: [0.6, 0.45], climb: 1.1, cuts: 6, cut: 0.55, dim: 0.42, torch: 1.1 }, // the three ways in: how many times faster than usual you walk inside the fence (1.17 = a normal stroll), how far you may look round while a scene moves you (radians: sideways, up and down), how fast the crew climbs (1 = 5.6 s), how many wires are cut, seconds for each, how dark your own hands are in your own torch, how strong the torch of whoever holds the light
-    // the front door: how close it begins (m); seconds: until the hand is on the knob, how long the leaf resists, until the swing is done, all of it; how fast you go (m/s) and how loud its groan is
-    door: { near: 2.6, grab: 0.45, stuck: 0.45, open: 1.7, all: 3.1 },
+    // the front door: how close it begins (m); seconds: until the hand is on the knob, how long the leaf resists, until the swing is done
+    door: { near: 2.6, grab: 0.45, stuck: 0.45, open: 1.5 },
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
@@ -377,6 +377,7 @@ export const T = {
   bag: { swing: 0.07, take: 0.5, pass: 0.5, late: 14 }, // the bag with the cameras: how far it swings with the steps (radians); seconds to bend down for it, to hand it over; after how many seconds inside the fence its owner has it in any case
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
+    enter: [0.3, 0.75],   // seconds: when the first of the crew comes in after you, and each next one
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)
     hit: 0.02,            // how far the leaves of the door give way under a shoulder (radians)
