@@ -63,7 +63,7 @@ czarownica, lekarz, pielęgniarka, pirat, kowboj, księżniczka, rycerz, aniołe
 
 - Gracz znajduje ją przed wejściem do sali balowej (scena 8). Bohater bierze ją do ręki: gazeta na pierwszym planie, tło widoczne z boku.
 - Na zdjęciu przebrane dzieci w sali balowej. Nagłówek **„Najgorętsza noc karnawału”**, opis budzi niepokój.
-- **Data: 1 stycznia 2000 rano**, ale zdjęcie zrobiono **w trakcie pożaru**, a gazeta wygląda na wydrukowaną **przed** balem. Nikt nie wie, kto ją wydał.
+- **Data: 1 stycznia 2000 rano**, dzień po tragedii. W Nowy Rok gazety nie wychodzą, więc wygląda na wydrukowaną **przed** balem. Na zdjęciu nic się nie pali. Nikt nie wie, kto ją wydał.
 - Na zdjęciu jedno dziecko patrzy prosto w obiektyw; jego miejsce w sali zajmuje potem lalka zwrócona w stronę gracza.
 - Ekipa: „takiej gazety nie powinno być, przecież te dzieci nie żyją”. Od tego momentu boją się naprawdę.
 - [propozycja] Gazeta leży wysunięta spod drzwi sali balowej.

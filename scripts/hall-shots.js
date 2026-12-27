@@ -60,11 +60,11 @@ const SHOTS = [
   ['36b-store-beds', 'cable', [{ at: [7.6, 30.4, 0.95, -0.12, 0] }, 0.5]],
   ['37-cable', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.5]],
   // the picture is back; the view turns to the prints by itself, close, and along them
-  ['38-turn', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 4.6]],
-  ['38a-first', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 6.6]],
-  ['38b-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 7.9]],
-  ['38c-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 8.7]],
-  ['38d-end', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 10.6]],
+  ['38-turn', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 5.2]],
+  ['38a-first', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 7.3]],
+  ['38b-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 8.6]],
+  ['38c-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 9.4]],
+  ['38d-end', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 11.3]],
   // the prints, the wardrobe
   ['40-prints', 'wardrobe', [{ at: [2, 33.4, -0.95, -0.3, 0] }, 0.6]],
   ['40a-prints-near', 'wardrobe', [{ at: [6.5, 32.4, 0, -0.75, 0] }, 0.6]],

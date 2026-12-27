@@ -52,12 +52,12 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
       tween(0.45, (k) => { p.x = mix(x0, 24.9, ease(k)); p.z = mix(z0, 36.32, ease(k)); p.gait = 0.6 * (1 - k); p.walked += 0.02; p.yaw = y0 + wrap(Math.PI - y0) * ease(k); });
       tear(0, 0.45, 24.85); tear(1, 2.0, 25.15); plan(3.75, () => { p.hands = null; p.gait = p.bow = 0; });
     },
-    // Behind them there are boards. Nobody says a word: one staggers back, one takes hold of their head, the torches tremble, one hears them breathe
+    // Behind them there are boards. Nobody says a word: one staggers back, one takes hold of their head, one covers their mouth, the torches tremble, one hears them breathe
     shock() {
-      const [p, q, r] = [0, 1, 2].map((i) => hall.first('boards', i)), z0 = p.z, hand = new THREE.Vector3(), N = C.shock; crew.scare = 1; hall.shake(-0.05, 0.012); p.busy = true; p.hands = null;
+      const [p, q, r] = [0, 1, 2].map((i) => hall.first('boards', i)), z0 = p.z, hand = new THREE.Vector3(), mouth = new THREE.Vector3(), N = C.shock; crew.scare = 1; hall.shake(-0.05, 0.012); p.busy = true; p.hands = null;
       for (const c of [p, q, r]) S.gasps(() => c.fig.mouthAt(), N, plan);
       tween(0.75, (k) => { const e = 1 - (1 - k) ** 2, z = mix(z0, 35.05, e); p.gait = 0.7 * (1 - k); p.walked -= Math.abs(z - p.z); p.z = z; p.bow = -0.1 * Math.sin(k * Math.PI); }, () => { p.gait = 0; });
-      tween(N, (k) => { const s = N * k, a = Math.min(1, s / 0.45) * Math.min(1, (N - s) / 0.6); for (const c of [p, q, r]) c.shake = 0.035 * Math.min(1, s * 4) * (1 - 0.6 * k); hand.set(q.x - Math.cos(q.yaw) * 0.1 - Math.sin(q.yaw) * 0.08, q.y + q.fig.height * 0.955 - 0.02 * k, q.z + Math.sin(q.yaw) * 0.1 - Math.cos(q.yaw) * 0.08); q.hands = { L: [hand, a] }; q.bow = 0.1 * a; }, () => { q.hands = null; q.bow = 0; p.busy = false; for (const c of [p, q, r]) c.shake = 0.012; });
+      tween(N, (k) => { const s = N * k, a = Math.min(1, s / 0.45) * Math.min(1, (N - s) / 0.6); for (const c of [p, q, r]) c.shake = 0.035 * Math.min(1, s * 4) * (1 - 0.6 * k); hand.set(q.x - Math.cos(q.yaw) * 0.1 - Math.sin(q.yaw) * 0.08, q.y + q.fig.height * 0.955 - 0.02 * k, q.z + Math.sin(q.yaw) * 0.1 - Math.cos(q.yaw) * 0.08); q.hands = { L: [hand, a] }; q.bow = 0.1 * a; const m = Math.min(1, Math.max(0, s - 0.6) / 0.5) * Math.min(1, (N - s) / 0.6); r.hands = { L: [r.fig.mouthAt(mouth), m] }; r.bow = 0.12 * m; }, () => { r.hands = null; r.bow = 0; q.hands = null; q.bow = 0; p.busy = false; for (const c of [p, q, r]) c.shake = 0.012; });
     },
     // Whoever wanted out first hangs on one of the boards with both hands, again and again; somebody joins in
     pull() {

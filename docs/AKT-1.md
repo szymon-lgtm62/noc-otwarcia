@@ -84,7 +84,7 @@ Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 
 ## 6. Piwnica (cz. 2) [ustalone]
 1. K4 śnieży, gracz idzie sam poprawić kabel. Rury, kapanie, szczury, żarówka gaśnie.
-2. Po naprawie widzi **mokre ślady małych butów**. Kończą się przy szafie.
+2. Po naprawie widzi **mokre ślady małych bosych stóp**. Kończą się przy szafie.
 3. Podchodzi. Chwila ciszy. Szarpnięcie, drzwi szafy otwarte w sekundę: **pusto**, zwykły tył. Gracz odruchowo sprawdza, co ma za sobą. Nic.
 4. Drapanie po ścianie, jakby paznokciem albo nożem. Skąd, nie wiadomo.
 5. **Papieros:** bohater chce się uspokoić. Płomień oświetla ścianę obok i **dopiero wtedy widać ślady palców i paznokci**, których wcześniej nie było. Płomień gaśnie, jakby ktoś dmuchnął. Nie ma tu okien. Druga próba: sama iskra.
@@ -93,14 +93,14 @@ Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 **Przebieg po kolei [propozycja]** (z promptu v0.13 cz. 2; w nawiasach moje dopowiedzenia)
 - **Magazyn:** spiętrzone krzesła z sali balowej, składane łóżka, stare walizki, kartony z ozdobami karnawałowymi, zwinięte dywany, regały, rury. Między nimi ciemne przejścia. Do kamery i do szafy zawsze widać drogę.
 - **Żarówka** nad schodami gaśnie spokojnie, gdy gracz ją mija. Bez huku.
-- **a) Kabel.** Gracz stoi w rogu, tyłem do magazynu. (W trzaskach kabla słychać za plecami kilka cichych, mokrych plaśnięć.) {BAZA}: „Jest obraz.”
-- **b) Ślady.** Odwraca się: na podłodze są mokre ślady małych, **bosych** stóp. Zaczynają się na środku, znikąd, i kończą przy szafie. Błyszczą w latarce. Pojawiają się tylko wtedy, gdy gracz tam nie patrzy. (Kamera ich nie widzi, i dlatego nikt mu nie uwierzy.) Zadanie: *Zobacz, dokąd prowadzą ślady*.
+- **a) Kabel.** Gracz stoi w rogu, tyłem do magazynu. (W trzaskach kabla słychać za plecami kilka cichych, mokrych plaśnięć.) Nowak przez radio: „Sprawdź, czy teraz widać obraz.” {BAZA}: „Jest obraz.” Chwila ciszy.
+- **b) Ślady.** (od v0.20.7) Widok sam, powoli odwraca się, zbliża do pierwszego śladu, a światło latarki idzie po kolejnych aż do szafy. Nowak, cicho: „Co to jest…” Na podłodze są mokre ślady małych, **bosych** stóp. Zaczynają się na środku, znikąd, i kończą przy szafie. Błyszczą w latarce. Pojawiają się tylko wtedy, gdy gracz tam nie patrzy. (Kamera ich nie widzi, i dlatego nikt mu nie uwierzy.) Zadanie: *Zobacz, dokąd prowadzą ślady*.
 - **c) Szafa.** Im bliżej, tym ciszej w tle, słychać oddech bohatera. Przycisk *Otwórz*. Dłoń się waha, potem szarpnięcie: drzwi otwarte w ułamku sekundy. **Pusto.** Kilka wieszaków, jeden jeszcze się kołysze. To najgłośniejszy dźwięk całej części i robi go sam gracz.
 - **d) Cisza** przez 2–3 s. Za graczem nie ma nikogo.
-- **e) Radio.** {BAZA}: „Po co otwierałeś tę szafę?” Wybór: „Były tu ślady.” → „Jakie ślady? Nic nie widzę.” / „Sprawdzam.” → „Sprawdzaj szybciej.” Zawsze potem: „Cały czas byłeś tam sam.” **Autozapis.**
-- **f) Drapanie.** Zadanie *Wróć na górę*. W drodze do wyjścia raz, przez ok. 3 s, długie drapanie, jakby paznokciem. Nie wiadomo skąd. Urywa się nagle.
-- **g) Papieros.** Tuż przed wyjściem bohater przystaje i opuszcza latarkę, żeby mieć wolną rękę. Zapala. Na ścianie obok, na wysokości dziecka, widać ślady palców i paznokci (ciągną się **od wyjścia w głąb magazynu**). Gracz patrzy na nie ok. 2 s.
-- **h) Zdmuchnięte.** Płomień kładzie się w bok i gaśnie, przy uchu słychać ciche dmuchnięcie. Druga próba: iskra. Trzecia: nic. Latarka wraca. Ślady zostają na zawsze. Całość trwa najwyżej 10 s i zdarza się zawsze: bohater nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.
+- **e) Radio.** {BAZA}: „Po co otwierałeś tę szafę?” Wybór: „Były tu ślady.” → „Jakie ślady? Nic nie widzę.” / „Sprawdzam.” → „Sprawdzaj szybciej.” Zawsze potem: „Cały czas byłeś tam sam.” Nowak: „Nie rób sobie jaj. Wiem, że to ty je zrobiłaś.” (kto wybrał „Sprawdzam.”: „Nie rób sobie jaj. Ktoś tu był.”) {BAZA}: „Przysięgam, że nie.” Nowak: „Taa. Skończ pierdolić, nie pora na żarty.” **Autozapis.**
+- **f) Drapanie.** Zadanie *Wróć na parter*. W drodze do wyjścia raz, przez ok. 3 s, długie drapanie, jakby paznokciem. Nie wiadomo skąd. Urywa się nagle.
+- **g) Papieros.** Tuż przed wyjściem bohater przystaje i opuszcza latarkę, żeby mieć wolną rękę. Papieros w ustach, zapalniczka w lewej dłoni, tak samo jak w biurze. Na ścianie obok, na wysokości dziecka, widać odciski małych dłoni i ślady paznokci (ciągną się **od wyjścia w głąb magazynu**). Gracz patrzy na nie ok. 3 s.
+- **h) Zdmuchnięte.** Płomień kładzie się w bok i gaśnie, przy uchu słychać ciche dmuchnięcie. Druga i trzecia próba: sama iskra, a dłoń zaczyna drżeć. Latarka wraca. Szybki oddech i serce, które uspokajają się przez kilkanaście sekund. {BAZA}: „Co się dzieje? Słyszę, jak dyszysz.” Nowak: „Nic. Nic się nie stało.” Ślady zostają na zawsze. Zapalanie trwa najwyżej 12 s i zdarza się zawsze: bohater nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.
 - Kto ucieknie przed otwarciem szafy, ma zadanie i strzałkę z powrotem. Ślady czekają.
 
 ## 7. Śpiew (cz. 2) [ustalone]
@@ -116,7 +116,7 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Potem gracz wraca do bazy, a na K2 pod wrotami coś leży (rozdz. 8).
 
 ## 8. Gazeta i okno (cz. 3) [ustalone]
-1. Gazeta przed wrotami: „Najgorętsza noc karnawału”, zdjęcie dzieci zrobione w trakcie pożaru.
+1. Gazeta przed wrotami: „Najgorętsza noc karnawału”, zdjęcie przebranych dzieci w sali balowej, data 1 stycznia 2000. Paliło się w sylwestra w nocy, a w Nowy Rok gazety nie wychodzą.
 2. Kłótnia: „Czyj to głupi żart?” Każdy podejrzewa kogoś innego (przecież mieli fałszować). Okazuje się, że nikt. Wszyscy milkną.
 3. Ktoś ma dość: „Wychodzę. Oknem.” **Okno jest zabite osmalonymi deskami.** Scenka i rozmowa.
 
@@ -133,14 +133,16 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Najpierw podejrzany jest **właściciel magnetofonu** (Zbyszek, bez niego Magda): „Zbyszek, twój magnetofon. Twoja torba. Twoja gazeta?” – Zbyszek: „Torba moja. Gazeta nie. Z dzieci nie robię żartów.” / Magda: „Torba moja. Gazeta nie. Z martwych dzieci nawet ja nie żartuję.”
 - Potem **gracz**, Ewa / Magda: `fake_signs = true` „Nowak, to ty, prawda? Znak na ścianie to też był twój pomysł.” · `false` „Nowak, to ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.” – Nowak: „Nie ja.”
 - Śpiew: `heard = insist` (mówi ta osoba, która w holu powiedziała „rury”: Tomek albo Magda) ktoś zaczyna mu wierzyć: „Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.” · `doubt` (Tomek / Zbyszek) „Sam mówiłeś, że to rury. Rury nie roznoszą gazet.”
-- **Zwrot**, Ewa / Magda / Tomek: „Patrzcie na zdjęcie. Tam już się pali.” … „Kto by zrobił zdjęcie w trakcie pożaru?” **Nikt nie odpowiada. 6 sekund ciszy.**
+- **Zwrot**, Ewa / Magda / Tomek: „Pierwszy stycznia. Przecież paliło się w sylwestra, w nocy.” · Magda / Tomek / Ewa: „To kiedy oni to wydrukowali?” · Zbyszek / Tomek / Ewa: „W Nowy Rok gazety nie wychodzą.” **6 sekund ciszy.** (od v0.20.7; na zdjęciu nic się nie pali)
 - Wybór: „To szef nas wkręca.” → `paper = boss` → Zbyszek / Magda: „Szef faksu nie umie obsłużyć.” · „Nikt z nas tego nie zrobił.” → `paper = nobody` → Tomek / Ewa: „To kto?”
 
 *Okno*
-- **Deski pojawiają się, gdy wszyscy stoją przy gazecie**, poza wzrokiem gracza i kamer (K1 na chwilę śnieży).
+- **Deski pojawiają się, a zasłony w holu się zaciągają, gdy wszyscy stoją przy gazecie**, poza wzrokiem gracza i kamer (K1 na chwilę śnieży).
 - Tomek / Ewa: „Wychodzę. Oknem.” i rusza. Reszta za tą osobą. Zadanie: „Idź z ekipą do okna”.
-- Cisza przy oknie. „Tu nie było desek.” – Zbyszek / Magda: „Przybite. Od środka.” Pierwsza osoba szarpie deskę: ani drgnie. „Ani drgną.” – „Osmalone. Jak z pożaru.”
-- **Skutek płotu:** `entry = A`: „Na klamce jest krew.” Osoba z flagi `hurt`: „Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.” · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
+- Magda / Ewa: „Kto zasłonił okno?” – Zbyszek / Tomek / Ewa: „Nikt. Nikogo tu nie było.” Chwila wahania. Pierwsza osoba rozrywa zasłony, jedną po drugiej, kółka zgrzytają po karniszu. Za nimi osmalone deski.
+- **Szok ciałem:** ok. 3 s nikt nic nie mówi. Ktoś się cofa, ktoś łapie się za głowę, latarki drżą, słychać oddechy. Potem szeptem: „…Tu nie było desek.” – „Przybite. Od środka.” Dwie osoby szarpią deski rozpaczliwie, bez rytmu. „Ani drgną. Ani drgną!” – „Osmalone. Jak… jak z pożaru.”
+- Zasłony zostają odsłonięte do końca gry.
+- **Skutek płotu:** `entry = A`: ktoś idzie do drzwi i świeci. Zadanie: „Podejdź do drzwi”. Na skrzydle jest rozmazany odcisk dłoni, na klamce krew. Z bliska widok zbliża się do niej i dopiero wtedy pada „Na klamce jest krew.” (kto nie podejdzie, usłyszy to po 25 s). Osoba z flagi `hurt`: „Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.” · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
 - **Autozapis.** Ok. 20 s ciszy.
 
 ## 9. Ogień i wrota (cz. 3) [ustalone]

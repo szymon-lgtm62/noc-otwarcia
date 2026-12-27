@@ -462,7 +462,7 @@ Co się dzieje: Tylko po odpowiedzi „Zostań jeszcze chwilę”: osoba z pięt
 
 ## 41. Piwnica (`cable`)
 
-Co się dzieje: Gracz poprawia wtyczkę pod kamerą.
+Co się dzieje: Gracz poprawia wtyczkę pod kamerą i pyta bazę, czy widać obraz. Potem widok sam odwraca się do mokrych śladów.
 
 - PRZYCISK ✋: Popraw kabel [cable.hand]
 - TY (NOWAK) (z bliska albo przez radio): Sprawdź, czy teraz widać obraz. [cable.check]
@@ -498,7 +498,7 @@ Co się dzieje: Osoba z bazy widziała gracza na kamerze i pyta przez radio.
 
 ## 45. Piwnica (`smoke`)
 
-Co się dzieje: W powietrzu wisi dym z papierosa.
+Co się dzieje: Gracz chce zapalić. Płomień pokazuje na ścianie ślady małych dłoni, po czym ktoś go zdmuchuje. Dwa razy sama iskra. Gracz dyszy, baza to słyszy.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Co się dzieje? Słyszę, jak dyszysz. [smoke.panting]
 - TY (NOWAK) (z bliska albo przez radio): Nic. Nic się nie stało. [smoke.fine]
@@ -573,7 +573,7 @@ Co się dzieje: Ktoś ma dość i chce wyjść oknem.
 
 ## 52. Hol, okno (`boarded_window`)
 
-Co się dzieje: Okno jest zabite deskami. Jeszcze niedawno było całe.
+Co się dzieje: Zasłony są zaciągnięte, choć nikt ich nie ruszał. Ktoś je rozsuwa: za nimi osmalone deski. Długo nikt nic nie mówi. Po wejściu przez płot ktoś idzie jeszcze do drzwi i świeci na klamkę.
 
 - MAGDA albo EWA: Kto zasłonił okno? [boarded_window.who_shut]
 - ZBYSZEK albo TOMEK albo EWA: Nikt. Nikogo tu nie było. [boarded_window.nobody]

@@ -506,7 +506,7 @@ Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14
 ## v0.13 cz. 3 „Gazeta, okno, ogień, wrota” (23.12.2026, tag `v0.13.3`)
 Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialogi: `AKT-1.md` rozdz. 8–9, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
 
-- **Gazeta** leży pod wrotami, najpierw widać ją na K2. Gracz trzyma ją w dłoniach: tytuł, data i zdjęcie dzieci w tych samych strojach, co lalki. Za nimi już się pali. Mały strażak patrzy prosto w obiektyw. Milknie nawet wiatr, a odłożyć może ją tylko gracz.
+- **Gazeta** leży pod wrotami, najpierw widać ją na K2. Gracz trzyma ją w dłoniach: tytuł, data i zdjęcie dzieci w tych samych strojach, co lalki. Mały strażak patrzy prosto w obiektyw. Milknie nawet wiatr, a odłożyć może ją tylko gracz.
 - **Kłótnia:** ekipa naprawdę przychodzi. Podejrzany jest najpierw właściciel magnetofonu, potem gracz. Wracają wybory ze znaku (`fake_signs`) i ze śpiewu (`heard`). Wybór zapisuje flagę `paper` (`boss` albo `nobody`).
 - **Okno** jest zabite osmalonymi deskami od środka. Skutek płotu: krew na klamce (A), zadrutowana dziura widoczna przez szparę (B) albo łańcuch na drzwiach dostaw (C).
 - **Ogień:** cisza, trzask żaru z dołu, pomarańczowe światło spod drzwi kotłowni. Osoba, która schodzi z graczem, widzi dłonie na ścianie. Po otwarciu drzwi światło i dźwięk znikają. Piec jest zimny, na drzwiczkach szron, w popiele korona z papieru.
@@ -520,7 +520,7 @@ Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialo
 | 0:00–0:20 | droga do bazy, spokój |
 | 0:20–0:30 | gazeta na K2 |
 | 0:55 | gazeta w dłoniach, zupełna cisza (tak długo, jak chce gracz) |
-| 1:05–2:15 | ekipa przychodzi, kłótnia, 6 s ciszy po „w trakcie pożaru” |
+| 1:05–2:15 | ekipa przychodzi, kłótnia, 6 s ciszy po „W Nowy Rok gazety nie wychodzą.” |
 | 2:20–2:55 | okno zabite deskami, szarpanie |
 | 2:55–3:15 | cisza bez wiatru, potem ledwo słyszalny trzask |
 | 3:15–3:35 | „Coś się pali”, podział |

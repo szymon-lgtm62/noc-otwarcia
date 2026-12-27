@@ -56,7 +56,7 @@ function paintMarks() {
   // One hand: it takes hold with its palm at (x, y), fingers spread towards the door (right), and is torn away to the left over `long` pixels, sinking by `drop`
   function grab(x, y, long, drop, { turn = 0, k = 1, nails = 1, lens = [1, 1, 1, 1], fan = 1 } = {}) { // lens: how much of each finger has left a print; fan: how far they are spread
     const at = (u, v) => [x + (u * Math.cos(turn) - v * Math.sin(turn)) * k, y + (u * Math.sin(turn) + v * Math.cos(turn)) * k];
-    const F = [[-10.5, 19, -0.34], [-3.6, 23, -0.1], [3.6, 22, 0.12], [10, 16.5, 0.36]].map(([v, len, a], i) => ({ v, len: len * (0.92 + r() * 0.16), a: a * fan + (r() - 0.5) * 0.16, print: lens[i], end: long * (0.45 + r() * 0.55), wave: r() * 6 })); // short and thick: a child's
+    const F = [[-11, 19, -0.42], [-3.8, 22, -0.13], [3.8, 21.5, 0.15], [10.8, 17, 0.44]].map(([v, len, a], i) => ({ v, len: len * (0.92 + r() * 0.16), a: a * fan + (r() - 0.5) * 0.16, print: lens[i], end: long * (0.45 + r() * 0.55), wave: r() * 6 })); // short and thick: a child's
     // what the fingers left while they slid: broad and black at first, then thinner…
     for (const f of F) {
       const [sx, sy] = at(-2, f.v), path = (d) => sy + drop * (d / long) ** 1.4 + Math.sin(d * 0.04 + f.wave) * 3 + Math.sin(d * 0.013 + f.wave * 2) * 3.5 + f.v * 0.25 * (d / long);
@@ -68,11 +68,11 @@ function paintMarks() {
     g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#070504'; g.globalAlpha = 0.86;
     { const [px, py] = at(0, 0); g.beginPath(); g.ellipse(px, py, 11.5 * k, 13 * k, turn, 0, 7); g.fill(); }
     const bar = (u0, v0, u1, v1, w) => { g.lineWidth = w * k; g.beginPath(); g.moveTo(...at(u0, v0)); g.lineTo(...at(u1, v1)); g.stroke(); };
-    for (const f of F) { const c = Math.cos(f.a), s = Math.sin(f.a), far = 7 + f.len * (0.35 + 0.65 * f.print); bar(9.5, f.v * 1.12, 6 + (far - 6) * c, f.v * 1.12 + (far - 6) * s, 6.2); }
-    bar(-3, 10, 7, 23, 6.8);
-    for (let i = 0; i < 90 * k; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 25, [x0, y0] = at(6 + Math.cos(q) * d, Math.sin(q) * d); g.clearRect(x0 | 0, y0 | 0, 1, 1); } // the plaster was not quite even
+    for (const f of F) { const c = Math.cos(f.a), s = Math.sin(f.a), far = 7 + f.len * (0.35 + 0.65 * f.print); bar(8, f.v * 1.08, 6 + (far - 9) * c, f.v * 1.08 + (far - 9) * s, 8.4); }
+    bar(-4, 9, 6, 20, 9);
+    for (let i = 0; i < 60 * k; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 25, [x0, y0] = at(6 + Math.cos(q) * d, Math.sin(q) * d); g.clearRect(x0 | 0, y0 | 0, 1, 1); } // the plaster was not quite even
   }
-  grab(418, 46, 190, 16, { turn: -0.25, k: 1.3, fan: 1.25 });
+  grab(410, 58, 190, 10, { turn: 0.05, k: 1.3, fan: 1.25 });
   grab(428, 128, 262, 6, { turn: 0.18, k: 1.3, lens: [1, 1, 1, 0.8], fan: 1 });
   grab(262, 60, 160, 34, { turn: 0.32, k: 1.25, lens: [0.8, 1, 1, 1] });
   grab(150, 128, 128, 12, { turn: -0.1, k: 1.25, lens: [1, 1, 0.7, 0.5], fan: 1.4 }); // the last one, and then nothing

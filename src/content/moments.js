@@ -32,7 +32,7 @@ export const MOMENTS = [
   m('21', 'Gazeta i okno', 'Melodia zza wrót', 'śpiew magnetofon rury', ['hall', 'song'], { after: ['smoke'] }),
   m('22', 'Gazeta i okno', 'Gazeta pod wrotami', 'zdjęcie data nagłówek', ['hall', 'paper'], { after: ['hall_song'] }),
   m('23', 'Gazeta i okno', 'Czyj to żart', 'kłótnia pierwszy stycznia', ['hall', 'joke'], { on: ['paper_call'] }),
-  m('24', 'Gazeta i okno', 'Zabite okno', 'deski zasłony krew klamka', ['hall', 'window'], { after: ['whose_joke'] }),
+  m('24', 'Gazeta i okno', 'Zasłony i zabite okno', 'deski zasłony krew klamka szok', ['hall', 'window'], { after: ['whose_joke'] }),
   m('25', 'Kotłownia', 'Coś się pali', 'żar piwnica ogień', ['hall', 'fire'], { after: ['boarded_window'] }),
   m('26', 'Kotłownia', 'Zimny piec', 'szron popiół drzwi', ['hall', 'boiler'], { after: ['embers'] }),
   m('27', 'Sala balowa', 'Droga do sali', 'wrota lalki wejście', ['hall', 'ballroom'], { after: ['ballroom_walk', 'ballroom_alone'] }),

@@ -269,9 +269,11 @@ Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Now
 | `k4_snow_boss` | Ewa | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
 | `k4_snow_boss_magda` | Magda | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
 | `k4_snow_boss_zbyszek` | Zbyszek | Ty tu jesteś szefem. Ty idziesz. | krótko, bez dyskusji |
+| `cable_check` | Nowak | Sprawdź, czy teraz widać obraz. | przez radio, zwyczajnie |
 | `cable_picture_magda` | Magda | Jest obraz. | rzeczowo, zadowolenie |
 | `cable_picture` | Ewa | Jest obraz. | rzeczowo, zadowolenie |
 | `cable_picture_zbyszek` | Zbyszek | Jest obraz. | rzeczowo, zadowolenie |
+| `wet_prints_what` | Nowak | Co to jest… | bardzo cicho, do siebie |
 | `wardrobe_ask_why_magda` | Magda | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
 | `wardrobe_ask_why` | Ewa | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
 | `wardrobe_ask_why_zbyszek` | Zbyszek | Po co otwierałeś tę szafę? | zdziwienie, bez pretensji |
@@ -284,6 +286,16 @@ Od drzwi na K3 do melodii zza wrót (`AKT-1.md` rozdz. 5–7). Wszystko poza Now
 | `wardrobe_ask_alone_magda` | Magda | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
 | `wardrobe_ask_alone` | Ewa | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
 | `wardrobe_ask_alone_zbyszek` | Zbyszek | Cały czas byłeś tam sam. | spokojnie, bez cienia groźby |
+| `wardrobe_ask_you_made` | Nowak | Nie rób sobie jaj. Wiem, że to ty je zrobiłaś. / …zrobiłeś. | zły, chce w to wierzyć (dwie wersje) |
+| `wardrobe_ask_somebody` | Nowak | Nie rób sobie jaj. Ktoś tu był. | zły, ogląda się |
+| `wardrobe_ask_swear_ewa` | Ewa | Przysięgam, że nie. | poważnie, pierwszy raz bez żartu |
+| `wardrobe_ask_swear_magda` | Magda | Przysięgam, że nie. | poważnie, pierwszy raz bez żartu |
+| `wardrobe_ask_swear_zbyszek` | Zbyszek | Przysięgam, że nie. | poważnie, pierwszy raz bez żartu |
+| `wardrobe_ask_enough` | Nowak | Taa. Skończ pierdolić, nie pora na żarty. | ucina |
+| `smoke_panting_ewa` | Ewa | Co się dzieje? Słyszę, jak dyszysz. | zaniepokojenie |
+| `smoke_panting_magda` | Magda | Co się dzieje? Słyszę, jak dyszysz. | zaniepokojenie |
+| `smoke_panting_zbyszek` | Zbyszek | Co się dzieje? Słyszę, jak dyszysz. | zaniepokojenie |
+| `smoke_fine` | Nowak | Nic. Nic się nie stało. | za szybko, jeszcze bez tchu |
 | `hall_song_stop` | Nowak | Wyłącz to. | cicho, zmęczenie, hamuje złość |
 | `hall_song_what_magda` | Magda | Co mam wyłączyć? | szczere zdziwienie |
 | `hall_song_what_zbyszek` | Zbyszek | Co mam wyłączyć? | szczere zdziwienie |
@@ -332,12 +344,15 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_insist_magda` | Magda | Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury. | niechętnie, zaczyna wierzyć |
 | `whose_joke_doubt_tomek` | Tomek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
 | `whose_joke_doubt_zbyszek` | Zbyszek | Sam mówiłeś, że to rury. Rury nie roznoszą gazet. | gorzko |
-| `whose_joke_burning_ewa` | Ewa | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
-| `whose_joke_burning_magda` | Magda | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
-| `whose_joke_burning_tomek` | Tomek | Patrzcie na zdjęcie. Tam już się pali. | powoli, dopiero to widzi |
-| `whose_joke_who_magda` | Magda | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
-| `whose_joke_who_tomek` | Tomek | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
-| `whose_joke_who_ewa` | Ewa | Kto by zrobił zdjęcie w trakcie pożaru? | szeptem, nikt nie odpowie |
+| `whose_joke_first_ewa` | Ewa | Pierwszy stycznia. Przecież paliło się w sylwestra, w nocy. | powoli, dopiero teraz to liczy |
+| `whose_joke_first_magda` | Magda | Pierwszy stycznia. Przecież paliło się w sylwestra, w nocy. | powoli, dopiero teraz to liczy |
+| `whose_joke_first_tomek` | Tomek | Pierwszy stycznia. Przecież paliło się w sylwestra, w nocy. | powoli, dopiero teraz to liczy |
+| `whose_joke_when_magda` | Magda | To kiedy oni to wydrukowali? | szeptem |
+| `whose_joke_when_tomek` | Tomek | To kiedy oni to wydrukowali? | szeptem |
+| `whose_joke_when_ewa` | Ewa | To kiedy oni to wydrukowali? | szeptem |
+| `whose_joke_no_papers_zbyszek` | Zbyszek | W Nowy Rok gazety nie wychodzą. | rzeczowo, potem nikt się nie odzywa |
+| `whose_joke_no_papers_tomek` | Tomek | W Nowy Rok gazety nie wychodzą. | rzeczowo, potem nikt się nie odzywa |
+| `whose_joke_no_papers_ewa` | Ewa | W Nowy Rok gazety nie wychodzą. | rzeczowo, potem nikt się nie odzywa |
 | `whose_joke_fax_zbyszek` | Zbyszek | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
 | `whose_joke_fax_magda` | Magda | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
 | `whose_joke_fax_ewa` | Ewa | Szef faksu nie umie obsłużyć. | próba żartu, nikt się nie śmieje |
@@ -346,17 +361,22 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `whose_joke_then_who_zbyszek` | Zbyszek | To kto? | głos się łamie |
 | `window_out_out_tomek` | Tomek | Wychodzę. Oknem. | już idzie |
 | `window_out_out_ewa` | Ewa | Wychodzę. Oknem. | już idzie |
-| `boarded_window_were_not_magda` | Magda | Tu nie było desek. | nie rozumie |
-| `boarded_window_were_not_ewa` | Ewa | Tu nie było desek. | nie rozumie |
-| `boarded_window_inside_zbyszek` | Zbyszek | Przybite. Od środka. | rzeczowo |
-| `boarded_window_inside_tomek` | Tomek | Przybite. Od środka. | rzeczowo |
-| `boarded_window_inside_ewa` | Ewa | Przybite. Od środka. | rzeczowo |
+| `boarded_window_who_shut_magda` | Magda | Kto zasłonił okno? | staje w pół kroku |
+| `boarded_window_who_shut_ewa` | Ewa | Kto zasłonił okno? | staje w pół kroku |
+| `boarded_window_nobody_zbyszek` | Zbyszek | Nikt. Nikogo tu nie było. | bez przekonania, cicho |
+| `boarded_window_nobody_tomek` | Tomek | Nikt. Nikogo tu nie było. | bez przekonania, cicho |
+| `boarded_window_nobody_ewa` | Ewa | Nikt. Nikogo tu nie było. | bez przekonania, cicho |
+| `boarded_window_were_not_magda` | Magda | …Tu nie było desek. | szeptem, po długiej ciszy |
+| `boarded_window_were_not_ewa` | Ewa | …Tu nie było desek. | szeptem, po długiej ciszy |
+| `boarded_window_inside_zbyszek` | Zbyszek | Przybite. Od środka. | z przerwą między zdaniami |
+| `boarded_window_inside_tomek` | Tomek | Przybite. Od środka. | z przerwą między zdaniami |
+| `boarded_window_inside_ewa` | Ewa | Przybite. Od środka. | z przerwą między zdaniami |
 | `boarded_window_delivery_zbyszek` | Zbyszek | Drzwi dostaw! | krzyk przez ramię, biegnie |
 | `boarded_window_delivery_magda` | Magda | Drzwi dostaw! | krzyk przez ramię, biegnie |
-| `boarded_window_stuck_tomek` | Tomek | Ani drgną. | zadyszka po szarpaniu |
-| `boarded_window_stuck_ewa` | Ewa | Ani drgną. | zadyszka po szarpaniu |
-| `boarded_window_burnt_ewa` | Ewa | Osmalone. Jak z pożaru. | cicho |
-| `boarded_window_burnt_magda` | Magda | Osmalone. Jak z pożaru. | cicho |
+| `boarded_window_stuck_tomek` | Tomek | Ani drgną. Ani drgną! | zadyszka, drugi raz prawie krzyk |
+| `boarded_window_stuck_ewa` | Ewa | Ani drgną. Ani drgną! | zadyszka, drugi raz prawie krzyk |
+| `boarded_window_burnt_ewa` | Ewa | Osmalone. Jak… jak z pożaru. | urywa, cicho |
+| `boarded_window_burnt_magda` | Magda | Osmalone. Jak… jak z pożaru. | urywa, cicho |
 | `boarded_window_blood_zbyszek` | Zbyszek | Na klamce jest krew. | świeci na klamkę |
 | `boarded_window_blood_tomek` | Tomek | Na klamce jest krew. | świeci na klamkę |
 | `boarded_window_blood_magda` | Magda | Na klamce jest krew. | świeci na klamkę |

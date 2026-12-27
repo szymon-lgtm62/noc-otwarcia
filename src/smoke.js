@@ -13,12 +13,12 @@ import { POSES, HELD, LIPS, G, carry, turn } from './office.js';
 // light towards it; somebody breathes on it; two more turns of the wheel, only sparks, and the hand begins to shake.
 const V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), Y = V(0, 1, 0), clamp = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k;
 const span = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); }, LONG = 0.078;
-const DOWN = V(-0.002, -0.012, 0.03), MOUTH = { ...POSES.mouth, at: POSES.mouth.at.clone().add(DOWN) }, TEETH = LIPS.p.clone().add(DOWN); // lower than in the office: its end is out of the picture, where his lips are
+const DOWN = V(-0.002, -0.009, 0.016), MOUTH = { ...POSES.mouth, at: POSES.mouth.at.clone().add(DOWN) }, TEETH = LIPS.p.clone().add(DOWN); // lower than in the office: its end is out of the picture, where his lips are
 
 export function* createSmoke({ scene, camera, glow }) {
   const K = T.cellar.smoke, F = FACES(), mat = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true })); yield;
   const arms = yield* createArms({ scene, material: mat, cloth: mat, own: [] }), C = cells(), add = (g) => { const m = new THREE.Mesh(g, mat); m.frustumCulled = m.visible = false; scene.add(m); return m; };
-  const lighter = add(buildLighter(F)), cig = add(merge([cyl(0.0042, 0.0042, LONG * 0.68, 8, C.white, { y: LONG * 0.66 }, '#efe8d6'), cyl(0.0043, 0.0043, LONG * 0.32, 8, C.white, { y: LONG * 0.16 }, '#b0733a')])); yield; // from the lips forward
+  const lighter = add(buildLighter(F)), cig = add(merge([cyl(0.0042, 0.0042, LONG * 0.68, 8, C.white, { y: LONG * 0.66 }, '#efe8d6'), cyl(0.0043, 0.0043, LONG * 0.32, 8, C.white, { y: LONG * 0.16 }, '#d9822e'), cyl(0.0036, 0.0036, 0.001, 8, C.white, { y: LONG + 0.0002 }, '#5a3a1c')])); cig.material = mat.clone(); cig.material.onBeforeCompile = mat.onBeforeCompile; cig.material.customProgramCacheKey = mat.customProgramCacheKey; cig.material.emissive.set(0x2b2722); // white paper also in the dark yield; // from the lips forward
   const flame = new THREE.Group(); flame.visible = false; scene.add(flame);
   for (const [w, h, c, y] of [[0.2, 0.24, 0x3a1605, 0.012], [0.026, 0.072, 0xff8a26, 0.016], [0.0125, 0.042, 0xffe9b0, 0.008], [0.011, 0.012, 0x3a62ff, -0.01]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glow, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.y = y; m.renderOrder = 21; flame.add(m); }
   // the lighter in the left hand: near the cigarette, held out to the wall, out of sight. Measured from the eyes

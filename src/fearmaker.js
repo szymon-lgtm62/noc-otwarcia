@@ -153,12 +153,12 @@ function smearOfBlood() { // a wet hand came down on the leaf beside the handle,
   bar(90, 72, 74, 62, 9, 0.9); bar(74, 62, 66, 52, 8, 0.93);
   g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 60; i++) { const q = r() * 7, d = Math.sqrt(r()) * 34; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(102 + Math.cos(q) * d, 50 + Math.sin(q) * d * 1.2, 1.4, 1.4); } g.globalCompositeOperation = 'source-over'; // the wood was not quite even
   // the handle: smeared all over by the fingers that held it; only at the top a little gold is left
-  for (let i = 0; i < 70; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 13, x = Math.cos(q) * d, y = Math.sin(q) * d; if (y > -4 + x * 0.35) blot(54 + x, 140 + y, 2.4 + r() * 2.4, 2 + r() * 1.6, 0.9); }
+  for (let i = 0; i < 70; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 13, x = Math.cos(q) * d, y = Math.sin(q) * d; if (y > 1 + x * 0.55) blot(54 + x, 140 + y, 2.4 + r() * 2.4, 2 + r() * 1.6, 0.9); }
   for (const [x, y, w] of [[60, 136, 26], [63, 142, 30], [61, 148, 24]]) bar(x - 14, y + 3, x + w / 2 + 4, y - 5, 3.6, 0.85); // …which slipped off to the side
   // and it ran down
   for (const [x, y, l, w] of [[44, 148, 30, 2.6], [52, 152, 74, 3.6], [59, 150, 46, 3], [66, 146, 18, 2.4], [98, 78, 40, 2.8], [110, 76, 22, 2.4], [116, 70, 58, 2.6]]) { bar(x, y, x + 0.5, y + l, w, 0.9); blot(x + 0.5, y + l, w * 0.85, w * 1.2, 0.97); }
   for (const [x, y] of [[36, 170], [71, 188], [82, 158], [128, 92]]) blot(x, y, 1.8, 2.4, 0.9);
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(214,120,104,0.75)'; for (const [x, y, w, h] of [[93, 50, 7, 2], [96, 53, 3, 1.4], [80, 24, 1.6, 9], [96, 14, 1.6, 10], [113, 16, 1.6, 9], [52, 160, 1.2, 26], [52, 222, 1.6, 5], [59, 190, 1.4, 6], [116, 100, 1.2, 22], [116, 125, 1.6, 4], [98, 112, 1.5, 5], [44, 130, 7, 1.6]]) g.fillRect(x, y, w, h); // still wet: it shines
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(190,90,76,0.5)'; for (const [x, y, w, h] of [[93, 50, 7, 2], [96, 53, 3, 1.4], [80, 24, 1.6, 9], [96, 14, 1.6, 10], [113, 16, 1.6, 9], [52, 160, 1.2, 26], [52, 222, 1.6, 5], [59, 190, 1.4, 6], [116, 100, 1.2, 22], [116, 125, 1.6, 4], [98, 112, 1.5, 5], [44, 130, 7, 1.6]]) g.fillRect(x, y, w, h); // still wet: it shines
   return picture(c);
 }
 function fan() { // light that falls out from under a door

@@ -201,7 +201,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wyzwalacz:** powrót do bazy po śpiewie; potem ✋ przy gazecie.
 - **Mówią:** {BAZA}: „Co tam leży? Pod wrotami.” Potem gracz: „Wszyscy do holu. Natychmiast.”
 - **Wybory:** brak.
-- **Obraz:** bohater bierze gazetę, widzimy ją na pierwszym planie, tło z boku. Nagłówek **„Najgorętsza noc karnawału”**, data 1 stycznia 2000 rano, a zdjęcie zrobiono **w trakcie pożaru**. Gazeta wygląda, jakby wydrukowano ją **przed** balem. Nikt nie wie, kto ją wydał. Przebrane dzieci w sali balowej; jedno dziecko patrzy prosto w obiektyw [ustalone].
+- **Obraz:** bohater bierze gazetę, widzimy ją na pierwszym planie, tło z boku. Nagłówek **„Najgorętsza noc karnawału”**, duża data 1 stycznia 2000, zdjęcie jak zwykła pamiątka z balu. Paliło się w sylwestra w nocy, a w Nowy Rok gazety nie wychodzą: wygląda, jakby wydrukowano ją **przed** balem. Nikt nie wie, kto ją wydał. Przebrane dzieci w sali balowej; jedno dziecko patrzy prosto w obiektyw [ustalone].
 - **Dźwięk:** szelest papieru, potem cisza (nawet wiatr).
 - **Strach:** coś, co nie ma prawa istnieć. Gracz pierwszy raz widzi stroje, które za chwilę zobaczy na lalkach.
 - **Dalej:** scena 9, gdy ekipa dojdzie. Odłożyć gazetę może tylko gracz. **Autozapis.**
@@ -223,12 +223,12 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026].
 
 ### 11 · Okno zabite deskami
-`id: window_out` → `boarded_window` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 8 · flaga `window_boarded`
+`id: window_out` → `boarded_window` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 8 · flagi `window_boarded`, `curtains`, `blood_seen`
 - **Miejsce:** okno w holu, na lewo od wiatrołapu dla kogoś, kto wchodzi (`HOTEL.md`). W scenie 1 było całe i wszyscy je widzieli.
 - **Wyzwalacz:** „Wychodzę. Oknem.”
-- **Mówią:** szok, przekleństwa. „Przecież tu nie było desek.”
-- **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na klamce drzwi jest rozmazana krew osoby, która rozcięła dłoń na płocie.
-- **Dźwięk:** cisza, oddechy.
+- **Mówią:** „Kto zasłonił okno?” – „Nikt. Nikogo tu nie było.” Ktoś rozrywa zasłony. Długo nikt nic nie mówi, potem szeptem „…Tu nie było desek.” [od v0.20.7]
+- **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na skrzydle i klamce drzwi jest rozmazany odcisk dłoni; ktoś tam świeci, gracz podchodzi, widok się zbliża.
+- **Dźwięk:** kółka zasłon na karniszu, cisza, oddechy.
 - **Strach:** to samo miejsce, mała zmiana (`STRACH.md` zasada 9). Hotel zamknął nas od środka.
 - **Skutek płotu [propozycja]:** A krew na klamce drzwi, B zadrutowana dziura w siatce, C łańcuch na drzwiach dostaw.
 - **Dalej:** scena 12, po ok. 20 s ciszy. **Autozapis.**
