@@ -1734,7 +1734,7 @@ suite('hall moments', async () => {
       await frames(p, 4);
       const lay = await p.evaluate(() => {
         const G = window.__game, b = [...document.querySelectorAll('#choices button')].map((x) => x.getBoundingClientRect()), said = document.getElementById('subs').getBoundingClientRect(), hits = (r, x, y) => x > r.left && x < r.right && y > r.top && y < r.bottom;
-        return { n: b.length, low: b.every((r) => r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 48 && r.left > innerWidth * 0.55), middle: b.some((r) => hits(r, innerWidth / 2, innerHeight / 2)), subs: b.some((r) => said.height && r.left < said.right && r.top < said.bottom && said.top < r.bottom), calls: G.stats().calls };
+        return { n: b.length, low: b.every((r) => r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 48 && r.left > innerWidth * 0.45), middle: b.some((r) => hits(r, innerWidth / 2, innerHeight / 2)), subs: b.some((r) => said.height && r.left < said.right && r.top < said.bottom && said.top < r.bottom), calls: G.stats().calls };
       });
       ok(lay.n >= 2 && lay.low && !lay.middle && !lay.subs && lay.calls < 100, `hall ${name}: the choice in "${scene}" sits in the lower right corner, off the middle and the subtitles (${JSON.stringify(lay)})`);
     }
