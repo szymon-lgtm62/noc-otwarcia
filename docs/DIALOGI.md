@@ -148,8 +148,8 @@ Co się dzieje: Nowak sprawdza sprzęt: co jest w torbie i skąd wezmą prąd.
 
 - TY (NOWAK): Kamery masz? [street_plan.cams]
 - ZBYSZEK albo MAGDA, każdy po swojemu:
-  - ZBYSZEK: Cztery. I akumulator, plecy mi wysiadają. [street_plan.four.zbyszek]
-  - MAGDA: Cztery. I akumulator. Ręka mi zaraz odpadnie. [street_plan.four.magda]
+  - ZBYSZEK: Cztery, magnetofon i akumulator. Plecy mi wysiadają. [street_plan.four.zbyszek]
+  - MAGDA: Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie. [street_plan.four.magda]
 - TOMEK albo EWA: Po co akumulator? [street_plan.why]
 - TY (NOWAK): Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się. [street_plan.power]
 
@@ -157,7 +157,7 @@ Co się dzieje: Nowak sprawdza sprzęt: co jest w torbie i skąd wezmą prąd.
 
 Co się dzieje: Druga część planu: krótkofalówki i spray w kieszeni.
 
-- TY (NOWAK): Krótkofalówki każdy ma. A spray? [street_plan2.radios]
+- TY (NOWAK): Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray? [street_plan2.radios]
 - ZBYSZEK albo MAGDA: W kieszeni. Szef chce znaków na ścianach, będzie miał znaki. [street_plan2.ghosts]
 
 ## 16. Ulica (`street_boss`)

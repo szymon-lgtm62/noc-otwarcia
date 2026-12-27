@@ -2,7 +2,7 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): kod wszystkich 6 części napisany i przechodzi od wejścia do podziału zadań. Dalej: ogląd zdjęć i poprawki, momenty 5a i 13a, testy, dokumenty.
+**Stan:** zadanie 2 (gałąź `etap-v0.20.5`): kod, testy, zdjęcia i dokumenty gotowe. Trwa przegląd kodu. Dalej: poprawki z przeglądu, pełny check, soak, build, scalenie, tag, wdrożenie, raport.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)

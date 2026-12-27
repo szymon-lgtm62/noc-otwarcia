@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.5: Plan i wejście)
+- **Torbę niesie Zbyszek, a bez niego Magda.** Tak samo jak magnetofon w holu. *Cofnięcie:* `bagOwner` w `src/bag.js`.
+- **Plan zajął na ulicy miejsce rozmowy o szefie.** Kto idzie bez przystanku, tamtej rozmowy już nie usłyszy. *Dlaczego:* przed człowiekiem w oknie mieści się tylko jedna z nich, a cisza przy oknie zostaje. *Cofnięcie:* metry w `road` w `src/content/scenes.js`.
+- **Kto biegnie, słyszy plan na końcu ulicy,** jeszcze przed bramą.
+- **Po trzecim uderzeniu uchyla się jedno skrzydło drzwi** i przez chwilę widać noc. *Dlaczego:* przy dwóch nie było widać szpary, a gracz ma uwierzyć, że puściły. *Strojenie:* `T.hall.crack`.
+- **Spray jest w kieszeni także po podziale zadań,** nigdy w torbie.
+- **Test krótkofalówek** robi Magda, a bez niej Tomek. Bez reakcji gracza scena sama idzie dalej po ok. 30 s.
+- **Podział zadań zaczyna się zaraz po teście,** nawet gdy gracz stoi dalej od ekipy. *Dlaczego:* inaczej scena czekałaby bez powodu.
+- **Dopisane po uwagach czytelnika, który nie zna gry:** magnetofon w torbie i „Będziemy się rozdzielać” przy krótkofalówkach. Kwestii z listy Szymona nie ruszałem, choć część uznał za sztywne (STATUS, „Do decyzji Szymona”).
+
 ## 27.12.2026 (v0.20.4-momenty: Momenty i notatki)
 - **Po skoku gra przechodzi na osobną taśmę testową.** *Dlaczego:* zwykłe zapisy co 30 s działają dalej, a kaseta gracza zostaje taka, jaka była. Wraca się przyciskiem „Wróć do kasety” albo „KONTYNUUJ” w menu. Skoki z zielonego panelu robią to samo.
 - **Jest 45 momentów**, a dawna lista w panelu miała 49 pozycji. Pominięte są te, które leżą kilkanaście sekund od innych (np. „krok przed wyjściem z sali”). Panel nadal ma wszystkie.

@@ -60,8 +60,8 @@ Odpalają się od **miejsca na drodze**, nie od czasu. Są cztery możliwe skła
   - *„Rzuciłem.”* → „Taa. Cały pokój ci się dymi.” → `lighter = lied`
 
 **2a. Plan [robocze, v0.20.5].** Dwie porcje: zaraz po zapalniczce i za drugą latarnią. Kto biegnie, usłyszy je dalej, ale zawsze przed drzwiami hotelu. Torbę niesie Zbyszek, a bez niego Magda.
-- Nowak: „Kamery masz?” Zbyszek: „Cztery. I akumulator, plecy mi wysiadają.” / Magda: „Cztery. I akumulator. Ręka mi zaraz odpadnie.” Tomek → Ewa: „Po co akumulator?” Nowak: „Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się.”
-- Nowak: „Krótkofalówki każdy ma. A spray?” Zbyszek → Magda: „W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.”
+- Nowak: „Kamery masz?” Zbyszek: „Cztery, magnetofon i akumulator. Plecy mi wysiadają.” / Magda: „Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie.” Tomek → Ewa: „Po co akumulator?” Nowak: „Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się.”
+- Nowak: „Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray?” Zbyszek → Magda: „W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.”
 
 **3. Szef (za drugą latarnią).** Od v0.20.5 słyszy to tylko ktoś, kto po drodze przystaje: na zwykły marsz nie starcza miejsca przed oknem.
 - Tomek → Ewa: „Szef pewnie już w domu. Pod kocem.”

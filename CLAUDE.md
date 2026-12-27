@@ -68,6 +68,7 @@ src/
                    # (bryły i rysunki: officemaker.js, dźwięki: officesound.js, pismo odręczne: handwriting.js)
   street.js        # ulica i płot (prolog): osobne miejsce, ekipa w marszu, okno, trzy wejścia
                    # (podanie zapalniczki i papieros: lighter.js, trzy wejścia przez płot: fence.js, dłonie gracza: arms.js, ulica: streetmaker.js, tekstury: streetskins.js, hotel z zewnątrz: hotelfront.js, dźwięki: streetsound.js)
+  bag.js           # torba ze sprzętem: zawsze w jednym miejscu (ręka, śnieg, lada), podawanie z rąk do rąk
   figure.js        # ekipa: jak każdy stoi, chodzi i się boi; ta sama na ulicy i w hotelu
                    # (bryły, twarze, ubrania: figuremaker.js, prawdziwe modele .glb: model.js, opis: docs/MODELE.md)
   faces.js         # okienko z twarzą, gdy ktoś mówi przez krótkofalówkę; zdjęcie krótkofalówki w dłoni (jej bryła: radiomaker.js)

@@ -66,12 +66,12 @@ Na dworze, twarzą w twarz: **bez radia i bez telefonu**, nagrywaj czysto i blis
 | `street_lighter_smell_zbyszek` | Zbyszek | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
 | `street_lighter_smell_magda` | Magda | Taa. Cały pokój ci się dymi. | papieros w ustach, luźno |
 | `street_plan_cams` | Nowak | Kamery masz? | rzeczowo, w marszu |
-| `street_plan_four_zbyszek` | Zbyszek | Cztery. I akumulator, plecy mi wysiadają. | stęka pod ciężarem torby |
-| `street_plan_four_magda` | Magda | Cztery. I akumulator. Ręka mi zaraz odpadnie. | stęka pod ciężarem torby |
+| `street_plan_four_zbyszek` | Zbyszek | Cztery, magnetofon i akumulator. Plecy mi wysiadają. | stęka pod ciężarem torby |
+| `street_plan_four_magda` | Magda | Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie. | stęka pod ciężarem torby |
 | `street_plan_why_ewa` | Ewa | Po co akumulator? | zdziwienie |
 | `street_plan_why_tomek` | Tomek | Po co akumulator? | zdziwienie |
 | `street_plan_power` | Nowak | Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się. | jak przy każdej robocie |
-| `street_plan2_radios` | Nowak | Krótkofalówki każdy ma. A spray? | odhacza listę |
+| `street_plan2_radios` | Nowak | Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray? | odhacza listę |
 | `street_plan2_ghosts_zbyszek` | Zbyszek | W kieszeni. Szef chce znaków na ścianach, będzie miał znaki. | z przekąsem |
 | `street_plan2_ghosts_magda` | Magda | W kieszeni. Szef chce znaków na ścianach, będzie miał znaki. | z przekąsem |
 | `street_boss_q_tomek` | Tomek | Szef pewnie już w domu. Pod kocem. | złośliwie, bez złości |

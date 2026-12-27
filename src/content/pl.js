@@ -71,12 +71,12 @@ export const PL = {
     street_lighter: { q: 'Ma ktoś ogień? Moja zdechła.', give: 'Trzymaj.', thanks: 'Ratujesz życie.', quit: 'Rzuciłem.', smell: 'Taa. Cały pokój ci się dymi.' },
     street_plan: {
       cams: 'Kamery masz?',
-      four: { zbyszek: 'Cztery. I akumulator, plecy mi wysiadają.', magda: 'Cztery. I akumulator. Ręka mi zaraz odpadnie.' },
+      four: { zbyszek: 'Cztery, magnetofon i akumulator. Plecy mi wysiadają.', magda: 'Cztery, magnetofon i akumulator. Ręka mi zaraz odpadnie.' },
       why: 'Po co akumulator?',
       power: 'Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się.',
     },
     street_plan2: {
-      radios: 'Krótkofalówki każdy ma. A spray?', ghosts: 'W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.',
+      radios: 'Będziemy się rozdzielać, więc każdy ma krótkofalówkę. A spray?', ghosts: 'W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.',
     },
     street_boss: { q: 'Szef pewnie już w domu. Pod kocem.', a: { magda: 'On nawet nie wie, jaki dziś dzień.', zbyszek: 'Mój szósty szef. Każdy siedzi pod kocem.' } },
     street_self: {
