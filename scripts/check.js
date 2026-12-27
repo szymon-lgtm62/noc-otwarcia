@@ -1051,13 +1051,13 @@ suite('hotel', async () => {
     G.drain(); G.tick(11);
     for (const [from, spot] of [['Hol', 'upstairs'], ['Kuchnia', 'upstairs'], ['Kotłownia', 'bell'], ['Strych', 'bell'], ['Galeria: piętro 2', 'bell'], ['Pokój 103', 'bell'], ['Galeria: piętro 1', 'bell'], ['Bunkier', 'upstairs']]) {
       const r = L.rooms.find((o) => o.name === from);
-      G.setTask('test_' + from, spot); G.teleport(r.x, r.z, 0.3, 0, r.f); G.tick(0.6);
-      const a = G.task.arrow, p = G.pos(), st = L.route(p, G.task.at).find(run), dx = st.x - p.x, dz = st.z - p.z;
-      const want = (Math.atan2(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), -dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw)) * 180) / Math.PI;
-      out.push({ from, way: a?.way, off: a ? Math.round(Math.abs((((a.angle - want) % 360) + 540) % 360 - 180)) : 999 });
+      G.setTask('test_' + from, spot); { const w = L.route(r, G.task.at)[2]; G.teleport(r.x, r.z, Math.atan2(r.x - w.x, r.z - w.z) + 2, 0, r.f); } G.tick(1.2); // the way is behind you, to the side
+      const a = G.task.arrow, p = G.pos(), way = L.route(p, G.task.at), off = way.slice(0, way.findIndex(run) + 1).filter((n) => L.lineOfSight({ ...p, y: p.y + 1.6 }, { ...n, y: n.y + 1.2 })).map((n) => { const dx = n.x - p.x, dz = n.z - p.z, want = (Math.atan2(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw), -dx * Math.sin(p.yaw) - dz * Math.cos(p.yaw)) * 180) / Math.PI; return a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999; });
+      out.push({ from, way: a?.way, off: Math.round(Math.min(...off)) }); // off = degrees beside the way to the stairs, the part of it you can see
     }
-    // halfway up a flight, looking at it: still "up"; at the top the label goes away
-    G.setTask('test_up', 'upstairs'); G.teleport(26.5, 26.5, 0, 0, 1); G.tick(0.6); const mid = G.task.arrow?.way;
+    // at the foot of a flight, looking at it: "up"; halfway up nothing, until you turn away; at the top the label goes away
+    G.setTask('test_up', 'upstairs'); const flight = L.route({ x: 31.5, z: 33.5, f: 1 }, G.task.at).find(run); G.teleport(flight.x, flight.z + 1.6, 0, 0, 1); G.tick(0.6); const foot = G.task.arrow?.way;
+    G.teleport(26.5, 26.5, 0, 0, 1); G.tick(0.6); const on = G.task.arrow; G.teleport(26.5, 26.5, 2.2, 0, 1); G.tick(1); const mid = foot && !on && G.task.arrow?.way;
     G.teleport(33.5, 34.5, 0, 0, 2); G.tick(0.6); const there = G.task.arrow?.way;
     G.doneTask('test_up');
     return { out, mid, there };
@@ -2456,6 +2456,16 @@ const arrowWalker = (p) => p.evaluate(() => {
     }
     A.lost.push(`${id} from ${from.x.toFixed(1)},${from.z.toFixed(1)},${from.f} at ${last.x.toFixed(1)},${last.z.toFixed(1)},${last.f}`); return straight(to, { run, each, max, till });
   };
+  // the street: from the office to the front door, by one of the three ways in
+  window.__streetArrow = (entry, run) => {
+    let s = 0, n = 0, last = G.pos(), still = 0, away = 0; seen = null; turned = [];
+    for (; s < 420 && G.street; s += 0.1, n++) {
+      const q = G.pos(), a = watch(q.yaw, 'street ' + entry), turn = a ? a.angle * rad : away; if (!a) away *= 0.6;
+      G.tick(0.1, { moveY: Math.abs(turn) < 60 * rad ? 1 : 0, run, lookX: (Math.max(-0.35, Math.min(0.35, turn)) + Math.sin(n * 1.7) * 0.03) / 6 }); if (G.choice) G.choose(G.scene === 'fence_gate' ? 'ABC'.indexOf(entry) : 0);
+      const now = G.pos(); still = dist(now, last) < 0.05 && !G.scene ? still + 0.1 : 0; last = now; if (still > 2) { still = 0; away = (A.stuck.length % 2 ? 1 : -1) * 0.7; A.stuck.push(`street ${entry} ${now.x.toFixed(1)},${now.z.toFixed(1)}`); }
+    }
+    if (G.street) A.lost.push(`street ${entry} at ${last.x.toFixed(1)},${last.z.toFixed(1)}`); A.street = [...(A.street || []), entry + ' ' + Math.round(s) + ' s'];
+  };
 });
 [CREWS[0], CREWS[3]].forEach((team, n) => suite('arrow ' + team.join(' '), async () => {
   const p = await open('phone-arrow-' + team.join('-'), 844, 390, true);
@@ -2465,11 +2475,12 @@ const arrowWalker = (p) => p.evaluate(() => {
   const r = await p.evaluate(({ team, run }) => {
     const G = window.__game, A = window.__arrow, parts = []; G.debugPanel(false); G.pause(true);
     const part = (from, play) => { const n = [A.flips.length, A.lost.length]; G.toHall(from, team); const e = play(); parts.push([from, G.scenesDone.slice(-1)[0], ...(e.order || []).filter((o) => o.includes(': '))].join(' ')); };
+    for (const entry of ['A', 'B', 'C']) { G.toStreet(0, team); window.__streetArrow(entry, run); }
     part('cameras', () => window.__cellar({ run })); part('song', () => window.__cellar({ run })); part('paper', () => window.__fear({ run })); part('ballroom', () => window.__ball({ run })); part('argument', () => window.__kids({ run })); part('rail', () => window.__fall({ run })); part('doll', () => window.__bunker({ run }));
     return { ...A, parts, metres: Math.round(A.metres) };
   }, { team, run: n === 1 });
   ok(!r.flips.length, `arrow ${team}${n ? ', running' : ''}: ${r.walks} walks, ${r.metres} m: it never jumps to the other side unless you turn (${r.flips.length}: ${r.flips.slice(0, 12).join(' ; ')})`);
-  ok(!r.lost.length && r.stuck.length <= r.walks && !r.parts.some((x) => x.includes(': ')), `arrow ${team}: whoever knows only the arrow gets everywhere (${r.metres} m for a way of ${r.way} m; against a wall ${r.stuck.length} times: ${r.stuck.slice(0, 20).join(' ; ')}; lost: ${r.lost.join(' ; ')}; ${r.parts.join(' | ')})`);
+  ok(!r.lost.length && r.stuck.length <= r.walks && !r.parts.some((x) => x.includes(': ')), `arrow ${team}: whoever knows only the arrow gets everywhere (${r.metres} m for a way of ${r.way} m; against a wall ${r.stuck.length} times: ${r.stuck.slice(0, 20).join(' ; ')}; lost: ${r.lost.join(' ; ')}; ${r.street}; ${r.parts.join(' | ')})`);
   await noErrors(p);
 }));
 
@@ -3371,7 +3382,7 @@ suite('phone', async () => {
       return out;
     });
     ok(!r.aside && !r.far && !r.glance && !r.twice, `a sight does not count from the side, from afar or after a glance (${JSON.stringify(r)})`);
-    ok(r.look && r.msg.startsWith('✓ Pokój za'), `looking at the desk in the base from up close for a second counts (${r.msg})`);
+    ok(r.look && r.msg === '✓ ' + PL.sights.base.task, `looking at the desk in the base from up close for a second counts (${r.msg})`);
     ok(r.current && !r.notYet && r.wall !== true, `only the current task counts, never through a wall (${r.wallOf ?? 'today no place behind a wall is close enough'})`);
   }
   {
@@ -3497,11 +3508,11 @@ suite('radio, tasks, crew', async () => {
       for (const [x, z, turn] of [[31.5, 30.5, 90], [23.5, 21.5, -100], [47.5, 30.5, 150], [54.5, 35.5, -170], [18.5, 33.5, 120], [45.5, 36.5, -70]]) {
         const toT = Math.atan2(-(t.x - x), -(t.z - z)); // yaw that looks straight at the target
         G.teleport(x, z, toT - (turn * Math.PI) / 180); G.tick(0.05);
-        const p = G.pos(), dx = t.x - p.x, dz = t.z - p.z, f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
-        const want = (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI;
+        const p = G.pos(), f = { x: -Math.sin(p.yaw), z: -Math.cos(p.yaw) }, rt = { x: Math.cos(p.yaw), z: -Math.sin(p.yaw) };
+        const angle = (q) => { const dx = q.x - p.x, dz = q.z - p.z; return (Math.atan2(dx * rt.x + dz * rt.z, dx * f.x + dz * f.z) * 180) / Math.PI; };
         const a = G.task.arrow, el = document.getElementById('guide').getBoundingClientRect();
-        const off = a ? Math.abs((((a.angle - want) % 360) + 540) % 360 - 180) : 999;
-        out.push({ at: `${x},${z}`, want: Math.round(want), got: a?.angle, ok: !!a && off <= 15 && (want > 0) === (el.left > innerWidth / 2) });
+        const way = [t, ...G.level.route(p, t).slice(1)], off = (q) => (a ? Math.abs((((a.angle - angle(q)) % 360) + 540) % 360 - 180) : 999), best = way.reduce((m, q) => (off(q) < off(m) ? q : m)); // the place on the way it points at
+        out.push({ at: `${x},${z}`, want: Math.round(angle(best)), got: a?.angle, ok: !!a && off(best) <= 5 && G.level.lineOfSight({ ...p, y: p.y + 1.6 }, { ...best, y: p.y + 1.4 }) && (angle(best) > 0) === (el.left > innerWidth / 2) });
       }
       // the target in the frame: no arrow; right next to it: none either
       G.teleport(31.5, 33.5, Math.atan2(-(t.x - 31.5), -(t.z - 33.5))); G.tick(0.05);
@@ -3511,7 +3522,7 @@ suite('radio, tasks, crew', async () => {
       return { out, inView, near };
     });
     const bad = r.out.filter((o) => !o.ok);
-    ok(!bad.length, `the arrow points at the target from 6 places of the ground floor (±15°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
+    ok(!bad.length, `the arrow points along the way from 6 places of the ground floor, at a bit of it you can see (±5°)${bad.length ? ' — ' + JSON.stringify(bad) : ''}`);
     ok(!r.inView && !r.near, 'no arrow when the target is in the frame or close');
     await phone.evaluate(() => window.__game.teleport(31.5, 33.5, Math.PI / 2));
     await frames(phone, 4);
@@ -3554,7 +3565,7 @@ suite('radio, tasks, crew', async () => {
       const G = window.__game;
       G.pause(true); G.drain();
       G.setClock(21, 30);
-      G.setTask('test_reception', 'upstairs'); G.teleport(31.5, 33.5, 2.7); G.tick(0.1); // the arrow with „w górę” on the right
+      G.setTask('test_reception', 'upstairs'); G.teleport(36.5, 33, 2.7); G.tick(0.1); // the arrow with „w górę” on the right
       G.tick(after + 1); // "?" up
       G.setClock(21, 40);
       G.say('bell', true); G.tick(0.1); G.reach(); G.action('choose0'); G.tick(0.3); // radio in hand, Magda talks

@@ -41,13 +41,13 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     const p = player.state, flight = isRun(p) ? 0 : path.findIndex(isRun), stairs = flight < 0 ? null : path[flight];
     const end = () => { let i = Math.max(0, flight); while (path[i + 1] && isRun(path[i])) i++; return i; }, close = (n) => Math.max(0, 1 - off(n) / G.stairs), up = (n) => !!n && n.y > p.y;
     if (!flight) { const i = end(), E = path[i]; return { i, aim: between(E, path[i + 2] || path[i + 1] || E, close(E)), climb: true, up: up(E) }; } // on the stairs: their other end, and just before it already round the corner
-    if (stairs && close(stairs) && level.straight(p, stairs, 0)) return { i: flight, aim: between(stairs, path[end()], close(stairs)), climb: true, up: up(stairs) }; // at their foot: more and more up along them
+    if (stairs && close(stairs) && level.straight(p, stairs, 0)) return { i: flight, aim: between(stairs, path[end()], close(stairs)), climb: true, up: up(path[end()]) }; // at their foot: more and more up along them
     let i = flight < 0 ? path.length - 1 : flight; const most = i;
     while (i >= 0 && !level.straight(p, path[i])) i--;
-    if (i < 0 || i === most) return { i, aim: path[Math.max(0, i)], climb: i >= 0 && i === flight, up: up(stairs) };
+    if (i < 0 || i === most) return { i, aim: path[Math.max(0, i)], climb: i >= 0 && i === flight, up: up(path[end()]) };
     // …and as far on towards the next tile as you can get: so the arrow turns with a corner instead of jumping round it
     const A = path[i], B = path[i + 1], mid = [0.75, 0.5, 0.25].map((k) => between(A, B, k)).find((q) => level.straight(p, q)) || A;
-    return { i, aim: off(mid) < G.corner ? B : mid };
+    return { i, aim: off(mid) < G.corner ? B : mid, up: flight > 0 && up(path[end()]) };
   }
   const goal = (w) => { const n = w[w.length - 1]; return n && `${n.f},${n.x},${n.z}`; };
   // the rest of the way you are on, or null when you have left it or a door has shut in it
@@ -64,7 +64,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
     const { i, aim, climb, up } = ahead(path), last = i === path.length - 1 && !climb;
     // which way it bends after that: an arrow that comes while it points straight on, comes on that side
     const b = path[Math.min(path.length - 1, Math.max(0, i) + 3)], bend = Math.sign(Math.round((aim.x - p.x) * (b.z - aim.z) - (aim.z - p.z) * (b.x - aim.x)));
-    return { path, left: path.length, climb, up, bend, end: last, aim: last ? at : aim };
+    return { path, left: path.length, stairs: isRun(p) || path.some(isRun), climb, up, bend, end: last, aim: last ? at : aim };
   }
 
   const halfView = () => Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect); // half the horizontal field of view
@@ -106,7 +106,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
         if (d < best - G.progress || best === Infinity) { best = d; since = 0; help.hidden = true; } // getting closer = progress
         else if ((since += dt) > T.hintAfter) help.hidden = false;
         a = angleTo(street?.on ? t.at : way.aim);
-        if (way.climb) label = way.up ? PL.tasks.up : PL.tasks.down;
+        if (way.stairs) label = way.up ? PL.tasks.up : PL.tasks.down;
         const close = !way.climb && way.end !== false && Math.hypot(t.at.x - p.x, t.at.z - p.z) < G.near;
         show = !close && ((way.climb && !isRun(p)) || Math.abs(a) > halfView() * (way.climb ? 1 : way.end === false ? G.onWay : G.inView)) && !api.scaring;
       }
