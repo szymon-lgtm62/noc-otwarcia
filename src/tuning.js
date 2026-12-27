@@ -218,7 +218,7 @@ export const T = {
   },
   // Things nobody explains, each once in a night (omens.js). run: 0 = nobody runs past; song: seconds of singing from all the walkie-talkies, 0 = never
   omens: {
-    run: 1, wait: 13, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet in the first half; pace = seconds between two steps; how loud
+    run: 1, wait: 4, pace: 0.19, loud: 0.5, // wait = seconds of quiet before the feet on the way to the cellar; pace = seconds between two steps; how loud
     shadow: 0.7, dark: 0.96,                   // the shadow over the gallery: seconds from window to window (all four: twice as long), how dark
     song: 6, volume: 0.8, after: 4,            // after = seconds of silence before the night goes on
   },

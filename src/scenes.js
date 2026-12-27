@@ -149,7 +149,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (st.wait && !st.walk) return pause(st.wait);
       if (st.choose) {
         choice = st.choose.filter((o) => !o.who || here().includes(o.who));
-        choice.drop = st.drop; choice.late = st.late && [...st.late];
+        choice.drop = st.drop; choice.unsaid = st.unsaid && [...st.unsaid];
         const again = picked?.scene === current.id && choice.find((o) => (o.text || o.who) === picked.option); // a cassette from after the answer
         if (again) return pick(again, picked.silent);
         hud.choices(api.choice, st.radio);
@@ -216,7 +216,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (until && matches(until)) { until = null; run(); }
       else if (until && urge && !radio.engaged && (urge[0] -= dt) <= 0) { const [, line, who] = urge; urge = null; say({ say: who, line, radio: true, important: true }, true); }
       if (choice?.drop && flags[choice.drop[0]]) api.choose(choice.drop[1], true); // walked away from the question: that was the answer, without a word
-      if (choice?.late && (choice.late[0] -= dt) <= 0) { steps = [...choice.late[1], ...steps]; choice = null; hud.choices(null); run(); } // no answer is an answer too
+      if (choice?.unsaid && (choice.unsaid[0] -= dt) <= 0) { steps = [...choice.unsaid[1], ...steps]; choice = null; hud.choices(null); run(); } // no answer is an answer too
       if (current?.cut && !telling && flags[current.cut[0]]) { const next = current.cut[1]; radio.cut(); finish(next); }
       if (!current && !radio.engaged) { // a message waiting on the belt does not hold scenes back
         if (!queue.length && street?.on) { const s = SCENES.find((s) => s.trigger?.road !== undefined && !done.has(s.id) && street.ready(s.trigger.road, s.trigger.until)); if (s) queue.push(s.id); } // in the order of the list: one after another, however fast you run

@@ -17,7 +17,7 @@ import { AJAR } from './cameras.js';
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on.
 //                                           Nowak says the answer out loud first; silent: true = something you do, not words;
-//                                           late: [9, [steps]] = nobody answered in 9 seconds: these steps instead
+//                                           unsaid: [9, [steps]] = nobody answered in 9 seconds: these steps instead
 //   { task: 'id', at: 'spot' }              a task at the top of the screen with the arrow to a spot (text in
 //                                           PL.tasks.id)
 //   { done: 'id' }                          the task is done (usually the first step of the scene at the target); quiet: true = no tick, no beep
@@ -614,7 +614,7 @@ export const SCENES = [
       { choose: [
         { text: 'see', then: [{ say: 'pietro', line: 'good', radio: true, important: true, go: true }] },
         { text: 'wave', then: [{ wave: 'pietro', at: 'k3_cam', seconds: 8, both: true }, { say: 'pietro', line: 'waving', radio: true, important: true, go: true }] },
-      ], radio: true, late: [9, [{ say: 'pietro', line: 'nobody', radio: true, important: true }]] },
+      ], radio: true, unsaid: [9, [{ say: 'pietro', line: 'nobody', radio: true, important: true }]] },
     ],
     sets: { cams_done: true },
   },
