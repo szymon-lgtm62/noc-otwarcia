@@ -86,8 +86,8 @@ export const T = {
     clinkEvery: [5, 16],  // seconds between two crystals touching
     board: 0.5,           // the floorboard behind your back
     hall: { bang: 0.72, blow: 0.9, crack: 0.62, tug: 0.55, spray: 0.4, song: 0.5, voice: 0.55 }, // the front door slams; a shoulder against it; you pull at it; the spray can; the tape recorder; people beside you
-    cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
-    fear: { paper: 0.6, boards: 0.6, embers: 0.5 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
+    cellar: { life: 0.55, cable: 0.5, pats: 0.09, breath: 0.22, heart: 0.5, wardrobe: 1, scratch: 0.34, lighter: 0.5, blow: 0.5, song: [0.42, 0.62] }, // drips, pipes and rats; the plug of the camera; small wet feet behind you; your own breath; the wardrobe you open; the long scratch; the lighter; the breath that puts it out; the tune behind the gates: from afar, right in front of them
+    fear: { paper: 0.6, boards: 0.6, embers: 0.5, curtain: 0.5, gasp: 0.3 }, // the newspaper in your hands; somebody pulls at the boards; coal glowing behind the door of the boiler room
     fall: { crack: 1, cry: 0.5, land: 0.75, drag: 0.9, rustle: 1.6, slam: 0.9, face: 0.48, creak: 1.8, line: 0.05 }, // scenes 24–28: the railing, the fall, what is pulled away; the face on camera 4 (not louder than the wardrobe); an empty telephone line
     bunker: { knock: 0.5, push: 1.8, feet: 0.16, paper: 0.6, step: 0.7, blow: 0.62, snap: 0.45 }, // scenes 29–30: knuckles on the back of the wardrobe; the boards; small feet above you; the photograph; one step behind you; the blow (not louder than the wardrobe); the tape
     kids: { cry: 0.3, laugh: 0.26, click: 0.5, lift: 0.7 }, // the girl in room 102; the torches go out; the lift
@@ -280,15 +280,18 @@ export const T = {
     back: 1.05,           // how far from the wardrobe you stand when you pull at it
     silence: 4,         // nothing at all after it has flown open
     scratch: 3,           // the long scratch
+    // the prints: seconds to turn round, to look at the first one, along all of them; how close the picture comes to it and how low (m)
+    found: { turn: 3, rest: 0.9, along: 3.6, close: 0.85, low: 0.7 },
     turnBack: 4,          // whoever comes this close to the way out (m) without having seen the prints is turned round to them once
     eyes: 0.6,            // how much more you see in the dark down there than elsewhere (0 = the same)
     dark: 0.72,           // how much of the last bit of light goes when you lower the flashlight
     flame: 4.2,           // the light of the lighter
-    // the cigarette, from its beginning: the flame, somebody blows it out, a spark, nothing; stand = where you stop
-    smoke: { light: 1.5, blow: 4, spark: 5.4, nothing: 6.5, stand: [12.45, 31.75], up: 0.12, side: 0.1 }, // …and where on the marks you look
+    // the cigarette, seconds from its beginning: the flame, somebody breathes on it (lying: so long it lies flat before it is gone), the wheel twice more, only sparks, the end;
+    // near, out = the lighter by the cigarette, held out to the wall (metres from the eye: right, up, back); shake = how much the hand trembles; stand = where you stop
+    smoke: { light: 2.1, blow: 5.6, lying: 0.6, spark: 7.2, nothing: 8.2, end: 10, near: [-0.02, -0.2, -0.27], out: [-0.075, -0.185, -0.36], shake: 0.0016, stand: [12.45, 31.75], up: 0.12, side: 0.1 }, // …and where on the marks you look
     // the hand in front of your eyes (metres from the eye: right, up, back) and how it is turned (radians)
     open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.115, -0.15, -0.52], turn: [-0.95, 0.1, 0.32] },
-    fist: { from: [0.3, -0.5, -0.36], to: [0.13, -0.16, -0.4], turn: [0.25, 0.85, 0.12] },
+    panic: 15,            // seconds of quick breath and heartbeat after the flame has gone, slower and slower
     song: { cut: 3, away: 9, most: 55, pace: 1.3, hush: 8 }, // the tune: it breaks off this close to the gates, or so long after you have left the hall, or at the latest then; how many times slower than on the tape recorder
   },
   // Now everybody is afraid: the newspaper, the window, the embers, the gates (fear.js; docs/AKT-1.md ch. 8–9). Seconds and metres; how loud: audio.fear
@@ -298,6 +301,8 @@ export const T = {
     notice: 7,
     page: [-0.004, -0.345, 0.02], // the newspaper in front of your eyes: how high, how far (minus = away), how it leans
     turn: [0.5, 0.28],    // how far you can look past it, to the sides and up or down (radians)
+    shock: 3.2,           // so long nobody can say a word when they see what is behind the curtains
+    blood: { walk: 1.7, near: 2, wait: 25, turn: 1.3, close: 1.2, stay: 2.6 }, // the handle: from so close (m) the view leans to it, up to `close` metres; seconds: how long, how long it stays, how long the others wait for you
     quiet: 40,            // no sound at all while you read it (at most so long)
     run: 3,               // m/s: somebody runs to the delivery door and back
     glow: 2.4,            // the light under the door of the boiler room

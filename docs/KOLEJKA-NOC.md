@@ -2,12 +2,12 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 3 scalone, otagowane `v0.20.6` i wdrożone. Teraz zadanie 4 (gałąź `etap-v0.20.7`, od aktualnego `main`), część 1.
+**Stan:** zadanie 4 gotowe i scalone (v0.20.7). Następne: zadanie 5, gałąź `etap-v0.20.8` od `main`. Na końcu całej kolejki `npm run soak`.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
 - [x] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
-- [ ] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
+- [x] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
 - [ ] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
 
 ### Notatki
@@ -45,7 +45,13 @@ Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka,
 **Każde zadanie kończy się tak samo**
 
 15. Zrzuty „przed" i „po" na telefonie 844×390 i komputerze. OTWÓRZ je i oceń: czy coś wisi w powietrzu, przenika, znika albo jest nieczytelne. Popraw co najmniej dwa razy.
-16. `npm run check` z nowymi testami, `npm run soak`, `npm run build`: bez błędów. 4 składy ekipy, 3 wejścia przez płot, stare kasety, zapis i wczytanie w środku nowych scen.
+16. Testy (zasady Szymona z 27.12.2026, na stałe; zastępują dawny punkt 16):
+    1. W trakcie pracy uruchamiaj tylko testy scen i plików, które zmieniłeś.
+    2. Pełny `npm run check`: raz na zadanie, tuż przed scaleniem. Po drobnej poprawce powtórz tylko testy, których dotyczy.
+    3. `npm run soak`: raz, na końcu całej kolejki. Wcześniej tylko wtedy, gdy zmieniasz zapis gry, wczytywanie albo mechanizm scen.
+    4. Jeden przegląd kodu na zadanie. Zrzuty tylko zmienionych miejsc.
+    5. Zmiany samych tekstów: testy dialogów i build, bez reszty.
+    6. Nie dopisuj testów na drobiazgi wyglądu. Test ma pilnować, żeby gra się nie zacięła, nie zgubiła zapisu i nie pomyliła kolejności scen.
 17. Mniej niż 100 wywołań rysowania (biuro i ulica mniej niż 60), 30 FPS przy spowolnieniu ×4. Liczby do strojenia w `src/tuning.js`. Bez nowych bibliotek.
 18. Niezależny przegląd kodu przez osobnego subagenta. Popraw potwierdzone uwagi.
 19. Moje uwagi z gry (sekcja „Uwagi Szymona") wpisz dosłownie do `docs/PLAYTEST.md`.
@@ -291,6 +297,7 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 | 1. Momenty i notatki | v0.20.4-momenty | Ustawienia → „Tryb testera”. Potem pauza → MOMENTY (klawisz M) i NOTATKA (klawisz N), Z zapisuje miejsce. 45 miejsc w grze, lista w `docs/MOMENTY.md` | Zdanie przerwane zapisem zaczyna się od nowa. Pierwszy skok na ulicę tuż po starcie chwilę czeka. Pisania klawiaturą ekranową nie sprawdziłem na prawdziwym iPhonie |
 | 2. Plan i wejście | v0.20.5 | Ktoś niesie torbę od początku ulicy do lady w holu. Po drodze pada cały plan. Drzwi wyważasz sam, trzy razy. Po znaku rozmowa o dziwnej kasecie, potem test krótkofalówek | Rozmowę o szefie na ulicy słyszy tylko ktoś, kto przystaje. Przy bramie czekasz pod drzwiami do ok. 3 s, aż ekipa poda torbę. Płynności na telefonie nie mierzyłem |
 | 3. Kamery i strzałka | v0.20.6 | Pokój ochrony z naszym akumulatorem, zadanie „Sprawdź 4 kamery” 0/4, ludzie na kamerach ruszają się płynnie. Od pierwszej kamery do awarii K4 mija ok. 70 s (było 2 minuty). Tuż przed awarią uchyla się szafa. Strzałka prowadzi drogą i nie przeskakuje | Szafa jest uchylona tylko 3 s: kto nie patrzy, zobaczy ją dopiero na przewiniętej taśmie. Po „Zostań jeszcze chwilę” osoba na K3 mówi, że stoi, ale jest już poza kadrem. Płynności na telefonie nie mierzyłem |
+| 4. Piwnica, gazeta, okno | v0.20.7 | Po naprawie kabla widok sam idzie po mokrych śladach małych stóp. Nowak myśli, że to żart ekipy. Ktoś zdmuchuje płomień zapalniczki. Gazeta ma dużą datę, a ekipa zauważa, że w Nowy Rok gazety nie wychodzą. Ktoś rozrywa zaciągnięte zasłony, za nimi deski. Na drzwiach krwawy odcisk dłoni | Od naprawy kabla do końca ruchu widoku nie możesz chodzić (ok. 17 s). Łańcucha na drzwiach dostaw nie widać od okna, trzeba pójść do kuchni. Dźwięków zasłon i oddechów nie słyszałem, sprawdziłem tylko, że się włączają. Płynności na telefonie nie mierzyłem |
 
 **Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
 
@@ -309,5 +316,11 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 2. Moment 17: patrz na K4. Czy zauważyłeś, co się zmieniło, zanim padła?
 3. Wybierz „Niech ktoś zejdzie.” i idź do piwnicy tylko za strzałką. Czy choć raz przeskoczyła na drugą stronę?
 
+*Zadanie 4*
+1. Moment 18: popraw kabel i patrz. Czy od razu wiesz, co jest na podłodze?
+2. Moment 20: czy widzisz, czyje dłonie są na ścianie, i że ktoś zdmuchnął płomień?
+3. Moment 24: poczekaj z ekipą przy oknie, potem podejdź do drzwi. Czy szok jest wystarczająco mocny, a krew widać z daleka?
+
 **Do decyzji Szymona:** tylko sprawy, których nie dało się rozstrzygnąć bez niego.
 - Zadanie 2: trzy kwestie z Twojej listy ktoś, kto nie zna gry, uznał za sztywne albo niejasne: „Musimy spróbować je wyważyć.”, „To nie moje.” i „Rozstawiamy kamery i spadamy stąd.”. Zostały bez zmian.
+- Zadanie 4: ktoś, kto czytał same rozmowy, uznał za zbyt spokojne „Wracam do kamer. Ale nie w pojedynkę.” zaraz po oknie, za żart w złym miejscu „Szef faksu nie umie obsłużyć.”, a „Drzwi dostaw!” za nienaturalne. „…Mówiłeś, że nic tu nie ma.” w kotłowni cytuje coś, czego Nowak nie mówi. Zostały bez zmian.

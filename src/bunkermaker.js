@@ -190,7 +190,7 @@ function* photograph() {
 export function* buildBunker(level) {
   const F = level.cells, bake = level.bake, g = level.groups.under, mat = level.floorMat, add = (m) => { g.add(m); return m; };
   yield;
-  const wet = wetFloor(); wet.color.set(0x1d262e); wet.shininess = 5; const trails = TRAILS.map((t) => { const m = new THREE.Mesh(buildPrints(t), wet); m.visible = false; level.groups[0].add(m); return m; });
+  const wet = wetFloor(); const trails = TRAILS.map((t) => { const m = new THREE.Mesh(buildPrints(t), wet); m.visible = false; level.groups[0].add(m); return m; });
   yield;
   const tunnel = buildTunnel(F); yield;
   add(new THREE.Mesh(yield* bake.steps(tunnel), mat)); yield;

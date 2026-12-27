@@ -39,7 +39,7 @@ Dokładny przebieg i dialogi: **`AKT-1.md`** (ma pierwszeństwo przed punktami 1
 5. **Pierwszy niepokój:** na K3 uchylają się drzwi. Najbardziej lękliwy się boi, ktoś uspokaja: „przeciąg”.
 6. **Piwnica** (otwarta): gracz poprawia kabel kamery K4. Mokre ślady małych, bosych stóp kończą się przy szafie. **Szafa się otwiera i jest pusta.** Drapanie, zapalniczka, która gaśnie.
 7. **Śpiew zza wrót:** ta sama melodia co z magnetofonu, a magnetofon leży wyłączony na ladzie recepcji. „Przesłyszałeś się.”
-8. **Gazeta** „Najgorętsza noc karnawału”: zdjęcie dzieci w strojach zrobione w trakcie pożaru, gazeta wydrukowana jakby przed balem.
+8. **Gazeta** „Najgorętsza noc karnawału”: zdjęcie dzieci w strojach, jak zwykła pamiątka z sali balowej, i data 1 stycznia 2000. Paliło się w sylwestra w nocy, a w Nowy Rok gazety nie wychodzą: ktoś wydrukował ją przed pożarem.
 9. **Strach naprawdę:** „Czyj to głupi żart?” Okazuje się, że nikogo. „Wychodzę. Oknem.”
 
 ### Akt II: Zamknięci (8–10 min)

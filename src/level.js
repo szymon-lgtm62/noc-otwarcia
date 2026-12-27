@@ -249,6 +249,7 @@ export function* loadLevel(texts, scene) {
     night.visible = doors.front.angle > 0 || !!doors.front.ajar;
   };
   map.load = (flags, look) => { pane.update(0, flags.window_boarded, flags.entry === 'B'); for (const d of Object.values(doors)) d.set(flags[d.id] ?? d.start, true); gateLook.set(GATE_LOOKS.includes(look) ? look : flags.gates_look); }; // look = as they really were, when the flag was still waiting for nobody to watch
+  map.pane = pane;
   Object.defineProperty(map, 'boarded', { get: () => pane.boarded });
   map.bake = bake;
   // how a door looks for a moment (recordings of the monitor): no flags, nobody walks through; put the old angle back after

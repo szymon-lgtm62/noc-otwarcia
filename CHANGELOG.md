@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.20.7] 2026-12-27: Piwnica, gazeta, okno
+- Po naprawie kabla widok sam odwraca się i idzie po mokrych śladach aż do szafy. Ślady to ciemne odciski małych bosych stóp.
+- Rozmowa przez radio: Nowak podejrzewa osobę z bazy o żart (inaczej, gdy nie powiedział jej o śladach).
+- Papieros w piwnicy: te same dłonie i zapalniczka co w biurze, na ścianie dziecięce dłonie, płomień zdmuchnięty przez kogoś obok, iskry, drżąca ręka, szybki oddech i serce.
+- Gazeta: bez ognia na zdjęciu, duża data, rozmowa o tym, że w Nowy Rok gazety nie wychodzą.
+- Okno w holu: zaciągnięte zasłony, ktoś je rozrywa, za nimi osmalone deski, szok bez słów, rozpaczliwe szarpanie. Zasłony zostają odsłonięte.
+- Wejście „Przez płot”: krwawy odcisk dłoni na drzwiach i klamce, zadanie „Podejdź do drzwi”, z bliska widok sam się zbliża.
+- Zadania nazywają piętro: „Wróć na parter”, „Zejdź na parter”. Łańcuch na drzwiach dostaw narysowany od nowa.
+- Testy: zestaw `fear window`, ślady i papieros w `cellar moments`, stare kasety.
+
 ## [v0.20.6] 2026-12-27: Kamery i strzałka
 - Pokój za recepcją to dawna ochrona hotelu: tabliczka, haczyki na klucze, kubek. Na podłodze stoi nasz akumulator, ✋ „Podłącz akumulator”, potem „Uruchom monitor”.
 - Ludzie na kamerach ruszają się płynnie (ok. 10 obrazów na sekundę zamiast jednego). Puste kamery rysują się rzadziej.

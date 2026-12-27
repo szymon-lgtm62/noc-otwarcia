@@ -1,6 +1,31 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5 i v0.20.6 „Kamery i strzałka” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 27.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6 i v0.20.7 „Piwnica, gazeta, okno” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.7 „Piwnica, gazeta, okno” (27.12.2026, tag `v0.20.7`)
+- **Kabel i ślady:** po „Jest obraz.” widok sam odwraca się, zbliża do pierwszego śladu i idzie po kolejnych aż do szafy. Ślady to ciemne, mokre odciski małych bosych stóp.
+- **Podejrzenie:** Nowak myśli, że to żart osoby z bazy. Inaczej brzmi, gdy gracz nie powiedział jej o śladach.
+- **Ogień:** papieros w ustach, zapalniczka w dłoni z biura, na ścianie małe dłonie. Płomień kładzie się w bok i gaśnie, potem same iskry, drżąca ręka, szybki oddech i serce. „Nic. Nic się nie stało.”
+- **Gazeta:** zwykła pamiątka z balu i duża data. Rozmowa o tym, że w Nowy Rok gazety nie wychodzą.
+- **Okno:** zasłony zaciągnięte, choć nikogo nie było. Ktoś je rozrywa, za nimi deski, ok. 3 s nikt nic nie mówi. Zostają odsłonięte.
+- **Krew (wejście „Przez płot”):** odcisk dłoni na drzwiach i smuga na klamkę. Zadanie „Podejdź do drzwi”, z bliska widok się zbliża.
+- **Zadania nazywają piętro:** „Wróć na parter”, „Zejdź na parter”.
+- **Ktoś, kto nie zna gry,** z samych obrazków rozpoznał bose stopy, zdmuchnięty płomień, datę, deski i krew. Pomylił się przy trzech rzeczach (dłonie za chude, papieros jak rurka, czerwony pas w szparze): poprawione.
+- Kod: `src/smoke.js`, `cellar.js`, `fear.js`, `hallwindow.js`. Liczby: `T.cellar`, `T.fear`.
+
+### Test na telefonie (5 kroków)
+1. Moment 18: popraw kabel i nic nie rób. Czy wiadomo, co jest na podłodze?
+2. Moment 20: patrz na ścianę, gdy płonie zapalniczka. Czy widać, czyje to dłonie, i że ktoś zdmuchnął płomień?
+3. Moment 22: podnieś gazetę. Czy data jest czytelna?
+4. Moment 24: stój z ekipą przy oknie. Czy szok jest wystarczająco mocny?
+5. Zaraz potem podejdź do drzwi (wejście „Przez płot”): czy krew widać już z daleka?
+
+### Do decyzji Szymona
+Drugi czytelnik dostał same rozmowy. Napięcie rośnie do okna, a potem spada. Tych kwestii nie było na Twojej liście, więc zostały:
+- **Po oknie** „Wracam do kamer. Ale nie w pojedynkę.” brzmi za spokojnie: właśnie odkryli, że są zamknięci.
+- **W kotłowni** „…Mówiłeś, że nic tu nie ma.”: Nowak w grze tego nie mówi.
+- **Przy gazecie** „Szef faksu nie umie obsłużyć.” to żart zaraz po najmocniejszym odkryciu.
+- **„Drzwi dostaw!”:** nikt tak nie krzyknie.
 
 ## v0.20.6 „Kamery i strzałka” (27.12.2026, tag `v0.20.6`)
 - **Pokój ochrony:** nasz akumulator na podłodze, stary monitor, haczyki, kubek. Dwa stuknięcia ✋ jak dotąd.
@@ -506,7 +531,7 @@ Największy strach pierwszej połowy i jej koniec. Opis i dialogi: `SCENY.md` 14
 ## v0.13 cz. 3 „Gazeta, okno, ogień, wrota” (23.12.2026, tag `v0.13.3`)
 Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialogi: `AKT-1.md` rozdz. 8–9, decyzje: `DECYZJE.md`, nagrania: `GLOSY.md`.
 
-- **Gazeta** leży pod wrotami, najpierw widać ją na K2. Gracz trzyma ją w dłoniach: tytuł, data i zdjęcie dzieci w tych samych strojach, co lalki. Za nimi już się pali. Mały strażak patrzy prosto w obiektyw. Milknie nawet wiatr, a odłożyć może ją tylko gracz.
+- **Gazeta** leży pod wrotami, najpierw widać ją na K2. Gracz trzyma ją w dłoniach: tytuł, data i zdjęcie dzieci w tych samych strojach, co lalki. Mały strażak patrzy prosto w obiektyw. Milknie nawet wiatr, a odłożyć może ją tylko gracz.
 - **Kłótnia:** ekipa naprawdę przychodzi. Podejrzany jest najpierw właściciel magnetofonu, potem gracz. Wracają wybory ze znaku (`fake_signs`) i ze śpiewu (`heard`). Wybór zapisuje flagę `paper` (`boss` albo `nobody`).
 - **Okno** jest zabite osmalonymi deskami od środka. Skutek płotu: krew na klamce (A), zadrutowana dziura widoczna przez szparę (B) albo łańcuch na drzwiach dostaw (C).
 - **Ogień:** cisza, trzask żaru z dołu, pomarańczowe światło spod drzwi kotłowni. Osoba, która schodzi z graczem, widzi dłonie na ścianie. Po otwarciu drzwi światło i dźwięk znikają. Piec jest zimny, na drzwiczkach szron, w popiele korona z papieru.
@@ -520,7 +545,7 @@ Tu kończy się „to tylko praca”. Od gazety boją się wszyscy. Opis i dialo
 | 0:00–0:20 | droga do bazy, spokój |
 | 0:20–0:30 | gazeta na K2 |
 | 0:55 | gazeta w dłoniach, zupełna cisza (tak długo, jak chce gracz) |
-| 1:05–2:15 | ekipa przychodzi, kłótnia, 6 s ciszy po „w trakcie pożaru” |
+| 1:05–2:15 | ekipa przychodzi, kłótnia, 6 s ciszy po „W Nowy Rok gazety nie wychodzą.” |
 | 2:20–2:55 | okno zabite deskami, szarpanie |
 | 2:55–3:15 | cisza bez wiatru, potem ledwo słyszalny trzask |
 | 3:15–3:35 | „Coś się pali”, podział |

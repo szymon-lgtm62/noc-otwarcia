@@ -64,7 +64,7 @@ export function* buildDress(map, F, put) {
     }
   }
 
-  // ---------- windows: bordeaux curtains with a gilded rod (hall, dining room) ----------
+  // ---------- windows: bordeaux curtains with a gilded rod (dining room; those of the hall can be drawn: hallwindow.js) ----------
   yield;
   for (const { f, x, z } of [...map.find('O'), ...map.find('K')]) {
     const open = [[0, -1], [1, 0], [0, 1], [-1, 0]].find(([a, b]) => !map.hides(f, x + a, z + b));
@@ -72,7 +72,7 @@ export function* buildDress(map, F, put) {
     const [dx, dz] = open, ry = Math.atan2(dx, dz);
     const more = (s) => 'OK'.includes(map.at(f, x + dz * s, z - dx * s)); // a row of windows: curtains only at its ends
     const set = (kind, g) => put(kind, f, x + dx, z + dz, g.rotateY(ry).translate(x + 0.5 + dx * 0.62, Y(f), z + 0.5 + dz * 0.62));
-    for (const s of [-1, 1]) if (!more(s)) set('props', drape(0.7, 2.95, F.curtain).translate(s * 0.6, 3.1, 0));
+    if (map.at(f, x, z) !== 'O' || map.styleAt(f, x + dx, z + dz) !== 'hall') for (const s of [-1, 1]) if (!more(s)) set('props', drape(0.7, 2.95, F.curtain).translate(s * 0.6, 3.1, 0));
     set('gold', cyl(0.03, 0.03, more(1) || more(-1) ? 1.5 : 2, 6, F.gold, { y: 3.12, rz: half, x: more(1) ? -0.25 : more(-1) ? 0.25 : 0 }));
   }
 

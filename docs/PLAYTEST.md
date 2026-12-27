@@ -34,6 +34,17 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.4, 27.12.2026, uwagi Szymona (piwnica, gazeta, okno)
+- „po poprawieniu kabla od kamery mówimy najpierw: sprawdź, czy teraz widać obraz. Po tym kamera nam się zbliża na ślady i mówimy coś w stylu: co to jest”
+- „nie rób sobie jaj, wiem, że je zrobiłaś, i ta osoba mówi: obiecuję, że nie, a my: taa, skończ pierdolić, nie pora na żarty”
+- „trzeba będzie poprawić wygląd i animacje zobaczenia śladów i zgaszenie peta. Wtedy jesteśmy lekko przerażeni. Ktoś słyszy to przez krótkofalówkę, a my wtedy mówimy, że nic się nie stało”
+- „zamiast wróć na górę ma być napisane wróć na parter”
+- „gazeta zamiast się palić w tle ma być wątek o 1 stycznia, czyli dlaczego jest to wydane dzień po tragedii”
+- „gdy wracamy, zasłony mają być zasłonięte i zastanawiamy się, dlaczego tak jest, i wtedy ktoś je odsłania i widzimy, że okno jest zabarykadowane. Ekipa bardziej w szoku”
+- „nie widać krwi na klamce”
+
+Zrobione w v0.20.7 „Piwnica, gazeta, okno” (27.12.2026). Czeka na ocenę Szymona.
+
 ## v0.20.4, 27.12.2026, uwagi Szymona (kamery i strzałka)
 - „widok kamer jest super, ale postacie klatkują”
 - „za długo stoi postać w K3”

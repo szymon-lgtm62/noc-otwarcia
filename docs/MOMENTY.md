@@ -79,7 +79,7 @@ Dla Szymona. Pozwala w kilka sekund wrócić do dowolnego miejsca gry i zapisać
 | 21 | Melodia zza wrót | śpiew magnetofon rury |
 | 22 | Gazeta pod wrotami | zdjęcie data nagłówek |
 | 23 | Czyj to żart | kłótnia pierwszy stycznia |
-| 24 | Zabite okno | deski zasłony krew klamka |
+| 24 | Zasłony i zabite okno | deski zasłony krew klamka szok |
 
 ## Kotłownia
 

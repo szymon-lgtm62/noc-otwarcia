@@ -422,15 +422,14 @@ function buildWallAtlases() {
     blotches(g, w, h, r, 14, '#6b3a1c', 0.4, 12); vgrad(g, w, h - 40, h, '#2a160a', 0, 0.7); g.fillStyle = '#4c463c'; g.fillRect(w - 14, h - 1.08 * PX, 10, 4);
   });
   B.add('delivery', (g, w, h, r) => { // kitchen: steel door on a chain
-    WALL_STYLES.tiles(g, w, h, r);
-    const y = h - DOOR_PX;
+    WALL_STYLES.tiles(g, w, h, r); ageWall(g, w, h, r, true);
+    const y = h - DOOR_PX, m = w / 2, c = h - PX;
     g.fillStyle = '#3d4642'; g.fillRect(3, y, w - 6, DOOR_PX);
-    g.fillStyle = '#1a1e1c'; g.fillRect(w / 2 - 1, y, 2, DOOR_PX);
-    g.strokeStyle = '#8a877c'; g.lineWidth = 2;
-    for (let i = -6; i <= 6; i++) { g.beginPath(); g.ellipse(w / 2 + i * 3.4, h - PX + Math.abs(i) * 1.6, 2.4, 1.6, 0, 0, 7); g.stroke(); }
-    g.lineWidth = 1;
-    g.fillStyle = '#9a8040'; g.fillRect(w / 2 - 4, h - PX + 10, 8, 8);
-    ageWall(g, w, h, r, true);
+    g.fillStyle = '#1a1e1c'; g.fillRect(m - 1, y, 2, DOOR_PX);
+    for (const s of [-1, 1]) { g.fillStyle = '#20262a'; g.fillRect(m + s * 13 - 3, c - 11, 6, 24); g.fillStyle = '#99a19c'; g.fillRect(m + s * 13 - 1.5, c - 9, 3, 20); } // two handles…
+    for (const [y0, sag] of [[c - 4, 1.5], [c + 5, 2.5]]) for (let i = -7; i <= 7; i++) { const x = m + i * 2.3, q = y0 + sag * (1 - (i / 7) ** 2); g.fillStyle = '#141715'; g.fillRect(x - 1.6, q - 1.6, 3.6, 4); g.fillStyle = i % 2 ? '#c8c4b4' : '#7d7a6e'; g.fillRect(x - 1.3, q - (i % 2 ? 1.3 : 0.6), 2.6, i % 2 ? 2.6 : 1.3); } // …with a chain twice round them
+    g.strokeStyle = '#b9b5a6'; g.lineWidth = 1.6; g.beginPath(); g.arc(m, c + 13, 3, Math.PI, 0); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#9a8040'; g.fillRect(m - 5, c + 13, 10, 8); g.fillStyle = '#1c1608'; g.fillRect(m - 1, c + 15, 2, 4); // and a padlock
   });
   return [A, B];
 }

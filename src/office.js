@@ -32,14 +32,14 @@ export const G = { // how the fingers hold: [three joints of every finger], spre
 };
 // Things held: where they are inside the hand
 const PINCH = { at: V(-0.017, 0.127, -0.066), dir: V(0.05, 0.8, -0.6).normalize() }; // the same cigarette between the thumb and two fingertips, to put it out
-const HELD = { cig: { p: SMOKE.at, q: new THREE.Quaternion().setFromUnitVectors(Y, SMOKE.dir) }, pinched: { p: PINCH.at, q: new THREE.Quaternion().setFromUnitVectors(Y, PINCH.dir) }, receiver: { p: V(0, 0.101, -0.037), q: turn(X, Y, X, Z) }, lighter: { p: V(-0.006, 0.074, -0.031), q: turn(Y, Z, V(1, 0.12, 0), V(0, 0.2, -1)) } };
+export const HELD = { cig: { p: SMOKE.at, q: new THREE.Quaternion().setFromUnitVectors(Y, SMOKE.dir) }, pinched: { p: PINCH.at, q: new THREE.Quaternion().setFromUnitVectors(Y, PINCH.dir) }, receiver: { p: V(0, 0.101, -0.037), q: turn(X, Y, X, Z) }, lighter: { p: V(-0.006, 0.074, -0.031), q: turn(Y, Z, V(1, 0.12, 0), V(0, 0.2, -1)) } };
 // A pose of a hand: { at, q, g: grip, head: 1 = measured from the eyes, moves with them }. carry(): the pose in which a thing in the hand is at p with the turn q
 const pose = (g, at, dir, back, head) => ({ g, at: V(...at), q: turn(Y, Z, V(...dir), V(...back)), head });
-const carry = (thing, p, q, g, head) => { const h = q.clone().multiply(HELD[thing].q.clone().invert()); return { g, head, at: p.clone().sub(HELD[thing].p.clone().applyQuaternion(h)), q: h }; };
+export const carry = (thing, p, q, g, head) => { const h = q.clone().multiply(HELD[thing].q.clone().invert()); return { g, head, at: p.clone().sub(HELD[thing].p.clone().applyQuaternion(h)), q: h }; };
 const smoking = (p, c, fingers, head, g = G.smoke, how = SMOKE) => { const h = turn(how.dir, Y, V(...c), V(...fingers)); return { g, head, at: V(...p).sub(how.at.clone().applyQuaternion(h)), q: h }; }; // the cigarette starts at p, points along c
-const RIM = { p: AT.tray.clone().add(V(0.01, 0.0385, 0.063)), c: [0.06, -0.18, -0.98], y: [-0.62, -0.33, -0.71] }, LIPS = { p: V(0.018, -0.053, -0.1), c: V(-0.17, 0.32, -0.93).normalize() }; // lying on the edge of the ashtray; in his mouth (from the eyes)
+const RIM = { p: AT.tray.clone().add(V(0.01, 0.0385, 0.063)), c: [0.06, -0.18, -0.98], y: [-0.62, -0.33, -0.71] }; export const LIPS = { p: V(0.018, -0.053, -0.1), c: V(-0.17, 0.32, -0.93).normalize() }; // lying on the edge of the ashtray; in his mouth (from the eyes)
 const PHONE = new THREE.Matrix4().compose(AT.phone, new THREE.Quaternion().setFromAxisAngle(Y, -0.42), V(1, 1, 1)), CRADLE = { p: V(0, 0.127, -0.045).applyMatrix4(PHONE), q: new THREE.Quaternion().setFromAxisAngle(Y, -0.42) };
-const POSES = {
+export const POSES = {
   rest: pose(G.smoke, [0.415, 0.868, -0.6], [-0.68, 0.17, -0.7], [0.12, 0.98, 0.1]), tray: pose(G.smoke, [0.42, 0.885, -0.68], [-0.8, -0.02, -0.4], [0.12, 0.55, -0.85]),
   aside: pose(G.smoke, [0.47, 0.862, -0.43], [-0.62, 0.12, -0.78], [0.12, 0.98, 0.1]),
   mouth: smoking(LIPS.p.toArray(), LIPS.c.toArray(), [-1, -0.35, 0], 1),

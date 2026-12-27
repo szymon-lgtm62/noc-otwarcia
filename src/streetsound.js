@@ -81,9 +81,9 @@ export function createStreetSound({ ctx, now, rnd, noise, filter, gain, osc, cha
     },
     laugh(who) { const pos = who && spotAt({ x: who.x, y: 1.55, z: who.z }); for (const [at, v] of [[0, 1], [0.19, 0.8], [0.36, 0.55]]) { puff(pos, at, 'bandpass', 1250, 1.4, 0.015, 0.4 * v, 0.1); tone(pos, at, 'triangle', 235 - at * 60, 0.015, 0.16 * v, 0.1); } }, // a short one, through the nose
     // somebody talks and there is no recording yet: a voice without words, from where they walk
-    murmur(seconds, pitch = 160, to = L?.bus) {
+    murmur(seconds, pitch = 160, to = L?.bus) { // pitch 0 = a whisper: breath without a voice
       if (!to) return [];
-      const t = now(), v = osc('sawtooth', pitch), n = noise(), f1 = filter('bandpass', 560, 2.4), f2 = filter('bandpass', 1500, 3), g = gain(0), breath = gain(0.22), lift = gain(0.45);
+      const t = now(), v = osc('sawtooth', pitch), n = noise(), f1 = filter('bandpass', 560, 2.4), f2 = filter('bandpass', 1500, 3), g = gain(0), breath = gain(pitch ? 0.22 : 0.9), lift = gain(0.45);
       for (let k = t; k < t + seconds - 0.25; k += rnd(0.12, 0.23)) { g.gain.setTargetAtTime(Math.random() < 0.15 ? 0.0001 : rnd(0.5, 1) * A.voice, k, 0.03); f1.frequency.setTargetAtTime(rnd(380, 820), k, 0.04); f2.frequency.setTargetAtTime(rnd(1000, 2300), k, 0.04); v.frequency.setTargetAtTime(pitch * rnd(0.9, 1.14) * (1 - ((k - t) / seconds) * 0.12), k, 0.07); }
       g.gain.setTargetAtTime(0.0001, t + seconds - 0.2, 0.05);
       v.connect(f1); v.connect(f2); n.connect(breath); breath.connect(f2); f2.connect(lift); lift.connect(g); f1.connect(g); g.connect(to);

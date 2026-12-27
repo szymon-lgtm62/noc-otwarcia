@@ -11,7 +11,7 @@ const PI = Math.PI, Y = -3.5; // Y = the floor of the cellar
 const canvas = (w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const picture = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
-// ---------- the photograph: the children of the ball, the same costumes as the dolls (content/dolls.js), and behind them it is already burning ----------
+// ---------- the photograph: the children of the ball, the same costumes as the dolls (content/dolls.js), on the stage side of the ballroom, as for any other souvenir. Nothing is burning ----------
 // [who, x, height of the chin, size, where they look (−1 … 1; null = straight into the lens)]
 const KIDS = [
   ['angel', 34, 88, 0.86, 0.8], ['gnome', 92, 92, 0.8, 0.5], ['astronaut', 150, 84, 0.9, 1], ['witch', 236, 82, 0.94, -0.6], ['cowboy', 300, 88, 0.88, -1], ['fairy', 362, 86, 0.92, -0.9], ['devil', 436, 92, 0.82, -0.7],
@@ -20,18 +20,13 @@ const KIDS = [
 const COAT = { angel: '#cfcac0', gnome: '#565a48', astronaut: '#a8acb0', witch: '#2c2a2e', cowboy: '#7c7468', fairy: '#a79fb0', devil: '#4c2a26', ladybird: '#2f2c2a', princess: '#c4b2ae', fireman: '#34302c', knight: '#8c9298', pirate: '#8a8680', cat: '#2a2826' };
 function* photograph(w, h) {
   const [c, g] = canvas(w, h), r = mulberry32(1999), poly = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }, disc = (x, y, a, b, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
-  // the ballroom: dark, tall curtains, paper chains; the flash lights only the front
-  g.fillStyle = '#2a2622'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 9) { g.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.3})`; g.fillRect(x, 0, 4, h); }
-  // the fire: behind the children, on the right, up the curtain and along the ceiling
-  const glow = g.createRadialGradient(w * 0.72, h * 0.34, 4, w * 0.72, h * 0.34, w * 0.42); for (const [k, a] of [[0, 0.95], [0.3, 0.6], [1, 0]]) glow.addColorStop(k, `rgba(255,236,200,${a})`);
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 34; i++) { // tongues of it
-    const x = w * (0.52 + r() * 0.46), tall = h * (0.22 + r() * 0.44) * (1 - Math.abs(x / w - 0.74) * 1.4), a = 5 + r() * 9, b = h * 0.62, lean = (r() - 0.4) * 22;
-    g.fillStyle = ['#fff6dd', '#e8dcc0', '#ffffff', '#bdb09a'][i % 4]; g.beginPath(); g.moveTo(x - a, b); g.bezierCurveTo(x - a * 1.3, b - tall * 0.4, x + lean * 0.3 - a * 0.5, b - tall * 0.6, x + lean, b - tall); g.bezierCurveTo(x + lean * 0.4 + a, b - tall * 0.5, x + a * 1.5, b - tall * 0.3, x + a, b); g.fill();
-  }
-  for (let i = 0; i < 26; i++) disc(w * (0.4 + r() * 0.6), h * r() * 0.16, 20 + r() * 26, 7 + r() * 9, `rgba(12,10,9,${0.2 + r() * 0.3})`); // smoke under the ceiling
-  for (const [x0, x1] of [[0, 0.24], [0.22, 0.5]]) for (let k = 0; k <= 16; k++) { const u = k / 16; disc(w * (x0 + (x1 - x0) * u), 8 + Math.sin(u * PI) * 20, 4, 3, k % 2 ? '#d8d2c4' : '#847c70'); } // chains of paper
+  // the ballroom as on any other evening: the curtain of the stage, a gilded rail, paper chains, balloons; the flash lights only the front
+  g.fillStyle = '#4a443e'; g.fillRect(0, 0, w, h);
+  for (let x = -4; x < w; x += 17) { const f = g.createLinearGradient(x, 0, x + 17, 0); f.addColorStop(0, '#2c2825'); f.addColorStop(0.45, '#6a625a'); f.addColorStop(1, '#2c2825'); g.fillStyle = f; g.fillRect(x, 0, 17, h); } // folds of heavy velvet
+  g.fillStyle = 'rgba(20,17,15,0.45)'; g.fillRect(0, 0, w, 14);
+  for (let k = 0; k < 24; k++) disc(((k + 0.5) * w) / 24, 13, w / 44, 9, k % 2 ? '#8a8074' : '#776e63'); // the valance
+  for (const [x0, x1] of [[0, 0.34], [0.33, 0.67], [0.66, 1]]) for (let k = 0; k <= 18; k++) { const u = k / 18; disc(w * (x0 + (x1 - x0) * u), 18 + Math.sin(u * PI) * 20, 4, 3, k % 2 ? '#f0eadc' : '#a59b8c'); } // chains of paper
+  for (const [x, y, a, f] of [[14, 40, 11, '#cfc7b8'], [27, 52, 10, '#8f867a'], [w - 16, 42, 11, '#b9b0a2'], [w - 30, 54, 10, '#dcd5c6'], [w * 0.4, 50, 9, '#a89f92']]) { disc(x, y, a, a * 1.2, f); disc(x - a * 0.35, y - a * 0.4, 2.4, 3.4, '#fbf8f0'); g.strokeStyle = '#ddd6c8'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + a * 1.2); g.quadraticCurveTo(x + 5, y + 30, x - 2, y + 60); g.stroke(); }
   for (const [who, x, y, s, look] of KIDS) { yield; kid(who, x, y, s * 1.08, look); }
 
   function kid(who, x, y, s, look) {
@@ -91,10 +86,10 @@ function* frontPage() {
   g.fillStyle = '#c9bfa3'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,74,44' : '236,228,204'},${r() * 0.12})`; g.fillRect(r() * W, r() * H, 1 + r() * 3, 1); }
   // where the name of the paper should be: the ink has run. Nobody knows who printed it
-  for (let i = 0; i < 260; i++) { const x = 20 + r() * 470, y = 8 + r() * 22; smear(x, y + Math.sin(x * 0.05) * 3, 4 + r() * 34, 1 + r() * 2.4, 0.08 + r() * 0.24); }
-  smear(16, 36, W - 32, 1.5, 0.9); smear(16, 59, W - 32, 1.5, 0.9);
+  for (let i = 0; i < 200; i++) { const x = 20 + r() * 470, y = 5 + r() * 11; smear(x, y + Math.sin(x * 0.05) * 3, 4 + r() * 34, 1 + r() * 2.4, 0.08 + r() * 0.24); }
+  smear(16, 22, W - 32, 1.5, 0.9); smear(16, 59, W - 32, 1.5, 0.9);
   g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-  g.font = 'bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 54);
+  g.font = 'bold 34px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 52); // the date is what they will all look at
   g.font = 'bold 46px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.head, W / 2, 101, W - 28);
   yield; const p = yield* photograph(480, 226); yield; g.drawImage(p, 16, 113); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(16, 113, 480, 226);
   g.font = 'italic bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.caption, W / 2, 358, W - 36);
@@ -146,12 +141,25 @@ function frost() { // the little iron door: two hinges, a latch, air slots; ice 
   for (let i = 0; i < 120; i++) { const e = i % 4, u = r(); let x = e < 2 ? 26 + u * 92 : e === 2 ? 28 : 116, y = e === 0 ? 17 : e === 1 ? 91 : 16 + u * 76, a = Math.atan2(54 - y, 72 - x) + (r() - 0.5) * 1.4 + (r() < 0.35 ? PI : 0); for (let k = 0; k < 15; k++) { g.fillStyle = `rgba(120,146,168,${0.42 - k * 0.026})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) for (const s of [-1, 1]) g.fillRect((x + s * Math.sin(a) * 2) | 0, (y - s * Math.cos(a) * 2) | 0, 1, 1); x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
   const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
 }
-function smearOfBlood() { // a wet hand has closed round the handle and slipped off it
-  const [c, g] = canvas(64, 64), r = mulberry32(12), blot = (x, y, a, b, k) => { g.fillStyle = `rgba(${40 + r() * 16},2,3,${k})`; g.beginPath(); g.ellipse(x, y, a, b, r() * 3, 0, 7); g.fill(); };
-  for (let i = 0; i < 22; i++) blot(32 + (r() - 0.5) * 18, 22 + (r() - 0.5) * 12, 2 + r() * 4, 1.5 + r() * 2.5, 0.75); // on the knob
-  for (let f = 0; f < 3; f++) for (let k = 0; k < 26; k++) { const u = k / 26; if (r() < u * 0.55) continue; blot(38 + u * (17 - f * 3) + r(), 20 + f * 5 + u * (9 + f * 6), 2.4 - u * 1.4, 1.5 - u * 0.6, 0.8 - u * 0.45); } // dragged off to one side, across the wood
-  for (const [x, y, l] of [[27, 28, 9], [33, 30, 21], [35.5, 29, 6]]) { g.fillStyle = 'rgba(40,2,3,0.9)'; g.fillRect(x, y, 1.6, l); blot(x + 0.8, y + l, 1.6, 2, 0.95); }
-  const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
+function smearOfBlood() { // a wet hand came down on the leaf beside the handle, slid down to it, closed round it and let go. 200 pixels = 1 metre; the handle is at (54, 140)
+  const [c, g] = canvas(160, 240), r = mulberry32(12), ink = (k) => `rgba(${18 + r() * 14},0,2,${k})`; g.lineCap = 'round';
+  const bar = (x0, y0, x1, y1, w, k) => { g.strokeStyle = ink(k); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const blot = (x, y, a, b, k, turn = 0) => { g.fillStyle = ink(k); g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill(); };
+  // the slide: four fingers and the heel of the hand, from the print down to the handle, thinner and thinner, with gaps
+  for (let f = 0; f < 5; f++) for (let k = 0; k < 60; k++) { const u = k / 60, x = 84 + f * 9 + (54 - 9 + f * 4.5 - 84 - f * 9) * u ** 1.25, y = 66 + (134 - 66) * u; if (r() < 0.1 + 0.25 * Math.sin(u * PI)) continue; blot(x + (r() - 0.5) * 1.5, y, 3.6 - 1.2 * Math.sin(u * PI), 2.2, 0.34 + 0.2 * r()); }
+  // the hand itself: a palm, four fingers apart, the thumb
+  blot(103, 62, 17, 19, 0.93, 0.25); blot(96, 72, 12, 12, 0.9);
+  for (const [x0, y0, x1, y1, x2, y2] of [[91, 50, 82, 27, 79, 14], [100, 45, 97, 20, 97, 6], [109, 46, 113, 23, 116, 9], [117, 52, 127, 35, 133, 24]]) { bar(x0, y0, x1, y1, 8.2, 0.9); bar(x1, y1, x2, y2, 7.6, 0.93); blot(x2, y2, 4.6, 5.2, 0.95); }
+  bar(90, 72, 74, 62, 9, 0.9); bar(74, 62, 66, 52, 8, 0.93);
+  g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 60; i++) { const q = r() * 7, d = Math.sqrt(r()) * 34; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(102 + Math.cos(q) * d, 50 + Math.sin(q) * d * 1.2, 1.4, 1.4); } g.globalCompositeOperation = 'source-over'; // the wood was not quite even
+  // the handle: smeared all over by the fingers that held it; only at the top a little gold is left
+  for (let i = 0; i < 70; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 13, x = Math.cos(q) * d, y = Math.sin(q) * d; if (y > 1 + x * 0.55) blot(54 + x, 140 + y, 2.4 + r() * 2.4, 2 + r() * 1.6, 0.9); }
+  for (const [x, y, w] of [[60, 136, 26], [63, 142, 30], [61, 148, 24]]) bar(x - 14, y + 3, x + w / 2 + 4, y - 5, 3.6, 0.85); // …which slipped off to the side
+  // and it ran down
+  for (const [x, y, l, w] of [[44, 148, 30, 2.6], [52, 152, 74, 3.6], [59, 150, 46, 3], [66, 146, 18, 2.4], [98, 78, 40, 2.8], [110, 76, 22, 2.4], [116, 70, 58, 2.6]]) { bar(x, y, x + 0.5, y + l, w, 0.9); blot(x + 0.5, y + l, w * 0.85, w * 1.2, 0.97); }
+  for (const [x, y] of [[36, 170], [71, 188], [82, 158], [128, 92]]) blot(x, y, 1.8, 2.4, 0.9);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(190,90,76,0.5)'; for (const [x, y, w, h] of [[93, 50, 7, 2], [96, 53, 3, 1.4], [80, 24, 1.6, 9], [96, 14, 1.6, 10], [113, 16, 1.6, 9], [52, 160, 1.2, 26], [52, 222, 1.6, 5], [59, 190, 1.4, 6], [116, 100, 1.2, 22], [116, 125, 1.6, 4], [98, 112, 1.5, 5], [44, 130, 7, 1.6]]) g.fillRect(x, y, w, h); // still wet: it shines
+  return picture(c);
 }
 function fan() { // light that falls out from under a door
   const [c, g] = canvas(32, 32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = 1 - y / 31, s = Math.max(0, 1 - Math.abs(x - 15.5) / (9 + y * 0.22)) ** 0.6; g.fillStyle = `rgba(255,255,255,${v * v * s})`; g.fillRect(x, y, 1, 1); }
@@ -165,7 +173,7 @@ export function* buildFear(level) {
   yield;
   const decal = (map) => withBaked(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   yield;
-  const blood = add(up, bake.geometry(new THREE.PlaneGeometry(0.3, 0.3).rotateY(PI).translate(31.38, 1.0, 40.945)), decal(smearOfBlood()));
+  const blood = add(up, bake.geometry(new THREE.PlaneGeometry(0.8, 1.2).rotateY(PI).translate(31.24, 1.165, 40.945)), decal(smearOfBlood()));
   yield;
   const cold = add(down, bake.geometry(new THREE.PlaneGeometry(1.24, 0.96).rotateY(PI).translate(FURNACE.x, Y + 0.74, FURNACE.z - 0.012)), decal(frost()));
   yield;

@@ -59,6 +59,12 @@ const SHOTS = [
   ['36a-store-shelves', 'cable', [{ at: [8.6, 30.6, -0.85, -0.12, 0] }, 0.5]],
   ['36b-store-beds', 'cable', [{ at: [7.6, 30.4, 0.95, -0.12, 0] }, 0.5]],
   ['37-cable', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.5]],
+  // the picture is back; the view turns to the prints by itself, close, and along them
+  ['38-turn', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 5.2]],
+  ['38a-first', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 7.3]],
+  ['38b-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 8.6]],
+  ['38c-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 9.4]],
+  ['38d-end', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 11.3]],
   // the prints, the wardrobe
   ['40-prints', 'wardrobe', [{ at: [2, 33.4, -0.95, -0.3, 0] }, 0.6]],
   ['40a-prints-near', 'wardrobe', [{ at: [6.5, 32.4, 0, -0.75, 0] }, 0.6]],
@@ -70,11 +76,14 @@ const SHOTS = [
   ['44-empty', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 2.6]],
   ['45-ask', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, { ask: 'wardrobe_ask' }]],
   // the cigarette
-  ['50-hand', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 1.35]],
-  ['51-flame', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 2.6]],
-  ['52-blown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.2]],
-  ['53-out', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.7]],
-  ['54-spark', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 5.45]],
+  ['50-cig', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.85]],
+  ['50a-lips', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 1.5]],
+  ['51-flame', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 2.9]],
+  ['51a-hands', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.8]],
+  ['52-blown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 5.85]],
+  ['54-spark', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 7.24]],
+  ['54a-shake', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 7.8]],
+  ['54b-end', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 9.5]],
   ['55-wall', 'song', [{ at: [12.6, 31.3, -1.45, -0.42, 0] }, 0.6]],
   // ch. 7
   ['56-hall', 'song', [{ walk: 1.2 }, { at: [24.6, 34.6, -0.6, 0.02] }, 2]],
@@ -91,12 +100,20 @@ const SHOTS = [
   ['63-coming', 'joke', [{ at: [31.9, 22, Math.PI - 0.6, 0] }, 14]],
   ['64-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'głupi żart' }, 1.2]],
   ['64z-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'Torba' }, 1.4], { crew: Z }],
-  ['65-who', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'w trakcie' }, 1.2]],
+  ['65-who', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'wydrukowali' }, 1.2]],
   ['66-choice', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { ask: 'whose_joke' }, 0.4]],
+  ['66-shut', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'zasłonił' }, 0.8]],
+  ['66a-grab', 'window', [{ at: [26.8, 32.8, 2.75, 0.03] }, { until: 'zasłonił' }, { drawn: [0, 0.02] }]],
+  ['66b-half', 'window', [{ at: [26.8, 32.8, 2.75, 0.03] }, { until: 'zasłonił' }, { drawn: [0, 0.7] }]],
+  ['66c-second', 'window', [{ at: [26.8, 32.8, 2.75, 0.03] }, { until: 'zasłonił' }, { drawn: [1, 0.3] }]],
+  ['66d-shock', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'zasłonił' }, { drawn: [1, 1] }, 1.9]],
   ['67-boards', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'Tu nie było' }, 0.8]],
-  ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 3.5]],
-  ['69-blood', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { until: 'krew' }, { at: [31.4, 39.7, Math.PI, -0.32] }, 0.8]],
+  ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 5]],
+  ['68a-both', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 6.4]],
+  ['69-far', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { on: 'blood_due' }, 7, { at: [31, 36.9, Math.PI, -0.12] }, 0.5]],
+  ['69a-close', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { on: 'blood_due' }, 7, { at: [31, 39.2, Math.PI, -0.12] }, { until: 'krew' }, 0.3]],
   ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [24.9, 35.9, 3.14, -0.02] }, 2.5], { entry: 'B' }],
+  ['69d-delivery', 'window', [{ at: [56, 37.4, -Math.PI / 2, -0.1] }, 0.6], { entry: 'C' }],
   ['69c-chain', 'window', [{ at: [26.8, 33.2, 2.75, 0.03] }, { until: 'cuch' }, 0.6], { entry: 'C' }],
   // ch. 9: the embers, the cold furnace, the gates
   ['70-strip-far', 'boiler', [{ at: [12.6, 32.6, 1.3, -0.12, 0] }, 1.5]],
@@ -260,6 +277,7 @@ while (todo.length) {
       else if (st.task) need(wait(() => G.task?.id === st.task, 40), st.task);
       else if (st.flag) G.setFlag(...st.flag);
       else if (st.on) need(wait(() => { if (st.tap) desk(); return G.sceneFlags[st.on]; }, 60), st.on);
+      else if (st.drawn) need(wait(() => G.fear.drawn[st.drawn[0]] >= st.drawn[1], 40), 'drawn');
       else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });
     }
     document.getElementById('hint').hidden = true;

@@ -79,7 +79,7 @@ const hud = createHud({
   onResume: () => resume(), onStay: () => { curtain.want = 0; curtain.slow = 3; resume(); autosave(); }, onQuit: () => quit(), testing: () => tester.on, onTester: (page) => tester.open(page), onEndingMenu: () => { log('reload', 'menu po zakończeniu'); location.reload(); }, onChoose: (i) => game.state === 'play' && choose(i), onHand: () => game.state === 'play' && scenes.useHand(),
 });
 // the radio asks the scenes (created below) whether one is on and whether its choice is open; answers set scene flags
-const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), called: () => scenes.calling, onCall: () => scenes.answer(), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
+const radio = createRadio({ audio, hud, flags: () => scenes.flags, sceneOn: () => !!scenes.current, choiceOpen: () => !!scenes.choice, handsFull: () => !!fear?.holding || !!cellar?.busy || !!bunker?.holding, beside: (id, call) => inHotel() && crew.beside(id, call), far: (id) => inHotel() && crew.far(id), called: () => scenes.calling, onCall: () => scenes.answer(), onReply: (set) => { Object.assign(scenes.flags, set); autosave(); } });
 const inHotel = () => !!crew && !office.on && !street.on;
 // The picture goes into the dark and comes out of it (the street, the way into the hotel): now moves to want (0 = seen, 1 = black)
 const curtain = { now: 0, want: 0, step(dt) { const d = this.want - this.now; this.now += Math.sign(d) * Math.min(Math.abs(d), dt / (d > 0 ? T.street.fade : this.slow || T.street.fade)); vhs.black.value = this.now ** 0.8; }, set(v, slow) { this.now = this.want = v; this.slow = slow; vhs.black.value = v; } };
@@ -256,9 +256,9 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
   if (n > 6) flags.boiler = false;
   if (n > 10) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
-  if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true }); done.push('paper_seen', 'newspaper'); }
+  if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true, curtains: 'shut' }); done.push('paper_seen', 'newspaper'); }
   if (n > 12) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
-  if (n > 13) { flags.out = 'none'; done.push('window_out', 'boarded_window'); }
+  if (n > 13) { Object.assign(flags, { out: 'none', curtains: 'open' }); done.push('window_out', 'boarded_window'); }
   if (n > 14) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
   if (n > 15) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
   if (n > 16) { delete flags.gates_due; Object.assign(flags, { gates: true, gates_look: 'shut', seen_gates_open: true, to_ballroom: true, balcony: n > 17 || undefined }); done.push('ballroom_open', 'gates_rewind', 'gates_seen', 'ballroom_walk'); }
@@ -513,6 +513,7 @@ function update(dt, inp) {
   ballroom.update(dt);
   kids.update(dt);
   player.update(dt, inp);
+  cellar.place();
   fall.update(dt); // after the player: what may not be seen has to go before this picture is drawn
   bunker.update(dt);
   omens.update(dt);

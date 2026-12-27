@@ -155,20 +155,31 @@ Przed pracą w danym obszarze załaduj pasujący skill (narzędzie Skill):
 4. W `docs/STATUS.md`: co zrobione, jak to przetestować na telefonie (3–5 kroków dla Szymona), znane problemy.
 5. Ostateczny test robi Szymon na swoim telefonie po wdrożeniu na GitHub Pages. Jego uwagi trafiają do `docs/PLAYTEST.md`.
 
+## Kiedy uruchamiać testy (zasady Szymona, od 27.12.2026, na stałe)
+
+Mają pierwszeństwo przed innymi zapisami o testach w tym pliku i w kolejkach.
+
+1. W trakcie pracy uruchamiaj tylko testy scen i plików, które zmieniłeś.
+2. Pełny `npm run check`: raz na zadanie, tuż przed scaleniem. Po drobnej poprawce powtórz tylko testy, których dotyczy.
+3. `npm run soak`: raz, na końcu całej kolejki. Wcześniej tylko wtedy, gdy zmieniasz zapis gry, wczytywanie albo mechanizm scen.
+4. Jeden przegląd kodu na zadanie. Zrzuty tylko zmienionych miejsc.
+5. Zmiany samych tekstów: testy dialogów i build, bez reszty.
+6. Nie dopisuj testów na drobiazgi wyglądu. Test ma pilnować, żeby gra się nie zacięła, nie zgubiła zapisu i nie pomyliła kolejności scen.
+
 ## Tryb autonomiczny (obowiązuje od v0.1)
 
 Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje techniczne podejmujesz sam, a gra po każdym etapie musi działać na telefonie i być wdrożona.
 
 1. Etap robisz na gałęzi `etap-v0.X` (od aktualnego `main`). Przed startem przeczytaj `docs/STATUS.md` (przekazanie z poprzedniej sesji) i `docs/PLAYTEST.md`.
 2. Na końcu etapu:
-   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu).
+   1. `npm run check` musi przejść (testy rozgrywki + zrzuty ekranu), raz, tuż przed scaleniem (patrz „Kiedy uruchamiać testy”).
    2. **Otwórz zrzuty ekranu** i oceń wygląd i klimat względem `docs/STRACH.md` i `docs/WIZJA.md`. Jeśli coś odstaje, popraw i powtórz, co najmniej raz.
    3. Niezależny przegląd kodu przez subagenta: błędy, wydajność na telefonie, zgodność z dokumentacją, iOS Safari. Popraw, co znalazł.
    4. Scal do `main` (`git merge --no-ff`), push, tag `v0.X` (też push). Sprawdź, czy wdrożenie przeszło: `gh run watch`, a bez `gh` publiczne API GitHuba (`curl -s "https://api.github.com/repos/szymon-lgtm62/noc-otwarcia/actions/runs?per_page=1"`) i adres strony.
 3. **Nie pytaj Szymona o nic.** Decyzje zapisuj w `docs/DECYZJE.md` (data, decyzja, dlaczego, jak cofnąć). Sprawy wymagające jego decyzji wpisz do sekcji „Do decyzji Szymona” w `docs/STATUS.md` i wybierz rozsądną opcję domyślną.
 4. Na końcu etapu zaktualizuj `docs/STATUS.md` (co działa, jak przetestować na telefonie, znane problemy, co dalej). To przekazanie dla następnej sesji. Zaktualizuj też `CHANGELOG.md` i `docs/ROADMAP.md`.
 5. Rób też rzeczy niewymienione w prompcie, jeśli są potrzebne do celu etapu (poprawki, refaktor, testy). Nie rób rzeczy z przyszłych etapów.
-6. Każdy etap dopisuje swoje asercje do `scripts/check.js`. Każdą odpowiedź gracza sprawdza `scripts/answers.js` (uruchomiony sam wypisuje wszystkie rozmowy z wyborami, do przeczytania na głos). Opcję, która jest czynnością, a nie zdaniem, oznacz `silent: true`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
+6. Każdy etap dopisuje do `scripts/check.js` asercje na to, co może zaciąć grę, zgubić zapis albo pomylić kolejność scen (nie na drobiazgi wyglądu). Każdą odpowiedź gracza sprawdza `scripts/answers.js` (uruchomiony sam wypisuje wszystkie rozmowy z wyborami, do przeczytania na głos). Opcję, która jest czynnością, a nie zdaniem, oznacz `silent: true`. Gra z `?debug` w adresie wystawia `window.__game` (pozycja, teleport, symulacja wejścia, statystyki renderu).
 
 ## Styl współpracy
 

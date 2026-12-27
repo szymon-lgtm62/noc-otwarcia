@@ -49,6 +49,7 @@ import { AJAR } from './cameras.js';
 //                                           radio: 'off' | 'music' | 'low' | 'news'). First step of every office scene: a loaded cassette starts there
 //   { act: 'ring' }                         something happens (ACTS in office.js: lighter, exhale, approach, cough, enter, turn_up, leave, note_falls…)
 //   { hand: 'phone', label: 'key', within: 30, late: 'scene id' }   …and when nobody takes it in 30 s, another scene comes
+//   { say: …, whisper: true }               breath instead of a voice
 //   { say: 'wife', line: 'q', voice: 'phone' }   where it is heard from: 'set' (the radio on the desk), 'phone', 'wall' (left out: in the room)
 //   { computer: true }                    the list of the staff on the computer (computer.js); see office_list
 // The office ends (and the street begins) when no scene comes after the last one.
@@ -692,12 +693,15 @@ export const SCENES = [
       { look: 'cable', seconds: 0.5 }, // you still have your back to the room
       { set: { k4: 'live', cable_fixed: true } },
       { done: 'cable' },
-      { wait: 0.8 },
+      { wait: 0.6 },
+      { say: 'nowak', line: 'check', radio: true, important: true },
       { say: 'baza', line: 'picture', radio: true, important: true },
-      { if: { prints_seen: undefined }, task: 'go_up', at: 'base' }, // you turn round to go…
+      { wait: 1.6 }, // nothing. Then you turn round
+      { act: 'found' },
+      { until: { prints_seen: true } },
     ],
   },
-  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ act: 'gasp' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
+  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ wait: 0.7 }, { say: 'nowak', line: 'what' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
   {
     id: 'wardrobe_open', place: 'Piwnica', next: 'wardrobe_ask', trigger: { after: 'wet_prints', hand: 'wardrobe', label: 'hand', flag: { wardrobe: undefined } },
     steps: [
@@ -718,12 +722,16 @@ export const SCENES = [
       ], radio: true },
       { wait: 0.8 },
       { say: 'baza', line: 'alone', radio: true, important: true },
+      { if: { told_prints: true }, say: 'nowak', line: 'you_made', radio: true, important: true },
+      { if: { told_prints: false }, say: 'nowak', line: 'somebody', radio: true, important: true }, // whoever is at the monitor knows nothing about the prints
+      { say: 'baza', line: 'swear', radio: true, important: true },
+      { say: 'nowak', line: 'enough', radio: true, important: true },
       { task: 'go_up', at: 'base' },
     ],
     sets: { asked: true },
   },
   { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.4 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4.6 }] },
-  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'smoke' }, { until: { smoked: true } }] }, // nobody leaves before it (cellar.js)
+  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { if: { smoked: undefined }, act: 'smoke' }, { until: { smoked: true } }, { wait: 1.4 }, { say: 'baza', line: 'panting', radio: true, important: true }, { say: 'nowak', line: 'fine', radio: true, important: true }] }, // nobody leaves before it (cellar.js)
   {
     id: 'hall_song', place: 'Hol', trigger: { after: 'wardrobe_ask', enter: 'Hol' },
     steps: [
@@ -802,9 +810,11 @@ export const SCENES = [
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },
-      { say: ['ewa', 'magda', 'tomek'], line: 'burning' },
-      { wait: 2.4 },
-      { say: ['magda', 'tomek', 'ewa'], line: 'who' },
+      { say: ['ewa', 'magda', 'tomek'], line: 'first' }, // the date
+      { wait: 1.8 },
+      { say: ['magda', 'tomek', 'ewa'], line: 'when' },
+      { wait: 1.4 },
+      { say: ['zbyszek', 'tomek', 'ewa'], line: 'no_papers' },
       { wait: 6 }, // nobody answers
       { choose: [
         { text: 'boss', set: { paper: 'boss' }, then: [{ say: ['zbyszek', 'magda', 'ewa'], line: 'fax' }] },
@@ -826,25 +836,38 @@ export const SCENES = [
   {
     id: 'boarded_window', place: 'Hol', trigger: { after: 'window_out', near: 'window', distance: 7, flag: { window_boarded: true } },
     steps: [
+      { if: { curtains: 'open' }, task: 'window2', at: 'window' }, // a cassette from the middle of it: not yet the door
       { stage: { crew: 'boards', eyes: 'window' } },
       { gathered: 20 },
-      { wait: 2.5 }, // the torches on the boards
-      { say: ['magda', 'ewa'], line: 'were_not' },
+      { if: { curtains: 'shut' }, wait: 0.8 },
+      { if: { curtains: 'shut' }, say: ['magda', 'ewa'], line: 'who_shut' },
+      { if: { curtains: 'shut' }, say: ['zbyszek', 'tomek', 'ewa'], line: 'nobody' },
+      { if: { curtains: 'shut' }, wait: 1.6 }, // who is going to touch them?
+      { if: { curtains: 'shut' }, look: 'window', seconds: 1 },
+      { act: 'unveil' },
+      { until: { unveiled: true } }, // at once, when they are open already (an older cassette)
+      { act: 'shock' }, // nobody says a word
+      { wait: 3.4 },
+      { say: ['magda', 'ewa'], line: 'were_not', whisper: true },
       { say: ['zbyszek', 'tomek', 'ewa'], line: 'inside' },
       { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'delivery' },
       { if: { entry: 'C' }, act: 'delivery' },
       { act: 'pull' },
-      { wait: 3.4 },
+      { wait: 4.4 },
       { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
       { say: ['ewa', 'magda'], line: 'burnt' },
       { done: 'window2' },
       { if: { entry: 'A' }, wait: 1.2 }, // what came of the way in
       { if: { entry: 'A' }, stage: { eyes: 'door' } },
       { if: { entry: 'A' }, look: 'door', seconds: 1 },
+      { if: { entry: 'A' }, act: 'to_blood' }, // whoever has noticed something walks to the door and holds the light on it; you go and look
+      { if: { entry: 'A' }, task: 'handle', at: 'door' },
+      { if: { entry: 'A' }, until: { blood_seen: true } },
       { if: { entry: 'A' }, say: ['zbyszek', 'tomek', 'magda'], line: 'blood' },
       { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
       { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
       { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
+      { if: { entry: 'A' }, done: 'handle' },
       { if: { entry: 'B' }, wait: 1.2 },
       { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
       { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },

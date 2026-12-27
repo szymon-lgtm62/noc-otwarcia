@@ -18,7 +18,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   const C = T.crew;
   let who; // role → person
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
-  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, load: null, hands: null, low: 0, bow: 0, i });
+  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, load: null, hands: null, low: 0, bow: 0, shake: 0, i });
   const material = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
   { // a torch held a metre from somebody's face would burn it out to a white patch: on people strong light is held back
     const lit = material.onBeforeCompile; material.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `	outgoingLight /= 1.0 + ${C.glare.toFixed(2)} * dot(outgoingLight, vec3(0.3, 0.59, 0.11));\n#include <opaque_fragment>`); };
@@ -51,11 +51,12 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
       mesh.updateMatrixWorld();
       p.fig.handAt(pos);
     }
-    beams.setMatrixAt(p.i, m4.compose(pos, q.setFromEuler(eul.set(p.ap + 0.36, p.yaw + p.ay, 0)), scl.setScalar(torch ? 1 : 0))); // 0.36: the cone itself points down (beamGeometry)
+    const tilt = p.ap + p.shake * (Math.sin(time * 43 + p.i) + Math.sin(time * 27)), aside = p.yaw + p.ay + p.shake * (Math.sin(time * 37 + p.i * 2) + Math.sin(time * 23)); // a hand that trembles
+    beams.setMatrixAt(p.i, m4.compose(pos, q.setFromEuler(eul.set(tilt + 0.36, aside, 0)), scl.setScalar(torch ? 1 : 0))); // 0.36: the cone itself points down (beamGeometry)
     // …and its light on what is around. ponytail: no shadows, so only on your own floor (from upstairs also down into the hall), or it would shine through ceilings
-    const f = player.state.f, flat = Math.cos(p.ap);
+    const f = player.state.f, flat = Math.cos(tilt);
     lamps.lampAt.value[p.i].copy(pos);
-    lamps.lampTo.value[p.i].set(-Math.sin(p.yaw + p.ay) * flat, Math.sin(p.ap), -Math.cos(p.yaw + p.ay) * flat);
+    lamps.lampTo.value[p.i].set(-Math.sin(aside) * flat, Math.sin(tilt), -Math.cos(aside) * flat);
     lamps.lampPower.value[p.i] = torch && (p.f === f || (p.f === GROUND && f > GROUND && f < 4)) ? C.torch.power : 0;
     beams.instanceMatrix.needsUpdate = true;
     out[p.visible ? 'add' : 'delete'](p.i);
@@ -109,7 +110,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   let dark = false; // all torches out (kids.js)
   const api = {
     people, // hall.js moves them about
-    get scare() { return scare; },
+    get scare() { return scare; }, set scare(v) { scare = v; }, // a shock: it ebbs away by itself
     set dark(on) { dark = on; }, get dark() { return dark; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
