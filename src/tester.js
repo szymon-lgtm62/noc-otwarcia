@@ -12,7 +12,7 @@ const X = PL.tester, KEEP = 10;
 const CREWS = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek']];
 // every flag that is set by an answer, with its answers: { flag: [[value, words], …] }
 const ANSWERS = { wife_call: Object.entries(X.wife) };
-for (const s of SCENES) for (const o of s.steps.flatMap((st) => st.choose || [])) for (const k in o.set) (ANSWERS[k] ??= []).push([o.set[k], o.who ? PL.crew[o.who].kto : PL.scenes[s.id][o.text]]);
+for (const s of SCENES) for (const o of s.steps.flatMap((st) => st.choose || [])) for (const k in o.set) (ANSWERS[k] ??= []).push([o.set[k], o.who ? PL.crew[o.who].kto : PL.scenes[s.id][o.text].replace(/^\{\w+\}, /, '')]);
 const ONLY = { tomek: 'tomek', ewa_child: 'ewa', trust_magda: 'magda', asked_zbyszek: 'zbyszek' }; // asked only when they are in the crew
 
 const two = (n) => String(n).padStart(2, '0');
@@ -44,7 +44,7 @@ export function createTester(game, { settings, debugged }) {
     for (const [keep, exact] of [[KEEP, Infinity], [KEEP, Infinity], [3, 10], [1, 3], [0, 0]]) {
       places = places.slice(0, keep);
       const list = notes.map((x, i) => (notes.length - i <= exact ? x : { ...x, tape: null }));
-      if (writeList('notes', list) && writeList('places', places)) return true; // the notes first: a place may be missing, a note may not
+      const a = writeList('places', places), b = writeList('notes', list); if (a && b) return true; // fewer places make room for the notes
       dropTest();
     }
     places = old; writeList('places', places); writeList('notes', notes); // at least in the memory of this page
@@ -53,7 +53,7 @@ export function createTester(game, { settings, debugged }) {
 
   // ---------- jumps ----------
   function away() { // off the cassette of the player
-    if (game.slot !== TEST) { home = game.slot; game.slot = TEST; }
+    if (game.slot !== TEST) { game.autosave(); home = game.slot; game.slot = TEST; } // what he has played so far is kept
   }
   function jump(need, then, name) {
     shut();
@@ -187,15 +187,16 @@ export function createTester(game, { settings, debugged }) {
     draw();
     opened = performance.now();
   }
-  function shut() { el.hidden = true; el.replaceChildren(); page = null; draft = null; }
+  function shut() { game.hud.hidePause(); scrollTo(0, 0); /* iOS may have moved the page for the keyboard */ el.hidden = true; el.replaceChildren(); page = null; draft = null; }
   function close() { shut(); game.resume(); }
 
+  el.addEventListener('click', (e) => { if (page === 'note' && e.timeStamp - opened < 350) el.querySelector('textarea').focus(); }); // the rest of the tap that opened it would take the keyboard away
   for (const type of ['keydown', 'keyup']) el.addEventListener(type, (e) => e.stopPropagation());
   addEventListener('keydown', (e) => {
     if (!api.on || e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = !!e.target.closest?.('input, select, textarea');
     if (page) {
-      if (e.key === 'Escape' || (e.code === 'KeyM' && !typing)) { e.preventDefault(); page === 'notes' || page === 'choices' ? show('moments') : close(); }
+      if (e.key === 'Escape' || (e.code === 'KeyM' && !typing && page !== 'note')) { e.preventDefault(); page === 'notes' || page === 'choices' ? show('moments') : close(); }
       if (!el.contains(e.target)) e.stopImmediatePropagation(); // nothing typed here steers the game
       return;
     }

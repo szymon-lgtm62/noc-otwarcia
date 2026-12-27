@@ -85,7 +85,7 @@ export function createDebug(game) {
   btns.append(team);
   for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => { game.tester.away(); game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined); });
   for (const [id, name] of Object.entries(PL.debug.hall)) button(name, () => { game.tester.away(); game.toHall(id, team.value ? team.value.split(',') : undefined); });
-  button(PL.debug.hotel, () => game.toHotel());
+  button(PL.debug.hotel, () => { game.tester.away(); game.toHotel(); });
   button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
   // the monitor: on with all four cameras, or off; each camera through its states

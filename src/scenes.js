@@ -46,7 +46,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
   // radio: true = over the walkie-talkie (signal, pick up, listen), important: true = it speaks by itself.
   // say: ['magda', 'tomek'] = the first of them who is here and has not just spoken in this scene; 'same' = whoever spoke last; again: true = also when they have just spoken;
   // along: true = only those who have come with you, not whoever sits at the monitors
-  let last = null;
+  let last = null, before = null; // before = who had spoken last when this step began
   const here = (along) => present(flags).filter((p) => !along || p !== cast(flags).baza);
   function say(st) {
     const sc = current, words = text(st.line), any = Array.isArray(st.say);
@@ -89,7 +89,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     while (current) {
       const st = steps.shift();
       if (!st) return finish(current.next);
-      if (++count >= hurry?.count) hurry = null; // this is the step that was going on: from here on as always
+      if (++count >= hurry?.count) { last = hurry.last ?? null; aired = !!hurry.aired; hurry = null; } before = last; // this is the step that was going on: from here on as always
       if (hurry) {
         if (st.if && !matches(st.if)) continue;
         // the flags, the task, the crew and the tape are already as they were; only what has to be seen happens again
@@ -130,7 +130,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         computer.open((id) => {
           if (current !== sc) return;
           if (id) return finish(`office_call_${id}`);
-          if (team(flags).length < TEAM) count--, steps.unshift({ hand: 'monitor', label: PL.office.touch.screen }, st);
+          if (team(flags).length < TEAM) count -= 2, steps.unshift({ hand: 'monitor', label: PL.office.touch.screen }, st);
           run();
         });
         return;
@@ -188,7 +188,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
     },
     // Saving: flags, finished scenes and the scene in progress (it starts again from its beginning after loading)
     save: () => ({ flags: { ...flags }, done: [...done], current: current?.id || queue[0] || null, picked }),
-    get mark() { return current ? { count, picks: [...picks] } : null; }, // …for the tester: at this very step (load it as d.mark)
+    get mark() { return current ? { count, picks: [...picks], last: before, aired } : null; }, // …for the tester: at this very step (load it as d.mark)
     load(d) {
       for (const k in flags) delete flags[k];
       Object.assign(flags, d.flags);

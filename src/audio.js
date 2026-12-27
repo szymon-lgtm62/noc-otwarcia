@@ -34,10 +34,10 @@ export function createAudio(camera, scene) {
   // Sounds that will end by themselves: cut() ends them at once (a jump to another place, tester.js)
   const ending = new Set();
   const ends = (s) => {
-    const { start, stop } = s;
+    const { start, stop } = s; let over = false;
     s.start = (t, from, length) => { if (length !== undefined) ending.add(s); start.apply(s, [t, from, length].filter((x) => x !== undefined)); };
-    s.stop = (t) => { ending.add(s); stop.call(s, t); };
-    s.addEventListener('ended', () => ending.delete(s));
+    s.stop = (t) => { if (!over) ending.add(s); stop.call(s, t); };
+    s.addEventListener('ended', () => { over = true; ending.delete(s); });
     return s;
   };
   const noise = (loop = true) => ends(Object.assign(ctx.createBufferSource(), { buffer: noiseBuf, loop }));

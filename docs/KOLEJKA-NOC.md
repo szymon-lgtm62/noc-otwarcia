@@ -2,9 +2,9 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 1 (gałąź `etap-momenty`): kod, testy i dokumenty gotowe. Dalej: przegląd kodu, pełny `check` i `soak`, scalenie, tag `v0.20.4-momenty`, wdrożenie.
+**Stan:** zadanie 1 scalone (tag `v0.20.4-momenty`), sprawdzić wdrożenie. Dalej: zadanie 2 od początku, gałąź `etap-v0.20.5` od `main`.
 
-- [ ] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
+- [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [ ] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
 - [ ] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
 - [ ] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
@@ -285,7 +285,13 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 
 | Zadanie | Wersja na stronie | Co zobaczę | Co wyszło słabiej |
 |---|---|---|---|
+| 1. Momenty i notatki | v0.20.4-momenty | Ustawienia → „Tryb testera”. Potem pauza → MOMENTY (klawisz M) i NOTATKA (klawisz N), Z zapisuje miejsce. 45 miejsc w grze, lista w `docs/MOMENTY.md` | Zdanie przerwane zapisem zaczyna się od nowa. Pierwszy skok na ulicę tuż po starcie chwilę czeka. Pisania klawiaturą ekranową nie sprawdziłem na prawdziwym iPhonie |
 
 **Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
+
+*Zadanie 1*
+1. Ustawienia → „Tryb testera” na „tak”. Pauza → MOMENTY → wpisz „okno” → Enter: jesteś przy momencie 24.
+2. Pauza → NOTATKA, napisz zdanie, ZAPISZ. Skocz do 12, potem NOTATKI → „Wróć tutaj”: ma być to samo miejsce.
+3. Menu główne → KONTYNUUJ: Twoja kaseta jest tam, gdzie była przed skokami.
 
 **Do decyzji Szymona:** tylko sprawy, których nie dało się rozstrzygnąć bez niego.

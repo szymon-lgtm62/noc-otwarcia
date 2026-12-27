@@ -2982,7 +2982,8 @@ suite('phone', async () => {
       const G = window.__game, el = (s) => document.querySelectorAll(s).length;
       G.teleport(31.5, 30.5, 0);
       for (const code of ['KeyC', 'KeyN']) dispatchEvent(new KeyboardEvent('keydown', { code }));
-            G.tick(1);
+      if (G.tester.page === 'note') G.tester.close(); // N is the note of the tester now (?debug is on here); a player has no such key: suite "notes"
+      G.tick(1);
       return { ui: el('[id^="cam"], [id^="btn-cam"], #btn-rec, #btn-nv, #buttons'), api: 'camcorder' in G, state: G.state, text: /\bREC\b|🎥/.test(document.body.innerText) };
     });
     ok(!r.ui && !r.api && !r.text && r.state === 'play', `no camera in the hand: no buttons, viewfinder or keys (${JSON.stringify(r)})`);
@@ -3928,7 +3929,7 @@ suite('panel, clock, ending', async () => {
     await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
     const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
     await phone.tap('#debug [data-tab="tools"]');
-    ok(/start: v0\.\d+(\.\d+)? .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+    ok(/start: v0\.\d+(\.\d+)?(-\w+)? .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
     ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
     ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
   }
@@ -4049,10 +4050,10 @@ suite('moments places', async () => { // saved in the middle of a scene: back at
   const r = await p.evaluate(() => {
     const G = window.__game, M = G.tester, bad = []; let n = 0, slow = 0;
     G.debugPanel(false); G.pause(true); G.toHotel(); G.tick(3); G.save(1);
-    const tapes = () => JSON.stringify([1, 2, 3].map((k) => localStorage.getItem('noc-otwarcia.tape.' + k)).concat(localStorage.getItem('noc-otwarcia.playing'))), before = tapes();
-    const look = () => { const s = G.snapshot().scenes, f = { ...s.flags }; for (const k in f) if (f[k] == null || k.startsWith('sees_') || k === 'sitting' || k === 'balloon_due') delete f[k]; return { scene: s.current, step: G.marks()?.count, picks: JSON.stringify(G.marks()?.picks), task: G.task?.id, choice: G.choice?.join(), flags: JSON.stringify(Object.entries(f).sort()) }; };
+    const tapes = () => JSON.stringify([1, 2, 3].map((k) => localStorage.getItem('noc-otwarcia.tape.' + k)).concat(localStorage.getItem('noc-otwarcia.playing'))), at = G.pos(); let before;
+    const look = () => { const s = G.snapshot().scenes, f = { ...s.flags }; for (const k in f) if (f[k] == null || k.startsWith('sees_') || k === 'sitting' || k === 'balloon_due') delete f[k]; return { scene: s.current, step: G.marks()?.count, last: G.marks()?.last, aired: G.marks()?.aired, picks: JSON.stringify(G.marks()?.picks), task: G.task?.id, choice: G.choice?.join(), flags: JSON.stringify(Object.entries(f).sort()) }; };
     for (const m of ['1', '3', '5', '8', '9', '10', '11', '13', '14', '17', '23', '24', '25', '29', '30', '34', '40', '44', '45']) for (const wait of [2, 7, 12]) {
-      M.go(m); for (let t = 0; t < wait; t += 0.25) { G.tick(0.25); if (G.choice && t % 2 < 0.3) G.choose(n % 2); }
+      M.go(m); before ??= tapes(); /* the first jump keeps what has been played */ for (let t = 0; t < wait; t += 0.25) { G.tick(0.25); if (G.choice && t % 2 < 0.3) G.choose(n % 2); }
       if (!G.scene) continue;
       const a = look(); M.save(); M.go(n % 2 ? '45' : '3'); G.tick(0.6);
       const t0 = performance.now(); M.back(0); slow = Math.max(slow, performance.now() - t0);
@@ -4065,12 +4066,12 @@ suite('moments places', async () => { // saved in the middle of a scene: back at
     G.sit(); G.tick(1); M.go('22'); G.tick(0.5); if (G.monitor.sitting || document.body.classList.contains('sitting')) bad.push('sits at the monitor');
     const kept = tapes() === before, slot = G.slot, places = M.places.length;
     M.open('moments'); const home = [...document.querySelectorAll('#tester button')].find((b) => /kasety 1/.test(b.textContent)); home?.onclick({ timeStamp: 1e9 });
-    return { bad, n, slow: Math.round(slow), kept, slot, places, home: G.slot, hall: G.zone() };
+    return { bad, n, slow: Math.round(slow), kept, slot, places, home: G.slot, hall: G.zone(), there: Math.hypot(G.pos().x - at.x, G.pos().z - at.z) };
   });
   ok(!r.bad.length && r.n > 35, `${r.n} places saved in the middle of a scene: back at the same step, with the same flags and the same task${r.bad.length ? ' — ' + r.bad.slice(0, 8).join('; ') : ''}`);
   ok(r.slow < 2000, `the way back takes at most ${r.slow} ms`);
   ok(r.kept && r.slot === 'test' && r.places === 10, `the cassettes of the player and "Kontynuuj" are as before the jumps, the last ten places are kept (${JSON.stringify([r.kept, r.slot, r.places])})`);
-  ok(r.home === 1 && r.hall, `…and one button leads back to the player's own cassette (${r.home}, ${r.hall})`);
+  ok(r.home === 1 && r.hall && r.there < 0.1, `…and one button leads back to the player's own cassette (${r.home}, ${r.hall})`);
   await noErrors(p);
 });
 suite('notes', async () => {
