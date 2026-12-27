@@ -229,6 +229,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
 
   const api = {
     shots, wall, room, view, refresh,
+    get states() { return FIELDS.map((k, i) => STATES[shared.state.value.getComponent(i)]); }, // what the four pictures show, for tests
     get lively() { return [...lively]; },
     get sitting() { return sitting; },
     get one() { return one; },
@@ -299,8 +300,10 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       }
       shared.tape.value = wind ? wind * 2 : back ? 1 : 0;
       FIELDS.forEach((k, i) => {
-        const at = time - back, torn = back ? tape.some((c) => field(CLIPS[c.id]) === k && CLIPS[c.id].snow?.some(([a, b]) => at > c.at + a && at < Math.min(c.at + b, c.until ?? Infinity))) : noise[k];
-        shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(flags[k] === 'live' && torn ? 'snow' : flags[k])));
+        const at = time - back, clips = back ? tape.filter((c) => CLIPS[c.id].snow && field(CLIPS[c.id]) === k) : [];
+        const torn = back ? clips.some((c) => CLIPS[c.id].snow.some(([a, b]) => at > c.at + a && at < Math.min(c.at + b, c.until ?? Infinity))) : noise[k];
+        const broke = flags[k] === 'snow' && clips.some((c) => CLIPS[c.id].snow.some(([, b]) => b === Infinity)); // broken now, but on the tape it still works before that moment
+        shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(broke || flags[k] === 'live' ? (torn ? 'snow' : 'live') : flags[k])));
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });

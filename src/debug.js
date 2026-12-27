@@ -324,7 +324,7 @@ export function createDebug(game) {
       }
       return { ...player.state };
     },
-    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], lively: m.lively, 
+    get monitor() { const m = game.monitor; return { sitting: m.sitting, one: m.one, back: m.back, wind: m.winding, tape: m.tape, shots: [...m.shots], lively: m.lively, states: m.states, 
       // everything a camera borrows for its picture: must be the same before and after
       world: JSON.stringify([[...'intensity distance angle penumbra decay'.split(' ').map((k) => player.light[k])], player.light.position, player.light.target.position, game.ambient.intensity, scene.fog?.density, this.visible(), Object.values(level.doors).map((d) => [d.angle, d.leaves[0].mesh.rotation.y]), level.gatesSeen, game.crew.drawn(), game.dolls.drawn()]) }; },
     sit: () => game.monitor.sit(), stand: () => game.monitor.stand(), enlarge: (i) => game.monitor.enlarge(i), redraw: () => game.monitor.refresh(), wind: (dir) => game.monitor.wind(dir), record: (clip) => game.monitor.record(clip), clips: CLIPS,

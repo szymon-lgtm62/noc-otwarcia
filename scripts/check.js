@@ -1238,6 +1238,9 @@ suite('cameras', async () => {
       });
       out.runs.push({ who: team.join('+') + '/' + cellar, k3: Math.round(k3), ...at, down: G.doors.wardrobe.angle, task: G.task?.id, said: said.length, tape: G.monitor.tape.map((c) => c.id).join() });
     }
+    // the tape, with the camera still broken: the wardrobe shut, then ajar, then snow
+    out.tape = []; G.enlarge(3); G.wind(-1); for (let i = 0; i < 200 && G.monitor.wind; i++) G.tick(0.1); G.wind(0);
+    for (let i = 0, last = ''; i < 400 && G.playing('wardrobe_ajar') !== null; i++) { G.tick(0.05); const now = `${G.playing('wardrobe_ajar') > 0.35 && G.monitor.states[3]}`; if (now !== last) out.tape.push(last = now); }
     // a cassette after each camera: the counter goes on from there
     out.saves = [1, 2, 3, 4].map((n) => { begin(['ewa', 'magda', 'tomek'], 'magda'); play(0, true, () => {}, () => G.sceneFlags['checked_k' + n]); G.tick(0.3); const was = G.task?.text, d = line(G.snapshot()); G.restoreSnapshot(d); G.tick(0.3); G.sit(); G.tick(0.5); const now = G.task?.text; play(1, true); return [was, now, G.task?.id, G.sceneFlags.k4, !!G.sceneFlags.wardrobe].join('|'); });
     // …and one from the moment the wardrobe is ajar: shut again, and the camera goes all the same
@@ -1250,6 +1253,7 @@ suite('cameras', async () => {
   }, CREWS);
   for (const x of r.runs) ok(x.snow >= 58 && x.snow <= 77 && x.k3 <= 21 && x.ajar && x.snow - x.ajar >= 2 && x.snow - x.ajar <= 3.3 && x.angle > 0.1 && !x.shut && !x.down && x.task === 'cable' && [1, 2, 3].every((n) => x['c' + n].endsWith(n + '/4')) && x.tape.includes('wardrobe_ajar'), `cameras ${x.who}: broken after ${x.snow?.toFixed(0)} s, somebody on K3 for ${x.k3} s, the wardrobe ajar for ${(x.snow - x.ajar).toFixed(1)} s and shut again (${JSON.stringify(x)})`);
   ok(r.saves.every((s, i) => { const [was, now, task, k4, open] = s.split('|'); return (i === 3 || (now === was && now.endsWith(`${i + 1}/4`))) && task === 'cable' && k4 === 'snow' && open === 'false'; }), `cameras: a cassette after each of them: the counter goes on (${r.saves.join(' ; ')})`);
+  ok(r.tape.filter((x) => x !== 'false').join() === 'live,snow', `cameras: the tape rewound with K4 still broken: the picture first, then the snow (${r.tape})`);
   ok(!r.mid[0] && r.mid[1] === 'cable' && !r.mid[2], `cameras: a cassette from the moment the wardrobe is ajar: shut, and the camera breaks all the same (${r.mid})`);
   ok(r.idle[0] && !r.idle[1] && r.idle[2].endsWith('0/4') && r.enough, `cameras: whoever does not tap is asked to (${r.idle}); "stay a while" ends with "enough" (${r.enough})`);
   await noErrors(p);
