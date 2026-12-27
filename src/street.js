@@ -137,7 +137,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
       // each starts and stops at their own moment, gathers speed and slows down softly. A run only when you run or somebody is really far behind, never at the gate
       if (d < 0.14) c.going = false; else if (d > (c.goal ? 0.14 : A.start[i])) c.going = true;
       c.run = !gate && !c.free && (own > A.pace || (s.where === 'road' && d > (c.run ? 2 : A.behind)));
-      const top = c.run ? Math.max(Math.min(A.run, own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06) * (1 - 0.45 * o.fence.ducks(c));
+      const top = c.run ? Math.max(Math.min(A.run * (d > A.behind ? 1.15 : 1), own * 1.25), A.jog) : (gate ? own > A.pace : d > 1.5) ? A.brisk : A.walk, aim = c.busy || !c.going ? 0 : Math.min(top, Math.sqrt(2 * A.brake * Math.max(0, d - 0.08)) + 0.06) * (1 - 0.45 * o.fence.ducks(c));
       const tx = d > 0.01 ? (dx / d) * aim - c.vx : -c.vx, tz = d > 0.01 ? (dz / d) * aim - c.vz : -c.vz, need = Math.hypot(tx, tz), give = Math.min(1, ((aim < c.v ? A.brake * 1.6 : A.gain) * dt) / (need || 1)); // also a turn takes its time
       c.vx += tx * give; c.vz += tz * give; c.v = Math.hypot(c.vx, c.vz);
       if (!c.busy) { c.x += c.vx * dt; c.z += c.vz * dt; }
@@ -182,8 +182,8 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const owner = () => byId(bagOwner(crewIds())), beside = (c) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return { x: c.x + k * 0.34 - s * 0.2, y: c.y, z: c.z - s * 0.34 - k * 0.2, yaw: c.yaw + 0.25 }; };
   function bagHome() { const s = o.s, c = owner(); o.giving = false; o.bag.set(s.where === 'side' && (s.entry === 'B' || s.worker === c.id) ? { ...o.fence.spot(s.entry), y: 0.2 } : { c, side: s.where !== 'road' || s.torches ? 'L' : 'R' }); }
   function* fetch(c, side) { // back to where they have put it
-    const b = o.bag.at; if (!b || b.c) return; const d = Math.hypot(c.x - b.x, c.z - b.z) || 1; c.goal = { x: b.x + ((c.x - b.x) / d) * 0.42, z: b.z + ((c.z - b.z) / d) * 0.42, face: b };
-    yield* till(() => Math.hypot(c.x - c.goal.x, c.z - c.goal.z) < 0.2 && c.v < 0.2, 6); yield* till(() => Math.abs(wrap(Math.atan2(c.x - b.x, c.z - b.z) - c.yaw)) < 0.4, 1); c.goal = null; yield* o.bag.take(c, side);
+    const b = o.bag.at; if (!b || b.c) return; const d = Math.hypot(c.x - b.x, c.z - b.z) || 1; if (d > 0.75) { c.goal = { x: b.x + ((c.x - b.x) / d) * 0.42, z: b.z + ((c.z - b.z) / d) * 0.42, face: b };
+    yield* till(() => Math.hypot(c.x - c.goal.x, c.z - c.goal.z) < 0.2 && c.v < 0.2, 6); } yield* till(() => Math.abs(wrap(Math.atan2(c.x - b.x, c.z - b.z) - c.yaw)) < 0.4, 1); c.goal = null; yield* o.bag.take(c, side, Math.hypot(c.x - player.state.x, c.z - player.state.z) > 3.5 ? 0.6 : 1); // you are off already: quicker
   }
 
   function torches(on, sound = false) { const s = o.s; s.torches = on; o.beams.visible = on; player.light.intensity = on ? T.flashlight.intensity : 0; for (const m of o.dim) m.color.setScalar(on ? S.fence.dim : 1); if (sound) audio.street.click(null); }
@@ -281,7 +281,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     o.bag.update(dt); if (s.gather && s.where === 'road' && !o.bag.busy && !o.fence.on) { const c = o.bag.holder; if (c && !c.busy && !c.going && c.v < 0.05) o.bag.go(o.bag.put(c, beside(c))); }
     if (dt && s.where === 'grounds' && o.fence.allIn && o.bag.holder !== owner() && (s.bagless = (s.bagless || 0) + dt) > T.bag.late) { s.bagless = 0; for (const c of o.crew) c.hands = null; bagHome(); } // never left behind, whatever has happened
     const held = o.fire.holding; o.fire.update(dt); if (held && !o.fire.holding) { o.bag.go(fetch(asks(), 'R')); s.litAt = s.best; o.crew.forEach((c) => { c.face = null; }); }
-    else if (!busy()) o.fire.sure();
+    else if (scene() !== 'street_lighter') o.fire.sure(); // the scene is over (the next one may have begun at once)
     if (s.litAt != null && (s.gather || s.where !== 'road' || s.best >= (S.lighter.out.find((m) => m > s.litAt + 5) ?? Infinity)) && o.fire.out()) s.litAt = null; // smoked: into the snow before the corner (or before the gate, for somebody who ran)
     o.fence.update(dt); if (dt) walk(dt); else o.crew.forEach(put);
     o.fire.place(dt); o.bag.place(); o.fence.hands(dt);

@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.20.5] 2026-12-27: Plan i wejście
+- Torba ze sprzętem jest od pierwszej sekundy na ulicy w ręku Zbyszka (bez niego Magdy). Przy zapalniczce stoi w śniegu, przez bramę i siatkę jest podawana z rąk do rąk, w holu właściciel stawia ją na pustej ladzie.
+- Rozmowa o planie na ulicy: cztery kamery, akumulator, stare monitory w ochronie, krótkofalówki, spray. Kto biegnie, też ją usłyszy.
+- Wyważanie drzwi: gracz naciska ✋ i uderza razem z drugą osobą, trzy różne uderzenia. Po trzecim drzwi na chwilę się uchylają.
+- Kaseta w magnetofonie miała być pusta i właściciel sam jest zaskoczony. Spray wychodzi z kieszeni i do niej wraca. Po znaku krótka rozmowa o melodii.
+- Test krótkofalówek przed podziałem zadań: 📻 miga, stuknij.
+- Cztery poprawki tekstów: „Ewa, piwnica.”, „Nowak, to ty, prawda?”, „Jeszcze dziś?”, „Mnie nikt nigdy nie wierzy.”
+- Nowe momenty: 5a „Plan”, 13a „Test krótkofalówek”.
+- Testy: torba zawsze w jednym miejscu, plan także w biegu, drzwi i radio bez stukania, stare kasety.
+
 ## [v0.20.4-momenty] 2026-12-27: Momenty i notatki
 - Narzędzie do testowania, włączane w ustawieniach („Tryb testera”) albo adresem z `?debug`. Zwykły gracz go nie widzi.
 - MOMENTY (klawisz M albo pauza): 45 ponumerowanych miejsc w 13 rozdziałach, pole „wróć 12” / „okno” / „wróć”, „Od początku tej sceny”, „Poprzedni moment”, skład ekipy i wcześniejsze wybory. Lista: `docs/MOMENTY.md`.

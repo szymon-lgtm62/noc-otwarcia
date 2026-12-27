@@ -117,8 +117,8 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
         const n = ++blows; tween(0.45, (k) => { p.push = ease(k); place(go.x - 0.1 * ease(k), go.z - 0.3 * ease(k)); player.jolt.ahead = -0.12 * ease(k); }, () => /* back, to take a run */ tween(0.24, (k) => { const e = k * k; place(mix(go.x - 0.1, hit.x, e), mix(go.z - 0.3, hit.z, e)); p.gait = 1.4; p.walked += 0.05; p.push = 1; player.jolt.ahead = mix(-0.12, 0.42, e); }, () => {
           p.gait = 0; blow(p, [0.7, 1, 1.25][n - 1], ['blow', 'splinter', 'burst'][n - 1]);
           if (n === 3) { // …and it stands ajar. Nobody moves. Then it falls back
-            const [open, hold] = H.crack; audio.silence(hold); tween(hold + 0.1, () => { gap = open; leaves(open); });
-            plan(hold + 0.12, () => { audio.hall.settle(at('door')); tween(0.62, (k) => { gap = open * (1 - k * k); leaves(gap); }, () => { gap = 0; leaves(0); shake(0.02, 0.008); }); });
+            const [open, hold] = H.crack; audio.silence(hold); tween(hold + 0.1, () => { gap = open; door.turn(open, 1); });
+            plan(hold + 0.12, () => { audio.hall.settle(at('door')); tween(0.62, (k) => { gap = open * (1 - k * k); door.turn(gap, 1); }, () => { gap = 0; leaves(0); shake(0.02, 0.008); }); });
           }
           plan(n === 3 ? H.crack[1] : 0, () => tween(0.8, (k) => { const e = ease(k); place(mix(hit.x, go.x, e), mix(hit.z, go.z, e)); p.push = 1 - (n === 3 ? e : e * 0.4); })); // thrown back; the last time leaning there, waiting
         }));
@@ -133,7 +133,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
       tween(0.3, (k) => { p.yaw = y0 + Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)) * ease(k); }, () => carried.go((function* () { yield* carried.put(p, SPOT); flags().bag_down = true; p.busy = false; p.face = 'you'; crew.walk(p.role, { x: PLACES.desk[0][0], z: PLACES.desk[0][1], f: GROUND }, undefined, null, 0.9); })()));
     },
     take_tape() { take(tape, on.tape, 1); },
-    take_can() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(-0.1, 0.8, ease(k)), mix(0.12, -0.12, k)]; }); audio.hall.shake(p); },
+    take_can() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(-0.1, 1.25, ease(k)), mix(0.12, -0.2, k)]; }); audio.hall.shake(p); },
     play() { const p = personOf(order('desk')[0]); p.reach = [0.95, -0.16]; plan(0.35, () => { up = p; audio.hall.key(on.tape); stopSong = audio.hall.song({ ...on.tape }, { near: 2.2 }); shake(0, 0.004); }); },
     stop() { if (up) up.reach = null; up = null; set(); stopSong?.(); stopSong = null; audio.hall.key(on.tape); },
     // Whoever paints walks to the wall with the can; it begins when they are there and you can see it (or after a while anyway). Then flag sign_hall
@@ -153,7 +153,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
         carry();
       }, () => { p.reach = null; p.busy = false; s.paint = null; can.visible = false; flags().sign_hall = true; });
     },
-    put_back() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(0.8, -0.1, ease(k)), mix(-0.12, 0.12, k)]; }, () => { p.reach = null; s.can = can.visible = false; }); },
+    put_back() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(1.25, -0.1, ease(k)), mix(-0.2, 0.12, k)]; }, () => { p.reach = null; s.can = can.visible = false; }); },
     // the walkie-talkies: one of them goes far enough away to be heard over the radio only
     step_away() {
       const p = personOf(flags().tester), pl = player.state, far = ([x, z]) => Math.hypot(x - pl.x, z - pl.z), [x, z] = BACK.find((q) => far(q) > 7.5) || [...BACK].sort((a, b) => far(b) - far(a))[0];

@@ -58,7 +58,7 @@ Dłoń szefa z sygnetem pogłaśnia radio. Papieros w dłoni gracza wypala się 
 
 **Wybór 2:**
 - „Tam zginęły dzieci.” → **SZEF:** „Właśnie dlatego.” → `asked_children = true`
-- „Kiedy?” → szef już wychodzi
+- „Jeszcze dziś?” → szef już wychodzi
 
 5. Drzwi trzaskają. Zza ściany:
 

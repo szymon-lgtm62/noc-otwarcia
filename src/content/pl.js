@@ -73,11 +73,10 @@ export const PL = {
       cams: 'Kamery masz?',
       four: { zbyszek: 'Cztery. I akumulator, plecy mi wysiadają.', magda: 'Cztery. I akumulator. Ręka mi zaraz odpadnie.' },
       why: 'Po co akumulator?',
-      power: 'Tam nie ma prądu. W ochronie, za recepcją, zostały stare monitory. Podepniemy się.',
+      power: 'Tam nie ma prądu. W ochronie za recepcją są stare monitory, podepniemy się.',
     },
     street_plan2: {
-      radios: 'A jak się tam zgubimy?', each: 'Każdy ma krótkofalówkę.',
-      spray: 'Spray?', ghosts: 'W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.',
+      radios: 'Krótkofalówki każdy ma. A spray?', ghosts: 'W kieszeni. Szef chce znaków na ścianach, będzie miał znaki.',
     },
     street_boss: { q: 'Szef pewnie już w domu. Pod kocem.', a: { magda: 'On nawet nie wie, jaki dziś dzień.', zbyszek: 'Mój szósty szef. Każdy siedzi pod kocem.' } },
     street_self: {

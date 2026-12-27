@@ -59,7 +59,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Chwila spokoju (20–30 s):** strzepnij popiół, przejrzyj papiery, spójrz na kartkę „Tato, pamiętasz o piątku?”. Radio cicho gra.
 - **Mówią:** szef **bez twarzy** (cień na mlecznej szybie, marynarka, dłoń z sygnetem). Chce „bomby” na poniedziałek. Potem radio: dwa tygodnie po tragedii w Hotelu X. Szef pogłaśnia radio: „Zbieraj ekipę”.
 - **Wybór 1:** „Dam ci coś na poniedziałek.” (`boss = loyal`) / „Ludzie robią, co mogą.” (`boss = cold`) / zaciągnij się i milcz (`boss = silent`). Potem zawsze szef: „Chcę to dzisiaj.”
-- **Wybór 2:** „Tam zginęły dzieci.” → „Właśnie dlatego.” (`asked_children`) / „Kiedy?” (szef już wychodzi).
+- **Wybór 2:** „Tam zginęły dzieci.” → „Właśnie dlatego.” (`asked_children`) / „Jeszcze dziś?” (szef już wychodzi).
 - **Koniec:** drzwi trzaskają, zza ściany „DZISIAJ!”, kartka spada z monitora na klawiaturę.
 - **Dźwięk:** zapalniczka, świetlówka, radio z szumem, kroki, kaszel, drzwi.
 - **Kamery:** brak. Za oknem noc od pierwszej sekundy: śnieg w świetle latarni, bloki.
@@ -118,16 +118,16 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Miejsce:** wiatrołap → hol.
 - **Obraz:** **na wprost wejścia, między dwoma biegami schodów, wielkie wrota sali balowej** [ustalone]: zamknięte, taśma na krzyż, sadza od dołu [propozycja]. Kompozycja: `hotel-projekt-C/widoki/01-hol-wrota-zamkniete.jpg`.
 - **Wyzwalacz:** kilka kroków w głąb. **Drzwi główne zatrzaskują się: jeden huk, echo, cisza. Są zamknięte do końca gry** [ustalone].
-- **Wybory:** *„Sprawdźmy je.”* (`door_try = true`, szarpanie i dwa uderzenia barkiem) / *„Zostaw. Do roboty.”* (`door_try = false`; do drzwi można wrócić i szarpnąć).
+- **Wybory:** *„Sprawdźmy je.”* (`door_try = true`, szarpanie, potem trzy uderzenia barkiem razem z drugą osobą, po trzecim drzwi na chwilę się uchylają) / *„Zostaw. Do roboty.”* (`door_try = false`; do drzwi można wrócić i szarpnąć).
 - **Okno** obok wiatrołapu jest całe, widać śnieg, płot i blade światło nocy: „Najwyżej wyjdziemy oknem.” Zapamiętać na scenę 11.
 - **Mówią:** ekipa komentuje przepych i tragedię. **Nikt nie wierzy** w duchy.
 - **Strach:** mały drugi znak (po postaci w oknie na ulicy). Ma zwykłe wytłumaczenie: przeciąg, stary mechanizm.
 - **Dalej:** scena 2. **Autozapis.**
 
 ### 2 · Magnetofon, spray i podział zadań
-`id: tape, spray_*, split` · [ustalone] · `AKT-1.md` rozdz. 3–4
-- **Miejsce:** lada recepcji; torba ze sprzętem.
-- **Mówią:** magnetofon z dziecięcą melodią i czerwony spray: szef chciał duchów. Jedna osoba się sprzeciwia.
+`id: tape, spray_*, tune_talk, radio_test, split` · [ustalone] · `AKT-1.md` rozdz. 3–4
+- **Miejsce:** lada recepcji. Właściciel torby niesie ją od ulicy i stawia na ladzie.
+- **Mówią:** magnetofon gra dziecięcą melodię z kasety, która miała być pusta. Czerwony spray wychodzi z kieszeni: szef chciał duchów. Jedna osoba się sprzeciwia. Potem ktoś wraca do pustej kasety, a jedna osoba sprawdza krótkofalówki (gracz odpowiada 📻).
 - **Wybory:** *„Malujemy. Taka robota.”* (`fake_signs = true`: jeden znak na zachodniej ścianie holu, w polu K1) / *„Nie. Bez tego.”* (`fake_signs = false`). Potem: **kto rozstawi kamerę w piwnicy** (`cellar = <osoba>`, rola {PIWNICA}); dwie pozostałe osoby dzielą się {BAZA} i {PIĘTRO}.
 - **Kamery:** {BAZA} K1 (hol, z galerii piętra 1), {PIWNICA} K2 (wrota sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1).
 - **Dźwięk:** melodia z taśmy: ta sama wróci zza wrót (scena 7). Syk sprayu. Kroki rozchodzącej się ekipy.

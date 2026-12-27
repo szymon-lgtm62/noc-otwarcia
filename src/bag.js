@@ -43,8 +43,8 @@ export function createBag(mesh, { sound = () => {} } = {}) {
     set(o) { api.stop(); at = o; k = 1; if (o?.c) load(o.c, o.side, 1); mesh.visible = !!o; if (o) { where(); mesh.position.copy(p); mesh.quaternion.copy(q); } },
     stop() { tasks = []; if (at?.c) { bend(at.c, 0); free(at.c); } if (at?.c) at.c.load = null; },
     // somebody who stands beside it picks it up
-    *take(c, side) {
-      stand(c); const o = at, b = stoop(o.y + HIGH - c.y), s = T.bag.take, grip = handle(o);
+    *take(c, side, hurry = 1) {
+      stand(c); const o = at, b = stoop(o.y + HIGH - c.y), s = T.bag.take * hurry, grip = handle(o);
       const lean = o.lean || 0;
       yield* lasts(s, (t) => { bend(c, b * span(0, s, t), lean * span(0, s, t)); reach(c, side, grip, span(s * 0.15, s * 0.9, t)); });
       sound('lift', grip); to({ c, side });

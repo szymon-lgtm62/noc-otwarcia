@@ -337,7 +337,7 @@ export const SCENES = [
   },
   // the plan: what is in the bag and what for. No until: whoever runs hears it further on, before the front door at the latest
   { id: 'street_plan', place: 'Ulica', trigger: { road: 11 }, steps: [{ say: 'nowak', line: 'cams' }, { say: ['zbyszek', 'magda'], line: 'four' }, { say: ['tomek', 'ewa'], line: 'why' }, { say: 'nowak', line: 'power' }] },
-  { id: 'street_plan2', place: 'Ulica', trigger: { road: 24 }, steps: [{ say: ['ewa', 'tomek'], line: 'radios' }, { say: 'nowak', line: 'each' }, { wait: 0.8 }, { say: 'nowak', line: 'spray' }, { say: ['zbyszek', 'magda'], line: 'ghosts' }] },
+  { id: 'street_plan2', place: 'Ulica', trigger: { road: 24 }, steps: [{ say: 'nowak', line: 'radios' }, { say: ['zbyszek', 'magda'], line: 'ghosts' }] },
   { id: 'street_boss', place: 'Ulica', trigger: { road: 32, until: 56 }, steps: [{ say: ['tomek', 'ewa'], line: 'q' }, { say: ['magda', 'zbyszek'], line: 'a' }] }, // the second lamp
   { id: 'street_self', place: 'Ulica', trigger: { road: 38 }, steps: [{ say: ['ewa', 'tomek', 'magda'], line: 'q' }, { if: { tomek: 'forced' }, say: 'same', line: 'forced' }] }, // the third lamp: one of them says something of their own
   // …here somebody stands in a window (T.street.window): nobody says a word
@@ -533,7 +533,7 @@ export const SCENES = [
     id: 'split', place: 'Hol', trigger: { after: 'radio_test', flag: { spray_done: true, entrance: undefined } },
     steps: [
       { stage: { crew: 'split', eyes: 'around' }, task: 'cellar', at: 'gather', wait: 0.6 },
-      { gathered: 4 },
+      { gathered: 7 },
       { choose: ['ewa', 'magda', 'tomek', 'zbyszek'].map((who) => ({ who, set: { cellar: who }, then: [{ act: 'divide' }, { say: who, line: who }] })) }, // from here on the roles follow from it (cast.js)
       { done: 'cellar' },
       { walk: 'piwnica', to: 'k2_place' }, // the camera in front of the gates first, then the cellar

@@ -360,7 +360,7 @@ export const T = {
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)
     hit: 0.02,            // how far the leaves of the door give way under a shoulder (radians)
-    crack: [0.03, 2.4],   // the third blow: how far the leaves stand open for a moment (radians), and for how many seconds everybody holds their breath
+    crack: [0.2, 2.4],   // the third blow: how far one leaf stands open for a moment (radians), and for how many seconds everybody holds their breath
     dust: 70,             // specks of dust shaken off the door by one blow
     paint: 7.5,           // seconds the sign takes to spray
     sign: { x: 22.03, y: 1.82, z: 34.95, size: 2.3 }, // where on the west wall (its middle, metres on the map) and how big

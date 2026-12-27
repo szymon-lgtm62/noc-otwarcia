@@ -75,6 +75,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
       if (n && Math.hypot(p.x - n[0], p.z - n[1]) > (G.task.id === 'door' ? 0.5 : 2.5)) G.teleport(n[0], n[1], n[2], 0, 1);
       G.tick(0.1);
       if (G.scene === 'door_try' && document.querySelector('#choices [data-hand]')) G.action('hand');
+      if (G.scene === 'radio_test' && G.task?.id === 'radio' && G.radio.state !== 'talking') G.action('radio');
       if (G.choice) G.choose(minute % G.choice.length);
     }
     const ran = !!G.sceneFlags.packed;
