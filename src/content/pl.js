@@ -130,8 +130,8 @@ export const PL = {
     // who goes to the cellar: each takes it in their own way
     split: { call_ewa: 'Ewa, piwnica.', call_magda: 'Magda, piwnica.', call_tomek: 'Tomek, piwnica.', call_zbyszek: 'Zbyszek, piwnica.', ewa: 'Jasne. Samotna matka do piwnicy.', magda: 'Zawsze chciałam zobaczyć hotel od zaplecza.', tomek: '…Dobra. Tylko mówcie do mnie przez radio.', zbyszek: 'Trzydzieści jeden lat i znowu piwnica.' },
     // v0.9: the monitor in the base (SCENY.md 3, 4, 5 and a test of 13)
-    computer_on: { hand: 'Włącz komputer' },
-    program_on: { hand: 'Uruchom program' },
+    computer_on: { hand: 'Podłącz akumulator' },
+    program_on: { hand: 'Uruchom monitor' },
     cams_online: {
       k1: { ewa: 'Jedynka stoi. Powinieneś widzieć hol.', magda: 'Jedynka stoi. Hol w kadrze, złoto aż kapie.', zbyszek: 'Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala.' },
       k2: { ewa: 'Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju.', tomek: 'Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej.', magda: 'Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis.', zbyszek: 'Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem.' },
@@ -332,7 +332,7 @@ export const PL = {
   tape: { title: 'PRZEWIJANIE TAŚMY', note: 'Jeszcze chwila.' },
   noGame: 'Gra się nie wczytała.\nSprawdź internet i dotknij, żeby spróbować jeszcze raz',
   noWebgl: 'Ta przeglądarka nie uruchomi gry (brak WebGL 2). Spróbuj w nowszej przeglądarce albo na innym urządzeniu.',
-  signs: { exit: 'WYJŚCIE', police: 'POLICJA', band: 'UKF', stereo: 'stereo', station: 'TV.pl' }, // painted on things (textures.js)
+  signs: { guard: 'OCHRONA', exit: 'WYJŚCIE', police: 'POLICJA', band: 'UKF', stereo: 'stereo', station: 'TV.pl' }, // painted on things (textures.js)
   menu: {
     title: 'NOC OTWARCIA',
     insert: 'WŁÓŻ KASETĘ',
@@ -399,16 +399,16 @@ export const PL = {
     sign: { text: 'Idź z ekipą pod ścianę', hint: 'Ekipa stoi w holu pod zachodnią ścianą, obok okna i sof.' },
     gather: { text: 'Wróć do ekipy', hint: 'Ekipa czeka na środku holu, przed wielkimi wrotami.' },
     cellar: { text: 'Wybierz, kto rozstawi kamerę w piwnicy', hint: 'Stuknij jedno z trzech imion. Pozostali podzielą się resztą.' },
-    computer: { text: 'Włącz komputer w bazie', hint: 'Komputer to mały ekran na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
-    program: { text: 'Uruchom program', hint: 'Stań przed komputerem na stole w pokoju za recepcją i stuknij ✋ jeszcze raz.' },
-    monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju za recepcją. Stań przed nim i stuknij ✋.' },
-    watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju za recepcją i popatrz na wszystkie cztery obrazy.' },
+    computer: { text: 'Podłącz akumulator', hint: 'W hotelu nie ma prądu. Akumulator stoi pod stołem w pokoju ochrony. Stań przed nim i stuknij ✋.' },
+    program: { text: 'Uruchom monitor', hint: 'Mały ekran na stole w pokoju ochrony już świeci. Stań przed nim i stuknij ✋ jeszcze raz.' },
+    monitor: { text: 'Usiądź przed monitorem', hint: 'Duży monitor stoi na stole w pokoju ochrony. Stań przed nim i stuknij ✋.' },
+    watch: { text: 'Obserwuj kamery', hint: 'Usiądź przed monitorem w pokoju ochrony i popatrz na wszystkie cztery obrazy.' },
     cable: { text: 'Popraw kabel kamery w piwnicy', hint: 'Wstań od monitora i przejdź przez hol do klatki służbowej. Zejdź na sam dół. Kamera wisi w rogu magazynu: stań pod nią i stuknij ✋.' },
     prints: { text: 'Zobacz, dokąd prowadzą ślady', hint: 'Mokre ślady na podłodze magazynu kończą się przy szafie. Stań przed nią i stuknij ✋.' },
     go_up: { text: 'Wróć na górę', hint: 'Wyjdź z magazynu na klatkę służbową i wejdź po schodach do holu.' },
     song: { text: 'Sprawdź, skąd ta melodia', hint: 'Słychać ją w holu, od strony wielkich wrót. Podejdź do nich.' },
-    back_base: { text: 'Wróć do monitora', hint: 'Pokój z monitorem jest za ladą recepcji.' },
-    paper: { text: 'Zobacz, co leży pod wrotami', hint: 'Wyjdź z pokoju za recepcją do holu i podejdź do wielkich wrót. Stań nad gazetą i stuknij ✋.' },
+    back_base: { text: 'Wróć do monitora', hint: 'Monitor jest w pokoju ochrony, za ladą recepcji.' },
+    paper: { text: 'Zobacz, co leży pod wrotami', hint: 'Wyjdź z pokoju ochrony do holu i podejdź do wielkich wrót. Stań nad gazetą i stuknij ✋.' },
     crew: { text: 'Poczekaj na ekipę', hint: 'Ekipa idzie do holu, pod wielkie wrota.' },
     window2: { text: 'Idź z ekipą do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa już tam idzie.' },
     fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
@@ -416,19 +416,19 @@ export const PL = {
     ballroom: { text: 'Idź z ekipą do sali balowej', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Teraz stoją otworem.' },
     exit: { text: 'Dojdź do wyjścia za kurtyną', hint: 'Na scenę wchodzi się schodkami z prawej strony. Drzwi są za kurtyną, na samym środku.' },
     leave: { text: 'Wyjdź z sali', hint: 'Wróć tą samą drogą: schodki, między lalkami, wrota.' },
-    back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
-    regroup: { text: 'Wróć z ekipą do bazy', hint: 'Baza to pokój za recepcją, po prawej stronie holu, patrząc od drzwi.' },
+    back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju ochrony, za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
+    regroup: { text: 'Wróć z ekipą do pokoju ochrony', hint: 'Pokój ochrony jest za recepcją, po prawej stronie holu, patrząc od drzwi.' },
     ladder: { text: 'Idź z ekipą na piętro 1, do okna z drabiną', hint: 'Wejdź schodami z holu na piętro 1 i przejdź przez klatkę służbową do korytarza z pokojami. Okno jest na jego końcu, pod kamerą K3.' },
     room_101: { text: 'Zajrzyj do pokoju 101', hint: 'Pokój 101 jest w korytarzu na piętrze 1, na końcu po prawej, idąc do okna.' },
     corridor: { text: 'Zobacz, kto stoi w korytarzu', hint: 'Wyjdź z pokoju i spójrz w głąb korytarza, w stronę klatki schodowej.' },
-    way_back: { text: 'Wróć do bazy', hint: 'Przez korytarz, klatkę służbową i hol, do pokoju za recepcją.' },
+    way_back: { text: 'Wróć do pokoju ochrony', hint: 'Przez korytarz, klatkę służbową i hol, za ladę recepcji.' },
     crying: { text: 'Sprawdź, kto płacze', hint: 'Płacz słychać z pokoju 102, w korytarzu na piętrze 1. Zajrzyj w róg za drzwiami. Możesz też iść dalej, na klatkę.' },
     rewind_k1: { text: 'Cofnij nagranie z kamery K1', hint: 'Usiądź przed monitorem, stuknij obraz K1 i przytrzymaj ◀◀. Puść, gdy hol będzie pusty, i patrz.' },
     keys: { text: 'Znajdź klucze w apartamencie 203', hint: 'Wejdź schodami z holu na piętro 1, potem dalej na piętro 2. Apartament 203 jest po prawej stronie galerii, sypialnia w głębi.' },
     go_down: { text: 'Zejdź na dół', hint: 'Wyjdź z apartamentu na galerię. Schody i winda są na jej końcu.' },
     lift_down: { text: 'Zejdź schodami do windy na parterze', hint: 'Zejdź głównymi schodami do holu. Winda jest po prawej stronie wrót, w bocznej ścianie.' },
     lift_item: { text: 'Zobacz, co leży w windzie', hint: 'Stań przed otwartą windą w holu i stuknij ✋.' },
-    to_base: { text: 'Wróć do bazy', hint: 'Baza to pokój za recepcją, w holu.' },
+    to_base: { text: 'Wróć do pokoju ochrony', hint: 'Pokój ochrony jest w holu, za ladą recepcji.' },
     stairs: { text: 'Sprawdź klatkę służbową', hint: 'Drzwi na klatkę są w holu, po lewej stronie, patrząc od wejścia.' },
     rail: { text: 'Podejdź do barierki {pietro kim}', hint: 'Barierka jest nad schodami, zaraz za drzwiami strychu.' },
     wounded: { text: 'Zejdź do {pietro kogo}', hint: 'Zejdź klatką służbową ze strychu na piętro 1.' },
@@ -449,7 +449,7 @@ export const PL = {
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
   sights: {
-    base: { task: 'Rozstaw sprzęt w pokoju za recepcją', title: 'Pokój za recepcją', hint: 'Drzwi są za ladą recepcji. Wejdź i podejdź do stołu z monitorem.' },
+    base: { task: 'Rozstaw sprzęt w pokoju ochrony', title: 'Pokój ochrony', hint: 'Drzwi z tabliczką są za ladą recepcji. Wejdź i podejdź do stołu z monitorem.' },
   },
   // Radio messages (data in src/content/scenes.js, RADIO): PL.radio.<message id>.<key>. Player answers too.
   // Crew (POSTACIE.md): Ewa = {BAZA} rational, short; Magda = {PIWNICA} dark humour, nothing moves her;

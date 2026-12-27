@@ -39,6 +39,10 @@ const SHOTS = [
   ['19b-wave-one', 'cameras', [{ ask: 'cams_online' }, { one: 2 }, { pick: 1 }, 1.6]],
   ['20-k1', 'cameras', [{ ask: 'cams_online' }, { pick: 1 }, 7, { one: 0 }, 1.5]],
   ['21-kept', 'cameras', [{ at: [44, 38.7, Math.PI - 0.1, -0.35] }, 0.5]],
+  ['22-guard-door', 'cameras', [{ at: [38.9, 36.4, -1.45, 0.05] }, 0.5]],
+  ['22a-guard-room', 'cameras', [{ at: [44.2, 37.2, -2.85, -0.12] }, 0.5]],
+  ['22b-battery', 'cameras', [{ at: [46.2, 38.4, Math.PI, -0.6] }, 0.5]],
+  ['22c-hooks', 'cameras', [{ at: [43.9, 38.6, Math.PI, 0] }, 0.5]],
   // ch. 5: K3, then K4 with the storage before anything has happened, and in snow
   ['30-k3', 'k3', [{ sit: 2 }, { until: 'przeciąg' }, 0.6]],
   ['31-k4', 'k3', [{ sit: 3 }, 1.5]],

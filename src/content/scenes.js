@@ -109,6 +109,7 @@ export const SPOTS = {
   base: { x: 45, z: 40.2, y: 1.1 },      // the desk with the monitor in the room behind the reception
   monitor: { x: 45.2, z: 40.1, y: 1.2 }, // the big screen on that desk…
   computer: { x: 46.85, z: 40.1, y: 1.1 }, // …and the small one, the computer
+  battery: { x: 46.45, z: 40.2, y: 0.3 }, // under the desk: our own battery, there is no electricity in the hotel
   k3: { x: 7.5, z: 33.5, f: 2 },         // floor 1, the corridor in front of camera 3…
   k3_cam: { x: 1.35, z: 33, f: 2 },      // …and the camera itself
   upstairs: { x: 23.5, z: 29.5, f: 2 },  // floor 1, the gallery over the hall: the microphones
@@ -560,9 +561,9 @@ export const SCENES = [
   // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: scene split ----------
   // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 → calm → K4 snows
   // → the cellar → the tune in the hall → the newspaper → … → the gates open → rewind K2 → the ballroom.
-  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'computer' }], sets: { setup: true } },
+  { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, setup: undefined } }, steps: [{ task: 'computer', at: 'battery' }], sets: { setup: true } },
   {
-    id: 'computer_on', place: 'Baza', trigger: { hand: 'computer', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
+    id: 'computer_on', place: 'Baza', trigger: { hand: 'battery', label: 'hand', flag: { entrance: true } }, // also before the task: whoever is curious
     steps: [
       { set: { setup: true, computer: true } }, // setup: also here, for whoever came before the task
       { task: 'program', at: 'computer' },

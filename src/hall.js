@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { T } from './tuning.js';
 import { SPOTS } from './content/scenes.js';
 import { later } from './clock.js';
-import { box, cyl, ball, merge } from './props.js';
+import { box, cyl, ball, merge, skin } from './props.js';
 import { makeSign, STROKE_ENDS } from './signs.js';
 import { lamps, DOOR_LAMP } from './light.js';
 import { GROUND } from './legend.js';
@@ -51,7 +51,15 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   const B = at('bag'), TOP = B.y, lit = (g, p) => { g.translate(p.x, p.y, p.z); level.bake.geometry(g).translate(-p.x, -p.y, -p.z); const m = new THREE.Mesh(g, level.floorMat); m.position.set(p.x, p.y, p.z); m.visible = false; level.groups[GROUND].add(m); return m; };
   const on = { tape: { x: B.x - 0.02, y: TOP, z: B.z - 0.55 } }, SPOT = { x: B.x, y: TOP, z: B.z, yaw: 0, lean: 0.34 };
   const raw = things(); raw.tape.scale(1.35, 1.35, 1.35); const bag = lit(raw.bag, { x: B.x, y: TOP, z: B.z }), tape = lit(raw.tape, on.tape), can = lit(raw.can, { x: B.x, y: TOP, z: B.z }), carried = createBag(bag, { sound: (what, p) => audio.hall[what === 'down' ? 'bag' : 'thump'](p) });
-  const D = { x: 43.55, y: at('base').y - 0.31, z: 40.3 }, kept = lit(things().bag.rotateY(0.3), D); // …in the base, once they have divided the work; the recorder stays on the counter all night (docs/AKT-1.md ch. 7)
+  const D = { x: 43.55, y: at('base').y - 0.31, z: 40.3 }, kept = lit(merge([things().bag.rotateY(0.3), ...battery(D)]), D); // …in the base, once they have divided the work; the recorder stays on the counter all night (docs/AKT-1.md ch. 7)
+
+  // the battery on the floor beside the desk, two cables from it up to the monitor
+  function battery({ x, y, z }) {
+    const at = SPOTS.battery, dx = at.x - x, dy = -y, dz = at.z - z, cable = (points, tint) => skin(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(([a, b, c]) => new THREE.Vector3(a, b, c))), 14, 0.014, 5), F.leather, tint);
+    return [box(0.42, 0.27, 0.25, F.metal, { x: dx, y: dy + 0.135, z: dz }, '#33383c'), box(0.43, 0.05, 0.26, F.metal, { x: dx, y: dy + 0.27, z: dz }, '#17191b'), box(0.24, 0.1, 0.005, F.sheet, { x: dx, y: dy + 0.14, z: dz - 0.128 }, '#d8b830'),
+      ...[-1, 1].map((s) => cyl(0.022, 0.022, 0.05, 6, F.metal, { x: dx + s * 0.13, y: dy + 0.31, z: dz }, s < 0 ? '#c22a20' : '#9a9a94')),
+      ...[-1, 1].map((s) => cable([[dx + s * 0.13, dy + 0.33, dz], [dx + s * 0.13 - 0.12, dy + 0.4, dz - 0.16], [dx - 0.62, dy + 0.03, dz - 0.2 - s * 0.06], [dx - 1, dy + 0.02, dz + 0.1 - s * 0.1], [dx - 1.15, dy + 0.45, dz + 0.42], [dx - 1.2, dy + 0.85, dz + 0.5]], s < 0 ? '#a8201a' : '#18181a'))];
+  }
 
   // ---------- the sign on the west wall ----------
   const sign = makeSign({ size: H.sign.size }).put([H.sign.x, H.sign.y, H.sign.z], [1, 0, 0], -0.05, level.bake);

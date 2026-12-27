@@ -645,6 +645,14 @@ const PROPS = {
     g.fillRect(0, 0, 7, h);
     g.save(); g.translate(11, h * 0.8); g.scale(1, 4.4); g.font = 'bold 12px sans-serif'; g.fillText(PL.signs.police, 0, 0, w - 13); g.restore();
   },
+  guard(g, w, h, r) { // the plate beside the door of the security room
+    g.fillStyle = '#b9b19a';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#2a2620'; g.lineWidth = 2; g.strokeRect(3, 3, w - 6, h - 6);
+    g.fillStyle = '#231f1a';
+    g.save(); g.translate(7, h * 0.68); g.scale(1, 2.7); g.font = 'bold 13px sans-serif'; g.fillText(PL.signs.guard, 0, 0, w - 14); g.restore();
+    blotches(g, w, h, r, 3, '#5a4a34', 0.35, 14);
+  },
   paper(g, w, h, r) { // the front page of a newspaper
     g.fillStyle = '#c4baa0';
     g.fillRect(0, 0, w, h);
