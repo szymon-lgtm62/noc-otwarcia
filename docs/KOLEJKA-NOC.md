@@ -2,17 +2,15 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 3 w toku, gałąź `etap-v0.20.6`. Wszystkie 5 części w kodzie, z testami (także strzałka i ulica). Dalej: sprawdzenie przez subagenta (zrzuty monitora), przegląd kodu, pełny check porcjami, soak, FPS, dokumenty, scalenie.
+**Stan:** zadanie 3 scalone, otagowane `v0.20.6` i wdrożone. Teraz zadanie 4 (gałąź `etap-v0.20.7`, od aktualnego `main`), część 1.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
-- [ ] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
+- [x] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
 - [ ] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
 - [ ] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
 
-### Notatki do zadania 3 (z przygotowań, kod jeszcze nietknięty)
-- Pomiar „przed” (skład Ewa, Magda, Zbyszek, gracz od razu klika): 120 s od pierwszej kamery do awarii K4, osoba stoi na K3 60 s. Najwięcej czasu zabierają opóźnienia `first_unease` (12 s) i `k4_snow` (34 s) w `src/content/scenes.js`.
-- Strzałka, pomysł: trzymać wybraną stronę, dopóki cel nie minie tyłu o ok. 27°; celować w najdalszy punkt trasy, który widać i do którego da się dojść prosto (także do schodów); zostać przy starej trasie, dopóki nowa nie jest krótsza o ok. 3 pola; obrót płynny.
+### Notatki
 - Laptop: testy puszczać porcjami po 8 zestawów z `AT_ONCE=2` (`node scripts/check.js "nazwa" …`), bo pełny `npm run check` w tle został raz zatrzymany z braku pamięci.
 
 ---
@@ -292,6 +290,7 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 |---|---|---|---|
 | 1. Momenty i notatki | v0.20.4-momenty | Ustawienia → „Tryb testera”. Potem pauza → MOMENTY (klawisz M) i NOTATKA (klawisz N), Z zapisuje miejsce. 45 miejsc w grze, lista w `docs/MOMENTY.md` | Zdanie przerwane zapisem zaczyna się od nowa. Pierwszy skok na ulicę tuż po starcie chwilę czeka. Pisania klawiaturą ekranową nie sprawdziłem na prawdziwym iPhonie |
 | 2. Plan i wejście | v0.20.5 | Ktoś niesie torbę od początku ulicy do lady w holu. Po drodze pada cały plan. Drzwi wyważasz sam, trzy razy. Po znaku rozmowa o dziwnej kasecie, potem test krótkofalówek | Rozmowę o szefie na ulicy słyszy tylko ktoś, kto przystaje. Przy bramie czekasz pod drzwiami do ok. 3 s, aż ekipa poda torbę. Płynności na telefonie nie mierzyłem |
+| 3. Kamery i strzałka | v0.20.6 | Pokój ochrony z naszym akumulatorem, zadanie „Sprawdź 4 kamery” 0/4, ludzie na kamerach ruszają się płynnie. Od pierwszej kamery do awarii K4 mija ok. 70 s (było 2 minuty). Tuż przed awarią uchyla się szafa. Strzałka prowadzi drogą i nie przeskakuje | Szafa jest uchylona tylko 3 s: kto nie patrzy, zobaczy ją dopiero na przewiniętej taśmie. Po „Zostań jeszcze chwilę” osoba na K3 mówi, że stoi, ale jest już poza kadrem. Płynności na telefonie nie mierzyłem |
 
 **Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
 
@@ -304,6 +303,11 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 1. Moment 5a: idź za ekipą, a potem jeszcze raz biegiem. Czy wiesz, co niosą, skąd monitory i prąd, i po co spray?
 2. Wejdź do hotelu, szarpnij drzwi i naciskaj „Naprzyj barkiem”. Czy przy trzecim razie uwierzyłeś, że puszczą?
 3. Moment 13a: czy sam wiesz, że trzeba stuknąć migające 📻?
+
+*Zadanie 3*
+1. Moment 15: podłącz akumulator, uruchom monitor i stukaj w obrazy. Czy wiesz, co robić, i czy się nie dłuży?
+2. Moment 17: patrz na K4. Czy zauważyłeś, co się zmieniło, zanim padła?
+3. Wybierz „Niech ktoś zejdzie.” i idź do piwnicy tylko za strzałką. Czy choć raz przeskoczyła na drugą stronę?
 
 **Do decyzji Szymona:** tylko sprawy, których nie dało się rozstrzygnąć bez niego.
 - Zadanie 2: trzy kwestie z Twojej listy ktoś, kto nie zna gry, uznał za sztywne albo niejasne: „Musimy spróbować je wyważyć.”, „To nie moje.” i „Rozstawiamy kamery i spadamy stąd.”. Zostały bez zmian.
