@@ -2,6 +2,16 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 27.12.2026 (v0.20.4-momenty: Momenty i notatki)
+- **Po skoku gra przechodzi na osobną taśmę testową.** *Dlaczego:* zwykłe zapisy co 30 s działają dalej, a kaseta gracza zostaje taka, jaka była. Wraca się przyciskiem „Wróć do kasety” albo „KONTYNUUJ” w menu. Skoki z zielonego panelu robią to samo.
+- **Jest 45 momentów**, a dawna lista w panelu miała 49 pozycji. Pominięte są te, które leżą kilkanaście sekund od innych (np. „krok przed wyjściem z sali”). Panel nadal ma wszystkie.
+- **Nazwy momentów są w `src/content/moments.js`, nie w `pl.js`.** *Dlaczego:* numer, nazwa i miejsce skoku w jednej linii. Gracz ich nie widzi.
+- **Powrót w środek sceny:** gra odtwarza scenę po cichu od jej początku do zapisanego kroku. *Dlaczego:* tylko tak przedmioty, dłonie i światła są takie jak wtedy. W trakcie przechodzenia przez płot może to trwać do 1 s.
+- **Zapis z innej wersji gry** wczytuje się jak zwykła kaseta, czyli od początku sceny. Gdy się nie da, gra skacze do momentu o tym numerze.
+- **Pełna pamięć przeglądarki:** najpierw znika taśma testowa, potem najstarsze dokładne miejsca. Tekst notatek zostaje.
+- **Wejście „Przez płot” i dwa pozostałe to osobne momenty (9, 10, 11).** „Poprzedni moment” idzie przez to, które wybrałeś.
+- *Cofnięcie całości:* wyłącz „Tryb testera”; w kodzie to `src/tester.js` i jedna linia w `game.js`.
+
 ## 27.12.2026 (v0.20.4: Trzy wejścia)
 - **Kolejność przy bramie (A):** gracz wchodzi zaraz po rannej osobie, reszta za nim. Zbyszka podsadza druga osoba. *Dlaczego:* tak gracz widzi świeżą krew obok swojej dłoni, a po odwróceniu się widzi, jak reszta zeskakuje.
 - **Siatka (B):** gracz cofa się o krok, gdy siatka się odgina. Kto ciął, trzyma ją dla innych i wchodzi ostatni.

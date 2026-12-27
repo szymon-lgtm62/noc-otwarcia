@@ -89,7 +89,8 @@ function settingsHtml(S, symbol = '') { // symbol: where no game shows behind it
     <label>${S.brightness}<input type="range" min="0.6" max="1.8" step="0.05" data-set="brightness"></label>${symbol}
     <label>${S.volume}<input type="range" min="0" max="1" step="0.05" data-set="volume"></label>
     <label>${S.subs}<input type="range" min="0" max="2" step="1" data-set="subs"><span class="subs-size"></span></label>
-    <label>${S.faces}<input type="range" min="0" max="1" step="1" data-set="faces"><span class="faces-on"></span></label>`;
+    <label>${S.faces}<input type="range" min="0" max="1" step="1" data-set="faces"><span class="faces-on"></span></label>
+    <label>${S.tester}<input type="range" min="0" max="1" step="1" data-set="tester"><span class="tester-on"></span></label>`;
 }
 // Wire every slider with data-set="<setting>" inside root; the calibration symbol follows the brightness curve
 function bindSettings(root, settings, onSettings) {
@@ -99,6 +100,7 @@ function bindSettings(root, settings, onSettings) {
     root.querySelectorAll('.symbol').forEach((s) => (s.style.color = `rgb(${g},${g},${g})`));
     root.querySelectorAll('.subs-size').forEach((s) => (s.textContent = PL.settings.subsSizes[settings.subs]));
     root.querySelectorAll('.faces-on').forEach((s) => (s.textContent = PL.settings.facesOn[settings.faces]));
+    root.querySelectorAll('.tester-on').forEach((s) => (s.textContent = PL.settings.facesOn[settings.tester]));
     onSettings(settings);
   };
   root.addEventListener('input', (e) => {
@@ -113,11 +115,11 @@ function bindSettings(root, settings, onSettings) {
 }
 
 // In-game overlays: subtitles, short messages, pause menu, ending
-export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onStay, onChoose, onHand }) {
+export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu, onStay, onChoose, onHand, testing = () => false, onTester }) {
   const subs = document.getElementById('subs'), msg = document.getElementById('msg');
   const pause = document.getElementById('pause'), ending = document.getElementById('ending');
   pause.innerHTML = `<div class="osd top"><span>${PL.pause.title}</span><span></span></div>
-    <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
+    <div class="page" data-page="main"><button data-go="resume">${PL.pause.resume}</button><div class="pair" hidden><button data-go="moments">${PL.tester.moments}</button><button data-go="note">${PL.tester.note}</button></div><button data-go="settings">${PL.pause.settings}</button><button data-go="quit">${PL.pause.quit}</button></div>
     <div class="page" data-page="settings" hidden>${settingsHtml(PL.settings)}<button data-go="main">${PL.settings.back}</button></div>`;
   const refresh = bindSettings(pause, settings, onSettings);
   const show = (name) => { pause.classList.toggle('see', name === 'settings'); pause.querySelectorAll('.page').forEach((p) => (p.hidden = p.dataset.page !== name)); };
@@ -137,8 +139,10 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     if (go === 'resume') { pause.hidden = true; onResume(); }
     else if (go === 'quit' && !quitBtn.dataset.sure) { quitBtn.dataset.sure = '1'; quitBtn.textContent = PL.pause.quitSure; } // a stray tap does not end the night
     else if (go === 'quit') onQuit();
-    else show(go);
+    else if (go === 'moments' || go === 'note') onTester(go);
+    else { show(go); pair(); }
   };
+  const pair = () => { pause.querySelector('.pair').hidden = !testing(); }; // only for the tester
   pause.addEventListener('pointerup', onPause);
   pause.addEventListener('click', onPause);
   ending.innerHTML = `<h1>${PL.ending.title}</h1><button data-stay="1">${PL.ending.stay}</button><button>${PL.ending.menu}</button>`;
@@ -190,7 +194,8 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       choices.hidden = !label; choices.classList.remove('asks');
       choices.innerHTML = label ? `<button data-hand="1"><b>✋</b>${label}<kbd> [E]</kbd></button>` : '';
     },
-    showPause() { show('main'); unsure(); refresh(); pause.hidden = false; },
+    hidePause() { pause.hidden = true; },
+    showPause() { show('main'); pair(); unsure(); refresh(); pause.hidden = false; },
     get paused() { return !pause.hidden; },
     showEnding() { ending.hidden = false; },
   };

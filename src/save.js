@@ -9,7 +9,7 @@ const memory = {};
 const copy = (v) => (v == null ? null : JSON.parse(JSON.stringify(v)));
 // what this session wrote comes first: storage that is full keeps an older copy
 const read = (k) => { if (k in memory) return copy(memory[k]); try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
-const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const write = (k, v) => { memory[k] = JSON.parse(JSON.stringify(v)); try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }; // false: only as long as the page is open
 
 export const forget = () => { for (const k in memory) delete memory[k]; }; // tests: read the cassettes from the storage again
 
@@ -86,6 +86,13 @@ export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.inf
 export const keepDamaged = (n) => { try { localStorage.setItem(`${SLOT(n)}.damaged`, JSON.stringify(read(SLOT(n)))); } catch {} }; // the first autosave writes over a cassette that would not load
 export const readSlot = (n) => migrate(read(SLOT(n)))?.data || null;
 export const writeSlot = (n, data, info) => write(SLOT(n), { version: VERSION, savedAt: Date.now(), info, data });
+// The tester's own places and notes (tester.js): lists beside the cassettes; pack / unpack = one state of the night as a cassette keeps it, so that old ones still load
+export const TEST = 'test'; // the cassette the game runs on after a jump: those of the player stay as they are
+export const readList = (name) => { const l = read('noc-otwarcia.' + name); return Array.isArray(l) ? l : []; };
+export const writeList = (name, list) => write('noc-otwarcia.' + name, list);
+export const dropTest = () => { try { localStorage.removeItem(SLOT(TEST)); } catch {} }; // …it makes room for them
+export const pack = (data) => copy({ version: VERSION, data });
+export const unpack = (tape) => migrate(copy(tape))?.data || null;
 // The cassette in the player right now: after the phone reloads the page (or a crash) the menu offers
 // "▶ KONTYNUUJ" with it. Cleared on a deliberate exit (main menu, ending).
 const PLAYING = 'noc-otwarcia.playing';
@@ -97,13 +104,13 @@ const PROLOGUE = 'noc-otwarcia.prologue';
 export const prologueSeen = () => read(PROLOGUE) === true;
 export const setPrologueSeen = () => write(PROLOGUE, true);
 
-const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1, faces: 1 };
+const DEFAULTS = { sensitivity: 1, brightness: 1, volume: 1, subs: 1, faces: 1, tester: 0 };
 export function loadSettings() {
   const old = read('noc-otwarcia.brightness'); // v0.2 kept only brightness
   const s = { ...DEFAULTS, ...(old ? { brightness: old } : {}), ...(read(SETTINGS) || {}) };
   const clamp = (k, a, b) => { s[k] = Number.isFinite(+s[k]) ? Math.min(b, Math.max(a, +s[k])) : DEFAULTS[k]; };
-  clamp('sensitivity', 0.4, 2.2); clamp('brightness', 0.6, 1.8); clamp('volume', 0, 1); clamp('subs', 0, 2); clamp('faces', 0, 1);
-  s.subs = Math.round(s.subs); s.faces = Math.round(s.faces);
+  clamp('sensitivity', 0.4, 2.2); clamp('brightness', 0.6, 1.8); clamp('volume', 0, 1); clamp('subs', 0, 2); clamp('faces', 0, 1); clamp('tester', 0, 1);
+  for (const k of ['subs', 'faces', 'tester']) s[k] = Math.round(s[k]);
   return s;
 }
 export const saveSettings = (s) => write(SETTINGS, s);

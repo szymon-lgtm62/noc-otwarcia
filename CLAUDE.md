@@ -59,6 +59,7 @@ src/
   light.js         # światło nieruchome (księżyc, wyjście, monitor) policzone raz przy starcie
   props.js         # meble i rekwizyty z prostych brył (litery z map)
   dress.js         # wystrój budynku: szczyt wrót, scena, kurtyny, winda, belki, rury
+  tester.js        # tryb testera: skoki do momentów, zapisane miejsca, notatki (lista: content/moments.js, opis: docs/MOMENTY.md)
   debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
   input.js         # dotyk (lewa połowa = ruch, prawa = rozglądanie) + klawiatura/mysz
   player.js        # ruch, kolizje z siatką mapy, latarka
@@ -172,5 +173,6 @@ Szymon wkleja kolejne prompty i nie sprawdza niczego pomiędzy. Decyzje technicz
 
 - Na początku sesji napisz w 2–3 punktach plan etapu i zacznij. W trybie autonomicznym nie pytaj o nic (patrz wyżej).
 - Jeśli coś w dokumentach jest sprzeczne albo nie do zrobienia w budżecie wydajności, zaproponuj prostszą wersję.
+- **Każdy etap, który dodaje albo zmienia scenę, aktualizuje listę momentów** (`src/content/moments.js`, potem `node scripts/momenty.js` odświeża `docs/MOMENTY.md`). Numery są stałe: nowy moment dostaje numer z literą (12a). Skoki dla nowych scen: `toHall` w `game.js`.
 - Zmiany w fabule lub mechanikach najpierw wpisz do dokumentów (scenariusz ma pierwszeństwo; potem `FABULA.md`, `SCENY.md`, `GDD.md`), dopiero potem koduj.
 - Wartości do strojenia (prędkości, czasy scen, kamery, lalki) trzymaj w jednym pliku `src/tuning.js`, żeby Szymon mógł je zmieniać sam.

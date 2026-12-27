@@ -78,14 +78,14 @@ export function createDebug(game) {
   toggle(PL.debug.fog, () => !!scene.fog, (on) => { scene.fog = on ? fog : null; });
   toggle(PL.debug.flashlight, () => player.light.visible, (on) => { player.light.visible = on; });
   toggle(PL.debug.bright, () => fx.bright, (on) => { fx.bright = on; });
-  for (const [id, name] of Object.entries(PL.debug.office)) button(name, () => game.toOffice(id));
+  for (const [id, name] of Object.entries(PL.debug.office)) button(name, () => { game.tester.away(); game.toOffice(id); });
   // the street: three places on the road, with the three people picked here (the first one = as they were chosen in the office)
   const team = document.createElement('select');
   team.innerHTML = [`<option value="">${PL.debug.crew}</option>`, ...TEAMS.map((t) => `<option value="${t}">${t.split(',').map((id) => PL.crew[id].kto).join(', ')}</option>`)].join('');
   btns.append(team);
-  for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined));
-  for (const [id, name] of Object.entries(PL.debug.hall)) button(name, () => game.toHall(id, team.value ? team.value.split(',') : undefined));
-  button(PL.debug.hotel, () => game.toHotel());
+  for (const [id, name] of Object.entries(PL.debug.street)) button(name, () => { game.tester.away(); game.toStreet(PLACES[id], team.value ? team.value.split(',') : undefined); });
+  for (const [id, name] of Object.entries(PL.debug.hall)) button(name, () => { game.tester.away(); game.toHall(id, team.value ? team.value.split(',') : undefined); });
+  button(PL.debug.hotel, () => { game.tester.away(); game.toHotel(); });
   button(PL.debug.clock, () => { night.time += 600; });
   for (const d of Object.values(level.doors)) button(PL.debug.doors[d.id], () => { game.scenes.flags[d.id] = !d.open; });
   // the monitor: on with all four cameras, or off; each camera through its states
@@ -205,6 +205,7 @@ export function createDebug(game) {
     get clock() { return night.time; },
     get flags() { return { ...game.events.flags }; },
     get doors() { return Object.fromEntries(Object.values(level.doors).map((d) => [d.id, { open: d.open, angle: d.angle, leaf: d.leaves[0].mesh.rotation.y, passable: !level.isSolid(d.f, d.tiles.at(-1).x, d.tiles.at(-1).z), f: d.f, x: d.x, y: d.y, z: d.z }])); },
+    tester: game.tester, marks: () => game.scenes.mark, get slot() { return game.slot; },
     get audioState() { return game.audio.ctx.state; },
     get scene() { return game.scenes.current; },
     scenes: SCENES, inFrame: (q) => { const c = game.camera; return new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)).containsPoint(q); },
