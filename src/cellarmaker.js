@@ -20,11 +20,12 @@ export const PRINTS = (() => {
 const SOLE = [[0, 0.112], [0.024, 0.1], [0.03, 0.074], [0.026, 0.045], [0.031, 0.012], [0.045, -0.022], [0.049, -0.047], [0.034, -0.062], [0.004, -0.07], [-0.026, -0.072], [-0.04, -0.056], [-0.036, -0.028], [-0.016, 0.004], [-0.008, 0.036], [-0.022, 0.066], [-0.025, 0.092]];
 const TOES = [[-0.03, -0.099, 0.0155, 0.019], [-0.002, -0.106, 0.0105, 0.0135], [0.02, -0.099, 0.0098, 0.0125], [0.039, -0.086, 0.0092, 0.0112], [0.0555, -0.067, 0.0088, 0.01]], SIZE = 1.5; // larger than life by a third: on a phone it is a few pixels
 export function buildPrints(prints = PRINTS) { // a print may have a fifth number: the height it lies at (left out: the floor of the cellar)
-  const P = [], N = [], C = [], r = mulberry32(12);
-  // a flat patch of water: it shines dully all over, darker at the edge; round it the concrete has drunk some of it
+  const P = [], N = [], C = [], r = mulberry32(12), ripple = 0.8;
+  // a thin film of water: dark, never quite flat, so that the light of the torch breaks up in it; its rim stands up and glints on the side towards you.
+  // Round it the concrete has drunk some of it
   const patch = (pts, y, inner, outer, k0 = 0.82) => {
     const m = pts.reduce((o, [x, z]) => [o[0] + x / pts.length, o[1] + z / pts.length], [0, 0]), n = pts.length, at = (i, k) => { const [x, z] = pts[i % n]; return [m[0] + (x - m[0]) * k, y, m[1] + (z - m[1]) * k]; };
-    const v = (p, [s, a], out) => { P.push(...p); N.push(out ? out[0] * 0.8 : 0, out ? 0.6 : 1, out ? out[1] * 0.8 : 0); C.push(s, s, s, a); };
+    const v = (p, [s, a], out) => { P.push(...p); N.push(out ? out[0] * 0.8 : (r() - 0.5) * ripple, out ? 0.6 : 1, out ? out[1] * 0.8 : (r() - 0.5) * ripple); C.push(s, s, s, a); };
     for (let i = 0; i < n; i++) {
       const j = i + 1, o = [i, j].map((q) => { const [x, z] = pts[q % n], l = Math.hypot(x - m[0], z - m[1]) || 1; return [(x - m[0]) / l, (z - m[1]) / l]; });
       v([m[0], y, m[1]], inner); v(at(j, k0), inner); v(at(i, k0), inner);
@@ -32,13 +33,14 @@ export function buildPrints(prints = PRINTS) { // a print may have a fifth numbe
     }
   };
   const oval = (a, b, n = 9) => Array.from({ length: n }, (_, i) => { const q = (i / n) * PI * 2; return [Math.cos(q) * a, Math.sin(q) * b]; });
-  for (const [x, z, yaw, side, at = Y] of prints) {
-    const c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = ([u, v]) => { u *= side * k; v *= k; return [x + u * c + v * s, z - u * s + v * c]; };
+  for (const [i, [x, z, yaw, side, at = Y]] of prints.entries()) {
+    const fresh = (i + 1) / prints.length, wet = 0.76 + 0.18 * fresh, // the last ones have not begun to dry
+      c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = ([u, v]) => { u *= side * k; v *= k; return [x + u * c + v * s, z - u * s + v * c]; };
     const turn = (list) => (side > 0 ? list : [...list].reverse()).map(put); // a left foot is a mirrored right one: the other way round, so that it still faces up
-    patch(turn(oval(0.085, 0.155, 14)), at + 0.002, [0, 0.5], [0, 0], 0.55);
-    patch(turn([...SOLE].reverse()), at + 0.005, [1, 0.95], [0.1, 0.95]);
-    for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), at + 0.005, [1, 0.95], [0.1, 0.95], 0.7);
-    if (r() < 0.6) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.4, a = 0.004 + r() * 0.005; patch(turn(oval(a, a, 6).map(([p, q]) => [u + p, v + q])), at + 0.004, [1, 0.9], [0.1, 0.9]); } // a drip
+    patch(turn(oval(0.085, 0.155, 14)), at + 0.002, [1, 0.44], [1, 0], 0.55);
+    patch(turn([...SOLE].reverse()), at + 0.005, [1, wet], [1, wet]);
+    for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), at + 0.005, [1, wet], [1, wet], 0.7);
+    for (let n = r() + 0.6 + 3.4 * fresh; n > 1; n--) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.42, a = 0.004 + r() * r() * 0.013; patch(turn(oval(a, a, 7).map(([p, q]) => [u + p, v + q])), at + 0.004, [1, wet], [1, wet], 0.6); } // what has dripped off beside it
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
   return g;
@@ -128,7 +130,7 @@ export function glowMap() {
 }
 
 // Everything that lies or hangs in the cellar, in the group of its floor
-export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x48586a, vertexColors: true, specular: 0x62727f, shininess: 2.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x07090b, vertexColors: true, specular: 0x8e9aa2, shininess: 55, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 export function* buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
   yield;

@@ -22,7 +22,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
   hands.fist.rotation.set(...C.fist.turn); hands.open.rotation.set(...C.open.turn); cig.rotation.set(-1.32, 0, 0.12);
   hands.fist.position.set(...C.fist.from); hands.open.position.set(...C.open.from); cig.position.set(0.012, -0.24, -0.125); // out of the picture until they are needed
 
-  let tweens = [], jobs = 0, time = 0, holding = null, unseen = 0, looked = 0, away = 0, breath = 0, life = 3, swing = 0, creak = 0, bulb = 1, fire = 0, lean = 0, tune = null, near = false, tape = true, shown = false, tuned = 0;
+  let tweens = [], jobs = 0, time = 0, holding = null, unseen = 0, looked = 0, away = 0, breath = 0, life = 3, swing = 0, creak = 0, bulb = 1, fire = 0, lean = 0, tune = null, near = false, tape = true, shown = false, tuned = 0, finding = false;
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
   const dist = (p) => (player.state.f === CELLAR ? Math.hypot(player.state.x - p.x, player.state.z - p.z) : Infinity);
@@ -36,7 +36,18 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
 
   const ACTS = {
     // The cable of K4: you stand in the corner with your back to the room, and behind it somebody small walks by
-    plug() { S.plug(CABLE); plan(0.35, () => hall.shake(0.015, 0.01)); if (!flags.prints) S.pats([0, 2, 4, 6, 8].map((i) => { const [x, z] = PRINTS[i]; return { x, y: Y + 0.05, z }; })); },
+    plug() { hold(0.35, 0.25); S.plug(CABLE); plan(0.35, () => hall.shake(0.015, 0.01)); if (!flags.prints) S.pats([0, 2, 4, 6, 8].map((i) => { const [x, z] = PRINTS[i]; return { x, y: Y + 0.05, z }; })); },
+    // The picture is back, nobody speaks. You turn round by yourself: the first print, close, then the light goes from one to the next as far as the wardrobe
+    found() {
+      if (flags.prints_seen) return free();
+      flags.prints = finding = true; hold(0, 0); const p = player.state, K = C.found, first = all[0], y0 = p.yaw, a0 = p.pitch, near = Math.max(0, 1 - K.close / Math.hypot(first.x - p.x, first.z - p.z)), sx = (first.x - p.x) * near, sz = (first.z - p.z) * near;
+      const at = new THREE.Vector3(), way = new THREE.CatmullRomCurve3(all.map((q) => new THREE.Vector3(q.x, q.y, q.z)));
+      const view = (k, u) => { // k: turned round, u: along the prints; you lean towards the first one, and back again while the light goes on
+        const e = ease(k), back = 1 - ease(clamp(u * 2.2 - 1.2, 0, 1)), J = player.jolt; J.x = sx * e * back; J.z = sz * e * back; J.y = -K.low * e * (1 - ease(clamp(u * 2, 0, 1))); way.getPoint(u, at);
+        const dx = at.x - p.x - J.x, dz = at.z - p.z - J.z, yaw = y0 + wrap(Math.atan2(-dx, -dz) - y0); p.yaw = mix(y0, yaw, e); p.pitch = mix(a0, Math.atan2(at.y - p.y - T.eyeHeight - J.y, Math.hypot(dx, dz)), e); if (holding) Object.assign(holding, { yaw: p.yaw, pitch: p.pitch });
+      };
+      tween(K.turn, (k) => view(k, 0), () => { S.gasp(); plan(K.rest, () => { flags.prints_seen = true; tween(K.along, (k) => view(1, ease(k)), () => { finding = false; free(); }); }); });
+    },
     gasp() { S.gasp(); },
     // Your hand stops in front of the doors…
     reach() {
@@ -117,13 +128,13 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
   const api = {
     acts: ACTS, parts: o, points: all, hands, // tests
     act(name) { ACTS[name]?.(); },
-    get holding() { return !!holding; },
+    get holding() { return !!holding; }, get busy() { return finding || view.visible; }, // busy: the walkie-talkie hangs at the belt meanwhile
     get state() { return { holding: !!holding, fire, lean, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || hands.fist.visible, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: Math.abs(o.back.rotation.y) < 0.01 } }; }, // tests; inside: its back is an ordinary back
     // while a moment holds you: no walking, and the view only goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
     offTape(on) { tape = !on; looks(); o.gap.visible = on && flags.wardrobe !== true && flags.wardrobe !== C.open.angle; }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
     load() {
-      jobs++; tweens = []; fire = lean = 0; swing = 0; near = shown = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
+      jobs++; tweens = []; if (holding) player.jolt.x = player.jolt.y = player.jolt.z = 0; fire = lean = 0; swing = 0; near = shown = finding = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
       bulb = flags.bulb_out ? 0 : 1; o.swing.rotation.x = 0; for (const m of [...Object.values(hands), cig, flame]) show(m, false);
       looks(); light(0);
     },

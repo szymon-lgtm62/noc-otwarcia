@@ -165,7 +165,7 @@ export const PL = {
       relief: { ewa: 'Dzięki. Mnie tam drugi raz nie ciągnie.', magda: 'I za to cię lubię, szefie.', tomek: 'Dzięki. Naprawdę, dzięki.', zbyszek: 'I dobrze. Moje kolana mają dość tych schodów.' },
       boss: 'Ty tu jesteś szefem. Ty idziesz.',
     },
-    cable: { hand: 'Popraw kabel', picture: 'Jest obraz.' },
+    cable: { hand: 'Popraw kabel', check: 'Sprawdź, czy teraz widać obraz.', picture: 'Jest obraz.' }, wet_prints: { what: 'Co to jest…' },
     wardrobe_open: { hand: 'Otwórz' },
     wardrobe_ask: {
       why: 'Po co otwierałeś tę szafę?',

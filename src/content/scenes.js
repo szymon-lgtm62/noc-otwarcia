@@ -692,12 +692,15 @@ export const SCENES = [
       { look: 'cable', seconds: 0.5 }, // you still have your back to the room
       { set: { k4: 'live', cable_fixed: true } },
       { done: 'cable' },
-      { wait: 0.8 },
+      { wait: 0.6 },
+      { say: 'nowak', line: 'check', radio: true, important: true },
       { say: 'baza', line: 'picture', radio: true, important: true },
-      { if: { prints_seen: undefined }, task: 'go_up', at: 'base' }, // you turn round to go…
+      { wait: 1.6 }, // nothing. Then you turn round
+      { act: 'found' },
+      { until: { prints_seen: true } },
     ],
   },
-  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ act: 'gasp' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
+  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ wait: 0.7 }, { say: 'nowak', line: 'what' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
   {
     id: 'wardrobe_open', place: 'Piwnica', next: 'wardrobe_ask', trigger: { after: 'wet_prints', hand: 'wardrobe', label: 'hand', flag: { wardrobe: undefined } },
     steps: [
