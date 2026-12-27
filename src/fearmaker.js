@@ -11,7 +11,7 @@ const PI = Math.PI, Y = -3.5; // Y = the floor of the cellar
 const canvas = (w, h) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const picture = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
-// ---------- the photograph: the children of the ball, the same costumes as the dolls (content/dolls.js), and behind them it is already burning ----------
+// ---------- the photograph: the children of the ball, the same costumes as the dolls (content/dolls.js), on the stage side of the ballroom, as for any other souvenir. Nothing is burning ----------
 // [who, x, height of the chin, size, where they look (−1 … 1; null = straight into the lens)]
 const KIDS = [
   ['angel', 34, 88, 0.86, 0.8], ['gnome', 92, 92, 0.8, 0.5], ['astronaut', 150, 84, 0.9, 1], ['witch', 236, 82, 0.94, -0.6], ['cowboy', 300, 88, 0.88, -1], ['fairy', 362, 86, 0.92, -0.9], ['devil', 436, 92, 0.82, -0.7],
@@ -20,18 +20,13 @@ const KIDS = [
 const COAT = { angel: '#cfcac0', gnome: '#565a48', astronaut: '#a8acb0', witch: '#2c2a2e', cowboy: '#7c7468', fairy: '#a79fb0', devil: '#4c2a26', ladybird: '#2f2c2a', princess: '#c4b2ae', fireman: '#34302c', knight: '#8c9298', pirate: '#8a8680', cat: '#2a2826' };
 function* photograph(w, h) {
   const [c, g] = canvas(w, h), r = mulberry32(1999), poly = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }, disc = (x, y, a, b, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
-  // the ballroom: dark, tall curtains, paper chains; the flash lights only the front
-  g.fillStyle = '#2a2622'; g.fillRect(0, 0, w, h);
-  for (let x = 0; x < w; x += 9) { g.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.3})`; g.fillRect(x, 0, 4, h); }
-  // the fire: behind the children, on the right, up the curtain and along the ceiling
-  const glow = g.createRadialGradient(w * 0.72, h * 0.34, 4, w * 0.72, h * 0.34, w * 0.42); for (const [k, a] of [[0, 0.95], [0.3, 0.6], [1, 0]]) glow.addColorStop(k, `rgba(255,236,200,${a})`);
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 34; i++) { // tongues of it
-    const x = w * (0.52 + r() * 0.46), tall = h * (0.22 + r() * 0.44) * (1 - Math.abs(x / w - 0.74) * 1.4), a = 5 + r() * 9, b = h * 0.62, lean = (r() - 0.4) * 22;
-    g.fillStyle = ['#fff6dd', '#e8dcc0', '#ffffff', '#bdb09a'][i % 4]; g.beginPath(); g.moveTo(x - a, b); g.bezierCurveTo(x - a * 1.3, b - tall * 0.4, x + lean * 0.3 - a * 0.5, b - tall * 0.6, x + lean, b - tall); g.bezierCurveTo(x + lean * 0.4 + a, b - tall * 0.5, x + a * 1.5, b - tall * 0.3, x + a, b); g.fill();
-  }
-  for (let i = 0; i < 26; i++) disc(w * (0.4 + r() * 0.6), h * r() * 0.16, 20 + r() * 26, 7 + r() * 9, `rgba(12,10,9,${0.2 + r() * 0.3})`); // smoke under the ceiling
-  for (const [x0, x1] of [[0, 0.24], [0.22, 0.5]]) for (let k = 0; k <= 16; k++) { const u = k / 16; disc(w * (x0 + (x1 - x0) * u), 8 + Math.sin(u * PI) * 20, 4, 3, k % 2 ? '#d8d2c4' : '#847c70'); } // chains of paper
+  // the ballroom as on any other evening: the curtain of the stage, a gilded rail, paper chains, balloons; the flash lights only the front
+  g.fillStyle = '#4a443e'; g.fillRect(0, 0, w, h);
+  for (let x = -4; x < w; x += 17) { const f = g.createLinearGradient(x, 0, x + 17, 0); f.addColorStop(0, '#2c2825'); f.addColorStop(0.45, '#6a625a'); f.addColorStop(1, '#2c2825'); g.fillStyle = f; g.fillRect(x, 0, 17, h); } // folds of heavy velvet
+  g.fillStyle = 'rgba(20,17,15,0.45)'; g.fillRect(0, 0, w, 14);
+  for (let k = 0; k < 24; k++) disc(((k + 0.5) * w) / 24, 13, w / 44, 9, k % 2 ? '#8a8074' : '#776e63'); // the valance
+  for (const [x0, x1] of [[0, 0.34], [0.33, 0.67], [0.66, 1]]) for (let k = 0; k <= 18; k++) { const u = k / 18; disc(w * (x0 + (x1 - x0) * u), 18 + Math.sin(u * PI) * 20, 4, 3, k % 2 ? '#f0eadc' : '#a59b8c'); } // chains of paper
+  for (const [x, y, a, f] of [[14, 40, 11, '#cfc7b8'], [27, 52, 10, '#8f867a'], [w - 16, 42, 11, '#b9b0a2'], [w - 30, 54, 10, '#dcd5c6'], [w * 0.4, 50, 9, '#a89f92']]) { disc(x, y, a, a * 1.2, f); disc(x - a * 0.35, y - a * 0.4, 2.4, 3.4, '#fbf8f0'); g.strokeStyle = '#ddd6c8'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + a * 1.2); g.quadraticCurveTo(x + 5, y + 30, x - 2, y + 60); g.stroke(); }
   for (const [who, x, y, s, look] of KIDS) { yield; kid(who, x, y, s * 1.08, look); }
 
   function kid(who, x, y, s, look) {
@@ -91,10 +86,10 @@ function* frontPage() {
   g.fillStyle = '#c9bfa3'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '90,74,44' : '236,228,204'},${r() * 0.12})`; g.fillRect(r() * W, r() * H, 1 + r() * 3, 1); }
   // where the name of the paper should be: the ink has run. Nobody knows who printed it
-  for (let i = 0; i < 260; i++) { const x = 20 + r() * 470, y = 8 + r() * 22; smear(x, y + Math.sin(x * 0.05) * 3, 4 + r() * 34, 1 + r() * 2.4, 0.08 + r() * 0.24); }
-  smear(16, 36, W - 32, 1.5, 0.9); smear(16, 59, W - 32, 1.5, 0.9);
+  for (let i = 0; i < 200; i++) { const x = 20 + r() * 470, y = 5 + r() * 11; smear(x, y + Math.sin(x * 0.05) * 3, 4 + r() * 34, 1 + r() * 2.4, 0.08 + r() * 0.24); }
+  smear(16, 22, W - 32, 1.5, 0.9); smear(16, 59, W - 32, 1.5, 0.9);
   g.fillStyle = ink; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-  g.font = 'bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 54);
+  g.font = 'bold 34px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.date, W / 2, 52); // the date is what they will all look at
   g.font = 'bold 46px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.head, W / 2, 101, W - 28);
   yield; const p = yield* photograph(480, 226); yield; g.drawImage(p, 16, 113); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(16, 113, 480, 226);
   g.font = 'italic bold 19px Georgia, "Times New Roman", serif'; g.fillText(PL.newspaper.caption, W / 2, 358, W - 36);

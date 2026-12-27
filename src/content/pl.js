@@ -277,7 +277,7 @@ export const PL = {
       you_sign: 'Nowak, to ty, prawda? Znak na ścianie to też był twój pomysł.', you_plain: 'Nowak, to ty, prawda? Nie chciałeś znaku, bo miałeś coś lepszego.',
       not_me: 'Nie ja.',
       insist: 'Mówiłeś, że śpiew szedł zza tych drzwi. A my ci wmawialiśmy rury.', doubt: 'Sam mówiłeś, że to rury. Rury nie roznoszą gazet.',
-      burning: 'Patrzcie na zdjęcie. Tam już się pali.', who: 'Kto by zrobił zdjęcie w trakcie pożaru?',
+      first: 'Pierwszy stycznia. Przecież paliło się w sylwestra, w nocy.', when: 'To kiedy oni to wydrukowali?', no_papers: 'W Nowy Rok gazety nie wychodzą.',
       boss: 'To szef nas wkręca.', nobody: 'Nikt z nas tego nie zrobił.',
       fax: 'Szef faksu nie umie obsłużyć.', then_who: 'To kto?',
     },

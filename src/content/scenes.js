@@ -809,9 +809,11 @@ export const SCENES = [
       { if: { heard: 'doubt' }, say: ['tomek', 'zbyszek'], line: 'doubt' },
       { stage: { eyes: 'paper' } },
       { wait: 1.6 },
-      { say: ['ewa', 'magda', 'tomek'], line: 'burning' },
-      { wait: 2.4 },
-      { say: ['magda', 'tomek', 'ewa'], line: 'who' },
+      { say: ['ewa', 'magda', 'tomek'], line: 'first' }, // the date
+      { wait: 1.8 },
+      { say: ['magda', 'tomek', 'ewa'], line: 'when' },
+      { wait: 1.4 },
+      { say: ['zbyszek', 'tomek', 'ewa'], line: 'no_papers' },
       { wait: 6 }, // nobody answers
       { choose: [
         { text: 'boss', set: { paper: 'boss' }, then: [{ say: ['zbyszek', 'magda', 'ewa'], line: 'fax' }] },

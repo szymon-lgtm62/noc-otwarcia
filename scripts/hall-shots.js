@@ -100,7 +100,7 @@ const SHOTS = [
   ['63-coming', 'joke', [{ at: [31.9, 22, Math.PI - 0.6, 0] }, 14]],
   ['64-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'głupi żart' }, 1.2]],
   ['64z-joke', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'Torba' }, 1.4], { crew: Z }],
-  ['65-who', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'w trakcie' }, 1.2]],
+  ['65-who', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { until: 'wydrukowali' }, 1.2]],
   ['66-choice', 'joke', [{ at: [32.1, 24.6, 0.06, -0.06] }, { ask: 'whose_joke' }, 0.4]],
   ['67-boards', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'Tu nie było' }, 0.8]],
   ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 3.5]],
