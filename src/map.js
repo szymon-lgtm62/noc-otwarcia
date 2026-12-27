@@ -135,6 +135,20 @@ export function createMap(texts) {
     return out.reverse();
   }
 
+  // Can you walk from a to b in a straight line, as wide as you are? (seeing a place is not enough: a railing, a counter)
+  function straight(a, b, wide = 0.28) {
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1;
+    return (wide ? [0, -wide, wide] : [0]).every((side) => {
+      let p = { x: a.x, y: a.y, z: a.z, f: a.f };
+      for (let s = 0.2; ; s += 0.2) {
+        const k = Math.min(1, s / d), o = side * Math.min(1, s / 0.5, Math.max(0, d - s) / 0.5), x = a.x + dx * k - (dz / d) * o, z = a.z + dz * k + (dx / d) * o, n = reach(p, Math.floor(x), Math.floor(z));
+        if (!n) return false;
+        p = { x, z, ...n };
+        if (k === 1) return p.f === b.f;
+      }
+    });
+  }
+
   // What stands at a tile for the eye: the attic map leaves the top of the service stairs as wall, but nothing is there
   // (the last flight needs headroom), so it counts as air
   const shape = (f, x, z) => { const c = at(f, x, z); return f === ATTIC && c === '#' && '%/'.includes(at(FLOORS[f].below, x, z)) ? 'o' : c; };
@@ -162,7 +176,7 @@ export function createMap(texts) {
   const s = find('S').find((t) => t.f === GROUND);
   if (!s) throw new Error('Map ground has no start tile S');
   return {
-    w, h, at, find, base: baseAt, styleAt, isSolid, hides, heightAt, levelAt, reach, near, route, lineOfSight, shape, openAbove, rooms,
+    w, h, at, find, base: baseAt, styleAt, isSolid, hides, heightAt, levelAt, reach, near, route, straight, lineOfSight, shape, openAbove, rooms,
     start: { ...tile(GROUND, s.x, s.z), yaw: 0 }, // faces up the map (north)
     hall: rooms.find((r) => r.f === GROUND && r.id === '2'), // where a player with no valid place is put
     setOpen(tiles, open) {

@@ -2431,6 +2431,48 @@ suite('bunker moments', async () => { // walking off after the knock, waiting, s
 });
 
 // ---------- v0.13.2: a save in every scene of it, and cassettes from v0.13.1 ----------
+// ---------- v0.20.6: the arrow: the whole game is walked by somebody who knows nothing but the arrow (no arrow = straight on) ----------
+const arrowWalker = (p) => p.evaluate(() => {
+  const G = window.__game, straight = window.__walk, rad = Math.PI / 180, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const A = (window.__arrow = { flips: [], stuck: [], lost: [], walks: 0, metres: 0, way: 0 });
+  let t = 0, stands = 0, seen = null, turned = []; // the last time the arrow was there: { side, t }
+  const watch = (yaw, what) => { t += 0.1; turned.push(yaw); if (turned.length > 15) turned.shift(); const a = G.task?.arrow, p = G.pos();
+    if (a) { let turn = 0, least = 0, most = 0; for (let i = 1; i < turned.length; i++) { turn += wrap(turned[i] - turned[i - 1]); least = Math.min(least, turn); most = Math.max(most, turn); } if (seen && seen.id === G.task.id && seen.side !== a.side && t - seen.t < 0.6 && most - least < 25 * rad && (what === 'walking' || ++stands > 1)) A.flips.push(`${G.task.id} ${what} ${p.x.toFixed(1)},${p.z.toFixed(1)},${p.f} ${seen.angle}→${a.angle}`); seen = { id: G.task.id, side: a.side, t, angle: a.angle }; } return a; };
+  window.__walk = (to, { run = false, each, max = 240, till } = {}) => {
+    const at = G.task?.at, id = G.task?.id, from = G.pos(), path = G.level.route(from, to); if (!at || !path || path.length < 4) return straight(to, { run, each, max, till });
+    let s = 0, still = 0, n = 0, away = 0, last = from; A.walks++; A.way += path.length;
+    for (; s < max; s += 0.1, n++) {
+      if (till?.() || G.task?.id !== id) return true;
+      const q = G.pos(), a = watch(q.yaw, 'walking'), shake = Math.sin(n * 1.7) * 0.03; // nobody holds a phone still
+      if (dist(q, to) < 1.5 || (!a && q.f === (at.f ?? 1) && dist(q, at) < 2.6)) return straight(to, { run, each, max: 30, till });
+      const turn = a ? a.angle * rad : away, step = Math.max(-0.35, Math.min(0.35, turn)) + shake; if (!a) away *= 0.6;
+      G.tick(0.1, { moveY: Math.abs(turn) < 60 * rad ? 1 : 0, run, lookX: step / 6 }); each?.();
+      const now = G.pos(); A.metres += dist(now, last); still = dist(now, last) < 0.05 && Math.abs(turn) < 60 * rad && !G.scene ? still + 0.1 : 0; last = now;
+      if (still > 0.7) { still = 0; away = (A.stuck.length % 2 ? 1 : -1) * 0.7; A.stuck.push(`${id} ${now.x.toFixed(1)},${now.z.toFixed(1)},${now.f}`); } // against a wall: looks a little to the side
+      if (n % 80 === 40 && !G.scene && !G.radio.busy) { // stands still and looks about a little, in all four directions
+        const c = G.pos(); for (const d of [0, 1, 2, 3]) { G.teleport(c.x, c.z, c.yaw + d * Math.PI / 2, 0, c.f); G.tick(0.5); seen = null; turned = []; stands = 0; for (let i = 0; i < 12; i++) { const w = Math.sin(i * 2.3) * 0.09; G.teleport(c.x + w * 0.5, c.z - w * 0.5, c.yaw + d * Math.PI / 2 + w, 0, c.f); G.tick(0.1); watch(G.pos().yaw, 'standing'); if (till?.()) return true; } }
+        if (G.pos().f === c.f) G.teleport(c.x, c.z, c.yaw, 0, c.f); G.tick(0.5); seen = null; turned = [];
+      }
+    }
+    A.lost.push(`${id} from ${from.x.toFixed(1)},${from.z.toFixed(1)},${from.f} at ${last.x.toFixed(1)},${last.z.toFixed(1)},${last.f}`); return straight(to, { run, each, max, till });
+  };
+});
+[CREWS[0], CREWS[3]].forEach((team, n) => suite('arrow ' + team.join(' '), async () => {
+  const p = await open('phone-arrow-' + team.join('-'), 844, 390, true);
+  await startGame(p, true);
+  for (const f of [hallPlayer, cellarPlayer, fearPlayer, ballPlayer, kidsPlayer, fallPlayer, bunkerPlayer]) await f(p);
+  await arrowWalker(p);
+  const r = await p.evaluate(({ team, run }) => {
+    const G = window.__game, A = window.__arrow, parts = []; G.debugPanel(false); G.pause(true);
+    const part = (from, play) => { const n = [A.flips.length, A.lost.length]; G.toHall(from, team); const e = play(); parts.push([from, G.scenesDone.slice(-1)[0], ...(e.order || []).filter((o) => o.includes(': '))].join(' ')); };
+    part('cameras', () => window.__cellar({ run })); part('song', () => window.__cellar({ run })); part('paper', () => window.__fear({ run })); part('ballroom', () => window.__ball({ run })); part('argument', () => window.__kids({ run })); part('rail', () => window.__fall({ run })); part('doll', () => window.__bunker({ run }));
+    return { ...A, parts, metres: Math.round(A.metres) };
+  }, { team, run: n === 1 });
+  ok(!r.flips.length, `arrow ${team}${n ? ', running' : ''}: ${r.walks} walks, ${r.metres} m: it never jumps to the other side unless you turn (${r.flips.length}: ${r.flips.slice(0, 12).join(' ; ')})`);
+  ok(!r.lost.length && r.stuck.length <= r.walks && !r.parts.some((x) => x.includes(': ')), `arrow ${team}: whoever knows only the arrow gets everywhere (${r.metres} m for a way of ${r.way} m; against a wall ${r.stuck.length} times: ${r.stuck.slice(0, 20).join(' ; ')}; lost: ${r.lost.join(' ; ')}; ${r.parts.join(' | ')})`);
+  await noErrors(p);
+}));
+
 suite('cellar saves', async () => {
   const p = await open('phone-cellar-saves', 844, 390, true);
   await startGame(p, true);

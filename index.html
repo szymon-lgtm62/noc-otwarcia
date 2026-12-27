@@ -83,6 +83,7 @@
     #guide { position: fixed; z-index: 3; width: 28px; height: 28px; margin-top: -14px; color: #e8c070; opacity: .7; font: 22px/28px monospace; filter: drop-shadow(0 0 2px #000); pointer-events: none; }
     /* long, with a notch: an even triangle turned by 30° looks like it points the other way */
     #guide::before { content: ''; display: block; width: 18px; height: 26px; margin: 1px auto; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%); }
+    #guide:not([hidden]) { animation: guide-r .25s; } #guide.l:not([hidden]) { animation-name: guide-l; } @keyframes guide-r { from { opacity: 0; } } @keyframes guide-l { from { opacity: 0; } } /* it fades in, also when it changes its side */
     #guide.l { left: max(18px, env(safe-area-inset-left)); } #guide.r { right: max(18px, env(safe-area-inset-right)); }
     /* „w górę” / „w dół” next to the arrow when the way leads over stairs */
     #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: #e8c070; font: 15px/20px monospace; text-shadow: 0 0 5px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
