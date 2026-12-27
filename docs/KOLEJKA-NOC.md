@@ -2,13 +2,13 @@
 
 Pięć zadań, po kolei: momenty i notatki, plan i wejście, kamery i strzałka, piwnica i okno, napisy z kamery.
 
-**Stan:** zadanie 5 na `etap-v0.20.8`: wszystko gotowe, trwa pełny `check`, potem scalenie, tag, wdrożenie, raport. `soak` dopiero na końcu `docs/KOLEJKA-2.md` (jej zasady obowiązują też tutaj).
+**Stan:** wszystkie pięć zadań wdrożone. Dalej: `docs/KOLEJKA-2.md`. `soak` raz na jej końcu.
 
 - [x] Zadanie 1: Momenty i notatki (`etap-momenty`, tag `v0.20.4-momenty`)
 - [x] Zadanie 2: Plan i wejście (`etap-v0.20.5`, tag `v0.20.5`)
 - [x] Zadanie 3: Kamery i strzałka (`etap-v0.20.6`, tag `v0.20.6`)
 - [x] Zadanie 4: Piwnica, gazeta, okno (`etap-v0.20.7`, tag `v0.20.7`)
-- [ ] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
+- [x] Zadanie 5: Napisy z kamery (`etap-v0.20.8`, tag `v0.20.8`)
 
 ### Notatki
 - Laptop: testy puszczać porcjami po 8 zestawów z `AT_ONCE=2` (`node scripts/check.js "nazwa" …`), bo pełny `npm run check` w tle został raz zatrzymany z braku pamięci.
@@ -298,6 +298,7 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 | 2. Plan i wejście | v0.20.5 | Ktoś niesie torbę od początku ulicy do lady w holu. Po drodze pada cały plan. Drzwi wyważasz sam, trzy razy. Po znaku rozmowa o dziwnej kasecie, potem test krótkofalówek | Rozmowę o szefie na ulicy słyszy tylko ktoś, kto przystaje. Przy bramie czekasz pod drzwiami do ok. 3 s, aż ekipa poda torbę. Płynności na telefonie nie mierzyłem |
 | 3. Kamery i strzałka | v0.20.6 | Pokój ochrony z naszym akumulatorem, zadanie „Sprawdź 4 kamery” 0/4, ludzie na kamerach ruszają się płynnie. Od pierwszej kamery do awarii K4 mija ok. 70 s (było 2 minuty). Tuż przed awarią uchyla się szafa. Strzałka prowadzi drogą i nie przeskakuje | Szafa jest uchylona tylko 3 s: kto nie patrzy, zobaczy ją dopiero na przewiniętej taśmie. Po „Zostań jeszcze chwilę” osoba na K3 mówi, że stoi, ale jest już poza kadrem. Płynności na telefonie nie mierzyłem |
 | 4. Piwnica, gazeta, okno | v0.20.7 | Po naprawie kabla widok sam idzie po mokrych śladach małych stóp. Nowak myśli, że to żart ekipy. Ktoś zdmuchuje płomień zapalniczki. Gazeta ma dużą datę, a ekipa zauważa, że w Nowy Rok gazety nie wychodzą. Ktoś rozrywa zaciągnięte zasłony, za nimi deski. Na drzwiach krwawy odcisk dłoni | Od naprawy kabla do końca ruchu widoku nie możesz chodzić (ok. 17 s). Łańcucha na drzwiach dostaw nie widać od okna, trzeba pójść do kuchni. Dźwięków zasłon i oddechów nie słyszałem, sprawdziłem tylko, że się włączają. Płynności na telefonie nie mierzyłem |
+| 5. Napisy z kamery | v0.20.8 | Odpowiedzi, napisy, menu i przyciski wyglądają jak obraz ze starej kamery: ciemny kafelek z jasną kreską, grube litery, własne ikony. Dymek to rozmowa, dłoń to czynność, krótkofalówka to radio | Na małym telefonie przy dużych napisach litery obok odpowiedzi są trochę mniejsze. Przy monitorze odpowiedzi leżą na obrazie kamery. Na prawdziwym telefonie tego nie widziałem |
 
 **Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
 
@@ -320,6 +321,11 @@ Uzupełniaj po każdym zadaniu, krótko i bez żargonu:
 1. Moment 18: popraw kabel i patrz. Czy od razu wiesz, co jest na podłodze?
 2. Moment 20: czy widzisz, czyje dłonie są na ścianie, i że ktoś zdmuchnął płomień?
 3. Moment 24: poczekaj z ekipą przy oknie, potem podejdź do drzwi. Czy szok jest wystarczająco mocny, a krew widać z daleka?
+
+*Zadanie 5*
+1. Menu główne: czy od razu wiadomo, co stuknąć?
+2. Moment 8: trzy odpowiedzi na śniegu. Czy łatwo je przeczytać i trafić kciukiem?
+3. Moment 28: czy ikona dłoni mówi Ci, że to czynności, a nie zdania?
 
 **Do decyzji Szymona:** tylko sprawy, których nie dało się rozstrzygnąć bez niego.
 - Zadanie 2: trzy kwestie z Twojej listy ktoś, kto nie zna gry, uznał za sztywne albo niejasne: „Musimy spróbować je wyważyć.”, „To nie moje.” i „Rozstawiamy kamery i spadamy stąd.”. Zostały bez zmian.

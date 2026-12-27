@@ -9,6 +9,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 - **Rozszczepienie kolorów mają tylko większe napisy** (wybory, menu). Drobne mają zwykły cień.
 - **Teksty w `pl.js` zostały ze zwykłymi znakami** (✋ 📻 ▶). Gra kładzie na nie własne ikony (`src/icons.js`), więc na każdym telefonie wyglądają tak samo.
 - **Przy monitorze odpowiedzi stoją jedna pod drugą,** a nie obok siebie. *Dlaczego:* w trzech wąskich kolumnach łamały się na 4 linie. Litery mają tam najwyżej 23 px, także przy dużych napisach.
+- **Odpowiedzi mogą sięgać trochę bliżej środka ekranu** (test układu: od 45% szerokości, dawniej 55%), bo litery są większe. Na małym telefonie litery odpowiedzi i napisów mają wtedy najwyżej 22 px.
 - **Podpisy na obrazie kamer (K1 HOL, data) bez zmian,** bo należą do obrazu z kamery.
 - **Pierwszy wiersz menu jest podświetlony od razu** jak w magnetowidzie. „WŁÓŻ KASETĘ” mruga 5 razy i zostaje.
 - *Cofnięcie całości:* tag `v0.20.7`.
