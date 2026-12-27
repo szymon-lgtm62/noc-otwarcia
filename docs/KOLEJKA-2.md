@@ -2,7 +2,7 @@
 
 Trzy zadania po kolei. Każde kończy się wdrożeniem.
 
-**Stan:** kończę v0.20.8 (pełny `check`, scalenie). Potem Zadanie 1, część 1 (nagrania).
+**Stan:** v0.20.8 wdrożone. Zadanie 1 na `etap-v0.20.9`: części 1–4 w pisaniu.
 
 - [ ] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
 - [ ] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)

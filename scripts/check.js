@@ -4223,7 +4223,7 @@ suite('panel, clock, ending', async () => {
     const after = await phone.evaluate(() => { const G = window.__game; G.pause(true); G.tick(3.5); G.pause(false); return { sub: G.subtitle, state: G.state }; });
     ok(after.state === 'play' && after.sub === '', 'after the pause the subtitle goes away on game time');
     const timers = readdirSync('src').filter((n) => n.endsWith('.js')).flatMap((n) => (readFileSync('src/' + n, 'utf8').match(/set(Timeout|Interval)\(/g) || []).map(() => n));
-    ok(timers.every((n) => ['audio.js', 'ui.js', 'main.js'].includes(n)) && timers.filter((n) => n === 'main.js').length <= 1 && timers.filter((n) => n === 'ui.js').length === 1, `no setTimeout in gameplay code, only sound clean-up and the menu (${timers.join(', ')})`);
+    ok(timers.every((n) => ['audio.js', 'ui.js', 'main.js'].includes(n)) && timers.filter((n) => n === 'main.js').length <= 1 && timers.filter((n) => n === 'ui.js').length === 2, `no setTimeout in gameplay code, only sound clean-up, the menu and the row of answers that fades (${timers.join(', ')})`);
   }
 
   // ---------- v0.4: the end of Act I (run last on the phone: it ends the game) ----------
