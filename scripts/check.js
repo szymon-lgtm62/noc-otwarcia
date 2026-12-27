@@ -2937,13 +2937,16 @@ suite('captions', async () => {
         }
         if (!place) for (const t of hands) { G.hud.hand(null); G.hud.hand(t); const r = rect(choices.children[0]); if (r.l < 0 || r.b > innerHeight || r.b - r.t < 48 || choices.querySelector('em').offsetHeight > parseFloat(size) * 2.4) out.push(`${t} ${size}: does not fit`); }
       }
-      document.body.classList.remove('sitting', 'four'); document.documentElement.style.setProperty('--subs', '22px'); G.hud.choices(null); G.showSubtitle('', 0); return out;
+      // the letters grow and you stand up while the answers are there
+      document.body.classList.add('sitting'); document.documentElement.style.setProperty('--subs', '18px'); G.hud.choices(asked.find((q) => q.id === 'first_unease').list, true); G.showSubtitle('Zostań tam, gdzie stoisz, i powiedz mi dokładnie, co widzisz.', 60, 'Zbyszek'); document.body.classList.remove('sitting', 'four'); document.documentElement.style.setProperty('--subs', '27px');
+      await new Promise((d) => setTimeout(d, 250)); const text = document.createRange(); text.selectNodeContents(document.getElementById('subs')); const said = rect(text); if ([...choices.children].map(rect).some((r) => hit(r, said)) || said.r - said.l < innerWidth * 0.2) out.push('the subtitles did not move with the answers');
+      document.documentElement.style.setProperty('--subs', '22px'); G.hud.choices(null); G.showSubtitle('', 0); return out;
     }, [asked, hands]);
     ok(asked.length > 25 && !bad.length, `captions ${w}×${h}: ${asked.length} choices and ${hands.length} things for the hand, three sizes: on the screen, two lines at most, off the subtitles${bad.length ? ' — ' + bad.slice(0, 6).join('; ') + ` (${bad.length})` : ''}`);
   }
   await p.setViewportSize({ width: 844, height: 390 });
   // the letters: every one of the texts is in our font; the signs it has not are pictures of our own
-  const words = new Set(), collect = (x) => { if (typeof x === 'string') for (const c of x) words.add(c); else if (x && typeof x === 'object') for (const k in x) if (!['debug', 'office', 'signs', 'bunker', 'kids'].includes(k)) collect(x[k]); }; collect(PL); collect('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”…–0123456789?!');
+  const words = new Set(), collect = (x) => { if (typeof x === 'string') for (const c of x) words.add(c); else if (x && typeof x === 'object') for (const k in x) if (!['debug', 'signs', 'chart', 'letter'].includes(k)) collect(x[k]); }; collect(PL); collect('ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”…–0123456789?!');
   const letters = await p.evaluate(async (all) => {
     await document.fonts.load('40px VT323', 'aż'); await document.fonts.ready; const g = document.createElement('canvas').getContext('2d'), wide = (c, f) => { g.font = `40px VT323, ${f}`; return g.measureText(c).width; }, one = wide('a', 'serif');
     const box = document.createElement('div'); box.innerHTML = all.map((c) => window.__game.pix(c)).join(' '); const signs = [...box.querySelectorAll('.ic')].map((i) => i.textContent);
@@ -2957,9 +2960,11 @@ suite('captions', async () => {
     const G = window.__game, out = {}; G.toHall('split'); for (let i = 0; i < 900 && !(G.scene === 'split' && G.choice); i++) { G.teleport(31.5, 35, 0, 0, 1); G.tick(0.1); }
     const b = document.querySelector('#choices [data-i="1"]'), r = b.getBoundingClientRect(), x = r.left + 60, y = r.top + 24; out.there = document.elementFromPoint(x, y)?.closest('button') === b;
     const tap = () => { for (const type of ['pointerdown', 'pointerup']) document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })); };
-    G.pause(false); const want = G.choice[1]; tap(); out.at_once = !G.choice; out.light = !!document.querySelector('.picks.done .on'); const taken = G.sceneFlags.cellar; tap(); out.same = G.sceneFlags.cellar === taken && !!taken; out.want = want; G.pause(true); await new Promise((d) => setTimeout(d, 400)); out.gone = !document.querySelector('.picks.done'); return out;
+    G.pause(false); const want = G.choice[1]; tap(); out.at_once = !G.choice; out.light = !!document.querySelector('.picks.done .on'); const taken = G.sceneFlags.cellar; G.pause(true); out.taken = !!taken;
+    // the next question stands in the same place already: the second tap of a double one is not an answer to it, a later one is
+    G.toHall('split'); G.tick(0.1); const again = []; G.hud.choices(['Ewa', 'Magda', 'Tomek']); const spy = G.hud.picked; G.hud.picked = (i) => { again.push(i); spy(i); }; G.pause(false); tap(); out.quick = again.length; await new Promise((d) => setTimeout(d, 350)); G.hud.choices(['Ewa', 'Magda', 'Tomek']); tap(); out.later = again.length; G.hud.picked = spy; G.pause(true); out.want = want; await new Promise((d) => setTimeout(d, 400)); out.gone = !document.querySelector('.picks.done'); return out;
   });
-  ok(two.there && two.at_once && two.light && two.same && two.gone, `captions: a tap answers at once, the row stays light for a moment, a second tap does nothing (${JSON.stringify(two)})`);
+  ok(two.there && two.at_once && two.light && two.taken && two.quick === 0 && two.later === 1 && two.gone, `captions: a tap answers at once, the row stays light for a moment, the second of two quick taps does not answer the next question (${JSON.stringify(two)})`);
   await noErrors(p);
 });
 

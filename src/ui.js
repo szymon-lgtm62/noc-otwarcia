@@ -163,6 +163,8 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     last = e.timeStamp;
     b.dataset.hand ? onHand() : onChoose(+b.dataset.i);
   });
+  const room = () => { if (choices.classList.contains('asks') && choices.offsetWidth) document.documentElement.style.setProperty('--picks', choices.offsetWidth + 'px'); }; // the subtitles keep off the answers, also when their letters grow or you stand up from the monitor
+  new ResizeObserver(room).observe(choices);
   let ghost = null; // the answers for a moment after the tap: yours stays, the others go out. Only a picture: the game has gone on
   return {
     // who = speaker's name, shown in front in a warmer colour ("Name: text"); size follows the subtitle setting
@@ -182,7 +184,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
       drawn = undefined; // whatever was in this place is gone: hand() draws it again
       choices.hidden = !list; choices.classList.toggle('asks', !!list);
       choices.innerHTML = (list || []).map((t, i) => { const [, own, words] = t.match(/^(?:([▶🎙]) )?(.*)$/u); return `<button data-i="${i}"><span>${own ? pix(own) : radio ? pix('📻') : icon(deeds[i] ? 'hand' : 'talk')}<b>${i + 1}</b><em>${pix(words)}</em></span></button>`; }).join('');
-      if (list) document.documentElement.style.setProperty('--picks', choices.offsetWidth + 'px'); // the subtitles keep off them
+      room();
     },
     picked(i) {
       ghost?.remove(); ghost = null;
@@ -201,6 +203,7 @@ export function createHud({ settings, onSettings, onResume, onQuit, onEndingMenu
     hand(label) {
       if (label === drawn) return;
       drawn = label;
+      if (label) { ghost?.remove(); ghost = null; }
       choices.hidden = !label; choices.classList.remove('asks');
       choices.innerHTML = label ? `<button data-hand="1"><span>${pix('✋')}<em>${pix(label)}<kbd> [E]</kbd></em></span></button>` : '';
     },

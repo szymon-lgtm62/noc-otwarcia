@@ -62,8 +62,8 @@
     #menu [data-page=calib] input { width: 360px; max-width: 70vw; }
     /* sliders: a row of marks and a light block on it */
     input[type=range] { -webkit-appearance: none; appearance: none; display: block; height: 48px; margin: 0 auto; background: repeating-linear-gradient(90deg, #f2f2e8b0 0 3px, #0000 3px 9px) center / 100% 10px no-repeat; }
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; background: var(--bar); border: 0; border-radius: 0; box-shadow: 0 0 0 3px #000; }
-    input[type=range]::-moz-range-thumb { width: 14px; height: 28px; background: var(--bar); border: 0; border-radius: 0; box-shadow: 0 0 0 3px #000; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 48px; height: 48px; box-sizing: border-box; border: solid #0000; border-width: 10px 17px; border-radius: 0; background: var(--bar) padding-box; } /* 48 px for the finger (an iPhone moves it only by this), 14 × 28 to look at */
+    input[type=range]::-moz-range-thumb { width: 48px; height: 48px; box-sizing: border-box; border: solid #0000; border-width: 10px 17px; border-radius: 0; background: var(--bar) padding-box; }
     /* scene choices and ✋: the bottom right corner, under the right thumb (the left one walks), beside the guide arrow. The middle of the picture and
        whoever speaks stay in view; the subtitles move to the left meanwhile */
     .picks { position: fixed; width: max-content; right: calc(max(8px, env(safe-area-inset-right)) + 46px); bottom: var(--bottom); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; z-index: 4; pointer-events: none; }
@@ -122,7 +122,7 @@
     #guide:not([hidden]) { animation: guide-r .25s; } #guide.l:not([hidden]) { animation-name: guide-l; } @keyframes guide-r { from { opacity: 0; } } @keyframes guide-l { from { opacity: 0; } } /* it fades in, also when it changes its side */
     #guide.l { left: max(18px, env(safe-area-inset-left)); } #guide.r { right: max(18px, env(safe-area-inset-right)); }
     /* „w górę” / „w dół” next to the arrow when the way leads over stairs */
-    #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: #e8c070; font: 20px/20px var(--osd); padding: 0 5px; background: var(--plate); text-shadow: var(--fine); white-space: nowrap; pointer-events: none; }
+    #guide-way { position: fixed; z-index: 3; margin-top: 20px; color: var(--name); font: 20px/20px var(--osd); padding: 0 5px; background: var(--plate); text-shadow: var(--fine); white-space: nowrap; pointer-events: none; }
     #guide-way.l { left: max(10px, env(safe-area-inset-left)); } #guide-way.r { right: max(10px, env(safe-area-inset-right)); } /* under the arrow: the choices are next to it */
     #task[hidden], #guide[hidden], #guide-way[hidden], #top button[hidden] { display: none; }
     /* sitting in front of the monitor: the picture 4:3 in the middle (drawn on the canvas under the "glass"), a thumb's column on each side */
@@ -141,7 +141,7 @@
     #monitor button, .sitting #top button { background: #1b1b19; }
     #monitor button:active, .sitting #top button:active, #computer .up:active { background: var(--bar); color: var(--dark); text-shadow: none; }
     #monitor .up { left: var(--l); top: max(10px, env(safe-area-inset-top)); }
-    #monitor .w { right: calc(var(--r) + 56px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; padding: 0; box-shadow: none; font-size: 28px; }
+    #monitor .w { right: calc(var(--r) + 60px); bottom: max(74px, calc(env(safe-area-inset-bottom) + 62px)); width: 52px; height: 72px; padding: 0; box-shadow: none; font-size: 28px; }
     #monitor .ahead { right: var(--r); }
     #monitor .now { right: var(--r); bottom: max(12px, env(safe-area-inset-bottom)); width: 108px; }
     #monitor em { position: absolute; right: 12px; top: 9px; font: 18px/1 var(--osd); text-shadow: var(--fine); pointer-events: none; }
@@ -202,7 +202,7 @@
     #computer nav .call { flex: 1; background: #f0dc84; } #computer nav u { flex: 1; text-align: center; text-decoration: none; color: #ffe27a; font-size: 1.3em; }
     #computer header span:not(:empty)::before { content: '/ '; }
     #pause, #ending { position: fixed; inset: 0; z-index: 9; background: #000c; color: var(--ink); font: 20px/1.2 var(--osd); display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: var(--split); overflow: auto; }
-    #pause.see { background: #0009; } /* settings: the game behind them shows how bright it is */
+    #pause.see { background: #000a; } /* settings: the game behind them shows how bright it is */
     #pause .page { text-align: center; }
     #pause .page[hidden], #pause [hidden] { display: none; }
     #pause .pair:not([hidden]) { display: flex; gap: 8px; margin: 0 0 8px; } #pause .pair button { margin: 0; }
@@ -217,14 +217,14 @@
     #tester input, #tester textarea { flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 8px 12px; background: #111; color: #fff; border: 0; box-shadow: inset 0 0 0 1px #f2f2e880; border-radius: 0; font: 22px/1.2 var(--osd); user-select: text; -webkit-user-select: text; } #tester textarea { flex: none; width: 100%; resize: none; }
     #tester .spots { display: flex; gap: 8px; align-items: center; flex: none; overflow-x: auto; } #tester .spots span { flex: none; color: #c4c4ba; font-size: 18px; }
     #tester .say { flex: none; color: var(--name); } #tester .say:empty { display: none; }
-    #tester .two { display: flex; gap: 12px; flex: 1; min-height: 0; } #tester .chapters { flex: none; width: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; } #tester .chapters button { flex: none; }
+    #tester .two { display: flex; gap: 12px; flex: 1; min-height: 0; } #tester .chapters { flex: none; width: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; } #tester .chapters button { flex: none; }
     #tester .list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; align-content: start; }
     #tester .rows { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; align-content: start; } #tester small { display: block; font-size: 18px; color: #c4c4ba; }
     #tester .items { flex: 1; min-height: 0; overflow-y: auto; } #tester .item { padding: 8px 0 12px; border-bottom: 1px solid #fff3; } #tester p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; } #tester .item .acts { margin-top: 8px; }
     #pause label, #menu label { display: block; margin: 4px auto; } #pause input, #menu label input { width: 240px; max-width: 40vw; }
     [data-page=settings]:not([hidden]) { position: relative; display: grid; grid-template-columns: repeat(3, auto); column-gap: 20px; } /* three columns: it fits also on a small phone with the browser's bars */
     [data-page=settings] label input { max-width: 27vw !important; }
-    [data-page=settings] label input[step='1'][max='1'] { width: 90px !important; } /* yes or no: a short one */
+    [data-page=settings] label input[step='1'][max='1'] { width: 110px !important; } /* yes or no: a short one */
     [data-page=settings] > .title, [data-page=settings] > .end { grid-column: 1 / -1; }
     #menu [data-page=settings] .symbol { position: absolute; left: calc(50% + 62px); top: 0; height: 44px; margin: 0; }
     #ending h1 { font: 40px/1 var(--osd); margin: 0 0 22px; }
