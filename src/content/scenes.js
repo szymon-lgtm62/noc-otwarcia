@@ -365,41 +365,41 @@ export const SCENES = [
   },
   {
     id: 'fence_a', place: 'Brama', next: 'fence_in',
-    steps: [
+    steps: [ // gathered here: until what fence.js is doing is done (at most so many seconds)
       { stage: { gather: true, torches: true } },
       { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
-      { act: 'climb', wait: 2 }, { look: 'gate', seconds: 1, wait: 2.1 },
-      { act: 'cut_hand', wait: 0.5 },
+      { act: 'climb', wait: 0.2 }, { gathered: 18 }, // up to the top, the wire
       { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
+      { act: 'over', wait: 0.2 }, { gathered: 18 }, // down on the other side; then you. You are at the top…
       { say: 'zbyszek', line: 'lift' },
-      { act: 'over', wait: 2.6 },
+      { act: 'land', wait: 0.1 }, { gathered: 12 }, // …and in the snow
     ],
   },
   {
     id: 'fence_b', place: 'Siatka', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'dark', wait: 1.6 }, // round the corner of the fence, in the dark
-      { stage: { where: 'side', entry: 'B', light: true }, wait: 1.3 },
-      { act: 'cut', wait: 6 },
-      { act: 'dark', wait: 1.8 },
+      { act: 'round', wait: 1.8 }, // round the corner of the fence, in the dark
+      { stage: { where: 'side', entry: 'B', light: true }, wait: 1 },
+      { act: 'cut', wait: 0.2 }, { gathered: 18 },
+      { act: 'through', wait: 0.2 }, { gathered: 14 },
     ],
   },
   {
     id: 'fence_c', place: 'Brama dostaw', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'dark', wait: 1.6 },
-      { stage: { where: 'side', entry: 'C', light: true }, wait: 1.3 },
-      { act: 'pick', wait: 1.2 },
+      { act: 'round', wait: 1.8 },
+      { stage: { where: 'side', entry: 'C', light: true }, wait: 1 },
+      { act: 'pick', wait: 1.9 },
       { say: 'magda', line: 'ask' },
-      { act: 'unlock', wait: 1.4 },
+      { act: 'unlock', wait: 2.5 }, { act: 'go' }, // the wires are away already when the lock gives
       { say: ['ewa', 'zbyszek', 'tomek'], line: 'locked' },
-      { wait: 0.8 },
-      { act: 'dark', wait: 1.8 },
+      { act: 'push', wait: 0.2 }, { gathered: 14 },
+      { act: 'through', wait: 0.2 }, { gathered: 14 },
     ],
   },
-  { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', torches: true, light: true } }] }, // from here on you walk to the front door yourself
+  { id: 'fence_in', place: 'Teren', steps: [{ stage: { where: 'grounds', torches: true, light: true } }] }, // you are inside; the others are still coming. To the front door you walk yourself
   // ---------- the hotel ----------
   // Act I, the beginning (docs/AKT-1.md ch. 1–4; how to change its dialogues: docs/STATUS.md). The door slams → the window → the talk about the hall →
   // the bag on the counter: tape recorder and spray → who goes to the cellar. Each part waits for the player to come; the talks do not stop anybody.

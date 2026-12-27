@@ -104,7 +104,8 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, w której raz na sekundę zapala się litera T na martwym szyldzie, potem wszyscy włączają latarki.
 - **Wybory:** **A** „Przez płot.” (ktoś rozcina dłoń, krew na bramie i śniegu, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
 - **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = dziurę ktoś zastawił; C = drzwi dostaw są zamknięte na łańcuch od środka [otwarte: gdzie to widać, odkąd nie ma sceny szukania wyjścia].
-- **Dalej:** z każdej strony kilkanaście metrów po terenie do uchylonych drzwi, potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
+- **Przebieg [ustalone, v0.20.4]:** każde wejście widać w całości, z dłońmi gracza, bez czarnego ekranu w trakcie.
+- **Dalej:** gracz sam idzie po terenie do uchylonych drzwi (z A kilkanaście metrów, z B i C wzdłuż wschodniego boku hotelu, do 40 s), potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
 
 ---
 

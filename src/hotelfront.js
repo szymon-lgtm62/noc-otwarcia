@@ -104,6 +104,10 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
     cornice(front, 10, h - 0.1, { x: 54, z: 41.8 }, 1.3); cornice(front, 20, h - 0.1, { x: 59, z: 31.8, ry: Math.PI / 2 }, 1.3); cornice(front, 10, 4.2, { x: 54, z: 41.8 }, 0.7); cornice(front, 20, 4.2, { x: 59, z: 31.8, ry: Math.PI / 2 }, 0.7);
     for (const x of [52.4, 56.2]) { hang(front, win('rect', 1.3, 1.9), { x, y: 1.5, z: 41.8 }); hang(front, win('arch', 1.3, 2), { x, y: 5, z: 41.8 }); }
     for (const z of [26.5, 29.5]) hang(front, win('rect', 1.5, 2.1, 'cream', true), { x: 59, y: 1.3, z, ry: Math.PI / 2 }); // the barred windows of the dining room
+    { // the yard of the kitchen: a rubbish container, a stack of crates, a few boards, under eleven winters of snow
+      front.push(box(1.1, 1.05, 1.5, C.metal, { x: 59.72, y: 0.75, z: 33.2, ry: 0.06 }, '#c3d2bb'), box(1.2, 0.07, 1.6, C.metal, { x: 59.72, y: 1.3, z: 33.2, ry: 0.06, rz: -0.07 }, '#a9b8a4'), box(1.16, 0.16, 1.54, C.snow, { x: 59.72, y: 1.41, z: 33.2, ry: 0.06, rz: -0.07 }, SNOW));
+      for (const [x, y, z, r] of [[59.5, 0.38, 35.3, 0.1], [59.56, 0.75, 35.34, -0.12], [59.5, 0.36, 40.4, 0.3]]) front.push(box(0.62, 0.36, 0.84, C.wood, { x, y, z, ry: r }, '#ffffff')); front.push(box(0.6, 0.12, 0.8, C.snow, { x: 59.56, y: 0.98, z: 35.34, ry: -0.12 }, SNOW), box(0.6, 0.12, 0.82, C.snow, { x: 59.5, y: 0.59, z: 40.4, ry: 0.3 }, SNOW));
+      for (const [z, r] of [[31.3, 0.2], [31.55, 0.26], [31.8, 0.17]]) front.push(box(0.05, 2.1, 0.16, C.wood, { x: 59.25, y: 1.2, z, rz: r }, '#ffffff')); }
     for (const z of [25, 29, 33, 37]) hang(front, win('arch', 1.2, 1.9), { x: 59, y: 5, z, ry: Math.PI / 2 });
     hang(front, [box(1.9, 2.5, 0.1, C.garage, { y: 1.35, z: 0.03 }, '#b8b8b0'), box(2.3, 0.14, 1.3, C.concrete, { y: 2.85, z: 0.6 }), box(2.3, 0.13, 1.3, C.snow, { y: 2.98, z: 0.6 }, SNOW), box(2.2, 0.3, 1.2, C.concrete, { y: 0.15, z: 0.6 }, 0.8)], { x: 59, z: 37.5, ry: Math.PI / 2 }); } // deliveries
 
@@ -146,6 +150,12 @@ export function* makeHotel({ S, C, lights, own, mesh, r }) {
   posts.push(...post(F.gate[0], F.z1), ...post(F.gate[1], F.z1), ...post(F.x1, F.side[0]), ...post(F.x1, F.side[1]));
   yield;
   posts.push(...[...bars(1.62, -1.65), ...bars(1.62, 0.03)].map((g) => place(g, { x: AX, z: F.z1 })));
+  yield;
+  { // barbed wire: from the eastern post down to the gate, twice round its upper edge, there it has been torn off. Whoever goes over holds on beside its end
+    const pts = [[33.12, 3.02, 0], [32.86, 2.78, 0.02], [32.62, 2.67, 0.04]]; for (let i = 0; i <= 16; i++) { const a = i * 0.8; pts.push([32.58 - i * 0.0215, 2.535 + Math.cos(a) * 0.085, Math.sin(a) * 0.07]); } pts.push([32.21, 2.67, 0.05], [32.24, 2.73, 0.09]);
+    const v = pts.map(([x, y, z]) => new THREE.Vector3(x, y, F.z1 + z)), rod = (a, b, w) => { const d = b.clone().sub(a), g = skin(new THREE.CylinderGeometry(w, w, d.length(), 3, 1, true), C.metal, '#8d7466'); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); const m = a.clone().add(b).multiplyScalar(0.5); posts.push(g.translate(m.x, m.y, m.z)); };
+    for (let i = 1; i < v.length; i++) rod(v[i - 1], v[i], 0.006); for (let i = 1; i < v.length; i += i < 3 ? 1 : 2) for (const s of [-1, 1]) rod(v[i].clone().add(new THREE.Vector3(-0.012, -0.028 * s, 0.02)), v[i].clone().add(new THREE.Vector3(0.012, 0.028 * s, -0.02)), 0.004);
+  }
   yield;
   for (let i = 0; i < 15; i++) { const k = i / 14, x = (k - 0.5) * 0.9, y = 1.42 - Math.sin(k * Math.PI) * 0.3; for (const e of [0, 0.13]) posts.push(place(skin(new THREE.TorusGeometry(0.045, 0.014, 4, 7), C.metal, '#c8ccd2'), { x: AX + x, y: y - e, z: F.z1 + 0.09, ry: i % 2 ? 1.2 : 0.3 })); } // the chain, twice round
   const lock = (tint = 1) => merge([box(0.2, 0.2, 0.07, C.gold, {}, tint), arc(0.065, 0.016, 'metal', { y: 0.1 }, Math.PI, 1.3)]);

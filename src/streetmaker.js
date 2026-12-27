@@ -15,8 +15,8 @@ export const FENCE = { x0: 4, x1: 67, z0: -6, z1: 56, gate: [29.8, 33.2], hole: 
 export const DOORS = { x: 31.5, z: 42 };
 export const at = (s, l = 0) => (s < ROAD.turn ? { x: ROAD.x + l, z: Math.min(ROAD.z - ROAD.turn + s, ROAD.z - l) } : { x: Math.max(ROAD.x + s - ROAD.turn, ROAD.x + l), z: ROAD.z - l });
 export const along = (x, z) => { const a = x - ROAD.x, b = ROAD.z - z; return b > a ? { s: Math.min(ROAD.turn - b, ROAD.turn), l: a } : { s: ROAD.turn + Math.max(0, a), l: b }; };
-// where one can walk: 1 m tiles, like in the hotel. grounds = inside the fence, from the gate to the front door
-export const walkable = (x, z, grounds) => (grounds ? x >= 18 && x < 57 && z >= 43 && z < 56 && (z >= 46 || (x >= 30 && x < 33))
+// where one can walk: 1 m tiles, like in the hotel. grounds = inside the fence: from the gate to the front door, and along the east side of the hotel from the two other ways in
+export const walkable = (x, z, grounds) => (grounds ? (x >= 18 && x < 57 && z >= 43 && z < 56 && (z >= 46 || (x >= 30 && x < 33))) || (x >= 61 && x < 66 && z >= 23 && z < 52) || (x >= 57 && x < 66 && z >= 46 && z < 52) || (x >= 60 && x < 66 && z >= 41 && z < 52)
   : ((x >= -34 && x < -23 && z >= 0 && z < 66) || (x >= -34 && x < 38 && z >= 57 && z < 66) || (x >= 30 && x < 33 && z >= 56)));
 
 // The lamps: where the post stands (s, l), which way its arm reaches is always the road. on: false = the dead one, the last before the hotel
@@ -103,7 +103,11 @@ function ground(C, r) {
   wide(-60, -20, -39, 90, 5, 0.3); wide(-18, -20, 4, 51, 5, 0.3); wide(-40, 71, 60, 96, 5, 0.3);
   wide(4, -12, 80, 52, 3, 0.1, 0.08); // the grounds
   wide(30, 42, 33, 56, 1.5, 0.21, 0.02, 'trod'); wide(68, 18, 71, 46, 1.5, 0.21, 0.03, 'trod'); // the way to the front door; a track outside the fence, on the east side
-  for (let k = 0; k < 10; k++) { const q = (e, o) => V(33 + (k + e) * 1.7, 0.2 + 0.02 * o, 46.6 + (k + e) * 0.5 + o * 1.6); quad(q(0, 0), q(1, 0), q(1, 1), q(0, 1), C.trod, [0.85, 0.8], 0.97); } // …and the way from there
+  // …and the way from there: the road of the deliveries, inside the fence, along the side of the hotel and round its corner to the front door
+  const trail = (pts, w) => { const N = 10, c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, 0.2, z))), n = Math.round(c.getLength() / 1.6), at = (i, o) => { const p = c.getPointAt(i / n), t = c.getTangentAt(i / n), q = V(p.x - t.z * o, 0, p.z + t.x * o); q.y = 0.205 - 0.13 * Math.max(0, (Math.abs(o) / w - 0.32) * 5.5) + 0.012 * lumps(q.x, q.z); return q; };
+    for (let i = 0; i < n; i++) for (const [a, b, cell] of [[-0.5, -0.32, 'snow'], [-0.32, 0, 'trod'], [0, 0.32, 'trod'], [0.32, 0.5, 'snow']]) quad(at(i, b * w), at(i + 1, b * w), at(i + 1, a * w), at(i, a * w), C[cell], [0.8, Math.min(1, ((b - a) * w) / 2)], 0.97); };
+  trail([[33.4, 46.4], [44, 47], [55, 47.6], [60.4, 46], [62.4, 41.5], [63, 34], [63.2, 28.5], [63.2, 23.5]], 3.4);
+  trail([[69.5, 26.75], [66.6, 26.8], [64.4, 27.8]], 2); trail([[69.5, 38.4], [67, 38.6], [64.4, 39.8]], 2.6); // through the hole and through the gate of the deliveries
   const g = new THREE.BufferGeometry();
   for (const [name, list, n] of [['position', pos, 3], ['uv', uv, 2], ['color', col, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
   g.computeVertexNormals(); out.push(g);
@@ -197,8 +201,9 @@ export function* makeStreet() {
   small.push(cyl(0.24, 0.19, 0.75, 8, C.metal, { x: -22.6, y: 0.95, z: 14 }, 0.75), cyl(0.25, 0.25, 0.12, 8, C.snow, { x: -22.6, y: 1.36, z: 14 }), box(0.5, 0.08, 1.7, C.wood, { x: -21.9, y: 1.05, z: 11.6 }), box(0.5, 0.12, 1.7, C.snow, { x: -21.9, y: 1.14, z: 11.6 }), box(0.08, 0.5, 1.7, C.wood, { x: -21.65, y: 1.35, z: 11.6 }));
   { const car = [box(1.6, 0.6, 3.7, C.metal, { y: 0.75 }, '#5a6f86'), box(1.4, 0.5, 1.9, C.glass, { y: 1.22, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.85, 0.32, 1.15), { y: 1.38, z: 0.1 }), place(skin(new THREE.SphereGeometry(1, 10, 5, 0, 7, 0, 1.5), C.snow).scale(0.86, 0.3, 1.95), { y: 0.95 }), box(2.2, 0.7, 4.4, C.snow2, { y: 0.2 })]; small.push(...car.map((g) => place(g, { x: -20.9, z: 17.6, ry: 0.04 }))); }
   small.push(...heap(C, ROAD.x, -1.6, 16, 4.6, 2.7, r)); yield; small.push(...heap(C, 42.4, ROAD.z, 5.6, 15, 2.1, r)); yield; // behind the start, and where the road ends
-    small.push(...heap(C, 15.4, 50, 5, 13.5, 1.5, r)); yield; small.push(...heap(C, 59.6, 50, 5, 13.5, 1.5, r)); yield; small.push(...heap(C, 21.7, 44, 8.8, 3.2, 0.75, r)); yield; small.push(...heap(C, 46.8, 44, 21, 3.2, 0.75, r)); yield; // shovelled aside inside the fence, on both sides of the front; slid off the roof, along the wall
+    small.push(...heap(C, 15.4, 50, 5, 13.5, 1.5, r)); yield; small.push(...heap(C, 62, 54.6, 9.6, 4.6, 1.4, r)); yield; small.push(...heap(C, 21.7, 44, 8.8, 3.2, 0.75, r)); yield; small.push(...heap(C, 46.8, 44, 21, 3.2, 0.75, r)); yield; // shovelled aside inside the fence, on both sides of the front; slid off the roof, along the wall
     small.push(...heap(C, 70, 18.4, 8, 4, 1.7, r)); yield; small.push(...heap(C, 70, 46.6, 8, 4, 1.7, r)); yield; small.push(...heap(C, 73, 32.5, 4, 27, 1.4, r)); // …and outside, by the two eastern ways in
+    small.push(...heap(C, 64, 20.4, 9, 4.4, 1.5, mulberry32(20))); // nobody has cleared any further behind the hotel
 
   yield;
   // ---------- the second part: garages, a hedge, gardens with empty huts ----------

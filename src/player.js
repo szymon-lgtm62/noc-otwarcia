@@ -75,7 +75,17 @@ export function createPlayer(camera, hotel, scene) {
     look = { t: Math.min(seconds, T.scenes.lookMax), yaw: p.yaw + wrap(Math.atan2(-dx, -dz) - p.yaw), pitch: clamp(Math.atan2(s.y - p.y - T.eyeHeight, Math.hypot(dx, dz)), -T.pitchLimit, T.pitchLimit) };
   }
 
+  // A scene moves you (street.js: over the fence): you may still look round a little. carry = { x, y, z: the feet, yaw, pitch: ahead, steps: you walk }
+  let carry = null; const off = { yaw: 0, pitch: 0 };
+  function carried(dt, input) {
+    off.yaw = clamp(off.yaw - input.lookX, -T.street.fence.look[0], T.street.fence.look[0]); off.pitch = clamp(off.pitch - input.lookY, -T.street.fence.look[1], T.street.fence.look[1]);
+    const mx = carry.x - p.x, mz = carry.z - p.z, d = carry.steps ? Math.hypot(mx, mz) : 0, v = carry.steps && dt ? 1 / dt : 0;
+    Object.assign(p, { x: carry.x, y: carry.y, z: carry.z, eye: carry.y, yaw: carry.yaw + off.yaw, pitch: clamp(carry.pitch + off.pitch, -T.pitchLimit, T.pitchLimit), vx: mx * v, vz: mz * v, run: 0 });
+    p.bob += (d / T.stepLength) * Math.PI; updateCamera(dt, false);
+  }
+
   function update(dt, input) {
+    if (carry) return carried(dt, input);
     if (look) {
       const k = 1 - Math.exp(-dt / T.scenes.lookTurn);
       p.yaw += (look.yaw - p.yaw) * k;
@@ -90,7 +100,7 @@ export function createPlayer(camera, hotel, scene) {
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     p.run += ((input.run ? 1 : 0) - p.run) * (1 - Math.exp(-dt / T.runRamp)); // 0 = walk … 1 = run, blended
-    const speed = T.walkSpeed + (T.runSpeed - T.walkSpeed) * p.run;
+    const walk = T.walkSpeed * (level.pace || 1), speed = walk + (T.runSpeed - walk) * p.run;
     const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     // forward = (-sin, -cos), right = (cos, -sin)
     const tx = (-s * my + c * mx) * speed, tz = (-c * my - s * mx) * speed;
@@ -132,7 +142,7 @@ export function createPlayer(camera, hotel, scene) {
   // to another place with a map and a scene of its own (street.js); null = back in the hotel
   function travel(map, to) { level = map || hotel; (to || scene).add(light, light.target); look = null; }
 
-  return { state: p, light, jolt, set bar(fn) { bar = fn; }, get lowered() { return lowered; }, set lowered(v) { lowered = v; }, update, teleport, lookAt, travel, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
+  return { state: p, light, jolt, set bar(fn) { bar = fn; }, get lowered() { return lowered; }, set lowered(v) { lowered = v; }, update, teleport, lookAt, travel, get carry() { return carry; }, set carry(c) { if (c && !carry) { off.yaw = off.pitch = 0; look = null; } if (!c && carry) p.vx = p.vz = 0; carry = c; }, get looking() { return !!look; }, save: () => ({ x: p.x, z: p.z, f: p.f, yaw: p.yaw, pitch: p.pitch }),
     // no place at all, or not one on these maps (an older cassette): the middle of the hall, facing the ballroom gates
     load(d) {
       const on = d && [d.x, d.z, d.yaw, d.pitch].every(Number.isFinite) && FLOORS[d.f] && level.heightAt(d.f, Math.floor(d.x), Math.floor(d.z)) !== null;

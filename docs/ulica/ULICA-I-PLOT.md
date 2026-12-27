@@ -101,11 +101,16 @@ Każdy radzi co innego, a gracz wybiera:
 | **B. „Tniemy siatkę.”** | Zbyszek → Tomek wyciąga nożyce z torby. Kilka cięć, siatka odskakuje, przeciskacie się. | dziura w siatce po wschodniej stronie, na wysokości okien jadalni | `entry = B` |
 | **C. „Od tyłu, przez dostawy.”** | Magda → Tomek otwiera kłódkę drucikiem. Magda: „Nie pytaj, skąd umiem.” Kłódka puszcza od razu. „Ona w ogóle była zamknięta?” | uchylona brama dostaw, kłódka na śniegu | `entry = C` |
 
+**Przebieg [ustalone, v0.20.4]:** każde wejście widać od początku do końca, oczami gracza, z jego własnymi dłońmi (te same co w biurze, rękaw zimowej kurtki). Podczas przejścia nie ma czarnego ekranu, można się lekko rozglądać.
+- **A:** ranna osoba podchodzi krokiem, chwyta pręty, staje na poprzeczce, podciąga się dwa razy. Sięga za drut, syk, cofa dłoń, na pręcie zostaje krew. „Kurwa… Nic mi nie jest.”, noga nad bramą, zeskok w śnieg. Potem gracz: pręty, krew tuż obok dłoni, ciemny front hotelu nad bramą, lądowanie. Reszta wchodzi za nim; Zbyszka ktoś podsadza.
+- **B:** krótkie ściemnienie na obejście płotu, w nim kroki. Osoba klęka i tnie nożycami od dołu do góry, przy każdym cięciu odskakuje jeden drut. Druga świeci. Odgina siatkę i ją trzyma. Gracz schyla się, odsuwa brzeg dłonią, kurtka zaczepia o drut. Kto trzyma siatkę, wchodzi ostatni.
+- **C:** obejście jak w B. Osoba dłubie w kłódce dwoma drucikami. **Kłódka puszcza ponad sekundę po tym, jak druciki już wyszły**, i spada w śnieg. Nikt tego nie wyjaśnia. Osoba pcha bramę barkiem, brama zgarnia śnieg i staje w połowie. Resztę odpycha gracz.
+
 - `hurt`: Magda → Ewa → Tomek (nigdy Zbyszek).
 - Skutki w hotelu (sceny 11–12) to **późniejszy etap**. Teraz tylko flagi i ślady na zewnątrz.
 - Skaleczenie jest drobne: bez zbliżenia rany.
 
-**Potem:** wszyscy są na terenie i idą kilkanaście metrów do głównych drzwi, bez względu na wybór. Drzwi są uchylone. Gracz wchodzi, zaczyna się obecna scena wejścia do hotelu.
+**Potem:** wszyscy są na terenie i gracz sam idzie do głównych drzwi, bez przeniesienia. Z A to kilkanaście metrów, z B i C droga wzdłuż wschodniego boku hotelu (kontener, skrzynki, deski), najwyżej 40 s [ustalone, v0.20.4]. Drzwi są uchylone i czekają, aż cała ekipa będzie w środku. Gracz wchodzi, zaczyna się obecna scena wejścia do hotelu.
 
 ## 7. Dźwięk
 
