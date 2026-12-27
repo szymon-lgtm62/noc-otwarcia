@@ -131,7 +131,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   const allowed = (x, z, zone) => open(Math.floor(x), Math.floor(z), zone || o.s.where);
 
   function walk(dt) {
-    const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk(), own = Math.hypot(p.vx, p.vz), gate = s.where === 'road' && s.way > Math.min(...A.gate.map((g) => g[0]));
+    const p = player.state, s = o.s, A = S.crew, want = slots(), said = talk(), own = s.leaving ? 0 : Math.hypot(p.vx, p.vz), gate = s.where === 'road' && s.way > Math.min(...A.gate.map((g) => g[0]));
     const speaker = said && o.crew.find((c) => c.id === said.who);
     o.crew.forEach((c, i) => {
       const w = c.goal || (s.where === 'grounds' && c.zone && c.zone !== 'grounds' ? { x: c.x, z: c.z, face: c.face || p } : want[i]), ox = c.x, oz = c.z; let dx = w.x - c.x, dz = w.z - c.z, d = Math.hypot(dx, dz);

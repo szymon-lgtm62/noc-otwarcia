@@ -394,8 +394,8 @@ export const SCENES = [
     id: 'fence_b', place: 'Siatka', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'round', wait: 1.8 }, // round the corner of the fence, in the dark
-      { stage: { where: 'side', entry: 'B', light: true }, wait: 1 },
+      { act: 'round', wait: 1.5 }, // round the corner of the fence, in the dark
+      { stage: { where: 'side', entry: 'B', light: true }, wait: 0.3 },
       { act: 'cut', wait: 0.2 }, { gathered: 18 },
       { act: 'through', wait: 0.2 }, { gathered: 14 },
     ],
@@ -404,8 +404,8 @@ export const SCENES = [
     id: 'fence_c', place: 'Brama dostaw', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'round', wait: 1.8 },
-      { stage: { where: 'side', entry: 'C', light: true }, wait: 1 },
+      { act: 'round', wait: 1.5 },
+      { stage: { where: 'side', entry: 'C', light: true }, wait: 0.3 },
       { act: 'pick', wait: 1.9 },
       { say: 'magda', line: 'ask' },
       { act: 'unlock', wait: 2.5 }, { act: 'go' }, // the wires are away already when the lock gives

@@ -212,6 +212,10 @@ Co się dzieje: Ktoś z ekipy chce zawracać.
 
 Co się dzieje: Znicze i maskotki przy zamkniętej bramie. Gracz wybiera, którędy wejść.
 
+- MAGDA albo TOMEK: Zamknięte. Musimy tu jakoś wejść. [fence_gate.shut]
+- EWA albo TOMEK: Górą się da. [fence_gate.top]
+- ZBYSZEK albo TOMEK: Siatka ledwo się trzyma. [fence_gate.mesh]
+- MAGDA albo TOMEK: Z tyłu są dostawy. [fence_gate.rear]
 - GRACZ WYBIERA:
   - wybór 1: Przez płot. [fence_gate.over]
     - (dalej: scena `fence_a`)
@@ -219,12 +223,15 @@ Co się dzieje: Znicze i maskotki przy zamkniętej bramie. Gracz wybiera, któr�
     - (dalej: Wejście bokiem, przez przeciętą siatkę. Bez słów.)
   - wybór 3: Od tyłu, przez dostawy. [fence_gate.back]
     - (dalej: scena `fence_c`)
+- INNY NAPIS W TEJ SCENIE: Gdzie idziesz? Tędy! [fence_gate.here]
 
 ## 22. Brama (`fence_a`)
 
 Co się dzieje: Wejście górą, przez bramę. Ktoś kaleczy sobie rękę.
 
-- MAGDA albo EWA albo TOMEK: Kurwa… Nic mi nie jest. [fence_a.cut]
+- MAGDA albo EWA albo TOMEK: Ała! Kurwa, kostka! [fence_a.cut]
+- ZBYSZEK albo TOMEK albo EWA: Pokaż. [fence_a.show]
+- MAGDA albo EWA albo TOMEK: Nic mi nie jest. [fence_a.fine]
 - ZBYSZEK: Podsadźcie dziadka. [fence_a.lift]
 
 ## 23. Brama dostaw (`fence_c`)
@@ -583,9 +590,9 @@ Co się dzieje: Zasłony są zaciągnięte, choć nikt ich nie ruszał. Ktoś je
 - TOMEK albo EWA: Ani drgną. Ani drgną! [boarded_window.stuck]
 - EWA albo MAGDA: Osmalone. Jak… jak z pożaru. [boarded_window.burnt]
 - ZBYSZEK albo TOMEK albo MAGDA (gdy weszli przez bramę): Na klamce jest krew. [boarded_window.blood]
-- MAGDA (gdy weszli przez bramę, gdy skaleczenie ma Magda): Moja. Z płotu. Tylko że ja tej klamki nie dotykałam. [boarded_window.mine.magda]
-- EWA (gdy weszli przez bramę, gdy skaleczenie ma Ewa): Moja. Z płotu. Tylko że ja tej klamki nie dotykałam. [boarded_window.mine.ewa]
-- TOMEK (gdy weszli przez bramę, gdy skaleczenie ma Tomek): Moja. Z płotu. Tylko że ja tej klamki nie dotykałem. [boarded_window.mine.tomek]
+- MAGDA (gdy weszli przez bramę, gdy skaleczenie ma Magda): Ja mam rozciętą kostkę, nie rękę. To nie moja krew. [boarded_window.mine]
+- EWA (gdy weszli przez bramę, gdy skaleczenie ma Ewa): (ta sama kwestia co wyżej, „Ja mam rozciętą kostkę, nie rękę. To nie moja krew.”)
+- TOMEK (gdy weszli przez bramę, gdy skaleczenie ma Tomek): (ta sama kwestia co wyżej, „Ja mam rozciętą kostkę, nie rękę. To nie moja krew.”)
 - MAGDA albo TOMEK albo EWA (gdy weszli przez siatkę): Przez szparę widać siatkę. Dziura jest zadrutowana. [boarded_window.wired]
 - EWA albo ZBYSZEK (gdy weszli przez siatkę): Przecież tamtędy weszliśmy. [boarded_window.our_hole]
 - ZBYSZEK albo MAGDA (gdy weszli od dostaw): Łańcuch. Od środka. [boarded_window.chain]
