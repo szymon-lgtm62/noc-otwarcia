@@ -60,11 +60,11 @@ function paintMarks() {
     for (let d = 0; d < 470 * far; d++) {
       const p = d / 470, n = deep(p) * k * (0.85 + 0.3 * r()), x = x0 - d, y = path(p); if (n < 0.06) continue;
       const w = Math.max(1, Math.round(1 + 5.5 * n)); // broad where it was torn open first
-      dot(x, y - w / 2 - 1.5, '#0b0907', 0.8 * n + 0.15, 1, 2); // the edge above it throws a shadow into the groove
-      for (let j = 0; j < w; j++) dot(x, y - w / 2 + 0.5 + j, r() < 0.2 ? '#a89a7c' : j < w * 0.35 ? '#c2b597' : '#efe6cf', 0.75 + 0.3 * n);
-      dot(x, y + w / 2 + 0.5, '#f7f0dc', 0.55 * n); if (r() < 0.16 * n) dot(x + r() * 3, y + (r() < 0.5 ? -1 : 1) * (w / 2 + 1 + r() * 3), '#e2d8bd', 0.9, 1 + (r() * 3) | 0, 1 + (r() * 2) | 0); // plaster chipped off at the sides
+      dot(x, y - w / 2 - 1.5, '#0b0907', 0.85 * n + 0.2, 1, 3); // the edge above it throws a shadow into the groove
+      for (let j = 0; j < w; j++) dot(x, y - w / 2 + 0.5 + j, r() < 0.25 ? '#5c503c' : j < w * 0.45 ? '#6e6149' : '#a89b7e', 0.8 + 0.3 * n);
+      dot(x, y + w / 2 + 0.5, '#c9bd9f', 0.5 * n); if (r() < 0.16 * n) dot(x + r() * 3, y + (r() < 0.5 ? -1 : 1) * (w / 2 + 1 + r() * 3), '#b3a688', 0.9, 1 + (r() * 3) | 0, 1 + (r() * 2) | 0); // plaster chipped off at the sides
     }
-    for (let i = 0; i < 26 * k; i++) dot(x0 - r() * 330, y0 + 20 + r() * 30, '#d9ceb2', 0.35 * r()); // dust that has stuck below
+    for (let i = 0; i < 26 * k; i++) dot(x0 - r() * 330, y0 + 20 + r() * 30, '#a89b7e', 0.35 * r()); // dust that has stuck below
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;

@@ -305,7 +305,7 @@ export const T = {
     // claws: the nails, lasts = how long (the recording at this rate), turn = [so long after they begin, seconds] your head goes round; close = the view goes up to the wall, stay = nothing moves.
     // near, out = the lighter by the cigarette, held out to the wall (metres from the eye: right, up, back); shake = how much the hand trembles;
     // stand = where you stop, wall, up = where on the wall you look (z, metres above the floor); back = where you are after turning round, look = in front of the marks, side = the middle of what you see there
-    smoke: { light: 1.9, blow: 4.6, lying: 0.45, spark: 6, claws: 6.8, rate: 0.9, lasts: 3.2, turn: [0.9, 1.9], close: 1.1, stay: 2, end: 8.4, near: [-0.02, -0.2, -0.27], out: [-0.075, -0.185, -0.36], shake: 0.0016, stand: [12.7, 33.7], wall: 34.45, up: 1.35, back: [12.1, 32.3], look: [12.72, 31.35], side: 0.35 },
+    smoke: { light: 1.9, blow: 4.6, lying: 0.65, spark: 6, claws: 6.8, rate: 0.9, lasts: 3.2, turn: [0.9, 1.9], close: 1.1, stay: 2, end: 8.4, near: [-0.02, -0.2, -0.27], out: [-0.075, -0.185, -0.36], shake: 0.0016, stand: [12.7, 33.7], wall: 34.45, up: 1.35, back: [12.1, 32.3], look: [12.72, 31.35], side: 0.35 },
     // the hand in front of your eyes (metres from the eye: right, up, back) and how it is turned (radians)
     open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.115, -0.15, -0.52], turn: [-0.95, 0.1, 0.32] },
     panic: 15,            // seconds of quick breath and heartbeat after the flame has gone, slower and slower

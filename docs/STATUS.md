@@ -1,6 +1,17 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9 i v0.20.10 „Recepcja i kamery” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10 i v0.20.11 „Piwnica, wrota i ściany” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.11 „Piwnica, wrota i ściany” (28.12.2026, tag `v0.20.11`)
+- **Kabel:** za plecami trzy mokre kroki, potem widok sam opada na dwa ślady tuż za butami gracza i idzie po kolejnych do szafy. Gdy gracz odwróci się od pustej szafy, podłoga jest sucha.
+- **Papieros:** ✋ „Zapal papierosa”, chuchnięcie, ciemność, pazury, widok sam pokazuje cztery świeże rysy.
+- **Wrota:** ✋ „Otwórz”, dłoń szarpie gałkę. Melodia oddala się w głąb sali.
+- **Ściany:** ok. 500 zniszczeń z 16 kształtów, jedno wywołanie rysowania na część hotelu. Kod: `src/stains.js`, liczby: `T.stains`, zasady: `STRACH.md`.
+
+### Test na telefonie (3 kroki, w słuchawkach)
+1. Moment 18: popraw kabel i nic nie rób. Czy ślady tuż za Tobą straszą? Potem otwórz szafę i się odwróć.
+2. Przy wyjściu zapal papierosa. Czy chuchnięcie słychać przy lewym uchu, a pazury z lewej?
+3. Moment 21: podejdź do wrót i otwórz. Czy melodia odchodzi w głąb, a nie urywa się? Po drodze popatrz na ściany.
 
 ## v0.20.10 „Recepcja i kamery” (28.12.2026, tag `v0.20.10`)
 - **Torba:** rozmowa o pożarze w marszu, torba na ladzie od razu po dojściu. Od podejścia gracza do lady do melodii ok. 2 s idąc, ok. 3 s biegiem (było 11 s).
