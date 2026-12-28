@@ -319,7 +319,7 @@ export const T = {
   // worn, pale = how often there is a greasy patch by a door, a paler place where a picture hung. keep = [floor, x, z, radius]: walls left clean (signs, scratches, cameras).
   // odd: the two or three places that look like somebody for a moment. n = the way the wall faces
   stains: {
-    damp: 0.5, apart: 9, soot: 15, worn: 0.45, pale: 0.16,
+    damp: 0.46, often: 0.1, apart: 6, soot: 15, worn: 0.45, pale: 0.16,
     keep: [[0, 14, 30.8, 1.7], [0, 14, 34.4, 0.9], [0, 1.2, 35, 1.2], [1, 22, 34.95, 1.6], [2, 8, 32, 0.9], [2, 6.4, 34, 0.9], [2, 12.7, 34, 0.9], [2, 2.6, 34, 0.9], [2, 2.4, 32, 0.8], [2, 3.5, 24, 1], [2, 18.5, 36, 1], [2, 22, 35, 1], [2, 24.6, 37, 1], [3, 58, 35.1, 1.2], [3, 54.2, 33, 1.2], [3, 54.6, 41, 1.2]],
     odd: [{ name: 'figure', f: 2, x: 13, z: 32, n: [0, 1], y: 0.98, size: [1, 1.95] }, { name: 'figure', f: 0, x: 18, z: 35, n: [0, -1], y: 0.9, size: [0.85, 1.7] }, { name: 'face', f: 2, x: 40, z: 34, n: [-1, 0], y: 1.75, size: [1, 1.05] }],
   },

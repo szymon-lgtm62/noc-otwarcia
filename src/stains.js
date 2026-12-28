@@ -16,7 +16,7 @@ const fbm = (x, y, s) => noise(x, y, s) * 0.53 + noise(x * 2.1, y * 2.1, s + 7) 
 // ---------- the shapes: u, v = 0 … 1 from the upper left corner; each gives [r, g, b, a] ----------
 const WATER = [58, 40, 20], TIDE = [40, 26, 12], MOULD = [22, 26, 18], PLASTER = [150, 142, 124], OLDER = [112, 100, 70], EDGE = [196, 184, 156], SOOT = [10, 8, 7];
 const stain = (f, a = 0.62, c = WATER) => { // f: > 0 inside; a darker line where the water stopped
-  if (f <= 0) return [0, 0, 0, 0]; const line = soft(0, 0.02, f) * (1 - soft(0.03, 0.09, f)); return [...c.map((v, i) => mix(v, TIDE[i], line)), a * (soft(0, 0.03, f) * 0.45 + line * 0.5 + soft(0.05, 0.6, f) * 0.45)]; };
+  if (f <= 0) return [0, 0, 0, 0]; const line = soft(0, 0.02, f) * (1 - soft(0.03, 0.09, f)); return [...c.map((v, i) => mix(v, TIDE[i], line)), Math.min(0.92, a * (soft(0, 0.03, f) * 0.75 + line * 0.7 + soft(0.05, 0.6, f) * 0.4))]; };
 const leak = (s, drips, lean = 0) => (u, v) => { // from above: a wide patch under the ceiling, narrower and narrower runs below it
   const w = fbm(u * 5, v * 3, s), x = u + lean * v; let f = 0.62 - v * 1.7 - Math.abs(x - 0.5) * 0.95 + (w - 0.5) * 0.9;
   for (const [at, wide, long] of drips) f = Math.max(f, Math.min(0.3, (wide * (1 - (v / long) * 0.65) - Math.abs(x - at + (noise(v * 6, at * 40, s) - 0.5) * 0.035)) * 9, (long - v) * 3 + (w - 0.5) * 0.5));
@@ -44,8 +44,8 @@ const SHAPES = {
   paleA: pale(0.24, 0.32), paleB: pale(0.36, 0.22),
   sootA: soot(91, 0.86), sootB: (u, v) => { const x = u + (noise(v * 4, 2, 95) - 0.5) * 0.25; let f = 0; for (const [at, w, l] of [[0.25, 0.09, 0.7], [0.47, 0.14, 1], [0.74, 0.08, 0.55]]) f = Math.max(f, (1 - Math.abs(x - at) / w) * soft(l, l * 0.3, v)); return [...SOOT, 0.75 * soft(0.05, 0.9, f * (0.6 + fbm(u * 9, v * 5, 96)))]; }, // the flames licked up here
   // twice or three times in the whole hotel, and nobody ever says so
-  figure: (u, v) => { const body = Math.max(1 - Math.hypot((u - 0.5) / 0.085, (v - 0.27) / 0.075), 1 - Math.hypot((u - 0.5) / (0.09 + 0.12 * soft(0.36, 0.85, v)), (v - 0.66) / 0.33)); return stain(body * 0.55 + (fbm(u * 8, v * 8, 101) - 0.5) * 0.42 - 0.02, 0.7, [36, 26, 15]); },
-  face: tear(113, (u, v) => { const head = (1 - Math.hypot((u - 0.5) / 0.27, (v - 0.48) / 0.36)) * 0.8, hole = Math.max(1 - Math.hypot((u - 0.39) / 0.062, (v - 0.41) / 0.05), 1 - Math.hypot((u - 0.6) / 0.056, (v - 0.43) / 0.046), 1 - Math.hypot((u - 0.51) / 0.07, (v - 0.67) / 0.055)); return hole > 0 ? 0.02 - hole * 0.6 : head; }, 0.25),
+  figure: (u, v) => { const body = Math.max(1 - Math.hypot((u - 0.52) / 0.12, (v - 0.24) / 0.09), 1 - Math.hypot((u - 0.5) / (0.21 - 0.05 * soft(0.5, 0.9, v)), (v - 0.64) / 0.32)), run = v > 0.8 ? (noise(u * 26, 1, 103) - 0.45) * 0.5 * (1.05 - v) * 5 : -1; return stain(Math.max(body * 0.6, run) + (fbm(u * 6, v * 6, 101) - 0.5) * 0.75, 0.7, [36, 26, 15]); },
+  face: tear(113, (u, v) => { const head = (1 - Math.hypot((u - 0.5) / 0.27, (v - 0.48) / 0.36)) * 0.55 + (fbm(u * 5, v * 5, 117) - 0.5) * 0.7, hole = Math.max(1 - Math.hypot((u - 0.39) / 0.062, (v - 0.41) / 0.05), 1 - Math.hypot((u - 0.6) / 0.056, (v - 0.43) / 0.046), 1 - Math.hypot((u - 0.51) / 0.07, (v - 0.67) / 0.055)); return hole > 0 ? Math.min(head, 0.06 - hole * 0.5) : head; }, 0.25),
   paper: (u, v) => { const k = 0.78 + 0.3 * fbm(u * 6, v * 9, 121); return [168 * k, 154 * k, 124 * k, 1]; }, // the back of a strip that hangs down
 };
 const NAMES = Object.keys(SHAPES), GROUPS = { leak: ['leakA', 'leakB', 'leakC'], damp: ['dampA', 'mould'], tear: ['tearA', 'tearB', 'tearC'], pale: ['paleA', 'paleB'], soot: ['sootA', 'sootB'], worn: ['worn'] };
@@ -75,10 +75,11 @@ export function* buildStains(map, bake, groups, partAt) {
   const mat = withBaked(new THREE.MeshLambertMaterial({ map: yield* paint(), transparent: true, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const pick = (kind, f, x, z) => { // the shape that has not been used for the longest way around here
     const far = (name) => Math.min(...used.filter((u) => u.name === name && u.f === f).map((u) => Math.hypot(u.x - x, u.z - z)), 99), list = GROUPS[kind].map((name) => [far(name) + r() * 3, name]).sort((a, b) => b[0] - a[0])[0]; return list[0] > S.apart ? list[1] : null; };
+  const ash = (f, x, z) => (f === GROUND || f === 2) && z < gates.z && x > 20 && x < 42; // the ballroom: even what is under the paper is black with smoke
   function add(kind, f, x, z, [dx, dz], along, y, size, opts = {}) { // x, z: the open tile in front of the wall; along = metres to the right of its middle; y = the height of the middle
     const name = SHAPES[kind] ? kind : pick(kind, f, x, z); if (!name) return false;
     const px = x + 0.5 - dx * 0.5, pz = z + 0.5 - dz * 0.5, wx = px + dz * along, wz = pz - dx * along, Y = FLOORS[f].y; if (S.keep.some(([kf, kx, kz, kr]) => kf === f && Math.hypot(kx - wx, kz - wz) < kr + size[0] * 0.4)) return false;
-    used.push({ name, f, x, z }); (out[partAt(f, x, z)] ??= []).push(patch(name, [wx, Y + y, wz], [dx, dz], ...size, { flip: r() < 0.5, ...opts })); return name; }
+    used.push({ name, f, x, z, at: [wx, y, wz], n: [dx, dz] }); (out[partAt(f, x, z)] ??= []).push(patch(name, [wx, Y + y, wz], [dx, dz], ...size, { flip: r() < 0.5, ...opts, tint: (opts.tint || 1) * (ash(f, x, z) ? 0.4 : 1) })); return name; }
   const flap = (f, x, z, n, along, y, w, h) => { // a strip that has come off at the top and hangs down in a curl, with its shadow on the wall
     add('sootA', f, x, z, n, along + 0.03, y - 0.05, [w * 1.3, h * 1.1], { tint: 0.5, off: 0.004 }); add('paper', f, x, z, n, along, y, [w, h], { off: 0.01, bend: (k) => [0.02 + 0.16 * Math.sin((1 - k) * 2.6) ** 2 * (1 - k * 0.6), -0.1 * (1 - k) ** 2 * h] }); };
   // how far the wall goes on beside this tile, without a corner, a door or a window: [to the left, to the right]
@@ -87,7 +88,7 @@ export function* buildStains(map, bake, groups, partAt) {
     if (wallAt(f, x, z) || map.shape(f, x, z) === 'D' || 'uU'.includes(map.base(f, x, z))) continue;
     for (const [ox, oz] of DIRS) { // the wall on this side
       if (map.shape(f, x + ox, z + oz) === '#') {
-        const n = [-ox, -oz], [L, R] = run(f, x, z, n), damp = fbm(x * 0.13 + f * 9, z * 0.13, 5), dry = damp < S.damp, side = r() < 0.5 ? -1 : 1, wide = Math.min(L, R) * 2 + 1, corner = (L === 0 && wallAt(f, x - n[1], z + n[0])) || (R === 0 && wallAt(f, x + n[1], z - n[0])), burnt = f === GROUND || f === 2 ? clamp(1 - Math.hypot(x - gates.x - 1.5, z - gates.z) / S.soot) : 0;
+        const n = [-ox, -oz], [L, R] = run(f, x, z, n), damp = fbm(x * 0.13 + f * 9, z * 0.13, 5), dry = damp < S.damp - ('.,'.includes(map.base(f, x, z)) ? S.often : 0), side = r() < 0.5 ? -1 : 1, wide = Math.min(L, R) * 2 + 1, corner = (L === 0 && wallAt(f, x - n[1], z + n[0])) || (R === 0 && wallAt(f, x + n[1], z - n[0])), burnt = f === GROUND || f === 2 ? clamp(1 - Math.hypot(x - gates.x - 1.5, z - gates.z) / S.soot) : 0;
         const door = [-1, 1].find((s) => map.shape(f, x + ox + n[1] * s, z + oz - n[0] * s) === 'D'), glass = [-1, 1].find((s) => 'OF'.includes(map.shape(f, x + ox + n[1] * s, z + oz - n[0] * s)));
         if (burnt && r() < burnt * 0.75) { const h = 1 + burnt * 1.5; add('soot', f, x, z, n, 0, WALL_H - h / 2, [Math.min(1.5, wide), h], { tint: 0.6 }); }
         if (door && r() < S.worn) add('worn', f, x, z, n, door * 0.22, 1.12, [0.5, 0.75]);
@@ -95,9 +96,9 @@ export function* buildStains(map, bake, groups, partAt) {
         if (corner && r() < (dry ? 0.06 : 0.55)) add(r() < 0.6 ? 'leak' : 'damp', f, x, z, n, 0, r() < 0.7 ? WALL_H - 1 : 0.6, [1, r() < 0.5 ? 1.2 : 1.9]);
         else if (!dry && !door && !glass && wide >= 1) { // a cluster: one big thing, and what belongs to it
           const k = r(), w = Math.min(wide, 1.1 + r() * 1.1);
-          if (k < 0.16) add('leak', f, x, z, n, 0, WALL_H - w * 0.62, [w, w * 1.24]);
-          else if (k < 0.27) { const s = 0.8 + r() * 0.9, y = 1 + r() * 1.5; if (add('tear', f, x, z, n, 0, y, [Math.min(s, wide), s]) && s > 1 && r() < 0.7) flap(f, x, z, n, side * 0.12, y - s * 0.12, s * 0.26, s * 0.52); }
-          else if (k < 0.33) add('damp', f, x, z, n, 0, 0.55, [w, 1.1]);
+          if (k < 0.3) add('leak', f, x, z, n, 0, WALL_H - w * 0.62, [w, w * 1.24]);
+          else if (k < 0.52) { const s = 0.8 + r() * 0.9, y = Math.max(1 + r() * 1.5, f === 0 || f === 4 ? 0 : 1.12 + s / 2); /* paper, not the wooden panels below it */ if (add('tear', f, x, z, n, 0, y, [Math.min(s, wide), s]) && s > 1 && r() < 0.7) flap(f, x, z, n, side * 0.12, y - s * 0.12, s * 0.26, s * 0.52); }
+          else if (k < 0.62) add('damp', f, x, z, n, 0, 0.55, [w, 1.1]);
         } else if (dry && wide >= 3 && r() < S.pale && f !== 0 && f !== 4) add('pale', f, x, z, n, 0, 1.75 + r() * 0.15, [0.9 + r() * 0.35, 1 + r() * 0.3]);
       }
     }
