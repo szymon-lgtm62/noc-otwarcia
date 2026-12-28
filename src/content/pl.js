@@ -388,6 +388,7 @@ export const PL = {
     title: 'AUTORZY DŹWIĘKÓW', note: 'Nagrania zostały przycięte i zgłośnione. Reszta dźwięków jest nasza. Czcionka: VT323, Peter Hull, SIL OFL 1.1.',
     list: [
       [547945, 'Slam_Heavy_Metal_Door', '81120889', 'CC BY-NC 4.0'], [408212, 'Nails on a Chalkboard', 'Idalize', 'CC BY-NC 4.0'],
+      [122651, '110502-017-0722-4_1', 'Spleencast', 'CC BY-NC 3.0'], [326561, 'CANDLE BLOW', 'Bee09', 'CC BY-NC 3.0'], [786915, 'Scratching The Door Sound Effect', 'adaws05', 'CC0'],
       [490526, 'Dark Post Apocalyptic Background 2', 'SolarPhasing', 'CC BY 4.0'], [23534, 'Opening Curtains', 'Percy Duke', 'CC BY 3.0'],
       [829092, 'locked door', '-+Fugu+-', 'CC0'], [710510, 'Door Opening Creaking', 'dleverett', 'CC0'], [881761, 'CRT TV Turn On', 'Qvantor', 'CC0'],
       [465250, 'breathing on your right side', 'P_Chester', 'CC0'], [568023, 'abyss_ ambience1', 'krotlitn', 'CC0'],

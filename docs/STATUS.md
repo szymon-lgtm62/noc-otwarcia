@@ -1,6 +1,18 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10 i v0.20.11 „Piwnica, wrota i ściany” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11 i v0.20.13 „Ślady, papieros, melodia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.13 „Ślady, papieros, melodia” (28.12.2026, tag `v0.20.13`)
+- **Ślady:** jeden za plecami, potem 13 kolejnych na oczach gracza, odstępy od 1,2 do 0,35 s, ok. 12 s. Liczby: `T.cellar.found`.
+- **Papieros:** ok. 22 s (było 14). Żar, iskra na czystej ścianie, dwa krótkie skrobnięcia, zupełna ciemność, długie pociągnięcie za plecami, rysy. Liczby: `T.cellar.smoke`.
+- **Melodia:** urywa się przy pierwszym szarpnięciu, sekunda ciszy, 15 s odchodzenia (1,3 m/s). Liczby: `T.cellar.song`.
+- **Dźwięki dobrane z wykresów, bez odsłuchu.** Skąd wycięty jest każdy: `DZWIEKI.md`.
+- **Znany problem, sprzed tej wersji:** test „the radio can be heard over the hotel” (`hotel loudness`) nie przechodzi: szmer krótkofalówki bez nagranego głosu jest prawie tak cichy jak tło hotelu. Pomiar przed zmianami i po nich jest taki sam.
+
+### Test na telefonie (3 kroki, w słuchawkach)
+1. Moment 18: popraw kabel i nic nie rób. Czy każdy krok słychać tam, gdzie pojawia się ślad? Czy pierwsze trzy to od razu stopy?
+2. Moment 20: zapal papierosa. Czy zdążyłeś się uspokoić? Czy słychać, że pazury przechodzą za plecami?
+3. Moment 21: podejdź do wrót i szarpnij. Czy masz wrażenie, że ktoś Cię usłyszał i odszedł?
 
 ## v0.20.11 „Piwnica, wrota i ściany” (28.12.2026, tag `v0.20.11`)
 - **Kabel:** za plecami trzy mokre kroki, potem widok sam opada na dwa ślady tuż za butami gracza i idzie po kolejnych do szafy. Gdy gracz odwróci się od pustej szafy, podłoga jest sucha.

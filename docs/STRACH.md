@@ -85,6 +85,19 @@ Decyzje wracają: wybór przy płocie (krew na klamce, zastawiona dziura), kłam
 - Wibracja przy mocnych momentach (Android; na iPhonie przeglądarka jej nie obsługuje).
 - Zapis nigdy w środku szczytu.
 
+## Co wynika z researchu (28.12.2026)
+- Najmocniej działa czekanie, gdy nie wiadomo, czy i kiedy coś się stanie. Cisza przed zdarzeniem jest ważniejsza niż samo zdarzenie. Gdy masz wątpliwość, wydłuż ciszę i usuń zdarzenie.
+- Gracz ma sam zdecydować, że wchodzi. Gra go nie pcha, nie popędza i nie otwiera mu drzwi na oścież.
+- Zmiana straszy tylko wtedy, gdy gracz widział wcześniej stan „przed".
+- Każde „nic tu nie ma" musi zostawić pytanie. Inaczej jest rozczarowaniem.
+- Nie powtarzaj tego samego rodzaju zdarzenia (trzask drzwi, zgaszone światło, śpiew radia).
+- Ekipa przyjechała fałszować, więc najpierw tłumaczy wszystko żartem albo podejrzewa siebie nawzajem. To wyjaśnienie kończy się dokładnie przy wrotach.
+- W całym fragmencie jest **jeden** głośny skok: uderzenie w PROMPCIE 6. Nigdzie indziej go nie dodawaj.
+- Przed odpowiedzią na trudne pytanie zostaw 1,5–3 s ciszy. Napisy nie zasłaniają środka obrazu.
+
+## Jedyny wyjątek: coś pojawia się na oczach gracza (v0.20.13)
+W całym hotelu rzeczy zmieniają się tylko wtedy, gdy nikt nie patrzy. **Jeden raz** jest inaczej: mokre ślady przy kablu K4 pojawiają się po kolei, przed graczem, aż do szafy. Działa, bo nadal nikogo nie widać, tylko skutek kroków. Nie powtarzamy tego nigdzie indziej.
+
 ## Czego unikamy
 - Jumpscare'ów co minutę i głośnych dźwięków bez powodu.
 - Pokazywania lalki w ruchu i z bliska przez długi czas (wyjątek: twarz lalki przed kamerą K4, raz).

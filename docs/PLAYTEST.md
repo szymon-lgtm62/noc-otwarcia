@@ -34,6 +34,11 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.11, 28.12.2026, uwagi Szymona (ślady, papieros, melodia, zrobione w v0.20.13)
+- „jeden się pojawia przy nas, potem je słyszymy, i pojawiają się kolejne po kolei”
+- „papieros faktycznie się odpala […] jak ktoś zdmuchuje […] te pazury też muszą trochę bardziej zbudować ten strach”
+- „powinna się oddalać z perspektywy, przestrzenią, ktoś daleko tam odchodził z tym dźwiękiem”
+
 ## v0.20.7, 28.12.2026, uwagi Szymona (piwnica, wrota i ściany, zrobione w v0.20.11)
 - „ślady powinny być od razu i na nie kamera nam zbliża, i idziemy to sprawdzić”
 - „mamy guzik zapal papierosa, postać obraca się w prawo kamerą lekko od drzwi, guzik pojawia się, jak do nich podchodzimy, i wtedy zapalamy papierosa, dźwięk, jakby ktoś nam chuchnął, i gasi się, i słyszymy zgrzytanie pazurami, i widok tych śladów bez rąk, tylko same pazury, np. 3/4 podłużne linie”

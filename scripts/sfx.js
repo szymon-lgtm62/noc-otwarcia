@@ -14,9 +14,16 @@ export const CUTS = {
   'drzwi-skrzyp': { id: 710510, from: 1.76, to: 2.64, fade: [0.05, 0.12], rate: 0.55, more: 'highpass=f=150' },
   'ekran-start': { id: 881761, from: 0, to: 1.2, fade: [0.004, 0.6], more: 'lowpass=f=9000' },
   zaklocenia: { id: 881761, from: 0.02, to: 0.42, fade: [0.02, 0.02], repeat: 4 },
-  pazury: { id: 408212, from: 12.92, to: 15.9, fade: [0.03, 0.3], more: 'highpass=f=150' },
+  pazury: { id: 408212, from: 12.92, to: 15.35, fade: [0.03, 0.008], more: 'highpass=f=150' }, // the long pull: breaks off in the middle
+  'pazur-1': { id: 786915, from: 0.5, to: 1.08, fade: [0.02, 0.08], more: 'highpass=f=150' },
+  'pazur-2': { id: 408212, from: 17.66, to: 18.92, fade: [0.03, 0.08], more: 'highpass=f=150' },
   chuchniecie: { id: 465250, from: 2.3, to: 3.6, fade: [0.07, 0.6], ch: 1, more: 'highpass=f=90,afftdn=nr=12:nf=-50' },
-  'mokre-kroki': { id: 122651, from: 0, to: 3, fade: [0.01, 0.1] }, // the original is not here yet: the game plays its own
+  zdmuchniecie: { id: 326561, from: 0, to: 0.32, fade: [0.004, 0.08] },
+  skwierczenie: { id: 326561, from: 1.28, to: 1.66, fade: [0.02, 0.1], more: 'highpass=f=700' },
+  'mokry-krok-1': { id: 122651, from: 4.86, to: 5.22, fade: [0.01, 0.12], more: 'highpass=f=110,afftdn=nr=12:nf=-40' },
+  'mokry-krok-2': { id: 122651, from: 8.21, to: 8.55, fade: [0.01, 0.12], more: 'highpass=f=110,afftdn=nr=12:nf=-40' },
+  'mokry-krok-3': { id: 122651, from: 12.56, to: 12.9, fade: [0.01, 0.12], more: 'highpass=f=110,afftdn=nr=12:nf=-40' },
+  'mokry-krok-4': { id: 122651, from: 15.81, to: 16.15, fade: [0.01, 0.12], more: 'highpass=f=110,afftdn=nr=12:nf=-40' },
   'cisza-hotelu': { id: 568023, from: 36, to: 72, loop: 6 },
   wiatr: { id: 490526, from: 36, to: 70, loop: 4 },
   zaslony: { id: 23534, from: 7.76, to: 8.26, fade: [0.01, 0.12] },
