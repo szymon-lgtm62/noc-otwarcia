@@ -219,8 +219,8 @@ export function* loadLevel(texts, scene) {
     balcony: door('balcony', 'B', { cell: 'door', into: -1, hinge: -0.05, swing: 3.05, speed: T.doors.speed }),
     wardrobe: door('wardrobe', 'N', { cell: 'wardrobe', into: 1, hinge: 1.1, swing: 3.05, speed: T.doors.speed, creep: T.doors.jerk, whole: true, gap: map.find('N').slice(1) }), // flag 0.6: jerked open, empty, and no way through; true: the way into the tunnel, through the right half of its back (bunker.js)
     front: door('front', 'W', { cell: 'door', into: 1, hinge: 0.06, swing: 1.5, speed: T.doors.slam, open: true, way: false }), // open until you are inside; then it slams (scene enter_hall) and stays shut till the end of the game. Nobody walks out
-    // shut until scene 5 leaves it ajar (flag room101: 0.35); then the player pushes it open by walking up to it
-    ...(kids && { room101: door('room101', [kids], { cell: 'room', into: -1, hinge: 0.94, swing: 1.48, speed: T.doors.speed, creep: T.doors.creep }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
+    // shut; wide open on K3 (flag room101: 0.6), until it slams (false); ajar for the rest of the night (0.12), then the player opens it by walking up to it. It opens into the corridor, hinged on the far side: camera 3 sees all of the leaf and the dark room
+    ...(kids && { room101: door('room101', [kids], { cell: 'room', into: 1, hinge: 0.96, right: true, swing: 2.9, speed: T.doors.speed * 2, creep: T.doors.creep, slam: T.doors.slam, whole: true }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
   };
   const boiler = map.find('D').find((t) => t.f === 0 && t.z === 35);
   if (boiler) doors.boiler = door('boiler', [boiler], { cell: 'boiler', into: 1, hinge: 0.08, swing: 1.5, speed: T.doors.speed, open: true }); // the boiler room: stands open until nobody looks (fear.js), then shut until scene 12
@@ -346,9 +346,9 @@ function rails(map, at, partAt) {
 // back = another picture on the side away from `into`; blocks = tiles that cannot be crossed while it stands open;
 // gap = only these tiles of it can be walked through;
 // creep = speed when it is only set ajar (a number instead of true); whole = ajar it does not let anybody through, however wide.
-function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, swing, speed, creep = speed, open = false, way = true, whole = false, blocks = [], gap = tiles }) {
+function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wallMats[W[cell].page], back = cell, height = DOOR_H, into, hinge, right = false, swing, speed, creep = speed, slam = creep, open = false, way = true, whole = false, blocks = [], gap = tiles }) {
   const { f, x: x0, z } = tiles[0], n = tiles.length, Y = FLOORS[f].y;
-  const leaves = (n > 1 ? [-1, 1] : [-1]).map((side) => {
+  const leaves = (n > 1 ? [-1, 1] : [right ? 1 : -1]).map((side) => {
     const len = n > 1 ? n / 2 : 1, geo = new THREE.BoxGeometry(len, height, 0.06).toNonIndexed(), uv = geo.attributes.uv, N = geo.attributes.normal;
     const m = new THREE.Matrix4().setPosition(side < 0 ? x0 : x0 + n, Y, z + hinge);
     for (let i = 0; i < uv.count; i++) {
@@ -375,7 +375,7 @@ function buildDoor(map, W, wallMats, bake, groups, id, tiles, { cell, mat = wall
   const target = () => swing * +(d.want || 0); // want: true, false, or a part of the way (0.35 = ajar)
   d.set = (want, snap) => { d.want = want; d.open = !!want; if (snap) d.angle = target(); apply(); };
   d.update = (dt) => {
-    const to = target(), v = dt * (d.want === true ? speed : creep);
+    const to = target(), v = dt * (d.want === true ? speed : d.want ? creep : slam);
     if (d.angle === to) return;
     d.angle = d.angle < to ? Math.min(to, d.angle + v) : Math.max(to, d.angle - v);
     apply();

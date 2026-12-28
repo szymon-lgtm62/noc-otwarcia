@@ -16,8 +16,8 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 8:41–9:08 | hol | „Ale luksus”, dzieci zginęły dwa tygodnie temu | 2 |
 | 9:09–10:14 | hol | torba na ladę, melodia z kasety, która miała być pusta, znak sprayem, „spadamy stąd”, test krótkofalówek (+ok. 40 s od v0.20.5) | 2 |
 | 10:14–11:24 | hol, baza | podział, akumulator, kamery po kolei (0/4), twarze przy obiektywach, machanie | 1 |
-| 11:24–11:44 | baza | K3: drzwi się uchylają, „…Pewnie tak.” | 2 |
-| 11:44–12:16 | baza | K4: zamknięta szafa, mignięcie, szafa uchylona, awaria, „Ty tu jesteś szefem.” (od v0.20.6 całość krótsza o ok. 50 s: dalsze godziny w tej tabeli są o tyle zawyżone) | 3 |
+| 11:24–11:44 | baza | K3: drzwi trzaskają za plecami, K4 gaśnie, „…Przeciąg?” | 3 |
+| 11:44–12:16 | baza | „Czwórka padła”, „Ty tu jesteś szefem.” (od v0.20.6 całość krótsza o ok. 50 s: dalsze godziny w tej tabeli są o tyle zawyżone) | 3 |
 | 13:06–14:11 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
 | 14:11–14:35 | magazyn | kabel, widok sam idzie po mokrych śladach, pusta szafa | 4 |
 | 14:35–14:53 | magazyn | „Cały czas byłeś tam sam.”, Nowak myśli, że to żart ekipy | 3 |
@@ -55,7 +55,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | pauza | ustawienia nie mieściły się na telefonie | mieszczą się, a za nimi widać grę i nową jasność |
 
 ## Co sprawdziłem i zostawiłem
-- **Pół minuty spokoju przed K4:** usunięte w v0.20.6 (uwaga Szymona: „za długo trwa obserwowanie tych kamer”). Awarię zapowiada teraz uchylona szafa.
+- **Pół minuty spokoju przed K4:** usunięte w v0.20.6 (uwaga Szymona: „za długo trwa obserwowanie tych kamer”). Od v0.20.10 K4 gaśnie razem z hukiem drzwi.
 - **14:11–15:27, najgęstsze miejsce:** cztery zdarzenia w 70 s. Zostaje, bo każde jest cichsze od szafy, a potem idzie się w ciszy na górę. Jeśli na telefonie męczy, pierwsze do usunięcia jest drapanie (14:53).
 - **20:55–21:39, droga z kotłowni w ciszy:** oddech przed wrotami.
 

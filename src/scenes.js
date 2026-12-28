@@ -114,9 +114,9 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         if (st.wait) return;
       }
       if (st.wave) crew.wave(st.wave, st.at, st.seconds, st.both);
-      if (st.clip) desk()?.record(st.clip);
+      if (st.clip) desk()?.record(st.clip, desk().now - (st.ago || 0));
+      if (st.cams) desk()?.show(st.cams === 'all' ? -1 : +st.cams[1] - 1);
       if (st.lens) desk()?.lens(st.lens);
-      if (st.flicker) desk()?.disturb(st.flicker, T.monitor.flicker, true);
       if (st.sound) SOUNDS[st.sound](audio);
       if (st.stage) (place() || hall)?.stage(st.stage);
       if (st.act) (place() || hall)?.act(st.act);

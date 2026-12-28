@@ -99,6 +99,7 @@ src/
                    # (bryły: fallmaker.js, dźwięki: fallsound.js)
   bunker.js        # sceny 29–30 (AKT-2.md): ślady do szafy, pukanie, tunel, bunkier, zdjęcie, cios
                    # (bryły i zdjęcie: bunkermaker.js, dźwięki: bunkersound.js)
+  k3.js            # korytarz piętra 1 przed kamerą K3, gdy gracz siedzi przy monitorze: wieszanie kamery, chodzenie, trzask drzwi pokoju 101
   clock.js         # zegar gry, godzina w nocy
   radio.js         # krótkofalówka: sygnał, posłuchaj/odpowiedz
   events.js        # wyzwalacze straszaków i skryptów fabularnych

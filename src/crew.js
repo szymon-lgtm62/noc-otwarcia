@@ -18,7 +18,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   const C = T.crew;
   let who; // role → person
   // what the body does besides walking: head (hy, hp), torch (ay, ap: away from the body, up), what they look at, special poses (hall.js)
-  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, load: null, hands: null, low: 0, bow: 0, shake: 0, i });
+  const calm = (i) => ({ hy: 0, hp: 0, ay: 0, ap: C.torch.rest, talk: 0, glance: rnd(1, 4), around: null, face: null, aimAt: null, both: false, push: 0, reach: null, pace: 0, busy: false, lie: false, load: null, hands: null, low: 0, bow: 0, shake: 0, sweep: 0, i });
   const material = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true }));
   { // a torch held a metre from somebody's face would burn it out to a white patch: on people strong light is held back
     const lit = material.onBeforeCompile; material.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `	outgoingLight /= 1.0 + ${C.glare.toFixed(2)} * dot(outgoingLight, vec3(0.3, 0.59, 0.11));\n#include <opaque_fragment>`); };
@@ -78,12 +78,12 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
       if (f) p.yaw += clamp(wrap(Math.atan2(p.x - f.x, p.z - f.z) - p.yaw), -1, 1) * Math.min(1, dt * 2.4);
     }
     const angles = (t, y) => { const dx = t.x - p.x, dz = t.z - p.z; return [wrap(Math.atan2(-dx, -dz) - p.yaw), Math.atan2(t.y - p.y - y, Math.hypot(dx, dz))]; };
-    let [hy, hp] = to ? angles(to, p.fig.height * 0.9) : [0, -0.06];
+    let [hy, hp] = to ? angles(to, p.fig.height * 0.9) : [Math.sin(time * 1.1) * p.sweep, -0.06]; // sweep: looking about while they walk (k3.js)
     if (Math.abs(hy) > 1.9) { hy = Math.sign(hy) * 0.8; hp = 0; }
     const k = Math.min(1, dt * 4.5);
     p.hy += (hy - p.hy) * k; p.hp += (hp - p.hp) * k;
-    let [ay, ap] = p.aimAt && still ? angles({ ...p.aimAt, x: p.aimAt.x + Math.sin(time * 0.5 + p.i * 2) * 0.35 + (p.i - 1) * 0.5, y: p.aimAt.y + Math.sin(time * 0.8 + p.i) * 0.2 }, 1.05) : [Math.sin(time * 0.6 + p.i * 2) * 0.12, C.torch.rest];
-    p.ay += (clamp(ay, -0.8, 0.8) - p.ay) * k; p.ap += (clamp(ap, -1, 0.95) - p.ap) * k;
+    let [ay, ap] = p.aimAt && (still || Math.abs(angles(p.aimAt, 1.05)[0]) < 1.7) ? angles({ ...p.aimAt, x: p.aimAt.x + Math.sin(time * 0.5 + p.i * 2) * 0.35 + (p.i - 1) * 0.5, y: p.aimAt.y + Math.sin(time * 0.8 + p.i) * 0.2 }, 1.05) : [Math.sin(time * (0.6 + p.sweep) + p.i * 2) * (0.12 + p.sweep), C.torch.rest + p.sweep * 0.25];
+    p.ay += (clamp(ay, still ? -0.8 : -1.25, still ? 0.8 : 1.25) - p.ay) * k; /* on the way they shine sideways, too */ p.ap += (clamp(ap, -1, 0.95) - p.ap) * k;
     const loud = p === speaker ? Math.max(0, Math.sin(time * 13 + p.i) * 0.55 + Math.sin(time * 7.3) * 0.45 + 0.15) * (Math.sin(time * 2.1 + p.i) > -0.75 ? 1 : 0) : 0;
     p.talk += (loud - p.talk) * Math.min(1, dt * 22);
     if (p === speaker) audio.mouth(p.fig.mouthAt(pos)); // the voice comes from there

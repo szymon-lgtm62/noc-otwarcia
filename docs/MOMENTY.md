@@ -61,8 +61,8 @@ Dla Szymona. Pozwala w kilka sekund wrócić do dowolnego miejsca gry i zapisać
 | Nr | Moment | Słowa, po których też go znajdziesz |
 |---|---|---|
 | 15 | Pokój ochrony | akumulator monitor komputer baza program |
-| 16 | Drzwi na trójce | K3 uchylone przeciąg |
-| 17 | Czwórka pada | K4 awaria sprzęt szafa śnieży |
+| 16 | Drzwi na trójce | K3 huk trzask przeciąg |
+| 17 | Czwórka pada | K4 awaria sprzęt kabel śnieży |
 
 ## Piwnica
 

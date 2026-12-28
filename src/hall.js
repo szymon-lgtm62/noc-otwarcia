@@ -68,7 +68,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   // ---------- dust off the door, the mist of the paint: one cloud of specks ----------
   const speck = Array.from({ length: DUST }, () => ({ t: 1, life: 1, x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0, fall: 0 })), dg = new THREE.BufferGeometry(); let next = 0;
   for (const n of ['position', 'color']) dg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(DUST * 3), 3).setUsage(THREE.DynamicDrawUsage));
-  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: 0.028, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); dust.frustumCulled = false; dust.visible = false; level.groups[GROUND].add(dust);
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: 0.028, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); dust.frustumCulled = false; dust.visible = false; scene.add(dust); // on any floor (k3.js)
   const puff = (n, make) => { for (let i = 0; i < n; i++) Object.assign(speck[next++ % DUST], { t: 0, fall: 0.35, c: [0.3, 0.26, 0.2] }, make()); };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const offDoor = (k) => puff(Math.round(H.dust * k), () => { const top = Math.random() < 0.6; return { x: rnd(30.05, 32.95), y: top ? rnd(2.1, 2.22) : rnd(0.3, 2.1), z: 40.98, vx: rnd(-0.12, 0.12), vy: rnd(-0.25, 0.05), vz: -rnd(0.05, 0.55) * k, life: rnd(1.4, 3.4) }; });
@@ -150,8 +150,8 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
     shove() { kick = null; tween(0.2, (k) => { player.jolt.ahead = 0.24 * k * k; }, () => blow(null, 0.6)); }, // alone, once
     // The bag onto the counter, in front of your eyes; out of it: the tape recorder. The can comes out of a pocket and stays in the hand
     put_bag() {
-      const p = owner(); if (down() || carried.holder !== p) return; p.path = []; p.busy = true; const y0 = p.yaw, y1 = Math.atan2(p.x - B.x, p.z - B.z);
-      tween(0.3, (k) => { p.yaw = y0 + Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)) * ease(k); }, () => carried.go((function* () { yield* carried.put(p, SPOT); flags().bag_down = true; p.busy = false; p.face = 'you'; crew.walk(p.role, { x: PLACES.desk[0][0], z: PLACES.desk[0][1], f: GROUND }, undefined, null, 0.9); })()));
+      const p = owner(); if (down() || flags().bag_there || carried.holder !== p) return; flags().bag_there = true; p.path = []; p.goal = null; p.busy = true; const y0 = p.yaw, y1 = Math.atan2(p.x - B.x, p.z - B.z);
+      tween(0.3, (k) => { p.yaw = y0 + Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)) * ease(k); }, () => carried.go((function* () { yield* carried.put(p, SPOT, flags().ahead ? H.hurry[1] : 1); flags().bag_down = true; p.busy = false; p.face = 'you'; crew.walk(p.role, { x: PLACES.desk[0][0], z: PLACES.desk[0][1], f: GROUND }, undefined, null, 0.9); })()));
     },
     take_tape() { take(tape, on.tape, 1); },
     take_can() { const p = owner(); s.can = true; tween(0.7, (k) => { p.reach = [mix(-0.1, 1.25, ease(k)), mix(0.12, -0.2, k)]; }); audio.hall.shake(p); },
@@ -224,6 +224,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
     save: () => ({ form: s.form, eyes: s.eyes }),
     load(d) {
       jobs++; tweens = []; if (stepping) { stepping = false; player.carry = null; } up = null; holding = false; kick = null; stopSong?.(); stopSong = null; hit1 = null; gap = 0; carried.set(null); for (const p of crew.people) { p.load = p.hands = null; p.low = p.bow = 0; } speck.forEach((q) => (q.t = q.life = 1)); Object.assign(player.jolt, { x: 0, y: 0, z: 0, ahead: 0, pitch: 0, roll: 0 });
+      if (!down()) delete flags().bag_there; // saved while it was on its way down
       s = { ...start, form: PLACES[d?.form] ? d.form : null, eyes: d?.eyes || null };
       if (s.form) gather(s.form, false);
       if (flags().entrance && !flags().packed) { unpack(); if (flags().cellar) crew.walk('baza', 'gallery'); } // saved while the bag was on its way
@@ -234,6 +235,12 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
       for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       if (kick) { kick.t += dt; const k = Math.exp(-kick.t * 7) * Math.cos(kick.t * 26); player.jolt.pitch = kick.pitch * k; player.jolt.roll = kick.roll * k; if (!holding && kick.t > 0) player.jolt.ahead = kick.ahead * Math.exp(-kick.t * 6); else player.jolt.ahead = mix(player.jolt.ahead, 0, Math.min(1, dt * 5)); if (kick.t > 1.2) { kick = null; if (!holding) player.jolt.ahead = 0; } }
       if (s.paint === 'go') { const p = personOf(order('wall')[0]), pl = player.state; carry(); s.wait += dt; if (!p.path.length && (Math.hypot(pl.x - H.sign.x, pl.z - H.sign.z) < 9 || s.wait > 16)) { ACTS.shake_can(); plan(0.9, ACTS.paint); } }
+      if (s.form === 'desk' && !down()) { // whoever carries the bag puts it on the counter as soon as they are there. You run ahead: they hurry; stuck somewhere: they are there
+        const p = owner(), pl = player.state, left = Math.hypot(p.x - PUT[0], p.z - PUT[1]); s.way = (s.way || 0) + dt;
+        if (left > 1.5 && Math.hypot(pl.x - B.x, pl.z - B.z) < left - 0.3) { flags().ahead = true; p.pace = H.hurry[0]; } else p.pace = Math.max(p.pace, H.hurry[2]);
+        if (s.way > 16 && left > 0.8 && !flags().bag_there) crew.walk(p.role, { x: PUT[0], z: PUT[1], f: GROUND }, { x: PUT[0], z: PUT[1], f: GROUND });
+        if (left < 0.8) ACTS.put_bag();
+      }
       if (up) { lift = Math.min(1, lift + dt * 3); up.reach = [mix(0.95, 1.5, ease(lift)), -0.16]; up.fig.handAt(hand); tape.position.set(mix(on.tape.x, hand.x - 0.04, lift), mix(on.tape.y, hand.y, lift), mix(on.tape.z, hand.z, lift)); tape.rotation.z = lift * 1.35; } else lift = 0; // its face to you
       carried.update(dt); if (s.can) { const p = owner(); can.visible = true; p.fig.handAt(hand); can.position.set(hand.x, hand.y - 0.06, hand.z); }
       if (s.eyes === 'around' && (change -= dt) <= 0) { change = 2.2; const p = crew.people[(Math.random() * 3) | 0]; p.aimAt = at(AROUND[(Math.random() * AROUND.length) | 0]); }

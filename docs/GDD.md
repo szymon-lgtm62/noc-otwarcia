@@ -67,7 +67,7 @@ Podział gry (`FABULA.md`, `SCENY.md`): **Prolog** (biuro, wybór ekipy, ulica, 
 ### 6.4 Setup i monitor 4 kamer [ustalone]
 - Kamery są **tylko statyczne**: rozstawia je ekipa w scenie 2–4 (K1 hol, K2 drzwi sali balowej, K3 korytarz piętra 1 na klatkę, K4 róg piwnicy; `HOTEL.md`). Nikt nie nosi kamery w ręku.
 - **Setup** w bazie (pokój za recepcją, dawna ochrona): „ręka” ✋ podłącza akumulator, uruchamia monitor i sadza gracza przed monitorem. „WSTAŃ” działa zawsze, radio i pauza też.
-- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Kamera powiększona i ta, w której ktoś się rusza: ok. 10 kl./s, puste rzadziej (v0.20.6), tylko gdy gracz jest w bazie i widzi monitor. **[ustalone]** K1 w kolorze, K2, K3 i K4 w zielonej noktowizji. Budowa: `ETAP-MONITOR.md`.
+- **Monitor:** siatka 2 × 2, stuknięcie powiększa jedną kamerę. Kamera powiększona: 30 kl./s, ta z człowiekiem w widoku czterech: ok. 12, puste rzadziej (v0.20.10), tylko gdy gracz jest w bazie i widzi monitor. **[ustalone]** K1 w kolorze, K2, K3 i K4 w zielonej noktowizji. Budowa: `ETAP-MONITOR.md`.
 - **Stany kamery:** brak sygnału, działa, śnieży, brak obrazu. K2 może stać na strychu (od sceny 23).
 - **Kamery nie kłamią:** na „teraz” jest zawsze to, co gracz zastanie na miejscu.
 - **Przewijanie:** przytrzymane ◀◀ cofa cały monitor i samo zatrzymuje się 3 s przed ostatnim zdarzeniem [propozycja]; po puszczeniu nagranie gra. ▶▶ przewija do przodu, „TERAZ” wraca na żywo. Coś się dzieje, ktoś woła przez radio („widziałem coś, chodźcie szybko!”), idziemy do bazy i oglądamy. Technicznie nic się nie nagrywa: scena kładzie na taśmę „klip”, krótką listę zmian w czasie (`src/content/cameras.js`; jak dodać własny: `STATUS.md`).

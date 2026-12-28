@@ -29,6 +29,7 @@ import { createCrew } from './crew.js';
 import { createHall } from './hall.js';
 import { createCellar } from './cellar.js';
 import { createFear } from './fear.js';
+import { createK3 } from './k3.js';
 import { createBallroom } from './ballroom.js';
 import { createKids } from './kids.js';
 import { createFall } from './fall.js';
@@ -61,7 +62,7 @@ const fx = { bright: false }; // debug panel
 const ambient = new THREE.AmbientLight(T.ambient.color, T.ambient.intensity);
 scene.add(ambient);
 // everything of the hotel: there once it has been built (hotel() below)
-let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt, faces, omens;
+let level, player, dolls, events, sights, street, objectives, crew, hall, cellar, k3, fear, ballroom, kids, fall, bunker, monitor, eyes, haunt, faces, omens;
 let redraw = false; // the brightness or the size of the screen has changed in the pause: draw the game behind it once more
 const resized = () => (redraw = true); // after the listeners of render.js, which clear the picture
 addEventListener('resize', resized);
@@ -121,6 +122,7 @@ haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: s
 yield;
 cellar = yield* createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf }); // the first fright (cellar.js)
 yield;
+k3 = createK3({ hall, crew, monitor, audio, level, flags: () => scenes.flags });
 fear = yield* createFear({ offer: () => scenes.offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
 ballroom = createBallroom({ level, player, audio, eyes, hall, crew, dolls, haunt, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …until the balloon (ballroom.js)
 yield;
@@ -200,7 +202,7 @@ function furnish(d) {
   hall.load(d.hall);
   monitor.load(d.monitor);
   haunt.load(d.haunt);
-  cellar.load(); fear.load(); ballroom.load(); kids.load(); fall.load(); bunker.load(); // all of it is in the flags
+  k3.load(); cellar.load(); fear.load(); ballroom.load(); kids.load(); fall.load(); bunker.load(); // all of it is in the flags
 }
 // Into the office at one of its scenes (debug panel), and out of it to the hotel: at the end of the prologue, or a jump. What the scenes
 // of the office have set (flags) goes along; the night starts at its beginning
@@ -249,10 +251,10 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 1) { Object.assign(flags, { bag_down: true, tape_out: true, fake_signs, sign_hall: fake_signs || undefined, spray_done: true }); done.push('tape', fake_signs ? 'spray_paint' : 'spray_no'); }
   if (n > 2) { flags.radio_ok = true; done.push('tune_talk', 'radio_test'); }
   if (n > 3) { Object.assign(flags, { cellar: all.includes(cellar) ? cellar : all[1], entrance: true, packed: true }); done.push('split'); }
-  if (n > 4) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', checked_k1: true, checked_k2: true, checked_k3: true, cams_done: true }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
-  if (n > 5) { Object.assign(flags, { room101: 0.35, calm: true }); done.push('first_unease'); }
-  if (n > 6) { Object.assign(flags, { k4: 'snow', checked_k4: true }); done.push('k4_snow'); }
-  if (n > 7) { Object.assign(flags, { k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
+  if (n > 4) { Object.assign(flags, { saw_base: true, setup: true, computer: true, monitor_on: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', checked_k1: true, checked_k2: true, checked_k4: true, cams_done: true, room101: 0.6 }); done.push('setup', 'computer_on', 'program_on', 'cams_online'); }
+  if (n > 5) { Object.assign(flags, { room101: false, k4: 'snow', checked_k3: true, calm: true }); done.push('first_unease'); }
+  if (n > 6) done.push('k4_snow');
+  if (n > 7) { Object.assign(flags, { room101: 0.12, k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
   if (n > 8) { Object.assign(flags, { wardrobe: T.cellar.open.angle, told_prints, asked: true }); done.push('wardrobe_open', 'wardrobe_ask', 'scratching'); }
   if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
   if (n > 6) flags.boiler = false;
@@ -303,7 +305,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (after('leave')) { // the one in the base, and those who come along
     crew.walk('baza', 'base_in', 'base_in');
     for (const [role, k] of [['pietro', 1], ['piwnica', 2]]) { const by = level.near({ x: at.x + Math.sin(at.yaw) * k * 1.1, z: at.z + Math.cos(at.yaw) * k * 1.1, f: at.f ?? 1 }); crew.walk(role, by, by); crew.follow(role); }
-  } else if (n > 3 && n !== 13 && n !== 14) for (const [role, spot] of n > 14 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 17 ? { x: 33.4, z: 2.4 } : n > 15 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 4 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 5 ? 'upstairs' : 'k3']] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
+  } else if (n > 3 && n !== 13 && n !== 14) for (const [role, spot] of n > 14 ? [['baza', 'base_in'], ['piwnica', 'base_two'], ['pietro', n > 17 ? { x: 33.4, z: 2.4 } : n > 15 ? { x: 20.3, z: 31.4 } : { x: 12.8, z: 32.7, f: 0 }]] : n > 4 ? [['baza', 'base_in'], ['piwnica', 'kitchen'], ['pietro', n > 5 ? 'upstairs' : { x: 3.3, z: 33.4, f: 2 }]] : [['baza', 'gallery'], ['piwnica', 'k2_place'], ['pietro', 'k3']]) crew.walk(role, spot, spot);
   if (n > 14) crew.follow('pietro');
   if (n > 16 && !after('leave')) { if (n > 17) crew.walk('piwnica', { x: 29.6, z: 2.4 }, { x: 29.6, z: 2.4 }); crew.follow('piwnica'); }
   if (n > 19) dolls.freeBalloon(true);
@@ -509,6 +511,7 @@ function update(dt, inp) {
   if (bunker.holding) inp = bunker.down ? STILL : { ...inp, moveX: 0, moveY: 0 };
   if (!monitor.sitting && (ballroom.slow || ballroom.holding)) inp = ballroom.limit(inp);
   hall.update(dt);
+  k3.update(dt);
   cellar.update(dt);
   fear.update(dt);
   ballroom.update(dt);
@@ -519,9 +522,9 @@ function update(dt, inp) {
   bunker.update(dt);
   omens.update(dt);
   vhs.disturbance.value = Math.max(0, vhs.disturbance.value - dt * 1.2);
-  level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(door.id === 'wardrobe' && door.want !== true) && door.id !== 'boiler' /* its light and its sound go out together (fear.js) */ && audio.doorCreak(door), haunt.gatesWatched);
+  level.update(dt, scenes.flags, (door) => (door.id !== 'front' || door.open) && !(['wardrobe', 'room101'].includes(door.id) && door.want !== true) && door.id !== 'boiler' /* its light and its sound go out together (fear.js) */ && audio.doorCreak(door), haunt.gatesWatched);
   const ajar = level.doors.room101, at = player.state;
-  if (ajar?.open && ajar.want !== true && at.f === ajar.f && Math.hypot(at.x - ajar.x, at.z - ajar.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
+  if (ajar?.open && ajar.want !== true && scenes.flags.calm /* the scene on K3 is over */ && at.f === ajar.f && Math.hypot(at.x - ajar.x, at.z - ajar.z) < T.doors.push) scenes.flags.room101 = true; // left ajar: you push it open
   dolls.update();
   dolls.sway(dt);
   haunt.update(dt);

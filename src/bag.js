@@ -52,8 +52,8 @@ export function createBag(mesh, { sound = () => {} } = {}) {
       let_go(c, side); load(c, side, 1); bend(c, 0); free(c);
     },
     // …puts it down there: o = { x, y, z, yaw, lean }
-    *put(c, o) {
-      stand(c); const side = at.side, b = stoop(o.y + HIGH - c.y), s = T.bag.take, grip = handle(o), from = c.fig.palmAt(side, V()), high = Math.max(0, o.y + HIGH + 0.1 - from.y);
+    *put(c, o, hurry = 1) {
+      stand(c); const side = at.side, b = stoop(o.y + HIGH - c.y), s = T.bag.take * hurry, grip = handle(o), from = c.fig.palmAt(side, V()), high = Math.max(0, o.y + HIGH + 0.1 - from.y);
       yield* lasts(s * 1.1, (t) => { const e = span(0, s * 1.1, t), way = from.clone().lerp(grip, e); way.y += Math.sin(e * Math.PI) * high * 0.35; bend(c, b * e, (o.lean || 0) * e); reach(c, side, way, span(0, s * 0.3, t)); load(c, side, 1 - e); });
       to(o); sound('down', grip);
       yield* lasts(s * 0.8, (t) => { const e = 1 - span(0, s * 0.8, t); bend(c, b * e, (o.lean || 0) * e); reach(c, side, grip, e); });

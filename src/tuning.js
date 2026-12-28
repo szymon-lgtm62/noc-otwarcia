@@ -145,7 +145,7 @@ export const T = {
   },
 
   gateKnob: { every: 5, turn: 0.9 }, // gates_look "knob": seconds between turns of the knob, how far it turns (radians)
-  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 14, creep: 0.12, jerk: 13, push: 1.15 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself, the wardrobe jerked open; push = how close (m) you push a door ajar open
+  doors: { gates: 0.9, gatesSlow: 0.28, speed: 1.5, slam: 14, creep: 0.6, jerk: 13, push: 1.7 }, // how fast doors swing (radians a second): ballroom gates, the same by themselves (scene 13, flag gates: 1), balcony and wardrobe, front door, room 101 by itself, the wardrobe jerked open; push = how close (m) you push a door ajar open
 
   // Scares (FABULA.md ch. 5)
   scares: {
@@ -182,11 +182,12 @@ export const T = {
   monitor: {
     width: 208, height: 156, // pixels of one camera picture
     every: 1,             // seconds between two pictures of the same camera on the screen in the room (you stand)
-    smooth: 0.1,          // …while you sit in front of it: the enlarged camera, and every one with somebody in the picture (0.1 = ten pictures a second)
+    full: 0.033,          // …while you sit in front of it: the enlarged camera (the room is not drawn meanwhile)
+    smooth: 0.085,        // …in the view of all four: every one with somebody in the picture (0.1 = ten pictures a second)
     idle: 2,              // …and an empty one
-    flicker: 0.28,        // K4 flickers for so long, and then the wardrobe is ajar (how far: AJAR in content/cameras.js)
     fog: 0.04,            // the cameras see farther than you (T.fog.density)
     sign: 3,              // how brightly the painted sign shows on a camera
+    near: 0.2,            // somebody right in front of the lens: how much of its infrared lamp is left, so that you see a face and not a white patch
     people: 0.09,         // how much people stand out in it
     fade: 0.62,           // an old camera: how much of its colour is gone (0 = none, 1 = black and white)
     lamp: { distance: 30, angle: 1, penumbra: 1, decay: 1 }, // the infrared lamp of a camera (how strong: cameras.js)
@@ -195,6 +196,17 @@ export const T = {
     back: 60,             // how many seconds back the tape goes (farther when something was recorded earlier)
     lead: 3,              // rewinding stops this many seconds before a recorded event
     tube: 1,              // how much of an old picture tube: bulging glass, lines, a rolling bar, a camera that slips for a moment (0 = a flat clean picture)
+  },
+  // Whoever hangs camera 3, and the door that slams behind them (k3.js)
+  k3: {
+    hang: 2.9,            // seconds at the glass before they walk off
+    pace: [1.15, 1.45],   // m/s: about the corridor; past the open door
+    past: 6,              // metres: from here on they are past the door (it is at 4.5)
+    wave: 1.8,            // seconds they wave, if you ask for it
+    noise: 1.1, after: 0.35, snow: 0.35, // seconds: all pictures a little noisy before the slam; from the slam to the snow, how long hardly anything is seen through it
+    blow: 0.3,            // seconds from the start of the sound to the blow in it
+    hop: 0.28,            // …they jump
+    jolt: 0.05,           // how far the frame of the camera is thrown (radians)
   },
   // The dolls (dolls.js; who, where and how: content/dolls.js; what they do while nobody looks: haunt.js)
   dolls: {
@@ -377,6 +389,7 @@ export const T = {
   bag: { swing: 0.07, take: 0.5, pass: 0.5, late: 14 }, // the bag with the cameras: how far it swings with the steps (radians); seconds to bend down for it, to hand it over; after how many seconds inside the fence its owner has it in any case
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
+    hurry: [5, 0.6, 3],   // you run ahead to the counter: how fast the one with the bag runs after you (m/s), how much of the usual time putting it down takes; and how fast they walk there otherwise
     enter: [0.3, 0.75],   // seconds: when the first of the crew comes in after you, and each next one
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)

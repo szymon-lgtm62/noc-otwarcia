@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.20.10] 2026-12-28: Recepcja i kamery
+- Rozmowa o pożarze toczy się w marszu do recepcji. Torba ląduje na ladzie z ostatnim zdaniem, melodia zaczyna się zaraz potem. Kto biegnie przodem, nie czeka.
+- Nowy przebieg kamer: krótkie zdania, na K3 widać, jak ktoś wiesza kamerę, chodzi po korytarzu i odchodzi. Za jego plecami z hukiem zatrzaskują się drzwi pokoju 101, w tej samej chwili gaśnie K4.
+- Osoba na K3 macha tylko wtedy, gdy ją o to poprosisz. Jej twarz przy obiektywie nie jest już jasną plamą.
+- Drzwi pokoju 101 otwierają się na korytarz. Huk słychać z góry przez budynek i przez krótkofalówkę.
+- Szafa na K4 na żywo jest cały czas zamknięta. Uchylona jest tylko na nagraniu, tuż przed śniegiem.
+- Powiększona kamera rusza się płynnie.
+
 ## [v0.20.9] 2026-12-28: Dźwięki, brama i drzwi
 - 11 prawdziwych nagrań (drzwi, klamka, monitor, zasłony, pazury, chuchnięcie, tła). Gdy pliku nie ma, gra dawny dźwięk z kodu. Ekran „Autorzy dźwięków” w ustawieniach.
 - Brama: ktoś zaczyna mówić w marszu, trzy pomysły z latarką na danym miejscu i od razu wybór, ok. 7 s zamiast 19 s. Kto odejdzie, tego ekipa woła.
