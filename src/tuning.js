@@ -77,7 +77,7 @@ export const T = {
   // Sound (0..1)
   audio: {
     master: 0.9,
-    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 1, 'cisza-hotelu': 0.09, wiatr: 0.07, 'mokry-krok-1': 0.34, 'mokry-krok-2': 0.34, 'mokry-krok-3': 0.34, 'mokry-krok-4': 0.34, zdmuchniecie: 0.4, skwierczenie: 0.16, 'pazur-1': 0.35, 'pazur-2': 0.5 }, // the recordings (docs/DZWIEKI.md): how loud each one is
+    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 1.5, 'cisza-hotelu': 0.09, wiatr: 0.07, 'mokry-krok-1': 0.34, 'mokry-krok-2': 0.34, 'mokry-krok-3': 0.34, 'mokry-krok-4': 0.34, zdmuchniecie: 0.4, skwierczenie: 0.16, 'pazur-1': 0.28, 'pazur-2': 0.42 }, // the recordings (docs/DZWIEKI.md): how loud each one is
     mine: 0.2,            // your own voice (Nowak) while there is no recording
     ambience: 0.5,        // wind and sea
     steps: 0.35,
@@ -297,7 +297,7 @@ export const T = {
     silence: 4,         // nothing at all after it has flown open
     // the prints come one by one while you look, seconds from the first wet slap: at `look` the view turns to it (turn = how long), at `second` the next one; then the gaps, from … down to, each `quicker` than the one before;
     // still = nothing after the last one, crack = the wardrobe creaks and comes ajar; close, low = how close and how low the picture goes to the first one (m); follow = how fast your light runs after them (small = it can hardly keep up); loud = the last step against the first
-    found: { look: 0.7, turn: 0.95, second: 3.1, gaps: [1.2, 0.35], quicker: 0.76, still: 1.5, crack: 0.9, close: 0.85, low: 0.6, follow: 3.4, loud: 2 }, ajar: 0.035, plug: [1.72, 34.02], // ajar = how far one leaf comes open (radians: 3 cm); plug = where you stand at the cable: the first print is right behind you
+    found: { look: 0.7, turn: 0.95, second: 3.1, gaps: [1.2, 0.35], quicker: 0.76, still: 1.5, crack: 0.9, close: 0.5, low: 0.6, follow: 3.4, loud: 2 }, ajar: 0.035, plug: [1.72, 34.02], // ajar = how far one leaf comes open (radians: 3 cm); plug = where you stand at the cable: the first print is right behind you
     turnBack: 4,          // whoever comes this close to the way out (m) without having seen the prints is turned round to them once
     eyes: 0.6,            // how much more you see in the dark down there than elsewhere (0 = the same)
     dark: 0.72,           // how much of the last bit of light goes when you lower the flashlight

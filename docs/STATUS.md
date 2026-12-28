@@ -6,7 +6,8 @@ Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.2
 - **Ślady:** jeden za plecami, potem 13 kolejnych na oczach gracza, odstępy od 1,2 do 0,35 s, ok. 12 s. Liczby: `T.cellar.found`.
 - **Papieros:** ok. 22 s (było 14). Żar, iskra na czystej ścianie, dwa krótkie skrobnięcia, zupełna ciemność, długie pociągnięcie za plecami, rysy. Liczby: `T.cellar.smoke`.
 - **Melodia:** urywa się przy pierwszym szarpnięciu, sekunda ciszy, 15 s odchodzenia (1,3 m/s). Liczby: `T.cellar.song`.
-- **Dźwięki dobrane z wykresów, bez odsłuchu.** Kto je wymienia: `DZWIEKI.md`.
+- **Dźwięki dobrane z wykresów, bez odsłuchu.** Skąd wycięty jest każdy: `DZWIEKI.md`.
+- **Znany problem, sprzed tej wersji:** test „the radio can be heard over the hotel” (`hotel loudness`) nie przechodzi: szmer krótkofalówki bez nagranego głosu jest prawie tak cichy jak tło hotelu. Pomiar przed zmianami i po nich jest taki sam.
 
 ### Test na telefonie (3 kroki, w słuchawkach)
 1. Moment 18: popraw kabel i nic nie rób. Czy każdy krok słychać tam, gdzie pojawia się ślad? Czy pierwsze trzy to od razu stopy?

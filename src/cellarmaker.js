@@ -121,11 +121,11 @@ export function glowMap() {
 }
 
 // Everything that lies or hangs in the cellar, in the group of its floor
-export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x07090b, vertexColors: true, specular: 0x8e9aa2, shininess: 55, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export const wetFloor = (specular = 0x8e9aa2) => new THREE.MeshPhongMaterial({ color: 0x07090b, vertexColors: true, specular, shininess: 55, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 export function* buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
   yield;
-  const prints = add(new THREE.Mesh(buildPrints(PRINTS, 1.88), wetFloor()));
+  const prints = add(new THREE.Mesh(buildPrints(PRINTS, 1.88), wetFloor(0x3c444a)));
   yield;
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
   yield;

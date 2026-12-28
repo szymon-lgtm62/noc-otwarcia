@@ -159,7 +159,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
 
   const looks = () => { // how things are, from the flags alone
     o.prints.visible = (!!flags.prints || steps > 0) && tape; o.prints.geometry.setDrawRange(0, steps ? o.prints.geometry.userData.ends[steps - 1] : Infinity);
-    if (flags.wardrobe === undefined && (flags.prints_seen || crack)) level.doors.wardrobe.turn(C.ajar * (flags.prints_seen ? 1 : crack), 1); // 3 cm: whoever went in has not shut it
+    if (tape && flags.wardrobe === undefined && (flags.prints_seen || crack)) level.doors.wardrobe.turn(C.ajar * (flags.prints_seen ? 1 : crack), 1); // 3 cm: whoever went in has not shut it
     o.marks.visible = !!flags.marks && tape;
   };
   const api = {
@@ -170,7 +170,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
     get state() { return { holding: !!holding, fire: cigarette.fire, ember: cigarette.ember, steps, lean: cigarette.lean, smoke: cigarette.state, panic, bulb, lowered: player.lowered, song: !!tune, near, unseen, swing: o.swing.rotation.x, hand: hands.open.visible || cigarette.state.left, shown: { prints: o.prints.visible, marks: o.marks.visible, inside: Math.abs(o.back.rotation.y) < 0.01 } }; }, // tests; inside: its back is an ordinary back
     // while a moment holds you: no walking, and the view only goes a little to the sides
     limit(inp) { const h = holding, p = player.state; if (h.yaw === null) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - h.turn, y + h.turn), lookY: clamp(inp.lookY, p.pitch - h.pitch - h.up, p.pitch - h.pitch + h.up) }; },
-    offTape(on) { tape = !on; looks(); o.gap.visible = on && flags.wardrobe !== true && flags.wardrobe !== C.open.angle; }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
+    offTape(on) { tape = !on; looks(); if (on && level.doors.wardrobe.ajar === C.ajar) level.doors.wardrobe.turn(0); /* shut on the live picture; what a clip has done with it stays */ o.gap.visible = on && flags.wardrobe !== true && flags.wardrobe !== C.open.angle; }, // a camera is taking its picture: what you have seen on the floor and on the wall is not in it
     load() {
       jobs++; tweens = []; if (holding) player.jolt.x = player.jolt.y = player.jolt.z = 0; cigarette.stop(); if (!flags.smoked) delete flags.marks; if (!flags.song_cut) delete flags.gates_tried; panic = 0; swing = steps = crack = 0; near = shown = finding = plugged = false; unseen = looked = away = 0; breath = 0; life = 3; player.lowered = 0; free(); tune?.stop?.(); tune = null; audio.lull(false);
       bulb = flags.bulb_out ? 0 : 1; o.swing.rotation.x = 0; show(hands.open, false);
