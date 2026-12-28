@@ -25,7 +25,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   }
   const beams = new THREE.InstancedMesh(beamGeometry(C.beam), beamMaterial(), roles.length);
   beams.frustumCulled = false; scene.add(beams); // they move: no stale bounding sphere
-  const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], done: null, walked: 0, gait: 0, step: 0, repath: 0, waving: 0, fig: null, ...calm(i) }));
+  const people = roles.map((role, i) => ({ role, i, x: 0, y: 0, z: 0, f: GROUND, yaw: 0, visible: false, follow: false, goal: null, path: [], give: null, rest: 0, done: null, walked: 0, gait: 0, step: 0, repath: 0, waving: 0, fig: null, ...calm(i) }));
   const dress = (f) => { who = cast(f); for (const p of people) if (p.fig?.id !== who[p.role]) { p.fig?.dispose(); p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); } }; // role → the person who has it tonight
   who = cast({});
   for (const p of people) { p.fig = makeFigure(who[p.role], material); scene.add(p.fig.mesh); yield; } // one at a time
@@ -38,7 +38,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   let time = 0, told = 0, saying = null; // told = seconds of the line being said
 
   const hurt = (p) => flags().entry === 'A' && flags().hurt === p.fig.id; // the ankle, torn open on the wire (fence.js)
-  const isDoor = (p) => 'DGBNW'.includes(level.at(p.f, Math.floor(p.x), Math.floor(p.z)));
+  const inWay = (p) => level.mouth(p.f, Math.floor(p.x), Math.floor(p.z)); // in a doorway or right in front of one
   const put = (p, t) => Object.assign(p, { x: t.x, y: t.y, z: t.z, f: t.f });
 
   function draw(p) {
@@ -67,7 +67,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
 
   // Somebody standing (or walking) near you: where the body turns, the head looks and the torch shines
   function live(p, dt, pl) {
-    const still = !p.path.length, speaker = saying && people.find((c) => c.visible && c.fig.id === saying.who), near = p.f === pl.f && Math.hypot(pl.x - p.x, pl.z - p.z) < C.torch.notice;
+    const still = !p.path.length && !p.give, speaker = saying && people.find((c) => c.visible && c.fig.id === saying.who), near = p.f === pl.f && Math.hypot(pl.x - p.x, pl.z - p.z) < C.torch.notice;
     const eye = { x: pl.x, y: pl.y + T.eyeHeight, z: pl.z }, headOf = (c) => ({ x: c.x, y: c.y + c.fig.height * 0.9, z: c.z });
     if ((p.glance -= dt) <= 0) { p.glance = rnd(...C.torch.glance); const o = people[(p.i + 1 + ((Math.random() * 2) | 0)) % people.length]; p.around = p.around || !near ? null : Math.random() < 0.6 || !o.visible ? 'you' : o; }
     let look = p.around;
@@ -87,13 +87,28 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     const loud = p === speaker ? Math.max(0, Math.sin(time * 13 + p.i) * 0.55 + Math.sin(time * 7.3) * 0.45 + 0.15) * (Math.sin(time * 2.1 + p.i) > -0.75 ? 1 : 0) : 0;
     p.talk += (loud - p.talk) * Math.min(1, dt * 22);
     if (p === speaker) audio.mouth(p.fig.mouthAt(pos)); // the voice comes from there
-    // you walk into somebody: they step aside; on their way they go round you
+    // on their way they go round you
     const dx = p.x - pl.x, dz = p.z - pl.z, d = Math.hypot(dx, dz), room = C.torch.room;
-    if (p.f === pl.f && d < room && !p.busy) {
-      const m = Math.min(room - d, dt * 2.6), side = still ? 0 : Math.sign(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) || 1, x = p.x + (still ? (d > 0.01 ? dx / d : 1) : Math.cos(p.yaw) * side) * m, z = p.z + (still ? (d > 0.01 ? dz / d : 0) : -Math.sin(p.yaw) * side) * m, g = level.reach(p, Math.floor(x), Math.floor(z));
+    if (p.f === pl.f && d < room && !p.busy && !p.give && p.path.length) {
+      const m = Math.min(room - d, dt * 2.6), side = Math.sign(dx * Math.cos(p.yaw) - dz * Math.sin(p.yaw)) || 1, x = p.x + Math.cos(p.yaw) * side * m, z = p.z - Math.sin(p.yaw) * side * m, g = level.reach(p, Math.floor(x), Math.floor(z));
       if (g) Object.assign(p, { x, z, y: g.y, f: g.f });
-      if (!still && Math.hypot(p.path[0].x - pl.x, p.path[0].z - pl.z) < room) p.path.shift(); // you stand where they were going
+      if (Math.hypot(p.path[0].x - pl.x, p.path[0].z - pl.z) < room) p.path.shift(); // you stand where they were going
     }
+  }
+  // You walk towards somebody, or stand right in front of them: they step aside, in a passage they go back to where there is room, before you touch them
+  function giveWay(p, pl) {
+    if (p.give || p.busy || p.lie || p.f !== pl.f || Math.abs(p.y - pl.y) > 1) return;
+    const G = C.give, dx = p.x - pl.x, dz = p.z - pl.z, d = Math.hypot(dx, dz), speed = Math.hypot(pl.vx, pl.vz), going = speed > 0.4, still = !p.path.length;
+    const ux = going ? pl.vx / speed : -Math.sin(pl.yaw), uz = going ? pl.vz / speed : -Math.cos(pl.yaw), along = dx * ux + dz * uz, across = Math.abs(dx * uz - dz * ux);
+    const coming = going && along > 0 && d < G.room + speed * G.ahead && across < G.wide && level.straight(pl, p, 0);
+    if (!(still ? coming || d < G.room : coming && (p.follow || inWay(p)))) return; // whoever is on an errand goes round you, except in a doorway
+    p.give = level.aside(p, pl, ux, uz, people.filter((o) => o !== p && o.visible));
+  }
+  // A room with one way out: beside its door, never in it. The place nearest to them that you are not at
+  function beside(p, pl) {
+    const n = level.nook(pl); if (!n) return null;
+    const free = n.spots.filter((s) => Math.hypot(s.x - pl.x, s.z - pl.z) > C.give.room + 0.4 && !people.some((o) => o !== p && o.visible && Math.hypot((o.spot || o).x - s.x, (o.spot || o).z - s.z) < 0.9));
+    return (p.spot && free.find((s) => s.x === p.spot.x && s.z === p.spot.z)) || free.find((s) => s.inside) || free[0] || null;
   }
 
   // two behind you: the second one keeps further back, and nobody stands in somebody else
@@ -119,20 +134,20 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     // call = or at least within earshot, where they raise their voice; far = somewhere in the hotel, but out of earshot
     beside(id, call) { const p = people.find((c) => c.visible && c.fig.id === id), pl = player.state, d = p && p.f === pl.f ? Math.hypot(pl.x - p.x, pl.z - p.z) : 99; return call ? d < C.torch.call : d < C.torch.hear && level.lineOfSight({ x: pl.x, y: pl.y + 1.6, z: pl.z }, { x: p.x, y: p.y + 1.5, z: p.z }); },
     far(id) { return people.some((c) => c.visible && c.fig.id === id) && !api.beside(id, true); },
-    get list() { return people.map(({ role, x, y, z, f, visible, follow, path }) => ({ role, who: who[role], x, y, z, f, visible, follow, moving: path.length > 0 })); },
+    get list() { return people.map(({ role, x, y, z, f, visible, follow, path, give }) => ({ role, who: who[role], x, y, z, f, visible, follow, moving: path.length > 0 || !!give })); },
     // walk to a spot (or a place { x, z, f }); from = appear there first (out of the player's sight); done() on arrival
     walk(role, to, from, done = null, pace = 0) { // pace = m/s (0 = T.crew.walk)
       if (gone(role)) return done?.(); // vanished: a scene does not wait for them
       const p = by[role], goal = typeof to === 'string' ? SPOTS[to] : to, start = typeof from === 'string' ? SPOTS[from] : from;
       if (start) put(p, level.near(start));
-      p.follow = false; p.goal = { x: goal.x, z: goal.z, f: goal.f ?? GROUND }; p.done = done; p.pace = pace; p.face = p.aimAt = null;
+      p.follow = false; p.give = p.spot = null; p.goal = { x: goal.x, z: goal.z, f: goal.f ?? GROUND }; p.done = done; p.pace = pace; p.face = p.aimAt = null;
       p.path = (start || p.visible) && level.route(p, p.goal) || [];
       if (!p.path.length) put(p, level.near(p.goal)); // no way there, or nobody was out yet: be there
       p.visible = true;
       draw(p);
     },
-    follow(role) { if (gone(role)) return; const p = by[role]; if (!p.visible) put(p, level.near(SPOTS.base_two)); p.visible = true; p.follow = true; p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
-    stay(role) { const p = by[role]; p.follow = false; p.path = []; p.goal = null; },
+    follow(role) { if (gone(role)) return; const p = by[role]; if (!p.visible) put(p, level.near(SPOTS.base_two)); p.visible = true; p.follow = true; p.give = p.spot = p.goal = null; p.done = p.face = p.aimAt = null; p.repath = 0; },
+    stay(role) { const p = by[role]; p.follow = false; p.spot = null; p.path = []; p.goal = null; },
     // stand facing a spot and wave
     wave(role, at, seconds = 20, both = false) { if (gone(role)) return; const p = by[role], s = SPOTS[at]; p.face = s; p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.waving = seconds; p.both = both; draw(p); },
     // for a moment, on a recording of the monitor: role → { x, z, f, yaw } (up = the height of the feet, when not on the floor; true = as they really are), nobody else; without an argument as they really are
@@ -147,7 +162,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     load(d = {}) {
       dress(flags()); scare = dread(); // loaded before the crew (game.js)
       for (const p of people) {
-        Object.assign(p, { visible: false, follow: false, waving: 0, goal: null, path: [], done: null }, calm(p.i), d[p.role] || {});
+        Object.assign(p, { visible: false, follow: false, waving: 0, goal: null, path: [], give: null, spot: null, rest: 0, done: null }, calm(p.i), d[p.role] || {});
         if (p.goal) p.path = level.route(p, p.goal) || [];
         draw(p);
       }
@@ -162,32 +177,41 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
         if (p.visible && gone(p.role)) api.hide(p.role);
         if (!p.visible) continue;
         if (p.waving > 0) p.waving -= dt;
-        p.gait += ((p.path.length ? (p.fast ? C.run : p.pace || C.walk) / 1.25 : 0) - p.gait) * Math.min(1, dt * 7);
+        if (p.busy) p.give = null;
+        else giveWay(p, pl);
+        p.gait += ((p.path.length || p.give ? (p.fast || p.give ? C.run : p.pace || C.walk) / 1.25 : 0) - p.gait) * Math.min(1, dt * 7);
         const apart = p.f !== pl.f, toPlayer = Math.max(Math.hypot(pl.x - p.x, pl.z - p.z), apart ? p.path.length || Infinity : 0); // on another floor: the way there, not the straight line
         const back = p.follow ? rank(p) * C.behind : 0;
-        if (p.follow) { // keep 2–3 m behind the player; never stop in a doorway
+        if (p.follow && !p.give) { // keep 2–3 m behind the player; never stop in a doorway or in front of one
           if ((p.repath -= dt) <= 0) {
             p.repath = C.repath;
-            if (apart || toPlayer > C.followFar + back) p.path = level.route(p, pl) || [];
+            const s = (p.spot = apart ? null : beside(p, pl));
+            if (s) { if (Math.hypot(s.x - p.x, s.z - p.z) > 0.6) p.path = level.route(p, s) || []; }
+            else if (apart || toPlayer > C.followFar + back) p.path = level.route(p, pl) || [];
+            else if (!p.path.length && !p.busy && inWay(p)) p.give = level.aside(p, pl, Math.sin(p.yaw), Math.cos(p.yaw), people.filter((o) => o !== p && o.visible));
           }
-          const here = isDoor(p), ahead = p.path[0] && isDoor(p.path[0]);
-          if (!here && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && ahead))) p.path = []; // stop, but not in a doorway
+          if (!p.spot && !inWay(p) && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && p.path[0] && inWay(p.path[0])))) p.path = []; // stop
+          else if (p.path[0] && !apart && toPlayer < C.give.room + 0.2 && Math.hypot(p.path[0].x - pl.x, p.path[0].z - pl.z) < toPlayer) p.path = []; // you are in the doorway: not through you
         }
         live(p, dt, pl);
-        if (p.follow && !p.busy) keepApart(p, dt);
-        const next = p.path[0];
+        if (p.follow && !p.busy && !p.give && !p.spot) keepApart(p, dt);
+        if (p.rest > 0 && !p.give) { // they have let you pass
+          if ((p.rest -= dt) <= 0 && p.goal) p.path = level.route(p, p.goal) || [];
+          if (p.goal && p.rest > 0) { draw(p); continue; }
+        }
+        const way = p.give || p.path, next = way[0];
         if (!next) {
           if (p.goal) { p.goal = null; p.pace = 0; const d = p.done; p.done = null; d?.(); } // arrived
           draw(p);
           continue;
         }
         const dx = next.x - p.x, dz = next.z - p.z, d = Math.hypot(dx, dz);
-        const v = ((p.fast = p.follow && toPlayer > C.catchUp) ? C.run : p.pace || C.walk) * dt;
-        if (d <= v) { p.x = next.x; p.z = next.z; p.path.shift(); } else { p.x += (dx / d) * v; p.z += (dz / d) * v; }
+        const v = ((p.fast = p.follow && toPlayer > C.catchUp) ? C.run : p.give ? Math.max(C.run, Math.hypot(pl.vx, pl.vz) * 1.15) : p.pace || C.walk) * dt, sidestep = p.give?.length === 1;
+        if (d <= v) { p.x = next.x; p.z = next.z; way.shift(); if (p.give && !way.length) { p.give = null; p.rest = p.repath = C.give.rest; } } else { p.x += (dx / d) * v; p.z += (dz / d) * v; }
         const ground = level.reach(p, Math.floor(p.x), Math.floor(p.z)); // the same floor rule as the player's
         if (ground) { p.f = ground.f; p.y = ground.y; }
         const want = Math.atan2(-dx, -dz), turn = Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw));
-        p.yaw += turn * Math.min(1, dt * 8);
+        if (!sidestep) p.yaw += turn * Math.min(1, dt * 8); // one step aside: they keep their eyes on what they were looking at
         p.walked += Math.min(v, d);
         // footsteps from where they walk (positional, like the other sounds in the hotel)
         if ((p.step += Math.min(v, d)) > p.fig.stride) {

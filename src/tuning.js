@@ -262,6 +262,7 @@ export const T = {
     behind: 1.4,          // two of them follow: the second one this much further back…
     apart: 0.75,          // …and never closer to anybody than this
     repath: 1,            // seconds between new routes while following
+    give: { room: 1.05, ahead: 0.85, wide: 0.7, rest: 1.2 }, // letting you pass: nobody stands this close to you (m); how many seconds before you reach them they step aside; how far beside your way (m) still counts as in it; how long they then wait (s)
     glare: 2.6,           // how much strong light on people is held back (0 = not at all: a torch from a metre burns a face out)
     beam: 3,              // length of the flashlight beam (m)
     // power = how strongly their torches light the walls, angle = how wide (radians), spill = how much of it lights whoever stands beside, rest = where they point when there is nothing to look at (radians, down),
