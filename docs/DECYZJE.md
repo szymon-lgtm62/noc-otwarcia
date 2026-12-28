@@ -2,6 +2,14 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.13: Ślady, papieros, melodia)
+- **PROMPT 1 przerwany, PROMPT 2 zrobiony pierwszy,** bo o to prosiła nowsza wiadomość Szymona. Zaczęta część 1 leży na gałęzi `etap-v0.20.12` (nieprzetestowana) i nie ma jej w tej wersji.
+- **Ślady trwają ok. 12 s zamiast 8–10 s** (w granicy 30%). *Dlaczego:* przy krótszym czasie pierwsze trzy zlewały się w jedno. Pierwsze kroki są krótsze, potem coraz dłuższe. Cofnięcie i strojenie: `T.cellar.found`.
+- **Pod dmuchnięciem w świeczkę (326561) został dawny oddech (465250).** *Dlaczego:* samo nagranie świeczki trwa 0,3 s i nie słychać w nim człowieka. Cofnięcie: `out` w `cellarsound.js`.
+- **Głowa odwraca się w lewo jeszcze przed iskrą,** żeby czysta ściana i rysy były w tym samym kadrze.
+- **Szafa uchylona o 3 cm to tylko wygląd,** nie zapis gry. Stare kasety też ją tak zobaczą. Cofnięcie: `T.cellar.ajar`.
+- **Echo melodii słabnie z odległością wolniej niż sama melodia.** Końcówka jest głównie echem sali. Strojenie: `T.cellar.song`.
+
 ## 28.12.2026 (v0.20.11: Piwnica, wrota i ściany)
 - **Rysy zamiast dłoni zostają na ścianie na stałe**; ekipa w drodze do kotłowni dalej je zauważa („…Mówiłeś, że nic tu nie ma.”). Cofnięcie: `paintMarks` w `cellarmaker.js`.
 - **Melodia oddala się także temu, kto nie podejdzie do wrót** (6 s po wyjściu z holu albo po 75 s). Cofnięcie: `T.cellar.song`.

@@ -120,7 +120,7 @@ yield;
 eyes = createEyes({ level, player, camera, flags: scenes.flags, cameraOn: (id) => !monitor.disturbed(id) });
 haunt = createHaunt({ level, player, dolls, eyes, audio, monitor, crew, flags: scenes.flags, zoneOf: events.zoneOf });
 yield;
-cellar = yield* createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf }); // the first fright (cellar.js)
+cellar = yield* createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf, dark: (v) => curtain.set(v) }); // the first fright (cellar.js)
 yield;
 k3 = createK3({ hall, crew, monitor, audio, level, flags: () => scenes.flags });
 fear = yield* createFear({ offer: () => scenes.offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)

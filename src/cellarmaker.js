@@ -9,18 +9,19 @@ export const Y = -3.5; // the floor of the cellar
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- wet footprints of a child: somebody has stood right behind you while you had your hands on the cable, and has gone to the wardrobe ----------
-// [x, z, which way they point (0 = north), 1 right / -1 left]; the first two stand side by side, toes towards your heels; the very last one is half under its doors
-const PATH = [[2.75, 33.2], [3.9, 32.75], [5.05, 32.1], [6.2, 31.2], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.66, APART = 0.115; // metres from one foot to the next, and how far off the line each of them comes down: from afar it has to be steps, not a crack in the floor
+// [x, z, which way they point (0 = north), 1 right / -1 left]; the first one points its toes at your heels; the very last one is half under its doors
+const PATH = [[2.75, 33.2], [3.9, 32.75], [5.05, 32.1], [6.2, 31.2], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = [0.46, 1.02], APART = 0.115; // metres from one foot to the next: small steps at first, then longer and longer, and how far off the line each of them comes down: from afar it has to be steps, not a crack in the floor
 export const PRINTS = (() => {
-  const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, 0, z))), n = Math.round(curve.getLength() / STEP), out = [];
-  for (let i = 0; i <= n; i++) { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * APART * side, p.z + d.x * APART * side, Math.atan2(-d.x, -d.z), side]); }
-  return [[2.2, 33.42, 2.42, 1], [2.05, 33.27, 2.58, -1], ...out.slice(1), [8.13, 24.45, -0.1, 1], [7.89, 24.13, 0.08, -1]];
+  const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, 0, z))), len = curve.getLength(), at = [0], out = []; let far = 0;
+  while (far < len) at.push((far += Math.min(STEP[1], STEP[0] + 0.09 * at.length)));
+  for (const [i, m] of at.entries()) { const u = m / far, p = curve.getPointAt(u), d = curve.getTangentAt(u), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * APART * side, p.z + d.x * APART * side, Math.atan2(-d.x, -d.z), side]); }
+  return [[2.2, 33.42, 2.42, 1], ...out.slice(1), [8.13, 24.45, -0.1, 1], [7.89, 24.13, 0.08, -1]];
 })();
 // One bare foot, a right one: the outline of the sole [across, along], toes towards -z, and the toes [across, along, half width, half length]
 const SOLE = [[0, 0.112], [0.024, 0.1], [0.03, 0.074], [0.026, 0.045], [0.031, 0.012], [0.045, -0.022], [0.049, -0.047], [0.034, -0.062], [0.004, -0.07], [-0.026, -0.072], [-0.04, -0.056], [-0.036, -0.028], [-0.016, 0.004], [-0.008, 0.036], [-0.022, 0.066], [-0.025, 0.092]];
-const TOES = [[-0.03, -0.099, 0.0155, 0.019], [-0.002, -0.106, 0.0105, 0.0135], [0.02, -0.099, 0.0098, 0.0125], [0.039, -0.086, 0.0092, 0.0112], [0.0555, -0.067, 0.0088, 0.01]], SIZE = 1.5; // larger than life by a third: on a phone it is a few pixels
-export function buildPrints(prints = PRINTS) { // a print may have a fifth number: the height it lies at (left out: the floor of the cellar)
-  const P = [], N = [], C = [], r = mulberry32(12), ripple = 0.8;
+const TOES = [[-0.03, -0.099, 0.0155, 0.019], [-0.002, -0.106, 0.0105, 0.0135], [0.02, -0.099, 0.0098, 0.0125], [0.039, -0.086, 0.0092, 0.0112], [0.0555, -0.067, 0.0088, 0.01]], LARGE = 1.5; // larger than life by a third: on a phone it is a few pixels
+export function buildPrints(prints = PRINTS, SIZE = LARGE) { // userData.ends: how many corners belong to the first one, the first two…; a print may have a fifth number: the height it lies at (left out: the floor of the cellar)
+  const P = [], N = [], C = [], ends = [], r = mulberry32(12), ripple = 0.45;
   // a thin film of water: dark, never quite flat, so that the light of the torch breaks up in it; its rim stands up and glints on the side towards you.
   // Round it the concrete has drunk some of it
   const patch = (pts, y, inner, outer, k0 = 0.82) => {
@@ -37,12 +38,13 @@ export function buildPrints(prints = PRINTS) { // a print may have a fifth numbe
     const fresh = (i + 1) / prints.length, wet = 0.76 + 0.18 * fresh, // the last ones have not begun to dry
       c = Math.cos(yaw), s = Math.sin(yaw), k = SIZE * (0.96 + r() * 0.08), put = ([u, v]) => { u *= side * k; v *= k; return [x + u * c + v * s, z - u * s + v * c]; };
     const turn = (list) => (side > 0 ? list : [...list].reverse()).map(put); // a left foot is a mirrored right one: the other way round, so that it still faces up
-    patch(turn(oval(0.085, 0.155, 14)), at + 0.002, [1, 0.44], [1, 0], 0.55);
+    patch(turn(oval(0.085, 0.155, 14)), at + 0.002, [1, 0.26], [1, 0], 0.55);
     patch(turn([...SOLE].reverse()), at + 0.005, [1, wet], [1, wet]);
     for (const [u, v, a, b] of TOES) patch(turn(oval(a, b).map(([p, q]) => [u + p, v + q])), at + 0.005, [1, wet], [1, wet], 0.7);
     for (let n = r() + 0.6 + 3.4 * fresh; n > 1; n--) { const u = (r() - 0.5) * 0.3, v = (r() - 0.5) * 0.42, a = 0.004 + r() * r() * 0.013; patch(turn(oval(a, a, 7).map(([p, q]) => [u + p, v + q])), at + 0.004, [1, wet], [1, wet], 0.6); } // what has dripped off beside it
+    ends.push(P.length / 3);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.userData.ends = ends;
   return g;
 }
 
@@ -123,7 +125,7 @@ export const wetFloor = () => new THREE.MeshPhongMaterial({ color: 0x07090b, ver
 export function* buildCellar(level) {
   const F = level.cells, bake = level.bake, group = level.groups[0], add = (m) => { group.add(m); return m; };
   yield;
-  const prints = add(new THREE.Mesh(buildPrints(), wetFloor()));
+  const prints = add(new THREE.Mesh(buildPrints(PRINTS, 1.88), wetFloor()));
   yield;
   const M = MARKS, plane = bake.geometry(new THREE.PlaneGeometry(M.w, M.h, 6, 3).rotateY(-PI / 2).translate(M.x, M.y, M.z));
   yield;

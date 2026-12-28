@@ -60,11 +60,10 @@ const SHOTS = [
   ['36b-store-beds', 'cable', [{ at: [7.6, 30.4, 0.95, -0.12, 0] }, 0.5]],
   ['37-cable', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.5]],
   // the picture is back; the view turns to the prints by itself, close, and along them
-  ['38-turn', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 5.2]],
-  ['38a-first', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 7.3]],
-  ['38b-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 8.6]],
-  ['38c-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 9.4]],
-  ['38d-end', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { until: 'Jest obraz' }, 11.3]],
+  ['38-first', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { prints: 1 }, 2.2]],
+  ['38a-third', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { prints: 3 }, 0.35]],
+  ['38b-along', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { prints: 7 }, 0.1]],
+  ['38c-end', 'cable', [{ at: [2, 33.6, 2.55, -0.2, 0] }, 0.3, { hand: true }, { prints: 14 }, 1.2]],
   // the prints, the wardrobe
   ['40-prints', 'wardrobe', [{ at: [2, 33.4, -0.95, -0.3, 0] }, 0.6]],
   ['40a-prints-near', 'wardrobe', [{ at: [6.5, 32.4, 0, -0.75, 0] }, 0.6]],
@@ -76,14 +75,18 @@ const SHOTS = [
   ['44-empty', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, 2.6]],
   ['45-ask', 'wardrobe', [{ at: [8, 25.4, 0, 0, 0] }, 0.3, { hand: true }, { ask: 'wardrobe_ask' }]],
   // the cigarette
-  ['50-cig', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.85]],
-  ['50a-lips', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 1.5]],
-  ['51-flame', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 2.9]],
-  ['51a-hands', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 4.8]],
-  ['52-blown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 5.85]],
-  ['54-spark', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 7.24]],
-  ['54a-shake', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 7.8]],
-  ['54b-end', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 9.5]],
+  ['50-cig', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 0.85]],
+  ['51-touch', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 2.55]],
+  ['51a-drag', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 3.5]],
+  ['51b-smoke', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 4.9]],
+  ['52-blown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 6.1]],
+  ['52a-ember', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 7]],
+  ['53-spark', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 7.74]],
+  ['53a-ember', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 10.5]],
+  ['54-marks', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 17.9]],
+  ['54a-close', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 19.4]],
+  ['54b-out', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 21.35]],
+  ['54c-thrown', 'smoke', [{ at: [12.6, 32.6, -1.5, 0, 0] }, { scene: 'smoke' }, 0.3, { hand: true }, 21.95]],
   ['55-wall', 'song', [{ at: [12.6, 31.3, -1.45, -0.42, 0] }, 0.6]],
   // ch. 7
   ['56-hall', 'song', [{ walk: 1.2 }, { at: [24.6, 34.6, -0.6, 0.02] }, 2]],
@@ -275,6 +278,7 @@ while (todo.length) {
         need(G.playing(id) !== null, id); for (let k = 0; k < 400 && !(G.playing(id) === null || G.playing(id) >= s); k++) { G.tick(0.1); await new Promise(requestAnimationFrame); } for (let k = 0; k < 6; k++) await new Promise((d) => setTimeout(d, 60));
       }
       else if (st.task) need(wait(() => G.task?.id === st.task, 40), st.task);
+      else if (st.prints) need(wait(() => G.cellar.steps >= st.prints, 60), 'prints');
       else if (st.flag) G.setFlag(...st.flag);
       else if (st.on) need(wait(() => { if (st.tap) desk(); return G.sceneFlags[st.on]; }, 60), st.on);
       else if (st.drawn) need(wait(() => G.fear.drawn[st.drawn[0]] >= st.drawn[1], 40), 'drawn');

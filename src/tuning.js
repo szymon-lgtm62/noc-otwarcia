@@ -77,7 +77,7 @@ export const T = {
   // Sound (0..1)
   audio: {
     master: 0.9,
-    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 0.7, 'cisza-hotelu': 0.09, wiatr: 0.07 }, // the recordings (docs/DZWIEKI.md): how loud each one is
+    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 1, 'cisza-hotelu': 0.09, wiatr: 0.07, 'mokry-krok-1': 0.34, 'mokry-krok-2': 0.34, 'mokry-krok-3': 0.34, 'mokry-krok-4': 0.34, zdmuchniecie: 0.4, skwierczenie: 0.16, 'pazur-1': 0.35, 'pazur-2': 0.5 }, // the recordings (docs/DZWIEKI.md): how loud each one is
     mine: 0.2,            // your own voice (Nowak) while there is no recording
     ambience: 0.5,        // wind and sea
     steps: 0.35,
@@ -295,25 +295,30 @@ export const T = {
     hush: 3.6,            // this close to the wardrobe everything goes quiet and you hear your own breath
     back: 1.05,           // how far from the wardrobe you stand when you pull at it
     silence: 4,         // nothing at all after it has flown open
-    // the prints: seconds to turn round, to look at the first one, along all of them; how close the picture comes to it and how low (m)
-    found: { turn: 1.5, rest: 0.7, along: 3, close: 0.85, low: 0.6 }, plug: [1.72, 34.02], // …and where you stand at the cable: the first two are right behind you
+    // the prints come one by one while you look, seconds from the first wet slap: at `look` the view turns to it (turn = how long), at `second` the next one; then the gaps, from … down to, each `quicker` than the one before;
+    // still = nothing after the last one, crack = the wardrobe creaks and comes ajar; close, low = how close and how low the picture goes to the first one (m); follow = how fast your light runs after them (small = it can hardly keep up); loud = the last step against the first
+    found: { look: 0.7, turn: 0.95, second: 3.1, gaps: [1.2, 0.35], quicker: 0.76, still: 1.5, crack: 0.9, close: 0.85, low: 0.6, follow: 3.4, loud: 2 }, ajar: 0.035, plug: [1.72, 34.02], // ajar = how far one leaf comes open (radians: 3 cm); plug = where you stand at the cable: the first print is right behind you
     turnBack: 4,          // whoever comes this close to the way out (m) without having seen the prints is turned round to them once
     eyes: 0.6,            // how much more you see in the dark down there than elsewhere (0 = the same)
     dark: 0.72,           // how much of the last bit of light goes when you lower the flashlight
     flame: 4.2,           // the light of the lighter
-    // the cigarette, seconds from its beginning: the flame, somebody breathes on it (lying: so long it lies flat before it is gone), the wheel once more, only a spark; end = the hands go down.
-    // claws: the nails, lasts = how long (the recording at this rate), turn = [so long after they begin, seconds] your head goes round; close = the view goes up to the wall, stay = nothing moves.
-    // near, out = the lighter by the cigarette, held out to the wall (metres from the eye: right, up, back); shake = how much the hand trembles;
+    // the cigarette, seconds from its beginning: light = the flame; touch = it is at the end of the cigarette; drag = he draws, the ember glows; exhale; blow = somebody blows (lying: so long the flame lies flat before it is gone);
+    // turn = [when, seconds] your head goes round to where it came from; spark = the wheel once more, for a split second: a clean wall; claws = the nails: short, longer, the long one round your back (rate = its speed, lasts = its length);
+    // pinch = the ember is put out; still = not a sound after the long one; then the light comes up, close = the view goes to the wall, stay = nothing moves; toss = seconds to take the cigarette out and throw it away.
+    // near, out = the lighter by the cigarette, held out to the wall (metres from the eye: right, up, back); shake = how much the hand trembles; flash = how bright the spark is, against the flame; black = how dark it is once the ember is out (1 = black);
     // stand = where you stop, wall, up = where on the wall you look (z, metres above the floor); back = where you are after turning round, look = in front of the marks, side = the middle of what you see there
-    smoke: { light: 1.9, blow: 4.6, lying: 0.65, spark: 6, claws: 6.8, rate: 0.9, lasts: 3.2, turn: [0.9, 1.9], close: 1.1, stay: 2, end: 8.4, near: [-0.02, -0.2, -0.27], out: [-0.075, -0.185, -0.36], shake: 0.0016, stand: [12.7, 33.7], wall: 34.45, up: 1.35, back: [12.1, 32.3], look: [12.72, 31.35], side: 0.35 },
+    smoke: { light: 1.5, touch: [1.9, 2.5], drag: [2.5, 3.7], exhale: 4.1, blow: 5.8, lying: 0.5, turn: [6.4, 1.1], spark: 7.7, claws: [9.4, 10.9, 13.4], pinch: 12.6, rate: 0.9, lasts: 2.7, still: 1.2, close: 1.1, stay: 2, toss: 1.5, near: [-0.02, -0.2, -0.27], out: [-0.075, -0.185, -0.36], shake: 0.0016, flash: 1.5, black: 0.95, stand: [12.7, 33.7], wall: 34.45, up: 1.35, back: [12.1, 32.3], look: [12.72, 31.35], side: 0.35 },
+    ember: 0.5,           // the light of the glowing end of the cigarette
     // the hand in front of your eyes (metres from the eye: right, up, back) and how it is turned (radians)
     open: { angle: 0.6, from: [0.3, -0.42, -0.3], to: [0.115, -0.15, -0.52], turn: [-0.95, 0.1, 0.32] },
     panic: 15,            // seconds of quick breath and heartbeat after the flame has gone, slower and slower
     // the tune: loudest this close to the gates; it goes away when you have tried them, or so long after you have left the hall, or at the latest then; pace = how many times slower than on the tape recorder;
-    // leaves = seconds it takes to go `deep` metres into the ballroom; hush = quiet afterwards
-    song: { near: 3, away: 6, most: 75, pace: 1.3, leaves: 7.5, deep: 15, hush: 6 },
-    // your hand at the gates (metres): knob = to the right of their middle, stand = how far away you stop, from, to = the hand in front of your eyes, after = seconds from the last pull until the tune begins to go
-    gates: { knob: 0.14, stand: 1.6, from: [0.3, -0.42, -0.3], to: [0.075, -0.12, -0.62], after: 1 },
+    // hush = quiet afterwards
+    // …it walks: at `walk` m/s for `leaves` seconds, swaying from side to side [metres, how fast]; fade = how quickly it gets quieter with the distance (1.3 = like everything else). Your first pull at the gates breaks it off:
+    // `gap` seconds of nothing, then it goes on from so many metres further in (from)
+    song: { near: 3, away: 6, most: 75, pace: 1.3, leaves: 15, walk: 1.3, sway: [3.2, 0.85], fade: 3, gap: 1, from: 5, hush: 6 },
+    // your hand at the gates (metres): knob = to the right of their middle, stand = how far away you stop, from, to = the hand in front of your eyes
+    gates: { knob: 0.14, stand: 1.6, from: [0.3, -0.42, -0.3], to: [0.075, -0.12, -0.62] },
   },
   // The walls (stains.js). damp: 0…1, how much of the hotel is dry; apart = metres between two of the same shape; soot = how far from the gates it lies on the walls;
   // worn, pale = how often there is a greasy patch by a door, a paler place where a picture hung. keep = [floor, x, z, radius]: walls left clean (signs, scratches, cameras).

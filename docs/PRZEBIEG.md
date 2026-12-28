@@ -19,10 +19,10 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 11:24–11:44 | baza | K3: drzwi trzaskają za plecami, K4 gaśnie, „…Przeciąg?” | 3 |
 | 11:44–12:16 | baza | „Czwórka padła”, „Ty tu jesteś szefem.” (od v0.20.6 całość krótsza o ok. 50 s: dalsze godziny w tej tabeli są o tyle zawyżone) | 3 |
 | 13:06–14:11 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
-| 14:11–14:35 | magazyn | kabel, widok sam idzie po mokrych śladach, pusta szafa | 4 |
+| 14:11–14:35 | magazyn | kabel, mokre ślady pojawiają się po kolei aż do szafy, pusta szafa | 4 |
 | 14:35–14:53 | magazyn | „Cały czas byłeś tam sam.”, Nowak myśli, że to żart ekipy | 3 |
-| 14:53–15:27 | magazyn | papieros, ktoś zdmuchuje płomień, pazury w ciemności, cztery rysy na ścianie, oddech i serce, „Nic się nie stało.” | 4 |
-| 15:27–16:34 | hol | melodia zza wrót, dłoń na gałce, melodia oddala się, nikt nie wierzy | 3 |
+| 14:53–15:27 | magazyn | papieros (chwila spokoju), ktoś zdmuchuje płomień, zostaje żar, iskra i czysta ściana, pazury krążą w ciemności, cztery rysy, oddech i serce, „Nic się nie stało.” (od v0.20.13 ok. 8 s dłużej) | 4 |
+| 15:27–16:34 | hol | melodia zza wrót, dłoń na gałce, melodia urywa się i odchodzi, nikt nie wierzy | 3 |
 | 16:34–17:17 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
 | 17:17–18:49 | hol | ekipa przychodzi, kłótnia, „To kiedy oni to wydrukowali?” | 3 |
 | 18:49–19:47 | hol | zaciągnięte zasłony, za nimi deski, szok, krew na klamce (od v0.20.7 cały ten odcinek ok. 60 s dłuższy) | 4 |

@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.20.13] 2026-12-28: Ślady, papieros, melodia
+- Mokre ślady pojawiają się po kolei, przed graczem: najpierw jeden tuż za plecami, potem kolejne, coraz szybciej, aż do szafy. Każdy krok słychać z jego miejsca. Szafa uchyla się o 3 cm.
+- Papieros naprawdę się zapala: zaciągnięcie, żar, dym. Po zdmuchnięciu zostaje tylko czerwony punkt, iskra pokazuje czystą ścianę, pazury zbliżają się i przechodzą za plecami, dopiero potem widać rysy.
+- Melodia zza wrót urywa się przy pierwszym szarpnięciu, a potem odchodzi krokiem dziecka w głąb sali. Cichnie od odległości, a nie przez ściszanie.
+- Nowe nagrania: mokre kroki, zdmuchnięcie świeczki, dwa krótkie skrobnięcia.
+- Numer v0.20.12 (Tomek, zadania, otwarta kotłownia) jest zaczęty, ale jeszcze nie wdrożony.
+
 ## [v0.20.11] 2026-12-28: Piwnica, wrota i ściany
 - Po naprawie kabla widok od razu opada na podłogę: tuż za plecami gracza dwa małe mokre ślady, palcami do niego, dalej do szafy. Gdy potem odwróci się od pustej szafy, podłoga jest sucha.
 - Papieros: przycisk „Zapal papierosa” przy wyjściu, chuchnięcie przy uchu, ciemność, pazury i cztery długie rysy na ścianie po lewej. Gra sama je pokazuje. Osobne drapanie i odciski dłoni usunięte.

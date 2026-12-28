@@ -1,7 +1,7 @@
 import { T } from './tuning.js';
 
 // Sounds of the entrance hall (docs/AKT-1.md ch. 1–4), made in code like all the others. kit = the building blocks of audio.js.
-export function createHallSound({ file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus }) {
+export function createHallSound({ file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play: route, place, spotAt, makeSpot, makeBus, reverb }) {
   const A = T.audio.hall;
   const play = (node, pos, wet) => route(node, pos, wet, pos?.getOutput ? pos : undefined);
   const puff = (pos, at, type, freq, q, attack, peak, decay, wet = 0.4) => { const t = now() + at, n = noise(false), g = gain(0); env(g, t, attack, peak, decay); play(chain(n, filter(type, freq, q), g), pos, wet); n.start(t, rnd(0, 0.4), attack + decay + 0.05); };
@@ -14,12 +14,12 @@ export function createHallSound({ file, ctx, now, rnd, noise, filter, gain, osc,
   const midi = (m) => 440 * 2 ** ((m - 69) / 12);
   // pos = where it plays from. volume 0–1; near = metres up to which it is at full strength (small = a toy on the counter, big = fills the hall);
   // detune = cents off (the tape is old: it also wavers, wobble); muffle = 0 clear … 1 behind a heavy door; pace = how many times slower; seconds = when it is cut off (left out: once through).
-  // Returns stop(); stop.lasts = its seconds, stop.tune(volume, muffle) = as you come closer, stop.sounding(t) = t seconds after it began: is that in the middle of a note?
+  // Returns stop(); stop.lasts = its seconds, stop.tune(volume, muffle, echo) = as you come closer (echo: how much of the big room is in it), stop.sounding(t) = t seconds after it began: is that in the middle of a note?
   function song(pos, { volume = 1, near = 1.5, detune = -35, wobble = 22, muffle = 0, pace = 1, seconds = TUNE.reduce((a, [, b]) => a + b, 0) * BEAT * pace } = {}) {
     const notes = [], beat = BEAT * pace, cut = (m) => 4200 * (1 - m) ** 2 + 260;
     const t0 = now() + 0.12, end = t0 + seconds, spot = place(makeSpot(), pos), bus = makeBus(0), low = filter('lowpass', cut(muffle)), high = filter('highpass', 260 * (1 - muffle) + 60), wet = 0.25 + muffle * 0.7;
     spot.setRefDistance(near);
-    const live = gain(1), unplug = route(chain(bus, live, high, low), pos, wet, spot), v = volume * A.song;
+    const live = gain(1), echo = gain(wet), unplug = route(chain(bus, live, high, low), pos, 0, spot), v = volume * A.song; chain(low, echo, reverb);
     bus.gain.setValueAtTime(0, t0); bus.gain.linearRampToValueAtTime(v, t0 + 0.06); bus.gain.setValueAtTime(v, end - 0.05); bus.gain.linearRampToValueAtTime(0, end);
     const slow = osc('sine', 0.7), quick = osc('sine', 6.3), depth = gain(wobble), flutter = gain(wobble * 0.25), pitch = [slow, quick]; chain(slow, depth); chain(quick, flutter);
     for (let t = t0, i = 0; t < end; i++) {
@@ -34,9 +34,9 @@ export function createHallSound({ file, ctx, now, rnd, noise, filter, gain, osc,
     }
     const hiss = noise(), hg = gain(0.05 * (1 - muffle)); chain(hiss, filter('highpass', 2600), hg, bus); // the tape itself
     for (const s of [slow, quick, hiss]) { s.start(t0); s.stop(end + 0.1); }
-    hiss.addEventListener('ended', () => { unplug(); [bus, live, high, depth, flutter, spot.panner, spot.gain].forEach((n) => n.disconnect()); spot.parent?.remove(spot); });
+    hiss.addEventListener('ended', () => { unplug(); [bus, live, high, echo, depth, flutter, spot.panner, spot.gain].forEach((n) => n.disconnect()); spot.parent?.remove(spot); });
     const stop = () => { bus.gain.cancelScheduledValues(now()); bus.gain.setTargetAtTime(0, now(), 0.01); pitch.concat(hiss).forEach((s) => { try { s.stop(now() + 0.08); } catch {} }); };
-    return Object.assign(stop, { spot, lasts: seconds, tune(v2, m) { live.gain.setTargetAtTime(v2 / volume, now(), 0.3); low.frequency.setTargetAtTime(cut(m), now(), 0.3); }, sounding: (at) => notes.some(([a, b]) => at > a + 0.2 && at < b - 0.1) });
+    return Object.assign(stop, { spot, lasts: seconds, tune(v2, m, e) { if (e !== undefined) echo.gain.setTargetAtTime(e, now(), 0.3); live.gain.setTargetAtTime(v2 / volume, now(), 0.3); low.frequency.setTargetAtTime(cut(m), now(), 0.3); }, sounding: (at) => notes.some(([a, b]) => at > a + 0.2 && at < b - 0.1) });
   }
 
   // people beside you: one place for the voice, wherever the one who speaks is

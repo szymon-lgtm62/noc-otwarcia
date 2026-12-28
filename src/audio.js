@@ -379,7 +379,7 @@ export function createAudio(camera, scene) {
     }
   }
 
-  const kit = { file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out };
+  const kit = { file, ctx, now, rnd, noise, filter, gain, osc, chain, env, play, place, spotAt, makeSpot, makeBus, out, reverb };
   const office = createOfficeSound(kit), streetSound = createStreetSound(kit), hall = createHallSound(kit), cellar = createCellarSound({ ...kit, puff: hall.puff, boom: hall.boom }), fear = createFearSound({ ...kit, puff: hall.puff, boom: hall.boom }), ballhall = createBallSound({ ...kit, puff: hall.puff, boom: hall.boom }), kids = createKidsSound({ ...kit, puff: hall.puff, boom: hall.boom }), fall = createFallSound({ ...kit, puff: hall.puff, boom: hall.boom, voice: kids.voice }), bunker = createBunkerSound({ ...kit, puff: hall.puff, boom: hall.boom });
   const BAND = { street: [90, 9000], hall: [80, 9000], walkie: [300, 3400], set: [260, 3400], phone: [320, 3000], wall: [50, 620], face: [50, 12000] }; // how a recorded voice sounds where it comes from
 
