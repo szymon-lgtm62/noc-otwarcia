@@ -274,23 +274,11 @@ const WALL_STYLES = {
   },
 };
 
-function ageWall(g, w, h, r, damaged, tear = ['#5e5848', '#4e4a3e']) {
-  const k = damaged ? 2 : 1;
-  blotches(g, w, h, r, 4 * k, '#1a1208', 0.35, 14);
-  streaks(g, w, h, r, 3 * k, '#22180c', 0.35);
+// Nothing here may be recognised a metre further on: only dirt along the floor, and the second version is a shade darker. What is broken: stains.js
+function ageWall(g, w, h, r, darker) {
+  if (darker) { g.fillStyle = rgba('#1a1208', 0.13); g.fillRect(0, 0, w, h); }
+  vgrad(g, w, 0, 22, '#0c0906', 0.2, 0);
   vgrad(g, w, h - 26, h, '#0c0906', 0, 0.45);
-  if (damaged) {
-    for (let i = 0; i < 2; i++) { // peeled wallpaper / fallen plaster
-      const cx = 8 + r() * (w - 16), cy = 12 + r() * (h - WAIN - 34), rad = 7 + r() * 11;
-      g.fillStyle = rgba('#000000', 0.4);
-      blob(g, cx + 1, cy + 2, rad, r);
-      g.fill();
-      g.fillStyle = pick(r, tear);
-      blob(g, cx, cy, rad, r);
-      g.fill();
-    }
-    cracks(g, w, h, r, 2, '#0a0806', 0.6);
-  }
 }
 
 function makeBoards(r) {
@@ -396,7 +384,7 @@ function gateLeaf(g, w, h, r, inside) {
 function buildWallAtlases() {
   const A = new Atlas(64, 168, 101), B = new Atlas(64, 168, 303); // the rooms of the hotel; service rooms, cellar, attic, bunker
   const wall = (at, name, damaged, shape) => at.add(name + (shape ? shape.id : damaged ? '1' : '0'),
-    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged, name === 'soot' ? ['#2e2822', '#26211c'] : undefined); },
+    (g, w, h, r) => { WALL_STYLES[name](g, w, h, r); if (shape) windowShape(g, w, h, false, shape); ageWall(g, w, h, r, damaged); },
     shape && ((g, w, h) => windowShape(g, w, h, true, shape)));
   for (const name of ['hall', 'green', 'violet', 'base', 'soot', 'bar']) { wall(A, name, false); wall(A, name, true); }
   for (const name of ['tiles', 'plaster', 'damp', 'bunker', 'attic']) { wall(B, name, false); wall(B, name, true); }

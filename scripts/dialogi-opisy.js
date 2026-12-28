@@ -56,7 +56,6 @@ export const OPISY = {
   wet_prints: ['Piwnica', 'Na podłodze są mokre ślady małych stóp. Prowadzą do szafy.'],
   wardrobe_open: ['Piwnica', 'Gracz otwiera szafę. Jest pusta.'],
   wardrobe_ask: ['Piwnica', 'Osoba z bazy widziała gracza na kamerze i pyta przez radio.'],
-  scratching: ['Piwnica', 'Za plecami słychać drapanie.'],
   smoke: ['Piwnica', 'Gracz chce zapalić. Płomień pokazuje na ścianie ślady małych dłoni, po czym ktoś go zdmuchuje. Dwa razy sama iskra. Gracz dyszy, baza to słyszy.'],
   hall_song: ['Hol', 'Zza zaklejonych wrót słychać dziecięcą melodię i cichnie.'],
   paper_seen: ['Baza', 'Na obrazie z kamery widać coś pod wrotami.'],

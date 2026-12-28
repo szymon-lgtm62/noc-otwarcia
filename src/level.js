@@ -4,6 +4,7 @@ import { buildAtlases, mulberry32 } from './textures.js';
 import { buildProps, box, plane } from './props.js';
 import { buildDress, roomDoor, kidsDoor, liftStops, LIFT_H, gateTrim, gateKnob } from './dress.js';
 import { createBaker, withBaked } from './light.js';
+import { buildStains } from './stains.js';
 import { createMap } from './map.js';
 import { hallWindow } from './hallwindow.js';
 import { T } from './tuning.js';
@@ -208,6 +209,7 @@ export function* loadLevel(texts, scene) {
     }
     root.add(g);
   }
+  const stains = yield* buildStains(map, bake, groups, partAt); // what time, water and the fire have done to the walls
   scene.add(root);
 
   // ---------- doors: each follows its flag (scenes.flags), so a scene, the debug panel or a cassette can move it ----------
@@ -232,7 +234,7 @@ export function* loadLevel(texts, scene) {
   const pane = hallWindow(map, F, floorMat, bake, groups[GROUND]);
   const gates = doors.gates;
   Object.assign(map, {
-    doors, groups, screens, pane, cells: F, floorMat, terminal: F.terminal, floorMaps: atlas.floor.maps,
+    doors, groups, screens, pane, stains: stains.used, cells: F, floorMat, terminal: F.terminal, floorMaps: atlas.floor.maps,
     bell: props.bell,
     ballroomDoor: { f: GROUND, x: gates.x, y: 1.6, z: gates.z }, // where the ballroom is heard from
   });

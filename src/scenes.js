@@ -233,9 +233,9 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
       if (street?.on) { offer = null; if (!choice) hud.hand(null); return; } // nothing to take in the hand there
       if (radio.owns) { offer = null; return; } // the radio's buttons are up: ✋ comes back after
       if (hand && !radio.talking) { // waiting: urge = [seconds, line, who] somebody says something; auto = after so many it goes on by itself
-        const w = hand; w.t = (w.t || 0) + dt;
+        const w = hand; if (!w.auto || w.held || dist(w.hand) < (w.distance || 9)) w.t = (w.t || 0) + dt; // auto: only while you are there
         if (w.urge && w.t > w.urge[0]) { const [, line, who] = w.urge; w.urge = null; say({ say: who || 'same', line, again: !who, important: true, belt: true }, true); } // from far away: over the radio, at once
-        else if (w.t > w.auto) { hand = null; run(); }
+        else if (w.t > w.auto || flags[w.unless]) { hand = null; run(); }
       }
       if (current) offer = hand?.hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
       else {
