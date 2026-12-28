@@ -1,6 +1,28 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7 i v0.20.8 „Napisy z kamery” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8 i v0.20.9 „Dźwięki, brama i drzwi” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA.md`. Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.9 „Dźwięki, brama i drzwi” (28.12.2026, tag `v0.20.9`)
+- **Nagrania:** `public/assets/sfx`, wczytują się w tle po pierwszym dotknięciu. Który fragment skąd: `docs/DZWIEKI.md`. Głośność: `T.audio.files`. Podłączone: tła, drzwi główne, szarpanie, klamka, skrzypienie, monitor, zasłony. Pazury, chuchnięcie i zakłócenia czekają na v0.20.10–11.
+- **Brama:** od ok. 105. metra rozmowa w marszu, najwyżej 8 s do wyboru.
+- **Kostka:** noga na drucie, kucanie, rozdarta nogawka, kulenie do podziału zadań.
+- **Drzwi:** dłoń gracza na złotej klamce, opór, śnieg z daszku, próg. Potem ekipa wchodzi po kolei.
+
+Sekundy od 85. metra (gracz odpowiada od razu):
+
+| | wybór przy bramie | przejście przez drzwi | zatrzaśnięcie |
+|---|---|---|---|
+| A idąc | 44 → 29 | 76 → 61 | 80 → 70 |
+| B idąc | 44 → 29 | 98 → 82 | 102 → 90 |
+| C idąc | 44 → 29 | 99 → 83 | 103 → 91 |
+| A biegiem | 41 → 29 | 73 → 58 | 76 → 66 |
+| B biegiem | 41 → 29 | 78 → 65 | 81 → 73 |
+| C biegiem | 41 → 29 | 95 → 70 | 98 → 78 |
+
+### Test na telefonie (3 kroki)
+1. Moment 8: idź prosto przed siebie. Czy bez szukania wiesz, co wybrać i gdzie to jest?
+2. Wybierz „Przez płot.” Czy widzisz, co się stało w nogę? Czy kulenie nie wygląda śmiesznie?
+3. Podejdź do drzwi hotelu. Czy reagują od razu, brzmią ciężko i czy huk za plecami przestraszył?
 
 ## v0.20.8 „Napisy z kamery” (28.12.2026, tag `v0.20.8`)
 - **Wybory:** ciemny kafelek z jasną kreską po lewej, żółty numer, ikona mówi, co to jest: dymek (rozmowa), krótkofalówka, dłoń (czynność). Pojawiają się w 0,15 s z jednym drgnięciem taśmy, stuknąć można od razu. Wybrany robi się jasny i zostaje na 0,25 s, reszta gaśnie.

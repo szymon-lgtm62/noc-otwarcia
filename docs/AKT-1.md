@@ -142,7 +142,7 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Magda / Ewa: „Kto zasłonił okno?” – Zbyszek / Tomek / Ewa: „Nikt. Nikogo tu nie było.” Chwila wahania. Pierwsza osoba rozrywa zasłony, jedną po drugiej, kółka zgrzytają po karniszu. Za nimi osmalone deski.
 - **Szok ciałem:** ok. 3 s nikt nic nie mówi. Ktoś się cofa, ktoś łapie się za głowę, latarki drżą, słychać oddechy. Potem szeptem: „…Tu nie było desek.” – „Przybite. Od środka.” Dwie osoby szarpią deski rozpaczliwie, bez rytmu. „Ani drgną. Ani drgną!” – „Osmalone. Jak… jak z pożaru.”
 - Zasłony zostają odsłonięte do końca gry.
-- **Skutek płotu:** `entry = A`: ktoś idzie do drzwi i świeci. Zadanie: „Podejdź do drzwi”. Na skrzydle jest rozmazany odcisk dłoni, na klamce krew. Z bliska widok zbliża się do niej i dopiero wtedy pada „Na klamce jest krew.” (kto nie podejdzie, usłyszy to po 25 s). Osoba z flagi `hurt`: „Moja. Z płotu. Tylko że ja tej klamki nie dotykałam.” · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
+- **Skutek płotu:** `entry = A`: ktoś idzie do drzwi i świeci. Zadanie: „Podejdź do drzwi”. Na skrzydle jest rozmazany odcisk dłoni, na klamce krew. Z bliska widok zbliża się do niej i dopiero wtedy pada „Na klamce jest krew.” (kto nie podejdzie, usłyszy to po 25 s). Osoba z flagi `hurt`: „Ja mam rozciętą kostkę, nie rękę. To nie moja krew.” Potem 2–3 s ciszy. · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
 - **Autozapis.** Ok. 20 s ciszy.
 
 ## 9. Ogień i wrota (cz. 3) [ustalone]

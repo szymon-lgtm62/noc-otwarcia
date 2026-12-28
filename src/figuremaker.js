@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { run } from './loader.js';
 import { Atlas, blotches, streaks, mulberry32 } from './textures.js';
 import { PEOPLE } from './content/people.js';
-import { box, ball, merge } from './props.js';
+import { box, ball, merge, skin } from './props.js';
 import { tube, net } from './dollmaker.js';
 
 // What the people of TV.pl are made of: cloth, faces, hands and clothes (figure.js moves them). Everybody is one mesh with bones.
@@ -11,7 +11,7 @@ import { tube, net } from './dollmaker.js';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 const ease = (k) => k * k * (3 - 2 * k), between = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1)), DEG = Math.PI / 180;
 // name: [hangs on, x, y, z of the joint]. torch, fist and palm: in the right hand is either the torch in a fist or an open hand
-export const BONES = { hips: [null, 0, 0.93, 0], torso: ['hips', 0, 0.98, 0], head: ['torso', 0, 1.48, 0.01], mouth: ['head', 0, 1.555, -0.092], armL: ['torso', -0.19, 1.4, 0], foreL: ['armL', -0.215, 1.12, 0.01], armR: ['torso', 0.19, 1.4, 0], foreR: ['armR', 0.215, 1.12, 0.01], legL: ['hips', -0.095, 0.92, 0], shinL: ['legL', -0.095, 0.5, -0.005], legR: ['hips', 0.095, 0.92, 0], shinR: ['legR', 0.095, 0.5, -0.005], palm: ['foreR', 0.225, 0.87, 0], fist: ['foreR', 0.225, 0.87, 0], torch: ['foreR', 0.214, 0.8, -0.004] };
+export const BONES = { hips: [null, 0, 0.93, 0], torso: ['hips', 0, 0.98, 0], head: ['torso', 0, 1.48, 0.01], mouth: ['head', 0, 1.555, -0.092], armL: ['torso', -0.19, 1.4, 0], foreL: ['armL', -0.215, 1.12, 0.01], armR: ['torso', 0.19, 1.4, 0], foreR: ['armR', 0.215, 1.12, 0.01], legL: ['hips', -0.095, 0.92, 0], shinL: ['legL', -0.095, 0.5, -0.005], legR: ['hips', 0.095, 0.92, 0], shinR: ['legR', 0.095, 0.5, -0.005], palm: ['foreR', 0.225, 0.87, 0], fist: ['foreR', 0.225, 0.87, 0], torch: ['foreR', 0.214, 0.8, -0.004], torn: ['shinR', 0.095, 0.2, 0] };
 export const NAMES = Object.keys(BONES), B = Object.fromEntries(NAMES.map((n, i) => [n, i]));
 export const CHIN = 1.505, TOP = 0.235;
 
@@ -256,6 +256,11 @@ export function body(id) {
   };
   OUTFIT[id]();
   { const x = 0.214, z = -0.004, t = (rings, c, tint) => T(rings.map(([y, a]) => [V(x, y, z), a]), c, tint, 'torch', { n: 10 }); t([[0.865, 0.017], [0.86, 0.02], [0.74, 0.02], [0.728, 0.021], [0.708, 0.031], [0.672, 0.033]], 'leather', '#3c3c40'); t([[0.671, 0.028], [0.669, 0.028]], 'white', '#ffe9b8'); }
+  { // the right trouser leg torn open above the ankle (fence.js: the wire): the cloth hangs down in rags, blood under it. Hidden until it happens (figure.js: torn)
+    const wrap = (r, y, h, mid, wide, cell, tint) => add(skin(new THREE.CylinderGeometry(r, r * 0.96, h, 5, 1, true, mid - wide / 2, wide).scale(1, 1, 1.08).translate(0.095, y, 0.01), cell, tint), 'torn'), M = 2.35, w = id === 'ewa' ? 0.066 : 0.071;
+    wrap(w, 0.235, 0.17, M, 0.85, C.white, '#1c0302'); wrap(w + 0.001, 0.2, 0.1, M + 0.05, 0.4, C.white, '#6e0d09'); for (const [d, y, h, b] of [[-0.12, 0.13, 0.09, 0.1], [0.1, 0.105, 0.14, 0.13], [0.3, 0.14, 0.06, 0.08]]) wrap(w + 0.002, y, h, M + d, b, C.white, '#6e0d09');
+    for (const [d, y, tilt, s] of [[-0.55, 0.29, 0.5, 0.05], [0.5, 0.27, -0.55, 0.06], [0.05, 0.155, 0.2, 0.05], [0.42, 0.165, -0.3, 0.045]]) { const g = skin(new THREE.PlaneGeometry(s, s * 1.7).rotateZ(tilt).rotateX(-0.35).rotateY(M + d).translate(0.095 + Math.sin(M + d) * (w + 0.012), y, 0.01 + Math.cos(M + d) * (w + 0.012)), C.denim, id === 'magda' ? '#3a4458' : id === 'tomek' ? '#5a6680' : '#2a2628'); add(g, 'torn'); }
+  }
   made[id] = merge(parts); made[id].userData.face = face; // where the front of the head begins (setMouth)
   return made[id];
 }

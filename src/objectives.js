@@ -21,7 +21,7 @@ export function createObjectives({ camera, level, player, audio, hud, sights, ev
   const el = document.getElementById('task'), arrow = document.getElementById('guide'), stairs = document.getElementById('guide-way'), help = document.getElementById('btn-hint');
 
   function current() {
-    if (street?.on) return { id: 'street', text: PL.tasks.street.text, hint: PL.tasks.street.hint, at: street.goal, left: street.left };
+    if (street?.on) { const t = PL.tasks[street.task]; return { id: street.task, text: t.text, hint: t.hint, at: street.goal, left: street.left }; }
     if (scene) { const t = PL.tasks[scene.id] || {}; const f = flags(); return { id: scene.id, text: named(t.text?.replace('{n}', ['k1', 'k2', 'k3', 'k4'].filter((k) => f['checked_' + k]).length), f) || scene.id, hint: named(t.hint, flags()), at: SPOTS[scene.at] }; }
     const s = sights.next;
     return s ? { id: 'look:' + s.id, text: PL.sights[s.id].task, hint: PL.sights[s.id].hint, at: s.at } : null;

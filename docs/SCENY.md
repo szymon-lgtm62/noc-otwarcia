@@ -101,11 +101,11 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 ### P6 · Płot: jak wchodzimy
 `id: fence_*` · [ustalone], skutki [propozycja] · **pełny opis: `ulica/ULICA-I-PLOT.md` rozdz. 6**
 - **Miejsce:** wysoka siatka, brama na łańcuchu, taśmy na wietrze, 20 zapalonych zniczy w śniegu, pluszaki (wejścia A, B, C: `HOTEL.md` rozdz. 1).
-- **Wyzwalacz:** dojście do bramy i koniec rozmów. Najpierw cisza, w której raz na sekundę zapala się litera T na martwym szyldzie, potem wszyscy włączają latarki.
-- **Wybory:** **A** „Przez płot.” (ktoś rozcina dłoń, krew na bramie i śniegu, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
+- **Wyzwalacz:** ok. 105. metra, w marszu [ustalone, v0.20.9]: „Zamknięte. Musimy tu jakoś wejść.”, trzy pomysły z latarką na danym miejscu i od razu wybór (najwyżej 8 s). Znicze i litera T są tłem, na nic się nie czeka.
+- **Wybory:** **A** „Przez płot.” (noga zaczepia o drut i ktoś rozcina kostkę, krew tylko na bramie, `hurt = magda | ewa | tomek`, nigdy Zbyszek) / **B** „Tniemy siatkę.” (dziura od wschodu, przy oknach jadalni) / **C** „Od tyłu, przez dostawy.” (uchylona brama, kłódka na śniegu).
 - **Skutki [propozycja, jeszcze nie w grze]:** A = krew na klamce w scenie 11; B = dziurę ktoś zastawił; C = drzwi dostaw są zamknięte na łańcuch od środka [otwarte: gdzie to widać, odkąd nie ma sceny szukania wyjścia].
 - **Przebieg [ustalone, v0.20.4]:** każde wejście widać w całości, z dłońmi gracza, bez czarnego ekranu w trakcie.
-- **Dalej:** gracz sam idzie po terenie do uchylonych drzwi (z A kilkanaście metrów, z B i C wzdłuż wschodniego boku hotelu, do 40 s), potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
+- **Dalej:** gracz sam idzie po terenie do uchylonych drzwi (z A kilkanaście metrów, z B i C wzdłuż wschodniego boku hotelu, do 40 s) i od razu otwiera je własną dłonią. Ekipa wchodzi za nim, potem scena 1. Ustawia `entry = A | B | C`, `hurt`.
 
 ---
 

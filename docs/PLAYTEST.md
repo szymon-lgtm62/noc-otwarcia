@@ -34,6 +34,13 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.7, 28.12.2026, uwagi Szymona (brama i drzwi, zrobione w v0.20.9)
+- „przy bramie, jak podchodzimy, coś gadamy, że musimy tu wejść, a nie podchodzić w różne miejsca, nie wiedząc gdzie, żeby otworzyły się dialogi do rodzajów wejścia”
+- „przy przeskoczeniu przez płot musi być ała i jakoś inaczej, że rozetnie sobie kostkę, bo średnio idzie to zrozumieć, sam wygląd przeskoczenia jest dobry”
+- „krew jest nie tylko na płocie, ale też na śniegu w drodze do hotelu: usunąć”
+- „jak wybrałem 3 opcję przejścia, to jak podchodzi się do drzwi hotelu, od razu nie ma animacji, że wchodzimy do niego, sprawdzić, czy przy pozostałych też tak jest”
+- „optymalizacja bezsensownego czekania”
+
 ## v0.20.4, 27.12.2026, uwagi Szymona (wygląd przycisków)
 - „do poprawy na pewno wygląd tych kafelków, gdy coś wybieramy, żeby uestetycznić pod grę”
 - Z trzech pokazanych stylów wybrał „Napisy z kamery”.

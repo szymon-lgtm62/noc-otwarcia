@@ -233,9 +233,10 @@ function toHotel() {
   clearClock();
   hud.message(''); // the timer that would have cleared it is gone
   safeRestore({ ...hotel, scenes: inside ? { ...s, current: null } : hotel.scenes });
-  if (walked) { curtain.set(1, 1.3); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
+  if (walked) { curtain.set(1, 0.9); curtain.want = 0; vhs.disturbance.value = 0; } // in through the door: no jump of the light
   log('street', 'koniec prologu: hotel');
   autosave();
+  if (walked) hall.act('step_in');
   showHint();
 }
 // Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down
@@ -467,7 +468,7 @@ function ending() {
 
 // iOS: block pinch-zoom and page bounce outside the debug panel and the menu slider
 document.addEventListener('gesturestart', (e) => e.preventDefault());
-document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #pause, #tester')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#debug, #menu input, #menu .credits, #pause, #tester')) e.preventDefault(); }, { passive: false });
 
 // One game step: everything that moves. Also used by tests (window.__game.tick).
 let stepCount = 0;

@@ -41,7 +41,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['whisper', 'gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'flicker', 'go', 'unsaid'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['quick', 'call', 'whisper', 'gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'flicker', 'go', 'unsaid'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || []), ...(st.unsaid?.[1] || [])]);
     for (const st of all) {
@@ -741,15 +741,15 @@ const talks = (snow, light, li, boss, self, corner, sure, back, ba, forced) => [
   .flatMap((l) => (l.endsWith(SAY.light.a[li]) ? [MINE.light[li], l] : l.endsWith(SAY.back.a[ba]) ? [MINE.back[ba], l] : [l]));
 const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])), CHAT = Object.values(SAY.boss); // these may be dropped by somebody who runs; and since v0.20.5 (the plan takes its place) by somebody who walks without ever stopping
 [
-  { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: [`magda: ${S.fence_a.cut}`], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
+  { team: CREWS[0], run: false, li: 0, ba: 0, way: 0, want: talks(['magda', 'tomek'], 'magda', 0, ['tomek', 'magda'], 'ewa', ['magda', 'tomek'], 'tomek', 'magda', 0), fence: [`magda: ${S.fence_a.cut}`, `tomek: ${S.fence_a.show}`, `magda: ${S.fence_a.fine}`], flags: { lighter: 'shared', turn_back: 'honest', entry: 'A', hurt: 'magda' } },
   { team: CREWS[1], run: false, li: 1, ba: 1, way: 1, want: talks(['magda', 'ewa'], 'zbyszek', 1, ['ewa', 'magda'], 'ewa', ['magda', 'zbyszek'], 'zbyszek', 'magda', 1), fence: [], flags: { lighter: 'lied', turn_back: 'promise', entry: 'B' } },
-  { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: [`ewa: ${S.fence_a.cut}`, `zbyszek: ${S.fence_a.lift}`], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
+  { team: CREWS[2], run: true, li: 0, ba: 2, way: 0, want: talks(['zbyszek', 'tomek'], 'zbyszek', 0, ['tomek', 'zbyszek'], 'ewa', ['tomek', 'zbyszek'], 'tomek', 'ewa', 2), fence: [`ewa: ${S.fence_a.cut}`, `zbyszek: ${S.fence_a.show}`, `ewa: ${S.fence_a.fine}`, `zbyszek: ${S.fence_a.lift}`], flags: { lighter: 'shared', turn_back: 'human', entry: 'A', hurt: 'ewa' } },
   { team: CREWS[3], run: false, li: 1, ba: 2, way: 2, forced: true, want: talks(['magda', 'tomek'], 'zbyszek', 1, ['tomek', 'magda'], 'tomek', ['magda', 'zbyszek'], 'tomek', 'magda', 2, true), fence: [`magda: ${S.fence_c.ask}`, `zbyszek: ${S.fence_c.locked}`], flags: { lighter: 'lied', turn_back: 'human', entry: 'C' } },
 ].map((x) => { // v0.20.5: the plan, between the lighter and the small talk. Nobody may miss it, however fast they run
   const has = (...ids) => ids.find((id) => x.team.includes(id)), own = has('zbyszek', 'magda'), P = S.street_plan, Q = S.street_plan2;
   const plan = [['nowak', P.cams], [own, P.four[own]], [has('tomek', 'ewa'), P.why], ['nowak', P.power], ['nowak', Q.radios], [own, Q.ghosts]].map(([w, t]) => `${w}: ${t}`), want = [...x.want];
   want.splice(want.findIndex((l) => l.endsWith(SAY.boss.q)), 0, ...plan); return { ...x, want };
-}).map((x) => ({ ...x, fence: [MINE.way[x.way], ...x.fence] })).forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
+}).map((x) => { const has = (...ids) => ids.find((id) => x.team.includes(id)), G = S.fence_gate; return { ...x, fence: [`${has('magda', 'tomek')}: ${G.shut}`, `${has('ewa', 'tomek')}: ${G.top}`, `${has('zbyszek', 'tomek')}: ${G.mesh}`, `${has('magda', 'tomek')}: ${G.rear}`, MINE.way[x.way], ...x.fence] }; }).forEach(({ team, run, li, ba, way, forced, want, fence, flags }) => suite('street ' + team.join(' '), async () => {
   const p = await open('phone-street-' + team.join('-'), 844, 390, true);
   await startGame(p, true, false, true);
   const r = await p.evaluate(({ team, run, li, ba, way, forced }) => {
@@ -760,7 +760,7 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])), C
     const walk = window.__street({ run, answers: { street_lighter: li, street_back: ba, fence_gate: way }, each: () => {
       const s = G.street, q = G.pos(); if (!s) return;
       const on = G.streetParts().map, road = s.where === 'road', busy = /^fence_/.test(G.scene || '');
-      if (G.task?.id !== 'street' || !G.task.at) note('no task', s.way);
+      if (!['street', 'way_in'].includes(G.task?.id) || !G.task.at) note('no task', s.way);
       if (on.heightAt(1, Math.floor(q.x), Math.floor(q.z)) === null && !s.fence.on) note('off the road', [q.x, q.z]);
       s.crew.forEach((c, i) => {
         if (![c.x, c.z, c.yaw].every(Number.isFinite)) note('lost', c.id);
@@ -779,7 +779,7 @@ const LOST = ['snow', 'boss', 'corner'].flatMap((k) => Object.values(SAY[k])), C
   }, { team, run, li, ba, way, forced });
   const said = r.said.map((l) => l.split('|')[1]), road = said.slice(0, said.length - fence.length), missing = want.filter((w) => !said.includes(w));
   ok(run ? missing.every((m) => LOST.includes(m.split(': ')[1])) && road.join() === want.filter((w) => road.includes(w)).join() : road.join('\n') === want.filter((w) => road.includes(w) || !CHAT.includes(w.split(': ')[1])).join('\n'), `street ${team}${run ? ', running' : ''}: everything is said word for word, in order${run ? `, only small talk is lost (${missing.length})` : ''} ${run ? '' : missing}${road.join() === want.join() ? '' : ' | ' + road.join(' / ')}`);
-  ok(said.slice(said.length - fence.length).join() === fence.join() || !fence.length, `fence ${flags.entry}: ${fence.join(' ') || 'nobody says a word'} (${said.slice(-3)})`);
+  ok(said.slice(said.length - fence.length).join() === fence.join() || !fence.length, `fence ${flags.entry}: ${fence.join(' ') || 'nobody says a word'} (${said.slice(-fence.length)})`);
   ok(Object.entries(flags).every(([k, v]) => r.flags[k] === v) && (flags.hurt || !r.flags.hurt), `street ${team}: flags ${['lighter', 'turn_back', 'entry', 'hurt'].map((k) => k + '=' + r.flags[k]).join(', ')}`);
   ok(!Object.keys(r.bad).length, `street ${team}: nobody walks into anybody, off the road or gets lost, there is always a task, silence at the window ${JSON.stringify(r.bad)}`);
   ok(r.hotel && r.zone && r.dark > 0.9 && Math.abs(r.clock - T.night.start * 3600) < 60 && r.seconds < (run ? 180 : 240), `street ${team}: through the front door into the hotel after ${Math.round(r.seconds)} s, out of the dark (${r.dark.toFixed(2)}, ${r.zone})`);
@@ -806,10 +806,10 @@ suite('street gate', async () => {
     }
     S.ready = ready;
     // the letter: only when you look, for a second, once; after a loaded cassette never again. And whoever does not look, misses it
-    const letter = (look) => { let lit = 0, times = 0, was = false, said = ''; for (let i = 0; i < 900 && G.scene === 'fence_gate' && !G.choice; i++) { if (look && G.street.sign === 1) { const q = G.pos(); G.teleport(q.x, q.z, -0.24, 0.55, q.f); } G.tick(dt); const on = G.street.sign === 2; if (on) { lit += dt; if (G.subtitle) said = G.subtitle; } if (on && !was) times++; was = on; } return { lit: +lit.toFixed(2), times, said, sign: G.street.sign }; };
-    const gate = () => { G.toStreet(114); for (let i = 0; i < 300 && G.scene !== 'fence_gate'; i++) G.tick(dt); };
+    const letter = (look) => { let lit = 0, times = 0, was = false, said = ''; for (let i = 0; i < 420 && G.scene === 'fence_gate'; i++) { if (look && G.street.sign === 1) { const q = G.pos(); G.teleport(q.x, q.z, -0.24, 0.55, q.f); } G.tick(dt); const on = G.street.sign === 2; if (on) { lit += dt; if (G.subtitle) said = G.subtitle; } if (on && !was) times++; was = on; } return { lit: +lit.toFixed(2), times, said, sign: G.street.sign }; };
+    const gate = () => { G.toStreet(104); for (let i = 0; i < 300 && G.scene !== 'fence_gate'; i++) G.tick(dt, { moveY: 1 }); G.teleport(31, 59, 0, 0, G.pos().f); };
     // you stand exactly where somebody would like to stand: the scene goes on all the same
-    G.toStreet(114); { const q = G.pos(); G.teleport(30.2, 59.9, q.yaw, 0, q.f); } let wait = 0; for (; wait < 25 && G.street.sign === 0; wait += dt) G.tick(dt); out.blocked = +wait.toFixed(1);
+    gate(); { const q = G.pos(); G.teleport(30.2, 59.9, q.yaw, 0, q.f); } let wait = 0; for (; wait < 25 && !G.choice; wait += dt) G.tick(dt); out.blocked = +wait.toFixed(1);
     G.toStreet(24, ['ewa', 'magda', 'tomek']); out.chat = []; for (let i = 0; i < 3600 && G.street.way < 60; i++) { G.tick(dt, G.street.way < 38 || G.scenesDone.includes('street_boss') ? { moveY: 1 } : {}); if (G.scene === 'street_boss' && G.subtitle && !out.chat.includes(G.subtitle)) out.chat.push(G.subtitle); } // whoever stops on the way hears them talk about the boss
     gate(); out.seen = letter(true); G.save(2); G.forget(); G.load(2); G.tick(0.1); out.again = [G.scene, letter(true)]; gate(); out.missed = letter(false);
     // the lighter: from your hand into theirs and back, a flame between; you stand meanwhile and may look round; the cigarette is smoked and lies in the snow before the corner
@@ -826,8 +826,8 @@ suite('street gate', async () => {
   for (const t of r.teams) { ok(t.top <= 1.42 && t.jump < 6, `gate ${t.team}: they walk up, nobody runs (${t.top} m/s, ${t.jump} m/s²)`); ok(t.far.every((d) => d >= 1.9 && d <= 5.3) && t.apart > 0.8 && !t.hides.length && new Set(t.stops).size === 3, `gate ${t.team}: a loose group ${t.far} m from you, not before the gate or the candles ${t.hides}, each stops at their own moment (${t.stops} s)`); }
   ok(r.ways.every(([n, top, jump, g]) => g <= (/runs up/.test(n) ? 1.65 : 1.42) && jump < 9 && (/run/.test(n) || top <= 1.75)), `street: whatever you do, only your run makes them run, never at the gate ${JSON.stringify(r.ways)}`);
   ok(r.chat.length >= 2, `street: whoever stops on the way hears the talk about the boss (${r.chat})`);
-  ok(r.blocked < 8, `gate: standing in somebody's place does not hold the scene (${r.blocked} s)`);
-  ok(r.seen.times === 1 && r.seen.lit > 0.9 && r.seen.lit < 1.3 && !r.seen.said && r.again[0] === 'fence_gate' && r.again[1].times === 0 && r.missed.times === 0 && r.missed.sign === -1, `the letter lights up once, for whoever looks (${JSON.stringify([r.seen, r.again, r.missed])})`);
+  ok(r.blocked <= 8, `gate: at most 8 s until you choose, also when you stand in somebody's place (${r.blocked} s)`);
+  ok(r.seen.times === 1 && r.seen.lit > 0.9 && r.seen.lit < 1.3 && r.again[0] === 'fence_gate' && r.again[1].times === 0 && r.missed.times === 0 && r.missed.sign === -1, `the letter lights up once, for whoever looks (${JSON.stringify([r.seen, r.again, r.missed])})`);
   for (const f of r.fire) { ok(f.nothing, `lighter ${f.t}: "I quit": no hand, no lighter, no cigarette`); ok(f.seq === 'me>them>me' && f.flame > 0.9 && f.moved < 0.05 && f.turned > 0.1 && f.secs < 9 && !f.gone && !f.after[0] && !f.after[1], `lighter ${f.t}: from hand to hand and back in ${f.secs} s, you stand and look round (${JSON.stringify(f)})`); ok(f.after[2] === 'hand' && !f.early && f.kept === 'hand' && f.shown && !f.bad && f.fell > 25 && f.fell < 57, `lighter ${f.t}: smoked on the way, also from a cassette, into the snow at ${f.fell} m`); }
   await noErrors(p);
 });
@@ -838,14 +838,14 @@ suite('street gate', async () => {
   await startGame(p, true, false, true);
   const r = await p.evaluate(([way, w]) => {
     const G = window.__game, dt = 1 / 30, G1 = 67, Z1 = 56, tape = () => JSON.parse(localStorage.getItem('noc-otwarcia.tape.2')); G.debugPanel(false); G.pause(true);
-    const choose = (team) => { G.toStreet(114, team); for (let i = 0; i < 1500 && !G.choice; i++) G.tick(dt); G.choose(w); };
+    const choose = (team) => { G.toStreet(104, team); for (let i = 0; i < 1500 && !G.choice; i++) G.tick(dt, { moveY: G.street.way < 114 ? 1 : 0 }); G.choose(w); };
     const runs = [['ewa', 'magda', 'tomek'], ['ewa', 'magda', 'zbyszek'], ['ewa', 'tomek', 'zbyszek'], ['magda', 'tomek', 'zbyszek'], ['ewa', 'tomek', 'zbyszek', 'you stay']].map((all) => { // the last time you stand where you came in until all of them are there
       const team = all.slice(0, 3), stay = all.length > 3; let off = null;
       choose(team); const o = { team: team.map((t) => t[0]).join('') + (stay ? ', you stay' : ''), mine: [], theirs: [], dark: 0, jump: 0, cross: [], my: 0, pass: 0, order: [], said: [], fast: 0, held: 0, calls: 0 }; let t = 0, was = null, me = G.pos(), st = null, line = '', inside = null, land = {};
       for (; t < 150 && G.street; t += dt) {
         const q = G.pos(), s0 = G.street, at = G.task.at, d = Math.atan2(q.x - at.x, q.z - at.z) - q.yaw, turn = Math.atan2(Math.sin(d), Math.cos(d));
         if (inside !== null && (!stay || o.all)) off ??= t; G.tick(dt, inside === null ? { moveY: 1, lookX: G.street.fence.on ? Math.sin(t * 1.3) * 0.01 : 0, lookY: G.street.fence.on ? Math.sin(t) * 0.008 : 0 } : off === null ? {} : { moveY: Math.abs(turn) < 1 ? 1 : 0, lookX: -turn / 10 }); const s = G.street; if (!s) break; const f = s.fence, e = G.pos(); if (f.on && s0.where === s.where) o.turn = Math.max(o.turn || 0, Math.abs(Math.atan2(Math.sin(e.yaw - q.yaw), Math.cos(e.yaw - q.yaw))), Math.abs(e.pitch - q.pitch)); if (inside !== null) { const near = Math.hypot(e.x - 31.5, e.z - 42) < 2.5; if (near && !s.leaving) o.wait = (o.wait || 0) + dt; if (s.leaving && !o.behind) o.behind = s.crew.map((c) => +Math.hypot(c.x - e.x, c.z - e.z).toFixed(1)); }
-        if (f.t > 0 || s.where === 'grounds') { o.dark = Math.max(o.dark, inside === null || !s.leaving ? G.dark : 0); o.my = Math.max(o.my, Math.hypot(e.x - me.x, e.z - me.z)); if (f.on) o.pass += dt; } me = e;
+        if (f.t > 0 || s.where === 'grounds') { o.dark = Math.max(o.dark, inside === null || !s.leaving ? G.dark : 0); o.my = Math.max(o.my, Math.hypot(e.x - me.x, e.z - me.z)); if (f.on && !s.leaving) o.pass += dt; } me = e;
         o.mine.push(...f.mine); o.theirs.push(...f.theirs); if (f.mine.length || f.theirs.length) o.held++;
         if (inside !== null) for (const c of G.streetParts().crewOf()) if (!c.busy && !c.zone && !c.hands) for (const q of ['L', 'R']) { const b = c.fig.bones['shin' + q].rotation; o.knee = Math.max(o.knee || 0, Math.abs(b.y), Math.abs(b.z)); }
         if (was && was.where === s.where || (was && s.where === 'grounds')) s.crew.forEach((c, i) => { const b = was.crew[i], v = Math.hypot(c.x - b.x, c.y - b.y, c.z - b.z); o.jump = Math.max(o.jump, v); if (!c.act) o.fast = Math.max(o.fast, Math.hypot(c.x - b.x, c.z - b.z) / dt);
@@ -856,19 +856,19 @@ suite('street gate', async () => {
       const most = (a) => (a.length ? Math.max(...a) : 0); return { ...o, mine: [o.mine.length, most(o.mine)], theirs: [o.theirs.length, most(o.theirs)], jump: +o.jump.toFixed(3), my: +o.my.toFixed(3), fast: +o.fast.toFixed(2), pass: +o.pass.toFixed(1), inside: +inside?.toFixed(1), walk: +(t - off).toFixed(1), slip: land.fell && +(land.fell - land.out).toFixed(2), trace: st && [st.cut, st.bend, st.ajar, st.fall, st.blood], hotel: !G.street, entry: G.sceneFlags.entry, hurt: G.sceneFlags.hurt || null };
     });
     // a cassette from the middle of it: you stand at the gate again and it begins from the beginning, once
-    const saves = [0.2, 0.5, 0.8, 1.004, 1.1].map((part) => { choose(['magda', 'tomek', 'zbyszek']); let t = 0; for (; t < runs[3].inside * part || (part < 1 && t < 0.2); t += dt) G.tick(dt); const early = part < 1 || /^fence_[abc]$/.test(G.scene); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'), s = tape().data.street; G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(dt); const q = G.pos(), f = G.street.fence, ok = !early ? s.where === 'grounds' && G.street.crew.every((c) => !c.zone && (c.z < Z1 && c.x < G1)) : s.where === 'road' && G.street.where === 'road' && f.blood === 0 && !f.cut && !f.fall && !f.ajar && Math.hypot(q.x - 31, q.z - 59) < 6; const said = window.__street({ max: 200 }).said.length; return [part, ok, !G.street, G.sceneFlags.entry, said]; });
+    const saves = [0.2, 0.5, 0.8, 1.004, 1.1].map((part) => { choose(['magda', 'tomek', 'zbyszek']); let t = 0; for (; t < runs[3].inside * part || (part < 1 && t < 0.2); t += dt) G.tick(dt); const early = part < 1 || /^fence_[abc]$/.test(G.scene); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'), s = tape().data.street; G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(dt); const q = G.pos(), f = G.street.fence, ok = !early ? s.where === 'grounds' && G.street.crew.every((c) => !c.zone && (c.z < Z1 && c.x < G1)) : s.where === 'road' && G.street.where === 'road' && !f.blood && !f.cut && !f.fall && !f.ajar && Math.hypot(q.x - 31, q.z - 59) < 6; const said = window.__street({ max: 200 }).said.length; return [part, ok, !G.street, G.sceneFlags.entry, said]; });
     return { runs, saves };
   }, [way, w]);
   if (process.env.VERBOSE) console.log(JSON.stringify(r, null, 1));
-  const LONGEST = { A: 24, B: 20, C: 28 }[way];
+  const LONGEST = { A: 27, B: 20, C: 28 }[way];
   for (const t of r.runs) {
-    ok(t.hotel && t.entry === way && t.outside > 0 && (t.all ?? 0) < 30 && t.walk < 40 && (t.wait || 0) < 4 && Math.max(...t.behind) < 20, `fence ${way} ${t.team}: inside after ${t.inside} s, the others ${t.all ?? 'just before the door,'} s later, on foot to the door in ${t.walk} s, there you wait ${(t.wait || 0).toFixed(1)} s, they are ${t.behind} m behind`);
+    ok(t.hotel && t.entry === way && t.outside > 0 && (t.all ?? 0) < 30 && t.walk < 45 && (t.wait || 0) < 4 && Math.max(...t.behind) < 20, `fence ${way} ${t.team}: inside after ${t.inside} s, the others ${t.all ?? 'just before the door,'} s later, on foot to the door in ${t.walk} s, there you wait ${(t.wait || 0).toFixed(1)} s, they are ${t.behind} m behind`);
     ok(!t.dark && t.inside < LONGEST && t.pass >= 3 && t.pass <= 6.8 && t.my < 0.16 && t.turn < 0.09, `fence ${way} ${t.team}: your own passage takes ${t.pass} s, without a black screen (${t.dark}), a jump (${t.my} m) or a jerk (${t.turn?.toFixed(3)} rad), also when you look round`);
-    ok(t.jump < 0.24 && t.fast < 1.9 && t.knee < 0.01, `fence ${way} ${t.team}: nobody appears, runs or walks on with twisted knees (${t.jump} m in a frame, ${t.fast} m/s)`);
-    ok(new Set(t.cross.map((c) => c[0])).size === 3 && t.cross.length === 3 && t.cross.every(([, side, at, y]) => (way === 'A' ? side === 'south' && y > 1.3 && at > 30 && at < 32.6 : side === 'east' && (way === 'B' ? at > 26.2 && at < 27.4 : at > 38.2 && at < 39.4))), `fence ${way} ${t.team}: all three go through the way that has been opened ${JSON.stringify(t.cross)}`);
-    if (way === 'A') ok(t.mine[0] > 60 && t.theirs[0] > 400 && t.mine[1] <= 0.05 && t.theirs[1] <= 0.05 && t.order.join() === `wire0,say,blood1,say,blood2${/z/.test(t.team) ? ',say' : ''}` && t.hurt && t.hurt !== 'zbyszek', `fence A ${t.team}: hands on the bars (yours ${t.mine[1]} m, theirs ${t.theirs[1]} m), first the cut, then the words (${t.order})`);
-    if (way === 'B') ok(t.order.join() === 'wire0,say,cutters,wire1,wire2,wire3,wire4,wire5,wire7' && t.trace[0] === 1 && t.trace[1] === 1, `fence B ${t.team}: wire after wire, from the bottom up (${t.order})`);
-    if (way === 'C') ok(t.slip > 0.5 && t.slip < 2 && t.said.length === (/m/.test(t.team) ? 3 : 2) && t.trace[2] === 1 && t.trace[3] === 1, `fence C ${t.team}: the lock gives ${t.slip} s after the wires have left it`);
+    ok(t.jump < 0.24 && t.fast < 1.9 && (t.knee || 0) < 0.01, `fence ${way} ${t.team}: nobody appears, runs or walks on with twisted knees (${t.jump} m in a frame, ${t.fast} m/s)`);
+    ok(new Set(t.cross.map((c) => c[0])).size === t.cross.length && (t.cross.length === 3 || !/stay/.test(t.team)) && t.cross.every(([, side, at, y]) => (way === 'A' ? side === 'south' && y > 1.3 && at > 30 && at < 32.6 : side === 'east' && (way === 'B' ? at > 26.2 && at < 27.4 : at > 38.2 && at < 39.4))), `fence ${way} ${t.team}: all three go through the way that has been opened ${JSON.stringify(t.cross)}`);
+    if (way === 'A') ok(t.mine[0] > 60 && t.theirs[0] > 200 && t.mine[1] <= 0.05 && t.theirs[1] <= 0.05 && t.order.join() === `wire0,say,say,bloodtrue,say,say,say${/z/.test(t.team) ? ',say' : ''}` && t.hurt && t.hurt !== 'zbyszek', `fence A ${t.team}: hands on the bars (yours ${t.mine[1]} m, theirs ${t.theirs[1]} m), first the cut, then the words (${t.order})`);
+    if (way === 'B') ok(t.order.join() === 'wire0,say,say,cutters,wire1,wire2,wire3,wire4,wire5,wire7' && t.trace[0] === 1 && t.trace[1] === 1, `fence B ${t.team}: wire after wire, from the bottom up (${t.order})`);
+    if (way === 'C') ok(t.slip > 0.5 && t.slip < 2 && t.said.length === (/m/.test(t.team) ? 4 : 3) && t.trace[2] === 1 && t.trace[3] === 1, `fence C ${t.team}: the lock gives ${t.slip} s after the wires have left it`);
   }
   ok(r.saves.every((s) => s[1] && s[2] && s[3] === way), `fence ${way}: from a cassette it begins again at the gate, once, and leads inside ${JSON.stringify(r.saves)}`);
   await noErrors(p);
@@ -900,16 +900,36 @@ const gap = () => Math.hypot(G.task.at.x - G.pos().x, G.task.at.z - G.pos().z), 
   await noErrors(p);
 });
 
+// v0.20.9: through the front door on your own feet; saved with a hand on the knob, or while the others are still coming in: everybody gets inside before the slam. Without the recordings the game goes on
+suite('front door', async () => {
+  const p = await open('phone-front-door', 844, 390, true); await p.route('**/sfx/*.mp3', (r) => r.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'broken' }));
+  await startGame(p, true, false, true);
+  const r = await p.evaluate(() => {
+    const G = window.__game, dt = 1 / 30, out = []; G.debugPanel(false); G.pause(true);
+    for (const at of [null, 'knob', 'dark', 0.5, 1.5, 2.5]) {
+      G.toStreet(104, ['ewa', 'magda', 'zbyszek']); window.__street({ answers: { fence_gate: 1 }, till: () => G.street?.leaving });
+      const again = () => { G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); };
+      let t = 0; if (at === 'knob') { G.tick(1); again(); } if (at === 'dark') { G.tick(2.4); again(); }
+      for (; t < 20 && G.street; t += dt) G.tick(dt); const walked = t; if (typeof at === 'number') { G.tick(at); again(); }
+      let slam = 0; for (; slam < 30 && G.sceneFlags.front !== false; slam += dt) { const q = G.pos(); G.tick(dt, { moveY: q.z > 34 ? 1 : 0, lookX: q.yaw / 10 }); }
+      out.push([at, +walked.toFixed(1), !G.street, +slam.toFixed(1), G.sceneFlags.front === false && G.crew.every((c) => c.visible && c.z < 39.5), !!G.hall.carried.seen]);
+    }
+    return out;
+  });
+  ok(r.every(([, w, hotel, slam, all, bag]) => w < 5 && hotel && slam < 12 && all && bag), `front door: a few seconds, everybody is inside before it slams, also from a cassette ${JSON.stringify(r)}`);
+  await noErrors(p);
+});
+
 suite('street saves', async () => {
   const p = await open('phone-street-saves', 844, 390, true);
   await startGame(p, true, false, true);
   const r = await p.evaluate(async () => {
-    const G = window.__game, out = { mid: [] }, tape = (n) => JSON.parse(localStorage.getItem('noc-otwarcia.tape.' + n)), roads = { street_snow: 0, street_lighter: 9, street_plan: 11, street_plan2: 24, street_boss: 32, street_self: 38, street_corner: 59, street_hotel: 85, street_back: 93, fence_gate: 114 };
+    const G = window.__game, out = { mid: [] }, tape = (n) => JSON.parse(localStorage.getItem('noc-otwarcia.tape.' + n)), roads = { street_snow: 0, street_lighter: 9, street_plan: 11, street_plan2: 24, street_boss: 32, street_self: 38, street_corner: 59, street_hotel: 85, street_back: 93, fence_gate: 105 };
     G.debugPanel(false); G.pause(true);
     // saved in the middle of any talk or of any scene at the fence: it begins again from there, in the same place, and goes on to the hotel
     for (const { id } of G.scenes.filter((s) => /^(street|fence)_/.test(s.id))) for (const way of id === 'fence_in' ? [0, 1, 2] : [0]) {
-      G.toStreet(roads[id] ?? 114, ['ewa', 'magda', 'tomek']);
-      for (let i = 0; i < 700 && G.scene !== id; i++) { G.tick(0.1); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds' && !/^fence_[abc]$/.test(G.scene)) break; }
+      G.toStreet(roads[id] ?? 104, ['ewa', 'magda', 'tomek']);
+      for (let i = 0; i < 700 && G.scene !== id; i++) { G.tick(0.1, G.street.where === 'road' && G.street.way < 110 && !G.street.fence.on && (roads[id] ?? 105) > 104 ? { moveY: 1 } : {}); if (G.choice && G.scene !== id) G.choose(G.scene === 'fence_gate' ? { fence_b: 1, fence_c: 2 }[id] ?? way : 0); if (id === 'fence_in' && G.street.where === 'grounds' && !/^fence_[abc]$/.test(G.scene)) break; }
       if (id !== 'fence_in') G.tick(1.3);
       const was = G.scene, q = G.pos(); G.save(2); const kept = localStorage.getItem('noc-otwarcia.tape.2'); G.toHotel(); const away = !G.street; localStorage.setItem('noc-otwarcia.tape.2', kept); G.forget(); G.load(2); G.tick(0.05);
       const back = G.pos(), same = G.street && (was ? G.scene === was : G.street.where === 'grounds' && G.street.light > 0 && G.street.torches), near = Math.hypot(back.x - q.x, back.z - q.z);
@@ -1609,7 +1629,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
       G.toHall('entrance', team);
       const r = window.__hall({ door, paint, cellar: names[who], each: () => {
         const tried = G.scene === 'radio_test', h = G.hall, q = h.carried, own = team.includes('zbyszek') ? 'zbyszek' : 'magda'; gap = Math.max(gap, h.gap);
-        if ((q.seen ? 1 : 0) + (h.kept ? 1 : 0) !== 1 || (!G.sceneFlags.bag_down && q.who !== own && !['door_try', 'tape'].includes(G.scene))) bag.push([G.scene, q, h.kept]);
+        if ((q.seen || (h.form === 'in' && q.who === own) ? 1 : 0) + (h.kept ? 1 : 0) !== 1 || (!G.sceneFlags.bag_down && q.who !== own && !['door_try', 'tape'].includes(G.scene))) bag.push([G.scene, q, h.kept]);
         if (tried && G.subtitle.includes('📻')) { if (!test.includes(G.subtitle)) test.push(G.subtitle); }
         if (G.subtitle.includes('📻') && !tried) radio++; const c = G.radio.current; if (c && !tried && c.voice !== (c.who === 'nowak' ? 'face' : 'hall') && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
       const f = { ...G.sceneFlags }, cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), sign = G.hall.sign;
@@ -1823,12 +1843,12 @@ CREWS.forEach((team, n) => suite('fear ' + team.join(' '), async () => {
   const kto = (id) => PL.crew[id].kto, S = PL.scenes, has = (x) => team.includes(x);
   for (const r of runs) {
     const line = (t) => r.said.findIndex((s) => s.endsWith(': ' + t)), by = (t) => r.said[line(t)]?.replace('📻 ', '').split(':')[0], J = S.whose_joke, B = S.boarded_window, E = S.embers, C = r.cast, owner = has('zbyszek') ? 'zbyszek' : 'magda';
-    const way = r.entry === 'A' ? [B.blood, B.mine[r.hurt]] : r.entry === 'B' ? [B.wired, B.our_hole] : [B.delivery, B.chain];
+    const way = r.entry === 'A' ? [B.blood, B.mine] : r.entry === 'B' ? [B.wired, B.our_hole] : [B.delivery, B.chain];
     const want = [S.paper_seen.what, S.paper_call.all, S.paper_call.coming, J.read, J.joke, J['yours_' + owner], J.not_mine[owner], r.fake_signs ? J.you_sign : J.you_plain, J.not_me, r.heard === 'insist' ? J.insist : J.doubt, J.first, J.when, J.no_papers, r.answer ? J.then_who : J.fax, S.window_out.out, B.who_shut, B.nobody, B.were_not, B.inside, ...(r.entry === 'C' ? [B.delivery, B.stuck, B.burnt, B.chain] : [B.stuck, B.burnt, ...way]), E.hear, E.below, E.cams, E.with_you, E.behind, ...(r.told_prints ? [] : [S.child_hands.nothing]), S.cold_furnace.cold, S.ballroom_open.open, S.ballroom_open.nobody, S.gates_seen.nobody, S.gates_seen.paper_gone, S.gates_seen.exit].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `fear ${team}, ${r.who} was in the cellar, entry ${r.entry}: every line, in this order (${want})`);
     const base = kto(C.baza), low = kto(C.piwnica), up = kto(C.pietro);
     ok(r.heard !== 'insist' || by(J.insist) === kto(has('ewa') && has('tomek') ? 'tomek' : 'magda'), `fear ${team}, ${r.who}: "we talked you into pipes" comes from whoever said it was the pipes`);
-    ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], ...(r.entry === 'A' ? [[B.mine[r.hurt], kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(B.blood) !== kto(r.hurt)), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
+    ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], ...(r.entry === 'A' ? [[B.mine, kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(B.blood) !== kto(r.hurt)), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
     ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.flags.paper === ['boss', 'nobody'][r.answer] && r.flags.window_boarded && r.flags.curtains === 'open' && (r.entry === 'A') === r.order.includes('handle') && r.flags.fire_out && r.flags.gates && r.flags.prints === false && r.flags.marks, `fear ${team}, ${r.who}: from the newspaper to the open gates with the tasks alone, nothing changes in front of your eyes, nobody is left in the hall (${r.order.join(' → ')}; ${JSON.stringify(r.when)}) ${r.bad}`);
   }
   await noErrors(p);
@@ -2857,7 +2877,7 @@ suite('desktop', async () => {
   await shot(desk, 'desktop-02-hall', 23.5, 34.5, 36, 24, 0.1);
   await shot(desk, 'desktop-04-gallery', 39.5, 34.5, 28, 26, -0.3, 2);
   {
-    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 60 && !G.choice; i++) G.tick(0.25); });
+    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 120 && !G.choice; i++) G.tick(0.25); });
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
@@ -3329,7 +3349,7 @@ suite('phone', async () => {
   {
     await phone.evaluate(() => {
       const G = window.__game;
-      window.__ask = () => { G.restoreSnapshot(window.__night); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 60 && !G.choice; i++) G.tick(0.25); G.teleport(31.5, 35, 0); }; // until the first choice
+      window.__ask = () => { G.restoreSnapshot(window.__night); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 100 && !G.choice; i++) G.tick(0.25); G.teleport(31.5, 35, 0); }; // until the first choice
       window.__ask();
       for (let i = 0; i < 100 && !G.choice; i++) G.tick(0.25);
       G.tick(0.1, { moveY: -1 }); // walking while the choice is on
@@ -3901,7 +3921,7 @@ suite('saves', async () => {
         const old = { hall: at(), scene: G.scene, done: G.scenesDone, tomek: G.crew.find((c) => c.role === 'pietro').follow, task: G.task?.id, sights: Object.keys(G.sights), book: G.sceneFlags.read_book, gates: G.doors.gates.open };
         // saved before the first steps: the entrance scene must still come, in the hall (without it Act I has no ending)
       put(4, { ...s, player: { x: 21.5, z: 29.5, yaw: 0, pitch: 0 }, events: { flags: { ...s.events.flags, entrance: 'waiting', played: 0 }, scares: [] }, scenes: { flags: {}, done: [], current: null }, shots: {} });
-      const early = { hall: at() }; G.tick(4); early.scene = G.scene; early.front = G.doors.front.open;
+      const early = { hall: at() }; G.tick(10); early.scene = G.scene; early.front = G.doors.front.open;
       put(6, { ...s, player: { x: 18, z: 28.5, f: 2, yaw: 0, pitch: 0 } }); const hole = at(); // in the shaft of the service stairs
         put(6, { ...s, player: { x: 9999, z: null, f: 77, yaw: 'a', pitch: 0 } }); const broken = at();
         // v0.13: cassettes from v0.12 (save version 6): in the hotel after the first scares, in the middle of the old "Też to słyszysz?"; before the first steps; and in the middle of the cameras

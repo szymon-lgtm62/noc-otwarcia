@@ -57,6 +57,8 @@
     #menu .blink { animation: blink 1.2s steps(2) 5; margin: 0 0 12px; }
     #menu .title, #pause .title { margin: 0 0 10px; font-size: 24px; }
     #menu .end { margin-top: 8px; }
+    .vcr.end { display: flex; gap: 8px; } .vcr.end button { margin: 0; }
+    .credits { max-width: min(620px, 86vw); max-height: 52vh; margin: 0 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: left; font-size: 17px; line-height: 1.15; touch-action: pan-y; } .credits p { margin: 0 0 7px; }
     #menu .note, #menu .small { margin: 6px 0; } #menu .small { font-size: var(--small); color: #c4c4ba; text-shadow: none; }
     #menu .symbol { width: 44px; height: 52px; display: block; margin: 6px auto; }
     #menu [data-page=calib] input { width: 360px; max-width: 70vw; }
@@ -106,7 +108,7 @@
     #walkie::after { content: ''; position: absolute; right: 8px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #3a1d12; }
     #walkie.talk::after { background: #ff5a2a; box-shadow: 0 0 6px #ff5a2a; }
     #walkie i { position: absolute; left: 8px; right: 8px; top: 19px; height: 28px; border-radius: 3px; background: repeating-linear-gradient(#0c0c0a 0 3px, #34332c 3px 5px); }
-    .picks.asks:not([hidden]) ~ #subs { left: max(8%, min(22%, 100vw - 640px), env(safe-area-inset-left)); /* a wide screen: clear of the thumb that walks */ right: calc(max(8px, env(safe-area-inset-right)) + 58px + var(--picks, 300px)); } /* --picks: how wide they are (ui.js) */
+    .picks.asks:not([hidden]) ~ #subs { left: max(8%, min(22%, 100vw - 430px - var(--picks, 300px)), env(safe-area-inset-left)); /* a wide screen: clear of the thumb that walks */ right: calc(max(8px, env(safe-area-inset-right)) + 58px + var(--picks, 300px)); } /* --picks: how wide they are (ui.js) */
     @media (max-width: 700px) { body:not(.sitting) .picks.asks, body:not(.sitting) .picks.asks button, body:not(.sitting) .picks.asks:not([hidden]) ~ #subs { font-size: min(var(--subs), 22px); } } /* a small phone, the largest letters: answers and subtitles side by side */
     body.held #subs { bottom: max(88px, env(safe-area-inset-bottom)); }
     body.held :where(#walkie.real) ~ #subs { bottom: max(104px, env(safe-area-inset-bottom)); }

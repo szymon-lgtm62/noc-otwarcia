@@ -42,7 +42,7 @@ export function createRadio({ audio, hud, flags, sceneOn = () => false, choiceOp
   function start(m) {
     queue.splice(queue.indexOf(m), 1);
     m = { ...m, radio: air(m) };
-    current = { ...m, t: 0, length: (m.answer ? T.scenes.answer.least : T.radio.minLength) + m.text.length * T.radio.perChar };
+    current = { ...m, t: 0, length: m.quick ? T.radio.quick[0] + m.text.length * T.radio.quick[1] : (m.answer ? T.scenes.answer.least : T.radio.minLength) + m.text.length * T.radio.perChar };
     hud.subtitle(m.text, current.length + 0.5, name(m));
     if (m.radio) { flowing = true; audio.radioCrackle(0.35); }
     const cur = current, voice = (cur.voice = m.radio ? 'walkie' : m.voice || (beside(m.who, true) ? 'hall' : 'face')), pitch = m.pitch ?? PEOPLE[m.who]?.pitch ?? { child: 330, nowak: 112 }[m.who], mute = voice === 'face' && m.who !== 'nowak'; // where it comes from (audio.js); face to face without a recording: the subtitle only, but your own voice murmurs

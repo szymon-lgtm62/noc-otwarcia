@@ -27,7 +27,7 @@ Gra trwa 30–60 minut [ustalone]. Numery to sceny z `SCENY.md` i z rzutów w `d
 - **P2 Telefon od żony.** Córka siedzi w kurtce przy drzwiach. Odebrać albo nie: wraca w nocy w hotelu.
 - **P3 „Zbieraj ekipę”:** teczki na komputerze i telefony. Trzy osoby z pięciu: Ewa, Magda, Tomek, Zbyszek, Paweł (chory, nie jedzie).
 - **P4 Czarny ekran**, potem **P5 zaśnieżona ulica** do Hotelu X (`ulica/ULICA-I-PLOT.md`): rozmowa z ekipą w marszu, dwa wybory, postać w oknie, która patrzy w stronę hotelu, i hotel wychodzący zza zakrętu.
-- **P6 Płot:** przy bramie znicze i cisza. Przez płot (ktoś rozcina dłoń), przez dziurę w siatce albo bramą dostaw. Wybór wraca później.
+- **P6 Płot:** przy bramie znicze i trzy pomysły ekipy. Przez płot (ktoś rozcina kostkę o drut i kuleje), przez dziurę w siatce albo bramą dostaw. Wybór wraca później.
 
 ### Akt I: Rozstawienie (12–15 min)
 Dokładny przebieg i dialogi: **`AKT-1.md`** (ma pierwszeństwo przed punktami 1–13).

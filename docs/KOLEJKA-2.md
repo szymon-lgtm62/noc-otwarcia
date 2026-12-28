@@ -2,9 +2,9 @@
 
 Trzy zadania po kolei. Każde kończy się wdrożeniem.
 
-**Stan:** v0.20.8 wdrożone. Zadanie 1 na `etap-v0.20.9`: części 1–4 w pisaniu.
+**Stan:** v0.20.8 i v0.20.9 wdrożone. Zadanie 2 na `etap-v0.20.10`: kod i dokumenty napisane, trwają testy i poprawki. Zadanie 3 na `etap-v0.20.11`: kod napisany na zapas, jeszcze nie uruchomiony.
 
-- [ ] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
+- [x] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
 - [ ] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)
 - [ ] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
 - [ ] Na końcu: `npm run soak` raz, dla wszystkich trzech razem
@@ -235,9 +235,28 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 
 | Zadanie | Wersja na stronie | Co zobaczę i usłyszę | Co wyszło słabiej |
 |---|---|---|---|
+| 1. Dźwięki, brama i drzwi | v0.20.9 | Przy bramie od razu trzy pomysły z latarką i wybór (7 s zamiast 19 s). Noga zaczepia o drut, „Ała! Kurwa, kostka!”, potem kulenie aż do podziału zadań. Krwi na śniegu nie ma. Drzwi hotelu otwierasz własną dłonią, od razu po podejściu, ekipa wchodzi za Tobą i dopiero wtedy jest huk. Od 85. metra do huku 8–20 s krócej. Prawdziwe nagrania drzwi, monitora, zasłon i tła. | Miejsce „z tyłu” słabo widać, bo jest daleko i ciemne. Długi płaszcz Ewy zasłania rozdartą nogawkę. Nagrania wybrane z wykresów, nie ze słuchu. |
 
-**Dźwięki do odsłuchania:** nazwa, moment w grze, wybrany fragment (od–do sekundy).
+**Dźwięki do odsłuchania** (fragment od–do sekundy oryginału; żeby zmienić, napisz np. „klamka: weź 1 s dalej”):
 
-**Test na telefonie:** po 3 kroki na zadanie, z numerami momentów.
+| Dźwięk | Moment | Fragment |
+|---|---|---|
+| `wiatr` | 5–11 (ulica) | 36–70 |
+| `klamka` | 12, podejście do drzwi | 0,36–0,83 |
+| `drzwi-skrzyp` | 12, otwieranie | 1,76–2,64, zwolnione |
+| `drzwi-huk` | 12, za plecami | 1,88–3,30 |
+| `zamkniete-drzwi` | 12, szarpanie wejścia | 0,38–2,24 |
+| `cisza-hotelu` | od 12, tło | 36–72 |
+| `ekran-start` | 15, włączenie monitora | 0–1,20 |
+| `zaslony` | okno zabite deskami | 7,76–8,26 |
 
-**Do decyzji Szymona:** tylko to, czego nie dało się rozstrzygnąć bez niego.
+**Test na telefonie**
+
+Zadanie 1 (v0.20.9):
+1. Moment 8: idź prosto. Czy bez szukania wiesz, co wybrać?
+2. „Przez płot.”: czy widzisz, co się stało w nogę? Czy kulenie nie śmieszy?
+3. Podejdź do drzwi hotelu: czy reagują od razu i czy huk za plecami straszy?
+
+**Do decyzji Szymona**
+- `mokre-kroki` (122651, Spleencast) nie ma w Pobranych. Gra ma w tym miejscu dźwięk z kodu. Jeśli chcesz nagranie, pobierz je do Pobranych i napisz „dodaj mokre kroki”.
+- Trzy nagrania (`drzwi-huk`, `pazury`, `mokre-kroki`) mają licencję tylko do użytku niezarobkowego. Do wymiany, jeśli gra ma zarabiać.

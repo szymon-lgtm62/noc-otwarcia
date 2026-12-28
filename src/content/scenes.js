@@ -365,15 +365,14 @@ export const SCENES = [
     ],
   },
   {
-    id: 'fence_gate', place: 'Brama', trigger: { road: 114 },
-    steps: [
-      { stage: { gather: true, torches: false }, wait: 0.4 },
-      { gathered: 9 }, { wait: 1.8 }, // everybody has come up; for the first time only the wind
-      { act: 'letter', wait: 0.2 }, { gathered: 9 }, { wait: 1 }, // once in the game: a letter of the dead sign
-      { act: 'candles', wait: 5 },
-      { act: 'torches', wait: 2.4 },
-      { act: 'ways', wait: 1.4 },
-      { choose: [{ text: 'over', set: { entry: 'A' }, next: 'fence_a' }, { text: 'cut', set: { entry: 'B' }, next: 'fence_b' }, { text: 'back', set: { entry: 'C' }, next: 'fence_c' }] },
+    id: 'fence_gate', place: 'Brama', trigger: { road: 105 },
+    steps: [ // on the go: somebody says what is the matter, then three ideas, each with a torch on the place; at most 8 s until you choose. Nothing waits for anything
+      { stage: { gather: true }, act: 'torches' }, { act: 'letter' }, // once in the game: a letter of the dead sign, in the background
+      { say: ['magda', 'tomek'], line: 'shut', quick: true },
+      { act: 'aim_top' }, { say: ['ewa', 'tomek'], line: 'top', quick: true },
+      { act: 'aim_mesh' }, { say: ['zbyszek', 'tomek'], line: 'mesh', quick: true },
+      { act: 'aim_rear' }, { say: ['magda', 'tomek'], line: 'rear', quick: true },
+      { call: 'here', choose: [{ text: 'over', set: { entry: 'A' }, next: 'fence_a' }, { text: 'cut', set: { entry: 'B' }, next: 'fence_b' }, { text: 'back', set: { entry: 'C' }, next: 'fence_c' }] },
     ],
   },
   {
@@ -381,9 +380,12 @@ export const SCENES = [
     steps: [ // gathered here: until what fence.js is doing is done (at most so many seconds)
       { stage: { gather: true, torches: true } },
       { first: { hurt: ['magda', 'ewa', 'tomek'] } }, // never Zbyszek
-      { act: 'climb', wait: 0.2 }, { gathered: 18 }, // up to the top, the wire
-      { say: ['magda', 'ewa', 'tomek'], line: 'cut' },
-      { act: 'over', wait: 0.2 }, { gathered: 18 }, // down on the other side; then you. You are at the top…
+      { act: 'climb', wait: 0.2 }, { gathered: 18 }, // up and over: the trouser leg catches on the wire
+      { say: ['magda', 'ewa', 'tomek'], line: 'cut', quick: true },
+      { act: 'caught', wait: 0.1 }, { gathered: 8 }, // down on the other foot, a few steps, both hands on the ankle
+      { say: ['zbyszek', 'tomek', 'ewa'], line: 'show', quick: true },
+      { say: ['magda', 'ewa', 'tomek'], line: 'fine', quick: true },
+      { act: 'over', wait: 0.2 }, { gathered: 18 }, // then you. You are at the top…
       { say: 'zbyszek', line: 'lift' },
       { act: 'land', wait: 0.1 }, { gathered: 12 }, // …and in the snow
     ],
@@ -392,8 +394,8 @@ export const SCENES = [
     id: 'fence_b', place: 'Siatka', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'round', wait: 1.8 }, // round the corner of the fence, in the dark
-      { stage: { where: 'side', entry: 'B', light: true }, wait: 1 },
+      { act: 'round', wait: 1.5 }, // round the corner of the fence, in the dark
+      { stage: { where: 'side', entry: 'B', light: true }, wait: 0.3 },
       { act: 'cut', wait: 0.2 }, { gathered: 18 },
       { act: 'through', wait: 0.2 }, { gathered: 14 },
     ],
@@ -402,8 +404,8 @@ export const SCENES = [
     id: 'fence_c', place: 'Brama dostaw', next: 'fence_in',
     steps: [
       { stage: { torches: true } },
-      { act: 'round', wait: 1.8 },
-      { stage: { where: 'side', entry: 'C', light: true }, wait: 1 },
+      { act: 'round', wait: 1.5 },
+      { stage: { where: 'side', entry: 'C', light: true }, wait: 0.3 },
       { act: 'pick', wait: 1.9 },
       { say: 'magda', line: 'ask' },
       { act: 'unlock', wait: 2.5 }, { act: 'go' }, // the wires are away already when the lock gives
@@ -421,7 +423,7 @@ export const SCENES = [
   {
     id: 'enter_hall', place: 'Hol', trigger: { after: 'arrive', enter: 'Hol' },
     steps: [
-      { stage: { crew: 'in', eyes: 'around' }, done: 'enter', wait: 0.7 },
+      { stage: { crew: 'in', eyes: 'around' }, done: 'enter' }, { gathered: 6 }, { act: 'all_in', wait: 0.5 }, // everybody is inside
       { set: { front: false }, act: 'slam', wait: 1.1 }, // one bang, an echo, then silence
       { look: 'door', seconds: 1.4, wait: 0.7 },
       { stage: { crew: 'slam', eyes: 'door' }, wait: 0.5 },
@@ -436,7 +438,7 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'door', eyes: 'door' }, task: 'door', at: 'door' },
       { hand: 'door', label: 'hand' },
-      { done: 'door', act: 'grip', wait: 1.5 },
+      { done: 'door', act: 'grip', wait: 2 },
       { say: ['tomek', 'zbyszek'], line: 'jammed' },
       { task: 'ram', at: 'door', act: 'ready', wait: 2 }, // side by side, a step back
       { say: 'same', line: 'three' },
@@ -867,6 +869,7 @@ export const SCENES = [
       { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
       { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
       { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
+      { if: { entry: 'A' }, wait: 2.6 }, // whose, then? Nobody asks
       { if: { entry: 'A' }, done: 'handle' },
       { if: { entry: 'B' }, wait: 1.2 },
       { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },

@@ -15,7 +15,7 @@ export const MOMENTS = [
   m('5a', 'Ulica', 'Plan', 'kamery akumulator krótkofalówki torba', ['street', 10.6], { on: ['street_plan'] }),
   m('6', 'Ulica', 'Człowiek w oknie', 'blok firanka światło', ['street', 38], { after: ['street_self'] }),
   m('7', 'Ulica', 'Hotel z daleka', 'zakręt wracamy szyld', ['street', 64], { on: ['street_corner', 'street_hotel'] }),
-  m('8', 'Płot', 'Brama i wybór wejścia', 'litera neon świeczki', ['street', 110], { on: ['fence_gate'] }),
+  m('8', 'Płot', 'Brama i wybór wejścia', 'litera neon świeczki', ['street', 104], { on: ['fence_gate'] }),
   m('9', 'Płot', 'Przez płot', 'brama wspinaczka krew', ['fence', 'fence_a', 'A'], { on: ['fence_a'] }),
   m('10', 'Płot', 'Dziura w siatce', 'cięcie nożyce drut', ['fence', 'fence_b', 'B'], { on: ['fence_b'] }),
   m('11', 'Płot', 'Od tyłu, przez dostawy', 'kłódka wytrych Magda', ['fence', 'fence_c', 'C'], { on: ['fence_c'] }),
