@@ -77,7 +77,7 @@ export const T = {
   // Sound (0..1)
   audio: {
     master: 0.9,
-    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 0.7, 'mokre-kroki': 0.6, 'cisza-hotelu': 0.09, wiatr: 0.07 }, // the recordings (docs/DZWIEKI.md): how loud each one is
+    files: { klamka: 0.8, 'drzwi-skrzyp': 0.45, 'drzwi-huk': 1.5, 'zamkniete-drzwi': 0.8, 'ekran-start': 0.5, zaklocenia: 0.35, zaslony: 0.7, chuchniecie: 0.9, pazury: 0.7, 'cisza-hotelu': 0.09, wiatr: 0.07 }, // the recordings (docs/DZWIEKI.md): how loud each one is
     mine: 0.2,            // your own voice (Nowak) while there is no recording
     ambience: 0.5,        // wind and sea
     steps: 0.35,

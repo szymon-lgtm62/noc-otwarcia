@@ -87,6 +87,7 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
   function gather(form, snap) {
     const near = form === 'desk' && Math.hypot(player.state.x - at('bag').x, player.state.z - at('bag').z) < 5.5 ? beside(PLACES.desk[0]) : null;
     order(form).forEach((id, i) => {
+      if (form === 'in' && !snap && personOf(id).visible && personOf(id).busy) return; // on the way in through the door
       const p = personOf(id), [x, z, face] = near && i ? [...near[i - 1], 'bag'] : form === 'desk' && !i && !down() ? [...PUT, 'bag'] : PLACES[form][i], to = { x, z, f: GROUND };
       const from = !p.visible && form === 'in'; // they come in after you
       if (from && !snap) { enter(p, i, to); return; }

@@ -411,7 +411,7 @@ export const PL = {
     street: { text: 'Idź z ekipą do hotelu', hint: 'Idź drogą przed siebie. Za blokami skręca w lewo, w stronę hotelu.' }, // the prologue
     way_in: { text: 'Wybierz, którędy wejść', hint: 'Stań z ekipą przy bramie i stuknij jedną z trzech dróg.' },
     up: 'w górę', down: 'w dół', // next to the arrow, when the way leads over stairs
-    enter: { text: 'Wejdź do holu', hint: 'Idź przed siebie, przez wiatrołap do holu. Ekipa jest już w środku.' },
+    enter: { text: 'Wejdź do holu', hint: 'Idź przed siebie, przez wiatrołap do holu. Ekipa wchodzi za tobą.' },
     door: { text: 'Sprawdź drzwi wejściowe', hint: 'Wróć do wiatrołapu, stań przed drzwiami i stuknij ✋.' },
     window: { text: 'Podejdź do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa na nie świeci.' },
     ram: { text: 'Wyważcie drzwi', hint: 'Stuknij ✋, żeby naprzeć barkiem razem z drugą osobą.' },

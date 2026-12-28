@@ -181,7 +181,7 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
   }
   function puff(p, sx, cz, k = 1, life = 1.7, fall) { // fall = snow or dust that comes down (m/s), not breath
     const P = o.s.puff; if (P.length >= PUFFS) P.shift(); P.push({ x: p.x - sx * 0.08, y: p.y, z: p.z - cz * 0.08, vx: -sx * 0.32, vz: -cz * 0.32, t: 0, k, life, fall }); }
-  const settle = () => { slots().forEach((w, i) => { const c = o.crew[i]; if (o.s.where !== 'side' && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.y = o.s.where === 'road' ? 0 : 0.2; c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, vx: 0, vz: 0, gait: 0, busy: null, up: 0, look: null, face: null, goal: null, hands: null, feet: null, fist: false, low: 0, bow: 0, push: 0, nod: 0, going: false, run: false, zone: null, free: false, torch: true, load: null, aim: null, limp: 0, torn: false }); }); bagHome(); };
+  const settle = () => { o.s.aim = null; slots().forEach((w, i) => { const c = o.crew[i]; if (o.s.where !== 'side' && !allowed(w.x, w.z)) Object.assign(w, map.near(w)); c.y = o.s.where === 'road' ? 0 : 0.2; c.x = w.x; c.z = w.z; const f = w.face || (o.s.where === 'road' ? at(along(w.x, w.z).s + 3, along(w.x, w.z).l) : DOORS); c.yaw = Math.atan2(c.x - f.x, c.z - f.z); Object.assign(c, { v: 0, vx: 0, vz: 0, gait: 0, busy: null, up: 0, look: null, face: null, goal: null, hands: null, feet: null, fist: false, low: 0, bow: 0, push: 0, nod: 0, going: false, run: false, zone: null, free: false, torch: true, load: null, aim: null, limp: 0, torn: false }); }); bagHome(); };
   // The bag: its owner carries it; the cigarette is in the left hand, so on the road it is the right one, later the torch is there. At the gate it stands in the snow
   const owner = () => byId(bagOwner(crewIds())), beside = (c) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return { x: c.x + k * 0.34 - s * 0.2, y: c.y, z: c.z - s * 0.34 - k * 0.2, yaw: c.yaw + 0.25 }; };
   function bagHome() { const s = o.s, c = owner(); o.giving = false; o.bag.set(s.where === 'side' && (s.entry === 'B' || s.worker === c.id) ? { ...o.fence.spot(s.entry), y: 0.2 } : { c, side: s.where !== 'road' || s.torches ? 'L' : 'R' }); }
@@ -204,12 +204,13 @@ vC = vec4(c, far * clamp(0.35 + dot(c, vec3(0.5)), 0.0, 1.0) * smoothstep(0.35, 
     torches() { if (o.s.torches) return; o.crew.forEach((q, i) => { q.look = null; plan(i * 0.45, () => audio.street.click(q)); }); plan(0.5, () => torches(true)); plan(1.5, () => audio.street.click(null)); },
     // the three ways in: fence.js
     caught() { const K = o.fence.KNEE; o.s.aim = K; for (const c of o.crew) if (c.id !== flags().hurt) c.aim = K; o.fence.acts.caught(); }, // every torch on the ankle
-    over() { o.fence.shown(); o.s.aim = null; for (const c of o.crew) c.aim = null; o.fence.acts.over(); },
-    climb() { o.fence.acts.climb(byId(flags().hurt) || o.crew[0]); },
-    round() { dark(1); for (let i = 0; i < 5; i++) { plan(S.fade * 0.5 + i * 0.36, () => audio.street.step(null)); for (const c of o.crew) plan(S.fade * 0.5 + i * 0.36 + 0.1 + c.i * 0.09, () => audio.street.step({ x: player.state.x + 1.5 - c.i, y: 0.2, z: player.state.z + 1.5 })); } }, // round the corner of the fence, in the dark
+    over() { o.fence.shown(); unaim(); o.fence.acts.over(); },
+    climb() { unaim(); const p = player.state; if (Math.hypot(p.x - 30.75, p.z - 59.1) > 15) { dark(1); plan(4, () => dark(0)); } /* chosen from far down the road: you are brought there (fence.js) in the dark */ o.fence.acts.climb(byId(flags().hurt) || o.crew[0]); },
+    round() { unaim(); dark(1); for (let i = 0; i < 5; i++) { plan(S.fade * 0.5 + i * 0.36, () => audio.street.step(null)); for (const c of o.crew) plan(S.fade * 0.5 + i * 0.36 + 0.1 + c.i * 0.09, () => audio.street.step({ x: player.state.x + 1.5 - c.i, y: 0.2, z: player.state.z + 1.5 })); } }, // round the corner of the fence, in the dark
     ...Object.fromEntries(['land', 'cut', 'through', 'pick', 'unlock', 'go', 'push'].map((n) => [n, () => o.fence.acts[n]()])),
     laugh() { audio.street.laugh(o.crew.find((c) => c.id === ['magda', 'ewa', 'tomek'].find((id) => byId(id)))); },
   };
+  const unaim = () => { o.s.aim = null; for (const c of o.crew) c.aim = null; };
   function aim(who, at) { const c = who.map(byId).find(Boolean); c.aim = c.face = at; o.s.aim = at; }
   function aimed(dt) { // …and its light there: the first lamp of the road is far behind and out of sight, so its place is free (streetmaker.js: LIT)
     if (o.fence.snag && o.s.gather && !o.s.aim) { o.s.aim = o.fence.snag; for (const c of o.crew) if (c.id !== flags().hurt) c.aim = o.s.aim; } // the leg on the wire
