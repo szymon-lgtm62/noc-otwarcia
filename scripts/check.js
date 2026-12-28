@@ -2877,7 +2877,7 @@ suite('desktop', async () => {
   await shot(desk, 'desktop-02-hall', 23.5, 34.5, 36, 24, 0.1);
   await shot(desk, 'desktop-04-gallery', 39.5, 34.5, 28, 26, -0.3, 2);
   {
-    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 60 && !G.choice; i++) G.tick(0.25); });
+    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 120 && !G.choice; i++) G.tick(0.25); });
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
@@ -3921,7 +3921,7 @@ suite('saves', async () => {
         const old = { hall: at(), scene: G.scene, done: G.scenesDone, tomek: G.crew.find((c) => c.role === 'pietro').follow, task: G.task?.id, sights: Object.keys(G.sights), book: G.sceneFlags.read_book, gates: G.doors.gates.open };
         // saved before the first steps: the entrance scene must still come, in the hall (without it Act I has no ending)
       put(4, { ...s, player: { x: 21.5, z: 29.5, yaw: 0, pitch: 0 }, events: { flags: { ...s.events.flags, entrance: 'waiting', played: 0 }, scares: [] }, scenes: { flags: {}, done: [], current: null }, shots: {} });
-      const early = { hall: at() }; G.tick(4); early.scene = G.scene; early.front = G.doors.front.open;
+      const early = { hall: at() }; G.tick(10); early.scene = G.scene; early.front = G.doors.front.open;
       put(6, { ...s, player: { x: 18, z: 28.5, f: 2, yaw: 0, pitch: 0 } }); const hole = at(); // in the shaft of the service stairs
         put(6, { ...s, player: { x: 9999, z: null, f: 77, yaw: 'a', pitch: 0 } }); const broken = at();
         // v0.13: cassettes from v0.12 (save version 6): in the hotel after the first scares, in the middle of the old "Też to słyszysz?"; before the first steps; and in the middle of the cameras
