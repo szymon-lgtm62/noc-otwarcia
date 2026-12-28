@@ -313,7 +313,7 @@ export const T = {
     // leaves = seconds it takes to go `deep` metres into the ballroom; hush = quiet afterwards
     song: { near: 3, away: 6, most: 75, pace: 1.3, leaves: 7.5, deep: 15, hush: 6 },
     // your hand at the gates (metres): knob = to the right of their middle, stand = how far away you stop, from, to = the hand in front of your eyes, after = seconds from the last pull until the tune begins to go
-    gates: { knob: 0.14, stand: 1.35, from: [0.3, -0.42, -0.3], to: [0.13, -0.2, -0.6], after: 1 },
+    gates: { knob: 0.14, stand: 1.6, from: [0.3, -0.42, -0.3], to: [0.075, -0.12, -0.62], after: 1 },
   },
   // The walls (stains.js). damp: 0…1, how much of the hotel is dry; apart = metres between two of the same shape; soot = how far from the gates it lies on the walls;
   // worn, pale = how often there is a greasy patch by a door, a paler place where a picture hung. keep = [floor, x, z, radius]: walls left clean (signs, scratches, cameras).

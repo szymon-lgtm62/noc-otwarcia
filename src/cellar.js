@@ -103,7 +103,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
   // Is it really in front of your eyes, close and in the light?
   const before = (q, far) => { const p = player.state, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), a = angles(q.x, q.y, q.z); return p.f === CELLAR && d < far && Math.abs(wrap(a.yaw - p.yaw)) < 0.55 && Math.abs(a.pitch - p.pitch) < 0.5 && level.lineOfSight(camera.position, q); };
   function footprints(dt) {
-    if (flags.prints && flags.wardrobe === C.open.angle && !eyes.byPlayer(all)) flags.prints = false; // when you turn round from the empty wardrobe, the floor is dry
+    if (flags.prints && flags.wardrobe === C.open.angle && !eyes.byPlayer(all.filter((q) => dist(q) > T.dolls.eyes.near))) flags.prints = false; // (those at your very feet count as seen, but you are looking into the wardrobe) when you turn round from the empty wardrobe, the floor is dry
     if (!flags.cable_fixed || flags.prints_seen) return;
     if (!flags.prints) { unseen = eyes.byPlayer(all) ? 0 : unseen + dt; if (unseen > C.unseen) flags.prints = true; return; }
     if (holding) return; // the view goes to them by itself (found)
