@@ -298,7 +298,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         const p = crew.people.find((q) => q.role === LENS_ROLE[bit.id]), L = LENS[bit.id === 'k3' ? 'k3' : p.fig.id], k3 = bit.id === 'k3', end = k3 ? LET_GO : L.keys[L.keys.length - 1][0];
         if (p.talk > 0.05) bit.spoke = true;
         bit.t = Math.min(bit.t + dt, k3 || bit.t > L.hold || (bit.spoke && flags['checked_' + bit.id]) ? Infinity : L.hold);
-        if (bit.t >= end) { if (k3) api.disturb('k3', 0.12, true); bit = null; }
+        if (bit.t >= end) bit = null;
       }
       if (wind) { held += dt; step(-wind * M.wind * (1 + held) * dt); }
       if (back) for (const c of tape) { // watched on the rewound tape: most of it, up to its end
@@ -312,7 +312,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         const torn = back ? clips.some((c) => CLIPS[c.id].snow.some(([a, b]) => at > c.at + a && at < Math.min(c.at + b, c.until ?? Infinity))) : noise[k];
         const broke = flags[k] === 'snow' && clips.some((c) => CLIPS[c.id].snow.some(([, b]) => b === Infinity)); // broken now, but on the tape it still works before that moment
         const s = Math.max(0, STATES.indexOf(broke || flags[k] === 'live' ? (torn ? 'snow' : 'live') : flags[k]));
-        shared.state.value.setComponent(i, s === 1 && light && !back ? 1.3 : s);
+        shared.state.value.setComponent(i, s === 1 && light && !back ? 1.22 : s);
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });

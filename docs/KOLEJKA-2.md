@@ -236,6 +236,7 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 | Zadanie | Wersja na stronie | Co zobaczę i usłyszę | Co wyszło słabiej |
 |---|---|---|---|
 | 1. Dźwięki, brama i drzwi | v0.20.9 | Przy bramie od razu trzy pomysły z latarką i wybór (7 s zamiast 19 s). Noga zaczepia o drut, „Ała! Kurwa, kostka!”, potem kulenie aż do podziału zadań. Krwi na śniegu nie ma. Drzwi hotelu otwierasz własną dłonią, od razu po podejściu, ekipa wchodzi za Tobą i dopiero wtedy jest huk. Od 85. metra do huku 8–20 s krócej. Prawdziwe nagrania drzwi, monitora, zasłon i tła. | Miejsce „z tyłu” słabo widać, bo jest daleko i ciemne. Długi płaszcz Ewy zasłania rozdartą nogawkę. Nagrania wybrane z wykresów, nie ze słuchu. |
+| 2. Recepcja i kamery | v0.20.10 | Rozmowa toczy się w marszu, torba ląduje na ladzie, melodia ok. 2 s po Twoim podejściu (było 11 s). Na K3 ktoś wiesza kamerę, widać twarz, potem chodzi i odchodzi. Śnieg, huk, drzwi trzaskają tuż za nim, obraz wraca i K4 już nie działa (20. sekunda zamiast 66.). Całość ok. 43 s zamiast 82. Powiększona kamera rusza się płynnie. Szafa uchylona tylko na taśmie. | SLABIEJ2 |
 
 **Dźwięki do odsłuchania** (fragment od–do sekundy oryginału; żeby zmienić, napisz np. „klamka: weź 1 s dalej”):
 
@@ -248,6 +249,8 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 | `zamkniete-drzwi` | 12, szarpanie wejścia | 0,38–2,24 |
 | `cisza-hotelu` | od 12, tło | 36–72 |
 | `ekran-start` | 15, włączenie monitora | 0–1,20 |
+| `drzwi-huk` | 16, trzask na K3 (z góry i przez krótkofalówkę) | 1,88–3,30 |
+| `zaklocenia` | 16, pół sekundy przed trzaskiem | 0,02–0,42 |
 | `zaslony` | okno zabite deskami | 7,76–8,26 |
 
 **Test na telefonie**
@@ -256,6 +259,11 @@ Zadanie 1 (v0.20.9):
 1. Moment 8: idź prosto. Czy bez szukania wiesz, co wybrać?
 2. „Przez płot.”: czy widzisz, co się stało w nogę? Czy kulenie nie śmieszy?
 3. Podejdź do drzwi hotelu: czy reagują od razu i czy huk za plecami straszy?
+
+Zadanie 2 (v0.20.10):
+1. Moment 13: idź do recepcji, raz spokojnie, raz biegiem. Czy na coś czekasz?
+2. Moment 15: podłącz monitor i stukaj w kamery. Czy huk straszy? Czy od razu widać, że czwórka nie działa?
+3. Przewiń K4 do chwili tuż przed śniegiem. Czy zauważasz szafę?
 
 **Do decyzji Szymona**
 - `mokre-kroki` (122651, Spleencast) nie ma w Pobranych. Gra ma w tym miejscu dźwięk z kodu. Jeśli chcesz nagranie, pobierz je do Pobranych i napisz „dodaj mokre kroki”.

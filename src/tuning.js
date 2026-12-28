@@ -203,7 +203,7 @@ export const T = {
     pace: [1.15, 1.45],   // m/s: about the corridor; past the open door
     past: 6,              // metres: from here on they are past the door (it is at 4.5)
     wave: 1.8,            // seconds they wave, if you ask for it
-    noise: 1.2, snow: 0.45, // seconds: all pictures a little noisy before the slam; hardly anything through the snow at the slam
+    noise: 1.1, after: 0.35, snow: 0.35, // seconds: all pictures a little noisy before the slam; from the slam to the snow, how long hardly anything is seen through it
     blow: 0.3,            // seconds from the start of the sound to the blow in it
     hop: 0.28,            // …they jump
     jolt: 0.05,           // how far the frame of the camera is thrown (radians)
