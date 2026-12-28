@@ -7,6 +7,7 @@ Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.2
 - **Podest po upadku:** ten sam odcisk; Nowak odzywa się tylko, gdy na niego poświecisz.
 - **Po powrocie z kotłowni** krew jest zaschnięta.
 - **Płynność** (komputer, procesor spowolniony 4×): przy drzwiach 57 kl./s (przed zmianą 58), na podeście 57 (58). Wywołania rysowania: 24 i 34 (było 18 i 33).
+- **Znany problem, sprzed v0.20.13:** szelest zdjęcia w bunkrze jest tak cichy jak tło (test `bunker loudness`, „every sound behind the wardrobe can be heard”). W wersji v0.20.11 pomiar jest taki sam. Nie poprawiałem, bo zadanie tego nie wymienia.
 - **Wyszło słabiej:** rękaw jest gładki, bez fałd, a dłoń na drzwiach nie rzuca cienia. Na podeście odcisk jest mały i namalowany obok znak mocniej przyciąga wzrok. Wskazał to ktoś, kto nie zna gry i widział same zrzuty.
 
 ### Test na telefonie (3 kroki, w słuchawkach)
