@@ -89,6 +89,7 @@ export function* createCellar({ scene, camera, level, player, audio, eyes, hall,
     song() { if (flags.song_cut) return; tune = { stop: null, left: 0, t: 0, gone: null }; audio.lull(true); },
     // ✋ at the gates: your hand goes in between the tapes, takes the golden knob and pulls twice. Locked. Then whoever sings goes away, into the ballroom
     try_gates() {
+      if (Math.hypot(player.state.x - level.ballroomDoor.x, player.state.z - level.ballroomDoor.z) > 4) { leave(); flags.gates_tried = true; return; } // a saved place of the tester: you have been here, and are gone
       const G = level.ballroomDoor, A = C.gates, p = player.state, at = { x: G.x + A.knob, y: 1.25, z: G.z + 0.6 }; hold(0.2, 0.15); show(hands.open, true);
       carry([at.x - 0.16, G.z + A.stand], at, 0.55); const put = (k, pull) => hands.open.position.set(mix(A.from[0], A.to[0], k), mix(A.from[1], A.to[1], k), mix(A.from[2], A.to[2], k) + pull);
       tween(0.7, (k) => put(ease(k), 0), () => {

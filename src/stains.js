@@ -4,6 +4,7 @@ import { T } from './tuning.js';
 import { mulberry32 } from './textures.js';
 import { FLOORS, WALL_H, GROUND, WALLS } from './legend.js';
 import { withBaked } from './light.js';
+import { liftStops } from './dress.js';
 
 // What time, water and the fire have done to the walls (docs/STRACH.md, "Zniszczone ściany"): sixteen shapes in one 512 px picture, laid over the clean
 // wallpaper. Every one has a reason: water comes from the ceiling, damp from corners and windows, hands have worn the paper by the doors, somebody has taken
@@ -54,7 +55,7 @@ function* paint() {
   const c = Object.assign(document.createElement('canvas'), { width: N * 4, height: N * 4 }), g = c.getContext('2d');
   for (const [i, name] of NAMES.entries()) {
     const img = g.createImageData(N, N), d = img.data, f = SHAPES[name];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const [r, gg, b, a] = f((x + 0.5) / N, (y + 0.5) / N), o = (y * N + x) * 4, edge = name === 'paper' ? 1 : clamp(Math.min(x, N - 1 - x) / 3) * (name.startsWith('soot') || name.startsWith('leak') ? 1 : clamp(y / 3)); d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255 * clamp(a) * edge; }
+    for (let y = 0; y < N; y++, y % 12 || (yield)) for (let x = 0; x < N; x++) { const [r, gg, b, a] = f((x + 0.5) / N, (y + 0.5) / N), o = (y * N + x) * 4, edge = name === 'paper' ? 1 : clamp(Math.min(x, N - 1 - x) / 3) * (name.startsWith('soot') || name.startsWith('leak') ? 1 : clamp(y / 3)); d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255 * clamp(a) * edge; }
     g.putImageData(img, (i % 4) * N, ((i / 4) | 0) * N); if (i % 2) yield;
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t;
@@ -83,11 +84,13 @@ export function* buildStains(map, bake, groups, partAt) {
   const flap = (f, x, z, n, along, y, w, h) => { // a strip that has come off at the top and hangs down in a curl, with its shadow on the wall
     add('sootA', f, x, z, n, along + 0.03, y - 0.05, [w * 1.3, h * 1.1], { tint: 0.5, off: 0.004 }); add('paper', f, x, z, n, along, y, [w, h], { off: 0.01, bend: (k) => [0.02 + 0.16 * Math.sin((1 - k) * 2.6) ** 2 * (1 - k * 0.6), -0.1 * (1 - k) ** 2 * h] }); };
   // how far the wall goes on beside this tile, without a corner, a door or a window: [to the left, to the right]
-  const run = (f, x, z, [dx, dz]) => [-1, 1].map((s) => { let n = 0; for (; n < 5; n++) { const a = x + dz * s * (n + 1), b = z - dx * s * (n + 1); if (wallAt(f, a, b) || map.shape(f, a - dx, b - dz) !== '#') break; } return n; });
+  const lifts = liftStops(map), whole = (f, x, z, ox, oz) => map.shape(f, x + ox, z + oz) === '#' && !'PT'.includes(map.at(f, x, z)) // a picture still hangs here, or the keys
+    && !lifts.some((t) => t.f === f && t.x === x + ox && Math.abs(t.z - z) < 2) && !(f === 3 && oz > 0 && x >= 28 && x <= 34 && x % 2 === 0); // the doorway of the lift; the high windows of the hall (level.js)
+  const run = (f, x, z, [dx, dz]) => [-1, 1].map((s) => { let n = 0; for (; n < 5; n++) { const a = x + dz * s * (n + 1), b = z - dx * s * (n + 1); if (wallAt(f, a, b) || !whole(f, a, b, -dx, -dz)) break; } return n; });
   for (const [f] of FLOORS.entries()) for (let z = 1; z < map.h - 1; z++, yield) for (let x = 1; x < map.w - 1; x++) {
     if (wallAt(f, x, z) || map.shape(f, x, z) === 'D' || 'uU'.includes(map.base(f, x, z))) continue;
     for (const [ox, oz] of DIRS) { // the wall on this side
-      if (map.shape(f, x + ox, z + oz) === '#') {
+      if (whole(f, x, z, ox, oz)) {
         const n = [-ox, -oz], [L, R] = run(f, x, z, n), damp = fbm(x * 0.13 + f * 9, z * 0.13, 5), dry = damp < S.damp - ('.,'.includes(map.base(f, x, z)) ? S.often : 0), side = r() < 0.5 ? -1 : 1, wide = Math.min(L, R) * 2 + 1, corner = (L === 0 && wallAt(f, x - n[1], z + n[0])) || (R === 0 && wallAt(f, x + n[1], z - n[0])), burnt = f === GROUND || f === 2 ? clamp(1 - Math.hypot(x - gates.x - 1.5, z - gates.z) / S.soot) : 0;
         const door = [-1, 1].find((s) => map.shape(f, x + ox + n[1] * s, z + oz - n[0] * s) === 'D'), glass = [-1, 1].find((s) => 'OF'.includes(map.shape(f, x + ox + n[1] * s, z + oz - n[0] * s)));
         if (burnt && r() < burnt * 0.75) { const h = 1 + burnt * 1.5; add('soot', f, x, z, n, 0, WALL_H - h / 2, [Math.min(1.5, wide), h], { tint: 0.6 }); }
