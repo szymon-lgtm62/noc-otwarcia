@@ -389,7 +389,7 @@ export const T = {
   bag: { swing: 0.07, take: 0.5, pass: 0.5, late: 14 }, // the bag with the cameras: how far it swings with the steps (radians); seconds to bend down for it, to hand it over; after how many seconds inside the fence its owner has it in any case
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
-    hurry: [4.4, 0.6],    // you run ahead to the counter: how fast the one with the bag runs after you (m/s), and how much of the usual time putting it down takes
+    hurry: [5, 0.6, 3],   // you run ahead to the counter: how fast the one with the bag runs after you (m/s), how much of the usual time putting it down takes; and how fast they walk there otherwise
     enter: [0.3, 0.75],   // seconds: when the first of the crew comes in after you, and each next one
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)

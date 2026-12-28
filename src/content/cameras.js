@@ -24,7 +24,7 @@ export const LENS = {
   tomek: { keys: [[0, 0.62, 0.06, -0.02, 3.14, 0], [1.1, 0.6, 0.04, -0.02, 3.14, 0], [1.6, 0.52, 0, 0, 0.1, 0], [1.9, 0.8, 0, -0.03, 0, -0.1], [2.6, 0.55, 0, 0, 0, 0], [3.4, 0.55, 0, 0, 0.4, 0], [4.2, 0.8, -1.05, -0.05, 1.7, 0]], wipe: [2.5, 3.3, 0.22], hold: 3 },  // his back, listening to the dark; turns and is startled by the lens
   zbyszek: { keys: [[0, 1.2, 0.25, -0.15, -0.3, 0], [1.1, 0.42, 0, 0, 0, 0.12], [2, 0.3, 0, 0.02, 0, 0.16], [2.5, 0.48, 0, 0, 0, 0.05], [4.4, 0.48, 0, 0, 0, 0.05], [5.4, 0.9, 0.95, -0.1, -1.3, 0]], wipe: [2.5, 4.3, 0.75], breathe: [1.3, 2.2], hold: 3.4 }, // leans in, breathes on the glass, polishes it like his own glasses
   // K3, whoever it is: they have just fastened it. Both hands on the camera, the face close to the glass, a last look, and off (the crooked, shaking picture: monitor.js)
-  k3: { keys: [[0, 0.44, 0.1, -0.1, 0.4, 0.14], [0.8, 0.4, -0.05, -0.03, -0.12, 0.14], [1.7, 0.43, 0.03, 0, 0.08, 0.08], [2.4, 0.55, 0, -0.03, 0, 0], [3, 1.05, 0.1, -0.12, 0.1, 0]], grip: 2.3, hold: 3 },
+  k3: { keys: [[0, 0.46, 0.08, 0.02, 0.35, 0.02], [0.8, 0.42, -0.04, 0.06, -0.12, 0.02], [1.7, 0.46, 0.02, 0.07, 0.08, 0], [2.4, 0.6, 0, 0.07, 0, 0], [3, 1.05, 0.1, 0.02, 0.1, 0]], grip: 2.3, hold: 3 },
 };
 
 // What the monitor shows when the tape is rewound. A clip = a short list of changes in time, drawn anew in front of one camera;
