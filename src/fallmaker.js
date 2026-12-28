@@ -5,11 +5,12 @@ import { withBaked } from './light.js';
 import { beamGeometry, beamMaterial } from './figure.js';
 import { FLOORS } from './legend.js';
 import { belonging } from './kidsmaker.js';
+import { buildPrint } from './print.js';
 
 // Shapes of the scenes 24–28 (docs/AKT-2.md): the broken railing, what is left on the landing, the smear that leads to the wardrobe,
 // camera 4 taken down from its wall, the telephone of the reception. What happens with them: fall.js. Metres, in the world.
 const PI = Math.PI, G0 = FLOORS[1].y, F1 = FLOORS[2].y, TOP = FLOORS[4].y, CELLAR = FLOORS[0].y;
-export const RAIL = { x: 17.5, y: TOP, z: 31 }, LANDING = { x: 17.9, y: F1, z: 32.8 }, CRATE = { x: 6.6, y: CELLAR, z: 32.9 }, DOLL = { x: 5.75, z: 32.9 }; // she stands right in front of the lens, and looks into it
+export const RAIL = { x: 17.5, y: TOP, z: 31 }, LANDING = { x: 17.9, y: F1, z: 32.8 }, WALL = new THREE.Vector3(17, F1 + 1.4, 35.985), CRATE = { x: 6.6, y: CELLAR, z: 32.9 }, DOLL = { x: 5.75, z: 32.9 }; // she stands right in front of the lens, and looks into it
 
 // ---------- the way: over the landing of floor 1, down the service stairs, through the storage, to the wardrobe. [x, z, y, yaw] every half a metre ----------
 export const WAY = (() => {
@@ -34,7 +35,8 @@ function smear() { // four pieces of a smear, torn, darker at the edges where it
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 function buildSmear(bake) {
-  const r = mulberry32(6), parts = WAY.map(([x, z, y, yaw], i) => { const g = new THREE.PlaneGeometry(0.42 + 0.1 * r(), 0.52), uv = g.attributes.uv, v = (i * 3 + ((r() * 2) | 0)) % 4; for (let k = 0; k < 4; k++) uv.setX(k, (v + uv.getX(k)) / 4); return g.rotateX(-PI / 2).rotateY(yaw).translate(x + (r() - 0.5) * 0.08, y + 0.022, z); });
+  const from = [0, 1, 2, 3, 4].map((i) => [WALL.x + 0.08 + i * 0.12, 35.6 - i * 0.55, F1, Math.atan2(-0.12, 0.55)]); // …from the wall with the hand (print.js)
+  const r = mulberry32(6), parts = [...WAY, ...from].map(([x, z, y, yaw], i) => { const g = new THREE.PlaneGeometry(0.42 + 0.1 * r(), 0.52), uv = g.attributes.uv, v = (i * 3 + ((r() * 2) | 0)) % 4; for (let k = 0; k < 4; k++) uv.setX(k, (v + uv.getX(k)) / 4); return g.rotateX(-PI / 2).rotateY(yaw).translate(x + (r() - 0.5) * 0.08, y + 0.022, z); });
   const m = new THREE.Mesh(bake.geometry(merge(parts)), withBaked(new THREE.MeshPhongMaterial({ map: smear(), transparent: true, depthWrite: false, specular: 0x3a2220, shininess: 50, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))); m.renderOrder = 1; return m;
 }
 
@@ -115,5 +117,6 @@ export function* buildFall(level, cam) {
   g.stairs.traverse((o) => { if (o.isInstancedMesh && !whole) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); p.setFromMatrixPosition(m); if (Math.abs(p.x - RAIL.x) < 0.3 && Math.abs(p.z - RAIL.z) < 0.2 && Math.abs(p.y - RAIL.y) < 0.3) { whole = { mesh: o, i, at: m.clone() }; break; } } });
   yield;
   const none = new THREE.Matrix4().makeScale(0, 0, 0);
-  return { blood, broken, left, torch, phone, receiver, leaf, things, arm, taken, whole, rail(on) { if (broken.visible === !on) return; broken.visible = !on; if (whole) { whole.mesh.setMatrixAt(whole.i, on ? whole.at : none); whole.mesh.instanceMatrix.needsUpdate = true; } } };
+  const print = add(g.stairs, buildPrint(level.bake, WALL)); yield; // the hand of the front door (print.js), on the wall where the smear begins
+  return { print, blood, broken, left, torch, phone, receiver, leaf, things, arm, taken, whole, rail(on) { if (broken.visible === !on) return; broken.visible = !on; if (whole) { whole.mesh.setMatrixAt(whole.i, on ? whole.at : none); whole.mesh.instanceMatrix.needsUpdate = true; } } };
 }

@@ -34,6 +34,9 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.11, 28.12.2026, uwaga Szymona (dłoń na drzwiach, zrobione w v0.20.14)
+- „jest tam ręka z krwią, musimy spytać, co to jest za ręka. Musimy coś wymyślić, że to jest przerażające”
+
 ## v0.20.11, 28.12.2026, uwagi Szymona (ślady, papieros, melodia, zrobione w v0.20.13)
 - „jeden się pojawia przy nas, potem je słyszymy, i pojawiają się kolejne po kolei”
 - „papieros faktycznie się odpala […] jak ktoś zdmuchuje […] te pazury też muszą trochę bardziej zbudować ten strach”

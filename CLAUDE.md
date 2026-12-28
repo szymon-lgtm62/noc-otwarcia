@@ -94,6 +94,7 @@ src/
                    # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js, papieros i zdmuchnięty płomień: smoke.js)
   fear.js          # wszyscy się boją (AKT-1.md rozdz. 8–9): gazeta w dłoniach, deski w oknie, żar w kotłowni, wrota poza wzrokiem
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)
+  print.js         # dłoń na drzwiach (AKT-1.md rozdz. 8) i ten sam odcisk na podeście: rysunek ze stawów dłoni, dłoń gracza, dłoń osoby obok
   kids.js          # druga połowa, sceny 17–23 (AKT-2.md): krata w oknie, znaki, których nikt nie malował, płacz i ciemność, winda, ślady na strych
                    # (bryły, rysunki dzieci i winda: kidsmaker.js, dźwięki: kidssound.js)
   fall.js          # sceny 24–28 (AKT-2.md): upadek, ranny, ślad, cztery nagrania, telefon na ladzie, lalka przed kamerą

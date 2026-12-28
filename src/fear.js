@@ -4,6 +4,7 @@ import { later } from './clock.js';
 import { lamps, DOOR_LAMP } from './light.js';
 import { buildFear, buildPage, DOOR } from './fearmaker.js';
 import { MARKS, Y } from './cellarmaker.js';
+import { createPrint } from './print.js';
 import { SPOTS } from './content/scenes.js';
 
 // Now everybody is afraid (docs/AKT-1.md ch. 8–9): the newspaper, the boards in the window, embers in a cold furnace, the gates that open.
@@ -13,11 +14,12 @@ import { SPOTS } from './content/scenes.js';
 // Nothing changes while the player or a camera sees it, and nobody is ever shown.
 const ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-export function* createFear({ offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
+export function* createFear({ offer, scene, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags, zoneOf }) {
   const C = T.fear, S = audio.fear, o = yield* buildFear(level), page = yield* buildPage(level.cells, level.floorMat.map), BASE = 'Baza';
-  const WINDOW = [23.7, 24.4, 25.6, 26.3].flatMap((x) => [1.2, 2.4].map((y) => ({ x, y, z: 36.9 }))), HANDLE = { x: 31.4, y: 1.05, z: 40.95 }, DOORWAY = [0.3, 1.8].map((y) => ({ x: DOOR.x, y: Y + y, z: 34.9 })), GATES = [-2.4, 0, 2.4].flatMap((d) => [0.4, 1.6].map((y) => ({ x: SPOTS.G.x + d, y, z: 20.5 })));
+  const WINDOW = [23.7, 24.4, 25.6, 26.3].flatMap((x) => [1.2, 2.4].map((y) => ({ x, y, z: 36.9 }))), DOORWAY = [0.3, 1.8].map((y) => ({ x: DOOR.x, y: Y + y, z: 34.9 })), GATES = [-2.4, 0, 2.4].flatMap((d) => [0.4, 1.6].map((y) => ({ x: SPOTS.G.x + d, y, z: 20.5 })));
+  const print = yield* createPrint({ scene, camera, level, player, audio, crew, hall, flags }); // the hand on the front door
   page.visible = false; camera.add(page);
-  let tweens = [], jobs = 0, time = 0, glow = 0, holding = null, held = false, known = 0, closing = 0, waited = 0;
+  let tweens = [], jobs = 0, time = 0, glow = 0, holding = null, held = false, known = 0;
   const hidden = { window: 0, boiler: 0, gates: 0 };
   const tween = (seconds, fn, done) => tweens.push({ t: 0, seconds, fn, done });
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); }; // nothing planned before a cassette was loaded happens after it
@@ -68,11 +70,6 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
         [p, q].forEach((c, i) => { if (!c) return; tween(0.3, (k) => { for (const h of ['L', 'R']) if (c.hands?.[h]) c.hands[h][1] = 1 - k; }, () => { c.hands = null; c.bow = c.low = c.gait = 0; c.busy = false; crew.walk(c.role, i ? { x: 27.1, z: 34.9, f: 1 } : { x: 23.3, z: 35.7, f: 1 }, undefined, () => { c.face = SPOTS.window; }); }); });
       });
     },
-    // Entry A: the one who has noticed it goes to the front door and holds the light on the handle
-    to_blood() {
-      const p = ['zbyszek', 'tomek', 'magda'].map((id) => crew.people.find((q) => q.fig.id === id)).find((q) => q?.visible); flags.blood_due = true; closing = 0; waited = 0;
-      if (p) crew.walk(p.role, { x: 32.55, z: 39.75, f: 1 }, undefined, () => { p.face = HANDLE; p.aimAt = { x: 31.24, y: 1.25, z: 40.95 }; }, C.blood.walk);
-    },
     // to the delivery door in the kitchen and back
     delivery() { const p = hall.first('boards', 1), back = { x: p.x, z: p.z, f: 1 }; crew.walk(p.role, 'delivery', undefined, () => crew.walk(p.role, back, undefined, () => { p.face = SPOTS.window; }, C.run), C.run); },
     hush() { audio.lull(true); },
@@ -85,7 +82,7 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
   // ---------- what happens while nobody looks ----------
   function change(dt) {
     const p = player.state, inside = p.f === 0 && p.z > 35 && p.x < 14;
-    if (flags.boards_due && !flags.window_boarded && unseen('window', [...WINDOW, ...(flags.entry === 'A' ? [HANDLE] : [])], dt)) { flags.window_boarded = true; flags.curtains = 'shut'; delete flags.boards_due; }
+    if (flags.boards_due && !flags.window_boarded && unseen('window', [...WINDOW, ...print.points], dt)) { flags.window_boarded = true; flags.curtains = 'shut'; delete flags.boards_due; }
     if (flags.boiler === undefined && (flags.k4 === 'snow' || flags.window_boarded)) flags.boiler_due = true;
     if (flags.boiler_due && !inside && unseen('boiler', DOORWAY, dt, false)) { delete flags.boiler_due; flags.boiler = false; level.doors.boiler.set(false, true); } // shut, without a sound
     if (flags.embers && flags.prints && !eyes.byPlayer(cellar.points)) flags.prints = false; // the wet feet have dried
@@ -100,15 +97,6 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
     known = flags.sees_k2 || (p.f === 1 && Math.hypot(p.x - at.x, p.z - at.z) < C.notice && eyes.byPlayer([at])) ? known + dt : known;
     if (known > C.known) flags.paper_known = true;
   }
-  // The blood on the handle: from close by the view leans towards it by itself, and back. Whoever does not come is told all the same (C.blood.wait)
-  function stain(dt) {
-    if (!flags.blood_due || flags.blood_seen || closing) return;
-    const p = player.state, K = C.blood, dx = HANDLE.x - p.x, dz = HANDLE.z - p.z, d = Math.hypot(dx, dz);
-    if (p.f !== 1 || d > K.near) { if ((waited += dt) > K.wait) flags.blood_seen = true; return; }
-    const J = player.jolt, near = Math.max(0, 1 - K.close / d), low = Math.max(0, p.y + T.eyeHeight - HANDLE.y - 0.3), lean = (e) => { J.x = dx * near * e; J.z = dz * near * e; J.y = -low * e; };
-    closing = 1; holding = { yaw: null, pitch: null }; player.lookAt({ x: p.x + (HANDLE.x - 0.08 - p.x) * (1 - near) , y: p.y + T.eyeHeight + (HANDLE.y + 0.2 - p.y - T.eyeHeight + low), z: p.z + dz * (1 - near) }, K.turn);
-    tween(K.turn, (k) => lean(ease(k)), () => { flags.blood_seen = true; plan(K.stay, () => tween(K.turn, (k) => lean(1 - ease(k)), () => { holding = null; })); });
-  }
   const burning = () => !!flags.embers && flags.boiler === false && !flags.fire_out;
   function fire(dt) {
     const on = burning(), p = player.state, down = p.f === 0, d = down ? Math.hypot(p.x - DOOR.x, p.z - DOOR.z) : Math.hypot(p.x - 21, p.z - 31.5), k = down ? clamp(1.12 - d / 14, 0.25, 1) : p.f === 1 ? clamp(0.16 - d * 0.0045, 0.05, 0.16) : 0;
@@ -118,21 +106,21 @@ export function* createFear({ offer, camera, level, player, audio, eyes, hall, c
     o.strip.visible = o.pool.visible = on; o.strip.material.opacity = flick; o.pool.material.opacity = 0.6 * flick;
     if (on && down) { lamps.lampAt.value[DOOR_LAMP].set(DOOR.x, Y + 0.3, DOOR.z - 0.5); lamps.lampPower.value[DOOR_LAMP] = C.glow * flick; lamps.lampTint.value.set(1, 0.4, 0.11); }
   }
-  const looks = () => { if (!tweens.length) for (const i of [0, 1]) level.pane.drapes(i, flags.curtains === 'shut' ? 0 : 1); o.blood.visible = !!flags.window_boarded && flags.entry === 'A'; o.cold.visible = o.ash.visible = !!flags.embers; };
+  const looks = () => { if (!tweens.length) for (const i of [0, 1]) level.pane.drapes(i, flags.curtains === 'shut' ? 0 : 1); o.cold.visible = o.ash.visible = !!flags.embers; };
 
   const api = {
-    acts: ACTS, points: { window: [...WINDOW, HANDLE], boiler: DOORWAY, gates: GATES, paper: [SPOTS.paper] }, get taken() { return held; }, // points, taken: tests
+    acts: Object.assign(ACTS, print.acts), points: { window: [...WINDOW, ...print.points], boiler: DOORWAY, gates: GATES, paper: [SPOTS.paper] }, get taken() { return held; }, // points, taken: tests
     act(name) { ACTS[name]?.(); },
-    get holding() { return !!holding; },
-    get state() { return { held, offer: offer(), holding: !!holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: o.blood.visible, boarded: level.boarded, drawn: level.pane.drawn, cold: o.cold.visible }; }, // tests
+    print, get holding() { return !!(holding || print.holding); },
+    get state() { return { held, offer: offer(), holding: api.holding, burning: burning(), sound: S.burning, known, hidden: { ...hidden }, blood: print.state.on, hand: print.state, boarded: level.boarded, drawn: level.pane.drawn, cold: o.cold.visible }; }, // tests
     // with the paper in your hands: no walking; the view goes a little to the sides
-    limit(inp) { const h = holding, p = player.state; if (h.yaw === null || player.looking) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - C.turn[0], y + C.turn[0]), lookY: clamp(inp.lookY, p.pitch - h.pitch - C.turn[1], p.pitch - h.pitch + C.turn[1]) }; },
-    load() { jobs++; tweens = []; closing = waited = 0; if (flags.out === undefined) { delete flags.blood_due; delete flags.blood_seen; } /* the scene at the window begins again, and so does the way to the door */ level.pane.pull(0); for (const c of crew.people) c.shake = 0; holding = null; held = level.paperUp = page.visible = false; document.body.classList.remove('reading'); known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
+    limit(inp) { const h = holding || print.holding, p = player.state; if (h.yaw === null || player.looking) { h.yaw = p.yaw; h.pitch = p.pitch; } const y = wrap(p.yaw - h.yaw); return { ...inp, moveX: 0, moveY: 0, lookX: clamp(inp.lookX, y - C.turn[0], y + C.turn[0]), lookY: clamp(inp.lookY, p.pitch - h.pitch - C.turn[1], p.pitch - h.pitch + C.turn[1]) }; },
+    load() { jobs++; tweens = []; print.load(); level.pane.pull(0); for (const c of crew.people) c.shake = 0; holding = null; held = level.paperUp = page.visible = false; document.body.classList.remove('reading'); known = 0; for (const k in hidden) hidden[k] = 0; S.embers(0, 0); if (flags.embers && !flags.gates) audio.lull(true); looks(); },
     update(dt) {
       time += dt;
       if (tweens.length) for (const w of tweens.splice(0)) { w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       const mate = crew.people.find((q) => q.role === 'pietro'); if (flags.embers && !flags.mate_in && mate.visible && mate.f === 0 && mate.x < 13.4) flags.mate_in = true;
-      change(dt); notice(dt); stain(dt); fire(dt); looks();
+      change(dt); notice(dt); print.update(dt); fire(dt); looks();
     },
   };
   return api;

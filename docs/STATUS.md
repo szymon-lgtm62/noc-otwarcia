@@ -1,6 +1,17 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11 i v0.20.13 „Ślady, papieros, melodia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11, v0.20.13 i v0.20.14 „Dłoń na drzwiach” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## v0.20.14 „Dłoń na drzwiach” (28.12.2026, tag `v0.20.14`)
+- **Drzwi wejściowe:** krwawy odcisk we wszystkich trzech wejściach, osobna scena `door_hand` zaraz po oknie (ok. 50 s). Kod: `src/print.js`, liczby: `T.fear.hand`.
+- **Podest po upadku:** ten sam odcisk; Nowak odzywa się tylko, gdy na niego poświecisz.
+- **Po powrocie z kotłowni** krew jest zaschnięta.
+- **PERF_LINE**
+
+### Test na telefonie (3 kroki, w słuchawkach)
+1. Moment 24a: podejdź do drzwi. Czy od razu widzisz dłoń? Czy krzywy mały palec rzuca się w oczy?
+2. Przyłóż dłoń, potem patrz. Czy dłoń drugiej osoby naprawdę trafia w odcisk? Czy cisza potem jest za długa?
+3. Moment 40, potem zejdź na podest i poświeć na ścianę obok znaku. Czy rozpoznajesz ten palec?
 
 ## v0.20.13 „Ślady, papieros, melodia” (28.12.2026, tag `v0.20.13`)
 - **Ślady:** jeden za plecami, potem 13 kolejnych na oczach gracza, odstępy od 1,2 do 0,35 s, ok. 12 s. Liczby: `T.cellar.found`.

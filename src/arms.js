@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeArm, buildArm, buildSleeve, grip, ELBOW } from './officemaker.js';
+import { makeArm, buildArm, buildSleeve, grip, ELBOW, WRIST } from './officemaker.js';
 import { G, turn } from './office.js';
 import { cells } from './figuremaker.js';
 
@@ -13,19 +13,20 @@ export const GRIPS = {
 };
 const BAR = V(0, 0.094, -0.03), FLAT = V(0, 0.07, -0.02); // in the hand: the middle of a bar it holds; the middle of the palm
 
-export function* createArms({ scene, material, cloth, own }) {
-  const F = FACES(), geo = (g) => (own.push(g), g), sleeveG = geo(buildSleeve(F)); yield;
-  const arms = {}; for (const [q, side] of [['R', 1], ['L', -1]]) { const arm = makeArm(geo(buildArm(F, side)), material, side), sleeve = new THREE.Mesh(sleeveG, cloth); own.push(arm.mesh.skeleton); arms[q] = { side, arm, sleeve }; for (const m of [arm.mesh, sleeve]) { m.visible = m.castShadow = m.receiveShadow = false; m.frustumCulled = false; scene.add(m); } yield; }
+export function* createArms({ scene, material, cloth, own, sides = 'RL', wool }) { // wool: a sleeve of another colour
+  const F = { ...FACES(), ...(wool && { wool }) }, geo = (g) => (own.push(g), g), sleeveG = geo(buildSleeve(F)); yield;
+  const arms = {}; for (const [q, side] of [['R', 1], ['L', -1]].filter(([q]) => sides.includes(q))) { const arm = makeArm(geo(buildArm(F, side)), material, side), sleeve = new THREE.Mesh(sleeveG, cloth); own.push(arm.mesh.skeleton); arms[q] = { side, arm, sleeve }; for (const m of [arm.mesh, sleeve]) { m.visible = m.castShadow = m.receiveShadow = false; m.frustumCulled = false; scene.add(m); } yield; }
   const p = V(), end = V();
   return {
     meshes: Object.values(arms).flatMap((a) => [a.arm.mesh, a.sleeve]),
     shown: (q) => arms[q].arm.mesh.visible,
-    hide(q) { for (const k of q ? [q] : ['L', 'R']) arms[k].arm.mesh.visible = arms[k].sleeve.visible = false; },
-    // at = the wrist, q = how the hand is turned (y to the fingertips, z = its back), g = the fingers; eye, look = where the head is and which way the body faces: the sleeve goes to the shoulder
-    show(which, { at, q, g }, eye, look) {
+    hide(q) { for (const k of q ? [q] : Object.keys(arms)) arms[k].arm.mesh.visible = arms[k].sleeve.visible = false; },
+    // at = the wrist, q = how the hand is turned (y to the fingertips, z = its back), g = the fingers; eye, look = where the head is and which way the body faces: the sleeve goes to the shoulder.
+    // Or, for somebody else's arm: shoulder = where it is, w = how the forearm is bent at the wrist, size = of the whole hand
+    show(which, { at, q, g, w, size = 1, shoulder }, eye, look) {
       const { side, arm, sleeve } = arms[which]; arm.mesh.visible = sleeve.visible = true;
-      arm.mesh.position.copy(at); arm.mesh.quaternion.copy(q); arm.set(g);
-      p.copy(ELBOW).applyQuaternion(q).add(at); end.set(0.2 * side, -0.3, 0.05).applyQuaternion(look).add(eye).sub(p); sleeve.position.copy(p); sleeve.scale.set(1, Math.max(0.05, end.length()), 1); sleeve.quaternion.setFromUnitVectors(p.set(0, -1, 0), end.normalize());
+      arm.mesh.position.copy(at); arm.mesh.quaternion.copy(q); arm.mesh.scale.setScalar(size); arm.set(g); p.copy(ELBOW); if (w) { arm.mesh.skeleton.bones[15].quaternion.copy(w); p.sub(WRIST).applyQuaternion(w).add(WRIST); }
+      p.multiplyScalar(size).applyQuaternion(q).add(at); (shoulder ? end.copy(shoulder) : end.set(0.2 * side, -0.3, 0.05).applyQuaternion(look).add(eye)).sub(p); sleeve.position.copy(p); sleeve.scale.set(size, Math.max(0.05, end.length()), size); sleeve.quaternion.setFromUnitVectors(p.set(0, -1, 0), end.normalize());
     },
     palm(which, out = V()) { const m = arms[which].arm.mesh; return out.copy(BAR).applyQuaternion(m.quaternion).add(m.position); }, // tests: where a held bar goes through the hand
   };

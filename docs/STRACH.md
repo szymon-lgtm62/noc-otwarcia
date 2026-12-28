@@ -102,7 +102,7 @@ W całym hotelu rzeczy zmieniają się tylko wtedy, gdy nikt nie patrzy. **Jeden
 - Jumpscare'ów co minutę i głośnych dźwięków bez powodu.
 - Pokazywania lalki w ruchu i z bliska przez długi czas (wyjątek: twarz lalki przed kamerą K4, raz).
 - Ciemności tak dużej, że gracz nic nie widzi (ciemno, ale czytelnie).
-- Krwi i flaków. Ślad krwi na klatce to jedyna krew, i to dlatego działa.
+- Krwi i flaków. Krew jest tylko w dwóch miejscach: dłoń na drzwiach wejściowych i ślad na klatce. To ta sama dłoń, i dlatego działa (od v0.20.14).
 - Zbyt dokładnego wyjaśnienia tajemnicy.
 
 ## Prolog: jak już tam budujemy napięcie [propozycja]

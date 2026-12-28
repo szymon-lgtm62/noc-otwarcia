@@ -253,6 +253,7 @@ export const PL = {
     dragged: { talk: { tomek: 'Zimno tu. Pospieszysz się? Bo chyba ktoś…', zbyszek: 'Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to…', magda: 'Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…' } },
     taken: { name: '{pietro o}! {pietro o}!' },
     landing: { what: 'Co tam jest? Mów do mnie.', torch: 'Latarka. I but.' },
+    same_finger: { same: 'Ten sam palec.' },
     trail_ends: { no_way: 'Przecież tu nie ma przejścia.', back: 'Wracaj. Proszę cię.', look: 'Zajrzyj do szafy', cams: 'Sprawdźmy kamery.' },
     tapes: { waited: { ewa: 'Nie oglądałam bez ciebie. Cofnij.', magda: 'Nie oglądałam bez ciebie. Cofnij.', tomek: 'Nie oglądałem bez ciebie. Cofnij.', zbyszek: 'Nie oglądałem bez ciebie. Cofnij.' } },
     tape_k2: { no: 'Cofnij. …Nie. Nie cofaj.' },
@@ -282,10 +283,13 @@ export const PL = {
     boarded_window: {
       who_shut: 'Kto zasłonił okno?', nobody: 'Nikt. Nikogo tu nie było.',
       were_not: '…Tu nie było desek.', inside: 'Przybite. Od środka.', stuck: 'Ani drgną. Ani drgną!', burnt: 'Osmalone. Jak… jak z pożaru.',
-      blood: 'Na klamce jest krew.',
-      mine: 'Ja mam rozciętą kostkę, nie rękę. To nie moja krew.',
       wired: 'Przez szparę widać siatkę. Dziura jest zadrutowana.', our_hole: 'Przecież tamtędy weszliśmy.',
       delivery: 'Drzwi dostaw!', chain: 'Łańcuch. Od środka.',
+    },
+    door_hand: {
+      blood: 'Na klamce jest krew.', mine: 'Ja mam rozciętą kostkę, nie rękę. To nie moja krew.',
+      whose: 'To czyja to dłoń?', paint: 'To farba. Nasza, z torby. Tak?', hand: 'Przyłóż dłoń',
+      own: 'To moja dłoń.', clean: 'Nie mam nawet zadrapania.', away: 'Odsuń się od tego.',
     },
     embers: { hear: 'Słyszycie? Coś się pali.', below: 'Z dołu. Z piwnicy.', cams: 'Wracam do kamer. Ale nie w pojedynkę.', with_you: 'Idę z tobą. Na dół drugi raz nie zejdę.', behind: 'Idę za tobą.' },
     child_hands: { nothing: '…Mówiłeś, że nic tu nie ma.' },

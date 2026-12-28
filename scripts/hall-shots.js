@@ -113,8 +113,17 @@ const SHOTS = [
   ['67-boards', 'window', [{ at: [26.8, 32.2, 2.75, 0.03] }, { until: 'Tu nie było' }, 0.8]],
   ['68-pull', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 5]],
   ['68a-both', 'window', [{ at: [26.4, 33.2, 2.65, 0.03] }, { until: 'środka' }, 6.4]],
-  ['69-far', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { on: 'blood_due' }, 7, { at: [31, 36.9, Math.PI, -0.12] }, 0.5]],
-  ['69a-close', 'window', [{ at: [27.4, 33.4, 2.6, 0.03] }, { on: 'blood_due' }, 7, { at: [31, 39.2, Math.PI, -0.12] }, { until: 'krew' }, 0.3]],
+  ['69-far', 'hand', [{ on: 'blood_due' }, 5, { at: [31.4, 37.2, 3.1416, -0.05] }, 0.4]],
+  ['69a-near', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, 0.4]],
+  ['69b-yours', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { wait: 'hand' }, { hand: true }, 3.2], { crew: ['ewa', 'tomek', 'zbyszek'], cellar: 'ewa' }],
+  ['69c-comes', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { live: ['they', 0.2] }]],
+  ['69d-fits', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { live: ['they', 0.0005] }, 1]],
+  ['69e-fits-ewa', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { live: ['they', 0.0005] }, 1], { crew: ['ewa', 'magda', 'tomek'], cellar: 'tomek', entry: 'B' }],
+  ['69f-clean', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { until: 'zadrapania' }, 0.4]],
+  ['69g-behind', 'hand', [{ at: [31.4, 38.9, 3.1416, 0] }, { until: 'krew' }, { live: ['they', 0.0005] }, 1, { from: [32.9, 1.7, 39.2], to: [30.9, 1.3, 40.7] }]],
+  ['69h-dry', 'gates', [{ at: [31.3, 39.6, 3.1416, -0.05] }, 0.5]],
+  ['124c-wall', 'smear', [{ at: [17.1, 34.2, 3.1416, -0.08, 2] }, 0.6]],
+  ['124d-stairs', 'smear', [{ at: [16.1, 31.3, -2.7, -0.15, 2] }, 0.6]],
   ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [24.9, 35.9, 3.14, -0.02] }, 2.5], { entry: 'B' }],
   ['69d-delivery', 'window', [{ at: [56, 37.4, -Math.PI / 2, -0.1] }, 0.6], { entry: 'C' }],
   ['69c-chain', 'window', [{ at: [26.8, 33.2, 2.75, 0.03] }, { until: 'cuch' }, 0.6], { entry: 'C' }],
@@ -281,6 +290,8 @@ while (todo.length) {
       else if (st.prints) need(wait(() => G.cellar.steps >= st.prints, 60), 'prints');
       else if (st.flag) G.setFlag(...st.flag);
       else if (st.on) need(wait(() => { if (st.tap) desk(); return G.sceneFlags[st.on]; }, 60), st.on);
+      else if (st.live) need(wait(() => (G.fear.hand.live[st.live[0]] ?? 9) <= st.live[1], 90), 'live');
+      else if (st.wait) need(wait(() => !G.subtitle && [...document.querySelectorAll('[data-hand]')].some((b) => b.offsetParent), 60), st.wait);
       else if (st.drawn) need(wait(() => G.fear.drawn[st.drawn[0]] >= st.drawn[1], 40), 'drawn');
       else if (st.from) G.view({ from: st.from, to: st.to, fov: 62 });
     }

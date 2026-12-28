@@ -237,7 +237,7 @@ export function createScenes({ hud, audio, radio, sees = () => false, desk = () 
         if (w.urge && w.t > w.urge[0]) { const [, line, who] = w.urge; w.urge = null; say({ say: who || 'same', line, again: !who, important: true, belt: true }, true); } // from far away: over the radio, at once
         else if (w.t > w.auto || flags[w.unless]) { hand = null; run(); }
       }
-      if (current) offer = hand?.hand && reach(hand) ? { label: text(hand.label), go: () => { hand = null; run(); } } : null;
+      if (current) offer = hand?.hand && reach(hand) ? { label: text(hand.label), go: () => { if (hand.took) flags[hand.took] = true; hand = null; run(); } } : null; // took: a flag that says so (auto: it can also go on without you)
       else {
         // two things side by side (the telephone and the guest book): the one you are looking at
         const off = (s) => { const q = SPOTS[s.trigger.hand], p = player.state; return Math.cos(Math.atan2(p.x - q.x, p.z - q.z) - p.yaw); };

@@ -36,7 +36,7 @@ const WHEN = {
   'entry=A': 'gdy weszli przez bramę', 'entry=B': 'gdy weszli przez siatkę', 'entry=C': 'gdy weszli od dostaw', 'told_prints=false': 'gdy gracz nie powiedział o śladach', 'told_prints=true': 'gdy gracz powiedział o śladach', 'curtains=shut': null, 'mate_in=true': 'gdy ktoś jest obok', 'mate_in=undefined': 'gdy gracz jest sam',
   'paper=boss': 'gdy gracz obwinił szefa o gazetę', 'paper=nobody': 'gdy gracz powiedział, że to nikt z nich', 'turn_back=promise': 'gdy obiecał „godzina i nas nie ma”', 'turn_back=honest': 'gdy przyznał, że boi się o pracę', 'turn_back=human': 'gdy powiedział, że też wolałby do domu',
   'ewa_child=your_idea': 'gdy gracz kazał jej wziąć synka ze sobą', 'cry_passed=undefined': null, 'room_dolls=undefined': null, 'asked_zbyszek=false': 'gdy gracz spytał przez telefon „Jesteś trzeźwy?”', 'asked_zbyszek=true': 'gdy gracz spytał przez telefon „I jak było?”', 'blame=lost': 'gdy gracz nie uwierzył tej osobie w dziecko na korytarzu', 'blame=mate': 'gdy gracz nie uwierzył mówiącemu w dziecko na korytarzu',
-  'fell=undefined': null, 'trust_magda=doubt': 'gdy gracz spytał przez telefon „Dasz radę?”', 'wife_call=ignored': 'gdy gracz nie odebrał telefonu żony', 'answered=undefined': null,
+  'lead=baza': 'gdy ta osoba nie jest skaleczona', 'lead=piwnica': 'gdy skaleczona jest osoba w bazie', 'try_hand=true': null, 'fell=undefined': null, 'trust_magda=doubt': 'gdy gracz spytał przez telefon „Dasz radę?”', 'wife_call=ignored': 'gdy gracz nie odebrał telefonu żony', 'answered=undefined': null,
 };
 const when = (flags) => Object.entries(flags || {}).map(([k, v]) => {
   const known = WHEN[`${k}=${v}`]; if (known !== undefined) return known;
