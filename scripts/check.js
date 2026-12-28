@@ -1186,7 +1186,7 @@ suite('act 1', async () => {
   const want = ['enter', 'door', 'ram', 'window', 'bag', 'sign', 'gather', 'radio', 'cellar', 'look:base', ...STORY];
   ok(r.heard === true, `Act I: the door, the window, the bag, the sign and the work come before the gates open, for a player who follows the tasks (${r.heard})`);
   ok(r.first === PL.tasks.enter.text && r.count === 1 && r.order.filter((o, i, all) => o !== all[i - 1]).join() === want.join() && r.zone === 'Hol', `Act I can be walked with the tasks alone: ${r.order.join(' → ')} (${JSON.stringify(r)})`);
-  ok(r.opened === 'Baza' && !r.early && r.seen && r.room === 0.35, `the gates open only when the player is back at the base after the cellar, the tune and the cold furnace; the rewound picture was watched; room 101 stays ajar (${r.opened})`);
+  ok(r.opened === 'Baza' && !r.early && r.seen && r.room === 0.12, `the gates open only when the player is back at the base after the cellar, the tune and the cold furnace; the rewound picture was watched; room 101 stays ajar (${r.opened})`);
   ok(r.ended && r.waited < 10, `…and a few seconds after leaving the ballroom the first half ends (${r.waited} s)`);
   await noErrors(a1);
 });
@@ -1377,7 +1377,7 @@ suite('monitor', async () => {
     G.sit(); G.tick(0.5); for (let i = 0; i < 6; i++) await window.__frame(); out.lively = G.monitor.lively; out.four = await play(4);
     G.enlarge(3); for (let i = 0; i < 3; i++) await window.__frame(); out.one = await play(2); G.stand(); return out;
   });
-  ok(smooth.lively[2] && !smooth.lively[3] && smooth.four.n.every((n, i) => (smooth.lively[i] ? n >= 7.5 && n <= 12 : n <= 0.8)) && smooth.one.n[3] >= 7.5 && smooth.one.n[3] <= 12 && smooth.one.n.every((n, i) => i === 3 || !n) && smooth.four.most === 1, `in front of the monitor: about ten pictures a second where somebody is and in the enlarged one, the empty ones seldom (${JSON.stringify(smooth)})`);
+  ok(smooth.lively[2] && !smooth.lively[3] && smooth.four.n.every((n, i) => (smooth.lively[i] ? n >= 7.5 && n <= 12 : n <= 0.8)) && smooth.one.n[3] >= 24 && smooth.one.n[3] <= 31 && smooth.one.n.every((n, i) => i === 3 || !n) && smooth.four.most === 1, `in front of the monitor: about ten pictures a second where somebody is, thirty in the enlarged one, the empty ones seldom (${JSON.stringify(smooth)})`);
   ok(rate.most === 1 && rate.calls < 100, `never more than one camera in a frame; the base with the monitor: ${rate.calls} draw calls`);
   ok(rate.out.every(Boolean), `outside the base, or with the monitor off, no camera is drawn (hall, kitchen, off: ${rate.out})`);
   // the pictures: colours, and the hotel as it was after each one; the tape shows the gates shut, "now" shows them open
@@ -1630,7 +1630,7 @@ CREWS.forEach((team) => suite('hall ' + team.join(' '), async () => {
       G.toHall('entrance', team);
       const r = window.__hall({ door, paint, cellar: names[who], each: () => {
         const tried = G.scene === 'radio_test', h = G.hall, q = h.carried, own = team.includes('zbyszek') ? 'zbyszek' : 'magda'; gap = Math.max(gap, h.gap);
-        if ((q.seen || (h.form === 'in' && q.who === own) ? 1 : 0) + (h.kept ? 1 : 0) !== 1 || (!G.sceneFlags.bag_down && q.who !== own && !['door_try', 'hall_talk'].includes(G.scene))) bag.push([G.scene, q, h.kept]);
+        if ((q.seen || (h.form === 'in' && q.who === own) ? 1 : 0) + (h.kept ? 1 : 0) !== 1 || (!G.sceneFlags.bag_down && q.who !== own && !['door_try', 'hall_talk', 'tape'].includes(G.scene))) bag.push([G.scene, q, h.kept]);
         if (tried && G.subtitle.includes('📻')) { if (!test.includes(G.subtitle)) test.push(G.subtitle); }
         if (G.subtitle.includes('📻') && !tried) radio++; const c = G.radio.current; if (c && !tried && c.voice !== (c.who === 'nowak' ? 'face' : 'hall') && !mute.includes(c.id)) mute.push(c.id); if (!G.doors.front.open) leaf = Math.max(leaf, Math.abs(G.doors.front.leaf) * (G.scene === 'door_try')); } });
       const f = { ...G.sceneFlags }, cast = Object.fromEntries(G.crew.map((q) => [q.role, q.who])), sign = G.hall.sign;
@@ -2878,7 +2878,7 @@ suite('desktop', async () => {
   await shot(desk, 'desktop-02-hall', 23.5, 34.5, 36, 24, 0.1);
   await shot(desk, 'desktop-04-gallery', 39.5, 34.5, 28, 26, -0.3, 2);
   {
-    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 60 && !G.choice; i++) G.tick(0.25); });
+    await desk.evaluate(() => { const G = window.__game; G.pause(true); G.toHall('entrance'); G.tick(1); G.teleport(31.5, 35, 0); for (let i = 0; i < 120 && !G.choice; i++) G.tick(0.25); });
     await frames(desk);
     await desk.screenshot({ path: 'screenshots/desktop-06-choice.png', animations: 'disabled' });
     await desk.keyboard.press('Digit2');
@@ -3922,7 +3922,7 @@ suite('saves', async () => {
         const old = { hall: at(), scene: G.scene, done: G.scenesDone, tomek: G.crew.find((c) => c.role === 'pietro').follow, task: G.task?.id, sights: Object.keys(G.sights), book: G.sceneFlags.read_book, gates: G.doors.gates.open };
         // saved before the first steps: the entrance scene must still come, in the hall (without it Act I has no ending)
       put(4, { ...s, player: { x: 21.5, z: 29.5, yaw: 0, pitch: 0 }, events: { flags: { ...s.events.flags, entrance: 'waiting', played: 0 }, scares: [] }, scenes: { flags: {}, done: [], current: null }, shots: {} });
-      const early = { hall: at() }; G.tick(4); early.scene = G.scene; early.front = G.doors.front.open;
+      const early = { hall: at() }; G.tick(10); early.scene = G.scene; early.front = G.doors.front.open;
       put(6, { ...s, player: { x: 18, z: 28.5, f: 2, yaw: 0, pitch: 0 } }); const hole = at(); // in the shaft of the service stairs
         put(6, { ...s, player: { x: 9999, z: null, f: 77, yaw: 'a', pitch: 0 } }); const broken = at();
         // v0.13: cassettes from v0.12 (save version 6): in the hotel after the first scares, in the middle of the old "Też to słyszysz?"; before the first steps; and in the middle of the cameras

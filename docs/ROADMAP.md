@@ -72,6 +72,8 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.20.6 Kamery i strzałka** (27.12.2026, tag `v0.20.6`)**:** szybki początek przy monitorze, uchylona szafa na K4, wybór „kto schodzi”, strzałka prowadzi drogą.
 - [x] **v0.20.7 Piwnica, gazeta, okno** (27.12.2026, tag `v0.20.7`)**:** widok sam idzie po śladach, podejrzenie, zdmuchnięty płomień, gazeta z 1 stycznia, zasłony i deski, krew na klamce.
 - [x] **v0.20.8 Napisy z kamery** (28.12.2026, tag `v0.20.8`)**:** wszystkie przyciski, wybory, napisy i menu jak nałożone przez starą kamerę, własne ikony zamiast emoji.
+- [x] **v0.20.9 Dźwięki, brama i drzwi** (28.12.2026, tag `v0.20.9`)**:** prawdziwe nagrania, rozmowa przy bramie w marszu, rozcięta kostka, wejście do hotelu własną dłonią.
+- [x] **v0.20.10 Recepcja i kamery** (28.12.2026, tag `v0.20.10`)**:** torba na ladę w marszu, żywa osoba na K3, trzask drzwi pokoju 101, po którym gaśnie K4.
 - [x] **v0.20.5 Plan i wejście** (27.12.2026, tag `v0.20.5`)**:** torba w ręku, plan na ulicy, wyważanie drzwi przez gracza, test krótkofalówek.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 

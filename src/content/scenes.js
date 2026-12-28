@@ -487,7 +487,7 @@ export const SCENES = [
     steps: [
       { stage: { crew: 'desk', eyes: 'bag' }, done: 'bag' },
       { until: { bag_down: true } }, // the counter was empty until now
-      { act: 'take_tape', wait: 1.1 },
+      { act: 'take_tape', wait: 0.7 },
       { look: 'recorder', seconds: 1.3, act: 'play', wait: 4.4 }, // no warning. The tune: hallsound.js, song()
       { say: ['ewa', 'tomek'], line: 'what' },
       { act: 'stop' },

@@ -237,9 +237,9 @@ export function* createHall({ scene, level, player, audio, crew, flags }) {
       if (s.paint === 'go') { const p = personOf(order('wall')[0]), pl = player.state; carry(); s.wait += dt; if (!p.path.length && (Math.hypot(pl.x - H.sign.x, pl.z - H.sign.z) < 9 || s.wait > 16)) { ACTS.shake_can(); plan(0.9, ACTS.paint); } }
       if (s.form === 'desk' && !down()) { // whoever carries the bag puts it on the counter as soon as they are there. You run ahead: they hurry; stuck somewhere: they are there
         const p = owner(), pl = player.state, left = Math.hypot(p.x - PUT[0], p.z - PUT[1]); s.way = (s.way || 0) + dt;
-        if (left > 1.5 && Math.hypot(pl.x - B.x, pl.z - B.z) < left - 1.5) { flags().ahead = true; p.pace = H.hurry[0]; }
+        if (left > 1.5 && Math.hypot(pl.x - B.x, pl.z - B.z) < left - 0.3) { flags().ahead = true; p.pace = H.hurry[0]; } else p.pace = Math.max(p.pace, H.hurry[2]);
         if (s.way > 16 && left > 0.8 && !flags().bag_there) crew.walk(p.role, { x: PUT[0], z: PUT[1], f: GROUND }, { x: PUT[0], z: PUT[1], f: GROUND });
-        if (left < 0.8 && !p.path.length) ACTS.put_bag();
+        if (left < 0.8) ACTS.put_bag();
       }
       if (up) { lift = Math.min(1, lift + dt * 3); up.reach = [mix(0.95, 1.5, ease(lift)), -0.16]; up.fig.handAt(hand); tape.position.set(mix(on.tape.x, hand.x - 0.04, lift), mix(on.tape.y, hand.y, lift), mix(on.tape.z, hand.z, lift)); tape.rotation.z = lift * 1.35; } else lift = 0; // its face to you
       carried.update(dt); if (s.can) { const p = owner(); can.visible = true; p.fig.handAt(hand); can.position.set(hand.x, hand.y - 0.06, hand.z); }

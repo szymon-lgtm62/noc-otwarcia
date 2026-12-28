@@ -1,4 +1,5 @@
 import { T } from './tuning.js';
+import { later } from './clock.js';
 
 // The corridor of floor 1 in front of camera 3, while you sit at the monitor (scenes cams_online, first_unease; docs/SCENY.md 4): whoever has hung the camera
 // really walks about there, shines into the open room 101 and passes it, and then the door slams behind them. Scenes call act('k3_…').
@@ -25,7 +26,7 @@ export function createK3({ hall, crew, monitor, audio, level, flags }) {
     k3_shut() {
       const p = who(); flags().room101 = false; mode = 'slam'; p.path = []; p.goal = null; p.sweep = 0; p.waving = 0; p.face = p.aimAt = turn = DOOR; p.around = null; hop = K.hop; p.shake = 0.03;
       monitor.jolt(); for (let n = 0; n < 3; n++) hall.dustAt({ x: 4.5, y: Y + 1.6 - n * 0.5, z: 32 }, 22, 1);
-      for (const k of ['k1', 'k2', 'k3', 'k4']) monitor.disturb(k, K.snow, true);
+      later(K.after, () => { if (mode) for (const k of ['k1', 'k2', 'k3', 'k4']) monitor.disturb(k, K.snow, true); }); // first you see the leaf in its frame, then the snow
     },
   });
   return {

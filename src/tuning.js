@@ -203,7 +203,7 @@ export const T = {
     pace: [1.15, 1.45],   // m/s: about the corridor; past the open door
     past: 6,              // metres: from here on they are past the door (it is at 4.5)
     wave: 1.8,            // seconds they wave, if you ask for it
-    noise: 1.2, snow: 0.45, // seconds: all pictures a little noisy before the slam; hardly anything through the snow at the slam
+    noise: 1.1, after: 0.35, snow: 0.35, // seconds: all pictures a little noisy before the slam; from the slam to the snow, how long hardly anything is seen through it
     blow: 0.3,            // seconds from the start of the sound to the blow in it
     hop: 0.28,            // …they jump
     jolt: 0.05,           // how far the frame of the camera is thrown (radians)
@@ -402,7 +402,7 @@ export const T = {
   bag: { swing: 0.07, take: 0.5, pass: 0.5, late: 14 }, // the bag with the cameras: how far it swings with the steps (radians); seconds to bend down for it, to hand it over; after how many seconds inside the fence its owner has it in any case
   hall: {
     pace: 1.5,            // m/s: how fast the crew walks about while you are together
-    hurry: [4.4, 0.6],    // you run ahead to the counter: how fast the one with the bag runs after you (m/s), and how much of the usual time putting it down takes
+    hurry: [5, 0.6, 3],   // you run ahead to the counter: how fast the one with the bag runs after you (m/s), how much of the usual time putting it down takes; and how fast they walk there otherwise
     enter: [0.3, 0.75],   // seconds: when the first of the crew comes in after you, and each next one
     doorLight: 2.2,       // the night coming in through the open front door (it goes out when the door slams)
     shake: 1,             // how much the picture shakes at the bang and at the blows (0 = not at all)
