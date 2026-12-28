@@ -126,7 +126,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 
 ### 2 · Magnetofon, spray i podział zadań
 `id: tape, spray_*, tune_talk, radio_test, split` · [ustalone] · `AKT-1.md` rozdz. 3–4
-- **Miejsce:** lada recepcji. Właściciel torby niesie ją od ulicy i stawia na ladzie.
+- **Miejsce:** lada recepcji. Ekipa rozmawia w drodze od okna, właściciel torby dochodzi pierwszy i stawia ją na ladzie.
 - **Mówią:** magnetofon gra dziecięcą melodię z kasety, która miała być pusta. Czerwony spray wychodzi z kieszeni: szef chciał duchów. Jedna osoba się sprzeciwia. Potem ktoś wraca do pustej kasety, a jedna osoba sprawdza krótkofalówki (gracz odpowiada 📻).
 - **Wybory:** *„Malujemy. Taka robota.”* (`fake_signs = true`: jeden znak na zachodniej ścianie holu, w polu K1) / *„Nie. Bez tego.”* (`fake_signs = false`). Potem: **kto rozstawi kamerę w piwnicy** (`cellar = <osoba>`, rola {PIWNICA}); dwie pozostałe osoby dzielą się {BAZA} i {PIĘTRO}.
 - **Kamery:** {BAZA} K1 (hol, z galerii piętra 1), {PIWNICA} K2 (wrota sali balowej) i K4 (róg piwnicy), {PIĘTRO} K3 (korytarz piętra 1).
@@ -149,7 +149,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Miejsce:** baza, monitor.
 - **Wyzwalacz:** koniec sceny 3.
 - **Zadanie (v0.20.6):** „Sprawdź 4 kamery” 0/4. Stuknięcie obrazu powiększa kamerę i ją zalicza. Kto nie stuka, słyszy ponaglenie.
-- **Mówią:** przez krótkofalówkę, kolejno: K1 ({BAZA}, potem wraca do bazy), K2 ({PIWNICA}), K3 {PIĘTRO}: „Sprawdź, czy mnie widać”. K4 dopiero w scenie 5. Przy każdej kamerze ta osoba poprawia obiektyw z twarzą przy szkle i wychodzi z kadru.
+- **Mówią:** przez krótkofalówkę, po jednym krótkim zdaniu: K1 ({BAZA}, potem wraca do bazy), K4 ({PIWNICA}: pusta piwnica, szafa zamknięta), K2 (ta sama osoba przy wrotach), K3 {PIĘTRO}: „Trójka wisi. Widać mnie?”. Na K3 widać, jak przykręca kamerę i odchodzi korytarzem.
 - **Wybory:** sięgnij po krótkofalówkę → *„Widzę cię”* / *„Pomachaj”* ({PIĘTRO} macha na K3, uśmiech w głosie). To ostatnia dobra chwila.
 - Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 - **Dźwięk:** trzask + sygnał przy każdym zgłoszeniu.
@@ -161,12 +161,12 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 `id: first_unease`, potem `k4_snow` · [ustalone] · `AKT-1.md` rozdz. 5
 - **Miejsce:** baza, monitor (obraz K3).
 - **Wyzwalacz:** czas po scenie 4, gdy gracz widzi K3.
-- **Mówią [propozycja]:** drzwi pokoju dzieci same się uchylają. {PIĘTRO} przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Pierwszy raz odpowiedź brzmi niepewnie.
+- **Dzieje się [ustalone, v0.20.10]:** {PIĘTRO} mija szeroko otwarte drzwi pokoju dzieci, obrazy śnieżą, drzwi trzaskają tuż za plecami, razem z hukiem gaśnie K4. {BAZA}: „Kurwa! Co to było?!” {PIĘTRO}: „Drzwi. Same.” {BAZA}: „…Przeciąg?”
 - **Wybory:** odpowiedz {PIĘTRO}: *„To przeciąg, wracaj do roboty”* / *„Zostań jeszcze chwilę, nagrywa się”* (`pushed_pietro`: wróci w poczuciu winy) / *„Nic nie widziałem”* (kłamstwo, `lied = true`). Potem {PIĘTRO} idzie po mikrofony na galerię. Spotkanie przy recepcji usunięte [propozycja].
-- **Dźwięk:** w ciszy bazy skrzypnięcie słychać przez radio, nie z monitora.
-- **Kamery:** K3: drzwi się uchylają i stoją uchylone już do końca nocy.
+- **Dźwięk:** pół sekundy zakłóceń, potem huk z góry i jednocześnie z krótkofalówki.
+- **Kamery:** przed hukiem gra sama powiększa K3, po nim wraca do czterech obrazów. Później drzwi na K3 są znowu uchylone.
 - **Strach:** pierwszy raz „coś się ruszyło samo”. Gracz nie wie, czy mu się nie wydawało (`STRACH.md` zasada 8).
-- **Potem [ustalone, v0.20.6]:** K4 zapala się ostatnia (4/4): pusta piwnica i zamknięta szafa. Po ok. 2 s patrzenia obraz miga, szafa jest uchylona, po 3 s kamera pada. Nikt tego nie komentuje. {BAZA}: „Czwórka padła. Chujowy sprzęt.” „Trzeba ruszyć kabel.”
+- **Potem [ustalone, v0.20.10]:** {BAZA}: „Czwórka padła. Chujowy sprzęt.” „Trzeba ruszyć kabel.” Na taśmie K4, w ostatniej sekundzie przed śniegiem, szafa jest uchylona. Nikt tego nie komentuje.
 - **Wybór:** *„Ja pójdę.”* ({PIWNICA} z ulgą) / *„Niech ktoś zejdzie.”* ({BAZA}: „Ty tu jesteś szefem. Ty idziesz.”). Oba prowadzą do tego samego zadania. **Autozapis.**
 - **Dalej:** scena 6.
 

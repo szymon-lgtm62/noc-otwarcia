@@ -44,7 +44,7 @@ Latarki wchodzą w ciemny hol: złoto, żyrandol, bordowe zasłony, a na wprost 
 Drzwi są od tej chwili zamknięte do końca gry. Nie da się wyjść i gracz wie dlaczego.
 
 ## 3. Magnetofon i spray [ustalone]
-Lada recepcji jest pusta. Właściciel torby (Zbyszek, a bez niego Magda) niósł ją w ręku od ulicy i teraz stawia ją na ladzie na oczach gracza: głuchy stuk (v0.20.5).
+Lada recepcji jest pusta. Po oknie wszyscy od razu ruszają do recepcji i rozmawiają w marszu, przy wrotach ktoś świeci na taśmę: „Tu zginęły dzieci. Dwa tygodnie temu.” Właściciel torby (Zbyszek, a bez niego Magda) dochodzi pierwszy i stawia ją na ladzie na oczach gracza. Kto biegnie przodem, nie czeka: ta osoba przyspiesza (v0.20.10).
 1. Zbyszek → Magda wyjmuje mały magnetofon i bez uprzedzenia włącza: kilka sekund dziecięcej piosenki, stara taśma, lekko rozstrojona. **Własna melodia, napisana w kodzie, bez słów.** To ta sama melodia, która później gra naprawdę.
 2. Osoba, która nie wiedziała (Ewa → Tomek): „Kurwa! Co to jest?!”
    - Właściciel sam jest zaskoczony: „To nie moje. Ta kaseta miała być pusta.” Po chwili: „Dobra. Podłożymy pod nagranie. Szef chciał duchów.”
@@ -66,19 +66,20 @@ Lada recepcji jest pusta. Właściciel torby (Zbyszek, a bez niego Magda) niós�
 
 **Sprzęt (v0.20.6).** Zadanie: „Rozstaw sprzęt w pokoju ochrony”. Pokój za recepcją to dawna ochrona hotelu: stary monitor, tabliczka na drzwiach, haczyki na klucze, kubek. W hotelu nie ma prądu, więc ✋ „Podłącz akumulator”, potem ✋ „Uruchom monitor”: cztery pola „BRAK SYGNAŁU”.
 
-**Kamery po kolei (v0.20.6).** Zadanie „Sprawdź 4 kamery” z licznikiem 0/4: stuknięcie obrazu powiększa kamerę i ją zalicza. Przy każdej ktoś z ekipy poprawia obiektyw z twarzą tuż przy szkle i wychodzi z kadru. {PIĘTRO} na K3: „Sprawdź, czy mnie widać.” Wybór *„Widzę cię.”* / *„Pomachaj.”* → macha [ustalone]. Ma być ciepło i trochę śmiesznie: to ostatnia dobra chwila. Kto nie stuka, słyszy ponaglenie.
+**Kamery po kolei (v0.20.10).** Zadanie „Sprawdź 4 kamery” z licznikiem 0/4: stuknięcie obrazu powiększa kamerę i ją zalicza. K1, K4 i K2 po jednym krótkim zdaniu; na K4 pusta piwnica i zamknięta szafa. Na K3 {PIĘTRO} przykręca kamerę z twarzą przy szkle, obraz drga i się prostuje, potem ta osoba naprawdę chodzi po korytarzu, świeci i zagląda do otwartego pokoju. „Trójka wisi. Widać mnie?” Wybór *„Widzę cię.”* / *„Pomachaj.”* → macha tylko wtedy, krótko [ustalone]. Ma być ciepło i trochę śmiesznie: to ostatnia dobra chwila. Kto nie stuka, słyszy ponaglenie po 4 s.
 Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 
 ---
 
 ## 5. Pierwszy niepokój (cz. 2)
-**[ustalone]** Na K3 same uchylają się drzwi pokoju dzieci. Pierwszy raz nikt nie jest pewien, ale praca idzie dalej.
+**[ustalone]** (v0.20.10, uwagi Szymona z 28.12.2026) Na K3 drzwi pokoju dzieci stoją szeroko otwarte na korytarz i trzaskają tuż za plecami osoby, która je minęła.
 
-**[ustalone]** (v0.20.6, uwagi Szymona z 27.12.2026)
-- {PIĘTRO}, przez radio: „Znowu przeciąg?” {BAZA}: „…Pewnie tak.” Potem ten sam wybór co dotąd (wracaj / zostań, nagrywa się / nic nie widziałem). Osobę na K3 widać najwyżej ok. 20 s. {PIĘTRO} idzie po mikrofony na galerię.
-- **K4 zapala się ostatnia, 4/4.** Pusta piwnica, w kadrze ZAMKNIĘTA szafa. Gracz patrzy ok. 2 s, obraz miga i szafa jest **uchylona**: czarna szpara. Bez ruchu, bez dźwięku, bez komentarza. Po 3 s K4 pada. Dzieje się to naprawdę (kamery nie kłamią), taśma pokazuje to samo, a zanim gracz zejdzie, szafa jest znowu zamknięta.
+- {PIĘTRO} mija otwarte drzwi. Pół sekundy wszystkie obrazy lekko śnieżą, potem **huk**: z góry przez budynek i jednocześnie przez krótkofalówkę. Ta osoba podskakuje, odwraca się i świeci na drzwi. Gdy gracz patrzy na inną kamerę, gra sama pokazuje K3, a po huku wraca do czterech obrazów.
+- W tej samej chwili gaśnie K4. {BAZA}: „Kurwa! Co to było?!” {PIĘTRO}: „Drzwi. Same.” {BAZA}: „…Przeciąg?” Potem ten sam wybór co dotąd (wracaj / zostań, nagrywa się / nic nie widziałem).
+- **Szafa tylko na taśmie.** Na żywo jest cały czas zamknięta. Na nagraniu K4, w ostatniej sekundzie przed śniegiem, jest **uchylona**. Nikt o tym nie mówi.
+- Później drzwi na piętrze są znowu uchylone. Nikt nie widział, kto je otworzył, i nikt tego nie komentuje.
 - {BAZA}: „Czwórka padła. Chujowy sprzęt.” „Trzeba ruszyć kabel.” Wybór: *„Ja pójdę.”* → {PIWNICA} z ulgą / *„Niech ktoś zejdzie.”* → {BAZA}: „Ty tu jesteś szefem. Ty idziesz.” Gracz idzie **sam**.
-- Od pierwszej kamery do awarii: 68–76 s, gdy gracz od razu stuka. Dawnych 34 s spokoju już nie ma.
+- Od pierwszej kamery do huku: ok. 20–25 s, całość do 45 s, gdy gracz od razu stuka.
 - Małe kroki w holu (v0.20) słychać teraz po awarii K4, w drodze do piwnicy. Nikt o tym nie mówi.
 - Zadanie: *Popraw kabel kamery w piwnicy*, strzałka przez klatkę służbową. **Autozapis.**
 

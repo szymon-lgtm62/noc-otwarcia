@@ -54,6 +54,7 @@ void main() {
   float n = hash(floor(uv / px * 0.5) + fract(time * 7.1) * 91.0);
   if (s < 0.5) c = vec3(0.05, 0.08, 0.3) + n * 0.03;   // no signal: an empty blue field
   else if (s > 2.5) c = vec3(0.015) + n * 0.02;        // dead: black
+  else if (s > 1.1 && s < 1.5) c = mix(c, vec3(n), 0.2 + 0.45 * step(0.93, hash(vec2(floor(uv.y * 60.0), floor(time * 14.0))))); // a little noise, torn lines: something is about to happen
   else if (s > 1.5) c = mix(c * 0.4, vec3(n), 0.42 + 0.25 * hash(vec2(floor(uv.y * 60.0), floor(time * 12.0)))); // snow: hardly anything through the noise
   c = mix(c, vec3(n * 0.8 + 0.1), bar * 0.8);
   if (field.z > 0.9) c *= step(0.004, min(abs(uv.x - 0.5), abs(uv.y - 0.5))); // black lines between the four
@@ -67,7 +68,7 @@ void main() {
   }
   gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
 }`;
-const LET_GO = 2.4; // K3: by then they have let go of the camera (it shakes) and step back for real
+const LET_GO = 3; // K3: by then they have let go of the camera (it shakes) and step back for real
 const LENS_ROLE = { k1: 'baza', k2: 'piwnica', k3: 'pietro', k4: 'piwnica' }; // who puts up which camera
 export const STATES = [undefined, 'live', 'snow', 'dead'];
 
@@ -126,7 +127,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     fields.forEach((f, i) => {
       const [name, state, time] = f.children, s = flags[FIELDS[i]];
       name.textContent = L.cams[placeOf(i)];
-      state.textContent = s === 'dead' ? L.dead : s ? '' : L.off;
+      state.textContent = s === 'dead' ? L.dead : s === 'snow' ? (back ? '' : L.off) : s ? '' : L.off;
       time.textContent = s ? clock : '';
       f.hidden = one >= 0 && one !== i;
     });
@@ -181,14 +182,14 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   }
 
   // Somebody right in front of the lens (LENS): only in this picture; where they really stand, or what they do next, is in the scene
-  let bit = null; // { id: which camera, t }
+  let bit = null, jolt = 0, light = 0; // { id: which camera, t }; jolt = K3 has been shaken (1 … 0); light = seconds of light noise in all the pictures
   function lens({ id, t }) {
-    const c = CAMS[id], p = crew.people.find((q) => q.role === LENS_ROLE[id]), L = LENS[id === 'k4' ? 'cellar' : p.fig.id], f = c.on ?? c.f, K = L.keys;
+    const c = CAMS[id], p = crew.people.find((q) => q.role === LENS_ROLE[id]), L = LENS[id === 'k3' ? 'k3' : p.fig.id], f = c.on ?? c.f, K = L.keys;
     let i = 0; while (K[i + 1]?.[0] <= t) i++;
     const a = K[i], b = K[i + 1] || a, s = b === a ? 0 : (t - a[0]) / (b[0] - a[0]), e = s * s * (3 - 2 * s), [d, r, h, turn, tilt] = a.slice(1).map((v, k) => v + (b[k + 1] - v) * e);
     const n = Math.hypot(c.to[0] - c.at[0], c.to[2] - c.at[2]), fx = (c.to[0] - c.at[0]) / n, fz = (c.to[2] - c.at[2]) / n, drop = (c.to[1] - c.at[1]) / n, at = (d, r, h) => new THREE.Vector3(c.at[0] + fx * d - fz * r, c.at[1] + drop * d + h, c.at[2] + fz * d + fx * r);
-    const o = at(d, r, h), W = L.wipe, on = Math.max(0, Math.min(1, (t - W[0]) / 0.25, (W[1] - t) / 0.25)), q = Math.sin(((t - W[0]) / W[2]) * Math.PI), B = L.breathe;
-    return { [p.role]: { x: o.x, z: o.z, f, up: o.y - p.fig.height * 0.93, yaw: Math.atan2(fx, fz) + turn, tilt: 0, bow: tilt, hy: 0, hp: 0, plain: true, talk: B && t > B[0] && t < B[1] ? 0.7 : p.talk, hands: on ? { R: [at(0.1 / Math.tan((c.fov * Math.PI) / 360), q * 0.13, 0.03 + 0.05 * Math.cos(((t - W[0]) / W[2]) * Math.PI)), on] } : null } };
+    const o = at(d, r, h), W = L.wipe || [0, 0, 1], on = Math.max(0, Math.min(1, (t - W[0]) / 0.25, (W[1] - t) / 0.25)), hold = L.grip ? Math.max(0, Math.min(1, (L.grip - t) / 0.3)) : 0, q = Math.sin(((t - W[0]) / W[2]) * Math.PI), B = L.breathe;
+    return { [p.role]: { x: o.x, z: o.z, f, up: o.y - p.fig.height * 0.93, yaw: Math.atan2(fx, fz) + turn, tilt: 0, bow: tilt, hy: 0, hp: 0, plain: true, talk: B && t > B[0] && t < B[1] ? 0.7 : p.talk, hands: hold ? Object.fromEntries([['R', 1], ['L', -1]].map(([h, s]) => [h, [at(0.3, s * (0.17 + 0.012 * Math.sin(t * 9 + s)), -0.13 + 0.015 * Math.sin(t * 7)), hold]])) : on ? { R: [at(0.1 / Math.tan((c.fov * Math.PI) / 360), q * 0.13, 0.03 + 0.05 * Math.cos(((t - W[0]) / W[2]) * Math.PI)), on] } : null } };
   }
 
   // The clip of this camera that is on right now (from a little before it): it may ask for a closer look
@@ -198,7 +199,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
   function look() {
     const at = time - back, on = back ? tape.filter((c) => at > c.at - 1 && at < c.at + CLIPS[c.id].seconds).map((c) => field(CLIPS[c.id]))
       : crew.people.flatMap((p) => (p.visible ? seenBy([{ x: p.x, y: p.y + 0.9, z: p.z }, { x: p.x, y: p.y + 1.5, z: p.z }]) : []));
-    FIELDS.forEach((k, i) => (lively[i] = on.includes(k) || !!noise[k] || (!back && bit?.id === k)));
+    FIELDS.forEach((k, i) => (lively[i] = on.includes(k) || !!noise[k] || light > 0 || (!back && bit?.id === k)));
   }
 
   // One picture. The player's flashlight becomes the lamp of the camera (light without shadows goes through walls),
@@ -211,7 +212,9 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       const near = !back && bit?.id === cam; if (back) rewound(cam); else if (near) crew.pose({ baza: true, piwnica: true, pietro: true, ...lens(bit) });
       crew.lit(c.color ? 0 : M.people); shine(M.sign); const [dim = 1, lamp = 1] = offTape(true, cam, back ? time - back : null, past), { to, fov } = zoomed(cam) || c;
       eye.position.set(...c.at); eye.lookAt(...to); eye.fov = fov; eye.updateProjectionMatrix();
-      Object.assign(L, M.lamp, { intensity: c.lamp * lamp }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...to); // brightness only: switching the light off would rebuild every shader
+      if (near && cam === 'k3') { const q = Math.max(0, 1 - bit.t / 2.5), shaky = bit.t < 2.6 ? 1 : 0; eye.rotateZ(0.3 * q * q + 0.012 * shaky * Math.sin(bit.t * 23)); eye.rotateX(0.05 * q * Math.sin(bit.t * 5) + 0.008 * shaky * Math.sin(bit.t * 31)); } // being screwed on: crooked, then straight
+      if (cam === 'k3' && jolt && !back) { eye.rotateZ(T.k3.jolt * jolt * Math.sin(clock * 47)); eye.rotateX(T.k3.jolt * jolt * Math.cos(clock * 39)); }
+      Object.assign(L, M.lamp, { intensity: c.lamp * lamp * (near ? M.near : 1) }); L.position.set(c.at[0], c.at[1] - 0.1, c.at[2]); L.target.position.set(...to); // brightness only: switching the light off would rebuild every shader
       ambient.intensity = T.ambient.intensity * c.dark * dim;
       if (fog) fog.density = M.fog;
       level.show({ x: c.at[0], z: c.at[2], f: c.f }, c.sees);
@@ -230,7 +233,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
 
   const api = {
     shots, wall, room, view, refresh,
-    get states() { return FIELDS.map((k, i) => STATES[shared.state.value.getComponent(i)]); }, // what the four pictures show, for tests
+    get states() { return FIELDS.map((k, i) => STATES[Math.round(shared.state.value.getComponent(i))]); }, // what the four pictures show, for tests
     get lively() { return [...lively]; },
     get sitting() { return sitting; },
     get one() { return one; },
@@ -244,6 +247,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     playing(id) { const c = tape.find((q) => q.id === id), i = c && FIELDS.indexOf(field(CLIPS[id])), at = c && time - back - c.at; return c && sitting && back && !wind && (one < 0 || one === i) && at > -M.lead - 1 && at < CLIPS[id].seconds ? at : null; },
     // only noise in the picture of a camera for a few seconds (a doll comes or goes there, haunt.js)
     disturb(id, seconds, quiet) { if (!noise[id] && !quiet) audio.zap(big); noise[id] = seconds; peek = 0; },
+    speckle(seconds) { light = seconds; audio.file('zaklocenia', big) || audio.zap(big); peek = 0; },
+    jolt() { jolt = 1; },
     // somebody puts this camera up: all four pictures come back, and they are right in front of the lens (LENS) until you have looked at it
     lens(id) { bit = { id, t: 0 }; one = -1; peek = 0; refresh(); },
     get lens_on() { return bit && { ...bit }; },
@@ -264,7 +269,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       document.body.classList.remove('sitting');
       vhs.vignette.value = 1.2;
     },
-    enlarge(i) { one = one === i || i < 0 ? -1 : i; if (one >= 0 && flags[FIELDS[i]] === 'live') flags['checked_' + FIELDS[i]] = true; refresh(); audio.beep(1, 900); captions(); },
+    enlarge(i) { api.show(one === i ? -1 : i); audio.beep(1, 900); },
+    show(i) { one = i; if (one >= 0 && flags[FIELDS[i]] === 'live') flags['checked_' + FIELDS[i]] = true; refresh(); if (sitting) captions(); }, // -1 = all four; a scene does it too
     // keys while sitting: 1–4 fields, Esc or E gets up; true = used up (nobody walks, Esc does not pause)
     key(code, down) {
       if (!sitting) return false;
@@ -278,7 +284,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     save: () => ({ time, since, tape: api.tape }),
     load(d) {
       ({ time, since, tape } = { time: 0, since: 0, tape: [], ...JSON.parse(JSON.stringify(d || {})) });
-      tape = tape.filter((c) => CLIPS[c.id]); bit = null;
+      tape = tape.filter((c) => CLIPS[c.id]); bit = null; jolt = light = 0;
       for (const id in noise) delete noise[id];
       api.stand(); heard = null; api.update(0);
     },
@@ -286,9 +292,10 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       clock += dt;
       time += dt;
       if (sitting && (peek -= dt) <= 0) { peek = 0.2; look(); }
+      light = Math.max(0, light - dt); jolt = jolt > 0.02 ? jolt * Math.exp(-dt * 5) : 0;
       for (const id in noise) if ((noise[id] -= dt) <= 0) { delete noise[id]; refresh(); }
       if (bit) { // they stay at the lens until you have looked at the picture and they have begun to say their line; on K3 they let go by themselves
-        const p = crew.people.find((q) => q.role === LENS_ROLE[bit.id]), L = LENS[bit.id === 'k4' ? 'cellar' : p.fig.id], k3 = bit.id === 'k3', end = k3 ? LET_GO : L.keys[L.keys.length - 1][0];
+        const p = crew.people.find((q) => q.role === LENS_ROLE[bit.id]), L = LENS[bit.id === 'k3' ? 'k3' : p.fig.id], k3 = bit.id === 'k3', end = k3 ? LET_GO : L.keys[L.keys.length - 1][0];
         if (p.talk > 0.05) bit.spoke = true;
         bit.t = Math.min(bit.t + dt, k3 || bit.t > L.hold || (bit.spoke && flags['checked_' + bit.id]) ? Infinity : L.hold);
         if (bit.t >= end) { if (k3) api.disturb('k3', 0.12, true); bit = null; }
@@ -304,7 +311,8 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
         const at = time - back, clips = back ? tape.filter((c) => CLIPS[c.id].snow && field(CLIPS[c.id]) === k) : [];
         const torn = back ? clips.some((c) => CLIPS[c.id].snow.some(([a, b]) => at > c.at + a && at < Math.min(c.at + b, c.until ?? Infinity))) : noise[k];
         const broke = flags[k] === 'snow' && clips.some((c) => CLIPS[c.id].snow.some(([, b]) => b === Infinity)); // broken now, but on the tape it still works before that moment
-        shared.state.value.setComponent(i, Math.max(0, STATES.indexOf(broke || flags[k] === 'live' ? (torn ? 'snow' : 'live') : flags[k])));
+        const s = Math.max(0, STATES.indexOf(broke || flags[k] === 'live' ? (torn ? 'snow' : 'live') : flags[k]));
+        shared.state.value.setComponent(i, s === 1 && light && !back ? 1.3 : s);
         const seen = sitting && !back && flags[k] === 'live' && (one < 0 || one === i);
         if (seen) flags['sees_' + k] = true; else delete flags['sees_' + k]; // for the triggers of scenes
       });
@@ -346,7 +354,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
       let i = -1, late = 1; // the one that has waited longest for its turn
       for (const k of FIELDS.keys()) {
         if (!['live', 'snow'].includes(flags[FIELDS[k]]) || (sitting && one >= 0 && one !== k)) continue;
-        const q = (clock - last[k]) / (!sitting ? M.every : one === k || lively[k] ? M.smooth : M.idle) + 1e-6;
+        const q = (clock - last[k]) / (!sitting ? M.every : one === k ? M.full : lively[k] ? M.smooth : M.idle) + 1e-6;
         if (q >= late && (q > late || i < 0)) { late = q; i = k; }
       }
       if (i < 0) return;

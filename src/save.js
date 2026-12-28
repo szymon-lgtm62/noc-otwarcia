@@ -80,6 +80,7 @@ function upgrade(s) {
   }
   const f = s.data?.scenes?.flags; // v0.17.0: cassettes older than the cellar never had its wardrobe opened
   if (f && f.wardrobe === undefined && s.data.scenes.done?.includes('wardrobe_open')) Object.assign(f, { wardrobe: 0.6, smoked: true });
+  if (f?.room101 === 0.35) { if (s.data.scenes.done?.includes('first_unease')) f.room101 = 0.12; else delete f.room101; } // v0.20.10: the door opens the other way, and it slams first
   return s.version === VERSION ? s : null;
 }
 export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: s.data?.scenes?.flags?.title_shown === PART } : null; }; // a night that was over in an older version goes on: there is more of it now

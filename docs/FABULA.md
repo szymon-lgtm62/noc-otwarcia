@@ -36,7 +36,7 @@ Dokładny przebieg i dialogi: **`AKT-1.md`** (ma pierwszeństwo przed punktami 1
 2. **Magnetofon i spray.** Ekipa przyjechała sfałszować nawiedzony hotel, tak kazał szef. Dziecięca melodia z taśmy, czerwony znak na ścianie holu (wybór: malować albo nie). Potem **podział:** gracz wybiera, kto rozstawi kamerę w piwnicy.
 3. **Setup** w pokoju za recepcją (baza, dawna ochrona): podłącz akumulator, uruchom monitor.
 4. **Kamery zapalają się po kolei** („kamera stoi”). Jedna osoba wraca do bazy. Ostatnia prosi: „sprawdź, czy mnie widać”.
-5. **Pierwszy niepokój:** na K3 uchylają się drzwi. Najbardziej lękliwy się boi, ktoś uspokaja: „przeciąg”.
+5. **Pierwszy niepokój:** na K3 drzwi trzaskają za plecami osoby z ekipy, a K4 gaśnie. Najbardziej lękliwy się boi, ktoś uspokaja: „przeciąg”.
 6. **Piwnica** (otwarta): gracz poprawia kabel kamery K4. Mokre ślady małych, bosych stóp kończą się przy szafie. **Szafa się otwiera i jest pusta.** Drapanie, zapalniczka, która gaśnie.
 7. **Śpiew zza wrót:** ta sama melodia co z magnetofonu, a magnetofon leży wyłączony na ladzie recepcji. „Przesłyszałeś się.”
 8. **Gazeta** „Najgorętsza noc karnawału”: zdjęcie dzieci w strojach, jak zwykła pamiątka z sali balowej, i data 1 stycznia 2000. Paliło się w sylwestra w nocy, a w Nowy Rok gazety nie wychodzą: ktoś wydrukował ją przed pożarem.

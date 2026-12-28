@@ -147,10 +147,10 @@ export function createAudio(camera, scene) {
     if (started && now() >= silentUntil) setAmb(ambNow(), 6);
   }
   // Plays one from a place (null = at your ears). Returns its length in seconds, or 0: not here, play your own. rate < 1 = slower and lower; radio = it comes out of the walkie-talkie
-  function file(name, pos, { volume = 1, wet = 0.4, rate = 1, at = 0, radio = false, spot } = {}) {
+  function file(name, pos, { volume = 1, wet = 0.4, rate = 1, at = 0, radio = false, drive = 0, spot } = {}) {
     const buf = files[name]; if (!buf) return 0;
     const t = now() + at, s = ends(Object.assign(ctx.createBufferSource(), { buffer: buf })), g = gain(LOUD[name] * volume); s.playbackRate.value = rate;
-    if (radio) chain(s, filter('highpass', 400), filter('lowpass', 3000), g, radioBus); else play(chain(s, g), pos, wet, spot);
+    if (radio) { const hot = ctx.createWaveShaper(); if (drive) hot.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * drive)); chain(s, filter('highpass', 400), hot, filter('lowpass', 3000), g, radioBus); } // drive: too loud for its microphone else play(chain(s, g), pos, wet, spot);
     s.start(t); s.stop(t + buf.duration / rate); return buf.duration / rate;
   }
   // A background without a seam: it repeats after 30 s inside the file (an mp3 has silence at both ends)
@@ -352,6 +352,11 @@ export function createAudio(camera, scene) {
     }
     reel.gain.setTargetAtTime(on ? 1 : 0, now(), 0.03);
   }
+  // A door that slams upstairs: through the building, from above, and at the same moment out of the walkie-talkie of whoever stands beside it
+  function roomSlam({ x, y, z }) {
+    const [px, py, pz] = camera.matrixWorld.elements.slice(12), d = Math.hypot(x - px, z - pz) || 1, k = Math.min(1, 7 / d); hall.bang({ x: px + (x - px) * k, y: py + 3, z: pz + (z - pz) * k }); // as if it were right over you: every wall carries it
+    if (!file('drzwi-huk', null, { radio: true, drive: 9, volume: 0.8 })) radioCrackle(0.5); radioCrackle(0.9);
+  }
   // A door that creaks where somebody holds a radio
   function radioCreak() {
     const t = now(), o = osc('sawtooth', 34), bp = filter('bandpass', 700, 6), g = gain(0);
@@ -428,7 +433,7 @@ export function createAudio(camera, scene) {
     get lulled() { return lulled; }, // tests
     lull(on) { if (on === lulled) return; lulled = on; if (started && now() >= silentUntil) setAmb(ambNow(), on ? 2 : 6); }, // the wind steps back and the building stops creaking: something is about to be heard (cellar.js)
     file, get files() { return Object.keys(files); }, // …which are here: tests
-    step, board, ballroom, musicBox, beep, doorCreak, crt, zap, tape, radioCreak, radioCrackle, radioVoice, radioStop,
+    step, board, ballroom, musicBox, beep, doorCreak, crt, zap, tape, roomSlam, radioCreak, radioCrackle, radioVoice, radioStop,
     setVolume(v) { listener.setMasterVolume(T.audio.master * v); },
     pause(on) { paused = on; if (unlocked) (on ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     office, street: streetSound, hall, cellar, fear, ballhall, kids, fall, bunker, mouth: hall.mouth,
