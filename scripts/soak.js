@@ -86,8 +86,8 @@ for (let minute = 0; minute < MINUTES; minute++) {
   // the cellar and the tune behind the gates (v0.13.2): the cable, the prints, the wardrobe, the cigarette, the song; the picture is drawn while the flame burns
   const down = (part) => page.evaluate(([part, minute]) => {
     const G = window.__game, until = (ok, s = 60, inp) => { for (let t = 0; t < s && !ok(); t += 0.1) { G.tick(0.1, inp); if (G.choice) G.choose(minute % 2); } return ok(); }, at = (x, z, yaw, pitch = 0, f = 0) => { G.teleport(x, z, yaw, pitch, f); G.tick(0.1); };
-    if (part === 0) { G.toHall('cable'); at(2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.prints, 20); at(3, 33.4, -1, -0.3); until(() => G.task?.id === 'prints', 20); at(8, 25.4, 0); G.action('hand'); until(() => G.sceneFlags.asked); at(12.5, 32.4, -1.57); return until(() => G.cellar.fire === 1, 30, { moveY: 1 }); }
-    until(() => G.sceneFlags.smoked, 15); at(23.5, 32.5, -1.4, 0, 1); until(() => G.cellar.song, 10); G.tick(6); at(31.5, 22, 0, 0, 1); const ok = until(() => G.sceneFlags.heard, 90); G.drain(); return !!ok;
+    if (part === 0) { G.toHall('cable'); at(2.4, 33.5, 2.4); G.action('hand'); until(() => G.sceneFlags.prints, 20); at(3, 33.4, -1, -0.3); until(() => G.task?.id === 'prints', 20); at(8, 25.4, 0); G.action('hand'); until(() => G.sceneFlags.asked); at(12.5, 32.6, -1.57); until(() => G.scene === 'smoke', 10); G.tick(0.3); G.action('hand'); return until(() => G.cellar.fire === 1, 30); }
+    until(() => G.sceneFlags.smoked, 15); at(23.5, 32.5, -1.4, 0, 1); until(() => G.cellar.song, 10); G.tick(6); at(31.5, 22, 0, 0, 1); G.tick(0.3); G.action('hand'); until(() => G.sceneFlags.gates_tried, 10); const ok = until(() => G.sceneFlags.heard, 90); G.drain(); return !!ok;
   }, [part, minute]);
   const lit = await down(0); await look(); cellarRuns += (await down(1)) && lit ? 1 : 0;
   // everybody is afraid (v0.13.3): the newspaper in your hands, the window, the embers, the cold furnace, the gates; the picture is drawn with the paper and by the fire
