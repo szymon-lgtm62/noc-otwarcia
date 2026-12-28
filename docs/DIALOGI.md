@@ -379,22 +379,27 @@ Co się dzieje: Gracz uruchamia monitor z czterema kamerami.
 
 ## 37. Baza, monitor (`cams_online`)
 
-Co się dzieje: Kamery zapalają się po kolei. Przy każdej ktoś z ekipy poprawia obiektyw. Gracz stuka w obraz i zalicza go: 1/4, 2/4, 3/4.
+Co się dzieje: Kamery zapalają się po kolei. Przy każdej ktoś z ekipy poprawia obiektyw. Gracz stuka w obraz i zalicza go. Na końcu ktoś chodzi po korytarzu przed trójką.
 
 - OSOBA W BAZIE (z bliska albo przez radio), każdy po swojemu:
-  - EWA: Jedynka stoi. Powinieneś widzieć hol. [cams_online.k1.ewa]
-  - MAGDA: Jedynka stoi. Hol w kadrze, złoto aż kapie. [cams_online.k1.magda]
-  - ZBYSZEK: Jedynka stoi, hol w kadrze. Ostrość taka, na jaką ten sprzęt pozwala. [cams_online.k1.zbyszek]
+  - EWA: Jedynka stoi. Hol w kadrze. [cams_online.k1.ewa]
+  - MAGDA: Jedynka stoi. Złoto aż kapie. [cams_online.k1.magda]
+  - ZBYSZEK: Jedynka stoi. Hol, ostro. [cams_online.k1.zbyszek]
 - OSOBA W BAZIE (gdy gracz długo nic nie robi): Nowak, jedynka. Stuknij w obraz i sprawdź. [cams_online.tap]
 - OSOBA W BAZIE (gdy ekipa namalowała znak, z bliska albo przez radio): Znak wygląda jak prawdziwy. [cams_online.sign]
 - OSOBA OD PIWNICY (z bliska albo przez radio), każdy po swojemu:
-  - EWA: Dwójka patrzy prosto na wrota sali. Taśmę policyjną zostawiłam w spokoju. [cams_online.k2.ewa]
-  - TOMEK: Dwójka stoi, patrzy na wrota sali. Wolałbym, żeby patrzyła gdzie indziej. [cams_online.k2.tomek]
-  - MAGDA: Dwójka patrzy prosto na wrota sali. Taśma policyjna gratis. [cams_online.k2.magda]
-  - ZBYSZEK: Dwójka stoi, patrzy prosto na wrota sali. Taśmy policyjnej nie ruszałem. [cams_online.k2.zbyszek]
+  - EWA: Czwórka stoi. Kurz i pusto. [cams_online.k4.ewa]
+  - TOMEK: Czwórka stoi. Piwnica jak piwnica. [cams_online.k4.tomek]
+  - MAGDA: Czwórka stoi. Pusto i brudno. [cams_online.k4.magda]
+  - ZBYSZEK: Czwórka stoi. Pusta piwnica. [cams_online.k4.zbyszek]
+- OSOBA OD PIWNICY (gdy gracz długo nic nie robi): Czwórka czeka. Stuknij, zobacz, jak wygląda. [cams_online.tap4]
+- OSOBA OD PIWNICY (z bliska albo przez radio), każdy po swojemu:
+  - EWA: Dwójka patrzy na wrota sali. [cams_online.k2.ewa]
+  - TOMEK: Dwójka stoi. Niestety, na wrota. [cams_online.k2.tomek]
+  - MAGDA: Dwójka stoi. Wrota i taśma gratis. [cams_online.k2.magda]
+  - ZBYSZEK: Dwójka stoi. Wrota sali, ostro. [cams_online.k2.zbyszek]
 - OSOBA OD PIWNICY (gdy gracz długo nic nie robi): Szefie, dwójka. Stuknij i powiedz, czy ostro. [cams_online.tap2]
-- OSOBA OD PIĘTRA (z bliska albo przez radio): Trójka wisi. Pierwsze piętro, korytarz z pokojami. [cams_online.k3]
-- OSOBA OD PIĘTRA (z bliska albo przez radio): Sprawdź, czy mnie widać. [cams_online.visible]
+- OSOBA OD PIĘTRA (z bliska albo przez radio): Trójka wisi. Widać mnie? [cams_online.k3]
 - GRACZ WYBIERA:
   - wybór 1: Widzę cię. [cams_online.see]
     - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
@@ -410,42 +415,34 @@ Co się dzieje: Kamery zapalają się po kolei. Przy każdej ktoś z ekipy popra
 
 ## 38. Baza, monitor (`first_unease`)
 
-Co się dzieje: Na obrazie z piętra uchylają się drzwi pokoju.
+Co się dzieje: Ktoś mija na korytarzu otwarte drzwi, obrazy śnieżą i drzwi trzaskają mu za plecami. Razem z hukiem gaśnie kamera w piwnicy.
 
 - OSOBA OD PIĘTRA (gdy gracz długo nic nie robi): Halo, patrzysz na trójkę? [first_unease.look]
-- OSOBA OD PIĘTRA (z bliska albo przez radio): Znowu przeciąg? [first_unease.again]
-- OSOBA W BAZIE (z bliska albo przez radio): …Pewnie tak. [first_unease.draught]
+- OSOBA OD PIĘTRA (gdy gracz długo nic nie robi): (ta sama kwestia co wyżej, „Halo, patrzysz na trójkę?”)
+- OSOBA W BAZIE (z bliska albo przez radio): Kurwa! Co to było?! [first_unease.bang]
+- OSOBA OD PIĘTRA (z bliska albo przez radio): Drzwi. Same. [first_unease.door]
+- OSOBA W BAZIE (z bliska albo przez radio): …Przeciąg? [first_unease.draught]
 - GRACZ WYBIERA:
   - wybór 1: To przeciąg, wracaj do roboty. [first_unease.back]
     - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
-      - TOMEK: Dobra. Idę na galerię, do mikrofonów. [first_unease.coming.tomek]
-      - MAGDA: Już mnie tu nie ma. Idę na galerię, do mikrofonów. [first_unease.coming.magda]
-      - ZBYSZEK: Idę, szefie. Na galerię, do mikrofonów. [first_unease.coming.zbyszek]
+      - TOMEK: Dobra. Idę na galerię. [first_unease.coming.tomek]
+      - MAGDA: Już mnie tu nie ma. [first_unease.coming.magda]
+      - ZBYSZEK: Idę, szefie. Na galerię. [first_unease.coming.zbyszek]
   - wybór 2: Zostań jeszcze chwilę, nagrywa się. [first_unease.stay]
     - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
-      - TOMEK: Dobra. Chwilę. Tylko mów coś do mnie. [first_unease.staying.tomek]
-      - MAGDA: Dobra, stoję. Ale jak mnie coś zje, to na twój rachunek. [first_unease.staying.magda]
-      - ZBYSZEK: Dobra, postoję. Ale chwilę, szefie. Nie dłużej. [first_unease.staying.zbyszek]
+      - TOMEK: Dobra. Tylko mów coś do mnie. [first_unease.staying.tomek]
+      - MAGDA: Dobra, stoję. Na twój rachunek. [first_unease.staying.magda]
+      - ZBYSZEK: Dobra, postoję. Ale chwilę. [first_unease.staying.zbyszek]
   - wybór 3: Nic nie widziałem. [first_unease.nothing]
     - OSOBA OD PIĘTRA (z bliska albo przez radio), każdy po swojemu:
-      - MAGDA: Nie? To przetrzyj ekran, stoją otworem. Idę na galerię, do mikrofonów. [first_unease.ajar.magda]
-      - TOMEK: Nie? Przecież stoją otworem. Idę na galerię, do mikrofonów. [first_unease.ajar.tomek]
-      - ZBYSZEK: Nie? To przetrzyj ekran, bo stoją otworem. Idę na galerię, do mikrofonów. [first_unease.ajar.zbyszek]
-- OSOBA W BAZIE (gdy gracz długo nic nie robi): Stuknij jeszcze w trójkę. Została niesprawdzona. [first_unease.tap3]
+      - MAGDA: Nie? To przetrzyj ekran. [first_unease.ajar.magda]
+      - TOMEK: Nie? Prawie mi plecy urwało. [first_unease.ajar.tomek]
+      - ZBYSZEK: Nie? To przetrzyj ekran, szefie. [first_unease.ajar.zbyszek]
 
 ## 39. Baza, monitor (`k4_snow`)
 
-Co się dzieje: Zapala się kamera w piwnicy. Obraz miga, szafa jest uchylona, a zaraz potem kamera pada. Ktoś musi zejść.
+Co się dzieje: Kamera w piwnicy nie działa. Ktoś musi zejść i poprawić kabel.
 
-- OSOBA OD PIWNICY (z bliska albo przez radio), każdy po swojemu:
-  - EWA: Czwórka też stoi. Piwnica, kurz i nic więcej. [k4_snow.k4.ewa]
-  - TOMEK: Czwórka też stoi. Piwnica jak piwnica. Powtarzam to sobie od schodów. [k4_snow.k4.tomek]
-  - MAGDA: Czwórka też stoi. Piwnica jak piwnica. [k4_snow.k4.magda]
-  - ZBYSZEK: Czwórka też stoi. Kręciłem w gorszych piwnicach. [k4_snow.k4.zbyszek]
-- OSOBA W BAZIE (gdy gracz długo nic nie robi): Czwórka doszła. Stuknij, zobacz, jak wygląda. [k4_snow.tap4]
-- OSOBA W BAZIE (z bliska albo przez radio): Czyli wszystkie cztery działają. Popatrz na nie chwilę, czy nic nie śnieży. [k4_snow.watch]
-- OSOBA W BAZIE (gdy gracz długo nic nie robi): (ta sama kwestia co wyżej, „Czwórka doszła. Stuknij, zobacz, jak wygląda.”)
-- OSOBA W BAZIE (gdy gracz długo nic nie robi): (ta sama kwestia co wyżej, „Czwórka doszła. Stuknij, zobacz, jak wygląda.”)
 - OSOBA W BAZIE (z bliska albo przez radio): Czwórka padła. Chujowy sprzęt. [k4_snow.dead]
 - OSOBA W BAZIE (z bliska albo przez radio): Trzeba ruszyć kabel. [k4_snow.cable]
 - GRACZ WYBIERA:
