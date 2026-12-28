@@ -34,6 +34,14 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.7, 28.12.2026, uwagi Szymona (recepcja i kamery, zrobione w v0.20.10)
+- „kiedy dajemy torbę w recepcji, niech postacie gadają i idą w stronę stołu, żeby ją położyć, bo idziemy i bezsensownie czekamy”
+- „mogą lekko pokropkować się kamery i huk, i te drzwi mocno się zamykają, kiedy Tomek już odchodzi”
+- „za długo czekamy, aż K4 przestanie działać”
+- „gdy się zakropkuje ekran i na 3 drzwi trzasną, 4 już od razu będzie wyłączona”
+- „Tomek nie może machać cały czas, tylko jak powiemy, żeby pomachał, niech chodzi, a nie stoi ciągle w jednym miejscu, niech jest widok, jak podpina tę kamerę, widzimy go i odchodzi”
+- „drzwi mają być otwarte od zewnątrz, nie od wewnątrz, bo wtedy lepiej widzimy, i musi być faktyczny huk tych drzwi”
+
 ## v0.20.7, 28.12.2026, uwagi Szymona (brama i drzwi, zrobione w v0.20.9)
 - „przy bramie, jak podchodzimy, coś gadamy, że musimy tu wejść, a nie podchodzić w różne miejsca, nie wiedząc gdzie, żeby otworzyły się dialogi do rodzajów wejścia”
 - „przy przeskoczeniu przez płot musi być ała i jakoś inaczej, że rozetnie sobie kostkę, bo średnio idzie to zrozumieć, sam wygląd przeskoczenia jest dobry”

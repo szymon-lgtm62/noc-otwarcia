@@ -2,6 +2,12 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.10: Recepcja i kamery)
+- **Kolejność kamer K1, K4, K2, K3.** K3 jest ostatnia, bo na niej dzieje się huk, a po niej gracz ma zobaczyć zgasłą K4. Cofnięcie: kolejność kroków w `cams_online`.
+- **Osoba z torbą rusza do lady sama**, nie czeka na resztę; gdy po 16 s jeszcze nie doszła, gra stawia ją przy ladzie. Cofnięcie: `T.hall.hurry`.
+- **Po huku kwestie „Kurwa! Co to było?!” mówi osoba z K3**, bo to ona stała przy drzwiach. Cofnięcie: `first_unease` w `content/scenes.js`.
+- **Uchylone drzwi pokoju 101 przy późniejszych scenach** są prawie zamknięte (0,12), żeby skrzydło nie zagradzało korytarza. Gracz może je popchnąć. Cofnięcie: `room101` w `cable`.
+
 ## 28.12.2026 (v0.20.9: Dźwięki, brama i drzwi)
 - **Nagrania z Freesound, także nie-CC0** (zgoda Szymona, lista w `KOLEJKA-2.md`). Trzy z licencją NC trzeba wymienić, jeśli gra ma zarabiać. *Jak cofnąć:* usuń plik z `public/assets/sfx`, wróci dźwięk z kodu.
 - **Wejście do hotelu nie czeka na ekipę ani torbę.** Kto jeszcze jest przy płocie, wchodzi po kolei za graczem. Kto nie zdąży w 6 s, jest już w holu.
