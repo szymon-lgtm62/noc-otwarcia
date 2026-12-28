@@ -9,6 +9,7 @@ Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.2
 - **Pokój 101:** drzwi otwierają się na korytarz. Potem są uchylone, gracz może je popchnąć.
 - **Szafa** uchylona tylko na taśmie, w ostatniej sekundzie przed śniegiem.
 - **Płynność:** powiększona kamera ok. 28 obrazów na sekundę (było 10).
+- **Przegląd kodu** znalazł, że większość nagrań zamilkła (błąd tej wersji). Poprawione, pilnuje tego test w `hotel loudness`.
 
 ### Test na telefonie (3 kroki)
 1. Moment 13: idź do recepcji, raz spokojnie, raz biegiem. Czy na coś czekasz?

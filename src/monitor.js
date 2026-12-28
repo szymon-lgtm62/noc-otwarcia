@@ -247,7 +247,7 @@ export function createMonitor({ scene, level, player, ambient, audio, crew, doll
     playing(id) { const c = tape.find((q) => q.id === id), i = c && FIELDS.indexOf(field(CLIPS[id])), at = c && time - back - c.at; return c && sitting && back && !wind && (one < 0 || one === i) && at > -M.lead - 1 && at < CLIPS[id].seconds ? at : null; },
     // only noise in the picture of a camera for a few seconds (a doll comes or goes there, haunt.js)
     disturb(id, seconds, quiet) { if (!noise[id] && !quiet) audio.zap(big); noise[id] = seconds; peek = 0; },
-    speckle(seconds) { light = seconds; audio.file('zaklocenia', big) || audio.zap(big); peek = 0; },
+    speckle(seconds) { letGo(); back = 0; light = seconds; refresh(); /* nobody misses it on the tape */ audio.file('zaklocenia', big) || audio.zap(big); peek = 0; },
     jolt() { jolt = 1; },
     // somebody puts this camera up: all four pictures come back, and they are right in front of the lens (LENS) until you have looked at it
     lens(id) { bit = { id, t: 0 }; one = -1; peek = 0; refresh(); },

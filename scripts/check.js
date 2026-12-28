@@ -2451,8 +2451,9 @@ suite('hotel loudness', async () => { // the first half and the children: the sl
     for (const [m, names] of Object.entries({ hall: ['bang', 'blow', 'splinter', 'burst', 'settle', 'bag', 'thump', 'shake', 'tug', 'key'], cellar: ['bulbOut', 'plug', 'flick', 'blow'], fear: ['pull'], kids: ['laugh'], office: ['slam', 'ring', 'click'] })) for (const k of names) await measure(m + '.' + k, () => A[m][k](at(), 1));
     await measure('scratch', () => A.cellar.scratch(1.5)); await measure('beep', () => A.beep()); await measure('creak', () => A.doorCreak(at()));
     await measure('omen feet', () => { for (let i = 0; i < 6; i++) setTimeout(() => A.kids.foot(at(), G.tuning.omens.loud), i * 190); }); { const O = G.tuning.omens, q = at(), L = [{ volume: O.volume, near: 3, muffle: 0.3, detune: -40 }, { volume: O.volume * 0.7, near: 2, muffle: 0.36, detune: -72 }, { volume: O.volume * 0.75, near: 24, muffle: 0.62, detune: -110 }]; await measure('omen song', () => L.forEach((how) => A.hall.song(q, { seconds: 3, pace: 0.95, ...how })), 3.2); }
-    await measure('radio', () => A.radioVoice(1.2, 'walkie')); return out;
+    await measure('radio', () => A.radioVoice(1.2, 'walkie')); const all = { ...out }; for (const k of A.files.filter((f) => !['cisza-hotelu', 'wiatr'].includes(f))) await measure(k, () => A.file(k, at())); await measure('roomSlam', () => A.roomSlam(at())); const files = Object.fromEntries(Object.entries(out).filter(([k]) => !all[k])); for (const k in files) delete out[k]; out.files = files; return out;
   });
+  const { files } = r; delete r.files; ok(Object.keys(files).length >= 9 && Object.values(files).every((v) => v[1] > r.nothing[1] * 1.5 + 0.002 && v[0] < 1), `every recording can be heard, none distorts (${JSON.stringify(files)})`);
   if (process.env.SHOW) console.log(JSON.stringify(r));
   const top = Math.max(r.wardrobe[1], r['hall.bang'][1]);
   ok(top > 0.01 && Object.values(r).every((v) => v[0] < 1 && v[1] <= top * 1.05), `the hotel: nothing is louder than the front door and the wardrobe, nothing distorts (peak, rms: ${JSON.stringify(r)})`);

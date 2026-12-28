@@ -35,7 +35,7 @@ export function createK3({ hall, crew, monitor, audio, level, flags }) {
     update(dt) {
       if (!mode) return;
       const p = who();
-      if (!p.visible || p.goal || p.f !== F) { mode = null; p.sweep = 0; return; } // a scene has sent them on
+      if (!p.visible || p.goal || p.f !== F) { mode = null; p.sweep = p.shake = 0; return; } // a scene has sent them on
       if (turn) { const d = wrap(Math.atan2(p.x - turn.x, p.z - turn.z) - p.yaw); p.yaw += d * Math.min(1, dt * 9); if (Math.abs(d) < 0.05) turn = null; }
       if (hop > 0) { hop = Math.max(0, hop - dt); p.y = level.heightAt(F, Math.floor(p.x), Math.floor(p.z), p.z) + Math.sin((1 - hop / K.hop) * Math.PI) * 0.09; if (!hop) p.shake = 0.012; }
       if (mode === 'pass') {
