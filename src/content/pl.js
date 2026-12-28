@@ -170,9 +170,10 @@ export const PL = {
       alone: 'Cały czas byłeś tam sam.',
       you_made: 'Nie rób sobie jaj. Wiem, że to ty je {baza zrobiłeś|zrobiłaś}.', somebody: 'Nie rób sobie jaj. Ktoś tu był.', swear: 'Przysięgam, że nie.', enough: 'Taa. Skończ pierdolić, nie pora na żarty.',
     },
-    smoke: { panting: 'Co się dzieje? Słyszę, jak dyszysz.', fine: 'Nic. Nic się nie stało.' },
+    smoke: { light: 'Zapal papierosa', panting: 'Co się dzieje? Słyszę, jak dyszysz.', fine: 'Nic. Nic się nie stało.' },
     // the tune behind the gates (AKT-1.md ch. 7)
     hall_song: {
+      open: 'Otwórz',
       stop: 'Wyłącz to.', what: 'Co mam wyłączyć?', recorder: 'Magnetofon.', counter: 'To nie ja. Leży na ladzie.', damn: 'Co, kurwa…',
       too: { ewa: 'Ja też to słyszałam.', tomek: 'Ja też to słyszałem.' },
       pipes: 'Przesłyszeliście się. Stary budynek, rury.',

@@ -87,21 +87,21 @@ Gdy `fake_signs = true`, {BAZA} patrzy na K1: „Znak wygląda jak prawdziwy.”
 1. K4 śnieży, gracz idzie sam poprawić kabel. Rury, kapanie, szczury, żarówka gaśnie.
 2. Po naprawie widzi **mokre ślady małych bosych stóp**. Kończą się przy szafie.
 3. Podchodzi. Chwila ciszy. Szarpnięcie, drzwi szafy otwarte w sekundę: **pusto**, zwykły tył. Gracz odruchowo sprawdza, co ma za sobą. Nic.
-4. Drapanie po ścianie, jakby paznokciem albo nożem. Skąd, nie wiadomo.
-5. **Papieros:** bohater chce się uspokoić. Płomień oświetla ścianę obok i **dopiero wtedy widać ślady palców i paznokci**, których wcześniej nie było. Płomień gaśnie, jakby ktoś dmuchnął. Nie ma tu okien. Druga próba: sama iskra.
+4. **Papieros** (od v0.20.11): bohater chce się uspokoić. Płomień gaśnie, jakby ktoś dmuchnął mu przy uchu. Nie ma tu okien. Druga próba: sama iskra.
+5. W ciemności, po lewej, słychać pazury na ścianie. Gdy wraca światło, są tam **cztery długie, świeże rysy**, których wcześniej nie było.
 6. Szafa ma za tyłem ukryty tunel. **Nic go teraz nie zdradza.**
 
 **Przebieg po kolei [propozycja]** (z promptu v0.13 cz. 2; w nawiasach moje dopowiedzenia)
 - **Magazyn:** spiętrzone krzesła z sali balowej, składane łóżka, stare walizki, kartony z ozdobami karnawałowymi, zwinięte dywany, regały, rury. Między nimi ciemne przejścia. Do kamery i do szafy zawsze widać drogę.
 - **Żarówka** nad schodami gaśnie spokojnie, gdy gracz ją mija. Bez huku.
-- **a) Kabel.** Gracz stoi w rogu, tyłem do magazynu. (W trzaskach kabla słychać za plecami kilka cichych, mokrych plaśnięć.) Nowak przez radio: „Sprawdź, czy teraz widać obraz.” {BAZA}: „Jest obraz.” Chwila ciszy.
-- **b) Ślady.** (od v0.20.7) Widok sam, powoli odwraca się, zbliża do pierwszego śladu, a światło latarki idzie po kolejnych aż do szafy. Nowak, cicho: „Co to jest…” Na podłodze są mokre ślady małych, **bosych** stóp. Zaczynają się na środku, znikąd, i kończą przy szafie. Błyszczą w latarce. Pojawiają się tylko wtedy, gdy gracz tam nie patrzy. (Kamera ich nie widzi, i dlatego nikt mu nie uwierzy.) Zadanie: *Zobacz, dokąd prowadzą ślady*.
-- **c) Szafa.** Im bliżej, tym ciszej w tle, słychać oddech bohatera. Przycisk *Otwórz*. Dłoń się waha, potem szarpnięcie: drzwi otwarte w ułamku sekundy. **Pusto.** Kilka wieszaków, jeden jeszcze się kołysze. To najgłośniejszy dźwięk całej części i robi go sam gracz.
+- **a) Kabel.** Gracz stoi w rogu, tyłem do magazynu. Za plecami słychać trzy ciche, mokre plaśnięcia bosych stóp. Nowak przez radio: „Sprawdź, czy teraz widać obraz.” {BAZA}: „Jest obraz.” Chwila ciszy.
+- **b) Ślady.** (od v0.20.11) Widok sam odwraca się i opada: tuż za butami gracza są dwa małe, mokre ślady, **palcami do niego**. Potem światło idzie po kolejnych aż do szafy. Nowak, cicho: „Co to jest…” Na podłodze są mokre ślady małych, **bosych** stóp. Zaczynają się za jego plecami, znikąd. Ostatni jest w połowie pod drzwiami szafy. Błyszczą w latarce. Pojawiają się tylko wtedy, gdy gracz tam nie patrzy. (Kamera ich nie widzi, i dlatego nikt mu nie uwierzy.) Zadanie: *Zobacz, dokąd prowadzą ślady*.
+- **c) Szafa.** Im bliżej, tym ciszej w tle, słychać oddech bohatera. Przycisk *Otwórz*. Gdy gracz się potem odwróci, **podłoga jest sucha, śladów nie ma**. Dłoń się waha, potem szarpnięcie: drzwi otwarte w ułamku sekundy. **Pusto.** Kilka wieszaków, jeden jeszcze się kołysze. To najgłośniejszy dźwięk całej części i robi go sam gracz.
 - **d) Cisza** przez 2–3 s. Za graczem nie ma nikogo.
 - **e) Radio.** {BAZA}: „Po co otwierałeś tę szafę?” Wybór: „Były tu ślady.” → „Jakie ślady? Nic nie widzę.” / „Sprawdzam.” → „Sprawdzaj szybciej.” Zawsze potem: „Cały czas byłeś tam sam.” Nowak: „Nie rób sobie jaj. Wiem, że to ty je {baza zrobiłeś|zrobiłaś}.” (kto wybrał „Sprawdzam.”: „Nie rób sobie jaj. Ktoś tu był.”) {BAZA}: „Przysięgam, że nie.” Nowak: „Taa. Skończ pierdolić, nie pora na żarty.” **Autozapis.**
-- **f) Drapanie.** Zadanie *Wróć na parter*. W drodze do wyjścia raz, przez ok. 3 s, długie drapanie, jakby paznokciem. Nie wiadomo skąd. Urywa się nagle.
-- **g) Papieros.** Tuż przed wyjściem bohater przystaje i opuszcza latarkę, żeby mieć wolną rękę. Papieros w ustach, zapalniczka w lewej dłoni, tak samo jak w biurze. Na ścianie obok, na wysokości dziecka, widać odciski małych dłoni i ślady paznokci (ciągną się **od wyjścia w głąb magazynu**). Gracz patrzy na nie ok. 3 s.
-- **h) Zdmuchnięte.** Płomień kładzie się w bok i gaśnie, przy uchu słychać ciche dmuchnięcie. Druga i trzecia próba: sama iskra, a dłoń zaczyna drżeć. Latarka wraca. Szybki oddech i serce, które uspokajają się przez kilkanaście sekund. {BAZA}: „Co się dzieje? Słyszę, jak dyszysz.” Nowak: „Nic. Nic się nie stało.” Ślady zostają na zawsze. Zapalanie trwa najwyżej 12 s i zdarza się zawsze: bohater nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.
+- **f) Papieros** (od v0.20.11; osobnego drapania wcześniej już nie ma). Zadanie *Wróć na parter*. Przy wyjściu przycisk *Zapal papierosa*; kto go omija, po 6 s i tak się zatrzymuje. Widok sam obraca się lekko w prawo od drzwi, na czystą ścianę. Papieros w ustach, zapalniczka, ok. 2 s spokoju.
+- **g) Zdmuchnięte.** Ktoś chucha tuż przy lewym uchu, płomień kładzie się w prawo i gaśnie razem z oddechem. Prawie zupełna ciemność, jedno pstryknięcie, sama iskra.
+- **h) Pazury** na ścianie po lewej, powoli, ok. 3 s. Widok sam odwraca się w lewo, latarka się podnosi: **cztery długie, równoległe, świeże rysy** na wysokości ramienia dziecka, sypie się z nich tynk. Zbliżenie, 2 s zupełnej ciszy. Potem szybki oddech i serce, które uspokajają się przez kilkanaście sekund. {BAZA}: „Co się dzieje? Słyszę, jak dyszysz.” Nowak: „Nic. Nic się nie stało.” Rysy zostają na zawsze. Zdarza się zawsze: bohater nie wyjdzie z magazynu, zanim nie sięgnie po papierosa.
 - Kto ucieknie przed otwarciem szafy, ma zadanie i strzałkę z powrotem. Ślady czekają.
 
 ## 7. Śpiew (cz. 2) [ustalone]
@@ -109,7 +109,7 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 
 **[propozycja]** (z promptu v0.13 cz. 2; zmienia miejsce magnetofonu: **leży na ladzie recepcji**, nie w bazie)
 - Gracz wychodzi z klatki do holu. Zza wrót cicho i głucho gra melodia z magnetofonu, trochę wolniej. Na K2 klamka wrót rusza się od środka. **Nikt tego nie komentuje.**
-- Im bliżej wrót, tym wyraźniej. Trzy metry przed nimi melodia **urywa się w pół nuty**. (Kto nie podejdzie: urywa się, gdy gracz wyjdzie z holu albo po minucie.)
+- Im bliżej wrót, tym wyraźniej (od v0.20.11). Przy nich ✋ *Otwórz*: dłoń sięga między taśmami, chwyta gałkę i szarpie dwa razy. Zamknięte. Zaraz potem melodia **oddala się w głąb sali**, coraz cichsza, aż przestaje ją być słychać. (Kto nie podejdzie: oddala się tak samo, gdy gracz wyjdzie z holu albo po minucie.)
 - Przez radio, bez wyboru. Gracz: „Wyłącz to.” Właściciel magnetofonu (Zbyszek, a bez niego Magda): „Co mam wyłączyć?” Gracz: „Magnetofon.” Właściciel: „To nie ja. Leży na ladzie.” Gracz: „Co, kurwa…”
 - Magnetofon naprawdę leży na ladzie: szpulki stoją, dioda nie świeci. Można podejść i popatrzeć.
 - Osoba lękliwa (Ewa: „Ja też to słyszałam.” / bez niej Tomek: „Ja też to słyszałem.”). Ktoś trzeci: „Przesłyszeliście się. Stary budynek, rury.”

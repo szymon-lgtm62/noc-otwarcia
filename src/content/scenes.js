@@ -40,7 +40,8 @@ import { AJAR } from './cameras.js';
 //   { stage: { crew: 'desk', eyes: 'bag' } } where they stand (PLACES in hall.js) and what their torches rest on (a spot, or 'around')
 //   { act: 'slam' }                         slam, tug, ram, shove, take_tape, play, stop, take_can, put_back, go_paint, divide, dismiss (ACTS in hall.js)
 // In the cellar and with the tune behind the gates (cellar.js):
-//   { act: 'plug' }                         plug, gasp, reach, jerk, scratch, smoke, song (ACTS in cellar.js). What stays is a flag: prints, wardrobe: 0.6 (open and empty), marks, smoked
+//   { act: 'plug' }                         plug, found, gasp, reach, jerk, smoke, song, try_gates (ACTS in cellar.js). What stays is a flag: prints, wardrobe: 0.6 (open and empty), marks, smoked, gates_tried, song_cut
+//   { hand: 'G', label: 'open', unless: 'song_cut' }   …and when this flag is set meanwhile, the scene goes on without the hand
 // When everybody is afraid (fear.js):
 //   { act: 'pick_up' }                      pick_up, put_down, pull, delivery, hush, marks, boiler (ACTS in fear.js), release (hall.js: nobody keeps them together any more).
 //                                           What stays is a flag: window_boarded, boiler: false (shut) / true (open), embers, fire_out, gates
@@ -126,7 +127,7 @@ export const SPOTS = {
   cable: { x: 1.2, z: 34.8, y: 1.12, f: 0 },   // the cellar: the plug of camera 4 in the corner…
   wardrobe: { x: 8, z: 24, y: 1.2, f: 0 },     // …the wardrobe…
   cellar_exit: { x: 14, z: 33, f: 0 },         // …and the way out of the storage
-  marks: { x: 13.9, z: 30.8, y: 0.9, f: 0 },   // …the hands on the wall beside it
+  marks: { x: 13.9, z: 30.8, y: 0.9, f: 0 },   // …the scratches on the wall beside it
   boiler_door: { x: 7.5, z: 35.1, y: 1.1, f: 0 }, // …the door of the boiler room…
   furnace: { x: 7.55, z: 38.7, y: 0.35, f: 0 },  // …and the ash in front of the furnace
   paper: { x: 31.6, z: 21.3, y: 0.05 },      // the newspaper in front of the gates
@@ -687,21 +688,17 @@ export const SCENES = [
     id: 'cable', place: 'Piwnica', trigger: { after: 'k4_snow', hand: 'cable', label: 'hand', flag: { k4: 'snow' } },
     steps: [
       { set: { room101: 0.12 } }, // upstairs the door is ajar again. Nobody has seen who opened it
-      { look: 'cable', seconds: 1.5 },
-      { act: 'plug' },
-      { wait: 1.5 },
-      { look: 'cable', seconds: 0.5 }, // you still have your back to the room
+      { act: 'plug' }, // you have your back to the room
+      { wait: 2 },
       { set: { k4: 'live', cable_fixed: true } },
       { done: 'cable' },
-      { wait: 0.6 },
       { say: 'nowak', line: 'check', radio: true, important: true },
-      { say: 'baza', line: 'picture', radio: true, important: true },
-      { wait: 1.6 }, // nothing. Then you turn round
+      { say: 'baza', line: 'picture', radio: true, important: true }, // …then you turn round
       { act: 'found' },
       { until: { prints_seen: true } },
     ],
   },
-  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ wait: 0.7 }, { say: 'nowak', line: 'what' }, { wait: 1.6 }, { task: 'prints', at: 'wardrobe' }] },
+  { id: 'wet_prints', place: 'Piwnica', trigger: { after: 'cable', flag: { prints_seen: true } }, steps: [{ say: 'nowak', line: 'what' }, { task: 'prints', at: 'wardrobe' }] },
   {
     id: 'wardrobe_open', place: 'Piwnica', next: 'wardrobe_ask', trigger: { after: 'wet_prints', hand: 'wardrobe', label: 'hand', flag: { wardrobe: undefined } },
     steps: [
@@ -730,8 +727,8 @@ export const SCENES = [
     ],
     sets: { asked: true },
   },
-  { id: 'scratching', place: 'Piwnica', trigger: { after: 'wardrobe_ask', flag: { asked: true }, delay: 1.4 }, steps: [{ task: 'go_up', at: 'base' }, { act: 'scratch' }, { wait: 4.6 }] },
-  { id: 'smoke', place: 'Piwnica', trigger: { after: 'scratching', near: 'cellar_exit', distance: 1.9 }, steps: [{ task: 'go_up', at: 'base' }, { if: { smoked: undefined }, act: 'smoke' }, { until: { smoked: true } }, { wait: 1.4 }, { say: 'baza', line: 'panting', radio: true, important: true }, { say: 'nowak', line: 'fine', radio: true, important: true }] }, // nobody leaves before it (cellar.js)
+  // whoever does not touch ✋ at the way out stops there all the same after a while
+  { id: 'smoke', place: 'Piwnica', trigger: { after: 'wardrobe_ask', near: 'cellar_exit', distance: 3 }, steps: [{ task: 'go_up', at: 'base' }, { if: { smoked: undefined }, hand: 'cellar_exit', label: 'light', distance: 3, auto: 6 }, { if: { smoked: undefined }, act: 'smoke' }, { until: { smoked: true } }, { wait: 1 }, { say: 'baza', line: 'panting', radio: true, important: true }, { say: 'nowak', line: 'fine', radio: true, important: true }] }, // nobody leaves before it (cellar.js)
   {
     id: 'hall_song', place: 'Hol', trigger: { after: 'wardrobe_ask', enter: 'Hol' },
     steps: [
@@ -740,12 +737,15 @@ export const SCENES = [
       { act: 'song' },
       { if: { song_cut: undefined }, wait: 4 },
       { if: { song_cut: undefined }, task: 'song', at: 'G' },
-      { until: { song_cut: true } }, // you have come close, or gone away
+      { if: { song_cut: undefined }, hand: 'G', label: 'open', distance: 3, unless: 'song_cut' }, // …or you go away: then it goes away, too
+      { if: { song_cut: undefined }, act: 'try_gates' },
+      { if: { song_cut: undefined }, until: { gates_tried: true } },
       { done: 'song' },
-      { wait: 1.8 },
+      { wait: 2 }, // it is going away, into the ballroom
       { say: 'nowak', line: 'stop', radio: true, important: true },
       { say: ['zbyszek', 'magda'], line: 'what', radio: true, important: true }, // whose tape recorder it is
       { say: 'nowak', line: 'recorder', radio: true, important: true },
+      { until: { song_cut: true } }, // nothing to be heard any more
       { say: ['zbyszek', 'magda'], line: 'counter', radio: true, important: true },
       { say: 'nowak', line: 'damn' },
       { wait: 1.2 },

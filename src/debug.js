@@ -303,7 +303,7 @@ export function createDebug(game) {
       for (let i = 0; i < Math.round(seconds * 60); i++) game.update(1 / 60, inp);
       return { ...player.state };
     },
-    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, hall: level.hall, radius: T.playerRadius, at: level.at, find: level.find, isSolid: level.isSolid, heightAt: level.heightAt, reach: level.reach, near: level.near, route: level.route, lineOfSight: level.lineOfSight },
+    level: { w: level.w, h: level.h, rooms: level.rooms, start: level.start, hall: level.hall, radius: T.playerRadius, at: level.at, find: level.find, isSolid: level.isSolid, heightAt: level.heightAt, reach: level.reach, near: level.near, route: level.route, lineOfSight: level.lineOfSight, stains: level.stains },
     visible: () => Object.keys(level.groups).filter((k) => level.groups[k].visible).map((k) => FLOORS[k]?.id ?? k), // parts of the hotel being drawn
     pos: () => ({ ...player.state }),
     teleport: (x, z, yaw, pitch, f) => player.teleport(x, z, yaw, pitch, f),

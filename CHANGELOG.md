@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.20.11] 2026-12-28: Piwnica, wrota i ściany
+- Po naprawie kabla widok od razu opada na podłogę: tuż za plecami gracza dwa małe mokre ślady, palcami do niego, dalej do szafy. Gdy potem odwróci się od pustej szafy, podłoga jest sucha.
+- Papieros: przycisk „Zapal papierosa” przy wyjściu, chuchnięcie przy uchu, ciemność, pazury i cztery długie rysy na ścianie po lewej. Gra sama je pokazuje. Osobne drapanie i odciski dłoni usunięte.
+- Wrota sali balowej: ✋ „Otwórz”, dłoń szarpie gałkę, zamknięte. Melodia już się nie urywa, tylko oddala w głąb sali.
+- Ściany w całym hotelu: czyste tapety, a na nich zacieki, pleśń, podarty papier, sadza i ślady po obrazach, każde z powodem i w nierównych odstępach. Kod: `src/stains.js`.
+
 ## [v0.20.10] 2026-12-28: Recepcja i kamery
 - Rozmowa o pożarze toczy się w marszu do recepcji. Torba ląduje na ladzie z ostatnim zdaniem, melodia zaczyna się zaraz potem. Kto biegnie przodem, nie czeka.
 - Nowy przebieg kamer: krótkie zdania, na K3 widać, jak ktoś wiesza kamerę, chodzi po korytarzu i odchodzi. Za jego plecami z hukiem zatrzaskują się drzwi pokoju 101, w tej samej chwili gaśnie K4.

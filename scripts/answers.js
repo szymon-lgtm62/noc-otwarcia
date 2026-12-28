@@ -27,7 +27,7 @@ function game(place, near) {
     const c = g.radio.current;
     if (c && c.id !== line?.id) g.said.push(line = { ...c, from: g.t, scene: g.scenes.current });
     if (line && !c) { line.to = g.t; line = null; } else if (line && c.id !== line.id) line = null;
-    const w = g.scenes.waitsFor; if (w) Object.assign(g.scenes.flags, w); // what the player or the crew would do meanwhile
+    const w = g.scenes.waitsFor; if (w) Object.assign(g.scenes.flags, w); if (g.scenes.current === 'hall_song') g.scenes.flags.song_cut = true; /* nobody tries the gates: the tune goes away */ // what the player or the crew would do meanwhile
   };
   g.till = (ok, s = 90) => { for (const end = g.t + s; g.t < end;) { if (ok()) return true; g.step(); } return ok(); };
   return g;

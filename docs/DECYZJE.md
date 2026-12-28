@@ -2,6 +2,12 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.11: Piwnica, wrota i ściany)
+- **Rysy zamiast dłoni zostają na ścianie na stałe**; ekipa w drodze do kotłowni dalej je zauważa („…Mówiłeś, że nic tu nie ma.”). Cofnięcie: `paintMarks` w `cellarmaker.js`.
+- **Melodia oddala się także temu, kto nie podejdzie do wrót** (6 s po wyjściu z holu albo po 75 s). Cofnięcie: `T.cellar.song`.
+- **Zniszczenia ścian rozkłada gra według zasad**, zawsze tak samo (stałe ziarno), a nie losowo przy każdym uruchomieniu. Przy znakach, rysach i kamerach ściana jest czysta. Cofnięcie i strojenie: `T.stains`.
+- **Trzy miejsca przypominające człowieka:** galeria piętra 1 (twarz w rozdarciu), korytarz piętra 1 i piwnica (sylwetka w zacieku). Cofnięcie: `T.stains.odd`.
+
 ## 28.12.2026 (v0.20.10: Recepcja i kamery)
 - **Kolejność kamer K1, K4, K2, K3.** K3 jest ostatnia, bo na niej dzieje się huk, a po niej gracz ma zobaczyć zgasłą K4. Cofnięcie: kolejność kroków w `cams_online`.
 - **Osoba z torbą rusza do lady sama**, nie czeka na resztę; gdy po 16 s jeszcze nie doszła, gra stawia ją przy ladzie. Cofnięcie: `T.hall.hurry`.

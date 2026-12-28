@@ -69,7 +69,7 @@ function upgrade(s) {
     const old = (id) => id === 'meet' || id === 'meet_pietro', calm = had.includes('first_unease');
     s = { ...s, version: 8, data: { ...data, tasks: { task: old(task?.id) || (calm && !past && task?.id === 'back_base') ? { id: 'watch', at: 'monitor' } : task || null }, scenes: {
       flags: { ...f, ...(calm && { calm: true }), ...(f.packed && { tape_out: true }) }, current: old(sc.current) ? null : sc.current ?? null,
-      done: [...had.filter((id) => !old(id)), ...(past ? ['k4_snow', 'cable', 'wet_prints', 'wardrobe_open', 'wardrobe_ask', 'scratching', 'smoke', 'hall_song'] : [])] } } };
+      done: [...had.filter((id) => !old(id)), ...(past ? ['k4_snow', 'cable', 'wet_prints', 'wardrobe_open', 'wardrobe_ask', 'smoke', 'hall_song'] : [])] } } };
   }
   if (s.version === 8) { // v0.13.3: between the tune in the hall and the open gates there is now the newspaper, the window and the cold furnace (AKT-1.md ch. 8–9).
     // The gates are open: all of that is over. Otherwise it all comes, also when they were just about to open

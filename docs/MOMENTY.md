@@ -69,8 +69,8 @@ Dla Szymona. Pozwala w kilka sekund wrócić do dowolnego miejsca gry i zapisać
 | Nr | Moment | Słowa, po których też go znajdziesz |
 |---|---|---|
 | 18 | Kabel i mokre ślady | kamera K4 stopy |
-| 19 | Szafa | pusta wieszaki drapanie |
-| 20 | Papieros w piwnicy | zapalniczka dłonie ściana ogień |
+| 19 | Szafa | pusta wieszaki |
+| 20 | Papieros i pazury | zapalniczka chuchnięcie rysy ściana ogień |
 
 ## Gazeta i okno
 

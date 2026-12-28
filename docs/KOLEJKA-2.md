@@ -2,11 +2,11 @@
 
 Trzy zadania po kolei. Każde kończy się wdrożeniem.
 
-**Stan:** v0.20.8, v0.20.9 i v0.20.10 wdrożone. Zadanie 3 na `etap-v0.20.11`: kod, zrzuty, dokumenty i przegląd gotowe, zostały testy, scalenie i na końcu soak.
+**Stan:** wszystkie trzy zadania scalone i wdrożone (v0.20.9, v0.20.10, v0.20.11). Trwa końcowy `npm run soak`.
 
 - [x] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
 - [x] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)
-- [ ] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
+- [x] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
 - [ ] Na końcu: `npm run soak` raz, dla wszystkich trzech razem
 
 ---
@@ -236,7 +236,8 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 | Zadanie | Wersja na stronie | Co zobaczę i usłyszę | Co wyszło słabiej |
 |---|---|---|---|
 | 1. Dźwięki, brama i drzwi | v0.20.9 | Przy bramie od razu trzy pomysły z latarką i wybór (7 s zamiast 19 s). Noga zaczepia o drut, „Ała! Kurwa, kostka!”, potem kulenie aż do podziału zadań. Krwi na śniegu nie ma. Drzwi hotelu otwierasz własną dłonią, od razu po podejściu, ekipa wchodzi za Tobą i dopiero wtedy jest huk. Od 85. metra do huku 8–20 s krócej. Prawdziwe nagrania drzwi, monitora, zasłon i tła. | Miejsce „z tyłu” słabo widać, bo jest daleko i ciemne. Długi płaszcz Ewy zasłania rozdartą nogawkę. Nagrania wybrane z wykresów, nie ze słuchu. |
-| 2. Recepcja i kamery | v0.20.10 | Rozmowa toczy się w marszu, torba ląduje na ladzie, melodia ok. 2 s po Twoim podejściu (było 11 s). Na K3 ktoś wiesza kamerę, widać twarz, potem chodzi i odchodzi. Śnieg, huk, drzwi trzaskają tuż za nim, obraz wraca i K4 już nie działa (20. sekunda zamiast 66.). Całość ok. 43 s zamiast 82. Powiększona kamera rusza się płynnie. Szafa uchylona tylko na taśmie. | Nikt nie skacze ze strachu wyraźnie: podskok na K3 jest mały. Napisy zasłaniają chwilami osobę na korytarzu. Biegnąc prosto do lady, czeka się ok. 3 s. |
+| 2. Recepcja i kamery | v0.20.10 | Rozmowa toczy się w marszu, torba ląduje na ladzie, melodia ok. 2 s po Twoim podejściu (było 11 s). Na K3 ktoś wiesza kamerę, widać twarz, potem chodzi i odchodzi. Huk, drzwi trzaskają tuż za nim, chwila śniegu, obraz wraca i K4 już nie działa (20. sekunda zamiast 66.). Całość ok. 43 s zamiast 82. Powiększona kamera rusza się płynnie. Szafa uchylona tylko na taśmie. | Nikt nie skacze ze strachu wyraźnie: podskok na K3 jest mały. Napisy zasłaniają chwilami osobę na korytarzu. Biegnąc prosto do lady, czeka się ok. 3 s. |
+| 3. Piwnica, wrota i ściany | v0.20.11 | Dwa mokre ślady tuż za butami, palcami do Ciebie, dalej do szafy; potem znikają. Przycisk „Zapal papierosa”, chuchnięcie, ciemność, pazury, cztery rysy. Dłoń szarpie klamkę wrót, melodia odchodzi w głąb sali. Ściany bez powtarzalnych plam (`docs/sciany-przed-po.jpg`: góra przed, dół po). | Korytarz piętra 1 jest nadal dość czysty. |
 
 **Dźwięki do odsłuchania** (fragment od–do sekundy oryginału; żeby zmienić, napisz np. „klamka: weź 1 s dalej”):
 
@@ -251,6 +252,9 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 | `ekran-start` | 15, włączenie monitora | 0–1,20 |
 | `drzwi-huk` | 16, trzask na K3 (z góry i przez krótkofalówkę) | 1,88–3,30 |
 | `zaklocenia` | 16, pół sekundy przed trzaskiem | 0,02–0,42 |
+| `chuchniecie` | 20, gaśnie płomień | całe |
+| `pazury` | 20, w ciemności | ok. 3,2 s, trochę wolniej |
+| `zamkniete-drzwi` | 21, wrota sali balowej | dwa szarpnięcia |
 | `zaslony` | okno zabite deskami | 7,76–8,26 |
 
 **Test na telefonie**
@@ -264,6 +268,11 @@ Zadanie 2 (v0.20.10):
 1. Moment 13: idź do recepcji, raz spokojnie, raz biegiem. Czy na coś czekasz?
 2. Moment 15: podłącz monitor i stukaj w kamery. Czy huk straszy? Czy od razu widać, że czwórka nie działa?
 3. Przewiń K4 do chwili tuż przed śniegiem. Czy zauważasz szafę?
+
+Zadanie 3 (v0.20.11, w słuchawkach):
+1. Moment 18: popraw kabel i nic nie rób. Czy ślady za Tobą straszą? Otwórz szafę i się odwróć.
+2. Zapal papierosa przy wyjściu. Czy chuchnięcie jest przy lewym uchu, a pazury z lewej?
+3. Moment 21: otwórz wrota sali. Czy melodia odchodzi w głąb? Po drodze popatrz na ściany.
 
 **Do decyzji Szymona**
 - `mokre-kroki` (122651, Spleencast) nie ma w Pobranych. Gra ma w tym miejscu dźwięk z kodu. Jeśli chcesz nagranie, pobierz je do Pobranych i napisz „dodaj mokre kroki”.

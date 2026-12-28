@@ -44,13 +44,13 @@ export function* createSmoke({ scene, camera, glow }) {
       const up = span(0.85, 1.75, t) * (1 - span(K.end - 1.1, K.end - 0.45, t)), hand = between(LOW, between(AT[0], AT[1], span(K.light + 0.8, K.light + 1.6, t)), up), fear = span(K.blow + 0.3, K.spark + 0.8, t);
       if (up > 0.01) {
         const shake = fear * K.shake; hand.at.add(p1.set(Math.sin(time * 53) + Math.sin(time * 37) * 0.7, Math.sin(time * 47 + 1) + Math.sin(time * 29) * 0.6, 0).multiplyScalar(shake)); hand.q.multiply(q1.setFromAxisAngle(X, Math.sin(time * 43) * shake * 9));
-        const wheel = [K.light, K.spark, K.nothing].reduce((k, s) => k + Math.sin(clamp((t - s + 0.06) / 0.16) * Math.PI), 0); hand.g[19] += 0.3 * wheel; hand.g[20] += 0.35 * wheel; hand.q.multiply(q1.setFromAxisAngle(X, -0.05 * wheel)); // the thumb on the wheel
+        const wheel = [K.light, K.spark].reduce((k, s) => k + Math.sin(clamp((t - s + 0.06) / 0.16) * Math.PI), 0); hand.g[19] += 0.3 * wheel; hand.g[20] += 0.35 * wheel; hand.q.multiply(q1.setFromAxisAngle(X, -0.05 * wheel)); // the thumb on the wheel
         const m = world(hand); arms.show('L', m, camera.position, look);
         lighter.visible = true; lighter.position.copy(HELD.lighter.p).applyQuaternion(m.q).add(m.at); lighter.quaternion.copy(m.q).multiply(HELD.lighter.q);
       } else { arms.hide('L'); lighter.visible = false; }
       // the flame: up, a little restless; then it lies down flat, as from a breath right beside it, and is gone. Twice more only a spark
       const lit = t - K.light - 0.07, blown = t - K.blow; api.lean = span(0, 0.34, blown); api.fire = lit > 0 && blown < K.lying ? Math.min(1, lit * 14) * (1 - 0.6 * api.lean) * (blown > K.lying - 0.12 ? clamp((K.lying - blown) / 0.12) : 1) : 0;
-      if ([K.spark, K.nothing].some((s) => t > s && t < s + 0.08)) { api.fire = 0.14; api.lean = 0.2; }
+      if (t > K.spark && t < K.spark + 0.08) { api.fire = 0.14; api.lean = 0.2; }
       flame.visible = api.fire > 0;
       if (flame.visible) {
         flame.position.copy(LIGHTER).applyQuaternion(lighter.quaternion).add(lighter.position); flame.position.y += 0.012; flame.quaternion.copy(camera.quaternion).multiply(Q.x.setFromAxisAngle(V(0, 0, 1), -api.lean * 1.45 + Math.sin(time * 9) * 0.04 * (1 - api.lean) + Math.sin(time * 31) * 0.12 * api.lean));

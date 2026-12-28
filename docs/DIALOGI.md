@@ -504,6 +504,7 @@ Co się dzieje: Osoba z bazy widziała gracza na kamerze i pyta przez radio.
 
 Co się dzieje: Gracz chce zapalić. Płomień pokazuje na ścianie ślady małych dłoni, po czym ktoś go zdmuchuje. Dwa razy sama iskra. Gracz dyszy, baza to słyszy.
 
+- PRZYCISK ✋: Zapal papierosa [smoke.light]
 - OSOBA W BAZIE (z bliska albo przez radio): Co się dzieje? Słyszę, jak dyszysz. [smoke.panting]
 - TY (NOWAK) (z bliska albo przez radio): Nic. Nic się nie stało. [smoke.fine]
 
@@ -511,6 +512,7 @@ Co się dzieje: Gracz chce zapalić. Płomień pokazuje na ścianie ślady mały
 
 Co się dzieje: Zza zaklejonych wrót słychać dziecięcą melodię i cichnie.
 
+- PRZYCISK ✋: Otwórz [hall_song.open]
 - TY (NOWAK) (z bliska albo przez radio): Wyłącz to. [hall_song.stop]
 - ZBYSZEK albo MAGDA (z bliska albo przez radio): Co mam wyłączyć? [hall_song.what]
 - TY (NOWAK) (z bliska albo przez radio): Magnetofon. [hall_song.recorder]

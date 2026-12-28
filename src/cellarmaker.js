@@ -8,13 +8,13 @@ import { hand } from './officemaker.js';
 export const Y = -3.5; // the floor of the cellar
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// ---------- wet footprints of a child: from the middle of the storage, out of nowhere, to the wardrobe ----------
-// [x, z, which way they walk (0 = north), 1 right / -1 left]; the last two stand side by side at its doors
-const PATH = [[5.05, 32.25], [6.2, 31.35], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.66, APART = 0.115; // metres from one foot to the next, and how far off the line each of them comes down: from afar it has to be steps, not a crack in the floor
+// ---------- wet footprints of a child: somebody has stood right behind you while you had your hands on the cable, and has gone to the wardrobe ----------
+// [x, z, which way they point (0 = north), 1 right / -1 left]; the first two stand side by side, toes towards your heels; the very last one is half under its doors
+const PATH = [[2.75, 33.2], [3.9, 32.75], [5.05, 32.1], [6.2, 31.2], [6.75, 29.6], [7.35, 27.9], [7.85, 26.3], [8.02, 24.9]], STEP = 0.66, APART = 0.115; // metres from one foot to the next, and how far off the line each of them comes down: from afar it has to be steps, not a crack in the floor
 export const PRINTS = (() => {
   const curve = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => V(x, 0, z))), n = Math.round(curve.getLength() / STEP), out = [];
   for (let i = 0; i <= n; i++) { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), side = i % 2 ? 1 : -1; out.push([p.x + -d.z * APART * side, p.z + d.x * APART * side, Math.atan2(-d.x, -d.z), side]); }
-  return [...out, [8.13, 24.42, -0.1, 1], [7.89, 24.4, 0.12, -1]];
+  return [[2.2, 33.42, 2.42, 1], [2.05, 33.27, 2.58, -1], ...out.slice(1), [8.13, 24.45, -0.1, 1], [7.89, 24.13, 0.08, -1]];
 })();
 // One bare foot, a right one: the outline of the sole [across, along], toes towards -z, and the toes [across, along, half width, half length]
 const SOLE = [[0, 0.112], [0.024, 0.1], [0.03, 0.074], [0.026, 0.045], [0.031, 0.012], [0.045, -0.022], [0.049, -0.047], [0.034, -0.062], [0.004, -0.07], [-0.026, -0.072], [-0.04, -0.056], [-0.036, -0.028], [-0.016, 0.004], [-0.008, 0.036], [-0.022, 0.066], [-0.025, 0.092]];
@@ -46,36 +46,26 @@ export function buildPrints(prints = PRINTS) { // a print may have a fifth numbe
   return g;
 }
 
-// ---------- the wall beside the way out: soot and nails, dragged from the door into the storage, as high as a child reaches ----------
-export const MARKS = { x: 13.985, y: Y + 0.88, z: 30.78, w: 2.3, h: 0.86 };
+// ---------- the wall on the left of the way out: four nails dragged from the door into the storage, as high as the shoulder of a child ----------
+export const MARKS = { x: 13.985, y: Y + 0.98, z: 30.78, w: 2.3, h: 0.62 };
+// How deep they go along the way = how loud the recording is (docs/DZWIEKI.md, pazury): a long pull, a catch, a second one, and at the end three short jerks
+const DEEP = [[0, 0.5], [0.04, 1], [0.16, 1], [0.22, 0.75], [0.27, 0.35], [0.3, 0.12], [0.36, 0.55], [0.42, 0.35], [0.47, 0.75], [0.62, 0.65], [0.66, 0.25], [0.7, 0], [0.72, 0.6], [0.76, 0.6], [0.77, 0], [0.8, 0.5], [0.84, 0.5], [0.85, 0], [0.9, 0.35], [0.93, 0.3], [0.94, 0]];
+const deep = (p) => { if (p >= 0.94) return 0; const i = Math.max(1, DEEP.findIndex(([q]) => q >= p)), [a, u] = DEEP[i - 1], [b, v] = DEEP[i]; return u + (v - u) * Math.min(1, (p - a) / (b - a || 1)); };
 function paintMarks() {
-  const W = 480, H = 180, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'), r = mulberry32(31);
-  const spot = (x, y, a, w = 1, h = w) => { g.globalAlpha = Math.min(1, Math.max(0, a)); g.fillRect(Math.round(x), Math.round(y), w, h); };
-  // a thick soft line of soot from one point to another
-  const line = (x0, y0, x1, y1, w, a, tint = '#080605') => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; g.fillStyle = tint; for (let k = 0; k < w * 2.4; k++) { const q = r() * PI * 2, d = Math.sqrt(r()) * w * 0.5; spot(x + Math.cos(q) * d, y + Math.sin(q) * d, a); } } };
-  // One hand: it takes hold with its palm at (x, y), fingers spread towards the door (right), and is torn away to the left over `long` pixels, sinking by `drop`
-  function grab(x, y, long, drop, { turn = 0, k = 1, nails = 1, lens = [1, 1, 1, 1], fan = 1 } = {}) { // lens: how much of each finger has left a print; fan: how far they are spread
-    const at = (u, v) => [x + (u * Math.cos(turn) - v * Math.sin(turn)) * k, y + (u * Math.sin(turn) + v * Math.cos(turn)) * k];
-    const F = [[-11, 19, -0.42], [-3.8, 22, -0.13], [3.8, 21.5, 0.15], [10.8, 17, 0.44]].map(([v, len, a], i) => ({ v, len: len * (0.92 + r() * 0.16), a: a * fan + (r() - 0.5) * 0.16, print: lens[i], end: long * (0.45 + r() * 0.55), wave: r() * 6 })); // short and thick: a child's
-    // what the fingers left while they slid: broad and black at first, then thinner…
-    for (const f of F) {
-      const [sx, sy] = at(-2, f.v), path = (d) => sy + drop * (d / long) ** 1.4 + Math.sin(d * 0.04 + f.wave) * 3 + Math.sin(d * 0.013 + f.wave * 2) * 3.5 + f.v * 0.25 * (d / long);
-      for (let d = 0; d < f.end; d++) { const p = d / f.end, w = 4.6 * (1 - p) + 1, y0 = path(d); g.fillStyle = '#080605'; for (let j = 0; j < w * 1.6; j++) spot(sx - d, y0 + (r() - 0.5) * w, 0.55 * (1 - p * 0.75)); }
-      // …and where they bent and the nails went into the plaster: pale, sharp, down to where they broke off
-      if (nails) { const from = f.end * (0.22 + r() * 0.12), to = f.end * (1 + r() * 0.12); for (let d = from; d < to; d++) { const y0 = path(d) + Math.sin(d * 0.6) * 0.4; g.fillStyle = '#d8cdb2'; spot(sx - d, y0, 0.7 * nails); g.fillStyle = '#050403'; spot(sx - d, y0 + 1, 0.7 * nails); if (r() < 0.09) { g.fillStyle = '#e4dac2'; spot(sx - d, y0 + (r() < 0.5 ? -1 : 2), 0.8, 2, 1); } } }
+  const W = 512, H = 138, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'), r = mulberry32(31);
+  const dot = (x, y, color, a, w = 1, h = 1) => { g.globalAlpha = Math.max(0, Math.min(1, a)); g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  // [height, where it begins, how far it gets (1 = to the end), how deep]: four fingers of one small hand, the little one lets go first
+  for (const [y0, x0, far, k, bow] of [[38, 494, 0.97, 1, 5], [60, 503, 1, 1.15, 8], [83, 499, 0.86, 1.05, 10], [103, 488, 0.5, 0.75, 9]]) {
+    const wave = r() * 6, path = (p) => y0 + 14 * p ** 1.3 + bow * Math.sin(p * 2.6) * 0.6 + Math.sin(p * 11 + wave) * 1.6 + Math.sin(p * 37 + wave) * 0.7;
+    for (let d = 0; d < 470 * far; d++) {
+      const p = d / 470, n = deep(p) * k * (0.85 + 0.3 * r()), x = x0 - d, y = path(p); if (n < 0.06) continue;
+      const w = Math.max(1, Math.round(1 + 5.5 * n)); // broad where it was torn open first
+      dot(x, y - w / 2 - 1.5, '#0b0907', 0.85 * n + 0.2, 1, 3); // the edge above it throws a shadow into the groove
+      for (let j = 0; j < w; j++) dot(x, y - w / 2 + 0.5 + j, r() < 0.25 ? '#5c503c' : j < w * 0.45 ? '#6e6149' : '#a89b7e', 0.8 + 0.3 * n);
+      dot(x, y + w / 2 + 0.5, '#c9bd9f', 0.5 * n); if (r() < 0.16 * n) dot(x + r() * 3, y + (r() < 0.5 ? -1 : 1) * (w / 2 + 1 + r() * 3), '#b3a688', 0.9, 1 + (r() * 3) | 0, 1 + (r() * 2) | 0); // plaster chipped off at the sides
     }
-    // the hand itself, pressed on hard: a round palm, four short fingers, a thumb; whole, so that one sees at once whose it is
-    g.lineCap = 'round'; g.strokeStyle = g.fillStyle = '#070504'; g.globalAlpha = 0.86;
-    { const [px, py] = at(0, 0); g.beginPath(); g.ellipse(px, py, 11.5 * k, 13 * k, turn, 0, 7); g.fill(); }
-    const bar = (u0, v0, u1, v1, w) => { g.lineWidth = w * k; g.beginPath(); g.moveTo(...at(u0, v0)); g.lineTo(...at(u1, v1)); g.stroke(); };
-    for (const f of F) { const c = Math.cos(f.a), s = Math.sin(f.a), far = 7 + f.len * (0.35 + 0.65 * f.print); bar(8, f.v * 1.08, 6 + (far - 9) * c, f.v * 1.08 + (far - 9) * s, 8.4); }
-    bar(-4, 9, 6, 20, 9);
-    for (let i = 0; i < 60 * k; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 25, [x0, y0] = at(6 + Math.cos(q) * d, Math.sin(q) * d); g.clearRect(x0 | 0, y0 | 0, 1, 1); } // the plaster was not quite even
+    for (let i = 0; i < 26 * k; i++) dot(x0 - r() * 330, y0 + 20 + r() * 30, '#a89b7e', 0.35 * r()); // dust that has stuck below
   }
-  grab(410, 58, 190, 10, { turn: 0.05, k: 1.3, fan: 1.25 });
-  grab(428, 128, 262, 6, { turn: 0.18, k: 1.3, lens: [1, 1, 1, 0.8], fan: 1 });
-  grab(262, 60, 160, 34, { turn: 0.32, k: 1.25, lens: [0.8, 1, 1, 1] });
-  grab(150, 128, 128, 12, { turn: -0.1, k: 1.25, lens: [1, 1, 0.7, 0.5], fan: 1.4 }); // the last one, and then nothing
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
 }
