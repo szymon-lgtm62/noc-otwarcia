@@ -2,11 +2,11 @@
 
 Trzy zadania po kolei. Każde kończy się wdrożeniem.
 
-**Stan:** v0.20.8, v0.20.9 i v0.20.10 wdrożone. Zadanie 3 na `etap-v0.20.11`: kod, zrzuty, dokumenty i przegląd gotowe, zostały testy, scalenie i na końcu soak.
+**Stan:** wszystkie trzy zadania scalone i wdrożone (v0.20.9, v0.20.10, v0.20.11). Trwa końcowy `npm run soak`.
 
 - [x] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
 - [x] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)
-- [ ] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
+- [x] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
 - [ ] Na końcu: `npm run soak` raz, dla wszystkich trzech razem
 
 ---
