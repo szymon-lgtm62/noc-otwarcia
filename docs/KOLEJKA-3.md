@@ -1,10 +1,12 @@
 # KOLEJKA 3: od piwnicy do sali balowej
 
+Wersja po researchu o strachu (28.12.2026). Zmienione: PROMPT 3, 4, 5 i 6 oraz rozdział „Co wynika z researchu". PROMPT 1 i 2 bez zmian.
+
 Sześć osobnych promptów. Jeden prompt = jedno miejsce w grze = jedno wdrożenie. Między promptami `/clear`.
 
 **Stan** (Claude Code aktualizuje po każdej części: co zrobione, co dalej)
 
-- [ ] PROMPT 1: Tomek, zadania, otwarta kotłownia (`v0.20.12`)
+- [ ] PROMPT 1: Tomek, zadania, otwarta kotłownia (`v0.20.12`). Przerwany 28.12.2026: zaczęta część 1 (nieprzetestowana) czeka na gałęzi `etap-v0.20.12`, części 2 i 3 nieruszone.
 - [ ] PROMPT 2: Ślady, papieros, melodia (`v0.20.13`)
 - [ ] PROMPT 3: Dłoń na drzwiach (`v0.20.14`)
 - [ ] PROMPT 4: Kotłownia (`v0.20.15`)
@@ -40,6 +42,16 @@ Sześć osobnych promptów. Jeden prompt = jedno miejsce w grze = jedno wdrożen
 16. Kwestie w promptach są robocze, Szymon napisze je sam. Innych dialogów nie zmieniaj.
 17. Nikogo obcego nigdy nie widać. Lalek nigdy nie widać w ruchu. Bez głośnych dźwięków, których scena nie zapowiada.
 18. Stare kasety mają się wczytać i dać się przejść dalej. Skoki testera (`src/content/moments.js`, `toHall` w `src/game.js`, `docs/MOMENTY.md`) popraw razem ze scenami.
+
+**Co wynika z researchu** (dopisz do `docs/STRACH.md` przy najbliższym prompcie)
+- Najmocniej działa czekanie, gdy nie wiadomo, czy i kiedy coś się stanie. Cisza przed zdarzeniem jest ważniejsza niż samo zdarzenie. Gdy masz wątpliwość, wydłuż ciszę i usuń zdarzenie.
+- Gracz ma sam zdecydować, że wchodzi. Gra go nie pcha, nie popędza i nie otwiera mu drzwi na oścież.
+- Zmiana straszy tylko wtedy, gdy gracz widział wcześniej stan „przed".
+- Każde „nic tu nie ma" musi zostawić pytanie. Inaczej jest rozczarowaniem.
+- Nie powtarzaj tego samego rodzaju zdarzenia (trzask drzwi, zgaszone światło, śpiew radia).
+- Ekipa przyjechała fałszować, więc najpierw tłumaczy wszystko żartem albo podejrzewa siebie nawzajem. To wyjaśnienie kończy się dokładnie przy wrotach.
+- W całym fragmencie jest **jeden** głośny skok: uderzenie w PROMPCIE 6. Nigdzie indziej go nie dodawaj.
+- Przed odpowiedzią na trudne pytanie zostaw 1,5–3 s ciszy. Napisy nie zasłaniają środka obrazu.
 
 **Dźwięki**
 19. Szymon pobiera pliki z Freesound do `C:\Users\szymo\Downloads`. Szukaj po numerze w nazwie, nic tam nie zmieniaj. Tnij jak dotąd (`scripts/sfx.js`, `docs/DZWIEKI.md`, `docs/ASSETS.md`, ekran autorów). Gdy pliku nie ma, zrób dźwięk w kodzie, nie zatrzymuj się i napisz o tym w raporcie.
@@ -153,7 +165,7 @@ Oba pliki NC oznacz: „wymienić, jeśli gra ma zarabiać".
 Po deskach w oknie i po dotychczasowych kwestiach dla wejścia B albo C:
 1. Ktoś świeci na drzwi. Zadanie „Podejdź do drzwi".
 2. Z bliska: „Na klamce jest krew." Po wejściu A także: „Ja mam rozciętą kostkę, nie rękę. To nie moja krew."
-3. Nowak: „To czyja to dłoń?" 2 s ciszy. Nikt nie odpowiada.
+3. Nowak: „To czyja to dłoń?" 2 s ciszy. Ktoś trzeci, z nadzieją: „To farba. Nasza, z torby. Tak?" Nikt się nie śmieje i nikt nie odpowiada.
 4. Przycisk ✋ „Przyłóż dłoń". Dłoń gracza zbliża się do odcisku i zatrzymuje 2 cm przed nim. Jest wyraźnie inna. Kto nie naciśnie, po 8 s gra idzie dalej.
 5. `pietro`, nieproszony, powoli przykłada swoją. **Pasuje.** Każdy palec, także krzywy mały. Latarki nieruchomieją, milknie wiatr. 3 s ciszy.
 6. `pietro`, cicho: „To moja dłoń." Odwraca ją do światła: czysta. „Nie mam nawet zadrapania."
@@ -205,6 +217,7 @@ Po deskach w oknie i po dotychczasowych kwestiach dla wejścia B albo C:
 6. `pietro`: „Ten sam wzór jest na wrotach sali." 2 s. Nowak: „Ktoś je zamknął na klucz. I wrzucił go tutaj." 3 s. `pietro`: „Jak one były w środku?" Nikt nie odpowiada.
 7. Gracz chowa klucz i się odwraca. Dopiero teraz widzi ścianę wokół drzwi od środka: dziesiątki **małych dłoni z sadzy**, nisko, każda ze smugą w dół. Za pierwszym razem ich tu nie było. Bez dźwięku, bez słowa, bez zadania.
 8. Zadanie „Wróć do reszty". Zapis gry.
+- **Bez rozczarowania:** gdy gaśnie ogień, gracz ma zostać z pytaniem, kto walił w drzwi. Dlatego w środku nikt nie mówi „nic tu nie ma", a pierwszą kwestią jest dopiero ta o zimnym piecu, po ok. 5 s ciszy.
 - Kto zszedł sam, mówi kwestie sam do siebie albo przez krótkofalówkę. Kto ucieknie, zanim wyjmie klucz, ma zadanie i strzałkę z powrotem.
 
 **Subagent dostaje zrzuty:** kotłownia za pierwszym razem, światło pod drzwiami, piec z popiołem, klucz w dłoni, ściana z dłońmi.
@@ -213,72 +226,93 @@ Po deskach w oknie i po dotychczasowych kwestiach dla wejścia B albo C:
 
 ## PROMPT 5: Wrota (v0.20.16)
 
-**Gracz ma poczuć:** nie chcę tam wejść, a drzwi właśnie się otwierają.
+**Gracz ma poczuć:** wrota są uchylone, nikt mi nie każe wejść, a ja nie chcę. To ma być najwyższe napięcie przed salą.
 
 **Uwagi Szymona:** „ktoś się przebiegnie, coś zobaczymy u góry […] i potem dopiero zobaczymy, że te drzwi się otwierają"; „ta taśma musi być rozerwana […] kamera na chwilę zabluruje, potem taśma zostaje zerwana, ktoś o tym mówi i potem drzwi się otwierają, też jakiś dźwięk do tego".
 
-**Pomysł:** zamek we wrotach przekręca się od środka, choć klucz jest w kieszeni gracza.
+**Pomysł:** zamek we wrotach przekręca się od środka, choć klucz jest w kieszeni gracza. Wrota uchylają się tylko na szparę. Pchnąć je musi gracz.
 
-**Pliki:** `src/fear.js` (`gates_due`), `src/haunt.js`, `src/omens.js`, `src/level.js` (`dressGates`), `src/render.js`, `src/hallsound.js`, `src/monitor.js`, `src/content/cameras.js` (`gates_open`), `src/content/scenes.js` (od `cold_furnace` do `ballroom_alone`).
+**Pliki:** `src/fear.js` (`gates_due`), `src/haunt.js`, `src/omens.js`, `src/level.js` (`dressGates`, `GATE_LOOKS`), `src/objectives.js`, `src/render.js`, `src/hallsound.js`, `src/monitor.js`, `src/content/cameras.js` (`gates_open`), `src/content/scenes.js` (od `cold_furnace` do `ballroom_alone`).
 
-### Przebieg
-Zaczyna się, gdy gracz po kotłowni wchodzi do holu.
-- **0 s:** milknie wiatr i budynek.
-- **3 s:** nad głową, na galerii, ktoś mały przebiega z lewej na prawą. Bose kroki po deskach, z góry sypie się kurz, za balustradą przesuwa się ciemna plama bez kształtu. Ok. 2 s. Użyj tego, co już jest w `omens.js`.
-- **5 s:** `pietro` świeci w górę: „Kto tam jest?" `baza`: „Na jedynce nikogo nie ma."
-- **9 s:** obraz traci ostrość na ok. 1,4 s, dźwięk robi się głuchy. W środku tej chwili przy wrotach słychać **trzask zrywanej taśmy**.
-- **10,5 s:** ostrość wraca. Obie taśmy wiszą zerwane, jedna jeszcze się kołysze.
-- **12 s:** `pietro`: „Taśma." Nowak: „Była cała." `baza`: „Dwójka mi śnieży."
-- **17 s:** po 3 s ciszy **zamek przekręca się od środka. Dwa razy, powoli.**
-- **20 s:** Nowak: „Klucz mam w kieszeni."
-- **22 s:** wrota ruszają. Otwierają się same, ok. 6 s, ciężko i nierówno, raz się zatrzymują. Za nimi zupełna czerń. Przeciąg wynosi na dywan kilka kawałków konfetti.
-- **Potem cisza.** `pietro` robi krok w tył. Nowe zadanie: „Zajrzyj do sali balowej". `piwnica`: „Idę do was."
+### Część 1: stan „przed"
+- Dziś jedna taśma zwisa już dużo wcześniej (wygląd `torn` i następne). Do tej sceny **obie taśmy mają być całe i napięte** przy każdym przejściu przez hol, także gdy gracz szarpie wrota i podnosi gazetę.
+- Gracz musi je wcześniej dobrze zobaczyć: przy szarpaniu wrót latarka oświetla napis na taśmie.
+
+### Część 2: przebieg
+Zaczyna się, gdy gracz po kotłowni wchodzi na schody do holu. Zdarzenia uruchamia miejsce i kierunek patrzenia, a czas tylko zapasowo.
+- **Schody:** strzałka znika i nie wraca aż do progu sali. Zostaje samo zadanie „Wróć do reszty".
+- **0–12 s w holu:** wiatr i budynek powoli cichną do zera. Nic się nie dzieje. Słychać tylko kroki i oddech.
+- **12 s:** nad głową, na galerii, ktoś mały przebiega z lewej na prawą. **Tylko bose kroki i kurz**, który sypie się w światło latarki. Bez cienia i bez postaci.
+- **15 s:** `pietro` świeci w górę: „Kto tam jest?" `baza`, po 2 s: „Na jedynce nikogo nie ma."
+- **20 s:** obraz raz traci ostrość na ok. 1,4 s, dźwięk robi się głuchy. W środku tej chwili od strony wrót słychać **krótki trzask zrywanej folii**.
+- **22 s:** ostrość wraca. Obie taśmy zwisają zerwane, jedna jeszcze się kołysze.
+- **24 s:** `baza`: „…Kto zerwał taśmę?" Nowak: „Któreś z was?" `pietro`: „Byłem z tobą na dole." / „Byłam z tobą na dole." 4 s ciszy.
+- **Ok. 32 s:** **zamek przekręca się od środka. Dwa razy, powoli.** 2 s. Nowak: „Klucz mam w kieszeni."
+- **Ok. 37 s:** prawe skrzydło uchyla się na szparę, ok. 15 cm, z jednym cichym stęknięciem drewna. Za szparą czerń. **I koniec.** Nic więcej się nie dzieje.
+
+### Część 3: decyzja gracza
+- Nikt nie wydaje polecenia. `pietro`: „Ja tam pierwszy nie wchodzę." / „Ja tam pierwsza nie wchodzę." `piwnica` przychodzi z bazy i staje obok.
+- Zadanie zmienia się po cichu na „Zajrzyj do sali balowej", bez dźwięku i bez strzałki.
+- Przy wrotach ✋ „Pchnij". Dłoń na złotej gałce, skrzydło rusza ciężko i długo skrzypi (483357, wolne otwieranie). Szybkość zależy od gracza: może przestać w połowie i patrzeć przez szparę w ciemność.
+- Kto stoi 20 s: `piwnica`: „Z tyłu sali jest wyjście ewakuacyjne." To powód, żeby wejść, a nie rozkaz. Po 45 s wraca strzałka, żeby nikt się nie zgubił.
 
 ### Zasady sceny
 - Gracz cały czas może chodzić i się rozglądać. Kto nie patrzy na wrota, tego przyciąga dźwięk. Dopiero po 6 s widok raz, miękko, obraca się w ich stronę.
-- Kto pobiegnie prosto do bazy: scena czeka i rusza, gdy wróci do holu. Nic ważnego nie dzieje się poza wzrokiem.
-- Zadanie „cofnij nagranie" znika całkiem. Kto sam usiądzie do monitora, zobaczy na taśmie z K2 śnieg, a tuż przed nim klatkę, na której taśma już wisi.
-- Nieostrość zrób w shaderze ekranu, tanio: kilka próbek i tylko wtedy, gdy trwa.
-- Gazeta jest już zabrana i nie wraca.
-- Późniejsze przebiegnięcie na piętrze (`ran_2`) zostaje, ale tylko jako kroki, bez cienia, żeby się nie powtarzało.
-- Dźwięki: wrota z 483357 (wybierz wolne otwieranie, nie zamykanie). Zamek wytnij z 710510 (jest w Pobranych) i zwolnij, żeby brzmiał jak duży klucz. Taśma z kodu: suchy, krótki trzask folii.
+- Kto pobiegnie prosto do bazy: scena czeka i rusza, gdy wróci do holu.
+- Zadanie „cofnij nagranie" znika całkiem. Kto sam usiądzie do monitora, zobaczy na taśmie z K2 dwie sekundy śniegu: przed nim taśmy są całe, po nim zerwane. Nikogo w kadrze.
+- Szpara: wrota mogą mieć stan pośredni (liczba zamiast tak/nie, jak `room101`). Ekipa nie przechodzi przez uchylone wrota przed graczem.
+- Nieostrość zrób w shaderze ekranu, tanio: kilka próbek i tylko wtedy, gdy trwa. Tylko raz w całej grze.
+- Późniejsze przebiegnięcie na piętrze (`ran_2`) dostaje cień jak teraz, więc oba momenty się różnią.
+- Zamek wytnij z 710510 (jest w Pobranych) i zwolnij, żeby brzmiał jak duży klucz. Taśma z kodu.
 
-**Sprawdź testem:** scena rusza raz, przy każdej drodze gracza; stara kaseta z `gates_due` albo z otwartymi wrotami; wrota zawsze kończą otwarte; od pieca do sali nie ma ani jednego zadania, które prowadzi gdzie indziej.
+**Sprawdź testem:** scena rusza raz, przy każdej drodze gracza; stara kaseta z `gates_due`, z `torn` albo z otwartymi wrotami; zapis między szparą a pchnięciem; od pieca do sali nie ma zadania, które prowadzi gdzie indziej.
+
+**Zrzuty:** całe taśmy, kurz w świetle, zerwane taśmy, szpara z 4 m i z 1 m, dłoń na gałce.
 
 ---
 
 ## PROMPT 6: Sala balowa (v0.20.17)
 
-**Gracz ma poczuć:** najpierw „tam stoi dziecko", potem „oni na nas czekali", na końcu „uciekajmy".
+**Gracz ma poczuć:** najpierw „tam stoi dziecko", potem „coś się tu nie zgadza", na końcu „uciekajmy".
 
 **Uwaga Szymona:** „Na razie jakoś tak nie dygam. Musimy w ogóle jakieś takie elementy grozy dodać".
 
-**Jeśli w repo jest `docs/RESEARCH-SALA.md`** (raport Szymona o strachu): przeczytaj go najpierw. Gdy przeczy temu, co niżej, wybierz to, co ma lepsze uzasadnienie, i zapisz powód.
-
 **Pliki:** `src/ballroom.js`, `src/ballsound.js`, `src/dolls.js`, `src/content/dolls.js`, `src/haunt.js`, `src/dress.js`, `src/handwriting.js`, `src/content/scenes.js` (`ballroom_dolls`, `fire_exit`, `balloon`, `doll_turned`, `half_end`), `src/tuning.js` (`ballroom`).
 
-### Część 1: ciemność i wejście
-- **Przyczyna:** już z progu widać scenę, czerwony balon i lalki. Nie ma na co czekać.
-- Z holu za wrotami widać tylko czerń. W środku latarka sięga krótko, a oczy przyzwyczajają się powoli. Scenę i balon widać dopiero zza połowy parkietu.
-- Za progiem urywa się cały dźwięk holu. Zostają kroki po konfetti, oddechy i kryształy żyrandola.
-- **Ok. 12 s, „to dziecko":** na granicy światła stoi ktoś mały w hełmie strażaka, twarz w cieniu. `pietro`, łagodnie: „Hej… Nie bój się. Nic ci nie zrobimy." Podchodzi, pochyla się, świeci w twarz. **Szmaciana lalka.** Cofa się bez słowa. 3 s ciszy. `piwnica`: „To lalka. To tylko lalka."
-- Dopiero potem latarki znajdują następne, jedną po drugiej: kółko taneczne, tańczącą księżniczkę, stół.
+### Część 1: ciemność i „to dziecko"
+- **Przyczyna:** już z progu widać scenę, czerwony balon i lalki. Nie ma czego szukać.
+- Widać najwyżej 4–5 m, tyle, ile oświetli latarka. Oczy przyzwyczajają się powoli. Lalki wyłaniają się **pojedynczo**. Scenę i balon widać dopiero spod sceny.
+- Za progiem urywa się cały dźwięk holu. Zostaje echo dużej sali, kroki po konfetti, oddechy i kryształy żyrandola.
+- **Ok. 12 s:** na granicy światła stoi ktoś mały w hełmie strażaka, twarz w cieniu. `pietro`, łagodnie: „Hej… Nie bój się. Nic ci nie zrobimy." Podchodzi, pochyla się, świeci w twarz. **Szmaciana lalka.** Cofa się bez słowa. 3 s ciszy. `piwnica`: „To lalka. To tylko lalka."
 
-### Część 2: stół
-- Na końcu długiego stołu stoją **cztery wolne krzesła**. Przed każdym czysty talerz i karteczka z imieniem, pisana dziecięcą ręką: trzy osoby z ekipy i NOWAK.
-- Karteczki czyta się dopiero z bliska. `piwnica` czyta na głos imiona ekipy i milknie przy ostatnim. Nowak: „…Nowak."
-- Nikt tego nie tłumaczy. Kto ominie stół, usłyszy przez radio tylko: „Tu są nasze imiona."
-- Potem ok. 20 s bez żadnego zdarzenia: droga na scenę obok chłopca z balonem. To oddech przed szczytem.
+### Część 2: liczenie
+- `baza` przez radio, żeby rozładować ciszę: „Policzcie je. Przyda się do materiału."
+- Gracz idzie i świeci, latarki znajdują następne: kółko taneczne, księżniczkę, stół. `piwnica` liczy półgłosem. To daje graczowi zajęcie i powód, żeby każdej się przyjrzeć.
+- Przy stole `piwnica` podaje liczbę **o jeden mniejszą** niż prawdziwa. `pietro`, po chwili, podaje prawdziwą. „Policz jeszcze raz." Nikt nie liczy. Nie wyjaśniaj tego.
+- **Dla uważnych, bez podpowiedzi:** na końcu stołu cztery wolne krzesła i cztery czyste talerze. Przy każdym karteczka pisana dziecięcą ręką: trzy imiona ekipy i NOWAK. Czyta się je dopiero z bliska. Tylko gdy gracz na nie poświeci, Nowak: „…Skąd oni to mają?"
+- Potem ok. 20 s bez żadnego zdarzenia: droga na scenę obok chłopca z balonem.
 
-### Część 3: szczyt i ucieczka
-- Zaspawane drzwi i pisk balonu za kurtyną zostają jak teraz.
-- **Nowe:** gdy gracz wychodzi zza kurtyny, **wszystkie lalki mają głowy zwrócone w stronę sceny**. Na niego. Nic się nie rusza, nic nie słychać. Zmiana dzieje się, gdy kurtyna zasłania salę, więc nikt jej nie widzi. Lalka, której głowa nie da się tak obrócić, może obrócić się cała. Najwyżej trzy zostają jak były.
-- 2 s ciszy. `pietro`, szeptem: „Wychodzimy. Teraz." Od tej chwili gracz może biec. Droga prowadzi między lalkami. Żadna się nie rusza i to jest najgorsze.
-- To zastępuje scenę z jedną obróconą księżniczką. Nie używaj zgaszonych latarek: ta sztuczka należy do pokoju 102.
-- **W holu:** K2 odzyskuje obraz. `baza` przez radio, spokojnie: „Widzę was." 1,5 s. „Kto idzie za wami?" Gracz się odwraca: otwarte wrota, czerń, nikogo. 3 s ciszy i koniec pierwszej połowy, jak dotąd.
+### Część 3: jedyny skok
+- Za kurtyną wszyscy stoją tyłem do sali i próbują otworzyć zaspawane drzwi. Trzy wybory zostają jak teraz.
+- Po ostatnim uderzeniu gracza echo cichnie, 2 s ciszy. Wtedy **ktoś uderza z drugiej strony. Raz, dużo mocniej niż oni.** Blacha się wygina, sypie się tynk, obraz podskakuje, ekipa odskakuje.
+- To najgłośniejszy dźwięk w tym fragmencie, ale nie może trzeszczeć ani boleć w słuchawkach.
+- **5 s zupełnej ciszy.** Nikt się nie rusza. `pietro`, szeptem: „Zaspawane. Ktoś je zaspawał."
+- Dopiero teraz, za plecami, cichy pisk balonu. Dalej jak dotąd: balon jest pod sufitem.
+
+### Część 4: wyjście
+- Gdy gracz wychodzi zza kurtyny, **wszystkie lalki, które oświetli, mają głowy zwrócone w stronę sceny**. Na niego. Nic się nie rusza, nic nie słychać. Zmiana dzieje się, gdy kurtyna zasłania salę, więc nikt jej nie widzi. Lalka, której głowa nie da się tak obrócić, może obrócić się cała. Najwyżej trzy zostają jak były.
+- 2 s ciszy. `pietro`, szeptem: „Wychodzimy. Teraz." Od tej chwili gracz może biec, a strzałka pokazuje wrota. Droga prowadzi między lalkami. Żadna się nie rusza.
+- To zastępuje scenę z jedną obróconą księżniczką.
+- **W holu:** K2 odzyskuje obraz. `baza` przez radio, spokojnie: „Widzę was." 1,5 s. „Kto idzie za wami?" Gracz się odwraca: wrota, czerń, nikogo. 3 s ciszy i koniec pierwszej połowy, jak dotąd.
+
+### Czego nie robić
+- Bez gaszenia latarek (należy do pokoju 102) i bez śpiewu wszystkich krótkofalówek (należy do drogi na strych).
+- Wrota się nie zatrzaskują: trzask drzwi był już dwa razy.
 
 ### Na końcu kolejki
 - `npm run soak` raz.
-- Przejdź od gazety do końca pierwszej połowy dwoma składami i zapisz w raporcie tabelę: minuta, co się dzieje, napięcie 1–5. Między mocnymi momentami ma być co najmniej 40 s oddechu. Jeśli gdzieś go brakuje, wydłuż ciszę, zamiast dodawać zdarzenia.
+- Przejdź od gazety do końca pierwszej połowy dwoma składami i zapisz w raporcie tabelę: minuta, co się dzieje, napięcie 1–5. Między mocnymi momentami ma być co najmniej 40 s oddechu. Jeśli gdzieś go brakuje, wydłuż ciszę albo usuń słabsze zdarzenie.
 
-**Subagent dostaje zrzuty:** próg sali, mały strażak na granicy światła, jego twarz, karteczki, widok zza kurtyny, wrota widziane z holu na końcu.
+**Sprawdź testem:** liczba w kwestii zgadza się z liczbą lalek w sali; obrócone głowy zostają po wczytaniu kasety; każdy z trzech wyborów przy drzwiach kończy się uderzeniem i balonem.
+
+**Subagent dostaje zrzuty:** próg sali, mały strażak na granicy światła, jego twarz, stół z karteczkami, wygięta blacha, widok zza kurtyny.
