@@ -338,7 +338,7 @@ export const T = {
     shock: 3.2,           // so long nobody can say a word when they see what is behind the curtains
     hand: { // the hand on the front door (print.js): metres and seconds
       walk: 1.7, near: 2.1, wait: 25, turn: 1.3, stay: 2.6, // from so close the view leans to it; so long until it is spoken of when you do not come; how long the view takes, how long it stays
-      eye: { see: [31.3, 1.46, 39.86], try: [31.18, 1.5, 40.33], fits: [31.22, 1.48, 40.38], turn: [31.1, 1.47, 40.0] }, // where your eyes are meanwhile (the door is at z = 40.95)
+      eye: { see: [31.3, 1.46, 39.86], try: [31.18, 1.5, 40.33], fits: [31.24, 1.47, 40.53], turn: [31.1, 1.47, 40.0] }, // where your eyes are meanwhile (the door is at z = 40.95)
       gap: 0.02, reach: 1.9, over: 1.7,       // your own hand stops so far from it; how long it takes, how long it stays there
       slow: 2.6, last: 1.3, still: 3,         // theirs: up to it, the last three centimetres, and then nothing moves
       drop: 55, run: 0.24,                    // the last drop: so long, so far

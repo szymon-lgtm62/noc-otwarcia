@@ -34,8 +34,8 @@ function drawPrint() {
   // from joint to joint; pressed: how far the pad touches short of both ends, so that the creases stay paler
   const pad = (a, b, w, k, in0, in1) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), P = (t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)], [p, q] = [P(in0 / l), P(1 - in1 / l)]; g.strokeStyle = ink(k); g.lineWidth = w; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); };
   const LEN = [[0.044, 0.027, 0.021], [0.047, 0.031, 0.022], [0.044, 0.029, 0.021], [0.034, 0.021, 0.019]], RAD = [0.0092, 0.0094, 0.009, 0.0079];
-  for (let f = 0; f < 4; f++) for (let j = 0; j < 3; j++) { const a = at(1 + f * 3 + j), b = at(1 + f * 3 + j, LEN[f][j]), w = RAD[f] * 2 * U * [0.98, 0.98, 1.1][j]; pad(a, b, w * 0.72, 0.5, 0, 0); pad(a, b, w, 0.95, w * [0.62, 0.62, 0.55][j], w * [0.6, 0.6, 0.42][j]); }
-  { const a = at(13), b = at(14), e = at(14, 0.026, THUMB.dir), w = 0.0112 * 2 * U; pad(xy(0.018, 0.02), a, w * 1.2, 0.85, 0, 0); pad(a, b, w * 0.8, 0.55, 0, 0); pad(a, b, w, 0.95, w * 0.5, w * 0.55); pad(b, e, w * 1.14, 0.97, w * 0.45, w * 0.35); }
+  for (let f = 0; f < 4; f++) for (let j = 0; j < 3; j++) { const a = at(1 + f * 3 + j), b = at(1 + f * 3 + j, LEN[f][j]), w = RAD[f] * 2 * U * [0.98, 0.98, 1.1][j]; pad(a, b, w * 0.86, 0.86, 0, 0); pad(a, b, w, 0.95, w * [0.5, 0.45, 0.42][j], w * [0.45, 0.42, 0.42][j]); }
+  { const a = at(13), b = at(14), e = at(14, 0.026, THUMB.dir), w = 0.0112 * 2 * U; pad(xy(0.018, 0.02), a, w * 1.2, 0.85, 0, 0); pad(a, b, w * 0.9, 0.86, 0, 0); pad(a, b, w, 0.95, w * 0.4, w * 0.45); pad(b, e, w * 1.14, 0.97, w * 0.45, w * 0.35); }
   const blot = (x, y, a, b, turn, k) => { g.fillStyle = ink(k); g.beginPath(); g.ellipse(...xy(x, y), a * U, b * U, turn, 0, 7); g.fill(); };
   blot(0.001, 0.046, 0.036, 0.043, 0, 0.78); // the hollow of the palm hardly touched
   blot(-0.022, 0.026, 0.0185, 0.034, 0.1, 0.94); blot(0.02, 0.018, 0.018, 0.029, 0.35, 0.94); blot(0.001, 0.002, 0.024, 0.0125, 0, 0.92); // the two balls and the heel
@@ -68,7 +68,8 @@ function drawSlide() {
   const bar = (x0, y0, x1, y1, w, k) => { g.strokeStyle = ink(k); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   const blot = (x, y, a, b, k, turn = 0) => { g.fillStyle = ink(k); g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill(); };
   // the slide: the heel of the hand and four fingers, thinner and thinner, with gaps where the wood is not even
-  for (let i = 0; i < 46; i++) { // hair-thin streaks, side by side: none is whole, and they run dry on the way
+  for (const [f, w, end, k] of [[0.12, 9, 0.95, 0.5], [0.36, 12, 0.7, 0.55], [0.6, 10, 1, 0.5], [0.84, 9, 0.55, 0.45]]) for (let u = 0; u < end; u += 0.02) blot(88 + f * 34 + (42 + f * 22 - 88 - f * 34) * u ** 1.25, 84 + 52 * u, w * 0.5 * (1 - 0.5 * u) * (0.8 + 0.4 * r()), w * 0.4, k * (1 - 0.6 * u / end) * 0.6, -0.8); // wiped flat first…
+  for (let i = 0; i < 46; i++) { // …and hair-thin streaks, side by side: none is whole, and they run dry on the way
     const f = (i + r()) / 46, w = 0.5 + r() * 1.5, from = r() * 0.12, to = r() < 0.45 ? 1 : 0.3 + r() * 0.6, P = (u) => [88 + f * 34 + (42 + f * 22 - 88 - f * 34) * u ** 1.25, 84 + 52 * u + Math.sin(u * 5 + i) * 0.8];
     for (let u = from; u < to; u += 0.02) if (r() > 0.1) bar(...P(u), ...P(u + 0.024), w * (1 - 0.35 * u), (0.85 - 0.35 * Math.sin(u * PI)) * (0.5 + 0.5 * Math.abs(Math.sin(i * 2.7))));
   }
@@ -79,6 +80,7 @@ function drawSlide() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+const winding = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (0.7 + 0.3 * Math.sin(y * 23)) + 0.0022 * Math.sin(y * 9) * Math.sin(y * PI)); } return g; }; // blood never runs dead straight
 const finish = (g) => { let s; while (!(s = g.next()).done); return s.value; };
 export const facing = (camera, level, q, far, wide) => { const d = V(q.x, q.y, q.z).sub(camera.position), l = d.length(); return l < far && d.divideScalar(l).dot(camera.getWorldDirection(V())) > Math.cos(wide) && level.lineOfSight(camera.position, q); }; // you look straight at it
 
@@ -87,7 +89,7 @@ export function* createPrint({ scene, camera, level, player, audio, crew, hall, 
   const print = add(buildPrint(bake, PRINT)); yield;
   const slide = add(new THREE.Mesh(bake.geometry(new THREE.PlaneGeometry(0.8, 1.2).rotateY(PI).translate(31.24, 1.165, 40.943)), wet(drawSlide()))); yield;
   const blood = wet(null); blood.color.set(0x1a0102); blood.transparent = false; blood.depthWrite = true; // one drop is still on its way down, on a track of its own
-  const TOP = { x: PRINT.x + 0.03, y: PRINT.y - 0.1 }, drop = add(new THREE.Mesh(bake.geometry(new THREE.SphereGeometry(1, 10, 8).scale(0.0042, 0.0065, 0.0026).translate(TOP.x, TOP.y, 40.943)).translate(0, -TOP.y, 0), blood)), track = add(new THREE.Mesh(bake.geometry(new THREE.PlaneGeometry(0.0042, 1, 1, 4).translate(0, -0.5, 0).rotateY(PI).translate(TOP.x, TOP.y, 40.9425)).translate(0, -TOP.y, 0), blood)); track.position.y = TOP.y; yield;
+  const TOP = { x: PRINT.x + 0.03, y: PRINT.y - 0.1 }, drop = add(new THREE.Mesh(bake.geometry(new THREE.SphereGeometry(1, 10, 8).scale(0.0042, 0.0065, 0.0026).translate(TOP.x, TOP.y, 40.943)).translate(0, -TOP.y, 0), blood)), track = add(new THREE.Mesh(bake.geometry(winding(new THREE.PlaneGeometry(0.0055, 1, 1, 12).translate(0, -0.5, 0)).rotateY(PI).translate(TOP.x, TOP.y, 40.9425)).translate(0, -TOP.y, 0), blood)); track.position.y = TOP.y; yield;
   const cloth = withBaked(new THREE.MeshLambertMaterial({ map: yield* figureMap(), vertexColors: true })), sets = {}, lit = cloth.onBeforeCompile; // held right in front of the torch: strong light is held back, as on faces (crew.js)
   cloth.onBeforeCompile = (s) => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `	outgoingLight /= 1.0 + ${T.crew.glare.toFixed(2)} * dot(outgoingLight, vec3(0.3, 0.59, 0.11));\n#include <opaque_fragment>`); };
   // your arm and theirs: made when the scene begins, a different sleeve for everybody. who = null: you
