@@ -1162,7 +1162,7 @@ suite('hotel', async () => {
 });
 
 // ---------- v0.7: Act I with nothing but the tasks: a new night, walk to each target (v0.8: on foot, through doors and rooms), look at it, until the ending ----------
-const STORY = ['computer', 'program', 'monitor', 'cams', 'watch', 'cable', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
+const STORY = ['computer', 'program', 'monitor', 'cams', 'watch', 'cable', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'handle', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
 suite('act 1', async () => {
   const a1 = await open('phone-act1-tasks', 844, 390, true);
   await startGame(a1, true);
