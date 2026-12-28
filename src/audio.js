@@ -150,7 +150,7 @@ export function createAudio(camera, scene) {
   function file(name, pos, { volume = 1, wet = 0.4, rate = 1, at = 0, radio = false, drive = 0, spot } = {}) {
     const buf = files[name]; if (!buf) return 0;
     const t = now() + at, s = ends(Object.assign(ctx.createBufferSource(), { buffer: buf })), g = gain(LOUD[name] * volume); s.playbackRate.value = rate;
-    if (radio) { const hot = ctx.createWaveShaper(); if (drive) hot.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * drive)); chain(s, filter('highpass', 400), hot, filter('lowpass', 3000), g, radioBus); } // drive: too loud for its microphone else play(chain(s, g), pos, wet, spot);
+    if (radio) { const hot = ctx.createWaveShaper(); if (drive) hot.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * drive)); chain(s, filter('highpass', 400), hot, filter('lowpass', 3000), g, radioBus); } else play(chain(s, g), pos, wet, spot); // drive: too loud for the microphone of the radio
     s.start(t); s.stop(t + buf.duration / rate); return buf.duration / rate;
   }
   // A background without a seam: it repeats after 30 s inside the file (an mp3 has silence at both ends)

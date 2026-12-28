@@ -2,10 +2,10 @@
 
 Trzy zadania po kolei. Każde kończy się wdrożeniem.
 
-**Stan:** v0.20.8 i v0.20.9 wdrożone. Zadanie 2 na `etap-v0.20.10`: kod i dokumenty napisane, trwają testy i poprawki. Zadanie 3 na `etap-v0.20.11`: kod napisany na zapas, jeszcze nie uruchomiony.
+**Stan:** v0.20.8, v0.20.9 i v0.20.10 wdrożone. Zadanie 3 na `etap-v0.20.11`: kod, zrzuty, dokumenty i przegląd gotowe, zostały testy, scalenie i na końcu soak.
 
 - [x] Zadanie 1: Dźwięki, brama i drzwi (`etap-v0.20.9`, tag `v0.20.9`)
-- [ ] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)
+- [x] Zadanie 2: Recepcja i kamery (`etap-v0.20.10`, tag `v0.20.10`)
 - [ ] Zadanie 3: Piwnica, wrota i ściany (`etap-v0.20.11`, tag `v0.20.11`)
 - [ ] Na końcu: `npm run soak` raz, dla wszystkich trzech razem
 
@@ -236,7 +236,7 @@ Usuń osobne drapanie przed papierosem. Pazury słychać tylko raz, tutaj. Usuń
 | Zadanie | Wersja na stronie | Co zobaczę i usłyszę | Co wyszło słabiej |
 |---|---|---|---|
 | 1. Dźwięki, brama i drzwi | v0.20.9 | Przy bramie od razu trzy pomysły z latarką i wybór (7 s zamiast 19 s). Noga zaczepia o drut, „Ała! Kurwa, kostka!”, potem kulenie aż do podziału zadań. Krwi na śniegu nie ma. Drzwi hotelu otwierasz własną dłonią, od razu po podejściu, ekipa wchodzi za Tobą i dopiero wtedy jest huk. Od 85. metra do huku 8–20 s krócej. Prawdziwe nagrania drzwi, monitora, zasłon i tła. | Miejsce „z tyłu” słabo widać, bo jest daleko i ciemne. Długi płaszcz Ewy zasłania rozdartą nogawkę. Nagrania wybrane z wykresów, nie ze słuchu. |
-| 2. Recepcja i kamery | v0.20.10 | Rozmowa toczy się w marszu, torba ląduje na ladzie, melodia ok. 2 s po Twoim podejściu (było 11 s). Na K3 ktoś wiesza kamerę, widać twarz, potem chodzi i odchodzi. Śnieg, huk, drzwi trzaskają tuż za nim, obraz wraca i K4 już nie działa (20. sekunda zamiast 66.). Całość ok. 43 s zamiast 82. Powiększona kamera rusza się płynnie. Szafa uchylona tylko na taśmie. | SLABIEJ2 |
+| 2. Recepcja i kamery | v0.20.10 | Rozmowa toczy się w marszu, torba ląduje na ladzie, melodia ok. 2 s po Twoim podejściu (było 11 s). Na K3 ktoś wiesza kamerę, widać twarz, potem chodzi i odchodzi. Huk, drzwi trzaskają tuż za nim, chwila śniegu, obraz wraca i K4 już nie działa (20. sekunda zamiast 66.). Całość ok. 43 s zamiast 82. Powiększona kamera rusza się płynnie. Szafa uchylona tylko na taśmie. | Nikt nie skacze ze strachu wyraźnie: podskok na K3 jest mały. Napisy zasłaniają chwilami osobę na korytarzu. Biegnąc prosto do lady, czeka się ok. 3 s. |
 | 3. Piwnica, wrota i ściany | v0.20.11 | Dwa mokre ślady tuż za butami, palcami do Ciebie, dalej do szafy; potem znikają. Przycisk „Zapal papierosa”, chuchnięcie, ciemność, pazury, cztery rysy. Dłoń szarpie klamkę wrót, melodia odchodzi w głąb sali. Ściany bez powtarzalnych plam (`docs/sciany-przed-po.jpg`: góra przed, dół po). | Korytarz piętra 1 jest nadal dość czysty. |
 
 **Dźwięki do odsłuchania** (fragment od–do sekundy oryginału; żeby zmienić, napisz np. „klamka: weź 1 s dalej”):
