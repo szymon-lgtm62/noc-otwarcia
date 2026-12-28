@@ -39,7 +39,7 @@ export function createCellarSound({ now, rnd, noise, filter, gain, osc, chain, p
         a.frequency.linearRampToValueAtTime(1500 + 1300 * p + rnd(-240, 240), t + k); g.gain.linearRampToValueAtTime(v, t + k); depth.gain.linearRampToValueAtTime(v * 0.55, t + k); rough.frequency.linearRampToValueAtTime(rnd(24, 34) + 22 * p, t + k);
       }
       g.gain.setValueAtTime(A.scratch, t + seconds); g.gain.linearRampToValueAtTime(0, t + seconds + 0.012); depth.gain.setValueAtTime(0, t + seconds + 0.006);
-      chain(rough, depth); depth.connect(g.gain); route(chain(n, a, b, g), spotAt(at), 0.5);
+      chain(rough, depth); depth.connect(g.gain); route(chain(n, a, b, g), at, 0.5);
       n.start(t, rnd(0, 1.4)); rough.start(t); for (const s of [n, rough]) s.stop(t + seconds + 0.03);
       n.addEventListener('ended', () => depth.disconnect());
     },
