@@ -58,6 +58,7 @@ src/
   textures.js      # tekstury rysowane w kodzie (3 atlasy canvas 512 px)
   light.js         # światło nieruchome (księżyc, wyjście, monitor) policzone raz przy starcie
   props.js         # meble i rekwizyty z prostych brył (litery z map)
+  stains.js        # zniszczenia ścian: 16 kształtów w jednym atlasie, rozmieszczenie z powodem (liczby: T.stains, zasady: docs/STRACH.md)
   dress.js         # wystrój budynku: szczyt wrót, scena, kurtyny, winda, belki, rury
   tester.js        # tryb testera: skoki do momentów, zapisane miejsca, notatki (lista: content/moments.js, opis: docs/MOMENTY.md)
   debug.js         # tryb debug (?debug / potrójne stuknięcie) + window.__game do testów
@@ -89,7 +90,7 @@ src/
   sights.js        # „podejdź i popatrz”: baza i sala balowa
   hall.js          # wejście (AKT-1.md rozdz. 1–4): kto gdzie stoi, drzwi, torba, magnetofon, malowanie, podział
                    # (dźwięki i melodia dzieci: hallsound.js, znak: signs.js, okno holu: hallwindow.js)
-  cellar.js        # pierwszy strach (AKT-1.md rozdz. 6–7): żarówka, kabel K4, mokre ślady, szafa, papieros, melodia zza wrót
+  cellar.js        # pierwszy strach (AKT-1.md rozdz. 6–7): żarówka, kabel K4, mokre ślady, szafa, papieros, rysy, melodia zza wrót
                    # (bryły i rysunki: cellarmaker.js, dźwięki: cellarsound.js, papieros i zdmuchnięty płomień: smoke.js)
   fear.js          # wszyscy się boją (AKT-1.md rozdz. 8–9): gazeta w dłoniach, deski w oknie, żar w kotłowni, wrota poza wzrokiem
                    # (bryły, zdjęcie i pierwsza strona: fearmaker.js, dźwięki: fearsound.js)

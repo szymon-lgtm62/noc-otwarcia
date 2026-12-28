@@ -62,6 +62,18 @@ Decyzje wracają: wybór przy płocie (krew na klamce, zastawiona dziura), kłam
 - **Ofiar nie pokazujemy wprost.** Mówi się o nich, widać ślady (kurtki w szatni, plecaki, puste pokrowce).
 - Dziecku z ekipy nigdy nie dzieje się krzywda na ekranie.
 
+## Zniszczone ściany (v0.20.11, rozpoznanie 28.12.2026)
+1. Zniszczenie ma źródło: woda z sufitu, rura, okno. Zaciek zaczyna się u źródła, spływa i kończy obwódką.
+2. Psuje się jedna strona budynku, reszta stoi czysta: długi czysty odcinek, potem skupisko.
+3. Niepokoi małe odstępstwo od zwykłego miejsca, nie ruina. Tapeta ma być prawie w porządku.
+4. Ludzie zauważają brak: jaśniejszy prostokąt mówi „ktoś zdjął ten obraz”.
+5. Brud to skutek, nie ozdoba: przetarcia tam, gdzie były dłonie (klamki, poręcze).
+6. Równy rytm od razu wygląda sztucznie: różne wielkości, odstępy, odbicia.
+7. Sadza zbiera się wysoko i przy drzwiach, gęstsza bliżej ognia.
+8. Twarz albo sylwetka w zacieku działa tylko wtedy, gdy nikt na nią nie wskazuje. Najwyżej trzy w hotelu.
+
+Źródła: science.howstuffworks.com (liminal spaces; Diel i Lewis, Cardiff 2022), 80.lv (powtarzalne tekstury), creativebloq.com (wnętrza w grach).
+
 ## Kamery: jak straszą
 - Pierwszy niepokój jest na monitorze, nie w świecie (drzwi na K3).
 - Przewijanie: odpowiedź na „co się stało?” jest gorsza niż niewiedza (popchnięcie, ręka w dole klatki).

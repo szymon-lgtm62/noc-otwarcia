@@ -34,6 +34,15 @@ Panel zamykasz tymi samymi 3 stuknięciami. Raport zawiera model przeglądarki i
 
 ---
 
+## v0.20.7, 28.12.2026, uwagi Szymona (piwnica, wrota i ściany, zrobione w v0.20.11)
+- „ślady powinny być od razu i na nie kamera nam zbliża, i idziemy to sprawdzić”
+- „mamy guzik zapal papierosa, postać obraca się w prawo kamerą lekko od drzwi, guzik pojawia się, jak do nich podchodzimy, i wtedy zapalamy papierosa, dźwięk, jakby ktoś nam chuchnął, i gasi się, i słyszymy zgrzytanie pazurami, i widok tych śladów bez rąk, tylko same pazury, np. 3/4 podłużne linie”
+- „dobrze zrobiony dźwięk, jak chcemy odpalić peta i ktoś nam go zdmuchuje, i przybliżenie na lewo z wcześniejszym dźwiękiem pazurów”
+- „musi być zbliżenie i gra sama nam to pokazuje, nie gracz”
+- „tekstury podartych tapet albo plam bardziej nierównomierne, nie w równych odstępach i nie takie same”
+- „niech poszuka o wyglądzie i strachu, żeby wyglądało to dobrze”
+- „kiedy próbujemy otworzyć drzwi od sali balowej, wyciągamy do tego rękę, a melodia nie przestaje grać od razu, tylko słyszymy, jakby się oddalała tam w sali balowej”
+
 ## v0.20.7, 28.12.2026, uwagi Szymona (recepcja i kamery, zrobione w v0.20.10)
 - „kiedy dajemy torbę w recepcji, niech postacie gadają i idą w stronę stołu, żeby ją położyć, bo idziemy i bezsensownie czekamy”
 - „mogą lekko pokropkować się kamery i huk, i te drzwi mocno się zamykają, kiedy Tomek już odchodzi”

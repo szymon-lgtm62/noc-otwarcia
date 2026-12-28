@@ -21,13 +21,13 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 13:06–14:11 | klatka, piwnica | „Twoja kolej”, droga w dół, gaśnie żarówka | 3 |
 | 14:11–14:35 | magazyn | kabel, widok sam idzie po mokrych śladach, pusta szafa | 4 |
 | 14:35–14:53 | magazyn | „Cały czas byłeś tam sam.”, Nowak myśli, że to żart ekipy | 3 |
-| 14:53–15:27 | magazyn | drapanie, papieros, dłonie na ścianie, ktoś dmucha, oddech i serce, „Nic się nie stało.” | 4 |
-| 15:27–16:34 | hol | melodia zza wrót, nikt nie wierzy | 3 |
+| 14:53–15:27 | magazyn | papieros, ktoś zdmuchuje płomień, pazury w ciemności, cztery rysy na ścianie, oddech i serce, „Nic się nie stało.” | 4 |
+| 15:27–16:34 | hol | melodia zza wrót, dłoń na gałce, melodia oddala się, nikt nie wierzy | 3 |
 | 16:34–17:17 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
 | 17:17–18:49 | hol | ekipa przychodzi, kłótnia, „To kiedy oni to wydrukowali?” | 3 |
 | 18:49–19:47 | hol | zaciągnięte zasłony, za nimi deski, szok, krew na klamce (od v0.20.7 cały ten odcinek ok. 60 s dłuższy) | 4 |
 | 19:47–20:38 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
-| 20:38–20:55 | kotłownia | dłonie na ścianie, światło i dźwięk znikają | 4 |
+| 20:38–20:55 | kotłownia | rysy na ścianie, światło i dźwięk znikają | 4 |
 | 20:55–21:39 | klatka, hol | cisza, droga na górę | 2 |
 | 21:39–22:30 | baza | „Nikt ich nie otwierał.”, nagranie | 3 |
 | 22:32–23:07 | hol | droga do sali, próg | 3 |
@@ -121,7 +121,7 @@ Czasy to gra prosto do celu, mierzona testem dla wszystkich czterech składów. 
 | Część | Długość | Szczyty (napięcie 5) | Oddech zaraz potem |
 |---|---|---|---|
 | Biuro, ulica, płot | 7:47 | brak, nastrój 1–2 | – |
-| Hol, kamery, piwnica, kotłownia | 13:50 | brak, najwyżej 4: szafa, dłonie na ścianie, piec | po szafie rozmowa, po piecu 44 s ciszy i drogi na górę |
+| Hol, kamery, piwnica, kotłownia | 13:50 | brak, najwyżej 4: szafa, rysy na ścianie, piec | po szafie rozmowa, po piecu 44 s ciszy i drogi na górę |
 | Sala balowa | 2:35 | balon (24:00) | reakcje, wyjście, koniec pierwszej połowy |
 | Dzieci i winda | 11:26 | pokój 102 (3:36), winda (8:05) | po pokoju 44 s schodów bez słowa, po windzie 40 s w bazie |
 | Klatka | 6:40 | upadek (0:52), urwane zdanie (1:34), twarz na K4 (5:10), lalka (6:36) | po śladzie 46 s ciszy, po twarzy puste krzesło i samotna droga |

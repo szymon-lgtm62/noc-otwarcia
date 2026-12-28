@@ -171,13 +171,13 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Dalej:** scena 6.
 
 ### 6 · Piwnica: popraw kabel
-`id: cable → wet_prints → wardrobe_open → wardrobe_ask → scratching → smoke` · [ustalone] · dokładny przebieg: `AKT-1.md` rozdz. 6 [propozycja]
+`id: cable → wet_prints → wardrobe_open → wardrobe_ask → smoke` · [ustalone] · dokładny przebieg: `AKT-1.md` rozdz. 6 [propozycja]
 - **Miejsce:** hol → klatka służbowa (prawy bieg w dół) → magazyn w piwnicy.
 - **Wyzwalacz:** obraz K4 śnieży. Gracz idzie **sam**.
 - **Mówią:** prawie nikt. {BAZA} przez radio: „Jest obraz.”, a po szafie: „Po co otwierałeś tę szafę?”, „Cały czas byłeś tam sam.”
 - **Wybory:** *„Były tu ślady.”* / *„Sprawdzam.”*
-- **Dźwięk:** rury, kapanie, szczury. Przy szafie wszystko cichnie, zostaje oddech bohatera. Po szafie jedno długie drapanie znikąd. Żarówka nad schodami gaśnie spokojnie, gdy gracz ją mija [ustalone].
-- **Obraz:** mokre ślady bosych stóp dziecka, znikąd do szafy, pojawiają się tylko poza wzrokiem. **Szafa jest pusta**, jeden wieszak jeszcze się kołysze. W świetle zapalniczki ślady palców i paznokci na ścianie przy wyjściu.
+- **Dźwięk:** rury, kapanie, szczury. Przy szafie wszystko cichnie, zostaje oddech bohatera. Przy papierosie chuchnięcie tuż przy uchu, a w ciemności pazury na ścianie. Żarówka nad schodami gaśnie spokojnie, gdy gracz ją mija [ustalone].
+- **Obraz:** mokre ślady bosych stóp dziecka: dwa tuż za plecami gracza, palcami do niego, dalej do szafy. Pojawiają się i znikają tylko poza wzrokiem. **Szafa jest pusta**, jeden wieszak jeszcze się kołysze. Gdy po zdmuchniętym płomieniu wraca światło, na ścianie przy wyjściu są cztery długie rysy.
 - **Kamery:** po poprawieniu K4 znów pokazuje spokojny magazyn. Śladów na podłodze i na ścianie **nie widać na żadnej kamerze** [propozycja]. Tunelu za tyłem szafy **nic nie zdradza**.
 - **Strach:** gracz poznaje miejsce finału i nie chce tu wracać. Nikt mu nie wierzy.
 - **Flagi:** `k4`, `cable_fixed`, `prints`, `prints_seen`, `wardrobe: 0.6` (otwarta i pusta, przejścia nie ma), `marks`, `smoked`, `bulb_out`.
@@ -189,7 +189,7 @@ Wszystkie stany są już w grze (v0.8 cz. 3) i czekają na sceny: flaga `gates_l
 - **Wyzwalacz:** powrót z piwnicy przez hol po scenie 6. Melodia zaczyna się, gdy gracz wychodzi z klatki do holu: dźwięk sam prowadzi go pod wrota, 12 m w bok od drogi do bazy.
 - **Mówią:** gracz przez radio: „Wyłącz to.” Magnetofon leży wyłączony **na ladzie recepcji**.
 - **Wybory:** *„To było za tymi drzwiami.”* (`heard = insist`) / *„Może i rury.”* (`heard = doubt`).
-- **Dźwięk:** ta sama melodia co z magnetofonu, stłumiona i wolniejsza. Trzy metry przed wrotami urywa się w pół nuty.
+- **Dźwięk:** ta sama melodia co z magnetofonu, stłumiona i wolniejsza. Gdy gracz szarpnie wrota, oddala się w głąb sali, aż jej nie słychać.
 - **Kamery:** K2: klamka porusza się od środka. Nikt o tym nie mówi; gracz ma to zauważyć sam, jeśli spojrzy później na monitor.
 - **Zmiana świata:** po powrocie z piwnicy jeden pas taśmy na wrotach jest urwany (`gates_look: knob` ma go już w sobie).
 - **Strach:** sala jest „raną” hotelu. Coś tam jest, a prawie nikt inny tego nie słyszy.
