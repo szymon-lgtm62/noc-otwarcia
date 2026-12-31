@@ -143,8 +143,18 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 - Magda / Ewa: „Kto zasłonił okno?” – Zbyszek / Tomek / Ewa: „Nikt. Nikogo tu nie było.” Chwila wahania. Pierwsza osoba rozrywa zasłony, jedną po drugiej, kółka zgrzytają po karniszu. Za nimi osmalone deski.
 - **Szok ciałem:** ok. 3 s nikt nic nie mówi. Ktoś się cofa, ktoś łapie się za głowę, latarki drżą, słychać oddechy. Potem szeptem: „…Tu nie było desek.” – „Przybite. Od środka.” Dwie osoby szarpią deski rozpaczliwie, bez rytmu. „Ani drgną. Ani drgną!” – „Osmalone. Jak… jak z pożaru.”
 - Zasłony zostają odsłonięte do końca gry.
-- **Skutek płotu:** `entry = A`: ktoś idzie do drzwi i świeci. Zadanie: „Podejdź do drzwi”. Na skrzydle jest rozmazany odcisk dłoni, na klamce krew. Z bliska widok zbliża się do niej i dopiero wtedy pada „Na klamce jest krew.” (kto nie podejdzie, usłyszy to po 25 s). Osoba z flagi `hurt`: „Ja mam rozciętą kostkę, nie rękę. To nie moja krew.” Potem 2–3 s ciszy. · `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
-- **Autozapis.** Ok. 20 s ciszy.
+- **Skutek płotu:** `B`: „Przez szparę widać siatkę. Dziura jest zadrutowana.” – „Przecież tamtędy weszliśmy.” · `C`: „Drzwi dostaw!” Ktoś biegnie i wraca: „Łańcuch. Od środka.”
+- **Autozapis.**
+
+*Dłoń na drzwiach* (od v0.20.14, we wszystkich trzech wejściach; scena `door_hand`)
+- Ktoś z bazy albo z piwnicy (nigdy osoba z rozciętą kostką) idzie do drzwi wejściowych i świeci na nie. Zadanie: „Podejdź do drzwi”. Na wewnętrznej stronie, na wysokości barku, jest krwawy odcisk dłoni dorosłego: cztery palce i kciuk, **mały palec krzywy**. Od dłoni smuga do klamki, na klamce krew, jedna kropla jeszcze spływa.
+- Z bliska widok się zbliża: „Na klamce jest krew.” (kto nie podejdzie, usłyszy to po 25 s). Po wejściu A osoba z flagi `hurt`: „Ja mam rozciętą kostkę, nie rękę. To nie moja krew.”
+- Nowak: „To czyja to dłoń?” 2 s ciszy. Ktoś trzeci, z nadzieją: „To farba. Nasza, z torby. Tak?” Nikt się nie śmieje i nikt nie odpowiada.
+- ✋ *Przyłóż dłoń*: dłoń gracza zatrzymuje się 2 cm przed odciskiem. Jest inna. Kto nie naciśnie, po 8 s gra idzie dalej.
+- `pietro`, nieproszony, powoli przykłada swoją. **Pasuje**, także krzywy mały palec. Latarki nieruchomieją, milknie wiatr, 3 s ciszy. Szeptem: „To moja dłoń.” Odwraca ją do światła: czysta. „Nie mam nawet zadrapania.”
+- „Odsuń się od tego.” Ok. 4 s ciszy, potem trzask żaru z dołu (rozdz. 9). Nikt niczego nie tłumaczy.
+- Odcisk zostaje do końca gry. Po powrocie z kotłowni jest zaschnięty i ciemny. **Spłata:** podest po upadku (`AKT-2.md`).
+- **Autozapis.**
 
 ## 9. Ogień i wrota (cz. 3) [ustalone]
 1. W ciszy słychać trzask żaru, gdzieś z dołu.

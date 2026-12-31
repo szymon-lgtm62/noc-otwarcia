@@ -94,7 +94,7 @@ for (let minute = 0; minute < MINUTES; minute++) {
   const fear = (part) => page.evaluate(([part, minute]) => {
     const G = window.__game, until = (ok, s = 60, inp) => { for (let t = 0; t < s && !ok(); t += 0.1) { G.tick(0.1, inp); if (G.choice) G.choose(minute % 2); } return ok(); }, at = (x, z, yaw, pitch = 0, f = 1) => { G.teleport(x, z, yaw, pitch, f); G.tick(0.1); }, done = (s) => G.scenesDone.includes(s);
     if (part === 0) { G.toHall('paper', undefined, { entry: 'ABC'[minute % 3] }); at(45, 37, 0); G.tick(3); at(31.6, 22.6, 0, -0.4); until(() => done('paper_seen'), 30); G.tick(0.3); G.action('hand'); G.tick(2); return G.fear.held; }
-    if (part === 1) { until(() => G.fear.offer, 20); G.action('hand'); until(() => done('whose_joke'), 200); at(26, 32, Math.PI); until(() => done('boarded_window'), 90); at(8, 30, Math.PI, 0, 0); until(() => done('embers'), 90); at(7.5, 33.8, Math.PI, 0, 0); return G.fear.burning && G.fear.sound; }
+    if (part === 1) { until(() => G.fear.offer, 20); G.action('hand'); until(() => done('whose_joke'), 200); at(26, 32, Math.PI); until(() => done('boarded_window'), 90); at(31.4, 38.9, Math.PI); until(() => done('door_hand'), 120); at(8, 30, Math.PI, 0, 0); until(() => done('embers'), 90); at(7.5, 33.8, Math.PI, 0, 0); return G.fear.burning && G.fear.sound; }
     until(() => G.fear.offer, 20); G.action('hand'); G.tick(1); at(7.4, 37.4, Math.PI, -0.4, 0); until(() => done('cold_furnace'), 60); at(39, 35.5, -Math.PI / 2); const ok = until(() => done('ballroom_open'), 60) && G.doors.gates.open; G.drain(); return !!ok;
   }, [part, minute]);
   const ball = (part) => page.evaluate((part) => {

@@ -141,39 +141,17 @@ function frost() { // the little iron door: two hinges, a latch, air slots; ice 
   for (let i = 0; i < 120; i++) { const e = i % 4, u = r(); let x = e < 2 ? 26 + u * 92 : e === 2 ? 28 : 116, y = e === 0 ? 17 : e === 1 ? 91 : 16 + u * 76, a = Math.atan2(54 - y, 72 - x) + (r() - 0.5) * 1.4 + (r() < 0.35 ? PI : 0); for (let k = 0; k < 15; k++) { g.fillStyle = `rgba(120,146,168,${0.42 - k * 0.026})`; g.fillRect(x | 0, y | 0, 1, 1); if (k % 3 === 0) for (const s of [-1, 1]) g.fillRect((x + s * Math.sin(a) * 2) | 0, (y - s * Math.cos(a) * 2) | 0, 1, 1); x += Math.cos(a) * 1.4; y += Math.sin(a) * 1.4; a += (r() - 0.5) * 0.3; } }
   const t = picture(c); t.magFilter = THREE.NearestFilter; return t;
 }
-function smearOfBlood() { // a wet hand came down on the leaf beside the handle, slid down to it, closed round it and let go. 200 pixels = 1 metre; the handle is at (54, 140)
-  const [c, g] = canvas(160, 240), r = mulberry32(12), ink = (k) => `rgba(${18 + r() * 14},0,2,${k})`; g.lineCap = 'round';
-  const bar = (x0, y0, x1, y1, w, k) => { g.strokeStyle = ink(k); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
-  const blot = (x, y, a, b, k, turn = 0) => { g.fillStyle = ink(k); g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill(); };
-  // the slide: four fingers and the heel of the hand, from the print down to the handle, thinner and thinner, with gaps
-  for (let f = 0; f < 5; f++) for (let k = 0; k < 60; k++) { const u = k / 60, x = 84 + f * 9 + (54 - 9 + f * 4.5 - 84 - f * 9) * u ** 1.25, y = 66 + (134 - 66) * u; if (r() < 0.1 + 0.25 * Math.sin(u * PI)) continue; blot(x + (r() - 0.5) * 1.5, y, 3.6 - 1.2 * Math.sin(u * PI), 2.2, 0.34 + 0.2 * r()); }
-  // the hand itself: a palm, four fingers apart, the thumb
-  blot(103, 62, 17, 19, 0.93, 0.25); blot(96, 72, 12, 12, 0.9);
-  for (const [x0, y0, x1, y1, x2, y2] of [[91, 50, 82, 27, 79, 14], [100, 45, 97, 20, 97, 6], [109, 46, 113, 23, 116, 9], [117, 52, 127, 35, 133, 24]]) { bar(x0, y0, x1, y1, 8.2, 0.9); bar(x1, y1, x2, y2, 7.6, 0.93); blot(x2, y2, 4.6, 5.2, 0.95); }
-  bar(90, 72, 74, 62, 9, 0.9); bar(74, 62, 66, 52, 8, 0.93);
-  g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 60; i++) { const q = r() * 7, d = Math.sqrt(r()) * 34; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(102 + Math.cos(q) * d, 50 + Math.sin(q) * d * 1.2, 1.4, 1.4); } g.globalCompositeOperation = 'source-over'; // the wood was not quite even
-  // the handle: smeared all over by the fingers that held it; only at the top a little gold is left
-  for (let i = 0; i < 70; i++) { const q = r() * PI * 2, d = Math.sqrt(r()) * 13, x = Math.cos(q) * d, y = Math.sin(q) * d; if (y > 1 + x * 0.55) blot(54 + x, 140 + y, 2.4 + r() * 2.4, 2 + r() * 1.6, 0.9); }
-  for (const [x, y, w] of [[60, 136, 26], [63, 142, 30], [61, 148, 24]]) bar(x - 14, y + 3, x + w / 2 + 4, y - 5, 3.6, 0.85); // …which slipped off to the side
-  // and it ran down
-  for (const [x, y, l, w] of [[44, 148, 30, 2.6], [52, 152, 74, 3.6], [59, 150, 46, 3], [66, 146, 18, 2.4], [98, 78, 40, 2.8], [110, 76, 22, 2.4], [116, 70, 58, 2.6]]) { bar(x, y, x + 0.5, y + l, w, 0.9); blot(x + 0.5, y + l, w * 0.85, w * 1.2, 0.97); }
-  for (const [x, y] of [[36, 170], [71, 188], [82, 158], [128, 92]]) blot(x, y, 1.8, 2.4, 0.9);
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(190,90,76,0.5)'; for (const [x, y, w, h] of [[93, 50, 7, 2], [96, 53, 3, 1.4], [80, 24, 1.6, 9], [96, 14, 1.6, 10], [113, 16, 1.6, 9], [52, 160, 1.2, 26], [52, 222, 1.6, 5], [59, 190, 1.4, 6], [116, 100, 1.2, 22], [116, 125, 1.6, 4], [98, 112, 1.5, 5], [44, 130, 7, 1.6]]) g.fillRect(x, y, w, h); // still wet: it shines
-  return picture(c);
-}
 function fan() { // light that falls out from under a door
   const [c, g] = canvas(32, 32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = 1 - y / 31, s = Math.max(0, 1 - Math.abs(x - 15.5) / (9 + y * 0.22)) ** 0.6; g.fillStyle = `rgba(255,255,255,${v * v * s})`; g.fillRect(x, y, 1, 1); }
   return new THREE.CanvasTexture(c);
 }
 
 export function* buildFear(level) {
-  const F = level.cells, bake = level.bake, down = level.groups[0], up = level.groups[1];
+  const F = level.cells, bake = level.bake, down = level.groups[0];
   yield;
   const add = (group, geo, mat) => { const m = new THREE.Mesh(geo, mat); m.visible = false; group.add(m); return m; };
   yield;
   const decal = (map) => withBaked(new THREE.MeshLambertMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  yield;
-  const blood = add(up, bake.geometry(new THREE.PlaneGeometry(0.8, 1.2).rotateY(PI).translate(31.24, 1.165, 40.945)), decal(smearOfBlood()));
   yield;
   const cold = add(down, bake.geometry(new THREE.PlaneGeometry(1.24, 0.96).rotateY(PI).translate(FURNACE.x, Y + 0.74, FURNACE.z - 0.012)), decal(frost()));
   yield;
@@ -185,5 +163,5 @@ export function* buildFear(level) {
   const light = (map, geo, color) => add(down, geo, new THREE.MeshBasicMaterial({ map, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
   yield;
   const strip = light(null, new THREE.PlaneGeometry(0.96, 0.05).rotateY(PI).translate(DOOR.x, Y + 0.026, DOOR.z - 0.05), 0xff7a22), pool = light(fan(), new THREE.PlaneGeometry(1.7, 1.5).rotateX(-PI / 2).rotateY(PI).translate(DOOR.x, Y + 0.012, DOOR.z - 0.78), 0xff6a1c);
-  return { blood, cold, ash, strip, pool };
+  return { cold, ash, strip, pool };
 }

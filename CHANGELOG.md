@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.20.14] 2026-12-28: Dłoń na drzwiach
+- Na drzwiach wejściowych, we wszystkich trzech wejściach, jest krwawy odcisk dłoni z krzywym małym palcem. Smuga prowadzi do klamki, jedna kropla jeszcze spływa.
+- Możesz przyłożyć swoją dłoń: nie pasuje. Potem swoją, nieproszona, przykłada osoba, która idzie z Tobą. Pasuje co do palca, a jej ręka jest czysta.
+- Po upadku ze strychu ten sam odcisk jest na ścianie podestu, przy początku smugi.
+- Nowy moment testera: 24a „Dłoń na drzwiach”.
+
 ## [v0.20.13] 2026-12-28: Ślady, papieros, melodia
 - Mokre ślady pojawiają się po kolei, przed graczem: najpierw jeden tuż za plecami, potem kolejne, coraz szybciej, aż do szafy. Każdy krok słychać z jego miejsca. Szafa uchyla się o 3 cm.
 - Papieros naprawdę się zapala: zaciągnięcie, żar, dym. Po zdmuchnięciu zostaje tylko czerwony punkt, iskra pokazuje czystą ścianę, pazury zbliżają się i przechodzą za plecami, dopiero potem widać rysy.

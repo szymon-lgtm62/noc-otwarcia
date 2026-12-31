@@ -164,7 +164,7 @@ Gracz i {PIĘTRO} są na strychu. {BAZA}, radio: „Stań przy barierce. Zobacz�
 - Gracz schodzi. {PIĘTRO} mówi dalej: Tomek „Zimno tu. Pospieszysz się? Bo chyba ktoś…” · Zbyszek „Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to…” · Magda „Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki…” **Szuranie. Zdanie urywa się.** {BAZA} krzyczy imię. W radiu szelest, drapanie, ciche śmiechy, potem nic.
 - Na podeście piętra 1: świecąca latarka, but, smuga krwi w dół.
 - **[propozycja, 24.12.2026] Głos** dochodzi najpierw prawdziwie z dołu klatki, dopiero potem z radia. Urwane zdanie to najważniejszy moment etapu: żadnej muzyki, żadnego huku.
-- **[propozycja] Gracz, który zbiega, nie zdąży** i nie zobaczy ciągnięcia: zdanie urywa się, zanim podest wejdzie w pole widzenia. Gdy dochodzi, latarka jeszcze się kołysze, obok but i smuga. Krew dyskretnie, bez zbliżeń ran.
+- **[propozycja] Gracz, który zbiega, nie zdąży** i nie zobaczy ciągnięcia: zdanie urywa się, zanim podest wejdzie w pole widzenia. Gdy dochodzi, latarka jeszcze się kołysze, obok but i smuga. Krew dyskretnie, bez zbliżeń ran. (od v0.20.14) Na ścianie, przy początku smugi, jest **ten sam odcisk dłoni** co na drzwiach wejściowych: ta sama wysokość, ten sam krzywy palec. Kto na niego poświeci, usłyszy Nowaka: „Ten sam palec.” Bez zadania i bez podpowiedzi.
 
 ## 26. Ślad (`trail_ends`)
 Smuga prowadzi klatką do piwnicy, przez magazyn i **urywa się przy szafie**. Szafa jest pusta, tył zwyczajny.

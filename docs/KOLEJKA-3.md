@@ -8,7 +8,7 @@ Sześć osobnych promptów. Jeden prompt = jedno miejsce w grze = jedno wdrożen
 
 - [ ] PROMPT 1: Tomek, zadania, otwarta kotłownia (`v0.20.12`). Przerwany 28.12.2026: zaczęta część 1 (nieprzetestowana) czeka na gałęzi `etap-v0.20.12`, części 2 i 3 nieruszone.
 - [x] PROMPT 2: Ślady, papieros, melodia (`v0.20.13`). Trzy części gotowe 28.12.2026. „Co wynika z researchu” dopisane do `STRACH.md`.
-- [ ] PROMPT 3: Dłoń na drzwiach (`v0.20.14`)
+- [x] PROMPT 3: Dłoń na drzwiach (`v0.20.14`). Trzy części gotowe 28.12.2026. Kod: `src/print.js`.
 - [ ] PROMPT 4: Kotłownia (`v0.20.15`)
 - [ ] PROMPT 5: Wrota (`v0.20.16`)
 - [ ] PROMPT 6: Sala balowa (`v0.20.17`)

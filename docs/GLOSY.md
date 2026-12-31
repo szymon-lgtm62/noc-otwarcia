@@ -377,10 +377,36 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `boarded_window_stuck_ewa` | Ewa | Ani drgną. Ani drgną! | zadyszka, drugi raz prawie krzyk |
 | `boarded_window_burnt_ewa` | Ewa | Osmalone. Jak… jak z pożaru. | urywa, cicho |
 | `boarded_window_burnt_magda` | Magda | Osmalone. Jak… jak z pożaru. | urywa, cicho |
-| `boarded_window_blood_zbyszek` | Zbyszek | Na klamce jest krew. | świeci na klamkę |
-| `boarded_window_blood_tomek` | Tomek | Na klamce jest krew. | świeci na klamkę |
-| `boarded_window_blood_magda` | Magda | Na klamce jest krew. | świeci na klamkę |
-| `boarded_window_mine` | Magda | Moja. Z płotu. Tylko że ja tej klamki nie dotykałam. | zaczyna rzeczowo, kończy przestraszonym głosem |
+| `door_hand_blood` | Ewa | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_blood_magda` | Magda | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_blood_tomek` | Tomek | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_blood_zbyszek` | Zbyszek | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_blood_ewa` | Ewa | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_blood` | Magda | Na klamce jest krew. | świeci na klamkę |
+| `door_hand_mine` | Magda | Ja mam rozciętą kostkę, nie rękę. To nie moja krew. | zaczyna rzeczowo, kończy przestraszonym głosem |
+| `door_hand_mine` | Ewa | Ja mam rozciętą kostkę, nie rękę. To nie moja krew. | zaczyna rzeczowo, kończy przestraszonym głosem |
+| `door_hand_mine` | Tomek | Ja mam rozciętą kostkę, nie rękę. To nie moja krew. | zaczyna rzeczowo, kończy przestraszonym głosem |
+| `door_hand_whose` | Nowak | To czyja to dłoń? | cicho, naprawdę pyta |
+| `door_hand_paint_ewa` | Ewa | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_paint` | Magda | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_paint_tomek` | Tomek | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_paint_zbyszek` | Zbyszek | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_paint` | Ewa | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_paint_magda` | Magda | To farba. Nasza, z torby. Tak? | z nadzieją; „Tak?” prosi o potwierdzenie |
+| `door_hand_own_ewa` | Ewa | To moja dłoń. | szeptem, bez strachu, stwierdza fakt |
+| `door_hand_own_magda` | Magda | To moja dłoń. | szeptem, bez strachu, stwierdza fakt |
+| `door_hand_own` | Tomek | To moja dłoń. | szeptem, bez strachu, stwierdza fakt |
+| `door_hand_own_zbyszek` | Zbyszek | To moja dłoń. | szeptem, bez strachu, stwierdza fakt |
+| `door_hand_clean_ewa` | Ewa | Nie mam nawet zadrapania. | szeptem, patrzy na swoją rękę |
+| `door_hand_clean_magda` | Magda | Nie mam nawet zadrapania. | szeptem, patrzy na swoją rękę |
+| `door_hand_clean` | Tomek | Nie mam nawet zadrapania. | szeptem, patrzy na swoją rękę |
+| `door_hand_clean_zbyszek` | Zbyszek | Nie mam nawet zadrapania. | szeptem, patrzy na swoją rękę |
+| `door_hand_away` | Ewa | Odsuń się od tego. | spokojnie i stanowczo |
+| `door_hand_away_magda` | Magda | Odsuń się od tego. | spokojnie i stanowczo |
+| `door_hand_away_tomek` | Tomek | Odsuń się od tego. | spokojnie i stanowczo |
+| `door_hand_away_zbyszek` | Zbyszek | Odsuń się od tego. | spokojnie i stanowczo |
+| `door_hand_away_ewa` | Ewa | Odsuń się od tego. | spokojnie i stanowczo |
+| `door_hand_away` | Magda | Odsuń się od tego. | spokojnie i stanowczo |
 | `boarded_window_wired_magda` | Magda | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
 | `boarded_window_wired_tomek` | Tomek | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
 | `boarded_window_wired_ewa` | Ewa | Przez szparę widać siatkę. Dziura jest zadrutowana. | z twarzą przy szparze |
@@ -758,6 +784,7 @@ Opis scen: `AKT-2.md`. Tekst jest [robocze]. Od pustego krzesła w bazie mówi j
 | `landing_what` | Ewa | Co tam jest? Mów do mnie. | szeptem, bardzo szybko |
 | `landing_what_zbyszek` | Zbyszek | Co tam jest? Mów do mnie. | szeptem, bardzo szybko |
 | `landing_torch` | Nowak | Latarka. I but. | tępo, tylko to, co widzi |
+| `same_finger_same` | Nowak | Ten sam palec. | ledwo słyszalnie, do siebie |
 | `trail_ends_no_way` | Nowak | Przecież tu nie ma przejścia. | do siebie |
 | `trail_ends_back_magda` | Magda | Wracaj. Proszę cię. | cicho, błaga |
 | `trail_ends_back` | Ewa | Wracaj. Proszę cię. | cicho, błaga |

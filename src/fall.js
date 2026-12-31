@@ -1,7 +1,8 @@
 import { T } from './tuning.js';
 import { later } from './clock.js';
 import { lamps, DOOR_LAMP } from './light.js';
-import { buildFall, RAIL, LANDING, WAY, TORCH, PHONE, DOLL, CRATE } from './fallmaker.js';
+import { buildFall, RAIL, LANDING, WAY, TORCH, PHONE, DOLL, CRATE, WALL } from './fallmaker.js';
+import { facing, sizeOf } from './print.js';
 import { camera4, WARDROBE } from './cellarmaker.js';
 import { FLOORS } from './legend.js';
 import { CAMS } from './content/cameras.js';
@@ -22,7 +23,7 @@ export const FACE = { f: 0, x: 1.35 + 0.785 * T.fall.face, y: CAMS.k4.at[1] - 0.
 export function* createFall({ camera, level, player, audio, eyes, hall, cellar, crew, dolls, monitor, radio, flags, zoneOf }) {
   const C = T.fall, S = audio.fall, o = yield* buildFall(level, camera4(level.cells)), who = (role) => crew.people.find((p) => p.role === role);
   const LIES = [0.1, 0.8, 1.5].map((d) => ({ x: LANDING.x, y: F1 + 0.35, z: LANDING.z + d })), GLOW = { x: TORCH.x, y: F1 + 0.35, z: TORCH.z };
-  let jobs = 0, due = 0, done = 0, armed = false, back = 0, dark = 0, inDark = null, spoken = 0, sway = -1, empty = 0, ring = 0, rang = false, up = false, holding = false, line = null, met = 0, stare = 0, crate = false, bloody = false;
+  let jobs = 0, due = 0, done = 0, armed = false, back = 0, dark = 0, inDark = null, spoken = 0, sway = -1, empty = 0, ring = 0, rang = false, up = false, holding = false, line = null, met = 0, stare = 0, crate = false, bloody = false, looked = 0;
   const plan = (seconds, fn) => { const j = jobs; later(seconds, () => { if (j === jobs) fn(); }); };
   const sight = (points) => points.some((q) => level.lineOfSight(camera.position, q)); // from where you are, whichever way you face
   // in the picture, or nearly
@@ -86,6 +87,7 @@ export function* createFall({ camera, level, player, audio, eyes, hall, cellar, 
     if (!flags.pulled) return;
     if (!flags.at_landing && Math.abs(p.y - F1) < 1 && Math.hypot(p.x - LANDING.x, p.z - LANDING.z) < 3.4) flags.at_landing = true; // also whoever runs on at once
     if (!bloody && !inView(WAY.filter(([x, z, y]) => y < F1 - 0.2 && Math.hypot(x - p.x, z - p.z) < 12).map(([x, z, y]) => ({ x, y: y + 0.1, z })))) bloody = true; // not at the feet of somebody who is already below
+    if (facing(camera, level, { x: WALL.x, y: WALL.y, z: WALL.z - 0.05 }, C.print[0], C.print[1])) { if ((looked += dt) > C.print[2]) flags.print_seen = true; } else { looked = 0; delete flags.print_seen; }
     const near = Math.abs(p.y - F1) < 4 && Math.hypot(p.x - TORCH.x, p.z - TORCH.z) < 11 && p.x < 22;
     if (sway < 0 && near && sight([GLOW])) sway = 0;
     if (sway >= 0 && sway < 9) { sway += dt; o.torch.rotation.y = 0.5 * Math.exp(-sway * 0.55) * Math.sin(sway * 3.1); }
@@ -120,7 +122,7 @@ export function* createFall({ camera, level, player, audio, eyes, hall, cellar, 
 
   function looks() { // how things are, from the flags alone
     const p = who('pietro');
-    o.rail(!flags.fell); o.blood.visible = !!flags.pulled && bloody; o.left.visible = !!flags.pulled;
+    o.rail(!flags.fell); o.blood.visible = !!flags.pulled && bloody; o.left.visible = o.print.visible = !!flags.pulled; if (flags.pulled) o.print.scale.setScalar(sizeOf(flags));
     if (flags.fell && !flags.gone_pietro) {
       if (flags.pulled) { if (p.visible) crew.hide('pietro'); } else Object.assign(p, { visible: true, follow: false, goal: null, path: [], x: LANDING.x, y: F1, z: LANDING.z, f: 2, yaw: 0, busy: true, lie: true });
     }
@@ -140,7 +142,7 @@ export function* createFall({ camera, level, player, audio, eyes, hall, cellar, 
       if (!on) { o.arm.visible = false; if (o.leaf.shut) o.leaf.shut = 0; if (done) { done = 0; looks(); } return; }
       if (at === null) return;
       done = 1; const fell = !!flags.fell && at >= flags.fell_at, gone = fell && at >= (flags.cut_at ?? Infinity);
-      o.rail(!fell); o.blood.visible = gone; o.left.visible = fell;
+      o.rail(!fell); o.blood.visible = o.print.visible = gone; o.left.visible = fell;
       const arm = past(cam, 'arm'), leaf = past(cam, 'leaf');
       if (arm?.v.length) { o.arm.visible = true; o.arm.position.set(arm.v[0], (level.heightAt(2, Math.floor(arm.v[0]), Math.floor(arm.v[1]), arm.v[1]) ?? F1) + 0.22, arm.v[1]); o.arm.rotation.y = Math.PI - 0.7; }
       if (leaf) o.leaf.shut = leaf.v[0];

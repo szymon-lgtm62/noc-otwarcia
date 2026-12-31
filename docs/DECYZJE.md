@@ -2,6 +2,17 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 28.12.2026 (v0.20.14: Dłoń na drzwiach)
+- **Osobna scena `door_hand` zamiast końcówki sceny przy oknie.** *Dlaczego:* kaseta zapisana przy drzwiach zaczyna od drzwi, a nie od desek. Cofnięcie: przenieś kroki z powrotem do `boarded_window`.
+- **Lewa dłoń, nie prawa.** *Dlaczego:* w prawej każdy trzyma latarkę. Dzięki temu światło zostaje na odcisku.
+- **Odcisk jest rysowany z tych samych stawów, co przykładana dłoń,** a jego wielkość zależy od osoby (Ewa i Magda mniejsza, Tomek i Zbyszek większa od dłoni gracza). *Dlaczego:* musi pasować u każdego. Strojenie: `SIZE` i `CROOK` w `print.js`.
+- **Na drzwi świeci ktoś z bazy albo piwnicy, nigdy osoba z rozciętą kostką ani `pietro`.** *Dlaczego:* `pietro` ma podejść nieproszony.
+- **Krew prawie czarna, z małymi mokrymi błyskami.** *Dlaczego:* drzwi są bordowe i jaśniejsza krew znikała w świetle latarki.
+- **Kto odejdzie od drzwi, temu gra nie ucieka:** scena czeka na niego, zadanie zostaje.
+- **Odcisk na podeście jest obok namalowanego znaku, nie pod nim,** od niego smuga idzie do podłogi. Cofnięcie: `WALL` w `fallmaker.js`.
+- **Od „Odsuń się od tego” do trzasku żaru ok. 4 s** (było 13 s po oknie). Strojenie: `delay` przy `embers`.
+- **Starsza kaseta, w której już słychać żar, nie dostaje tej sceny.** Odcisk i tak jest na drzwiach.
+
 ## 28.12.2026 (v0.20.13: Ślady, papieros, melodia)
 - **PROMPT 1 przerwany, PROMPT 2 zrobiony pierwszy,** bo o to prosiła nowsza wiadomość Szymona. Zaczęta część 1 leży na gałęzi `etap-v0.20.12` (nieprzetestowana) i nie ma jej w tej wersji.
 - **Ślady trwają ok. 12 s zamiast 8–10 s** (w granicy 30%). *Dlaczego:* przy krótszym czasie pierwsze trzy zlewały się w jedno. Pierwsze kroki są krótsze, potem coraz dłuższe. Cofnięcie i strojenie: `T.cellar.found`.

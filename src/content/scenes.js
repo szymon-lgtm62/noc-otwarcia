@@ -13,7 +13,7 @@ import { AJAR } from './cameras.js';
 //   { wait: 2 }                             a pause in seconds
 //   { sound: 'creak' }                      a sound (SOUNDS in scenes.js)
 //   { look: 'bell', seconds: 1.2 }          the view turns to a spot for a moment (max 1.5 s)
-//   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot
+//   { hand: 'bell', label: 'key' }          waits for the player to tap ✋ next to the spot; took: 'flag' = set when it really was taken (auto: it also goes on without you)
 //   { choose: [ { text: 'key', set: { flag: value }, next: 'scene id' }, … ] }   2–3 answers;
 //                                           instead of next: then: [steps] = a short reply, then the scene goes on.
 //                                           Nowak says the answer out loud first; silent: true = something you do, not words;
@@ -100,6 +100,7 @@ export const SPOTS = {
   G: { x: 31.5, z: 20.5, y: 1.6 },       // the ballroom gates, seen from the hall
   bell: { x: 38.5, z: 35.5, y: 1.0 },    // reception desk: the bell and the guestbook
   door: { x: 31.5, z: 41, y: 1.15 },     // the front door, from inside
+  print: { x: 31.12, z: 40.95, y: 1.4 }, // …and the hand on it (print.js)
   window: { x: 25, z: 36.95, y: 1.9 },   // the window of the hall beside it
   bag: { x: 38.5, z: 36.4, y: 1.07 },   // the bag on the counter of the reception
   recorder: { x: 38.48, z: 35.85, y: 1.1 }, // …and the tape recorder next to it
@@ -857,29 +858,50 @@ export const SCENES = [
       { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
       { say: ['ewa', 'magda'], line: 'burnt' },
       { done: 'window2' },
-      { if: { entry: 'A' }, wait: 1.2 }, // what came of the way in
-      { if: { entry: 'A' }, stage: { eyes: 'door' } },
-      { if: { entry: 'A' }, look: 'door', seconds: 1 },
-      { if: { entry: 'A' }, act: 'to_blood' }, // whoever has noticed something walks to the door and holds the light on it; you go and look
-      { if: { entry: 'A' }, task: 'handle', at: 'door' },
-      { if: { entry: 'A' }, until: { blood_seen: true } },
-      { if: { entry: 'A' }, say: ['zbyszek', 'tomek', 'magda'], line: 'blood' },
-      { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
-      { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
-      { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
-      { if: { entry: 'A' }, wait: 2.6 }, // whose, then? Nobody asks
-      { if: { entry: 'A' }, done: 'handle' },
       { if: { entry: 'B' }, wait: 1.2 },
       { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
       { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },
       { if: { entry: 'C' }, gathered: 24 },
       { if: { entry: 'C' }, say: ['zbyszek', 'magda'], again: true, line: 'chain' },
-      { act: 'hush' },
     ],
     sets: { out: 'none' }, // there is no way out
   },
+  { // a hand of blood on the front door. It fits the one who stands beside you, and there is nothing on theirs (print.js). Older cassettes that are already further leave it out
+    id: 'door_hand', place: 'Hol', trigger: { after: 'boarded_window', flag: { embers: undefined, hand_print: undefined } },
+    steps: [
+      { wait: 1.2 },
+      { stage: { eyes: 'door' } },
+      { look: 'door', seconds: 1 },
+      { act: 'to_blood' }, // lead: whoever is not hurt walks to the door and holds the light on it; you go and look
+      { task: 'handle', at: 'door' },
+      { until: { blood_seen: true } },
+      { if: { lead: 'baza' }, say: 'baza', line: 'blood' }, { if: { lead: 'piwnica' }, say: 'piwnica', line: 'blood' },
+      { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
+      { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
+      { if: { entry: 'A', hurt: 'tomek' }, say: 'tomek', line: 'mine' },
+      { say: 'nowak', line: 'whose' },
+      { wait: 2 },
+      { if: { lead: 'baza' }, say: 'piwnica', line: 'paint' }, { if: { lead: 'piwnica' }, say: 'baza', line: 'paint' },
+      { wait: 1.8 }, // nobody laughs, nobody answers
+      { hand: 'print', label: 'hand', auto: 8, took: 'try_hand' },
+      { if: { try_hand: true }, act: 'hand_try' },
+      { if: { try_hand: true }, until: { tried: true } },
+      { act: 'hand_fits' },
+      { until: { hand_fits: true } },
+      { say: 'pietro', line: 'own', whisper: true },
+      { act: 'hand_turn' },
+      { wait: 2.6 },
+      { say: 'pietro', line: 'clean', whisper: true },
+      { wait: 0.8 },
+      { if: { lead: 'baza' }, say: 'baza', line: 'away' }, { if: { lead: 'piwnica' }, say: 'piwnica', line: 'away' },
+      { act: 'hand_down' },
+      { wait: 1.6 },
+      { done: 'handle' },
+    ],
+    sets: { hand_print: true },
+  },
   {
-    id: 'embers', place: 'Hol', trigger: { after: 'boarded_window', flag: { out: 'none' }, delay: 13 },
+    id: 'embers', place: 'Hol', trigger: { after: 'door_hand', flag: { hand_print: true }, delay: 3 },
     steps: [
       { set: { embers: true } },
       { wait: 6 }, // …somewhere below
@@ -1410,6 +1432,10 @@ export const SCENES = [
       { say: 'nowak', line: 'torch', radio: true, important: true },
       { task: 'trail', at: 'wardrobe' },
     ],
+  },
+  {
+    id: 'same_finger', place: 'Klatka', trigger: { after: 'landing', flag: { print_seen: true } }, // the hand of the front door, where the smear begins: only for whoever shines at it (fall.js)
+    steps: [{ say: 'nowak', line: 'same' }],
   },
   {
     id: 'trail_ends', place: 'Piwnica', trigger: { after: 'landing', near: 'wardrobe', distance: 3.4 },

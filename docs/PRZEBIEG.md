@@ -25,7 +25,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 15:27–16:34 | hol | melodia zza wrót, dłoń na gałce, melodia urywa się i odchodzi, nikt nie wierzy | 3 |
 | 16:34–17:17 | baza, hol | gazeta pod wrotami, zdjęcie w dłoniach | 3 |
 | 17:17–18:49 | hol | ekipa przychodzi, kłótnia, „To kiedy oni to wydrukowali?” | 3 |
-| 18:49–19:47 | hol | zaciągnięte zasłony, za nimi deski, szok, krew na klamce (od v0.20.7 cały ten odcinek ok. 60 s dłuższy) | 4 |
+| 18:49–19:47 | hol | zaciągnięte zasłony, za nimi deski, szok, dłoń na drzwiach, która pasuje do osoby obok (od v0.20.7 ten odcinek ok. 60 s dłuższy, od v0.20.14 o kolejne ok. 50 s; późniejsze minuty w tabeli przesuwają się o tyle) | 4 |
 | 19:47–20:38 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
 | 20:38–20:55 | kotłownia | rysy na ścianie, światło i dźwięk znikają | 4 |
 | 20:55–21:39 | klatka, hol | cisza, droga na górę | 2 |
@@ -40,7 +40,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 ## Czym różnią się składy
 - **Ewa, Magda, Tomek** i **Ewa, Tomek, Zbyszek:** Tomek jest pierwszym, który odpowiada „rury”, więc to on zaczyna Ci wierzyć w kłótni.
 - **Ewa, Magda, Zbyszek** i **Magda, Tomek, Zbyszek:** to samo robi Magda.
-- Długość różni się o ok. minutę (24–25 min). Kto kaleczy się na płocie, ten rozpoznaje krew na klamce.
+- Długość różni się o ok. minutę (24–25 min). Kto kaleczy się na płocie, ten mówi przy drzwiach „To nie moja krew.”
 
 ## Co było nie tak i co poprawiłem
 | Miejsce | Problem | Poprawka |

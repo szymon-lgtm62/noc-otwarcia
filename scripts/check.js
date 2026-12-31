@@ -41,7 +41,7 @@ const withCrew = (team) => Object.fromEntries(team.map((id) => [`with_${id}`, tr
     if (t.near) spot(sc.id, t.near);
     if (t.unseen) spot(sc.id, t.unseen);
     if (t.hand) { spot(sc.id, t.hand); txt(sc.id, t.label); }
-    const STEP = ['quick', 'call', 'whisper', 'gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'cams', 'ago', 'go', 'unsaid', 'unless'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
+    const STEP = ['quick', 'call', 'whisper', 'gathered', 'pace', 'both', 'say', 'line', 'radio', 'important', 'belt', 'answer', 'lower', 'urge', 'auto', 'task', 'done', 'quiet', 'walk', 'to', 'from', 'follow', 'stay', 'wait', 'sound', 'at', 'look', 'seconds', 'hand', 'label', 'choose', 'set', 'if', 'wave', 'clip', 'until', 'stage', 'act', 'within', 'late', 'voice', 'computer', 'first', 'again', 'held', 'along', 'distance', 'drop', 'lens', 'cams', 'ago', 'go', 'unsaid', 'unless', 'took'], TRIG = ['road', 'until', 'enter', 'near', 'distance', 'flag', 'after', 'hand', 'label', 'delay', 'unseen'];
     for (const k in t) TRIG.includes(k) || bad.push(`${sc.id}: unknown trigger ${k}`);
     const all = sc.steps.flatMap((st) => [st, ...(st.choose || []).flatMap((o) => o.then || []), ...(st.unsaid?.[1] || [])]);
     for (const st of all) {
@@ -1162,7 +1162,7 @@ suite('hotel', async () => {
 });
 
 // ---------- v0.7: Act I with nothing but the tasks: a new night, walk to each target (v0.8: on foot, through doors and rooms), look at it, until the ending ----------
-const STORY = ['computer', 'program', 'monitor', 'cams', 'watch', 'cable', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
+const STORY = ['computer', 'program', 'monitor', 'cams', 'watch', 'cable', 'prints', 'go_up', 'song', 'back_base', 'watch', 'paper', 'crew', 'window2', 'handle', 'fire', 'furnace', 'back_crew', 'rewind', 'ballroom', 'exit', 'leave']; // the tasks of the monitor (v0.9), of the first fright (v0.13.2), of the fear of all of them (v0.13.3) and of the ballroom (v0.14)
 suite('act 1', async () => {
   const a1 = await open('phone-act1-tasks', 844, 390, true);
   await startGame(a1, true);
@@ -1309,7 +1309,7 @@ suite('monitor detours', async () => {
     for (let i = 0; i < 200 && !G.choice; i++) { G.tick(0.5); window.__tap(); top = Math.max(top, G.clock); } out.clock = [!!G.choice, top <= hold * 3600 + 1].join();
     // loaded after the door has moved, and after the gates have opened: the clip stays where it was on the tape
     out.tape = [];
-    for (const [scene, flag, id, done] of [['first_unease', 'room101', 'kids_door', []], ['ballroom_open', 'gates', 'gates_open', ['first_unease', 'hall_song', 'paper_seen', 'newspaper', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'boiler_open', 'cold_furnace']]]) {
+    for (const [scene, flag, id, done] of [['first_unease', 'room101', 'kids_door', []], ['ballroom_open', 'gates', 'gates_open', ['first_unease', 'hall_song', 'paper_seen', 'newspaper', 'whose_joke', 'window_out', 'boarded_window', 'door_hand', 'embers', 'boiler_open', 'cold_furnace']]]) {
       begin({ setup: true, computer: true, monitor_on: true, cams_done: true, k1: 'live', k2: 'live', k3: 'live', k4: 'live', room101: done.length ? 0.12 : 0.6 }, ['hear', 'demo_upstairs', 'setup', 'computer_on', 'program_on', 'cams_online', ...done], ALL);
       G.teleport(45.3, 38.4, Math.PI); G.sit(); if (flag === 'gates') G.setFlag('gates_due', true); else G.startScene(scene); for (let i = 0; i < 100 && !(flag === 'gates' ? G.sceneFlags.gates : G.sceneFlags.room101 === false); i++) G.tick(0.2); G.tick(2);
       const at = G.monitor.tape[0].at; G.restoreSnapshot(JSON.parse(JSON.stringify(G.snapshot()))); const again = G.scene; G.sit(); G.tick(6);
@@ -1338,7 +1338,7 @@ suite('monitor', async () => {
     for (const f of ['setup', 'computer', 'monitor_on', 'cams_done']) G.setFlag(f, true);
     for (const k of ['k1', 'k2', 'k3', 'k4']) G.setFlag(k, 'live');
     G.setFlag('gates', false);
-    const d = G.snapshot(); d.scenes.done.push('setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'hall_song', 'paper_seen', 'newspaper', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'boiler_open', 'cold_furnace', 'ballroom_open', 'hear'); G.restoreSnapshot(d);
+    const d = G.snapshot(); d.scenes.done.push('setup', 'computer_on', 'program_on', 'cams_online', 'first_unease', 'hall_song', 'paper_seen', 'newspaper', 'whose_joke', 'window_out', 'boarded_window', 'door_hand', 'embers', 'boiler_open', 'cold_furnace', 'ballroom_open', 'hear'); G.restoreSnapshot(d);
     G.crewWalk('pietro', 'k3', 'k3'); G.teleport(45.3, 38.4, Math.PI, -0.1); G.tick(8);
     window.__w = G.monitorPicture(0).w;
     window.__frame = () => new Promise((done) => { const n = G.rendered, f = () => (G.rendered > n ? done() : requestAnimationFrame(f)); requestAnimationFrame(f); });
@@ -1842,14 +1842,14 @@ CREWS.forEach((team, n) => suite('fear ' + team.join(' '), async () => {
   }, { team, n });
   const kto = (id) => PL.crew[id].kto, S = PL.scenes, has = (x) => team.includes(x);
   for (const r of runs) {
-    const line = (t) => r.said.findIndex((s) => s.endsWith(': ' + t)), by = (t) => r.said[line(t)]?.replace('📻 ', '').split(':')[0], J = S.whose_joke, B = S.boarded_window, E = S.embers, C = r.cast, owner = has('zbyszek') ? 'zbyszek' : 'magda';
-    const way = r.entry === 'A' ? [B.blood, B.mine] : r.entry === 'B' ? [B.wired, B.our_hole] : [B.delivery, B.chain];
-    const want = [S.paper_seen.what, S.paper_call.all, S.paper_call.coming, J.read, J.joke, J['yours_' + owner], J.not_mine[owner], r.fake_signs ? J.you_sign : J.you_plain, J.not_me, r.heard === 'insist' ? J.insist : J.doubt, J.first, J.when, J.no_papers, r.answer ? J.then_who : J.fax, S.window_out.out, B.who_shut, B.nobody, B.were_not, B.inside, ...(r.entry === 'C' ? [B.delivery, B.stuck, B.burnt, B.chain] : [B.stuck, B.burnt, ...way]), E.hear, E.below, E.cams, E.with_you, E.behind, ...(r.told_prints ? [] : [S.child_hands.nothing]), S.cold_furnace.cold, S.ballroom_open.open, S.ballroom_open.nobody, S.gates_seen.nobody, S.gates_seen.paper_gone, S.gates_seen.exit].map(line);
+    const line = (t) => r.said.findIndex((s) => s.endsWith(': ' + t)), by = (t) => r.said[line(t)]?.replace('📻 ', '').split(':')[0], J = S.whose_joke, B = S.boarded_window, D = S.door_hand, E = S.embers, C = r.cast, owner = has('zbyszek') ? 'zbyszek' : 'magda';
+    const way = r.entry === 'A' ? [] : r.entry === 'B' ? [B.wired, B.our_hole] : [B.delivery, B.chain];
+    const want = [S.paper_seen.what, S.paper_call.all, S.paper_call.coming, J.read, J.joke, J['yours_' + owner], J.not_mine[owner], r.fake_signs ? J.you_sign : J.you_plain, J.not_me, r.heard === 'insist' ? J.insist : J.doubt, J.first, J.when, J.no_papers, r.answer ? J.then_who : J.fax, S.window_out.out, B.who_shut, B.nobody, B.were_not, B.inside, ...(r.entry === 'C' ? [B.delivery, B.stuck, B.burnt, B.chain] : [B.stuck, B.burnt, ...way]), D.blood, ...(r.entry === 'A' ? [D.mine] : []), D.whose, D.paint, D.own, D.clean, D.away, E.hear, E.below, E.cams, E.with_you, E.behind, ...(r.told_prints ? [] : [S.child_hands.nothing]), S.cold_furnace.cold, S.ballroom_open.open, S.ballroom_open.nobody, S.gates_seen.nobody, S.gates_seen.paper_gone, S.gates_seen.exit].map(line);
     ok(want.every((at, k) => at >= 0 && (!k || at > want[k - 1])), `fear ${team}, ${r.who} was in the cellar, entry ${r.entry}: every line, in this order (${want})`);
     const base = kto(C.baza), low = kto(C.piwnica), up = kto(C.pietro);
     ok(r.heard !== 'insist' || by(J.insist) === kto(has('ewa') && has('tomek') ? 'tomek' : 'magda'), `fear ${team}, ${r.who}: "we talked you into pipes" comes from whoever said it was the pipes`);
-    ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], ...(r.entry === 'A' ? [[B.mine, kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(B.blood) !== kto(r.hurt)), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
-    ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.flags.paper === ['boss', 'nobody'][r.answer] && r.flags.window_boarded && r.flags.curtains === 'open' && (r.entry === 'A') === r.order.includes('handle') && r.flags.fire_out && r.flags.gates && r.flags.prints === false && r.flags.marks, `fear ${team}, ${r.who}: from the newspaper to the open gates with the tasks alone, nothing changes in front of your eyes, nobody is left in the hall (${r.order.join(' → ')}; ${JSON.stringify(r.when)}) ${r.bad}`);
+    ok([[S.paper_seen.what, base], [S.paper_call.coming, up], [J.not_mine[owner], kto(owner)], [E.cams, base], [E.with_you, low], [E.behind, up], [S.cold_furnace.cold, up], [S.ballroom_open.open, base], [S.gates_seen.paper_gone, low], [S.gates_seen.exit, up], [D.own, up], [D.clean, up], ...(r.entry === 'A' ? [[D.mine, kto(r.hurt)]] : [])].every(([t, w]) => by(t) === w) && by(J['yours_' + owner]) !== kto(owner) && by(J.read) !== by(J.joke) && (r.entry !== 'A' || by(D.blood) !== kto(r.hurt)) && by(D.paint) !== by(D.blood) && ![by(D.blood), by(D.paint)].includes(up), `fear ${team}, ${r.who}: everybody says what is theirs (the base ${base}, the cellar ${low}, along ${up})`);
+    ok(!r.bad.length && !r.order.some((o) => o.includes(': ')) && r.flags.paper === ['boss', 'nobody'][r.answer] && r.flags.window_boarded && r.flags.curtains === 'open' && r.order.includes('handle') && r.flags.fire_out && r.flags.gates && r.flags.prints === false && r.flags.marks, `fear ${team}, ${r.who}: from the newspaper to the open gates with the tasks alone, nothing changes in front of your eyes, nobody is left in the hall (${r.order.join(' → ')}; ${JSON.stringify(r.when)}) ${r.bad}`);
   }
   await noErrors(p);
 }));
@@ -1921,7 +1921,7 @@ suite('fear moments', async () => { // running away, coming late, looking elsewh
   await noErrors(p);
 });
 
-// ---------- v0.20.7: the curtains somebody has drawn, what is behind them, and the blood on the handle (entry A) ----------
+// ---------- v0.20.7: the curtains somebody has drawn, what is behind them ----------
 suite('fear window', async () => {
   const p = await open('phone-fear-window', 844, 390, true);
   await startGame(p, true);
@@ -1938,30 +1938,46 @@ suite('fear window', async () => {
       });
       Object.assign(o, { jump: +jump.toFixed(3), first, silent: +sway.toFixed(1), back: +back.toFixed(2), pops, flag: G.sceneFlags.curtains, open: G.fear.drawn.join() });
       const s = copy(G.snapshot()); if (entry === 'C') { G.toHall('paper'); G.tick(0.1); o.other = G.fear.drawn.join(); G.restoreSnapshot(s); G.tick(0.1); } o.kept = G.fear.drawn.join();
-      if (entry !== 'A') o.done = until(() => G.scenesDone.includes('boarded_window'), 60);
-      o.blood = G.fear.blood; out.runs.push(o);
+      o.done = until(() => G.scenesDone.includes('boarded_window'), 60); out.runs.push(o);
     }
-    // the blood: the task leads to the door; whoever noticed it stands there; from close by the view leans to it, and only then somebody says it
-    const near = (away) => {
-      G.toHall('window', ['ewa', 'magda', 'tomek'], { entry: 'A' }); G.teleport(27, 32.6, 2.75, 0, 1); until(() => G.task?.id === 'handle', 90); const H = { x: 31.38, y: 1.1, z: 40.95 }, eye = () => G.eye().position.distanceTo(H);
-      if (away) return until(() => G.subtitle.includes(L.blood), 60);
-      const early = until(() => G.subtitle.includes(L.blood), 8); G.teleport(31.2, 37, Math.PI, 0, 1); let least = 9, jump = 0, last = null, said = null;
-      const s = copy(G.snapshot()), stands = G.crew.some((q) => q.who === 'tomek' && Math.hypot(q.x - 32.5, q.z - 39.75) < 0.6);
-      until(() => said !== null && !G.fear.holding, 40, () => { if (!G.fear.holding && said === null) G.tick(DT, { moveY: 0.7 }); const e = G.eye().position; least = Math.min(least, e.distanceTo(H)); if (last) jump = Math.max(jump, e.distanceTo(last)); last = e; if (said === null && G.subtitle.includes(L.blood)) said = eye(); });
-      const q = G.pos(), e = G.eye().position; const res = { early, stands, least: +least.toFixed(2), jump: +jump.toFixed(3), said: said && +said.toFixed(2), home: +Math.hypot(e.x - q.x, e.z - q.z).toFixed(3) }; res.done = until(() => G.scenesDone.includes('boarded_window'), 40) !== null && G.task?.id !== 'handle';
-      G.restoreSnapshot(s); G.tick(0.2); res.again = [G.fear.drawn.join(), G.scene, G.fear.blood].join();
-      G.teleport(31.2, 39.4, Math.PI, 0, 1); let soon = false; until(() => G.subtitle.includes(L.burnt), 90, () => { soon ||= G.fear.holding || G.task?.id === 'handle' && !!G.subtitle; }); until(() => G.subtitle.includes(L.blood), 40); res.how = [soon, G.subtitle, +G.eye().position.distanceTo(H).toFixed(2), G.scene, G.task?.id]; res.replay = !soon && G.eye().position.distanceTo(H) < 1.45; return res; // loaded while they wait at the door: it all comes again, and only at its own time
-    };
-    out.near = near(false); out.away = near(true);
     // a cassette from before: boarded up, and nobody had drawn anything
     G.toHall('window', undefined, { entry: 'B' }); G.tick(0.1); const s = copy(G.snapshot()); delete s.scenes.flags.curtains; G.restoreSnapshot(s); G.tick(0.1); G.teleport(27, 32.6, 2.75, 0, 1); const old = G.fear.drawn.join(); let asked = false; out.old = [old, until(() => G.scenesDone.includes('boarded_window'), 90, () => { asked ||= G.subtitle.includes(L.who_shut); }) !== null, asked];
     return out;
   }, PL.scenes.boarded_window);
   ok(r.runs.every((o) => o.shut === '0,0' && o.boards && o.asked && o.first && o.jump > 0 && o.jump < 0.12 && !o.pops && o.flag === 'open' && o.open === '1,1' && o.kept === '1,1' && o.done !== null), `window: the curtains are drawn, somebody asks who did it, then one is pulled aside and after it the other, and so they stay, also on a cassette (${JSON.stringify(r.runs)})`);
   ok(r.runs.every((o) => o.silent >= 2 && o.silent <= 5 && o.back > 0.5), `window: nobody says a word for ${r.runs.map((o) => o.silent)} s when they see the boards, and somebody staggers back (${r.runs.map((o) => o.back)} m)`);
-  ok(r.runs.every((o) => o.blood === (o.entry === 'A')), 'window: blood on the handle only for those who came over the fence');
-  ok(r.near.early === null && r.near.stands && r.near.least < 1.35 && r.near.said < 1.45 && r.near.jump < 0.12 && r.near.home < 0.05 && r.near.done && r.near.again === '1,1,boarded_window,true' && r.near.replay && r.away >= 15 && r.away <= 32, `window: the blood is named only when you have it in front of your eyes, or after ${r.away} s if you do not come (${JSON.stringify(r.near)})`);
   ok(r.old[0] === '1,1' && r.old[1] && !r.old[2], `window: an old cassette with the boards but without the curtains goes on as it was (${r.old})`);
+  await noErrors(p);
+});
+
+// ---------- v0.20.14: the hand on the front door fits the one who stands beside you; the same one on the landing after the fall ----------
+suite('door hand', async () => {
+  const p = await open('phone-door-hand', 844, 390, true);
+  await startGame(p, true);
+  const r = await p.evaluate(([L, crews]) => {
+    const G = window.__game, out = { runs: [] }, DT = 1 / 30, copy = (s) => JSON.parse(JSON.stringify(s)), until = (ok, s = 60, each) => { let t = 0; for (; t < s && !ok(); t += DT) { G.tick(DT); each?.(); } return ok() ? +t.toFixed(1) : null; }, done = (s) => G.scenesDone.includes(s), H = () => G.fear.hand, mate = () => G.crewParts().people.find((q) => q.role === 'pietro');
+    G.debugPanel(false); G.pause(true);
+    crews.forEach((team, i) => {
+      const entry = 'ABCA'[i], press = i % 2 === 0; G.toHall('hand', team, { entry, cellar: team[i % 3] }); G.teleport(31.4, 38.9, Math.PI, 0, 1); const o = { team: team.join(), entry, press }, said = []; let last = '', least = {}, frozen = 0;
+      const each = () => { const s = G.subtitle; if (s && s !== last) said.push(s); last = s; if (press && G.scene === 'door_hand' && document.querySelector('#choices [data-hand], [data-hand]:not([hidden])') && G.subtitle === '') G.action('hand'); const h = H(); for (const k in h.live) least[k] = Math.min(least[k] ?? 9, h.live[k]); if (h.frozen) frozen += DT; };
+      o.done = until(() => done('door_hand'), 120, each); o.order = [L.blood, ...(entry === 'A' ? [L.mine] : []), L.whose, L.paint, L.own, L.clean, L.away].map((t) => said.findIndex((x) => x.endsWith(': ' + t))); o.least = Object.fromEntries(Object.entries(least).map(([k, v]) => [k, +v.toFixed(3)])); o.frozen = +frozen.toFixed(1);
+      G.tick(3); const e = G.eye().position, q = G.pos(); o.after = [G.fear.holding, G.task?.id === 'handle', +Math.hypot(e.x - q.x, e.z - q.z).toFixed(2), mate().busy, mate().fig.bones.armL.scale.x, Object.keys(H().live).length]; o.next = until(() => G.sceneFlags.embers, 12); out.runs.push(o);
+    });
+    // whoever does not come: they say it, then wait; it goes on when you do
+    G.toHall('hand', crews[0], { entry: 'B' }); G.teleport(8, 29, 0, 0, 0); G.tick(75); out.waits = [done('door_hand'), G.scene, G.task?.id]; G.teleport(31.4, 38.9, Math.PI, 0, 1); out.comes = until(() => done('door_hand'), 60);
+    // saved while the hand lies on the door: the scene begins again from the door, not from the window, and nothing is left over
+    G.toHall('hand', crews[0]); G.teleport(31.4, 38.9, Math.PI, 0, 1); until(() => H().frozen, 90); const s = copy(G.snapshot()); G.restoreSnapshot(s); G.tick(0.2); out.again = [G.scene, G.fear.holding, H().frozen, Object.keys(H().live).length, mate().fig.bones.armL.scale.x, !!G.sceneFlags.hand_fits, until(() => done('door_hand'), 120) !== null];
+    // cassettes from before: at the door it still comes; whoever has already heard the fire never gets it
+    G.toHall('hand', crews[0]); const old = copy(G.snapshot()); G.restoreSnapshot(old); G.tick(3); out.old = [G.scene]; G.toHall('boiler', crews[0]); const past = copy(G.snapshot()); past.scenes.done = past.scenes.done.filter((x) => x !== 'door_hand'); delete past.scenes.flags.hand_print; G.restoreSnapshot(past); G.tick(5); out.old.push(G.scene === 'door_hand');
+    // the landing: only for whoever shines at it
+    const wall = (yaw) => { G.toHall('smear', crews[0]); G.teleport(17, 33.2, yaw, 0, 2); G.setFlag('cut_at', -40); until(() => done('landing'), 60); G.teleport(17, 33.2, yaw, 0, 2); G.tick(4); return done('same_finger'); }; out.wall = [wall(0), wall(Math.PI)];
+    return out;
+  }, [PL.scenes.door_hand, CREWS]);
+  ok(r.runs.every((o) => o.done !== null && o.order.every((k, i) => k >= 0 && (!i || k > o.order[i - 1])) && o.next !== null), `door hand: every crew and every way in, with ✋ and without, every line in this order, then the fire (${JSON.stringify(r.runs)})`);
+  ok(r.runs.every((o) => o.least.they < 0.001 && !!o.least.you === o.press && (!o.press || (o.least.you > 0.015 && o.least.you < 0.04)) && o.frozen > 2 && o.after.join() === 'false,false,0,false,1,0'), 'door hand: theirs lies exactly on the print, yours stops in front of it, and afterwards nothing is left over');
+  ok(!r.waits[0] && r.waits[1] === 'door_hand' && r.waits[2] === 'handle' && r.comes !== null, `door hand: whoever does not come is waited for (${JSON.stringify([r.waits, r.comes])})`);
+  ok(r.again.join() === 'door_hand,false,false,0,1,false,true' && r.old.join() === 'door_hand,false', `door hand: a cassette from the middle of it begins at the door; an older one that is already further leaves it out (${JSON.stringify([r.again, r.old])})`);
+  ok(!r.wall[0] && r.wall[1], `the landing: the same finger, only for whoever shines at it (${r.wall})`);
   await noErrors(p);
 });
 

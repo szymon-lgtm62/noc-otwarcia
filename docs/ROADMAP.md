@@ -77,6 +77,7 @@ Najpierw fundament (systemy), potem treść. Pierwsza połowa = sceny P1–16 z 
 - [x] **v0.20.11 Piwnica, wrota i ściany** (28.12.2026, tag `v0.20.11`)**:** ślady za plecami, zdmuchnięty płomień i rysy, melodia oddalająca się w głąb sali, nierówne zniszczenia ścian.
 - [ ] **v0.20.12 Tomek, zadania, otwarta kotłownia:** zaczęte na gałęzi `etap-v0.20.12`, przerwane na rzecz v0.20.13.
 - [x] **v0.20.13 Ślady, papieros, melodia** (28.12.2026, tag `v0.20.13`)**:** ślady pojawiające się po kolei, zapalony papieros i sam żar w ciemności, melodia odchodząca krokiem dziecka.
+- [x] **v0.20.14 Dłoń na drzwiach** (28.12.2026, tag `v0.20.14`)**:** krwawy odcisk pasuje do dłoni osoby obok, po upadku ten sam odcisk na podeście.
 - [x] **v0.20.5 Plan i wejście** (27.12.2026, tag `v0.20.5`)**:** torba w ręku, plan na ulicy, wyważanie drzwi przez gracza, test krótkofalówek.
 - [ ] **Test całości na telefonie** (Szymon), uwagi do `PLAYTEST.md`.
 

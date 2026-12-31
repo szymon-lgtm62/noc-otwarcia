@@ -1,6 +1,35 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11 i v0.20.13 „Ślady, papieros, melodia” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11, v0.20.13 i v0.20.14 „Dłoń na drzwiach” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+
+## Wznowienie w styczniu
+Przerwa od 28.12.2026. Nic nie jest w trakcie: wszystko, co zaczęte, jest na GitHubie.
+
+**Na stronie:** v0.20.14 „Dłoń na drzwiach” (gałąź `main`): <https://szymon-lgtm62.github.io/noc-otwarcia/>. Gra idzie od biura do ciosu w bunkrze (sceny 1–30), bez zakończenia.
+
+**Czeka na gałęzi `etap-v0.20.12`:** zaczęty PROMPT 1, jeden zapis `a8f73da`: ekipa schodzi graczowi z drogi (`src/crew.js`, `src/map.js`, `src/tuning.js`). Nieprzetestowane, starsze niż `main`. Części 2 i 3 nieruszone. Nie usuwać i nie scalać wprost.
+
+**Kolejność:**
+1. **Uwagi Szymona z telefonu** (do `PLAYTEST.md`): momenty 18 „Kabel i mokre ślady”, 20 „Papieros i pazury”, 21 „Melodia zza wrót”, 24a „Dłoń na drzwiach”, 40 „Barierka” (potem odcisk na podeście).
+2. **PROMPT 1** z `KOLEJKA-3.md`: przenieś zmiany z `etap-v0.20.12` na aktualny `main` i dokończ. Musi być przed PROMPTEM 4, bo otwiera kotłownię.
+3. **PROMPT 4, 5 i 6** z `KOLEJKA-3.md`, każdy osobno. `npm run soak` na końcu PROMPTU 6.
+4. **Decyzje Szymona:** klucz w kotłowni (pomysł w PROMPCIE 4), zakończenie A, B albo C (niżej w tym pliku).
+5. **Potem:** ostateczne dialogi, głosy, za cicha krótkofalówka (`hotel loudness`) i szelest zdjęcia (`bunker loudness`). Jeśli gra ma zarabiać, także wymiana dźwięków niekomercyjnych (CC BY-NC, lista w `ASSETS.md`).
+
+**Testy:** po jednym zestawie naraz (`AT_ONCE=1`), bo na laptopie kończy się pamięć.
+
+## v0.20.14 „Dłoń na drzwiach” (28.12.2026, tag `v0.20.14`)
+- **Drzwi wejściowe:** krwawy odcisk we wszystkich trzech wejściach, osobna scena `door_hand` zaraz po oknie (ok. 50 s). Kod: `src/print.js`, liczby: `T.fear.hand`.
+- **Podest po upadku:** ten sam odcisk; Nowak odzywa się tylko, gdy na niego poświecisz.
+- **Po powrocie z kotłowni** krew jest zaschnięta.
+- **Płynność** (komputer, procesor spowolniony 4×): przy drzwiach 57 kl./s (przed zmianą 58), na podeście 57 (58). Wywołania rysowania: 24 i 34 (było 18 i 33).
+- **Znany problem, sprzed v0.20.13:** szelest zdjęcia w bunkrze jest tak cichy jak tło (test `bunker loudness`, „every sound behind the wardrobe can be heard”). W wersji v0.20.11 pomiar jest taki sam. Nie poprawiałem, bo zadanie tego nie wymienia.
+- **Wyszło słabiej:** rękaw jest gładki, bez fałd, a dłoń na drzwiach nie rzuca cienia. Na podeście odcisk jest mały i namalowany obok znak mocniej przyciąga wzrok. Wskazał to ktoś, kto nie zna gry i widział same zrzuty.
+
+### Test na telefonie (3 kroki, w słuchawkach)
+1. Moment 24a: podejdź do drzwi. Czy od razu widzisz dłoń? Czy krzywy mały palec rzuca się w oczy?
+2. Przyłóż dłoń, potem patrz. Czy dłoń drugiej osoby naprawdę trafia w odcisk? Czy cisza potem jest za długa?
+3. Moment 40, potem zejdź na podest i poświeć na ścianę obok znaku. Czy rozpoznajesz ten palec?
 
 ## v0.20.13 „Ślady, papieros, melodia” (28.12.2026, tag `v0.20.13`)
 - **Ślady:** jeden za plecami, potem 13 kolejnych na oczach gracza, odstępy od 1,2 do 0,35 s, ok. 12 s. Liczby: `T.cellar.found`.

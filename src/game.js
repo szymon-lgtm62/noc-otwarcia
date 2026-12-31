@@ -123,7 +123,7 @@ yield;
 cellar = yield* createCellar({ scene, camera, level, player, audio, eyes, hall, flags: scenes.flags, zoneOf: events.zoneOf, dark: (v) => curtain.set(v) }); // the first fright (cellar.js)
 yield;
 k3 = createK3({ hall, crew, monitor, audio, level, flags: () => scenes.flags });
-fear = yield* createFear({ offer: () => scenes.offer, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
+fear = yield* createFear({ offer: () => scenes.offer, scene, camera, level, player, audio, eyes, hall, cellar, crew, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …and now all of them are afraid (fear.js)
 ballroom = createBallroom({ level, player, audio, eyes, hall, crew, dolls, haunt, monitor, flags: scenes.flags, zoneOf: events.zoneOf }); // …until the balloon (ballroom.js)
 yield;
 kids = yield* createKids({ level, player, audio, eyes, hall, crew, dolls, monitor, flags: scenes.flags }); // the second half: the rooms of the children, the lift (kids.js)
@@ -244,7 +244,7 @@ function toHotel() {
 // Debug and tests: into the story at one of its moments (docs/AKT-1.md, SCENY.md 14–16, AKT-2.md), with what has been decided by then. team = three people, cellar = who goes down
 const MOMENTS = ['entrance', 'bag', 'radio', 'split', 'cameras', 'k3', 'snow', 'cable', 'wardrobe', 'smoke', 'song', 'paper', 'joke', 'window', 'fire', 'boiler', 'gates', 'ballroom', 'exit', 'balloon', 'leave', 'argument', 'kids', 'ladder', 'signs', 'cry', 'back', 'k1', 'burnt', 'lift', 'empty', 'prints', 'attic', 'rail', 'fallen', 'smear', 'tapes', 'alone', 'doll', 'knock', 'tunnel', 'bunker', 'photo', 'blow'];
 function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_prints = true, heard = 'insist', entry = 'A', paper = 'boss', turn_back = 'promise', believed_2 = false, cry = 'help', wife_call, known } = {}) {
-  const flags = { ...skipped().scenes.flags, wife_call }, n = MOMENTS.indexOf(id), after = (k) => n > MOMENTS.indexOf(k), done = [], all = team || ['ewa', 'magda', 'tomek'];
+  const flags = { ...skipped().scenes.flags, wife_call }, n = MOMENTS.indexOf(id === 'hand' ? 'fire' : id), after = (k) => n > MOMENTS.indexOf(k), done = [], all = team || ['ewa', 'magda', 'tomek'];
   for (const p in PEOPLE) flags[`with_${p}`] = all.includes(p) || undefined;
   Object.assign(flags, { entry, hurt: entry === 'A' ? ['magda', 'ewa', 'tomek'].find((p) => all.includes(p)) : undefined });
   if (n > 0) { Object.assign(flags, { front: false, door_try, door_done: true }); done.push('arrive', 'enter_hall', door_try ? 'door_try' : 'door_leave', 'window_plan', 'hall_talk'); }
@@ -261,7 +261,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 10) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
   if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true, curtains: 'shut' }); done.push('paper_seen', 'newspaper'); }
   if (n > 12) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }
-  if (n > 13) { Object.assign(flags, { out: 'none', curtains: 'open' }); done.push('window_out', 'boarded_window'); }
+  if (n > 13) { Object.assign(flags, { out: 'none', curtains: 'open' }); done.push('window_out', 'boarded_window'); if (id !== 'hand') { flags.hand_print = true; done.push('door_hand'); } }
   if (n > 14) { Object.assign(flags, { embers: true, prints: false, mate_in: true }); done.push('embers', 'child_hands'); }
   if (n > 15) { Object.assign(flags, { boiler: true, fire_out: true, gates_due: true }); done.push('boiler_open', 'cold_furnace'); }
   if (n > 16) { delete flags.gates_due; Object.assign(flags, { gates: true, gates_look: 'shut', seen_gates_open: true, to_ballroom: true, balcony: n > 17 || undefined }); done.push('ballroom_open', 'gates_rewind', 'gates_seen', 'ballroom_walk'); }

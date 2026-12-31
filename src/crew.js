@@ -108,10 +108,11 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   }
 
   const gone = (role) => !!flags()['gone_' + role]; // vanished: they stand nowhere any more (cast.js: present)
-  let dark = false; // all torches out (kids.js)
+  let dark = false, frozen = false; // all torches out (kids.js); nobody moves a hand (print.js)
   const api = {
     people, // hall.js moves them about
     get scare() { return scare; }, set scare(v) { scare = v; }, // a shock: it ebbs away by itself
+    get frozen() { return frozen; }, set frozen(on) { frozen = on; },
     set dark(on) { dark = on; }, get dark() { return dark; },
     // they have just been given their roles (flag cellar): everybody stays where they are, only what they are called changes
     recast() { who = cast(flags()); for (const p of people) p.role = roles.find((r) => who[r] === p.fig.id) || p.role; index(); },
@@ -173,7 +174,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
           const here = isDoor(p), ahead = p.path[0] && isDoor(p.path[0]);
           if (!here && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && ahead))) p.path = []; // stop, but not in a doorway
         }
-        live(p, dt, pl);
+        if (!frozen) live(p, dt, pl);
         if (p.follow && !p.busy) keepApart(p, dt);
         const next = p.path[0];
         if (!next) {

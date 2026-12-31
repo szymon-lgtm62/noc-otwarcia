@@ -227,11 +227,21 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Miejsce:** okno w holu, na lewo od wiatrołapu dla kogoś, kto wchodzi (`HOTEL.md`). W scenie 1 było całe i wszyscy je widzieli.
 - **Wyzwalacz:** „Wychodzę. Oknem.”
 - **Mówią:** „Kto zasłonił okno?” – „Nikt. Nikogo tu nie było.” Ktoś rozrywa zasłony. Długo nikt nic nie mówi, potem szeptem „…Tu nie było desek.” [od v0.20.7]
-- **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Jeśli `entry = A`, na skrzydle i klamce drzwi jest rozmazany odcisk dłoni; ktoś tam świeci, gracz podchodzi, widok się zbliża.
+- **Obraz [propozycja]:** deski są osmalone, jak drewno z sali balowej. Potem dłoń na drzwiach, scena 11a.
 - **Dźwięk:** kółka zasłon na karniszu, cisza, oddechy.
 - **Strach:** to samo miejsce, mała zmiana (`STRACH.md` zasada 9). Hotel zamknął nas od środka.
-- **Skutek płotu [propozycja]:** A krew na klamce drzwi, B zadrutowana dziura w siatce, C łańcuch na drzwiach dostaw.
-- **Dalej:** scena 12, po ok. 20 s ciszy. **Autozapis.**
+- **Skutek płotu [propozycja]:** A „To nie moja krew.” przy drzwiach (11a), B zadrutowana dziura w siatce, C łańcuch na drzwiach dostaw.
+- **Dalej:** scena 11a, od razu. **Autozapis.**
+
+### 11a · Dłoń na drzwiach
+`id: door_hand` · [ustalone, prośba Szymona] · **w grze od v0.20.14** · `AKT-1.md` rozdz. 8 · flagi `blood_seen`, `try_hand`, `hand_print`
+- **Miejsce:** wewnętrzna strona drzwi wejściowych, we wszystkich trzech wejściach.
+- **Gracz ma poczuć:** to się jeszcze nie stało, a już tu jest.
+- **Obraz:** krwawy odcisk dłoni z krzywym małym palcem pasuje do dłoni osoby, która idzie z graczem (`pietro`). Ta osoba ma czyste ręce.
+- **Mówią:** „To czyja to dłoń?” – „To farba. Nasza, z torby. Tak?” – „To moja dłoń.” – „Nie mam nawet zadrapania.” – „Odsuń się od tego.”
+- **Strach:** hotel wie wcześniej, tak jak gazeta wydrukowana przed pożarem. Nikt tego nie tłumaczy.
+- **Spłata:** po upadku ten sam odcisk na ścianie podestu, „Ten sam palec.” (`same_finger`).
+- **Dalej:** scena 12, po ok. 4 s ciszy. **Autozapis.**
 
 ### 12 · Ogień
 `id: embers` → `child_hands` → `boiler_open` → `cold_furnace` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 9 (zastępuje dawne „Szukanie wyjścia”)
