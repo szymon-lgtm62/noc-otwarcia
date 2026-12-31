@@ -36,7 +36,7 @@ export const MOMENTS = [
   m('24a', 'Gazeta i okno', 'Dłoń na drzwiach', 'krew klamka odcisk palec ręka', ['hall', 'hand'], { after: ['boarded_window'] }),
   m('25', 'Kotłownia', 'Coś się pali', 'żar piwnica ogień', ['hall', 'fire'], { after: ['door_hand'] }),
   m('26', 'Kotłownia', 'Zimny piec', 'szron popiół drzwi', ['hall', 'boiler'], { after: ['embers'] }),
-  m('27', 'Sala balowa', 'Droga do sali', 'wrota lalki wejście', ['hall', 'ballroom'], { after: ['ballroom_walk', 'ballroom_alone'] }),
+  m('27', 'Sala balowa', 'Droga do sali', 'wrota lalki wejście', ['hall', 'ballroom'], { after: ['ballroom_walk'] }),
   m('28', 'Sala balowa', 'Zaspawane wyjście', 'kurtyna scena drzwi', ['hall', 'exit'], { after: ['ballroom_dolls'] }),
   m('29', 'Sala balowa', 'Balon', 'sznurek chłopiec pisk', ['hall', 'balloon'], { on: ['balloon'] }),
   m('30', 'Piętro i dzieci', 'Kłótnia w bazie', 'policja drabina wina', ['hall', 'argument'], { after: ['regroup'] }),

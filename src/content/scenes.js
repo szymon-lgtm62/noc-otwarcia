@@ -570,7 +570,7 @@ export const SCENES = [
   },
   // ---------- the base: the monitor of the four cameras (SCENY.md 3, 4, 5; a test of 13). Who puts up which camera: scene split ----------
   // The way: the base (a sight) → ✋ computer → ✋ program → sit down → the cameras come on → the door on K3 slams, K4 is dead
-  // → the cellar → the tune in the hall → the newspaper → … → the gates open → rewind K2 → the ballroom.
+  // → the cellar → the tune in the hall → the newspaper → … → the gates open → the ballroom.
   { id: 'setup', place: 'Baza', trigger: { flag: { saw_base: true, packed: true, setup: undefined } }, steps: [{ task: 'computer', at: 'battery' }], sets: { setup: true } },
   {
     id: 'computer_on', place: 'Baza', trigger: { hand: 'battery', label: 'hand', flag: { entrance: true, packed: true } }, // also before the task: whoever is curious. packed: the battery has been carried in
@@ -636,8 +636,9 @@ export const SCENES = [
     steps: [
       { if: { room101: undefined }, set: { room101: 0.6 } }, // a cassette from before v0.20.10
       { if: { k4: undefined }, set: { k4: 'live' } },
-      { set: { checked_k1: true, checked_k2: true, checked_k4: true } },
-      { task: 'cams', at: 'monitor' },
+      { set: { checked_k1: true, checked_k2: true, checked_k3: true, checked_k4: true } },
+      { done: 'cams' }, // all four are there: now it is only looking (not a counter that says 4/4 and stays)
+      { task: 'watch', at: 'monitor' },
       { if: { room101: 0.6 }, until: { sitting: true }, urge: [6, 'look', 'pietro'] },
       { if: { room101: 0.6 }, act: 'k3_pass' },
       { if: { room101: 0.6 }, until: { k3_past: true } },
@@ -648,10 +649,9 @@ export const SCENES = [
       { if: { room101: 0.6 }, clip: 'kids_door', ago: 3 },
       { if: { room101: 0.6 }, clip: 'wardrobe_ajar', ago: 3 },
       { if: { room101: 0.6 }, act: 'k3_shut' }, // …the blow. Sets room101: false
-      { set: { k4: 'snow', checked_k3: true } },
+      { set: { k4: 'snow' } },
       { wait: 1.3 },
       { cams: 'all' }, // three pictures and a dead one
-      { done: 'cams' },
       { say: 'baza', line: 'bang', radio: true, important: true, quick: true },
       { say: 'pietro', line: 'door', radio: true, important: true, quick: true },
       { wait: 0.4 },
@@ -956,40 +956,28 @@ export const SCENES = [
       { say: 'baza', line: 'open', radio: true, important: true },
       { wait: 1.8 },
       { say: 'baza', line: 'nobody', radio: true, important: true },
-      { task: 'rewind', at: 'monitor' },
     ],
   },
-  { id: 'gates_rewind', place: 'Baza', trigger: { after: 'ballroom_open', flag: { sitting: true, seen_gates_open: undefined, gates_skip: undefined } }, steps: [{ say: 'baza', line: 'rewind', radio: true, important: true }] },
+  // The tape of K2 is there for whoever sits down by themselves: no task, and nobody reminds them
+  { id: 'gates_rewind', place: 'Baza', trigger: { after: 'ballroom_open', flag: { sitting: true, seen_gates_open: undefined, dolls_seen: undefined } }, steps: [{ say: 'baza', line: 'rewind', radio: true, important: true }] },
   {
-    id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true, gates_skip: undefined } },
+    id: 'gates_seen', place: 'Baza', trigger: { after: 'ballroom_open', flag: { seen_gates_open: true, dolls_seen: undefined } },
     steps: [
-      { done: 'rewind' },
       { wait: 1.2 },
       { say: 'nowak', line: 'nobody' },
       { say: 'piwnica', line: 'paper_gone', radio: true, important: true },
-      { wait: 1.4 },
-      { say: 'pietro', line: 'exit', radio: true, important: true },
     ],
   },
-  { id: 'gates_skipped', place: 'Sala balowa', trigger: { after: 'ballroom_open', enter: 'Sala balowa', flag: { seen_gates_open: undefined } }, steps: [{ done: 'rewind' }], sets: { gates_skip: true } }, // went in without rewinding
   // ---------- the ballroom (docs/SCENY.md 14–16; ballroom.js): two of them come along ----------
   {
-    id: 'ballroom_walk', place: 'Baza', trigger: { after: 'gates_seen', flag: { to_ballroom: undefined } },
+    id: 'ballroom_walk', place: 'Baza', trigger: { after: 'ballroom_open', flag: { to_ballroom: undefined } }, // at once: the gates are open, so that is where you go. Also for an older cassette with the task to rewind
     steps: [
+      { task: 'ballroom', at: 'G' },
+      { follow: 'pietro' }, { follow: 'piwnica' },
       { wait: 0.8 },
+      { say: 'pietro', line: 'exit', radio: true, important: true },
       { say: 'piwnica', line: 'together', radio: true, important: true },
       { say: 'baza', line: 'stay', radio: true, important: true },
-      { follow: 'pietro' }, { follow: 'piwnica' },
-      { task: 'ballroom', at: 'dance' },
-    ],
-    sets: { to_ballroom: true },
-  },
-  {
-    id: 'ballroom_alone', place: 'Sala balowa', trigger: { after: 'gates_skipped', flag: { to_ballroom: undefined } }, // you went ahead: they run after you
-    steps: [
-      { task: 'ballroom', at: 'dance' },
-      { say: 'pietro', line: 'wait', radio: true, important: true },
-      { follow: 'pietro' }, { follow: 'piwnica' },
     ],
     sets: { to_ballroom: true },
   },

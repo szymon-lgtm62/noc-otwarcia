@@ -299,9 +299,8 @@ export const PL = {
       open: 'Drzwi od sali balowej są otwarte.', nobody: 'Nikt ich nie otwierał.',
     },
     gates_rewind: { rewind: 'Cofnij nagranie. Sam zobacz.' },
-    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.', exit: 'Sala ma z tyłu wyjście ewakuacyjne.' },
-    ballroom_walk: { together: 'Nie idziesz tam bez nas.', stay: 'Zostaję przy kamerach. Ktoś musi was widzieć.' },
-    ballroom_alone: { wait: 'Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.' },
+    gates_seen: { nobody: 'Otwierają się same. Nikogo przy nich nie ma.', paper_gone: 'Gazety też już nie ma.' },
+    ballroom_walk: { exit: 'Sala ma z tyłu wyjście ewakuacyjne.', together: 'Nie idziesz tam bez nas.', stay: 'Zostaję przy kamerach. Ktoś musi was widzieć.' },
     ballroom_dolls: { what: 'Co tu się, kurwa, dzieje?', kids: 'To są te dzieci z gazety.', only: 'To lalki. To tylko lalki.' },
     fire_exit: { shoulder: 'Pchnij barkiem', kick: 'Kopnij', call: 'Zawołaj kogoś do pomocy', help: 'Pomóż mi.', welded: 'Zaspawane. Ktoś je zaspawał.' },
     balloon: { who: 'On go trzymał. Kto to zrobił?', react: REACT, react_too: REACT, noise: 'Co się tam dzieje? Na dwójce mam sam śnieg.' }, // everybody in their own way
@@ -438,7 +437,7 @@ export const PL = {
     window2: { text: 'Idź z ekipą do okna', hint: 'Okno jest w holu, obok wiatrołapu. Ekipa już tam idzie.' },
     fire: { text: 'Sprawdź, co się pali w piwnicy', hint: 'Zejdź klatką służbową do piwnicy. Światło bije spod drzwi w głębi magazynu, po lewej od wejścia. Stań przed nimi i stuknij ✋.' },
     furnace: { text: 'Zajrzyj do kotłowni', hint: 'Drzwi są otwarte. Podejdź do pieca.' },
-    ballroom: { text: 'Idź z ekipą do sali balowej', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Teraz stoją otworem.' },
+    ballroom: { text: 'Idź do sali balowej', hint: 'Wielkie wrota są w holu, na wprost wejścia, między schodami. Teraz stoją otworem.' },
     exit: { text: 'Dojdź do wyjścia za kurtyną', hint: 'Na scenę wchodzi się schodkami z prawej strony. Drzwi są za kurtyną, na samym środku.' },
     leave: { text: 'Wyjdź z sali', hint: 'Wróć tą samą drogą: schodki, między lalkami, wrota.' },
     back_crew: { text: 'Wróć do reszty', hint: 'Reszta ekipy jest w pokoju ochrony, za recepcją. Wyjdź na klatkę służbową i wejdź po schodach do holu.' },
@@ -470,7 +469,6 @@ export const PL = {
     photo: { text: 'Rozejrzyj się', hint: 'Na stole przy świecy leży zdjęcie. Podejdź i je obejrzyj.' },
     names: { text: 'Przeczytaj karteczki', hint: 'Na ścianie po lewej od wejścia wiszą małe wieszaki. Pod każdym jest karteczka.' },
     attic: { text: 'Idź po śladach na strych', hint: 'Wejdź klatką służbową na sam strych. Ślady kończą się przed drzwiami strychu.' },
-    rewind: { text: 'Cofnij nagranie z kamery K2', hint: 'Usiądź przed monitorem, stuknij obraz K2 i przytrzymaj ◀◀. Puść, gdy wrota będą zamknięte, i patrz.' },
   },
   // Sights of Act I (sights.js): they come one by one as tasks; go up close and look for a second. title = shown after ✓
   sights: {

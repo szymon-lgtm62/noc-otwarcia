@@ -83,7 +83,7 @@ export function* createFear({ offer, scene, camera, level, player, audio, eyes, 
   function change(dt) {
     const p = player.state, inside = p.f === 0 && p.z > 35 && p.x < 14;
     if (flags.boards_due && !flags.window_boarded && unseen('window', [...WINDOW, ...print.points], dt)) { flags.window_boarded = true; flags.curtains = 'shut'; delete flags.boards_due; }
-    if (flags.boiler === undefined && (flags.k4 === 'snow' || flags.window_boarded)) flags.boiler_due = true;
+    if (flags.boiler === undefined && ((flags.smoked && p.f !== 0) || flags.window_boarded)) flags.boiler_due = true; // open the first time you are down there; you find it shut when you come back to the fire
     if (flags.boiler_due && !inside && unseen('boiler', DOORWAY, dt, false)) { delete flags.boiler_due; flags.boiler = false; level.doors.boiler.set(false, true); } // shut, without a sound
     if (flags.embers && flags.prints && !eyes.byPlayer(cellar.points)) flags.prints = false; // the wet feet have dried
     if (flags.gates_due && p.f === 1 && (zoneOf(p) === BASE || Math.hypot(p.x - SPOTS.base_door.x, p.z - SPOTS.base_door.z) < C.base)) {

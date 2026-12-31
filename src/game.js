@@ -256,8 +256,7 @@ function toHall(id, team, { cellar, door_try = false, fake_signs = true, told_pr
   if (n > 6) done.push('k4_snow');
   if (n > 7) { Object.assign(flags, { room101: 0.12, k4: 'live', bulb_out: true, cable_fixed: true, prints: true, prints_seen: true }); done.push('cable', 'wet_prints'); }
   if (n > 8) { Object.assign(flags, { wardrobe: T.cellar.open.angle, told_prints, asked: true, prints: false }); done.push('wardrobe_open', 'wardrobe_ask'); }
-  if (n > 9) { Object.assign(flags, { marks: true, smoked: true }); done.push('smoke'); }
-  if (n > 6) flags.boiler = false;
+  if (n > 9) { Object.assign(flags, { marks: true, smoked: true, boiler: false }); done.push('smoke'); }
   if (n > 10) { Object.assign(flags, { gates_look: 'knob', song_cut: true, heard }); done.push('hall_song'); }
   if (n > 11) { Object.assign(flags, { gates_look: 'paper', paper_known: true, window_boarded: true, curtains: 'shut' }); done.push('paper_seen', 'newspaper'); }
   if (n > 12) { flags.paper = paper; done.push('paper_call', 'whose_joke'); }

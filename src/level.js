@@ -225,7 +225,7 @@ export function* loadLevel(texts, scene) {
     ...(kids && { room101: door('room101', [kids], { cell: 'room', into: 1, hinge: 0.96, right: true, swing: 2.9, speed: T.doors.speed * 2, creep: T.doors.creep, slam: T.doors.slam, whole: true }) }), // hinged on the side of camera K3: ajar, it shows the dark room behind it
   };
   const boiler = map.find('D').find((t) => t.f === 0 && t.z === 35);
-  if (boiler) doors.boiler = door('boiler', [boiler], { cell: 'boiler', into: 1, hinge: 0.08, swing: 1.5, speed: T.doors.speed, open: true }); // the boiler room: stands open until nobody looks (fear.js), then shut until scene 12
+  if (boiler) doors.boiler = door('boiler', [boiler], { cell: 'boiler', into: 1, hinge: 0.08, swing: 1.5, speed: T.doors.speed, open: true }); // the boiler room: stands open the first time you are in the cellar, shuts when you have left it (fear.js), until scene 12
   const gateLook = yield* dressGates(doors.gates, F, floorMat, farGoldMat, groups, bake, SHINE);
   yield;
   const night = nightOutside(doors.front);
