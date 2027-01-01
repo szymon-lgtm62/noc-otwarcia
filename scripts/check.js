@@ -1964,10 +1964,13 @@ suite('out of the way', async () => { // whoever comes along is never in front o
       G.teleport(q.x, q.z, q.yaw + Math.PI, 0, q.f); G.tick(0.1); let face = 9; for (let i = 0; i < 12; i++) { G.tick(0.1); m(); } face = near; near = 9; stuck = 0;
       const back = window.__walk(from, { run, each: m, max: 40 }); out[name + (run ? ' run' : '')] = [inn && back, +face.toFixed(2), +near.toFixed(2), +touch.toFixed(1), +stuck.toFixed(1), G.crew.filter((c) => c.follow).length];
     }
-    return out;
+    // wherever you stop, after a while none of them stands in a doorway: in the middle of room 101, right inside its door, in the base, in the kitchen
+    const doors = [['ladder', [6, 32.6], [4.5, 29.6], 2], ['ladder', [6, 32.6], [4.5, 30.6], 2], ['argument', [38, 34], [45, 38], 1], ['argument', [20, 31], [20, 25], 1]].map(([jump, from, to, f]) => { G.toHall(jump); if (f === 2) G.setFlag('room101', true); G.teleport(...from, 0, 0, f); for (let i = 0; i < 30; i++) G.tick(0.1); G.teleport(...to, Math.PI, 0, f); for (let i = 0; i < 150; i++) G.tick(0.1); return G.crew.filter((c) => c.follow && (c.moving || c.f !== f || G.level.mouth(c.f, Math.floor(c.x), Math.floor(c.z)))).length; });
+    return { out, doors };
   });
   if (process.env.SHOW) console.log(JSON.stringify(r));
-  ok(Object.values(r).every(([there, face, near, touch]) => there && face >= 0.95 && touch < 0.35), `out of the way: in, a look back and out again, and nobody is in front of you (there and back, closest when you look back, closest on the way out, seconds in somebody, seconds standing, how many come along: ${JSON.stringify(r)})`);
+  ok(!r.doors.some(Boolean), `out of the way: wherever you stop, nobody stays in a doorway (${r.doors})`);
+  ok(Object.values(r.out).every(([there, face, near, touch]) => there && face >= 0.95 && touch < 0.35), `out of the way: in, a look back and out again, and nobody is in front of you (there and back, closest when you look back, closest on the way out, seconds in somebody, seconds standing, how many come along: ${JSON.stringify(r)})`);
   await noErrors(p);
 });
 suite('door hand', async () => {

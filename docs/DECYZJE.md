@@ -9,6 +9,7 @@ Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć
 - **Kwestia „Sala ma z tyłu wyjście ewakuacyjne.” pada teraz przy wyjściu do sali, a nie po nagraniu.** *Dlaczego:* nagranie jest nieobowiązkowe, a bez tego zdania nie wiadomo, po co tam iść. Słowa bez zmian.
 - **Usunięta kwestia „Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.”** (`ballroom_alone`). *Dlaczego:* ekipa idzie z graczem od razu, więc nikt już nie wchodzi sam.
 - **„Sprawdź 4 kamery” kończy się, gdy działa czwarta kamera,** potem jest „Obserwuj kamery” aż do trzasku. *Dlaczego:* licznik pokazywał 4/4, a zadanie dalej wisiało.
+- **Zadania przy oknie, drzwiach i piecu znikają po dojściu, bez dźwięku „odhaczenia”.** *Dlaczego:* cel był już spełniony, a tam ma być cisza.
 - **Stara kaseta z zadaniem „Cofnij nagranie z kamery K2”** dostaje zadanie „Idź do sali balowej”.
 
 ## 28.12.2026 (v0.20.14: Dłoń na drzwiach)

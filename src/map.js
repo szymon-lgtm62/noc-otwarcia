@@ -176,14 +176,14 @@ export function createMap(texts) {
     return out;
   }
   // Out of the way of somebody at `who` who goes in the direction (dx, dz): the tiles to walk from p. A step aside wherever there is room for it;
-  // in a passage back to where there is. taken = where others stand
-  function aside(p, who, dx, dz, taken = []) {
+  // in a passage back to where there is. taken = where others stand, clear = nowhere near a door
+  function aside(p, who, dx, dz, taken = [], clear = false) {
     const a = near(p); if (!a) return null;
     const across = (q) => (q.x - who.x) * dz - (q.z - who.z) * dx, along = (q) => (q.x - who.x) * dx + (q.z - who.z) * dz, side = Math.sign(across(p)), from = new Map([[id(a), null]]);
     let best = null, cost = Infinity, ring = [id(a)];
     const look = (i, steps) => {
       const q = tile(Math.floor(i / (w * h)), i % w, Math.floor(i / w) % h), x = Math.floor(q.x), z = Math.floor(q.z), off = Math.abs(across(q));
-      if (isDoor(q.f, x, z) || Math.hypot(q.x - who.x, q.z - who.z) < 1) return;
+      if (isDoor(q.f, x, z) || (clear && mouth(q.f, x, z)) || Math.hypot(q.x - who.x, q.z - who.z) < 1) return;
       const c = steps + (off < 0.9 ? 20 - along(q) : 0) + (side && Math.sign(across(q)) !== side ? 0.6 : 0) + 0.25 * Math.abs(along(q) - along(p)) + (mouth(q.f, x, z) ? 1.2 : 0) + (taken.some((o) => o.f === q.f && Math.hypot(o.x - q.x, o.z - q.z) < 0.8) ? 3 : 0);
       if (c < cost) { cost = c; best = i; }
     };

@@ -104,11 +104,13 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
     if (!(still ? coming || d < G.room : coming && (p.follow || inWay(p)))) return; // whoever is on an errand goes round you, except in a doorway
     p.give = level.aside(p, pl, ux, uz, people.filter((o) => o !== p && o.visible));
   }
+  const near = (t, pl) => t.f === pl.f && Math.hypot(t.x - pl.x, t.z - pl.z) < 0.8;
   // A room with one way out: beside its door, never in it. The place nearest to them that you are not at
   function beside(p, pl) {
     const n = level.nook(pl); if (!n) return null;
     const free = n.spots.filter((s) => Math.hypot(s.x - pl.x, s.z - pl.z) > C.give.room + 0.4 && !people.some((o) => o !== p && o.visible && Math.hypot((o.spot || o).x - s.x, (o.spot || o).z - s.z) < 0.9));
-    return (p.spot && free.find((s) => s.x === p.spot.x && s.z === p.spot.z)) || free.find((s) => s.inside) || free[0] || null;
+    const same = free.find((s) => s.x === p.spot?.x && s.z === p.spot?.z); // inside first (map.js); only where they get to without going through you: otherwise they wait outside
+    return [...(same ? [same] : []), ...free].find((s) => { const way = level.route(p, s); return way && !way.some((t) => near(t, pl)); }) || null;
   }
 
   // two behind you: the second one keeps further back, and nobody stands in somebody else
@@ -189,10 +191,11 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
             const s = (p.spot = apart ? null : beside(p, pl));
             if (s) { if (Math.hypot(s.x - p.x, s.z - p.z) > 0.6) p.path = level.route(p, s) || []; }
             else if (apart || toPlayer > C.followFar + back) p.path = level.route(p, pl) || [];
-            else if (!p.path.length && !p.busy && inWay(p)) p.give = level.aside(p, pl, Math.sin(p.yaw), Math.cos(p.yaw), people.filter((o) => o !== p && o.visible));
+            else if (!p.path.length && !p.busy && inWay(p)) p.give = level.aside(p, pl, Math.sin(p.yaw), Math.cos(p.yaw), people.filter((o) => o !== p && o.visible), true);
           }
           if (!p.spot && !inWay(p) && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && p.path[0] && inWay(p.path[0])))) p.path = []; // stop
-          else if (p.path[0] && !apart && toPlayer < C.give.room + 0.2 && Math.hypot(p.path[0].x - pl.x, p.path[0].z - pl.z) < toPlayer) p.path = []; // you are in the doorway: not through you
+          else if (!apart && toPlayer < C.give.room + 0.2 && p.path.slice(0, 2).some((t) => near(t, pl))) p.path = []; // you are in the doorway: not through you
+          if (!p.spot && !apart && p.path[0] && toPlayer < C.followFar + back && people.some((o) => o !== p && o.visible && !o.path.length && o.f === p.f && Math.hypot(o.x - p.path[0].x, o.z - p.path[0].z) < 0.6)) p.path = []; // somebody stands there already: no pushing
         }
         if (!frozen) live(p, dt, pl);
         if (p.follow && !p.busy && !p.give && !p.spot) keepApart(p, dt);
