@@ -25,6 +25,9 @@ PROMPT 1 z `KOLEJKA-3.md` (dawniej planowany jako v0.20.12).
 - **Od wrót prosto do sali:** bez siadania do monitora. Nagranie K2 tylko dla chętnych.
 - **Przegląd wszystkich zadań od recepcji do wyjścia z sali:** poprawione cztery: „Sprawdź 4 kamery” (wisiało z 4/4), „Idź z ekipą do okna” (ok. 30 s za długo), „Podejdź do drzwi” (ok. 50 s), „Zajrzyj do kotłowni” (ok. 8 s). Pozostałe bez zmian.
 
+- **Testy:** 100 zestawów, po jednym naraz. Nie przechodzą dwa stare (`hotel loudness`: krótkofalówka, `bunker loudness`: szelest zdjęcia). `fall loudness` raz nie przeszedł, a powtórzony przeszedł: szum w słuchawce telefonu leży na granicy słyszalności (też do poprawienia przy dźwiękach).
+- **Płynność** (procesor ×4, dwie osoby idą za graczem): pokój 101 i hol po ok. 50–56 klatek, tyle samo co przed zmianą.
+
 ### Test na telefonie (3 kroki)
 1. Moment 18: w piwnicy zajrzyj do kotłowni, zanim poprawisz kabel. Otwarta i zwyczajna?
 2. Moment 26: wejdź do kotłowni, odwróć się i wyjdź. Czy ktoś stoi Ci na drodze?

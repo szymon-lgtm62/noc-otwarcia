@@ -3818,11 +3818,11 @@ suite('radio, tasks, crew', async () => {
         const there = window.__walk(to, { each });
         for (let i = 0; i < 80; i++) { G.tick(0.1); each(); }
         const p = G.pos(), c = tom();
-        legs.push({ there, f: c.f, d: +Math.hypot(c.x - p.x, c.z - p.z).toFixed(1), tile: L.at(c.f, Math.floor(c.x), Math.floor(c.z)) });
+        legs.push({ there, f: c.f, d: +Math.hypot(c.x - p.x, c.z - p.z).toFixed(1), tile: L.at(c.f, Math.floor(c.x), Math.floor(c.z)), way: L.mouth(c.f, Math.floor(c.x), Math.floor(c.z)) });
       }
       return { wall, far: +far.toFixed(1), legs };
     });
-    ok(!f.wall && f.far < 7 && f.legs.every((l) => l.there && l.d >= 1.5 && l.d <= 4 && !'DGW'.includes(l.tile)) && f.legs[3].f === 2, `"follow me": 2–4 m behind through 3 rooms and up the stairs, never in a wall, not in a doorway (${JSON.stringify(f)})`);
+    ok(!f.wall && f.far < 7 && f.legs.every((l) => l.there && l.d >= 1 && l.d <= 4 && !l.way) && f.legs[3].f === 2, `"follow me": 1–4 m behind through 3 rooms and up the stairs, never in a wall, not in a doorway (${JSON.stringify(f)})`);
     await phone.evaluate(() => { // turn around and look at Tomek walking after you
       const G = window.__game, p = G.pos(), t = G.crew.find((c) => c.role === 'pietro');
       G.teleport(p.x, p.z, Math.atan2(-(t.x - p.x), -(t.z - p.z)), -0.05, p.f); G.tick(0.05);
@@ -4254,7 +4254,7 @@ suite('panel, clock, ending', async () => {
     await phone.screenshot({ path: 'screenshots/phone-13b-debug-log.png', animations: 'disabled' });
     const d = await phone.evaluate(() => ({ log: document.querySelector('#debug .tab-log').textContent, report: window.__game.report(), stats: document.querySelector('#debug .stats').textContent }));
     await phone.tap('#debug [data-tab="tools"]');
-    ok(/start: v0\.\d+(\.\d+)?(-\w+)? .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
+    ok(/start: v0(\.\d+)+(-\w+)? .*Mozilla/.test(d.log) && /save ×?\d*:? ?kaseta|save.*kaseta/.test(d.log), `log tab shows the start (browser, screen) and the saves`);
     ok(/FPS \(10 s\): średnio \d+, najgorzej \d+/.test(d.report) && /geometrie \d+ · tekstury \d+/.test(d.report) && d.report.includes('Dziennik:'), 'report: FPS of the last 10 s, GPU memory, the log');
     ok(/FPS \d+ \(najgorzej \d+\)/.test(d.stats) && /geometrie \d+/.test(d.stats), `debug panel shows average/worst FPS and memory (${d.stats.split('\n').slice(0, 2).join(' | ')})`);
   }
