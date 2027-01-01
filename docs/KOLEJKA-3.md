@@ -6,7 +6,7 @@ Sześć osobnych promptów. Jeden prompt = jedno miejsce w grze = jedno wdrożen
 
 **Stan** (Claude Code aktualizuje po każdej części: co zrobione, co dalej)
 
-- [ ] PROMPT 1: Tomek, zadania, otwarta kotłownia (`v0.20.12`). Przerwany 28.12.2026: zaczęta część 1 (nieprzetestowana) czeka na gałęzi `etap-v0.20.12`, części 2 i 3 nieruszone.
+- [x] PROMPT 1: Tomek, zadania, otwarta kotłownia (`v0.20.14.1` zamiast `v0.20.12`). Trzy części gotowe 1.01.2027.
 - [x] PROMPT 2: Ślady, papieros, melodia (`v0.20.13`). Trzy części gotowe 28.12.2026. „Co wynika z researchu” dopisane do `STRACH.md`.
 - [x] PROMPT 3: Dłoń na drzwiach (`v0.20.14`). Trzy części gotowe 28.12.2026. Kod: `src/print.js`.
 - [ ] PROMPT 4: Kotłownia (`v0.20.15`)

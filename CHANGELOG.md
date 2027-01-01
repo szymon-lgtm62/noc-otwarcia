@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.20.14.1] 2027-01-01: Wolna droga, otwarta kotłownia
+- Nikt z ekipy nie stoi już w drzwiach. W małym pokoju stają z boku albo czekają na korytarzu, a gdy na kogoś idziesz, robi krok w bok.
+- Kotłownia jest otwarta, gdy schodzisz do piwnicy pierwszy raz. Zamyka się dopiero, gdy wrócisz na górę.
+- Po słowach „Drzwi od sali balowej są otwarte.” zadanie od razu prowadzi do sali, a dwie osoby idą z Tobą. Nagranie z K2 możesz obejrzeć, ale nie musisz.
+- Zadania przy oknie, drzwiach wejściowych i piecu znikają od razu, gdy dojdziesz na miejsce. „Sprawdź 4 kamery” nie wisi już z licznikiem 4/4.
+
 ## [v0.20.14] 2026-12-28: Dłoń na drzwiach
 - Na drzwiach wejściowych, we wszystkich trzech wejściach, jest krwawy odcisk dłoni z krzywym małym palcem. Smuga prowadzi do klamki, jedna kropla jeszcze spływa.
 - Możesz przyłożyć swoją dłoń: nie pasuje. Potem swoją, nieproszona, przykłada osoba, która idzie z Tobą. Pasuje co do palca, a jej ręka jest czysta.

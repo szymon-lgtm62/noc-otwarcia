@@ -135,6 +135,75 @@ export function createMap(texts) {
     return out.reverse();
   }
 
+  // ---------- where people do not stand in the way (crew.js) ----------
+  const isDoor = (f, x, z) => at(f, x, z) === 'D' || DOORS.includes(at(f, x, z));
+  // a doorway, or so close to one that whoever comes through walks into you
+  const mouths = new Map(), mouth = (f, x, z) => { const k = (f * h + z) * w + x; if (!mouths.has(k)) mouths.set(k, atMouth(f, x, z)); return mouths.get(k); }; // asked in every picture; the walls and where the doors are never change
+  const atMouth = (f, x, z) => {
+    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+      if (!isDoor(f, x + dx, z + dz)) continue;
+      if (Math.max(Math.abs(dx), Math.abs(dz)) < 2 || (!dx && !isSolid(f, x, z + dz / 2)) || (!dz && !isSolid(f, x + dx / 2, z))) return true;
+    }
+    return false;
+  };
+  // A small room with one way in and out: where to stand beside its door, inside first, then outside. null = any other place
+  const nooks = new Map();
+  function nook({ x, z, f }) {
+    const k = (f * h + Math.floor(z)) * w + Math.floor(x);
+    if (nooks.has(k)) return nooks.get(k);
+    const seen = new Set([k]), todo = [[Math.floor(x), Math.floor(z)]], exits = new Map(); let small = !isDoor(f, ...todo[0]);
+    while (todo.length && small) {
+      const [a, b] = todo.pop();
+      if (seen.size > 100 || (RUNS + VOID).includes(at(f, a, b))) small = false;
+      for (const [dx, dz] of NEIGHBOURS.slice(0, 4)) {
+        const i = (f * h + b + dz) * w + a + dx, c = at(f, a + dx, b + dz);
+        if (isDoor(f, a + dx, b + dz)) exits.set(i, { x: a + dx, z: b + dz, dx, dz });
+        else if (!WALLS.includes(c) && !seen.has(i)) { seen.add(i); todo.push([a + dx, b + dz]); }
+      }
+    }
+    const D = [...exits.values()], d = D[0], one = small && d && D.every((e) => e.dx === d.dx && e.dz === d.dz && Math.abs(e.x - d.x) + Math.abs(e.z - d.z) < D.length);
+    let out = null;
+    if (one) {
+      const cx = D.reduce((n, e) => n + e.x, 0) / D.length + 0.5, cz = D.reduce((n, e) => n + e.z, 0) / D.length + 0.5, half = (D.length - 1) / 2, spots = [];
+      for (const way of [-1, 1]) for (const deep of [1, 2]) for (const side of [-2, 2, -3, 3]) { // way -1: inside
+        const s = side + Math.sign(side) * half, q = { f, x: Math.floor(cx + d.dx * deep * way + d.dz * s) + 0.5, z: Math.floor(cz + d.dz * deep * way + d.dx * s) + 0.5 };
+        const i = (f * h + Math.floor(q.z)) * w + Math.floor(q.x);
+        if (isSolid(f, Math.floor(q.x), Math.floor(q.z)) || mouth(f, Math.floor(q.x), Math.floor(q.z)) || seen.has(i) !== way < 0 || (way > 0 && !lineOfSight({ x: q.x, y: FLOORS[f].y + 1, z: q.z }, { x: cx + d.dx, y: FLOORS[f].y + 1, z: cz + d.dz }))) continue;
+        spots.push({ ...q, inside: way < 0 });
+      }
+      out = { door: { f, x: cx, z: cz }, spots };
+    }
+    for (const i of seen) nooks.set(i, out);
+    return out;
+  }
+  // Out of the way of somebody at `who` who goes in the direction (dx, dz): the tiles to walk from p. A step aside wherever there is room for it;
+  // in a passage back to where there is. taken = where others stand, clear = nowhere near a door
+  function aside(p, who, dx, dz, taken = [], clear = false) {
+    const a = near(p); if (!a) return null;
+    const across = (q) => (q.x - who.x) * dz - (q.z - who.z) * dx, along = (q) => (q.x - who.x) * dx + (q.z - who.z) * dz, side = Math.sign(across(p)), from = new Map([[id(a), null]]);
+    let best = null, cost = Infinity, ring = [id(a)];
+    const look = (i, steps) => {
+      const q = tile(Math.floor(i / (w * h)), i % w, Math.floor(i / w) % h), x = Math.floor(q.x), z = Math.floor(q.z), off = Math.abs(across(q));
+      if (isDoor(q.f, x, z) || (clear && mouth(q.f, x, z)) || Math.hypot(q.x - who.x, q.z - who.z) < 1) return;
+      const c = steps + (off < 0.9 ? 20 - along(q) : 0) + (side && Math.sign(across(q)) !== side ? 0.6 : 0) + 0.25 * Math.abs(along(q) - along(p)) + (mouth(q.f, x, z) ? 1.2 : 0) + (taken.some((o) => o.f === q.f && Math.hypot(o.x - q.x, o.z - q.z) < 0.8) ? 3 : 0);
+      if (c < cost) { cost = c; best = i; }
+    };
+    look(ring[0], 0);
+    for (let steps = 1; steps < 9 && ring.length && steps < cost; steps++) {
+      const next = [];
+      for (const i of ring) for (const n of linksOf(i)) {
+        if (from.has(n)) continue;
+        const x = (n % w) + 0.5, z = (Math.floor(n / w) % h) + 0.5;
+        if (Math.hypot(x - who.x, z - who.z) < Math.min(0.8, Math.hypot(p.x - who.x, p.z - who.z))) continue; // not through them
+        from.set(n, i); next.push(n); look(n, steps);
+      }
+      ring = next;
+    }
+    if (best === null) return null;
+    const out = []; for (let i = best; i !== null; i = from.get(i)) out.push(tile(Math.floor(i / (w * h)), i % w, Math.floor(i / w) % h));
+    return out.length > 1 ? out.reverse().slice(1) : out;
+  }
+
   // Can you walk from a to b in a straight line, as wide as you are? (seeing a place is not enough: a railing, a counter)
   function straight(a, b, wide = 0.28) {
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1;
@@ -176,7 +245,7 @@ export function createMap(texts) {
   const s = find('S').find((t) => t.f === GROUND);
   if (!s) throw new Error('Map ground has no start tile S');
   return {
-    w, h, at, find, base: baseAt, styleAt, isSolid, hides, heightAt, levelAt, reach, near, route, straight, lineOfSight, shape, openAbove, rooms,
+    w, h, at, find, base: baseAt, styleAt, isSolid, hides, heightAt, levelAt, reach, near, route, mouth, nook, aside, straight, lineOfSight, shape, openAbove, rooms,
     start: { ...tile(GROUND, s.x, s.z), yaw: 0 }, // faces up the map (north)
     hall: rooms.find((r) => r.f === GROUND && r.id === '2'), // where a player with no valid place is put
     setOpen(tiles, open) {

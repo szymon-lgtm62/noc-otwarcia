@@ -74,13 +74,15 @@ function upgrade(s) {
   if (s.version === 8) { // v0.13.3: between the tune in the hall and the open gates there is now the newspaper, the window and the cold furnace (AKT-1.md ch. 8–9).
     // The gates are open: all of that is over. Otherwise it all comes, also when they were just about to open
     const { data } = s, sc = data.scenes || {}, f = { ...(sc.flags?.entrance && { fake_signs: false }), ...sc.flags }, had = sc.done || [], past = !!f.gates, now = sc.current === 'ballroom_open' ? null : sc.current ?? null;
-    s = { ...s, version: 9, data: { ...data, ...(had.includes('hall_song') && !past && { tasks: { task: { id: 'back_base', at: 'base' } } }), ...(past && data.tasks?.task?.id === 'monitor' && { tasks: { task: { id: 'rewind', at: 'monitor' } } }), scenes: {
+    s = { ...s, version: 9, data: { ...data, ...(had.includes('hall_song') && !past && { tasks: { task: { id: 'back_base', at: 'base' } } }), ...(past && data.tasks?.task?.id === 'monitor' && { tasks: { task: { id: 'ballroom', at: 'G' } } }), scenes: {
       flags: past ? { ...f, window_boarded: true, out: 'none', paper: 'nobody', embers: true, fire_out: true, boiler: true, prints: false } : f, current: now,
       done: past ? [...new Set([...had, 'paper_seen', 'newspaper', 'paper_call', 'whose_joke', 'window_out', 'boarded_window', 'embers', 'child_hands', 'boiler_open', 'cold_furnace', 'ballroom_open'])] : had.filter((id) => id !== 'ballroom_open') } } };
   }
   const f = s.data?.scenes?.flags; // v0.17.0: cassettes older than the cellar never had its wardrobe opened
   if (f && f.wardrobe === undefined && s.data.scenes.done?.includes('wardrobe_open')) Object.assign(f, { wardrobe: 0.6, smoked: true });
   if (f?.room101 === 0.35) { if (s.data.scenes.done?.includes('first_unease')) f.room101 = 0.12; else delete f.room101; } // v0.20.10: the door opens the other way, and it slams first
+  if (f && !f.smoked && !f.window_boarded) { delete f.boiler; delete f.boiler_due; } // …the boiler room stands open the first time you are down there
+  if (s.data?.tasks?.task?.id === 'rewind') s.data.tasks.task = { id: 'ballroom', at: 'G' }; // v0.20.14.1: the gates stand open, nobody has to rewind first
   return s.version === VERSION ? s : null;
 }
 export const slotInfo = (n) => { const s = migrate(read(SLOT(n))); return s?.info ? { ...s.info, ended: s.data?.scenes?.flags?.title_shown === PART } : null; }; // a night that was over in an older version goes on: there is more of it now

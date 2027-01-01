@@ -1,22 +1,37 @@
 # Status projektu (przekazanie między sesjami)
 
-Ostatnia aktualizacja: 28.12.2026. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11, v0.20.13 i v0.20.14 „Dłoń na drzwiach” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (**PROMPT 1, v0.20.12, jest przerwany**: część 1 na gałęzi `etap-v0.20.12`). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
+Ostatnia aktualizacja: 1.01.2027. **v0.18, v0.18.1, v0.19, v0.20, v0.20.1, v0.20.2, v0.20.3, v0.20.4, v0.20.5, v0.20.6, v0.20.7, v0.20.8, v0.20.9, v0.20.10, v0.20.11, v0.20.13, v0.20.14 i v0.20.14.1 „Wolna droga” gotowe i scalone** (każda ma swój tag). Kolejne zadania: `KOLEJKA-3.md` (PROMPTY 1–3 gotowe, następny: 4). Gra idzie od biura do ciosu w bunkrze (sceny 1–30). Następny krok: uwagi z telefonu do `PLAYTEST.md` i **wybór zakończenia** (trzy propozycje niżej).
 
 ## Wznowienie w styczniu
-Przerwa od 28.12.2026. Nic nie jest w trakcie: wszystko, co zaczęte, jest na GitHubie.
+Przerwa od 28.12.2026, wznowione 31.12.2026 PROMPTEM 1. Nic nie jest w trakcie.
 
-**Na stronie:** v0.20.14 „Dłoń na drzwiach” (gałąź `main`): <https://szymon-lgtm62.github.io/noc-otwarcia/>. Gra idzie od biura do ciosu w bunkrze (sceny 1–30), bez zakończenia.
+**Na stronie:** v0.20.14.1 „Wolna droga, otwarta kotłownia” (gałąź `main`): <https://szymon-lgtm62.github.io/noc-otwarcia/>. Gra idzie od biura do ciosu w bunkrze (sceny 1–30), bez zakończenia.
 
-**Czeka na gałęzi `etap-v0.20.12`:** zaczęty PROMPT 1, jeden zapis `a8f73da`: ekipa schodzi graczowi z drogi (`src/crew.js`, `src/map.js`, `src/tuning.js`). Nieprzetestowane, starsze niż `main`. Części 2 i 3 nieruszone. Nie usuwać i nie scalać wprost.
+**Gałąź `etap-v0.20.12`:** jej zmiany są przeniesione i dokończone w v0.20.14.1. Gałąź zostaje, dopóki Szymon nie pozwoli jej usunąć.
 
 **Kolejność:**
 1. **Uwagi Szymona z telefonu** (do `PLAYTEST.md`): momenty 18 „Kabel i mokre ślady”, 20 „Papieros i pazury”, 21 „Melodia zza wrót”, 24a „Dłoń na drzwiach”, 40 „Barierka” (potem odcisk na podeście).
-2. **PROMPT 1** z `KOLEJKA-3.md`: przenieś zmiany z `etap-v0.20.12` na aktualny `main` i dokończ. Musi być przed PROMPTEM 4, bo otwiera kotłownię.
+2. ~~PROMPT 1~~: zrobiony w v0.20.14.1.
 3. **PROMPT 4, 5 i 6** z `KOLEJKA-3.md`, każdy osobno. `npm run soak` na końcu PROMPTU 6.
 4. **Decyzje Szymona:** klucz w kotłowni (pomysł w PROMPCIE 4), zakończenie A, B albo C (niżej w tym pliku).
 5. **Potem:** ostateczne dialogi, głosy, za cicha krótkofalówka (`hotel loudness`) i szelest zdjęcia (`bunker loudness`). Jeśli gra ma zarabiać, także wymiana dźwięków niekomercyjnych (CC BY-NC, lista w `ASSETS.md`).
 
 **Testy:** po jednym zestawie naraz (`AT_ONCE=1`), bo na laptopie kończy się pamięć.
+
+## v0.20.14.1 „Wolna droga, otwarta kotłownia” (1.01.2027, tag `v0.20.14.1`)
+PROMPT 1 z `KOLEJKA-3.md` (dawniej planowany jako v0.20.12).
+- **Ekipa schodzi z drogi** w całym hotelu. Pomiar przy wejściu do pokoju, odwróceniu się i wyjściu: najbliższa osoba ok. 1 m przed graczem, wcześniej do 0,36 m. Liczby: `T.crew.give`, kod: `crew.js`, `map.js` (`mouth`, `nook`, `aside`).
+- **Kotłownia** stoi otworem przy pierwszym zejściu, zamyka się po papierosie, gdy gracz jest na parterze.
+- **Od wrót prosto do sali:** bez siadania do monitora. Nagranie K2 tylko dla chętnych.
+- **Przegląd wszystkich zadań od recepcji do wyjścia z sali:** poprawione cztery: „Sprawdź 4 kamery” (wisiało z 4/4), „Idź z ekipą do okna” (ok. 30 s za długo), „Podejdź do drzwi” (ok. 50 s), „Zajrzyj do kotłowni” (ok. 8 s). Pozostałe bez zmian.
+
+- **Testy:** 100 zestawów, po jednym naraz. Nie przechodzą dwa stare (`hotel loudness`: krótkofalówka, `bunker loudness`: szelest zdjęcia). `fall loudness` raz nie przeszedł, a powtórzony przeszedł: szum w słuchawce telefonu leży na granicy słyszalności (też do poprawienia przy dźwiękach).
+- **Płynność** (procesor ×4, dwie osoby idą za graczem): pokój 101 i hol po ok. 50–56 klatek, tyle samo co przed zmianą.
+
+### Test na telefonie (3 kroki)
+1. Moment 18: w piwnicy zajrzyj do kotłowni, zanim poprawisz kabel. Otwarta i zwyczajna?
+2. Moment 26: wejdź do kotłowni, odwróć się i wyjdź. Czy ktoś stoi Ci na drodze?
+3. Po powrocie do recepcji: czy od razu wiesz, że masz iść do sali balowej?
 
 ## v0.20.14 „Dłoń na drzwiach” (28.12.2026, tag `v0.20.14`)
 - **Drzwi wejściowe:** krwawy odcisk we wszystkich trzech wejściach, osobna scena `door_hand` zaraz po oknie (ok. 50 s). Kod: `src/print.js`, liczby: `T.fear.hand`.

@@ -166,14 +166,14 @@ Gdy gracz wraca przez hol, zza wrót słychać tę samą melodię co z magnetofo
 *Ogień*
 - Ledwo słyszalny trzask żaru, z dołu. Tomek / Ewa: „Słyszycie? Coś się pali.” – Ewa / Magda / Zbyszek: „Z dołu. Z piwnicy.”
 - Podział: {BAZA}: „Wracam do kamer. Ale nie w pojedynkę.” – {PIWNICA}: „Idę z tobą. Na dół drugi raz nie zejdę.” – {PIĘTRO} idzie z graczem i świeci obok niego. **W holu nie zostaje nikt.**
-- Im niżej, tym głośniej. Drzwi kotłowni są zamknięte (do rozstawienia kamer stały otworem), spod nich bije słabe, drgające pomarańczowe światło.
+- Im niżej, tym głośniej. Drzwi kotłowni są zamknięte (przy pierwszym zejściu stały otworem: ciemno, cicho, zwykły zimny piec; zamknęły się, gdy gracz wyszedł z piwnicy), spod nich bije słabe, drgające pomarańczowe światło.
 - Mokrych śladów już nie ma. Dłonie na ścianie są, {PIĘTRO} świeci na nie pierwszy raz: gdy gracz nic wcześniej nie powiedział (`told_prints = false`), „…Mówiłeś, że nic tu nie ma.”, a gdy mówił o śladach, tylko milknie.
 - ✋ „Otwórz”. **W tej samej chwili światło i dźwięk znikają.** Ciemno. Na drzwiczkach pieca szron, w popiele nadpalona papierowa korona z balu. Nikt jej nie komentuje. {PIĘTRO}: „Zimny jak lód.” Zadanie: „Wróć do reszty”. **Autozapis.**
 
 *Wrota*
-- Gdy gracz dochodzi do pokoju za recepcją i nie patrzy na wrota, otwierają się. {BAZA}: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.”
-- Gracz siada, {BAZA}: „Cofnij nagranie. Sam zobacz.” Na taśmie wrota otwierają się same, powoli, nikogo nie ma. **Nie ma już też gazety.** {PIWNICA}: „Gazety też już nie ma.”
-- {PIĘTRO}: „Sala ma z tyłu wyjście ewakuacyjne.” Zadanie prowadzi do sali. **Autozapis.**
+- Gdy gracz dochodzi do pokoju za recepcją i nie patrzy na wrota, otwierają się. {BAZA}: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.” **Od razu zadanie: „Idź do sali balowej”**, strzałka pokazuje wrota, {PIĘTRO} i {PIWNICA} idą z graczem.
+- {PIĘTRO}: „Sala ma z tyłu wyjście ewakuacyjne.” {PIWNICA}: „Nie idziesz tam bez nas.” {BAZA}: „Zostaję przy kamerach. Ktoś musi was widzieć.” **Autozapis.**
+- **Dodatek dla tego, kto sam usiądzie do monitora** (bez zadania, nikt nie przypomina): {BAZA}: „Cofnij nagranie. Sam zobacz.” Na taśmie wrota otwierają się same, powoli, nikogo nie ma. **Nie ma już też gazety.** {PIWNICA}: „Gazety też już nie ma.”
 
 ## 10. Na później (nie robić, tylko nie zamknąć sobie drogi)
 - **Znaki, których nikt nie malował [ustalone]:** po sali balowej, na piętrze dzieci, świeża farba. „Ile tego namalowałeś?” – „Jeden.” Gdy `fake_signs = false`, znaki i tak się pojawiają. Gdy `true`, jest ich dużo więcej, nawet na suficie.
