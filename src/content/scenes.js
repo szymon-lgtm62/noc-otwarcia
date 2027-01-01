@@ -837,8 +837,8 @@ export const SCENES = [
   {
     id: 'boarded_window', place: 'Hol', trigger: { after: 'window_out', near: 'window', distance: 7, flag: { window_boarded: true } },
     steps: [
-      { if: { curtains: 'open' }, task: 'window2', at: 'window' }, // a cassette from the middle of it: not yet the door
       { stage: { crew: 'boards', eyes: 'window' } },
+      { done: 'window2', quiet: true }, // you are there
       { gathered: 20 },
       { if: { curtains: 'shut' }, wait: 0.8 },
       { if: { curtains: 'shut' }, say: ['magda', 'ewa'], line: 'who_shut' },
@@ -857,7 +857,6 @@ export const SCENES = [
       { wait: 4.4 },
       { say: ['tomek', 'ewa'], again: true, line: 'stuck' },
       { say: ['ewa', 'magda'], line: 'burnt' },
-      { done: 'window2' },
       { if: { entry: 'B' }, wait: 1.2 },
       { if: { entry: 'B' }, say: ['magda', 'tomek', 'ewa'], line: 'wired' },
       { if: { entry: 'B' }, say: ['ewa', 'zbyszek'], line: 'our_hole' },
@@ -875,6 +874,7 @@ export const SCENES = [
       { act: 'to_blood' }, // lead: whoever is not hurt walks to the door and holds the light on it; you go and look
       { task: 'handle', at: 'door' },
       { until: { blood_seen: true } },
+      { if: { at_door: true }, done: 'handle', quiet: true }, // you stand in front of it: no task over the blood, and no beep
       { if: { lead: 'baza' }, say: 'baza', line: 'blood' }, { if: { lead: 'piwnica' }, say: 'piwnica', line: 'blood' },
       { if: { entry: 'A', hurt: 'magda' }, say: 'magda', line: 'mine' },
       { if: { entry: 'A', hurt: 'ewa' }, say: 'ewa', line: 'mine' },
@@ -896,7 +896,7 @@ export const SCENES = [
       { if: { lead: 'baza' }, say: 'baza', line: 'away' }, { if: { lead: 'piwnica' }, say: 'piwnica', line: 'away' },
       { act: 'hand_down' },
       { wait: 1.6 },
-      { done: 'handle' },
+      { done: 'handle', quiet: true }, // whoever stayed away
     ],
     sets: { hand_print: true },
   },
@@ -939,11 +939,11 @@ export const SCENES = [
   {
     id: 'cold_furnace', place: 'Piwnica', trigger: { after: 'boiler_open', near: 'furnace', distance: 2.5 },
     steps: [
+      { done: 'furnace', quiet: true }, // you are there, and it is silent
       { look: 'furnace', seconds: 1.1 }, // the frost, and what lies in the ash. Nobody says a word about it
       { wait: 4.5 },
       { if: { mate_in: true }, say: 'pietro', line: 'cold', radio: true, important: true },
       { if: { mate_in: undefined }, say: 'nowak', line: 'cold_me' }, // you have run ahead: nobody else could know
-      { done: 'furnace' },
       { task: 'back_crew', at: 'base' },
     ],
     sets: { gates_due: true }, // they open when you are back at the base and look elsewhere

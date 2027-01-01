@@ -127,6 +127,12 @@ const SHOTS = [
   ['69b-wired', 'window', [{ at: [25.4, 34.2, 3.1, 0.03] }, { until: 'zadrutowana' }, { at: [24.9, 35.9, 3.14, -0.02] }, 2.5], { entry: 'B' }],
   ['69d-delivery', 'window', [{ at: [56, 37.4, -Math.PI / 2, -0.1] }, 0.6], { entry: 'C' }],
   ['69c-chain', 'window', [{ at: [26.8, 33.2, 2.75, 0.03] }, { until: 'cuch' }, 0.6], { entry: 'C' }],
+  // nobody in the way (crew.js): the boiler room stands open the first time; a look back from a room with one way out; straight from the base to the gates
+  ['70x-first-door', 'cable', [{ at: [7.5, 31.5, Math.PI, -0.05, 0] }, 1]],
+  ['70y-first-inside', 'cable', [{ at: [7.5, 36.6, Math.PI, -0.2, 0] }, 1]],
+  ['70z-boiler-back', 'gates', [{ at: [7.5, 33.4, Math.PI, 0, 0] }, 4, { at: [7.3, 38, 0, -0.05, 0] }, 4]],
+  ['76x-room-back', 'ladder', [{ flag: ['room101', true] }, { at: [6, 32.6, 1.4, 0, 2] }, 3, { at: [4.5, 29.6, Math.PI, -0.05, 2] }, 4]],
+  ['76y-to-gates', 'gates', [{ at: [45.3, 38.4, Math.PI, 0] }, { task: 'ballroom' }, 6, { at: [36, 31, 0.9, 0] }, 2]],
   // ch. 9: the embers, the cold furnace, the gates
   ['70-strip-far', 'boiler', [{ at: [12.6, 32.6, 1.3, -0.12, 0] }, 1.5]],
   ['71-strip', 'boiler', [{ at: [8, 32.2, 3.0, -0.25, 0] }, 1.2]],

@@ -29,7 +29,7 @@ Dokładny zapis co do sekundy, z każdą kwestią, robi `npm run check`: `screen
 | 19:47–20:38 | hol, klatka | cisza, trzask żaru, droga w dół | 3–4 |
 | 20:38–20:55 | kotłownia | rysy na ścianie, światło i dźwięk znikają | 4 |
 | 20:55–21:39 | klatka, hol | cisza, droga na górę | 2 |
-| 21:39–22:30 | baza | „Nikt ich nie otwierał.”, nagranie | 3 |
+| 21:39–22:30 | baza | „Nikt ich nie otwierał.” (od v0.20.14.1 od razu do sali, ok. 40 s krócej; nagranie tylko dla chętnych) | 3 |
 | 22:32–23:07 | hol | droga do sali, próg | 3 |
 | 23:07–23:51 | sala | pierwsze lalki, cisza, przejście między nimi | 4 |
 | 23:51–24:00 | scena | zaspawane drzwi | 3 |

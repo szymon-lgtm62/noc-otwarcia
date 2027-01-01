@@ -2,6 +2,15 @@
 
 Każda decyzja podjęta w trybie autonomicznym: data, co, dlaczego, jak cofnąć. Najnowsze na górze.
 
+## 31.12.2026 (v0.20.14.1: PROMPT 1, nikt nie stoi w przejściu)
+- **Numer v0.20.14.1 zamiast v0.20.12.** *Dlaczego:* na stronie jest już v0.20.14, a v0.20.15 czeka na kotłownię. Gałąź `etap-v0.20.12` zostaje nietknięta.
+- **Osoba idąca z graczem staje w pokoju z jednym wyjściem z boku drzwi,** a gdy tam nie ma miejsca, na zewnątrz z boku. Kto jest na drodze gracza, robi krok w bok, zanim ten go dotknie; w wąskim przejściu cofa się do miejsca, gdzie jest szerzej. Liczby: `T.crew.give`.
+- **Kotłownia zamyka się po papierosie, gdy gracz jest już na parterze.** Cofnięcie: warunek `boiler_due` w `fear.js`.
+- **Kwestia „Sala ma z tyłu wyjście ewakuacyjne.” pada teraz przy wyjściu do sali, a nie po nagraniu.** *Dlaczego:* nagranie jest nieobowiązkowe, a bez tego zdania nie wiadomo, po co tam iść. Słowa bez zmian.
+- **Usunięta kwestia „Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne.”** (`ballroom_alone`). *Dlaczego:* ekipa idzie z graczem od razu, więc nikt już nie wchodzi sam.
+- **„Sprawdź 4 kamery” kończy się, gdy działa czwarta kamera,** potem jest „Obserwuj kamery” aż do trzasku. *Dlaczego:* licznik pokazywał 4/4, a zadanie dalej wisiało.
+- **Stara kaseta z zadaniem „Cofnij nagranie z kamery K2”** dostaje zadanie „Idź do sali balowej”.
+
 ## 28.12.2026 (v0.20.14: Dłoń na drzwiach)
 - **Osobna scena `door_hand` zamiast końcówki sceny przy oknie.** *Dlaczego:* kaseta zapisana przy drzwiach zaczyna od drzwi, a nie od desek. Cofnięcie: przenieś kroki z powrotem do `boarded_window`.
 - **Lewa dłoń, nie prawa.** *Dlaczego:* w prawej każdy trzyma latarkę. Dzięki temu światło zostaje na odcisku.

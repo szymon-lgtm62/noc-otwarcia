@@ -648,7 +648,7 @@ Co się dzieje: Osoba z bazy widzi, że wrota sali balowej są otwarte.
 
 ## 59. Baza, monitor (`gates_rewind`)
 
-Co się dzieje: Gracz siada, żeby cofnąć nagranie.
+Co się dzieje: Tylko dla tego, kto sam usiądzie do monitora.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Cofnij nagranie. Sam zobacz. [gates_rewind.rewind]
 
@@ -658,22 +658,16 @@ Co się dzieje: Na nagraniu wrota otwierają się same.
 
 - TY (NOWAK): Otwierają się same. Nikogo przy nich nie ma. [gates_seen.nobody]
 - OSOBA OD PIWNICY (z bliska albo przez radio): Gazety też już nie ma. [gates_seen.paper_gone]
-- OSOBA OD PIĘTRA (z bliska albo przez radio): Sala ma z tyłu wyjście ewakuacyjne. [gates_seen.exit]
 
 ## 61. Baza (`ballroom_walk`)
 
 Co się dzieje: Dwie osoby idą z graczem, jedna zostaje przy kamerach.
 
+- OSOBA OD PIĘTRA (z bliska albo przez radio): Sala ma z tyłu wyjście ewakuacyjne. [ballroom_walk.exit]
 - OSOBA OD PIWNICY (z bliska albo przez radio): Nie idziesz tam bez nas. [ballroom_walk.together]
 - OSOBA W BAZIE (z bliska albo przez radio): Zostaję przy kamerach. Ktoś musi was widzieć. [ballroom_walk.stay]
 
-## 62. Sala balowa (`ballroom_alone`)
-
-Co się dzieje: Gracz wszedł sam, ekipa go dogania.
-
-- OSOBA OD PIĘTRA (z bliska albo przez radio): Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. [ballroom_alone.wait]
-
-## 63. Sala balowa (`ballroom_dolls`)
+## 62. Sala balowa (`ballroom_dolls`)
 
 Co się dzieje: W środku stoi dwadzieścia lalek w dziecięcych strojach.
 
@@ -681,7 +675,7 @@ Co się dzieje: W środku stoi dwadzieścia lalek w dziecięcych strojach.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): To są te dzieci z gazety. [ballroom_dolls.kids]
 - OSOBA OD PIWNICY (z bliska albo przez radio): To lalki. To tylko lalki. [ballroom_dolls.only]
 
-## 64. Sala balowa, scena (`fire_exit`)
+## 63. Sala balowa, scena (`fire_exit`)
 
 Co się dzieje: Wyjście ewakuacyjne za kurtyną nie chce się otworzyć.
 
@@ -692,7 +686,7 @@ Co się dzieje: Wyjście ewakuacyjne za kurtyną nie chce się otworzyć.
     - TY (NOWAK): Pomóż mi. [fire_exit.help]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Zaspawane. Ktoś je zaspawał. [fire_exit.welded]
 
-## 65. Sala balowa (`balloon`)
+## 64. Sala balowa (`balloon`)
 
 Co się dzieje: Lalka puszcza balon. Nikt nie widział, jak.
 
@@ -705,13 +699,13 @@ Co się dzieje: Lalka puszcza balon. Nikt nie widział, jak.
 - OSOBA OD PIWNICY (z bliska albo przez radio): (te same kwestie co wyżej)
 - OSOBA W BAZIE (z bliska albo przez radio): Co się tam dzieje? Na dwójce mam sam śnieg. [balloon.noise]
 
-## 66. Sala balowa (`doll_turned`)
+## 65. Sala balowa (`doll_turned`)
 
 Co się dzieje: Jedna lalka patrzy w inną stronę niż wcześniej.
 
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Ta księżniczka… Wcześniej patrzyła w drugą stronę. [doll_turned.she]
 
-## 67. Baza (`argument`)
+## 66. Baza (`argument`)
 
 Co się dzieje: Kłótnia: skąd lalki i jak stąd wyjść.
 
@@ -741,13 +735,13 @@ Co się dzieje: Kłótnia: skąd lalki i jak stąd wyjść.
   - wybór 2: Ty zostań przy monitorach. [argument.stay]
     - OSOBA W BAZIE (z bliska albo przez radio): Zostanę. Tylko mówcie do mnie. Cały czas. [argument.talk]
 
-## 68. Piętro 1 (`kids_corridor`)
+## 67. Piętro 1 (`kids_corridor`)
 
 Co się dzieje: Korytarz przed pokojem, w którym spały dzieci.
 
 - OSOBA OD PIWNICY (z bliska albo przez radio): Zaczekajcie. To ich pokój. [kids_corridor.theirs]
 
-## 69. Pokój 101 (`kids_room`)
+## 68. Pokój 101 (`kids_room`)
 
 Co się dzieje: Łóżka, plecaki, rysunki na ścianie.
 
@@ -759,7 +753,7 @@ Co się dzieje: Łóżka, plecaki, rysunki na ścianie.
   - ZBYSZEK: Spakowani do domu. [kids_room.packed.zbyszek]
 - EWA (gdy jest Ewa, gdy gracz kazał jej wziąć synka ze sobą, z bliska albo przez radio): A ty kazałeś mi go tu zabrać. [kids_room.your_idea.ewa]
 
-## 70. Piętro 1 (`child_seen`)
+## 69. Piętro 1 (`child_seen`)
 
 Co się dzieje: Ktoś z ekipy widzi dziecko na końcu korytarza. Gracz widzi tylko pusty korytarz.
 
@@ -784,7 +778,7 @@ Co się dzieje: Ktoś z ekipy widzi dziecko na końcu korytarza. Gracz widzi tyl
       - TOMEK: Jestem spokojny. Wiem, co widziałem. [child_seen.fine.tomek]
 - OSOBA W BAZIE (z bliska albo przez radio): Widzę was na trójce. Tylko was. [child_seen.only_you]
 
-## 71. Piętro 1, okno (`ladder`)
+## 70. Piętro 1, okno (`ladder`)
 
 Co się dzieje: Okno z drabiną ma kratę, której wcześniej nie było.
 
@@ -794,7 +788,7 @@ Co się dzieje: Okno z drabiną ma kratę, której wcześniej nie było.
   - ZBYSZEK: Wieszałem tu kamerę. Tej kraty nie było. [ladder.was_not.zbyszek]
 - OSOBA OD PIWNICY (z bliska albo przez radio): Przyspawana. [ladder.welded]
 
-## 72. Piętro 1 (`signs_seen`)
+## 71. Piętro 1 (`signs_seen`)
 
 Co się dzieje: Na ścianach są znaki, których nikt nie malował.
 
@@ -804,14 +798,14 @@ Co się dzieje: Na ścianach są znaki, których nikt nie malował.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Mokra. [signs_seen.wet]
 - MAGDA albo TOMEK albo ZBYSZEK albo EWA (z bliska albo przez radio): Wracamy. Już. [signs_seen.back]
 
-## 73. Piętro 1 (`crying`)
+## 72. Piętro 1 (`crying`)
 
 Co się dzieje: Z pokoju 102 słychać płacz.
 
 - TOMEK albo EWA albo MAGDA (z bliska albo przez radio): Tam ktoś płacze. [crying.someone]
 - ZBYSZEK albo MAGDA albo EWA albo TOMEK (z bliska albo przez radio): Nie wchodź tam. [crying.dont]
 
-## 74. Pokój 102 (`cry_near`)
+## 73. Pokój 102 (`cry_near`)
 
 Co się dzieje: W kącie siedzi lalka i płacze. Pomóc czy zostawić?
 
@@ -821,32 +815,32 @@ Co się dzieje: W kącie siedzi lalka i płacze. Pomóc czy zostawić?
   - wybór 2 (czynność, bez słów): Zostaw ją [cry_near.leave]
     - (dalej: scena `cry_leave`)
 
-## 75. Pokój 102 (`cry_help`)
+## 74. Pokój 102 (`cry_help`)
 
 Co się dzieje: Gracz pomaga. Płacz milknie, ktoś się śmieje, latarki gasną.
 
 - TY (NOWAK): Hej. Już dobrze. [cry_help.hey]
 - ZBYSZEK albo MAGDA albo EWA albo TOMEK (z bliska albo przez radio): Wyłaź stamtąd! Już! [cry_help.out]
 
-## 76. Piętro 1 (`cry_leave`)
+## 75. Piętro 1 (`cry_leave`)
 
 Co się dzieje: Gracz zostawia płaczącą lalkę.
 
 - TOMEK albo EWA albo ZBYSZEK albo MAGDA (z bliska albo przez radio): Nie odwracaj się. Idź. [cry_leave.dont_turn]
 
-## 77. Klatka (`hurry`)
+## 76. Klatka (`hurry`)
 
 Co się dzieje: Baza woła przez radio: coś jest w holu.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Chodźcie szybko! Coś się stało z kamerą w holu. [hurry.quick]
 
-## 78. Baza, monitor (`rewind_1`)
+## 77. Baza, monitor (`rewind_1`)
 
 Co się dzieje: Gracz cofa nagranie z holu.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Hol. Cofnij nagranie i patrz. [rewind_1.rewind]
 
-## 79. Baza, monitor (`rewind_seen`)
+## 78. Baza, monitor (`rewind_seen`)
 
 Co się dzieje: Na nagraniu w holu stoi lalka.
 
@@ -859,7 +853,7 @@ Co się dzieje: Na nagraniu w holu stoi lalka.
     - OSOBA W BAZIE (z bliska albo przez radio): I tak musicie. Innej drogi nie ma. [rewind_seen.must]
 - OSOBA W BAZIE (z bliska albo przez radio): Klucze do krat są w apartamencie 203. Tak jest w spisie na recepcji. [rewind_seen.keys]
 
-## 80. Piętro 2, apartament 203 (`occult_signs`)
+## 79. Piętro 2, apartament 203 (`occult_signs`)
 
 Co się dzieje: Znak wypalony na ścianie i pusta szafka na klucze.
 
@@ -878,7 +872,7 @@ Co się dzieje: Znak wypalony na ścianie i pusta szafka na klucze.
   - wybór 2: Nagrajmy te znaki. [occult_signs.film]
     - OSOBA OD PIWNICY (z bliska albo przez radio): Do rana ma być bomba, tak? [occult_signs.bomb]
 
-## 81. Piętro 2 (`lift_plan`)
+## 80. Piętro 2 (`lift_plan`)
 
 Co się dzieje: Winda jedzie, choć nie ma prądu. Jedna osoba chce do niej wsiąść.
 
@@ -898,7 +892,7 @@ Co się dzieje: Winda jedzie, choć nie ma prądu. Jedna osoba chce do niej wsi�
   - wybór 2: Chodź z nami schodami. [lift_plan.come]
     - OSOBA OD PIWNICY (z bliska albo przez radio): Dwa piętra windą. Co się może stać. [lift_plan.two]
 
-## 82. Piętro 2 (`lift_ride`)
+## 81. Piętro 2 (`lift_ride`)
 
 Co się dzieje: Ta osoba jedzie sama i mówi przez radio, aż głos się urywa.
 
@@ -911,7 +905,7 @@ Co się dzieje: Ta osoba jedzie sama i mówi przez radio, aż głos się urywa.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): {piwnica}? [lift_ride.call]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): {piwnica}! Odezwij się! [lift_ride.call2]
 
-## 83. Hol, winda (`lift_empty`)
+## 82. Hol, winda (`lift_empty`)
 
 Co się dzieje: Winda jest pusta. Leży w niej rzecz osoby, która zniknęła.
 
@@ -930,7 +924,7 @@ Co się dzieje: Winda jest pusta. Leży w niej rzecz osoby, która zniknęła.
 - TY (NOWAK) (gdy w windzie znikła osoba, którą jest Tomek): {piwnica}… Nie ma go. [lift_empty.he]
 - TY (NOWAK) (gdy w windzie znikła osoba, którą jest Zbyszek): (ta sama kwestia co wyżej, „{piwnica}… Nie ma go.”)
 
-## 84. Baza (`stairs_prints`)
+## 83. Baza (`stairs_prints`)
 
 Co się dzieje: Kamera na piętrze pokazała, że ktoś szedł na górę.
 
@@ -939,20 +933,20 @@ Co się dzieje: Kamera na piętrze pokazała, że ktoś szedł na górę.
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Może to {piwnica}. Idziemy. [stairs_prints.maybe]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Biorę dwójkę. Jak coś tu łazi, chcę to mieć na taśmie. [stairs_prints.tape]
 
-## 85. Klatka (`to_attic`)
+## 84. Klatka (`to_attic`)
 
 Co się dzieje: Mokre ślady małych stóp prowadzą na strych.
 
 - OSOBA OD PIĘTRA (z bliska albo przez radio): To nie {piwnica}. Małe. I boso. [to_attic.feet]
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Na strych. [to_attic.up]
 
-## 86. Strych (`attic_camera`)
+## 85. Strych (`attic_camera`)
 
 Co się dzieje: Druga osoba stawia tu kamerę K2.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Mam strych. Tylko belki i kurz. [attic_camera.have]
 
-## 87. Strych (`attic_fall`)
+## 86. Strych (`attic_fall`)
 
 Co się dzieje: Ta osoba staje przy barierce nad schodami i spada, gdy gracz nie patrzy.
 
@@ -960,7 +954,7 @@ Co się dzieje: Ta osoba staje przy barierce nad schodami i spada, gdy gracz nie
 - OSOBA OD PIĘTRA (z bliska albo przez radio): Stoję. Widać mnie? [attic_fall.seen]
 - OSOBA W BAZIE (z bliska albo przez radio): Widać. Zostań tak chwilę. [attic_fall.stay]
 
-## 88. Strych (`fall_voice`)
+## 87. Strych (`fall_voice`)
 
 Co się dzieje: Głos z dołu klatki: żyje, ma złamaną nogę.
 
@@ -979,7 +973,7 @@ Co się dzieje: Głos z dołu klatki: żyje, ma złamaną nogę.
   - wybór 1: Idę po {pietro niego|nią}. [fall_voice.go]
   - wybór 2: Zostań przy kamerach, ja zejdę. [fall_voice.stay]
 
-## 89. Klatka (`dragged`)
+## 88. Klatka (`dragged`)
 
 Co się dzieje: Ranna osoba mówi do gracza, który po nią schodzi. Zdanie się urywa.
 
@@ -988,26 +982,26 @@ Co się dzieje: Ranna osoba mówi do gracza, który po nią schodzi. Zdanie się
   - ZBYSZEK: Siedzę, nigdzie nie idę. Weź jakąś deskę na nogę, to… [dragged.talk.zbyszek]
   - MAGDA: Jak zejdziesz, to weź mi papierosa. Obiecuję, że to ostatni, jaki… [dragged.talk.magda]
 
-## 90. Klatka (`taken`)
+## 89. Klatka (`taken`)
 
 Co się dzieje: Coś ją odciąga. Baza woła jej imię.
 
 - OSOBA W BAZIE (z bliska albo przez radio): {pietro o}! {pietro o}! [taken.name]
 
-## 91. Klatka, piętro 1 (`landing`)
+## 90. Klatka, piętro 1 (`landing`)
 
 Co się dzieje: Została latarka i but.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Co tam jest? Mów do mnie. [landing.what]
 - TY (NOWAK) (z bliska albo przez radio): Latarka. I but. [landing.torch]
 
-## 92. Podest pod strychem (`same_finger`)
+## 91. Podest pod strychem (`same_finger`)
 
 Co się dzieje: Kto poświeci na ścianę przy smudze krwi, widzi ten sam odcisk dłoni co na drzwiach wejściowych.
 
 - TY (NOWAK): Ten sam palec. [same_finger.same]
 
-## 93. Piwnica (`trail_ends`)
+## 92. Piwnica (`trail_ends`)
 
 Co się dzieje: Ślad kończy się przy szafie.
 
@@ -1017,7 +1011,7 @@ Co się dzieje: Ślad kończy się przy szafie.
   - wybór 1 (czynność, bez słów): Zajrzyj do szafy [trail_ends.look]
   - wybór 2: Sprawdźmy kamery. [trail_ends.cams]
 
-## 94. Baza, monitor (`tapes`)
+## 93. Baza, monitor (`tapes`)
 
 Co się dzieje: Cztery nagrania z tego, co się stało.
 
@@ -1027,31 +1021,31 @@ Co się dzieje: Cztery nagrania z tego, co się stało.
   - TOMEK: Nie oglądałem bez ciebie. Cofnij. [tapes.waited.tomek]
   - ZBYSZEK: Nie oglądałem bez ciebie. Cofnij. [tapes.waited.zbyszek]
 
-## 95. Baza, monitor (`tape_k2`)
+## 94. Baza, monitor (`tape_k2`)
 
 Co się dzieje: Nagranie ze strychu.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Cofnij. …Nie. Nie cofaj. [tape_k2.no]
 
-## 96. Baza, monitor (`tape_k3`)
+## 95. Baza, monitor (`tape_k3`)
 
 Co się dzieje: Nagranie z piętra.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Kto {pietro go|ją} ciągnie? [tape_k3.who]
 
-## 97. Baza, monitor (`tape_k1`)
+## 96. Baza, monitor (`tape_k1`)
 
 Co się dzieje: Nagranie z holu.
 
 - OSOBA W BAZIE (z bliska albo przez radio): Do piwnicy. Przełącz na piwnicę! [tape_k1.down]
 
-## 98. Baza, monitor (`tape_k4`)
+## 97. Baza, monitor (`tape_k4`)
 
 Co się dzieje: Nagranie z piwnicy. Na końcu trzaskają drzwi bazy.
 
 - TY (NOWAK): {baza o}? [tape_k4.name]
 
-## 99. Recepcja (`phone`)
+## 98. Recepcja (`phone`)
 
 Co się dzieje: Dzwoni telefon, który nie działa. Słychać dziecko.
 
@@ -1062,33 +1056,33 @@ Co się dzieje: Dzwoni telefon, który nie działa. Słychać dziecko.
   - wybór 1: Zaraz będę. [phone.soon]
   - wybór 2: Kto mówi? [phone.who]
 
-## 100. Piwnica, szafa (`knock`)
+## 99. Piwnica, szafa (`knock`)
 
 Co się dzieje: Gracz puka w tył szafy. Coś odpukuje.
 
 - PRZYCISK ✋: Zapukaj [knock.hand]
 - TY (NOWAK): Pusto. [knock.hollow]
 
-## 101. Piwnica, szafa (`push_back`)
+## 100. Piwnica, szafa (`push_back`)
 
 Co się dzieje: Tył szafy jest uchylony.
 
 - PRZYCISK ✋: Pchnij [push_back.hand]
 
-## 102. Tunel (`under_hall`)
+## 101. Tunel (`under_hall`)
 
 Co się dzieje: Nad głową słychać melodię i małe kroki.
 
 - TY (NOWAK): To jest pod salą. [under_hall.under]
 
-## 103. Bunkier (`photo`)
+## 102. Bunkier (`photo`)
 
 Co się dzieje: Zdjęcie z otwarcia hotelu. Szef ma na dłoni sygnet, twarz zasłania flesz.
 
 - PRZYCISK ✋: Obejrzyj zdjęcie [photo.hand]
 - PRZYCISK ✋: Odłóż [photo.put]
 
-## 104. Bunkier (`hooks`)
+## 103. Bunkier (`hooks`)
 
 Co się dzieje: Dwadzieścia pustych wieszaków z imionami dzieci.
 

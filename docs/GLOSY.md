@@ -457,16 +457,16 @@ Od gazety pod wrotami do nagrania, na którym wrota otwierają się same (`AKT-1
 | `gates_seen_paper_gone_ewa` | Ewa | Gazety też już nie ma. | dopiero teraz to widzi |
 | `gates_seen_paper_gone_magda` | Magda | Gazety też już nie ma. | dopiero teraz to widzi |
 | `gates_seen_paper_gone_tomek` | Tomek | Gazety też już nie ma. | dopiero teraz to widzi |
-| `gates_seen_exit` | Tomek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
-| `gates_seen_exit_ewa` | Ewa | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
-| `gates_seen_exit_magda` | Magda | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
-| `gates_seen_exit_zbyszek` | Zbyszek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
 
 ## Kwestie: sala balowa i balon (v0.14)
 Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem albo półgłosem. Wszystkie teksty są [robocze].
 
 | id | Kto | Tekst | Jak |
 |---|---|---|---|
+| `ballroom_walk_exit` | Tomek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `ballroom_walk_exit_ewa` | Ewa | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `ballroom_walk_exit_magda` | Magda | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
+| `ballroom_walk_exit_zbyszek` | Zbyszek | Sala ma z tyłu wyjście ewakuacyjne. | chwyta się tego jak deski |
 | `ballroom_walk_together` | Zbyszek | Nie idziesz tam bez nas. | krótko, bez dyskusji |
 | `ballroom_walk_together_ewa` | Ewa | Nie idziesz tam bez nas. | krótko, bez dyskusji |
 | `ballroom_walk_together_magda` | Magda | Nie idziesz tam bez nas. | krótko, bez dyskusji |
@@ -475,10 +475,6 @@ Ostatnie sceny pierwszej połowy (`SCENY.md` 14–16). W sali mówi się szeptem
 | `ballroom_walk_stay_magda` | Magda | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
 | `ballroom_walk_stay_tomek` | Tomek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
 | `ballroom_walk_stay_zbyszek` | Zbyszek | Zostaję przy kamerach. Ktoś musi was widzieć. | spokojnie, trochę z ulgą |
-| `ballroom_alone_wait` | Tomek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
-| `ballroom_alone_wait_ewa` | Ewa | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
-| `ballroom_alone_wait_magda` | Magda | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
-| `ballroom_alone_wait_zbyszek` | Zbyszek | Czekaj na nas. Z tyłu sali jest wyjście ewakuacyjne. | zadyszka, biegnie za graczem |
 | `ballroom_dolls_what` | Nowak | Co tu się, kurwa, dzieje? | szeptem, z niedowierzaniem |
 | `ballroom_dolls_kids` | Tomek | To są te dzieci z gazety. | bardzo cicho |
 | `ballroom_dolls_kids_ewa` | Ewa | To są te dzieci z gazety. | bardzo cicho |

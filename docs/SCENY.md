@@ -250,14 +250,14 @@ Przeniesione do sceny 1: drzwi są zamknięte od początku [ustalone, 23.12.2026
 - **Dalej:** głos z bazy: „Drzwi od sali balowej są otwarte.” → scena 13.
 
 ### 13 · Wrota sali są otwarte
-`id: ballroom_open` → `gates_seen` · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 9
+`id: ballroom_open` → `ballroom_walk` (`gates_seen` tylko dla tego, kto sam obejrzy nagranie) · [ustalone] · **w grze od v0.13 cz. 3** · `AKT-1.md` rozdz. 9
 - **Miejsce:** baza, monitor.
 - **Wyzwalacz:** powrót z piwnicy, u progu bazy. **Dopiero w tej chwili otwierają się wrota** (flaga) [propozycja], poza wzrokiem gracza.
-- **Mówią:** {BAZA}, cicho: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.” Gracz przewija nagranie K2 (◀): wrota otwierają się same, powoli, nikogo przy nich nie ma. Ktoś przypomina: sala ma z tyłu drzwi ewakuacyjne.
-- **Wybory:** gracz może sam przewinąć (◀ / ▶). Brak wyboru fabularnego.
+- **Mówią:** {BAZA}, cicho: „Drzwi od sali balowej są otwarte.” Pauza. „Nikt ich nie otwierał.” Ktoś przypomina: sala ma z tyłu wyjście ewakuacyjne. Dwie osoby idą z graczem.
+- **Wybory:** brak. Kto sam usiądzie do monitora, może cofnąć nagranie K2: wrota otwierają się same, powoli, nikogo przy nich nie ma. Bez zadania i bez przypominania.
 - **Kamery:** K2 teraz: wrota otwarte na oścież i ciemność za nimi.
 - **Strach:** jedyna droga prowadzi tam, gdzie słychać było dzieci.
-- **Dalej:** scena 14. Zadanie: „Znajdź drzwi ewakuacyjne w sali balowej”.
+- **Dalej:** scena 14. Zadanie od razu po tych słowach: „Idź do sali balowej”.
 
 ### 14 · Sala balowa: lalki
 `id: ballroom_dolls` · [ustalone]

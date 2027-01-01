@@ -11,7 +11,7 @@ import { createArms } from './arms.js';
 
 // The hand on the front door (docs/AKT-1.md ch. 8, scene door_hand) and the same one on the landing after the fall (fall.js).
 // It fits the one who stands beside you, because it is drawn from the very joints of the hand that is laid on it (OURS).
-// Flags: blood_due (go and look), lead (who shines at it), blood_seen, try_hand (you have pressed ✋), tried, hand_fits, hand_print (all of it is over: it dries as soon as you have been in the boiler room)
+// Flags: blood_due (go and look), lead (who shines at it), blood_seen, at_door (you have come), try_hand (you have pressed ✋), tried, hand_fits, hand_print (all of it is over: it dries as soon as you have been in the boiler room)
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, ease = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const flat = (spread, thumb) => grip([[0.05, 0.05, 0.03], [0.04, 0.05, 0.03], [0.05, 0.06, 0.03], [0.06, 0.07, 0.04]], spread, thumb, [0.04, 0.05]);
 export const OURS = flat([0.26, 0.04, -0.13, -0.3], [0.86, 0.56, 0.16]); // …theirs: wide apart, somebody leant on it
@@ -163,7 +163,7 @@ export function* createPrint({ scene, camera, level, player, audio, crew, hall, 
   function stain(dt) {
     if (!flags.blood_due || flags.blood_seen || closing) return;
     if (!near()) { if ((waited += dt) > K.wait) flags.blood_seen = true; return; }
-    closing = 1; view(V(...K.eye.see), V(31.2, 1.3, PRINT.z), K.turn); plan(K.turn, () => { flags.blood_seen = true; plan(K.stay, () => view(null, null, K.turn)); });
+    closing = 1; flags.at_door = true; view(V(...K.eye.see), V(31.2, 1.3, PRINT.z), K.turn); plan(K.turn, () => { flags.blood_seen = true; plan(K.stay, () => view(null, null, K.turn)); });
   }
   function looks() {
     const on = !!flags.window_boarded, dry = !!(flags.hand_print && (flags.fire_out || flags.gates));
@@ -177,7 +177,7 @@ export function* createPrint({ scene, camera, level, player, audio, crew, hall, 
     acts: ACTS, parts: { print, slide, drop, track }, points: [PRINT, V(31.4, 1.05, 40.95)], get holding() { return holding; },
     get state() { return { on: print.visible, size, holding: !!holding, drop: drop.position.y, lead: flags.lead, live: Object.fromEntries(Object.entries(live).map(([k, [, pose]]) => [k, pose.at.distanceTo(PRINT)])), hand: live.they ? sets[live.they[0]].meshes[0] : null, frozen: crew.frozen }; }, // tests
     // in the middle of it: nothing has happened yet, the scene begins again
-    load() { jobs++; tweens = []; closing = waited = 0; if (away) Object.assign(player.jolt, { x: 0, y: 0, z: 0 }); away = holding = theirs = null; live = {}; for (const k in sets) sets[k].hide(); for (const c of crew.people) armOf(c, true); crew.frozen = false; last = null; if (!flags.hand_print) for (const k of ['blood_due', 'blood_seen', 'lead', 'try_hand', 'tried', 'hand_fits']) delete flags[k]; looks(); },
+    load() { jobs++; tweens = []; closing = waited = 0; if (away) Object.assign(player.jolt, { x: 0, y: 0, z: 0 }); away = holding = theirs = null; live = {}; for (const k in sets) sets[k].hide(); for (const c of crew.people) armOf(c, true); crew.frozen = false; last = null; if (!flags.hand_print) for (const k of ['blood_due', 'blood_seen', 'at_door', 'lead', 'try_hand', 'tried', 'hand_fits']) delete flags[k]; looks(); },
     update(dt) {
       if (tweens.length) for (const w of tweens.splice(0)) { if (w.over()) continue; w.t += dt; const k = Math.min(1, w.t / w.seconds); w.fn(k); if (k < 1) tweens.push(w); else w.done?.(); }
       if (print.visible && (flags.blood_seen || flags.hand_print)) age += dt;
