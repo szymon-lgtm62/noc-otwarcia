@@ -81,6 +81,7 @@ function upgrade(s) {
   const f = s.data?.scenes?.flags; // v0.17.0: cassettes older than the cellar never had its wardrobe opened
   if (f && f.wardrobe === undefined && s.data.scenes.done?.includes('wardrobe_open')) Object.assign(f, { wardrobe: 0.6, smoked: true });
   if (f?.room101 === 0.35) { if (s.data.scenes.done?.includes('first_unease')) f.room101 = 0.12; else delete f.room101; } // v0.20.10: the door opens the other way, and it slams first
+  if (f && !f.smoked && !f.window_boarded) { delete f.boiler; delete f.boiler_due; } // …the boiler room stands open the first time you are down there
   if (s.data?.tasks?.task?.id === 'rewind') s.data.tasks.task = { id: 'ballroom', at: 'G' }; // v0.20.14.1: the gates stand open, nobody has to rewind first
   return s.version === VERSION ? s : null;
 }

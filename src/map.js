@@ -138,7 +138,8 @@ export function createMap(texts) {
   // ---------- where people do not stand in the way (crew.js) ----------
   const isDoor = (f, x, z) => at(f, x, z) === 'D' || DOORS.includes(at(f, x, z));
   // a doorway, or so close to one that whoever comes through walks into you
-  const mouth = (f, x, z) => {
+  const mouths = new Map(), mouth = (f, x, z) => { const k = (f * h + z) * w + x; if (!mouths.has(k)) mouths.set(k, atMouth(f, x, z)); return mouths.get(k); }; // asked in every picture; the walls and where the doors are never change
+  const atMouth = (f, x, z) => {
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
       if (!isDoor(f, x + dx, z + dz)) continue;
       if (Math.max(Math.abs(dx), Math.abs(dz)) < 2 || (!dx && !isSolid(f, x, z + dz / 2)) || (!dz && !isSolid(f, x + dx / 2, z))) return true;

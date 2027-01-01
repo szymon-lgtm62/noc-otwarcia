@@ -32,8 +32,8 @@ export function* createFall({ camera, level, player, audio, eyes, hall, cellar, 
   const lightAgain = () => { dark = 0; crew.dark = false; player.light.intensity = T.flashlight.intensity; };
 
   const ACTS = {
-    // at the railing, with their back to you
-    at_rail() { const p = who('pietro'); p.follow = false; p.face = p.aimAt = { x: RAIL.x, y: TOP - 2, z: RAIL.z - 3 }; armed = true; },
+    // at the railing, with their back to you; busy: they do not step aside from it any more
+    at_rail() { const p = who('pietro'); p.follow = false; p.busy = true; p.yaw = 0; p.face = p.aimAt = { x: RAIL.x, y: TOP - 2, z: RAIL.z - 3 }; armed = true; },
     // pulled away, down the stairs and into the cellar; nobody could follow so fast
     drag() {
       Object.assign(flags, { pulled: true, gone_pietro: true, cut_at: Math.max(monitor.now, (flags.fell_at || 0) + 20) });

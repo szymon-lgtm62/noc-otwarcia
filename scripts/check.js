@@ -1966,9 +1966,12 @@ suite('out of the way', async () => { // whoever comes along is never in front o
     }
     // wherever you stop, after a while none of them stands in a doorway: in the middle of room 101, right inside its door, in the base, in the kitchen
     const doors = [['ladder', [6, 32.6], [4.5, 29.6], 2], ['ladder', [6, 32.6], [4.5, 30.6], 2], ['argument', [38, 34], [45, 38], 1], ['argument', [20, 31], [20, 25], 1]].map(([jump, from, to, f]) => { G.toHall(jump); if (f === 2) G.setFlag('room101', true); G.teleport(...from, 0, 0, f); for (let i = 0; i < 30; i++) G.tick(0.1); G.teleport(...to, Math.PI, 0, f); for (let i = 0; i < 150; i++) G.tick(0.1); return G.crew.filter((c) => c.follow && (c.moving || c.f !== f || G.level.mouth(c.f, Math.floor(c.x), Math.floor(c.z)))).length; });
-    return { out, doors };
+    // you stand right beside where somebody is going: they arrive all the same (the railing in the attic waits for it)
+    G.toHall('rail'); G.teleport(17.3, 32.4, 0, 0, 4); let arrived = -1; for (let i = 0; i < 600 && arrived < 0; i++) { G.tick(0.1); if (G.sceneFlags.at_rail) arrived = i; }
+    return { out, doors, arrived };
   });
   if (process.env.SHOW) console.log(JSON.stringify(r));
+  ok(r.arrived >= 0, `out of the way: you stand where somebody is going, and the scene goes on all the same (${r.arrived / 10} s)`);
   ok(!r.doors.some(Boolean), `out of the way: wherever you stop, nobody stays in a doorway (${r.doors})`);
   ok(Object.values(r.out).every(([there, face, near, touch]) => there && face >= 0.95 && touch < 0.35), `out of the way: in, a look back and out again, and nobody is in front of you (there and back, closest when you look back, closest on the way out, seconds in somebody, seconds standing, how many come along: ${JSON.stringify(r)})`);
   await noErrors(p);

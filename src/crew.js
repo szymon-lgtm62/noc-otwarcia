@@ -97,12 +97,15 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
   }
   // You walk towards somebody, or stand right in front of them: they step aside, in a passage they go back to where there is room, before you touch them
   function giveWay(p, pl) {
+    if (p.goal && !p.path.length) return; // just there: first they have arrived (a scene may be waiting for it)
     if (p.give || p.busy || p.lie || p.f !== pl.f || Math.abs(p.y - pl.y) > 1) return;
     const G = C.give, dx = p.x - pl.x, dz = p.z - pl.z, d = Math.hypot(dx, dz), speed = Math.hypot(pl.vx, pl.vz), going = speed > 0.4, still = !p.path.length;
     const ux = going ? pl.vx / speed : -Math.sin(pl.yaw), uz = going ? pl.vz / speed : -Math.cos(pl.yaw), along = dx * ux + dz * uz, across = Math.abs(dx * uz - dz * ux);
     const coming = going && along > 0 && d < G.room + speed * G.ahead && across < G.wide && level.straight(pl, p, 0);
     if (!(still ? coming || d < G.room : coming && (p.follow || inWay(p)))) return; // whoever is on an errand goes round you, except in a doorway
     p.give = level.aside(p, pl, ux, uz, people.filter((o) => o !== p && o.visible));
+    if (p.give?.length === 1 && Math.hypot(p.give[0].x - p.x, p.give[0].z - p.z) < 0.05) p.give = null; // nowhere better than here
+    if (p.give && !p.goal) p.path = []; // the old way began somewhere else
   }
   const near = (t, pl) => t.f === pl.f && Math.hypot(t.x - pl.x, t.z - pl.z) < 0.8;
   // A room with one way out: beside its door, never in it. The place nearest to them that you are not at
@@ -190,7 +193,7 @@ export function* createCrew({ scene, level, player, audio, flags, talk = () => n
             p.repath = C.repath;
             const s = (p.spot = apart ? null : beside(p, pl));
             if (s) { if (Math.hypot(s.x - p.x, s.z - p.z) > 0.6) p.path = level.route(p, s) || []; }
-            else if (apart || toPlayer > C.followFar + back) p.path = level.route(p, pl) || [];
+            else if (apart || toPlayer > C.followFar + back + (p.path.length || inWay(p) ? 0 : 1.5)) p.path = level.route(p, pl) || [];
             else if (!p.path.length && !p.busy && inWay(p)) p.give = level.aside(p, pl, Math.sin(p.yaw), Math.cos(p.yaw), people.filter((o) => o !== p && o.visible), true);
           }
           if (!p.spot && !inWay(p) && (toPlayer < C.followNear + back || (toPlayer < C.followFar + back && p.path[0] && inWay(p.path[0])))) p.path = []; // stop
